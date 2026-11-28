@@ -96,6 +96,18 @@
       "path": "lint-v7.txt",
       "bytes": 74,
       "rawSha256": "5781e5bca89dc89ce4b92a561b8b0927d60d96fd4835698e0ae2a9ceece520a3"
+    },
+    {
+      "path": "first-full-0900-lint-failed.txt",
+      "bytes": 13228,
+      "rawSha256": "36bccca25383e4e119d0ba82364381fd8d196ce6b803dbee89e90a35f3cd80de",
+      "originalLocation": "C:/tmp/gym-root-objective3-final-0900fb8/lint.txt"
+    },
+    {
+      "path": "first-full-0900-gate-state.json",
+      "bytes": 570,
+      "rawSha256": "147fe6d1f8f3a5510ea3f5e886a617eb820e126162974c357a86a9e46b8cd5a7",
+      "originalLocation": "C:/tmp/gym-root-objective3-final-0900fb8/gate-state.json"
     }
   ]
 }

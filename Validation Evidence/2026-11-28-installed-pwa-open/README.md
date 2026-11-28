@@ -29,3 +29,7 @@ Original-byte manifest hashes raw buffers. Repository Git-byte normalization is 
 Helpers contain fixed owned paths and refuse existing result files; they are retained provenance, not
 portable instructions to reuse a different profile. No credentials or browser authentication-store data
 are included. The cropped screenshot excludes the account header.
+
+Original helper/verifier scripts use an additional `.txt` suffix so their exact historical bytes are data,
+not maintained project executables. Their original filenames are recorded in the raw manifest.
+The repository lint policy and executable source are unchanged.

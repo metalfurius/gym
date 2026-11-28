@@ -58,3 +58,9 @@ merge. Final PR artifacts identify that SHA; no self-referential final evidence 
 The snapshot browser fixtures use native storage and synthetic SDK, not a live backend or physical
 mobile device. Older renewal ledgers remain historical. The actual real60 accepted predecessor and
 v6 publication are recorded in [their ledger](../2026-11-28-sync-published-e55/).
+
+The first full frozen-head attempt on 0900fb8 stopped at lint: newly archived historical helper scripts
+were being treated as project executables (6 errors / 149 warnings). Their original bytes are now
+archived as `.js.txt` / `.mjs.txt`, with original names and hashes retained. No lint configuration or
+product/source bytes changed. The original failed lint and gate-state remain in this ledger; final
+full checks must run again on the resulting new candidate SHA.

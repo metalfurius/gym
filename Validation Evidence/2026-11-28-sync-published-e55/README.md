@@ -13,3 +13,7 @@ See [the publication record](../../docs/sync-publication-2026-11-28.md) for scop
 No new real run on the later Daily Hub implementation is claimed. This is the accepted predecessor's immutable
 publication record. Actual installed-v5 preservation failed and remains open; neither this ledger nor the
 new v6 pre-update baseline closes P0 or physical iOS acceptance. No credentials are included.
+
+Original helper/verifier scripts use an additional `.txt` suffix so their exact historical bytes are data,
+not maintained project executables. Their original filenames are recorded in the raw manifest.
+The repository lint policy and executable source are unchanged.

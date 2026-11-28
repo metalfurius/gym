@@ -1,0 +1,21 @@
+{
+  "sourceSha": "0900fb8e9304bfcde2b07595d431e599ec48d07a",
+  "startedAt": "2026-11-28T21:59:16.8371750Z",
+  "status": "failed",
+  "gates": [
+    {
+      "name": "npm-ci",
+      "exitCode": 0,
+      "startedAt": "2026-11-28T21:59:16.9666457Z",
+      "completedAt": "2026-11-28T21:59:59.4223404Z"
+    },
+    {
+      "name": "lint",
+      "exitCode": 1,
+      "startedAt": "2026-11-28T21:59:59.5068847Z",
+      "completedAt": "2026-11-28T22:00:22.0256415Z"
+    }
+  ],
+  "error": "Gate failed: lint",
+  "completedAt": "2026-11-28T22:00:23.0760372Z"
+}

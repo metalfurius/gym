@@ -1,0 +1,176 @@
+
+> my-workout-tracker@1.0.2 lint:ratchet
+> eslint . --max-warnings 0
+
+
+C:\tmp\gym-roadmap-03-current\Validation Evidence\2026-11-28-installed-pwa-open\new-v6-baseline\cold-pre-v7-attempt2.mjs
+   4:17  warning  Strings must use singlequote                  @stylistic/quotes
+   8:72  warning  Missing space before =>                       @stylistic/arrow-spacing
+   8:77  warning  Missing space after =>                        @stylistic/arrow-spacing
+   9:1   warning  Expected indentation of 4 spaces but found 1  @stylistic/indent
+  10:1   warning  Expected indentation of 4 spaces but found 1  @stylistic/indent
+  11:1   warning  Expected indentation of 4 spaces but found 1  @stylistic/indent
+  12:1   warning  Expected indentation of 4 spaces but found 1  @stylistic/indent
+  13:1   warning  Expected indentation of 4 spaces but found 1  @stylistic/indent
+  14:1   warning  Expected indentation of 4 spaces but found 1  @stylistic/indent
+  15:1   warning  Expected indentation of 4 spaces but found 1  @stylistic/indent
+  16:1   warning  Expected indentation of 4 spaces but found 1  @stylistic/indent
+  17:1   warning  Expected indentation of 4 spaces but found 1  @stylistic/indent
+  18:1   warning  Expected indentation of 4 spaces but found 1  @stylistic/indent
+  19:1   warning  Expected indentation of 4 spaces but found 1  @stylistic/indent
+  20:1   warning  Expected indentation of 4 spaces but found 1  @stylistic/indent
+  21:1   warning  Expected indentation of 4 spaces but found 1  @stylistic/indent
+  22:1   warning  Expected indentation of 4 spaces but found 1  @stylistic/indent
+  22:43  warning  Missing space before =>                       @stylistic/arrow-spacing
+  22:49  warning  Missing space after =>                        @stylistic/arrow-spacing
+  23:1   warning  Expected indentation of 4 spaces but found 1  @stylistic/indent
+  24:1   warning  Expected indentation of 4 spaces but found 1  @stylistic/indent
+  25:1   warning  Expected indentation of 4 spaces but found 1  @stylistic/indent
+  26:1   warning  Expected indentation of 4 spaces but found 1  @stylistic/indent
+  27:1   warning  Expected indentation of 4 spaces but found 1  @stylistic/indent
+  28:1   warning  Expected indentation of 4 spaces but found 1  @stylistic/indent
+  29:1   warning  Expected indentation of 4 spaces but found 1  @stylistic/indent
+  30:1   warning  Expected indentation of 4 spaces but found 1  @stylistic/indent
+  30:67  warning  Missing space before =>                       @stylistic/arrow-spacing
+  30:70  warning  Missing space after =>                        @stylistic/arrow-spacing
+  31:1   warning  Expected indentation of 4 spaces but found 1  @stylistic/indent
+  32:1   warning  Expected indentation of 4 spaces but found 1  @stylistic/indent
+  33:1   warning  Expected indentation of 4 spaces but found 1  @stylistic/indent
+
+C:\tmp\gym-roadmap-03-current\Validation Evidence\2026-11-28-installed-pwa-open\new-v6-baseline\cold-pre-v7.mjs
+   4:17  warning  Strings must use singlequote                  @stylistic/quotes
+   8:63  warning  Missing space before =>                       @stylistic/arrow-spacing
+   8:68  warning  Missing space after =>                        @stylistic/arrow-spacing
+   9:1   warning  Expected indentation of 4 spaces but found 1  @stylistic/indent
+  10:1   warning  Expected indentation of 4 spaces but found 1  @stylistic/indent
+  11:1   warning  Expected indentation of 4 spaces but found 1  @stylistic/indent
+  12:1   warning  Expected indentation of 4 spaces but found 1  @stylistic/indent
+  13:1   warning  Expected indentation of 4 spaces but found 1  @stylistic/indent
+  14:1   warning  Expected indentation of 4 spaces but found 1  @stylistic/indent
+  15:1   warning  Expected indentation of 4 spaces but found 1  @stylistic/indent
+  16:1   warning  Expected indentation of 4 spaces but found 1  @stylistic/indent
+  17:1   warning  Expected indentation of 4 spaces but found 1  @stylistic/indent
+  18:1   warning  Expected indentation of 4 spaces but found 1  @stylistic/indent
+  19:1   warning  Expected indentation of 4 spaces but found 1  @stylistic/indent
+  20:1   warning  Expected indentation of 4 spaces but found 1  @stylistic/indent
+  21:1   warning  Expected indentation of 4 spaces but found 1  @stylistic/indent
+  22:1   warning  Expected indentation of 4 spaces but found 1  @stylistic/indent
+  23:1   warning  Expected indentation of 4 spaces but found 1  @stylistic/indent
+  24:1   warning  Expected indentation of 4 spaces but found 1  @stylistic/indent
+  25:1   warning  Expected indentation of 4 spaces but found 1  @stylistic/indent
+  26:1   warning  Expected indentation of 4 spaces but found 1  @stylistic/indent
+  27:1   warning  Expected indentation of 4 spaces but found 1  @stylistic/indent
+  27:67  warning  Missing space before =>                       @stylistic/arrow-spacing
+  27:70  warning  Missing space after =>                        @stylistic/arrow-spacing
+  28:1   warning  Expected indentation of 4 spaces but found 1  @stylistic/indent
+  29:1   warning  Expected indentation of 4 spaces but found 1  @stylistic/indent
+  30:1   warning  Expected indentation of 4 spaces but found 1  @stylistic/indent
+
+C:\tmp\gym-roadmap-03-current\Validation Evidence\2026-11-28-installed-pwa-open\new-v6-baseline\owned-pwa-v2.mjs
+    6:24   warning  Strings must use singlequote               @stylistic/quotes
+   10:28   warning  Strings must use singlequote               @stylistic/quotes
+   10:42   warning  Strings must use singlequote               @stylistic/quotes
+   10:67   warning  Strings must use singlequote               @stylistic/quotes
+   10:87   warning  Strings must use singlequote               @stylistic/quotes
+   10:100  warning  Strings must use singlequote               @stylistic/quotes
+   10:111  warning  Strings must use singlequote               @stylistic/quotes
+   10:124  warning  Strings must use singlequote               @stylistic/quotes
+   10:135  warning  Strings must use singlequote               @stylistic/quotes
+   10:148  warning  Strings must use singlequote               @stylistic/quotes
+   10:159  warning  Strings must use singlequote               @stylistic/quotes
+   72:25   error    Empty block statement                      no-empty
+   74:68   error    Expected { after 'for-of'                  curly
+  116:15   warning  'rect' is assigned a value but never used  no-unused-vars
+
+C:\tmp\gym-roadmap-03-current\Validation Evidence\2026-11-28-installed-pwa-open\new-v6-baseline\owned-pwa.mjs
+    6:24   warning  Strings must use singlequote               @stylistic/quotes
+   10:28   warning  Strings must use singlequote               @stylistic/quotes
+   10:42   warning  Strings must use singlequote               @stylistic/quotes
+   10:67   warning  Strings must use singlequote               @stylistic/quotes
+   10:87   warning  Strings must use singlequote               @stylistic/quotes
+   10:100  warning  Strings must use singlequote               @stylistic/quotes
+   10:111  warning  Strings must use singlequote               @stylistic/quotes
+   10:124  warning  Strings must use singlequote               @stylistic/quotes
+   10:135  warning  Strings must use singlequote               @stylistic/quotes
+   10:148  warning  Strings must use singlequote               @stylistic/quotes
+   10:159  warning  Strings must use singlequote               @stylistic/quotes
+   72:25   error    Empty block statement                      no-empty
+   74:68   error    Expected { after 'for-of'                  curly
+  116:15   warning  'rect' is assigned a value but never used  no-unused-vars
+
+C:\tmp\gym-roadmap-03-current\Validation Evidence\2026-11-28-installed-pwa-open\new-v6-baseline\storage-observer.js
+   5:74  error  Empty block statement  no-empty
+  23:21  error  Empty block statement  no-empty
+
+C:\tmp\gym-roadmap-03-current\Validation Evidence\2026-11-28-sync-published-e55\real60\verify-paired-attempt1.mjs
+   6:11   warning  Strings must use singlequote  @stylistic/quotes
+   6:72   warning  Strings must use singlequote  @stylistic/quotes
+   6:121  warning  Strings must use singlequote  @stylistic/quotes
+   7:14   warning  Missing space before =>       @stylistic/arrow-spacing
+   7:21   warning  Missing space after =>        @stylistic/arrow-spacing
+   8:18   warning  Missing space before =>       @stylistic/arrow-spacing
+   8:21   warning  Missing space after =>        @stylistic/arrow-spacing
+  11:501  warning  Missing space before =>       @stylistic/arrow-spacing
+  11:504  warning  Missing space after =>        @stylistic/arrow-spacing
+  11:525  warning  Missing space before =>       @stylistic/arrow-spacing
+  11:528  warning  Missing space after =>        @stylistic/arrow-spacing
+  14:205  warning  Missing space before =>       @stylistic/arrow-spacing
+  14:208  warning  Missing space after =>        @stylistic/arrow-spacing
+  15:20   warning  Missing space before =>       @stylistic/arrow-spacing
+  15:23   warning  Missing space after =>        @stylistic/arrow-spacing
+  15:46   warning  Missing space before =>       @stylistic/arrow-spacing
+  15:49   warning  Missing space after =>        @stylistic/arrow-spacing
+  16:25   warning  Missing space before =>       @stylistic/arrow-spacing
+  16:28   warning  Missing space after =>        @stylistic/arrow-spacing
+  19:165  warning  Missing space before =>       @stylistic/arrow-spacing
+  19:168  warning  Missing space after =>        @stylistic/arrow-spacing
+  19:525  warning  Missing space before =>       @stylistic/arrow-spacing
+  19:528  warning  Missing space after =>        @stylistic/arrow-spacing
+  22:33   warning  Missing space before =>       @stylistic/arrow-spacing
+  22:39   warning  Missing space after =>        @stylistic/arrow-spacing
+  25:105  warning  Missing space before =>       @stylistic/arrow-spacing
+  25:108  warning  Missing space after =>        @stylistic/arrow-spacing
+  26:120  warning  Missing space before =>       @stylistic/arrow-spacing
+  26:123  warning  Missing space after =>        @stylistic/arrow-spacing
+  26:433  warning  Missing space before =>       @stylistic/arrow-spacing
+  26:436  warning  Missing space after =>        @stylistic/arrow-spacing
+  27:167  warning  Missing space before =>       @stylistic/arrow-spacing
+  27:170  warning  Missing space after =>        @stylistic/arrow-spacing
+
+C:\tmp\gym-roadmap-03-current\Validation Evidence\2026-11-28-sync-published-e55\real60\verify-paired.mjs
+   6:11   warning  Strings must use singlequote  @stylistic/quotes
+   6:72   warning  Strings must use singlequote  @stylistic/quotes
+   6:121  warning  Strings must use singlequote  @stylistic/quotes
+   7:14   warning  Missing space before =>       @stylistic/arrow-spacing
+   7:21   warning  Missing space after =>        @stylistic/arrow-spacing
+   8:18   warning  Missing space before =>       @stylistic/arrow-spacing
+   8:21   warning  Missing space after =>        @stylistic/arrow-spacing
+  11:501  warning  Missing space before =>       @stylistic/arrow-spacing
+  11:504  warning  Missing space after =>        @stylistic/arrow-spacing
+  11:525  warning  Missing space before =>       @stylistic/arrow-spacing
+  11:528  warning  Missing space after =>        @stylistic/arrow-spacing
+  14:205  warning  Missing space before =>       @stylistic/arrow-spacing
+  14:208  warning  Missing space after =>        @stylistic/arrow-spacing
+  15:20   warning  Missing space before =>       @stylistic/arrow-spacing
+  15:23   warning  Missing space after =>        @stylistic/arrow-spacing
+  15:46   warning  Missing space before =>       @stylistic/arrow-spacing
+  15:49   warning  Missing space after =>        @stylistic/arrow-spacing
+  16:25   warning  Missing space before =>       @stylistic/arrow-spacing
+  16:28   warning  Missing space after =>        @stylistic/arrow-spacing
+  19:165  warning  Missing space before =>       @stylistic/arrow-spacing
+  19:168  warning  Missing space after =>        @stylistic/arrow-spacing
+  19:612  warning  Missing space before =>       @stylistic/arrow-spacing
+  19:615  warning  Missing space after =>        @stylistic/arrow-spacing
+  22:33   warning  Missing space before =>       @stylistic/arrow-spacing
+  22:39   warning  Missing space after =>        @stylistic/arrow-spacing
+  25:105  warning  Missing space before =>       @stylistic/arrow-spacing
+  25:108  warning  Missing space after =>        @stylistic/arrow-spacing
+  26:120  warning  Missing space before =>       @stylistic/arrow-spacing
+  26:123  warning  Missing space after =>        @stylistic/arrow-spacing
+  26:433  warning  Missing space before =>       @stylistic/arrow-spacing
+  26:436  warning  Missing space after =>        @stylistic/arrow-spacing
+  27:167  warning  Missing space before =>       @stylistic/arrow-spacing
+  27:170  warning  Missing space after =>        @stylistic/arrow-spacing
+
+✖ 155 problems (6 errors, 149 warnings)
+  2 errors and 147 warnings potentially fixable with the `--fix` option.

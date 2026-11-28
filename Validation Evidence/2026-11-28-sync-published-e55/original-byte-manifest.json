@@ -64,14 +64,18 @@
       "rawSha256": "bd5d68851aa79cd96a3a4b1937a9b39a7e3f10a07f0557458febdfb09e430e19"
     },
     {
-      "path": "real60/verify-paired.mjs",
+      "path": "real60/verify-paired.mjs.txt",
       "bytes": 7142,
-      "rawSha256": "b2b827a3b58f4162c5767fc4d1b5a349e8d1559b319bec7e7b36158dde3156bd"
+      "rawSha256": "b2b827a3b58f4162c5767fc4d1b5a349e8d1559b319bec7e7b36158dde3156bd",
+      "originalFileName": "real60/verify-paired.mjs",
+      "archivalRepresentation": "Unchanged original script bytes stored as text, not a repository executable"
     },
     {
-      "path": "real60/verify-paired-attempt1.mjs",
+      "path": "real60/verify-paired-attempt1.mjs.txt",
       "bytes": 7055,
-      "rawSha256": "42e1f9e8960e0b3138f47407e2162b7dee812667b9e9bbc8b6210220a25d8ddd"
+      "rawSha256": "42e1f9e8960e0b3138f47407e2162b7dee812667b9e9bbc8b6210220a25d8ddd",
+      "originalFileName": "real60/verify-paired-attempt1.mjs",
+      "archivalRepresentation": "Unchanged original script bytes stored as text, not a repository executable"
     },
     {
       "path": "real60/root-verification-attempt1.txt",
