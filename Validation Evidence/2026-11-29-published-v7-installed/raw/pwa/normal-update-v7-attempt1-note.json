@@ -1,0 +1,8 @@
+{
+  "recordedAt": "2026-11-28T22:43:07.444Z",
+  "result": "failed",
+  "original": "C:/tmp/gym-pwa-retained-v6-920e146d-ec37-4fe5-a821-636239236594-qa/normal-update-v7-result.json",
+  "sha256": "ccf7bc5b41fc5f032f081301e16d9bc6e08a7f149cb7b7a9a8a96a35ea74484e",
+  "observation": "Initial actual standalonev6 retained exact original draft and all visible validated controls. Public update button invokes native confirm at reviewed app.js1884; original helper did not listen/handle it, Runtime.evaluate timed out and failure snapshot was blocked. No post-update state established.",
+  "correction": "New helper only handles an armed exact expected confirm on its own page/session. Preserve profile and original failed result; no reseed, reinstatement, source change or deadline increase."
+}

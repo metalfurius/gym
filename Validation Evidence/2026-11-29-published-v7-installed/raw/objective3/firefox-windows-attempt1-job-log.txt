@@ -1,0 +1,331 @@
+﻿2026-11-28T22:18:16.3105662Z Current runner version: '2.338.2'
+2026-11-28T22:18:16.3141504Z ##[group]Runner Image Provisioner
+2026-11-28T22:18:16.3142844Z Hosted Compute Agent
+2026-11-28T22:18:16.3143865Z Version: 20261111.635
+2026-11-28T22:18:16.3144921Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-11-28T22:18:16.3146162Z Build Date: 2026-11-11T01:49:01Z
+2026-11-28T22:18:16.3147277Z Worker ID: {a6908ae6-6a26-499d-9141-916803752845}
+2026-11-28T22:18:16.3148873Z Region: eastus
+2026-11-28T22:18:16.3149681Z Cloud: Azure
+2026-11-28T22:18:16.3150479Z ##[endgroup]
+2026-11-28T22:18:16.3152666Z ##[group]Operating System
+2026-11-28T22:18:16.3153723Z Microsoft Windows Server 2025
+2026-11-28T22:18:16.3154815Z 10.0.26100
+2026-11-28T22:18:16.3155602Z Datacenter
+2026-11-28T22:18:16.3156481Z ##[endgroup]
+2026-11-28T22:18:16.3157309Z ##[group]Runner Image
+2026-11-28T22:18:16.3158257Z Image: windows-2025-vs2026
+2026-11-28T22:18:16.3159293Z Version: 20261123.321.1
+2026-11-28T22:18:16.3161767Z Included Software: https://github.com/actions/runner-images/blob/win25-vs2026/20261123.321/images/windows/Windows2025-VS2026-Readme.md
+2026-11-28T22:18:16.3164858Z Image Release: https://github.com/actions/runner-images/releases/tag/win25-vs2026%2F20261123.321
+2026-11-28T22:18:16.3166683Z ##[endgroup]
+2026-11-28T22:18:16.3168934Z ##[group]GITHUB_TOKEN Permissions
+2026-11-28T22:18:16.3171474Z Contents: read
+2026-11-28T22:18:16.3172465Z Metadata: read
+2026-11-28T22:18:16.3173426Z ##[endgroup]
+2026-11-28T22:18:16.3176223Z Secret source: Actions
+2026-11-28T22:18:16.3177583Z Cache mode: write
+2026-11-28T22:18:16.3178750Z Prepare workflow directory
+2026-11-28T22:18:16.3784753Z Prepare all required actions
+2026-11-28T22:18:16.3853848Z Getting action download info
+2026-11-28T22:18:16.5378065Z Download action repository 'actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803' (SHA:d23441a48e516b6c34aea4fa41551a30e30af803)
+2026-11-28T22:18:16.6761014Z Download action repository 'actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38' (SHA:249970729cb0ef3589644e2896645e5dc5ba9c38)
+2026-11-28T22:18:16.8459075Z Download action repository 'actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f' (SHA:b7c566a772e6b6bfb58ed0dc250532a479d7789f)
+2026-11-28T22:18:17.1613909Z Complete job name: Browser / windows-2025 / upgrade-firefox
+2026-11-28T22:18:17.3064451Z ##[group]Run actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+2026-11-28T22:18:17.3065730Z with:
+2026-11-28T22:18:17.3066174Z   repository: metalfurius/gym
+2026-11-28T22:18:17.3070886Z   token: ***
+2026-11-28T22:18:17.3071326Z   ssh-strict: true
+2026-11-28T22:18:17.3071754Z   ssh-user: git
+2026-11-28T22:18:17.3072338Z   persist-credentials: true
+2026-11-28T22:18:17.3072951Z   clean: true
+2026-11-28T22:18:17.3073393Z   sparse-checkout-cone-mode: true
+2026-11-28T22:18:17.3073915Z   fetch-depth: 1
+2026-11-28T22:18:17.3074338Z   fetch-tags: false
+2026-11-28T22:18:17.3074777Z   show-progress: true
+2026-11-28T22:18:17.3075213Z   lfs: false
+2026-11-28T22:18:17.3075665Z   submodules: false
+2026-11-28T22:18:17.3076126Z   set-safe-directory: true
+2026-11-28T22:18:17.3076637Z   allow-unsafe-pr-checkout: false
+2026-11-28T22:18:17.3077425Z env:
+2026-11-28T22:18:17.3077849Z   NUMERIC_SMOKE_BROWSER: firefox
+2026-11-28T22:18:17.3078368Z ##[endgroup]
+2026-11-28T22:18:17.4587933Z Syncing repository: metalfurius/gym
+2026-11-28T22:18:17.4590734Z ##[group]Getting Git version info
+2026-11-28T22:18:17.4591548Z Working directory is 'D:\a\gym\gym'
+2026-11-28T22:18:17.5563255Z [command]"C:\Program Files\Git\bin\git.exe" version
+2026-11-28T22:18:17.8616955Z git version 2.56.1.windows.1
+2026-11-28T22:18:17.8668498Z ##[endgroup]
+2026-11-28T22:18:17.8688010Z Temporarily overriding HOME='D:\a\_temp\c1cdd3af-0a7e-4553-bd36-6b0e68770a17' before making global git config changes
+2026-11-28T22:18:17.8689885Z Adding repository directory to the temporary git global config as a safe directory
+2026-11-28T22:18:17.8761538Z [command]"C:\Program Files\Git\bin\git.exe" config --global --add safe.directory D:\a\gym\gym
+2026-11-28T22:18:17.9330680Z Deleting the contents of 'D:\a\gym\gym'
+2026-11-28T22:18:17.9336917Z ##[group]Determining repository object format
+2026-11-28T22:18:17.9339987Z ##[endgroup]
+2026-11-28T22:18:17.9341467Z ##[group]Initializing the repository
+2026-11-28T22:18:17.9349114Z [command]"C:\Program Files\Git\bin\git.exe" init D:\a\gym\gym
+2026-11-28T22:18:18.0099241Z Initialized empty Git repository in D:/a/gym/gym/.git/
+2026-11-28T22:18:18.0161105Z [command]"C:\Program Files\Git\bin\git.exe" remote add origin https://github.com/metalfurius/gym
+2026-11-28T22:18:18.0845824Z ##[endgroup]
+2026-11-28T22:18:18.0847357Z ##[group]Disabling automatic garbage collection
+2026-11-28T22:18:18.0855622Z [command]"C:\Program Files\Git\bin\git.exe" config --local gc.auto 0
+2026-11-28T22:18:18.1224167Z ##[endgroup]
+2026-11-28T22:18:18.1226131Z ##[group]Setting up auth
+2026-11-28T22:18:18.1227338Z Removing SSH command configuration
+2026-11-28T22:18:18.1237126Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-11-28T22:18:18.1611363Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-11-28T22:18:19.4826188Z Removing HTTP extra header
+2026-11-28T22:18:19.4836214Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-11-28T22:18:19.5210861Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-11-28T22:18:20.0799969Z Removing includeIf entries pointing to credentials config files
+2026-11-28T22:18:20.0813104Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-11-28T22:18:20.1187539Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-11-28T22:18:20.6244584Z [command]"C:\Program Files\Git\bin\git.exe" config --file D:\a\_temp\git-credentials-898f7a99-0bdb-4fa0-bcb6-638556c11c19.config http.https://github.com/.extraheader "AUTHORIZATION: basic ***"
+2026-11-28T22:18:20.6617255Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:D:/a/gym/gym/.git.path D:\a\_temp\git-credentials-898f7a99-0bdb-4fa0-bcb6-638556c11c19.config
+2026-11-28T22:18:20.7003300Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:D:/a/gym/gym/.git/worktrees/*.path D:\a\_temp\git-credentials-898f7a99-0bdb-4fa0-bcb6-638556c11c19.config
+2026-11-28T22:18:20.7439593Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:/github/workspace/.git.path /github/runner_temp/git-credentials-898f7a99-0bdb-4fa0-bcb6-638556c11c19.config
+2026-11-28T22:18:20.7817688Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:/github/workspace/.git/worktrees/*.path /github/runner_temp/git-credentials-898f7a99-0bdb-4fa0-bcb6-638556c11c19.config
+2026-11-28T22:18:20.8196728Z ##[endgroup]
+2026-11-28T22:18:20.8197471Z ##[group]Fetching the repository
+2026-11-28T22:18:20.8210990Z [command]"C:\Program Files\Git\bin\git.exe" -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +9418aa158487737bc499c0e2876f496f405ae760:refs/remotes/pull/111/merge
+2026-11-28T22:18:25.9746870Z From https://github.com/metalfurius/gym
+2026-11-28T22:18:25.9747618Z  * [new ref]         9418aa158487737bc499c0e2876f496f405ae760 -> pull/111/merge
+2026-11-28T22:18:25.9795782Z ##[endgroup]
+2026-11-28T22:18:25.9796623Z ##[group]Determining the checkout info
+2026-11-28T22:18:25.9797972Z ##[endgroup]
+2026-11-28T22:18:25.9807767Z [command]"C:\Program Files\Git\bin\git.exe" sparse-checkout disable
+2026-11-28T22:18:26.0350609Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset-all extensions.worktreeConfig
+2026-11-28T22:18:26.0728510Z ##[group]Checking out the ref
+2026-11-28T22:18:26.0736428Z [command]"C:\Program Files\Git\bin\git.exe" checkout --progress --force refs/remotes/pull/111/merge
+2026-11-28T22:18:27.1392982Z Updating files:  63% (1246/1969)
+2026-11-28T22:18:27.1453418Z Updating files:  64% (1261/1969)
+2026-11-28T22:18:27.1514602Z Updating files:  65% (1280/1969)
+2026-11-28T22:18:27.1603241Z Updating files:  66% (1300/1969)
+2026-11-28T22:18:27.1713787Z Updating files:  67% (1320/1969)
+2026-11-28T22:18:27.2167459Z Updating files:  68% (1339/1969)
+2026-11-28T22:18:27.2369952Z Updating files:  69% (1359/1969)
+2026-11-28T22:18:27.2830908Z Updating files:  70% (1379/1969)
+2026-11-28T22:18:27.2885511Z Updating files:  71% (1398/1969)
+2026-11-28T22:18:27.2974735Z Updating files:  72% (1418/1969)
+2026-11-28T22:18:27.3082722Z Updating files:  73% (1438/1969)
+2026-11-28T22:18:27.3427668Z Updating files:  74% (1458/1969)
+2026-11-28T22:18:27.3680677Z Updating files:  75% (1477/1969)
+2026-11-28T22:18:27.3904880Z Updating files:  76% (1497/1969)
+2026-11-28T22:18:27.3987098Z Updating files:  77% (1517/1969)
+2026-11-28T22:18:27.4085955Z Updating files:  78% (1536/1969)
+2026-11-28T22:18:27.4313626Z Updating files:  79% (1556/1969)
+2026-11-28T22:18:27.4457466Z Updating files:  80% (1576/1969)
+2026-11-28T22:18:27.4570970Z Updating files:  81% (1595/1969)
+2026-11-28T22:18:27.4696420Z Updating files:  82% (1615/1969)
+2026-11-28T22:18:27.5064813Z Updating files:  83% (1635/1969)
+2026-11-28T22:18:27.5139828Z Updating files:  84% (1654/1969)
+2026-11-28T22:18:27.5199904Z Updating files:  85% (1674/1969)
+2026-11-28T22:18:27.5263777Z Updating files:  86% (1694/1969)
+2026-11-28T22:18:27.5316172Z Updating files:  87% (1714/1969)
+2026-11-28T22:18:27.5379253Z Updating files:  88% (1733/1969)
+2026-11-28T22:18:27.5435716Z Updating files:  89% (1753/1969)
+2026-11-28T22:18:27.5483631Z Updating files:  90% (1773/1969)
+2026-11-28T22:18:27.5556905Z Updating files:  91% (1792/1969)
+2026-11-28T22:18:27.5615982Z Updating files:  92% (1812/1969)
+2026-11-28T22:18:27.5670022Z Updating files:  93% (1832/1969)
+2026-11-28T22:18:27.5733662Z Updating files:  94% (1851/1969)
+2026-11-28T22:18:27.5792677Z Updating files:  95% (1871/1969)
+2026-11-28T22:18:27.5840675Z Updating files:  96% (1891/1969)
+2026-11-28T22:18:27.5894727Z Updating files:  97% (1910/1969)
+2026-11-28T22:18:27.5954619Z Updating files:  98% (1930/1969)
+2026-11-28T22:18:27.6005702Z Updating files:  99% (1950/1969)
+2026-11-28T22:18:27.6006253Z Updating files: 100% (1969/1969)
+2026-11-28T22:18:27.6006728Z Updating files: 100% (1969/1969), done.
+2026-11-28T22:18:27.6126133Z Note: switching to 'refs/remotes/pull/111/merge'.
+2026-11-28T22:18:27.6126722Z 
+2026-11-28T22:18:27.6127063Z You are in 'detached HEAD' state. You can look around, make experimental
+2026-11-28T22:18:27.6127861Z changes and commit them, and you can discard any commits you make in this
+2026-11-28T22:18:27.6129159Z state without impacting any branches by switching back to a branch.
+2026-11-28T22:18:27.6129665Z 
+2026-11-28T22:18:27.6129984Z If you want to create a new branch to retain commits you create, you may
+2026-11-28T22:18:27.6130484Z do so (now or later) by using -c with the switch command. Example:
+2026-11-28T22:18:27.6130737Z 
+2026-11-28T22:18:27.6130837Z   git switch -c <new-branch-name>
+2026-11-28T22:18:27.6131006Z 
+2026-11-28T22:18:27.6131090Z Or undo this operation with:
+2026-11-28T22:18:27.6131240Z 
+2026-11-28T22:18:27.6131308Z   git switch -
+2026-11-28T22:18:27.6131419Z 
+2026-11-28T22:18:27.6131621Z Turn off this advice by setting config variable advice.detachedHead to false
+2026-11-28T22:18:27.6132203Z 
+2026-11-28T22:18:27.6132653Z HEAD is now at 9418aa1 Merge 1fb4f899158040d4426321be655eedf8b54340ad into affa033a845b38fffd2c153e2203dc0c06124bea
+2026-11-28T22:18:27.6364997Z ##[endgroup]
+2026-11-28T22:18:27.6849863Z [command]"C:\Program Files\Git\bin\git.exe" log -1 --format=%H
+2026-11-28T22:18:27.7201461Z 9418aa158487737bc499c0e2876f496f405ae760
+2026-11-28T22:18:27.7680614Z ##[group]Run actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+2026-11-28T22:18:27.7681334Z with:
+2026-11-28T22:18:27.7681525Z   node-version: 22
+2026-11-28T22:18:27.7681713Z   cache: npm
+2026-11-28T22:18:27.7681892Z   check-latest: false
+2026-11-28T22:18:27.7685088Z   token: ***
+2026-11-28T22:18:27.7685311Z   package-manager-cache: true
+2026-11-28T22:18:27.7685528Z env:
+2026-11-28T22:18:27.7685694Z   NUMERIC_SMOKE_BROWSER: firefox
+2026-11-28T22:18:27.7685909Z ##[endgroup]
+2026-11-28T22:18:27.9540739Z Found in cache @ C:\hostedtoolcache\windows\node\22.23.5\x64
+2026-11-28T22:18:27.9546745Z ##[group]Environment details
+2026-11-28T22:18:32.0868869Z node: v22.23.5
+2026-11-28T22:18:32.0869304Z npm: 10.9.9
+2026-11-28T22:18:32.0869534Z yarn: 1.22.22
+2026-11-28T22:18:32.0870685Z ##[endgroup]
+2026-11-28T22:18:32.1610017Z [command]C:\Windows\system32\cmd.exe /D /S /C "C:\hostedtoolcache\windows\node\22.23.5\x64\npm.cmd config get cache"
+2026-11-28T22:18:32.6729763Z C:\npm\cache
+2026-11-28T22:18:32.9118030Z Cache hit for: node-cache-Windows-x64-npm-a5be4e66b4238c7301c808d70dc4b0e5605b070cd1d427165308b502404ce9f4
+2026-11-28T22:18:33.1346056Z Received 18968383 of 18968383 (100.0%), 104.0 MBs/sec
+2026-11-28T22:18:33.1347730Z Cache Size: ~18 MB (18968383 B)
+2026-11-28T22:18:33.1373929Z [command]"C:\Program Files\Git\usr\bin\tar.exe" -xf D:/a/_temp/2b801006-8465-4924-9fc8-eee4aca1284b/cache.tzst -P -C D:/a/gym/gym --force-local --use-compress-program "zstd -d"
+2026-11-28T22:18:35.2066244Z Cache restored successfully
+2026-11-28T22:18:35.2094644Z Cache restored from key: node-cache-Windows-x64-npm-a5be4e66b4238c7301c808d70dc4b0e5605b070cd1d427165308b502404ce9f4
+2026-11-28T22:18:35.2417022Z ##[group]Run npm ci
+2026-11-28T22:18:35.2417324Z [36;1mnpm ci[0m
+2026-11-28T22:18:35.2985787Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-11-28T22:18:35.2986185Z env:
+2026-11-28T22:18:35.2986374Z   NUMERIC_SMOKE_BROWSER: firefox
+2026-11-28T22:18:35.2986621Z ##[endgroup]
+2026-11-28T22:18:39.5036184Z npm warn deprecated whatwg-encoding@3.1.1: Use @exodus/bytes instead for a more spec-conformant and faster implementation
+2026-11-28T22:18:41.2093435Z npm warn deprecated glob@10.5.0: Old versions of glob are not supported, and contain widely publicized security vulnerabilities, which have been fixed in the current version. Please update. Support for old versions may be purchased (at exorbitant rates) by contacting i@izs.me
+2026-11-28T22:18:43.7184991Z 
+2026-11-28T22:18:43.7185998Z added 400 packages, and audited 401 packages in 8s
+2026-11-28T22:18:43.7186511Z 
+2026-11-28T22:18:43.7186805Z 75 packages are looking for funding
+2026-11-28T22:18:43.7187391Z   run `npm fund` for details
+2026-11-28T22:18:43.7644023Z 
+2026-11-28T22:18:43.7644783Z 18 moderate severity vulnerabilities
+2026-11-28T22:18:43.7645128Z 
+2026-11-28T22:18:43.7645436Z To address issues that do not require attention, run:
+2026-11-28T22:18:43.7645962Z   npm audit fix
+2026-11-28T22:18:43.7646152Z 
+2026-11-28T22:18:43.7646486Z To address all issues (including breaking changes), run:
+2026-11-28T22:18:43.7647019Z   npm audit fix --force
+2026-11-28T22:18:43.7647169Z 
+2026-11-28T22:18:43.7647282Z Run `npm audit` for details.
+2026-11-28T22:18:45.8894289Z ##[group]Run node scripts/install-smoke-browser.mjs firefox
+2026-11-28T22:18:45.8894811Z [36;1mnode scripts/install-smoke-browser.mjs firefox[0m
+2026-11-28T22:18:45.8969057Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-11-28T22:18:45.8969671Z env:
+2026-11-28T22:18:45.8969964Z   NUMERIC_SMOKE_BROWSER: firefox
+2026-11-28T22:18:45.8970705Z   BROWSER_SMOKE_INSTALL_RECEIPT: D:\a\_temp/gym-browser-gates/upgrade-firefox/browser-install.json
+2026-11-28T22:18:45.8971628Z   BROWSER_SMOKE_CACHE_DIR: D:\a\_temp/gym-smoke-browser-runtimes
+2026-11-28T22:18:45.8972174Z ##[endgroup]
+2026-11-28T22:18:53.6797916Z {"browser":"firefox","version":"160.0.1","executable":"D:\\a\\_temp\\gym-smoke-browser-runtimes\\firefox-160.0.1-win32-768e29619f34\\core\\firefox.exe","archiveSha256":"768e29619f3463c157f20c5ab1e4d480acfb0d84f1a39ee60ef3151fed91ceb2"}
+2026-11-28T22:18:53.8084623Z ##[group]Run npm run test:e2e:upgrade:firefox
+2026-11-28T22:18:53.8085030Z [36;1mnpm run test:e2e:upgrade:firefox[0m
+2026-11-28T22:18:53.8154197Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-11-28T22:18:53.8154545Z env:
+2026-11-28T22:18:53.8154736Z   NUMERIC_SMOKE_BROWSER: firefox
+2026-11-28T22:18:53.8155201Z   FIREFOX_PATH: D:\a\_temp\gym-smoke-browser-runtimes\firefox-160.0.1-win32-768e29619f34\core\firefox.exe
+2026-11-28T22:18:53.8155708Z   FIREFOX_EXPECTED_VERSION: 160.0.1
+2026-11-28T22:18:53.8156068Z   BROWSER_SMOKE_EVIDENCE_DIR: D:\a\_temp/gym-browser-gates/upgrade-firefox
+2026-11-28T22:18:53.8156538Z   UPGRADE_SMOKE_EVIDENCE_DIR: D:\a\_temp/gym-browser-gates/upgrade-firefox
+2026-11-28T22:18:53.8156907Z ##[endgroup]
+2026-11-28T22:18:54.5377757Z 
+2026-11-28T22:18:54.5378423Z > my-workout-tracker@1.0.2 test:e2e:upgrade:firefox
+2026-11-28T22:18:54.5379175Z > node scripts/browser-upgrade-smoke-firefox.mjs
+2026-11-28T22:18:54.5379526Z 
+2026-11-28T22:18:54.7186882Z [browser-upgrade-smoke] build-isolated-releases
+2026-11-28T22:19:01.2382675Z [browser-upgrade-smoke-firefox] Error: Firefox has no owned browsing context
+2026-11-28T22:19:01.2383474Z Owned firefox stderr:
+2026-11-28T22:19:01.2383945Z *** You are running in headless mode.
+2026-11-28T22:19:01.2385473Z [Parent 5256, IPC I/O Parent] WARNING: Failed to launch socket subprocess @SB::LA::SpawnTarget (Error:-2147024809): file checkouts\gecko\ipc\glue\GeckoChildProcessHost.cpp:978
+2026-11-28T22:19:01.2387549Z [Parent 5256, IPC I/O Parent] WARNING: Failed to launch socket subprocess @SB::LA::SpawnTarget (Error:-2147024809): file checkouts\gecko\ipc\glue\GeckoChildProcessHost.cpp:978
+2026-11-28T22:19:01.2388895Z [Parent 5256, IPC I/O Parent] WARNING: Failed to launch socket subprocess @SB::LA::SpawnTarget (Error:-2147024809): file checkouts\gecko\ipc\glue\GeckoChildProcessHost.cpp:978
+2026-11-28T22:19:01.2390234Z [Parent 5256, IPC I/O Parent] WARNING: Failed to launch socket subprocess @SB::LA::SpawnTarget (Error:-2147024809): file checkouts\gecko\ipc\glue\GeckoChildProcessHost.cpp:978
+2026-11-28T22:19:01.2391761Z [Parent 5256, IPC I/O Parent] WARNING: Failed to launch socket subprocess @SB::LA::SpawnTarget (Error:-2147024809): file checkouts\gecko\ipc\glue\GeckoChildProcessHost.cpp:978
+2026-11-28T22:19:01.2393044Z [Parent 5256, IPC I/O Parent] WARNING: Failed to launch socket subprocess @SB::LA::SpawnTarget (Error:-2147024809): file checkouts\gecko\ipc\glue\GeckoChildProcessHost.cpp:978
+2026-11-28T22:19:01.2394323Z [Parent 5256, IPC I/O Parent] WARNING: Failed to launch socket subprocess @SB::LA::SpawnTarget (Error:-2147024809): file checkouts\gecko\ipc\glue\GeckoChildProcessHost.cpp:978
+2026-11-28T22:19:01.2395073Z Dynamically enable window occlusion 0
+2026-11-28T22:19:01.2395770Z WebDriver BiDi listening on ws://127.0.0.1:52763
+2026-11-28T22:19:01.2397382Z [Parent 5256, IPC I/O Parent] WARNING: Failed to launch tab subprocess @SB::LA::SpawnTarget (Error:-2147024809): file checkouts\gecko\ipc\glue\GeckoChildProcessHost.cpp:978
+2026-11-28T22:19:01.2399708Z JavaScript error: resource://gre/modules/SanityTestChecks.sys.mjs, line 441: TypeError: can't access property "addMessageListener", mm is null
+2026-11-28T22:19:01.2402042Z [Parent 5256, IPC I/O Parent] WARNING: Failed to launch tab subprocess @SB::LA::SpawnTarget (Error:-2147024809): file checkouts\gecko\ipc\glue\GeckoChildProcessHost.cpp:978
+2026-11-28T22:19:01.2404508Z [Parent 5256, IPC I/O Parent] WARNING: Failed to launch tab subprocess @SB::LA::SpawnTarget (Error:-2147024809): file checkouts\gecko\ipc\glue\GeckoChildProcessHost.cpp:978
+2026-11-28T22:19:01.2409803Z [Parent 5256, IPC I/O Parent] WARNING: Failed to launch tab subprocess @SB::LA::SpawnTarget (Error:-2147024809): file checkouts\gecko\ipc\glue\GeckoChildProcessHost.cpp:978
+2026-11-28T22:19:01.2417046Z [Parent 5256, IPC I/O Parent] WARNING: Failed to launch tab subprocess @SB::LA::SpawnTarget (Error:-2147024809): file checkouts\gecko\ipc\glue\GeckoChildProcessHost.cpp:978
+2026-11-28T22:19:01.2419518Z [Parent 5256, IPC I/O Parent] WARNING: Failed to launch tab subprocess @SB::LA::SpawnTarget (Error:-2147024809): file checkouts\gecko\ipc\glue\GeckoChildProcessHost.cpp:978
+2026-11-28T22:19:01.2421919Z [Parent 5256, IPC I/O Parent] WARNING: Failed to launch tab subprocess @SB::LA::SpawnTarget (Error:-2147024809): file checkouts\gecko\ipc\glue\GeckoChildProcessHost.cpp:978
+2026-11-28T22:19:01.2424143Z JavaScript error: resource://gre/modules/ExtensionParent.sys.mjs, line 2066: TypeError: can't access property "addMessageListener", messageManager is null
+2026-11-28T22:19:01.2426391Z JavaScript error: resource://gre/modules/ExtensionParent.sys.mjs, line 2066: TypeError: can't access property "addMessageListener", messageManager is null
+2026-11-28T22:19:01.2429117Z JavaScript error: resource://gre/modules/ExtensionParent.sys.mjs, line 2066: TypeError: can't access property "addMessageListener", messageManager is null
+2026-11-28T22:19:01.2432483Z JavaScript error: resource://gre/modules/ExtensionParent.sys.mjs, line 2066: TypeError: can't access property "addMessageListener", messageManager is null
+2026-11-28T22:19:01.2435520Z JavaScript error: resource://gre/modules/ExtensionParent.sys.mjs, line 2066: TypeError: can't access property "addMessageListener", messageManager is null
+2026-11-28T22:19:01.2436831Z JavaScript error: resource://gre/modules/ExtensionParent.sys.mjs, line 2066: TypeError: can't access property "addMessageListener", messageManager is null
+2026-11-28T22:19:01.2438110Z [Parent 5256, IPC I/O Parent] WARNING: Failed to launch tab subprocess @SB::LA::SpawnTarget (Error:-2147024809): file checkouts\gecko\ipc\glue\GeckoChildProcessHost.cpp:978
+2026-11-28T22:19:01.2439432Z [Parent 5256, IPC I/O Parent] WARNING: Failed to launch utility subprocess @SB::LA::SpawnTarget (Error:-2147024809): file checkouts\gecko\ipc\glue\GeckoChildProcessHost.cpp:978
+2026-11-28T22:19:01.2440576Z [ERROR shell_windows::taskbar::shortcut] Error matching shortcut: Error { code: HRESULT(0x80004005), message: "Unspecified error" }
+2026-11-28T22:19:01.2441945Z [Parent 5256, IPC I/O Parent] WARNING: Failed to launch tab subprocess @SB::LA::SpawnTarget (Error:-2147024809): file checkouts\gecko\ipc\glue\GeckoChildProcessHost.cpp:978
+2026-11-28T22:19:01.2443639Z JavaScript error: chrome://global/content/elements/browser-custom-element.mjs, line 1108: NS_ERROR_UNEXPECTED: Component returned failure code: 0x8000ffff (NS_ERROR_UNEXPECTED) [nsIScriptSecurityManager.getLoadContextContentPrincipal]
+2026-11-28T22:19:01.2446298Z JavaScript error: resource://nimbus/lib/SharedDataMap.sys.mjs, line 247: Error: SharedDataMap: in shutdown
+2026-11-28T22:19:01.2448035Z [ERROR shell_windows::taskbar::shortcut] Error matching shortcut: Error { code: HRESULT(0x80004005), message: "Unspecified error" }
+2026-11-28T22:19:01.2449251Z JavaScript error: resource://nimbus/lib/SharedDataMap.sys.mjs, line 247: Error: SharedDataMap: in shutdown
+2026-11-28T22:19:01.2450541Z JavaScript error: moz-src:///toolkit/components/search/SearchService.sys.mjs, line 1652: Error: Abandoning search service init due to shutting down
+2026-11-28T22:19:01.2451681Z JavaScript error: moz-src:///toolkit/components/search/SearchService.sys.mjs, line 1652: Error: Abandoning search service init due to shutting down
+2026-11-28T22:19:01.2452727Z [ERROR shell_windows::taskbar::shortcut] Error matching shortcut: Error { code: HRESULT(0x80004005), message: "Unspecified error" }
+2026-11-28T22:19:01.2453872Z JavaScript error: resource://messaging-system/lib/SpecialMessageActions.sys.mjs, line 891: TypeError: can't access property "documentGlobal", browser is undefined
+2026-11-28T22:19:01.2454493Z 
+2026-11-28T22:19:01.2454778Z     at openSmokeBrowser (file:///D:/a/gym/gym/scripts/browser-smoke-driver.mjs:113:29)
+2026-11-28T22:19:01.2455629Z     at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+2026-11-28T22:19:01.2456268Z     at async runUpgradeSmoke (file:///D:/a/gym/gym/scripts/browser-upgrade-smoke.mjs:443:19)
+2026-11-28T22:19:01.3148309Z ##[error]Process completed with exit code 1.
+2026-11-28T22:19:01.3360961Z ##[group]Run actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+2026-11-28T22:19:01.3361430Z with:
+2026-11-28T22:19:01.3361803Z   name: browser-windows-2025-upgrade-firefox-9418aa158487737bc499c0e2876f496f405ae760-1
+2026-11-28T22:19:01.3362309Z   path: D:\a\_temp/gym-browser-gates/upgrade-firefox
+2026-11-28T22:19:01.3362609Z   if-no-files-found: error
+2026-11-28T22:19:01.3362824Z   compression-level: 6
+2026-11-28T22:19:01.3363016Z   overwrite: false
+2026-11-28T22:19:01.3363212Z   include-hidden-files: false
+2026-11-28T22:19:01.3363418Z env:
+2026-11-28T22:19:01.3363587Z   NUMERIC_SMOKE_BROWSER: firefox
+2026-11-28T22:19:01.3364036Z   FIREFOX_PATH: D:\a\_temp\gym-smoke-browser-runtimes\firefox-160.0.1-win32-768e29619f34\core\firefox.exe
+2026-11-28T22:19:01.3364537Z   FIREFOX_EXPECTED_VERSION: 160.0.1
+2026-11-28T22:19:01.3364768Z ##[endgroup]
+2026-11-28T22:19:01.5314090Z With the provided path, there will be 3 files uploaded
+2026-11-28T22:19:01.5319574Z Artifact name is valid!
+2026-11-28T22:19:01.5320985Z Root directory input is valid!
+2026-11-28T22:19:01.7450211Z Beginning upload of artifact content to blob storage
+2026-11-28T22:19:01.8140818Z Uploaded bytes 3565
+2026-11-28T22:19:01.8277988Z Finished uploading artifact content to blob storage!
+2026-11-28T22:19:01.8279804Z SHA256 digest of uploaded artifact zip is 0d6e27f8c893d5947251e194a0977fcf96f70a956ae5edb75b4ff2ad300582db
+2026-11-28T22:19:01.8282970Z Finalizing artifact upload
+2026-11-28T22:19:02.1522405Z Artifact browser-windows-2025-upgrade-firefox-9418aa158487737bc499c0e2876f496f405ae760-1.zip successfully finalized. Artifact ID 15283558236
+2026-11-28T22:19:02.1525089Z Artifact browser-windows-2025-upgrade-firefox-9418aa158487737bc499c0e2876f496f405ae760-1 has been successfully uploaded! Final size is 3565 bytes. Artifact ID is 15283558236
+2026-11-28T22:19:02.1532060Z Artifact download URL: https://github.com/metalfurius/gym/actions/runs/46195962672/artifacts/15283558236
+2026-11-28T22:19:02.2156852Z Post job cleanup.
+2026-11-28T22:19:02.5601856Z [command]"C:\Program Files\Git\bin\git.exe" version
+2026-11-28T22:19:02.6190037Z git version 2.56.1.windows.1
+2026-11-28T22:19:02.6268943Z Temporarily overriding HOME='D:\a\_temp\6a4eb783-dfb5-4936-bbfa-ea95a6334087' before making global git config changes
+2026-11-28T22:19:02.6270475Z Adding repository directory to the temporary git global config as a safe directory
+2026-11-28T22:19:02.6281373Z [command]"C:\Program Files\Git\bin\git.exe" config --global --add safe.directory D:\a\gym\gym
+2026-11-28T22:19:02.6807386Z Removing SSH command configuration
+2026-11-28T22:19:02.6822341Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-11-28T22:19:02.7288030Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-11-28T22:19:03.3547113Z Removing HTTP extra header
+2026-11-28T22:19:03.3556917Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-11-28T22:19:03.3942908Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-11-28T22:19:04.0251229Z Removing includeIf entries pointing to credentials config files
+2026-11-28T22:19:04.0263690Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-11-28T22:19:04.0604729Z includeif.gitdir:D:/a/gym/gym/.git.path
+2026-11-28T22:19:04.0605328Z includeif.gitdir:D:/a/gym/gym/.git/worktrees/*.path
+2026-11-28T22:19:04.0605903Z includeif.gitdir:/github/workspace/.git.path
+2026-11-28T22:19:04.0606944Z includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-11-28T22:19:04.0646578Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:D:/a/gym/gym/.git.path
+2026-11-28T22:19:04.0983573Z D:\a\_temp\git-credentials-898f7a99-0bdb-4fa0-bcb6-638556c11c19.config
+2026-11-28T22:19:04.1026509Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:D:/a/gym/gym/.git.path D:\a\_temp\git-credentials-898f7a99-0bdb-4fa0-bcb6-638556c11c19.config
+2026-11-28T22:19:04.1403595Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:D:/a/gym/gym/.git/worktrees/*.path
+2026-11-28T22:19:04.1736895Z D:\a\_temp\git-credentials-898f7a99-0bdb-4fa0-bcb6-638556c11c19.config
+2026-11-28T22:19:04.1776963Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:D:/a/gym/gym/.git/worktrees/*.path D:\a\_temp\git-credentials-898f7a99-0bdb-4fa0-bcb6-638556c11c19.config
+2026-11-28T22:19:04.2151327Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:/github/workspace/.git.path
+2026-11-28T22:19:04.2540822Z /github/runner_temp/git-credentials-898f7a99-0bdb-4fa0-bcb6-638556c11c19.config
+2026-11-28T22:19:04.2584301Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:/github/workspace/.git.path /github/runner_temp/git-credentials-898f7a99-0bdb-4fa0-bcb6-638556c11c19.config
+2026-11-28T22:19:04.2989431Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-11-28T22:19:04.3330580Z /github/runner_temp/git-credentials-898f7a99-0bdb-4fa0-bcb6-638556c11c19.config
+2026-11-28T22:19:04.3372131Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:/github/workspace/.git/worktrees/*.path /github/runner_temp/git-credentials-898f7a99-0bdb-4fa0-bcb6-638556c11c19.config
+2026-11-28T22:19:04.3754594Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-11-28T22:19:05.0221811Z Removing credentials config 'D:\a\_temp\git-credentials-898f7a99-0bdb-4fa0-bcb6-638556c11c19.config'
+2026-11-28T22:19:05.0591522Z Cleaning up orphan processes

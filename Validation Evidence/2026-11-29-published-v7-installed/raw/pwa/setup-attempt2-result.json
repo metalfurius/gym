@@ -1,0 +1,855 @@
+{
+  "startedAt": "2026-11-28T21:41:57.897Z",
+  "profile": "C:/tmp/gym-pwa-retained-v6-920e146d-ec37-4fe5-a821-636239236594",
+  "existingInstalledProfile": true,
+  "installedInThisRun": false,
+  "reinstalled": false,
+  "storageCleared": false,
+  "oldDeniedProfileTouched": false,
+  "cleanupErrors": [],
+  "transportIsolation": "Normal online browser",
+  "browser": "Chrome/158.0.8127.37",
+  "osState": {
+    "badgeCount": 0,
+    "fileHandlers": []
+  },
+  "configuredStandalone": true,
+  "targets": [
+    {
+      "id": "1184E503F56D23609850EA9908D01FC9",
+      "type": "page",
+      "url": "https://codeoverdose.es/gym/index.html"
+    }
+  ],
+  "launch": {
+    "targetId": "0378A82A78068D5F4E79A54DC7B0FE3B"
+  },
+  "responses": [
+    {
+      "at": "2026-11-28T21:41:58.394Z",
+      "url": "https://codeoverdose.es/gym/index.html",
+      "status": 200,
+      "fromServiceWorker": true,
+      "fromDiskCache": true,
+      "whileOffline": false,
+      "clearSiteData": null
+    },
+    {
+      "at": "2026-11-28T21:41:58.412Z",
+      "url": "https://codeoverdose.es/gym/css/components/variables.css",
+      "status": 200,
+      "fromServiceWorker": true,
+      "fromDiskCache": true,
+      "whileOffline": false,
+      "clearSiteData": null
+    },
+    {
+      "at": "2026-11-28T21:41:58.413Z",
+      "url": "https://codeoverdose.es/gym/css/components/base.css",
+      "status": 200,
+      "fromServiceWorker": true,
+      "fromDiskCache": true,
+      "whileOffline": false,
+      "clearSiteData": null
+    },
+    {
+      "at": "2026-11-28T21:41:58.414Z",
+      "url": "https://codeoverdose.es/gym/css/components/header.css",
+      "status": 200,
+      "fromServiceWorker": true,
+      "fromDiskCache": true,
+      "whileOffline": false,
+      "clearSiteData": null
+    },
+    {
+      "at": "2026-11-28T21:41:58.414Z",
+      "url": "https://codeoverdose.es/gym/css/components/layout.css",
+      "status": 200,
+      "fromServiceWorker": true,
+      "fromDiskCache": true,
+      "whileOffline": false,
+      "clearSiteData": null
+    },
+    {
+      "at": "2026-11-28T21:41:58.417Z",
+      "url": "https://codeoverdose.es/gym/css/components/buttons.css",
+      "status": 200,
+      "fromServiceWorker": true,
+      "fromDiskCache": true,
+      "whileOffline": false,
+      "clearSiteData": null
+    },
+    {
+      "at": "2026-11-28T21:41:58.418Z",
+      "url": "https://codeoverdose.es/gym/css/components/forms.css",
+      "status": 200,
+      "fromServiceWorker": true,
+      "fromDiskCache": true,
+      "whileOffline": false,
+      "clearSiteData": null
+    },
+    {
+      "at": "2026-11-28T21:41:58.421Z",
+      "url": "https://codeoverdose.es/gym/css/components/auth.css",
+      "status": 200,
+      "fromServiceWorker": true,
+      "fromDiskCache": true,
+      "whileOffline": false,
+      "clearSiteData": null
+    },
+    {
+      "at": "2026-11-28T21:41:58.422Z",
+      "url": "https://codeoverdose.es/gym/css/components/footer.css",
+      "status": 200,
+      "fromServiceWorker": true,
+      "fromDiskCache": true,
+      "whileOffline": false,
+      "clearSiteData": null
+    },
+    {
+      "at": "2026-11-28T21:41:58.424Z",
+      "url": "https://codeoverdose.es/cdn-cgi/speculation",
+      "status": 200,
+      "fromServiceWorker": false,
+      "fromDiskCache": false,
+      "whileOffline": false,
+      "clearSiteData": null
+    },
+    {
+      "at": "2026-11-28T21:41:58.426Z",
+      "url": "https://codeoverdose.es/gym/css/components/calendar.css",
+      "status": 200,
+      "fromServiceWorker": true,
+      "fromDiskCache": true,
+      "whileOffline": false,
+      "clearSiteData": null
+    },
+    {
+      "at": "2026-11-28T21:41:58.427Z",
+      "url": "https://codeoverdose.es/gym/css/components/spinner.css",
+      "status": 200,
+      "fromServiceWorker": true,
+      "fromDiskCache": true,
+      "whileOffline": false,
+      "clearSiteData": null
+    },
+    {
+      "at": "2026-11-28T21:41:58.430Z",
+      "url": "https://codeoverdose.es/gym/css/components/modal.css",
+      "status": 200,
+      "fromServiceWorker": true,
+      "fromDiskCache": true,
+      "whileOffline": false,
+      "clearSiteData": null
+    },
+    {
+      "at": "2026-11-28T21:41:58.431Z",
+      "url": "https://codeoverdose.es/gym/css/user-weight.css",
+      "status": 200,
+      "fromServiceWorker": true,
+      "fromDiskCache": true,
+      "whileOffline": false,
+      "clearSiteData": null
+    },
+    {
+      "at": "2026-11-28T21:41:58.431Z",
+      "url": "https://codeoverdose.es/gym/css/components/scroll-to-top.css",
+      "status": 200,
+      "fromServiceWorker": true,
+      "fromDiskCache": true,
+      "whileOffline": false,
+      "clearSiteData": null
+    },
+    {
+      "at": "2026-11-28T21:41:58.433Z",
+      "url": "https://codeoverdose.es/gym/css/components/history.css",
+      "status": 200,
+      "fromServiceWorker": true,
+      "fromDiskCache": true,
+      "whileOffline": false,
+      "clearSiteData": null
+    },
+    {
+      "at": "2026-11-28T21:41:58.433Z",
+      "url": "https://codeoverdose.es/gym/css/components/routines.css",
+      "status": 200,
+      "fromServiceWorker": true,
+      "fromDiskCache": true,
+      "whileOffline": false,
+      "clearSiteData": null
+    },
+    {
+      "at": "2026-11-28T21:41:58.434Z",
+      "url": "https://codeoverdose.es/gym/css/components/exercise-cache.css",
+      "status": 200,
+      "fromServiceWorker": true,
+      "fromDiskCache": true,
+      "whileOffline": false,
+      "clearSiteData": null
+    },
+    {
+      "at": "2026-11-28T21:41:58.435Z",
+      "url": "https://codeoverdose.es/gym/css/components/progress.css",
+      "status": 200,
+      "fromServiceWorker": true,
+      "fromDiskCache": true,
+      "whileOffline": false,
+      "clearSiteData": null
+    },
+    {
+      "at": "2026-11-28T21:41:58.436Z",
+      "url": "https://codeoverdose.es/gym/css/components/timer.css",
+      "status": 200,
+      "fromServiceWorker": true,
+      "fromDiskCache": true,
+      "whileOffline": false,
+      "clearSiteData": null
+    },
+    {
+      "at": "2026-11-28T21:41:58.436Z",
+      "url": "https://codeoverdose.es/gym/css/components/daily-hub.css",
+      "status": 200,
+      "fromServiceWorker": true,
+      "fromDiskCache": true,
+      "whileOffline": false,
+      "clearSiteData": null
+    },
+    {
+      "at": "2026-11-28T21:41:58.437Z",
+      "url": "https://codeoverdose.es/gym/css/components/responsive.css",
+      "status": 200,
+      "fromServiceWorker": true,
+      "fromDiskCache": true,
+      "whileOffline": false,
+      "clearSiteData": null
+    },
+    {
+      "at": "2026-11-28T21:41:58.445Z",
+      "url": "https://codeoverdose.es/gym/js/app.js",
+      "status": 200,
+      "fromServiceWorker": true,
+      "fromDiskCache": true,
+      "whileOffline": false,
+      "clearSiteData": null
+    },
+    {
+      "at": "2026-11-28T21:41:58.448Z",
+      "url": "https://codeoverdose.es/cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js",
+      "status": 200,
+      "fromServiceWorker": false,
+      "fromDiskCache": true,
+      "whileOffline": false,
+      "clearSiteData": null
+    },
+    {
+      "at": "2026-11-28T21:41:58.449Z",
+      "url": "https://codeoverdose.es/cdn-cgi/scripts/7d0fa10a/cloudflare-static/rocket-loader.min.js",
+      "status": 200,
+      "fromServiceWorker": false,
+      "fromDiskCache": true,
+      "whileOffline": false,
+      "clearSiteData": null
+    },
+    {
+      "at": "2026-11-28T21:41:58.588Z",
+      "url": "https://codeoverdose.es/gym/js/app.js",
+      "status": 200,
+      "fromServiceWorker": true,
+      "fromDiskCache": true,
+      "whileOffline": false,
+      "clearSiteData": null
+    },
+    {
+      "at": "2026-11-28T21:41:58.616Z",
+      "url": "https://codeoverdose.es/cf-fonts/v/inter/5.2.8/latin/wght/normal.woff2",
+      "status": 200,
+      "fromServiceWorker": false,
+      "fromDiskCache": true,
+      "whileOffline": false,
+      "clearSiteData": null
+    },
+    {
+      "at": "2026-11-28T21:41:58.628Z",
+      "url": "https://codeoverdose.es/gym/js/firebase-config.js",
+      "status": 200,
+      "fromServiceWorker": true,
+      "fromDiskCache": true,
+      "whileOffline": false,
+      "clearSiteData": null
+    },
+    {
+      "at": "2026-11-28T21:41:58.630Z",
+      "url": "https://codeoverdose.es/gym/js/auth.js",
+      "status": 200,
+      "fromServiceWorker": true,
+      "fromDiskCache": true,
+      "whileOffline": false,
+      "clearSiteData": null
+    },
+    {
+      "at": "2026-11-28T21:41:58.634Z",
+      "url": "https://codeoverdose.es/gym/js/ui.js",
+      "status": 200,
+      "fromServiceWorker": true,
+      "fromDiskCache": true,
+      "whileOffline": false,
+      "clearSiteData": null
+    },
+    {
+      "at": "2026-11-28T21:41:58.637Z",
+      "url": "https://codeoverdose.es/gym/js/storage-manager.js",
+      "status": 200,
+      "fromServiceWorker": true,
+      "fromDiskCache": true,
+      "whileOffline": false,
+      "clearSiteData": null
+    },
+    {
+      "at": "2026-11-28T21:41:58.642Z",
+      "url": "https://codeoverdose.es/gym/js/version-manager.js",
+      "status": 200,
+      "fromServiceWorker": true,
+      "fromDiskCache": true,
+      "whileOffline": false,
+      "clearSiteData": null
+    },
+    {
+      "at": "2026-11-28T21:41:58.645Z",
+      "url": "https://codeoverdose.es/gym/js/theme-manager.js",
+      "status": 200,
+      "fromServiceWorker": true,
+      "fromDiskCache": true,
+      "whileOffline": false,
+      "clearSiteData": null
+    },
+    {
+      "at": "2026-11-28T21:41:58.645Z",
+      "url": "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js",
+      "status": 200,
+      "fromServiceWorker": true,
+      "fromDiskCache": true,
+      "whileOffline": false,
+      "clearSiteData": null
+    },
+    {
+      "at": "2026-11-28T21:41:58.648Z",
+      "url": "https://codeoverdose.es/gym/js/progress.js",
+      "status": 200,
+      "fromServiceWorker": true,
+      "fromDiskCache": true,
+      "whileOffline": false,
+      "clearSiteData": null
+    },
+    {
+      "at": "2026-11-28T21:41:58.648Z",
+      "url": "https://codeoverdose.es/gym/js/i18n.js",
+      "status": 200,
+      "fromServiceWorker": true,
+      "fromDiskCache": true,
+      "whileOffline": false,
+      "clearSiteData": null
+    },
+    {
+      "at": "2026-11-28T21:41:58.649Z",
+      "url": "https://codeoverdose.es/gym/manifest.json",
+      "status": 200,
+      "fromServiceWorker": true,
+      "fromDiskCache": false,
+      "whileOffline": false,
+      "clearSiteData": null
+    },
+    {
+      "at": "2026-11-28T21:41:58.650Z",
+      "url": "https://codeoverdose.es/gym/js/exercise-cache.js",
+      "status": 200,
+      "fromServiceWorker": true,
+      "fromDiskCache": true,
+      "whileOffline": false,
+      "clearSiteData": null
+    },
+    {
+      "at": "2026-11-28T21:41:58.651Z",
+      "url": "https://codeoverdose.es/gym/js/utils/logger.js",
+      "status": 200,
+      "fromServiceWorker": true,
+      "fromDiskCache": true,
+      "whileOffline": false,
+      "clearSiteData": null
+    },
+    {
+      "at": "2026-11-28T21:41:58.651Z",
+      "url": "https://codeoverdose.es/gym/js/utils/account-scope.js",
+      "status": 200,
+      "fromServiceWorker": true,
+      "fromDiskCache": true,
+      "whileOffline": false,
+      "clearSiteData": null
+    },
+    {
+      "at": "2026-11-28T21:41:58.652Z",
+      "url": "https://codeoverdose.es/gym/js/utils/calendar-clock.js",
+      "status": 200,
+      "fromServiceWorker": true,
+      "fromDiskCache": true,
+      "whileOffline": false,
+      "clearSiteData": null
+    },
+    {
+      "at": "2026-11-28T21:41:58.653Z",
+      "url": "https://codeoverdose.es/gym/js/utils/session-store.js",
+      "status": 200,
+      "fromServiceWorker": true,
+      "fromDiskCache": true,
+      "whileOffline": false,
+      "clearSiteData": null
+    },
+    {
+      "at": "2026-11-28T21:41:58.654Z",
+      "url": "https://codeoverdose.es/gym/js/utils/session-mutations.js",
+      "status": 200,
+      "fromServiceWorker": true,
+      "fromDiskCache": true,
+      "whileOffline": false,
+      "clearSiteData": null
+    },
+    {
+      "at": "2026-11-28T21:41:58.655Z",
+      "url": "https://codeoverdose.es/gym/js/utils/sync-protocol.js",
+      "status": 200,
+      "fromServiceWorker": true,
+      "fromDiskCache": true,
+      "whileOffline": false,
+      "clearSiteData": null
+    },
+    {
+      "at": "2026-11-28T21:41:58.656Z",
+      "url": "https://codeoverdose.es/gym/js/utils/weekly-preferences.js",
+      "status": 200,
+      "fromServiceWorker": true,
+      "fromDiskCache": true,
+      "whileOffline": false,
+      "clearSiteData": null
+    },
+    {
+      "at": "2026-11-28T21:41:58.657Z",
+      "url": "https://codeoverdose.es/gym/js/utils/notifications.js",
+      "status": 200,
+      "fromServiceWorker": true,
+      "fromDiskCache": true,
+      "whileOffline": false,
+      "clearSiteData": null
+    },
+    {
+      "at": "2026-11-28T21:41:58.661Z",
+      "url": "https://codeoverdose.es/gym/js/utils/event-manager.js",
+      "status": 200,
+      "fromServiceWorker": true,
+      "fromDiskCache": true,
+      "whileOffline": false,
+      "clearSiteData": null
+    },
+    {
+      "at": "2026-11-28T21:41:58.661Z",
+      "url": "https://codeoverdose.es/gym/js/utils/offline-manager.js",
+      "status": 200,
+      "fromServiceWorker": true,
+      "fromDiskCache": true,
+      "whileOffline": false,
+      "clearSiteData": null
+    },
+    {
+      "at": "2026-11-28T21:41:58.663Z",
+      "url": "https://codeoverdose.es/gym/js/utils/local-first-cache.js",
+      "status": 200,
+      "fromServiceWorker": true,
+      "fromDiskCache": true,
+      "whileOffline": false,
+      "clearSiteData": null
+    },
+    {
+      "at": "2026-11-28T21:41:58.663Z",
+      "url": "https://codeoverdose.es/gym/js/utils/execution-mode.js",
+      "status": 200,
+      "fromServiceWorker": true,
+      "fromDiskCache": true,
+      "whileOffline": false,
+      "clearSiteData": null
+    },
+    {
+      "at": "2026-11-28T21:41:58.663Z",
+      "url": "https://codeoverdose.es/gym/js/utils/firebase-usage-tracker.js",
+      "status": 200,
+      "fromServiceWorker": true,
+      "fromDiskCache": true,
+      "whileOffline": false,
+      "clearSiteData": null
+    },
+    {
+      "at": "2026-11-28T21:41:58.665Z",
+      "url": "https://codeoverdose.es/gym/js/utils/load-type.js",
+      "status": 200,
+      "fromServiceWorker": true,
+      "fromDiskCache": true,
+      "whileOffline": false,
+      "clearSiteData": null
+    },
+    {
+      "at": "2026-11-28T21:41:58.665Z",
+      "url": "https://codeoverdose.es/gym/js/utils/firestore-serialization.js",
+      "status": 200,
+      "fromServiceWorker": true,
+      "fromDiskCache": true,
+      "whileOffline": false,
+      "clearSiteData": null
+    },
+    {
+      "at": "2026-11-28T21:41:58.665Z",
+      "url": "https://codeoverdose.es/gym/js/utils/routine-import.js",
+      "status": 200,
+      "fromServiceWorker": true,
+      "fromDiskCache": true,
+      "whileOffline": false,
+      "clearSiteData": null
+    },
+    {
+      "at": "2026-11-28T21:41:58.668Z",
+      "url": "https://codeoverdose.es/gym/js/modules/scroll-to-top.js",
+      "status": 200,
+      "fromServiceWorker": true,
+      "fromDiskCache": true,
+      "whileOffline": false,
+      "clearSiteData": null
+    },
+    {
+      "at": "2026-11-28T21:41:58.668Z",
+      "url": "https://codeoverdose.es/gym/js/utils/quick-log.js",
+      "status": 200,
+      "fromServiceWorker": true,
+      "fromDiskCache": true,
+      "whileOffline": false,
+      "clearSiteData": null
+    },
+    {
+      "at": "2026-11-28T21:41:58.668Z",
+      "url": "https://codeoverdose.es/gym/js/modules/settings.js",
+      "status": 200,
+      "fromServiceWorker": true,
+      "fromDiskCache": true,
+      "whileOffline": false,
+      "clearSiteData": null
+    },
+    {
+      "at": "2026-11-28T21:41:58.671Z",
+      "url": "https://codeoverdose.es/gym/js/modules/calendar.js",
+      "status": 200,
+      "fromServiceWorker": true,
+      "fromDiskCache": true,
+      "whileOffline": false,
+      "clearSiteData": null
+    },
+    {
+      "at": "2026-11-28T21:41:58.672Z",
+      "url": "https://codeoverdose.es/gym/js/modules/session-manager.js",
+      "status": 200,
+      "fromServiceWorker": true,
+      "fromDiskCache": true,
+      "whileOffline": false,
+      "clearSiteData": null
+    },
+    {
+      "at": "2026-11-28T21:41:58.672Z",
+      "url": "https://codeoverdose.es/gym/js/modules/history-manager.js",
+      "status": 200,
+      "fromServiceWorker": true,
+      "fromDiskCache": true,
+      "whileOffline": false,
+      "clearSiteData": null
+    },
+    {
+      "at": "2026-11-28T21:41:58.677Z",
+      "url": "https://codeoverdose.es/gym/js/utils/auth-state.js",
+      "status": 200,
+      "fromServiceWorker": true,
+      "fromDiskCache": true,
+      "whileOffline": false,
+      "clearSiteData": null
+    },
+    {
+      "at": "2026-11-28T21:41:58.678Z",
+      "url": "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js",
+      "status": 200,
+      "fromServiceWorker": true,
+      "fromDiskCache": true,
+      "whileOffline": false,
+      "clearSiteData": null
+    },
+    {
+      "at": "2026-11-28T21:41:58.679Z",
+      "url": "https://codeoverdose.es/gym/js/timer.js",
+      "status": 200,
+      "fromServiceWorker": true,
+      "fromDiskCache": true,
+      "whileOffline": false,
+      "clearSiteData": null
+    },
+    {
+      "at": "2026-11-28T21:41:58.680Z",
+      "url": "https://codeoverdose.es/gym/js/utils/bodyweight.js",
+      "status": 200,
+      "fromServiceWorker": true,
+      "fromDiskCache": true,
+      "whileOffline": false,
+      "clearSiteData": null
+    },
+    {
+      "at": "2026-11-28T21:41:58.681Z",
+      "url": "https://codeoverdose.es/gym/js/utils/numeric-input.js",
+      "status": 200,
+      "fromServiceWorker": true,
+      "fromDiskCache": true,
+      "whileOffline": false,
+      "clearSiteData": null
+    },
+    {
+      "at": "2026-11-28T21:41:58.681Z",
+      "url": "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js",
+      "status": 200,
+      "fromServiceWorker": true,
+      "fromDiskCache": true,
+      "whileOffline": false,
+      "clearSiteData": null
+    },
+    {
+      "at": "2026-11-28T21:41:58.682Z",
+      "url": "https://codeoverdose.es/gym/js/utils/input-validation.js",
+      "status": 200,
+      "fromServiceWorker": true,
+      "fromDiskCache": true,
+      "whileOffline": false,
+      "clearSiteData": null
+    },
+    {
+      "at": "2026-11-28T21:41:58.684Z",
+      "url": "https://codeoverdose.es/gym/js/utils/validation.js",
+      "status": 200,
+      "fromServiceWorker": true,
+      "fromDiskCache": true,
+      "whileOffline": false,
+      "clearSiteData": null
+    },
+    {
+      "at": "2026-11-28T21:41:58.684Z",
+      "url": "https://codeoverdose.es/gym/js/utils/session-variant-overrides.js",
+      "status": 200,
+      "fromServiceWorker": true,
+      "fromDiskCache": true,
+      "whileOffline": false,
+      "clearSiteData": null
+    },
+    {
+      "at": "2026-11-28T21:41:58.688Z",
+      "url": "https://codeoverdose.es/gym/js/utils/release-updater.js",
+      "status": 200,
+      "fromServiceWorker": true,
+      "fromDiskCache": true,
+      "whileOffline": false,
+      "clearSiteData": null
+    },
+    {
+      "at": "2026-11-28T21:41:58.691Z",
+      "url": "https://codeoverdose.es/gym/assets/icons/icon-192x192.png",
+      "status": 200,
+      "fromServiceWorker": true,
+      "fromDiskCache": true,
+      "whileOffline": false,
+      "clearSiteData": null
+    },
+    {
+      "at": "2026-11-28T21:41:58.691Z",
+      "url": "https://codeoverdose.es/gym/js/utils/owned-transaction.js",
+      "status": 200,
+      "fromServiceWorker": true,
+      "fromDiskCache": true,
+      "whileOffline": false,
+      "clearSiteData": null
+    },
+    {
+      "at": "2026-11-28T21:41:58.692Z",
+      "url": "https://codeoverdose.es/gym/js/utils/sync-protocol-contract.js",
+      "status": 200,
+      "fromServiceWorker": true,
+      "fromDiskCache": true,
+      "whileOffline": false,
+      "clearSiteData": null
+    },
+    {
+      "at": "2026-11-28T21:41:58.693Z",
+      "url": "https://codeoverdose.es/gym/js/utils/secure-id.js",
+      "status": 200,
+      "fromServiceWorker": true,
+      "fromDiskCache": true,
+      "whileOffline": false,
+      "clearSiteData": null
+    },
+    {
+      "at": "2026-11-28T21:41:58.695Z",
+      "url": "https://codeoverdose.es/gym/js/utils/durable-outbox.js",
+      "status": 200,
+      "fromServiceWorker": true,
+      "fromDiskCache": true,
+      "whileOffline": false,
+      "clearSiteData": null
+    },
+    {
+      "at": "2026-11-28T21:41:58.696Z",
+      "url": "https://codeoverdose.es/gym/js/utils/cache-mutation-lock.js",
+      "status": 200,
+      "fromServiceWorker": true,
+      "fromDiskCache": true,
+      "whileOffline": false,
+      "clearSiteData": null
+    },
+    {
+      "at": "2026-11-28T21:41:58.696Z",
+      "url": "https://codeoverdose.es/gym/js/utils/outbox-order.js",
+      "status": 200,
+      "fromServiceWorker": true,
+      "fromDiskCache": true,
+      "whileOffline": false,
+      "clearSiteData": null
+    },
+    {
+      "at": "2026-11-28T21:41:58.697Z",
+      "url": "https://codeoverdose.es/gym/js/utils/debounce.js",
+      "status": 200,
+      "fromServiceWorker": true,
+      "fromDiskCache": true,
+      "whileOffline": false,
+      "clearSiteData": null
+    },
+    {
+      "at": "2026-11-28T21:41:58.697Z",
+      "url": "https://codeoverdose.es/gym/js/utils/outbox-journal-storage.js",
+      "status": 200,
+      "fromServiceWorker": true,
+      "fromDiskCache": true,
+      "whileOffline": false,
+      "clearSiteData": null
+    },
+    {
+      "at": "2026-11-28T21:41:58.817Z",
+      "url": "https://codeoverdose.es/gym/release.json",
+      "status": 200,
+      "fromServiceWorker": true,
+      "fromDiskCache": false,
+      "whileOffline": false,
+      "clearSiteData": null
+    }
+  ],
+  "storageEvents": [
+    {
+      "kind": "observer-installed",
+      "at": 1795902118416,
+      "readyState": "loading",
+      "url": "https://codeoverdose.es/gym/index.html"
+    }
+  ],
+  "workerVersions": [
+    {
+      "at": "2026-11-28T21:41:58.418Z",
+      "id": "3",
+      "status": "activated",
+      "runningStatus": "running",
+      "scriptURL": "https://codeoverdose.es/gym/sw.js",
+      "registrationId": "3"
+    },
+    {
+      "at": "2026-11-28T21:41:58.418Z",
+      "id": "0",
+      "status": "activated",
+      "runningStatus": "stopped",
+      "scriptURL": "chrome-extension://nkeimhogjdpnpccoofpliimaahmaaome/thunk.js",
+      "registrationId": "0"
+    },
+    {
+      "at": "2026-11-28T21:41:58.418Z",
+      "id": "2",
+      "status": "activated",
+      "runningStatus": "stopped",
+      "scriptURL": "chrome-extension://fignfifoniblkonapihmkfakmlgkbkcf/service_worker.js",
+      "registrationId": "2"
+    },
+    {
+      "at": "2026-11-28T21:41:58.418Z",
+      "id": "1",
+      "status": "activated",
+      "runningStatus": "stopped",
+      "scriptURL": "chrome-extension://admccjkmockfdflocgggjfgdacdodkdf/background.js",
+      "registrationId": "1"
+    },
+    {
+      "at": "2026-11-28T21:42:28.824Z",
+      "id": "3",
+      "status": "activated",
+      "runningStatus": "stopping",
+      "scriptURL": "https://codeoverdose.es/gym/sw.js",
+      "registrationId": "3"
+    },
+    {
+      "at": "2026-11-28T21:42:28.830Z",
+      "id": "3",
+      "status": "activated",
+      "runningStatus": "stopped",
+      "scriptURL": "https://codeoverdose.es/gym/sw.js",
+      "registrationId": "3"
+    }
+  ],
+  "fixtureId": "920e146d-ec37-4fe5-a821-636239236594",
+  "sourceSha": "affa033a845b38fffd2c153e2203dc0c06124bea",
+  "baselineRevision": "v2.8.6",
+  "newFixture": true,
+  "replacesNoHistoricalResult": true,
+  "initial": {
+    "url": "https://codeoverdose.es/gym/index.html",
+    "online": true,
+    "standalone": true,
+    "revision": "v2.8.6",
+    "footer": "v2.8.6",
+    "ready": "complete",
+    "controller": "https://codeoverdose.es/gym/sw.js",
+    "controllerIsActive": true,
+    "activeState": "activated",
+    "installing": false,
+    "waiting": false,
+    "cacheNames": [
+      "gym-tracker-v2.8.6"
+    ],
+    "ownedDraft": null,
+    "legacyDraft": null,
+    "backup": null,
+    "sessionVisible": false
+  },
+  "status": "failed",
+  "primaryError": "PWA_TIMEOUT:fixed-test-owner",
+  "failureState": {
+    "url": "https://codeoverdose.es/gym/index.html",
+    "online": true,
+    "standalone": true,
+    "revision": "v2.8.6",
+    "footer": "v2.8.6",
+    "ready": "complete",
+    "controller": "https://codeoverdose.es/gym/sw.js",
+    "controllerIsActive": true,
+    "activeState": "activated",
+    "installing": false,
+    "waiting": false,
+    "cacheNames": [
+      "gym-tracker-v2.8.6"
+    ],
+    "ownedDraft": null,
+    "legacyDraft": null,
+    "backup": null,
+    "sessionVisible": false
+  },
+  "completedAt": "2026-11-28T21:43:29.199Z"
+}

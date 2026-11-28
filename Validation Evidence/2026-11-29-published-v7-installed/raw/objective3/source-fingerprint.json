@@ -1,0 +1,17 @@
+{
+  "head": "1fb4f899158040d4426321be655eedf8b54340ad",
+  "base": "affa033a845b38fffd2c153e2203dc0c06124bea",
+  "tree": "b08942db992eabd10900f745ddbfafb38e95f6ef",
+  "sourcesVerified": 114,
+  "unchangedFromEc0": 108,
+  "changedFromEc0": [
+    "js/utils/daily-hub-snapshot.js",
+    "release.json",
+    "scripts/measure-daily-hub.mjs",
+    "scripts/owned-browser-process.mjs",
+    "tests/unit/daily-hub-measurement-output.test.js",
+    "tests/unit/daily-hub-shared-marker.test.js"
+  ],
+  "reviewedAndMeasuredSourceExact": true,
+  "checkedAt": "2026-11-28T22:24:41.343Z"
+}

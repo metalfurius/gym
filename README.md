@@ -73,25 +73,23 @@ Planning docs:
 - [docs/browser-quality-gates.md](docs/browser-quality-gates.md) - isolated, pinned Chromium/Firefox smoke commands and CI matrix
 - [docs/eslint-10-migration.md](docs/eslint-10-migration.md) - major linter migration rationale and acceptance boundary
 
-### Published Baseline (November 28, 2026)
+### Published Baseline (November 29, 2026)
 
-- Published version: **2.8.6**, with **1,355 passing tests across 91 suites** and **82.83% statements coverage** on the reviewed implementation.
-- History/Progress/account/date/sync correctness is accepted and published after two independent same-SHA GPT-6.1-Sol xhigh reviews and an actual **60/60-phase run on both Windows and Ubuntu**.
-- Weekly target changes work any day without an edit cap, persist across login, and retain offline intent through retry and conflict resolution.
-- Real Cloudflare delivery purged **78 URLs** and passed two complete canonical sweeps. The installed-v5 preservation attempt failed and remains open. A separate genuine public-v6 capture passed cold offline retention and is held for the next update test.
-- Maintenance #109 and eight required Linux/Windows browser checks remain published; actual Safari/Home Screen PWA acceptance is open.
-- Daily Hub v1.1 persistent-cache work is under integration onto current published main and is not yet shipped.
+- Published version: **2.8.7**, with **1,421 passing tests / 96 suites / 83.40% statements** on the reviewed source. Both independent GPT-6.1-Sol xhigh judges approved its identical final SHA before normal protected merge.
+- History/Progress/sync correctness remains accepted from v6's actual **60/60 phases on Windows and Ubuntu**. Weekly target changes persist across login and retain offline intent through retry/conflict resolution.
+- Daily Hub persistent per-user snapshots are delivered: measured weekly-query cycles **5 → 2**, zero extra fresh-cache session reads, durable account/invalidation fences.
+- Actual v7 delivery passed **79-URL purge and two canonical sweeps**. The retained installed-v6 client updated to v7, preserved its original capture through offline cold start, and produced **one exact server record** after one offline Save and normal reconnect/reopen. Scheduling flags and earlier failures are documented; the older failed v5 capture remains failed.
+- Maintenance #109 and eight required Linux/Windows browser checks remain published. **Actual Safari/Home Screen PWA acceptance remains open**.
 
-[Final reviews, paired results, publication workflows and limitations](docs/sync-publication-2026-11-28.md).
+[Final source approvals, publication, actual retained-client evidence and limitations](docs/publication-v7-installed-2026-11-29.md).
+The closure documentation itself requires both final same-SHA reviews before merge.
 
 ### Next Priorities
 
-1. **P0:** complete the retained previous-release installed-client update/offline/reconnect/save journey and obtain both closure reviews.
-2. **P1:** complete Daily Hub v1.1 with persistent per-user caching and measured read reduction.
-3. **P1:** complete actual Safari/Home Screen PWA acceptance.
-4. **P2:** deliver portable workout-history backup with complete export evidence.
-5. **P2:** let users correct saved workout values while preserving session identity/date and offline conflict safety.
-6. **P2:** separate dashboard, Quick Log and weekly responsibilities while preserving accepted behavior and read ceilings.
+1. **P1:** complete actual Safari/Home Screen PWA acceptance when a real device is available.
+2. **P2:** deliver portable workout-history backup with renewed complete-export evidence on current main; proceed independently while the device gate is open.
+3. **P2:** correct saved workouts while preserving session identity/date and durable offline conflict safety.
+4. **P2:** separate dashboard, Quick Log and weekly responsibilities after those features, retaining accepted behavior and read ceilings.
 
 Acceptance criteria, evidence, and deferred work live in [UPGRADE-PLAN.md](UPGRADE-PLAN.md).
 Individual implementation plans and the two-judge merge gate live in [docs/roadmap/README.md](docs/roadmap/README.md).

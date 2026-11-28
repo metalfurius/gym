@@ -1,0 +1,15 @@
+import fs from 'node:fs/promises';
+import assert from 'node:assert/strict';
+import {withOwnedPwa,log} from './owned-pwa-v8-background-control.mjs';
+const directory="C:/tmp/gym-pwa-retained-v6-920e146d-ec37-4fe5-a821-636239236594-qa";
+const baseline=JSON.parse(await fs.readFile(directory+'/setup-attempt3-result.json','utf8'));
+await withOwnedPwa(directory+'/registration-background-control-result.json',async ctx=>{
+ const {record}=ctx;record.diagnosticOnly=true;record.noSaveAction=true;record.noUpdateButtonAction=true;record.checkpoints=[];
+ record.window=await ctx.browserCall('Browser.getWindowForTarget',{targetId:record.pageTargetId});
+ for(let index=0;index<8;index++){
+  const state=await ctx.snapshot();assert.deepEqual(state.ownedDraft,baseline.baselineDraft);
+  record.checkpoints.push({at:new Date().toISOString(),...state});
+  log('registered-app-'+state.revision+'-'+state.visibility+'-'+index);
+  if(index<7)await new Promise(resolve=>setTimeout(resolve,5000));
+ }
+},{initialOffline:false,install:false});

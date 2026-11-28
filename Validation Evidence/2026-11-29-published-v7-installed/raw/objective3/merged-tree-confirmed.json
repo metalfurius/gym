@@ -1,0 +1,17 @@
+{
+  "reviewedHead": "1fb4f899158040d4426321be655eedf8b54340ad",
+  "base": "affa033a845b38fffd2c153e2203dc0c06124bea",
+  "mergedSha": "407beb6c6a443ac94db8f2fd0572576d5db4560b",
+  "tree": "b08942db992eabd10900f745ddbfafb38e95f6ef",
+  "sourceTreeEqual": true,
+  "fileDiffEmpty": true,
+  "normalProtectedSquash": true,
+  "mergedAt": "2026-11-28T22:37:12Z",
+  "bothFinalApprovals": "C:/tmp/gym-root-objective3-final-1fb4f89/two-final-approvals.json",
+  "cliConfirmation": {
+    "exitCode": 0,
+    "confirmedAt": "2026-11-28T22:38:44.356Z",
+    "tree": "b08942db992eabd10900f745ddbfafb38e95f6ef",
+    "diffEmpty": true
+  }
+}

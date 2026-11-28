@@ -1,0 +1,387 @@
+{
+  "verdict": "APPROVE",
+  "scope": "Objective03 / PR111 exact reviewed H; not production publication or P0/iOS closure",
+  "judge": "B independent",
+  "model": "GPT-6.1-Sol",
+  "reasoningEffort": "xhigh",
+  "head": "1fb4f899158040d4426321be655eedf8b54340ad",
+  "base": "affa033a845b38fffd2c153e2203dc0c06124bea",
+  "tree": "b08942db992eabd10900f745ddbfafb38e95f6ef",
+  "createdAtUtc": "2026-11-28T22:35:32.509567+00:00",
+  "findings": [],
+  "blockers": [],
+  "criteria": {
+    "READ-01": {
+      "result": "PASS",
+      "evidence": "Medición propia completa AFFA/H: cinco fixtures idénticos con módulos base extraídos de Git, mismo reloj/SDK/harness. Cada fixture pasa de5 a2 ciclos semanales; las fases frescas añaden0 consultas, documentos y telemetría de sesión. Los JSON conservan preferencias, metadata, calendario y unidades mínimas separadas. No hay afirmación de facturación real."
+    },
+    "READ-02": {
+      "result": "PASS",
+      "evidence": "Snapshots frescos no vacíos/vacíos se reutilizan con TTL30s en navegación, idioma, selección de rutina y edición de preferencias. Pruebas de app actuales y medición propia verifican el presupuesto fresh0. La fuente AFFA ya conseguía fresh0; el ahorro medido adicional está en solapamientos."
+    },
+    "READ-03": {
+      "result": "PASS",
+      "evidence": "Dedupe de requests por UID/ventana/scope/generación, force supersede y fallo/retry cubiertos por pruebas actuales. Mi nativo sostiene dos ausencias iniciales, permite completar respuestas al revés y confirma un marcador compartido, snapshot coherente y lectura fría válida con IDB/LS/WebLocks reales."
+    },
+    "READ-04": {
+      "result": "PASS",
+      "evidence": "Nativo Hub actual11 escenarios verifica persistencia no vacía/vacía/stale, reinicio completo, foreign/corrupt rechazados y fallo IDB. Mi contraejemplo previo pasa sin modificarlo; mi nativo adicional con fallo LS e IDB activo repara marcador y conserva la sesión en un nuevo contexto frío. Se conservan timestamps y no hay fuga UID."
+    },
+    "READ-05": {
+      "result": "PASS",
+      "evidence": "Refresh explícito/expiración/ventana/mutación afectan la generación correcta, sin downgrade desde RAM del marcador. Init/adopt/create, eviction y commit recheck usan persistencia verificada y lock UID. Continúan pasando auth ABA, selector de rutinas, NoCommit/reauth y barreras unknown/S1; la reparación idle sólo actúa bajo las condiciones verificadas declaradas. Session.edit sigue fuera de H y debe integrar el contrato cuando exista."
+    },
+    "READ-06": {
+      "result": "PASS",
+      "evidence": "Límite1500+lookahead y fallback máximo1 preservados; exact/over-limit retienen truncación tras restauración. Caché/offline/parcial no autoriza congelación; las barreras persistidas ambiguas impiden finalización. Aviso limitado durante fetch invalidado y guardas owner/generación cubiertos por pruebas actuales. No hay congelación incorrecta reproducida."
+    },
+    "READ-07": {
+      "result": "PASS",
+      "evidence": "Paquete completo verificado:13gates,96suites/1421tests/0skips y83.40% statements. Hub11 y outbox26 positivos pasan; controles negativos publican failed y exit1 correctamente tras error de cleanup. Upgrade controlado normal y delay1500 preserva exactamente campos/timestamp durante update/offline/reconnect. Release76/two-build PASS.16requiredSUCCESS yCodeQL actual exactH/tree;53/54PRfixed sin dismissal."
+    }
+  },
+  "phase1": {
+    "report": "C:\\tmp\\gym-acceptance-b-1fb4f89\\tmp\\acceptance-b-1fb4f89\\phase1-report.json",
+    "sha256": "64e1471fd62cf77c3e18b497b129d57e8c7145f38aa7dc69f7e32f13eecff7a1",
+    "ownChecks": {
+      "npmCi": "PASS",
+      "focused": {
+        "suites": 21,
+        "tests": 213,
+        "failed": 0,
+        "pending": 0
+      },
+      "priorOwnRegression": "Rerun unchanged from rejected ec0: PASS on H",
+      "measurement": {
+        "status": "PASS",
+        "baselineSha": "affa033a845b38fffd2c153e2203dc0c06124bea",
+        "candidateSha": "1fb4f899158040d4426321be655eedf8b54340ad",
+        "clock": "2026-11-20T12:00:00.000Z",
+        "rows": [
+          {
+            "fixture": {
+              "name": "nonempty",
+              "count": 3,
+              "old": false
+            },
+            "weeklyRequests": [
+              5,
+              2
+            ],
+            "weeklyDocuments": [
+              15,
+              6
+            ],
+            "freshSessionReads": 0
+          },
+          {
+            "fixture": {
+              "name": "empty",
+              "count": 0,
+              "old": false
+            },
+            "weeklyRequests": [
+              5,
+              2
+            ],
+            "weeklyDocuments": [
+              0,
+              0
+            ],
+            "freshSessionReads": 0
+          },
+          {
+            "fixture": {
+              "name": "old-history-only",
+              "count": 3,
+              "old": true
+            },
+            "weeklyRequests": [
+              5,
+              2
+            ],
+            "weeklyDocuments": [
+              0,
+              0
+            ],
+            "freshSessionReads": 0
+          },
+          {
+            "fixture": {
+              "name": "exact-1500",
+              "count": 1500,
+              "old": false
+            },
+            "weeklyRequests": [
+              5,
+              2
+            ],
+            "weeklyDocuments": [
+              7500,
+              3000
+            ],
+            "freshSessionReads": 0
+          },
+          {
+            "fixture": {
+              "name": "over-1500",
+              "count": 1501,
+              "old": false
+            },
+            "weeklyRequests": [
+              5,
+              2
+            ],
+            "weeklyDocuments": [
+              7505,
+              3002
+            ],
+            "freshSessionReads": 0
+          }
+        ],
+        "billingClaim": false,
+        "inputHashes": {
+          "baseline-affa.json": "f680e0f5c5f294d1d8ccdea0cc0f497cdf24ee35d53b44e64bfd7c3af485bb5d",
+          "candidate-1fb.json": "fc6654e5986f5742296cd91d9004cbbe923d3156e7fc20552263c99cd637ef08"
+        }
+      },
+      "native": {
+        "status": "passed",
+        "browser": "Chrome/158.0.8127.36",
+        "native": {
+          "indexedDb": true,
+          "locks": true
+        },
+        "initialMissingMarkers": [
+          0,
+          0
+        ],
+        "pairedSharedToken": true,
+        "failedMarkerRejected": true,
+        "repairedSharedToken": true,
+        "coldBefore": [
+          "shared-S"
+        ],
+        "coldAfterRepair": [
+          "shared-S"
+        ],
+        "afterRepairCanFinalize": false,
+        "profileRemoved": true,
+        "serverClosed": true,
+        "cleanupErrors": []
+      },
+      "release": "PASS v2.8.7/76assets + two-build",
+      "noSkips": "PASS",
+      "sourceClean": true
+    },
+    "sourceIntegrity": {
+      "head": "1fb4f899158040d4426321be655eedf8b54340ad",
+      "tree": "b08942db992eabd10900f745ddbfafb38e95f6ef",
+      "sources": 114,
+      "gitArtifacts": 30,
+      "sourceComparisonsToEc0": 112,
+      "changedFromEc0": [
+        "js/utils/daily-hub-snapshot.js",
+        "release.json",
+        "scripts/measure-daily-hub.mjs",
+        "scripts/owned-browser-process.mjs",
+        "tests/unit/daily-hub-measurement-output.test.js",
+        "tests/unit/daily-hub-shared-marker.test.js"
+      ],
+      "mismatches": []
+    }
+  },
+  "phase2OwnChecks": {
+    "status": "PASS",
+    "head": "1fb4f899158040d4426321be655eedf8b54340ad",
+    "base": "affa033a845b38fffd2c153e2203dc0c06124bea",
+    "tree": "b08942db992eabd10900f745ddbfafb38e95f6ef",
+    "assertions": 95,
+    "checks": [
+      "104 raw artifacts match bytes/hash",
+      "packet exact H/B/tree",
+      "packet remains deliberately pre-verdict",
+      "13 exact-source gates",
+      "all gate processes exited0",
+      "raw JUnit96suites1421tests no failures/errors",
+      "JUnit no skipped tests",
+      "coverage83.40 statements",
+      "114-source fingerprint agrees with own Git verification",
+      "Hub positive clean source/cleanup",
+      "Hub11 scenarios",
+      "Hub actual app/helper source hashes",
+      "Hub fresh presentation zero extra reads",
+      "Hub native LS/IDB copies agree",
+      "Hub offline/cold stale-offline-full-process-restart",
+      "Hub offline/cold empty-offline-full-process-restart",
+      "Hub offline/cold injected-indexeddb-open-failure",
+      "Hub cold cache cannot finalize",
+      "Hub reconnect refreshes current data/date",
+      "Hub rejects invalid/foreign data offline-another-owner",
+      "Hub no offline reads offline-another-owner",
+      "Hub rejects invalid/foreign data offline-foreign-entry-rejected",
+      "Hub no offline reads offline-foreign-entry-rejected",
+      "Hub rejects invalid/foreign data offline-corrupt-entry-rejected",
+      "Hub no offline reads offline-corrupt-entry-rejected",
+      "Hub cleanup fault remains failed evidence despite functional11",
+      "Hub negative actually exits1",
+      "outbox-positive exactH26",
+      "outbox-positive native assertions/retained journals26",
+      "outbox-positive servers closed26",
+      "outbox-positive source js/utils/durable-outbox.js",
+      "outbox-positive source js/utils/outbox-order.js",
+      "outbox-positive source js/utils/outbox-journal-storage.js",
+      "outbox-positive source js/utils/offline-manager.js",
+      "outbox-positive source js/utils/local-first-cache.js",
+      "outbox-positive source js/app.js",
+      "outbox-positive source js/modules/session-manager.js",
+      "outbox-positive source js/i18n.js",
+      "outbox-positive source js/version-manager.js",
+      "outbox-positive source tests/browser/outbox-app-bootstrap.js",
+      "outbox-positive source tests/browser/outbox-app-environment.js",
+      "outbox-positive source scripts/browser-outbox-smoke.mjs",
+      "outbox-positive source scripts/verify-outbox-smoke-negative.mjs",
+      "outbox-positive truthful cleanup",
+      "outbox-negative exactH26",
+      "outbox-negative native assertions/retained journals26",
+      "outbox-negative servers closed26",
+      "outbox-negative source js/utils/durable-outbox.js",
+      "outbox-negative source js/utils/outbox-order.js",
+      "outbox-negative source js/utils/outbox-journal-storage.js",
+      "outbox-negative source js/utils/offline-manager.js",
+      "outbox-negative source js/utils/local-first-cache.js",
+      "outbox-negative source js/app.js",
+      "outbox-negative source js/modules/session-manager.js",
+      "outbox-negative source js/i18n.js",
+      "outbox-negative source js/version-manager.js",
+      "outbox-negative source tests/browser/outbox-app-bootstrap.js",
+      "outbox-negative source tests/browser/outbox-app-environment.js",
+      "outbox-negative source scripts/browser-outbox-smoke.mjs",
+      "outbox-negative source scripts/verify-outbox-smoke-negative.mjs",
+      "outbox-negative truthful cleanup",
+      "outbox negative actually exits1",
+      "upgrade current source and delay",
+      "upgrade real offline/reconnect probes",
+      "upgrade exact preserved fields/time afterUpdate",
+      "upgrade active initialized controller afterUpdate",
+      "upgrade exact preserved fields/time offlineRestart",
+      "upgrade active initialized controller offlineRestart",
+      "upgrade exact preserved fields/time onlineRecovery",
+      "upgrade active initialized controller onlineRecovery",
+      "upgrade owned process exit0",
+      "upgrade-delayed current source and delay",
+      "upgrade-delayed real offline/reconnect probes",
+      "upgrade-delayed exact preserved fields/time afterUpdate",
+      "upgrade-delayed active initialized controller afterUpdate",
+      "upgrade-delayed exact preserved fields/time offlineRestart",
+      "upgrade-delayed active initialized controller offlineRestart",
+      "upgrade-delayed exact preserved fields/time onlineRecovery",
+      "upgrade-delayed active initialized controller onlineRecovery",
+      "upgrade-delayed owned process exit0",
+      "original Firefox startup failure retained",
+      "observed attempt2 all8 matrix jobs passed",
+      "attempt2 genuinely new job IDs",
+      "failed startup artifact reference/digest matches server",
+      "startup raw log confirms OS child launch failure",
+      "root verifier assumption correction retained",
+      "CodeQL PR instance fixed 53",
+      "CodeQL PR instance fixed 54",
+      "current PR exact source/base/merge",
+      "16 required checks independently current SUCCESS on H",
+      "current CodeQL source pinned",
+      "no new open PR alerts",
+      "current browser workflow attempt2 SUCCESS exactH",
+      "local exact H/tree",
+      "local tracked source clean"
+    ],
+    "artifactsVerified": 104,
+    "rootGates": 13,
+    "fullSuites": 96,
+    "fullTests": 1421,
+    "statements": 83.4,
+    "hubPositive": 11,
+    "hubNegativeExit": 1,
+    "outboxPositive": 26,
+    "outboxNegativeExit": 1,
+    "upgradeDelays": [
+      0,
+      1500
+    ],
+    "requiredCurrentSuccess": 16,
+    "browserAttempt1FailureRetained": 141137098284,
+    "browserAttempt2MatrixPassed": 8,
+    "packetSha256": "5f4b42d777f16e3b466007aa7d180e8349abc776a2b55098cadd530e4d5fb491",
+    "limits": [
+      "Controlled SDK/browser fixtures, not physical iOS, real production installed-PWA migration or billed reads.",
+      "Upgrade fixtures label their synthetic revisions v2.7.0/v2.7.1 while executing the current reviewed updater/worker source; they are not a production rollout claim.",
+      "Root pre-verdict packet formalApproval:false remains unchanged; this verification does not itself modify that packet."
+    ]
+  },
+  "inputPacket": {
+    "path": "C:/tmp/gym-root-objective3-final-1fb4f89/acceptance-packet.json",
+    "sha256": "5f4b42d777f16e3b466007aa7d180e8349abc776a2b55098cadd530e4d5fb491",
+    "filesVerified": 104,
+    "totalBytes": 42517884,
+    "packetFormalApprovalFalse": "Deliberate pre-verdict state; original packet was not edited."
+  },
+  "codeql": {
+    "analysis": 2269640006,
+    "requiredCheck": 141137435631,
+    "merge": "9418aa158487737bc499c0e2876f496f405ae760",
+    "parents": [
+      "affa033a845b38fffd2c153e2203dc0c06124bea",
+      "1fb4f899158040d4426321be655eedf8b54340ad"
+    ],
+    "tree": "b08942db992eabd10900f745ddbfafb38e95f6ef",
+    "formerAlerts": [
+      {
+        "number": 53,
+        "globalState": null,
+        "prInstanceState": "fixed",
+        "dismissedAt": null,
+        "dismissedReason": null
+      },
+      {
+        "number": 54,
+        "globalState": null,
+        "prInstanceState": "fixed",
+        "dismissedAt": null,
+        "dismissedReason": null
+      }
+    ],
+    "currentOpenBaselineOnly": [
+      17,
+      18,
+      19,
+      22,
+      23
+    ]
+  },
+  "firefoxRetry": {
+    "initialJob": 141137098284,
+    "initialCase": "Browser / windows-2025 / upgrade-firefox",
+    "initialConclusion": "failure before application load; raw log records OS socket/tab child launch invalid-argument errors",
+    "failedArtifact": 15283558236,
+    "artifactServerDigest": "sha256:0d6e27f8c893d5947251e194a0977fcf96f70a956ae5edb75b4ff2ad300582db",
+    "actualRetry": "The requested failed-only retry yielded GitHub attempt2 with all8matrix jobs newly executed and SUCCESS; not claimed to be one execution only.",
+    "sourceOrGateChanged": false,
+    "decision": "The retained startup failure and bounded retry do not establish an application defect. Current exact-source matrix is successful; original failure is not erased."
+  },
+  "materialLimits": [
+    "This APPROVE applies only to H1fb4f899158040d4426321be655eedf8b54340ad with baseAFFA and treeb08942db992eabd10900f745ddbfafb38e95f6ef. New source/base/tree requires renewed review.",
+    "Measurements use controlled mock SDK; native tests use actual app/helper modules and browser storage/processes with synthetic data. No real-billing or live-backend claim.",
+    "Upgrade fixtures use synthetic revision labels v2.7.0/v2.7.1 with the current reviewed updater/worker source. They are compatibility evidence, not a real production v6→v7 rollout.",
+    "Actual v7 publication, retained OS-installed PWA update, P0 closure and physical iOS are not executed/approved here. Failed v5→v6 stays failed; the separately retained v6 client was not accessed.",
+    "No implementation of future session editing is included; its publisher/invalidation integration remains an explicit subsequent requirement.",
+    "No other judge current phase2 findings/verdict were read. Closed ec0 history does not count as approval of this H.",
+    "No browser was started in phase2; no auth stores, secrets, real profiles, backend writes, source fixes, alert mutations, deadline/gate relaxation or original workspace edits."
+  ],
+  "cleanup": {
+    "ownPhase1NativeProfileRemoved": true,
+    "ownPhase1ServersClosed": true,
+    "ownPhase1CleanupErrors": [],
+    "noPhase2Browser": true,
+    "sourceClean": true
+  },
+  "evidenceDirectory": "C:\\tmp\\gym-acceptance-b-1fb4f89\\tmp\\acceptance-b-1fb4f89\\phase2"
+}

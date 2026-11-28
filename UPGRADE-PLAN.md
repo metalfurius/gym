@@ -1,13 +1,14 @@
 # My Workout Tracker - Product and Technical Roadmap
 
-Last reviewed: November 28, 2026
+Last reviewed: November 29, 2026
 
 ## Scope and Status
 
-This is the ordered product and technical backlog. The published baseline is **v2.8.6**, from
-[main at affa033](https://github.com/metalfurius/gym/commit/affa033a845b38fffd2c153e2203dc0c06124bea).
-Objective 2 is accepted and published; the remaining active objectives stay ordered below.
-[Final reviews, actual 60-phase Windows/Ubuntu run and publication evidence](docs/sync-publication-2026-11-28.md).
+This is the ordered product and technical backlog. The published baseline is **v2.8.7**, from
+[main at 407beb6](https://github.com/metalfurius/gym/commit/407beb6c6a443ac94db8f2fd0572576d5db4560b).
+Objectives 2 and 3 are accepted and published. Objective 1 has passing actual delivery and retained
+installed-v6 → v7 evidence; this closure record requires two final same-SHA reviews before merge.
+[Source approvals, publication and actual installed journey](docs/publication-v7-installed-2026-11-29.md).
 
 - **Done:** merged into `main` with validation evidence.
 - **Partial / local:** some foundations are shipped, but the remaining implementation is local or unmerged.
@@ -21,20 +22,22 @@ Port useful changes onto current `main` and validate them against the newer rele
 
 ## Verified Baseline
 
-- Version **2.8.6** was published on November 28, 2026 through normally protected PR #106 after two independent GPT-6.1-Sol xhigh approvals of the identical final SHA.
-- Reviewed-head checks passed **1,355 tests across 91 suites**, **82.83% statements**, all shared/native gates and all 16 required hosted checks.
-- Both independent real Windows/Ubuntu clients passed **60/60 phases**, including full queued payloads, weekly conflicts, date/account boundaries, cross-view agreement and final fresh-capture recovery. Objective 2 is complete.
-- Actual Pages-bound Cloudflare delivery purged **78 URLs** and passed **two 78-response canonical sweeps** of v2.8.6 with matching asset hashes.
-- **Objective 1 stays open:** the retained installed-v5-to-v6 preservation journey failed. Its original profile/evidence is retained. A distinct genuine public-v6 installation and new capture passed cold offline retention and are held for the next reviewed release; this is preparation, not an upgrade pass.
-- Maintenance #109 and eight Linux/Windows browser gates remain published. **Objective 4 stays open** for actual Safari/Home Screen PWA evidence. The separately reviewed editor backend is deployed; editor frontend acceptance is still separate.
+- Version **2.8.7** was published November 28 UTC (November 29 local acceptance record), through protected PR #111 after two independent GPT-6.1-Sol xhigh approvals of the identical final source SHA. Reviewed and merged trees are identical.
+- Reviewed-source checks passed **1,421 tests / 96 suites / 83.40% statements**, all 13 local gate groups, all 16 required hosted checks and CodeQL. Original failed controls/retries and prior rejected candidates remain retained.
+- Objective 2 remains complete: both actual Windows/Ubuntu clients passed **60/60 phases** on its reviewed source, published in v2.8.6. Those sync/account/date/full-payload contracts are preserved by objective 3.
+- Objective 3 is complete: persistent per-user Daily Hub snapshots and durable shared generation guards, fresh-cache zero extra session reads, measured weekly query cycles **5 → 2** against published AFFA across five fixtures. No billing reduction is inferred.
+- Actual Cloudflare delivery purged **79 URLs in four batches**, passed **two 79-response canonical sweeps** and matched the exact successful Pages deployment and release assets.
+- The retained real **installed-v6 → v7** client preserved its exact original capture through normal startup update and a DNS-denied offline cold restart. One offline public Save and normal reconnect/reopen produced **one exact server session**, unchanged original submission date and revision **0 → 1 → 1**. Four hidden-automation scheduling flags and all earlier failed attempts are documented. The separate older v5 → v6 loss remains failed.
+- Maintenance #109 and eight Linux/Windows browser gates remain published. **Objective 4 stays open** for actual Safari/Home Screen PWA evidence. The separately reviewed editor backend is deployed; editor frontend acceptance is separate.
 
-[Publication record, exact sources, immutable workflow links and limitations](docs/sync-publication-2026-11-28.md).
+[Publication, exact sources, retained-client evidence and limitations](docs/publication-v7-installed-2026-11-29.md).
 Earlier dated release and failed-candidate records retain their original results.
 
 ## Delivered
 
 | Status | Capability                                     | Delivered behavior and evidence                                                                                                                                                                                                                                                                                                                                                                                                                       |
 | ------ | ---------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Done | Persistent Daily Hub read optimization | Published v2.8.7 after both exact-head approvals, measured current-main read reduction and verified delivery. [Evidence](docs/publication-v7-installed-2026-11-29.md). |
 | Done | History, progress and durable synchronization | Accepted and published v2.8.6, both exact-head reviews and real two-host 60/60. [Evidence](docs/sync-publication-2026-11-28.md). |
 | Done   | Core workout tracking                          | Authentication, routine editing, strength/cardio sessions, history, rest timer, and in-progress session recovery.                                                                                                                                                                                                                                                                                                                                     |
 | Done   | Quick Log, Daily Hub, and activity calendar    | Lightweight workout entries, monthly session count, last workout, weekly progress, calendar activity, and offline queue status. [Scope](docs/quick-log-daily-hub-readiness.md).                                                                                                                                                                                                                                                                       |
@@ -43,14 +46,14 @@ Earlier dated release and failed-candidate records retain their original results
 | Done   | Consistent session counting                    | Daily Hub and calendar count persisted sessions; two workouts on one day count twice, and duplicate delivery of the same session is not counted twice. Legacy `*Days` fields remain compatibility aliases. [PR #97](https://github.com/metalfurius/gym/pull/97).                                                                                                                                                                                      |
 | Done   | Weekly target editing                          | Target changes work every day without a three-edit cap, survive logout/login, and replay offline changes. Preferences load before dashboard finalization so they are not overwritten with the default of 3. [PR #101](https://github.com/metalfurius/gym/pull/101).                                                                                                                                                                                   |
 | Done   | Numeric input correctness                      | Decimal weights are preserved; repetitions require whole numbers. Comma/dot input and strength/cardio form validation have regression coverage. [Fix](https://github.com/metalfurius/gym/commit/8ba3d20).                                                                                                                                                                                                                                             |
-| Done   | Progress charts, statistics, and accessibility | Best-record and trend statistics, period filters, and a text/table chart alternative are delivered. [Fix](https://github.com/metalfurius/gym/commit/2d63198). Further data correctness work remains in priority 2 below.                                                                                                                                                                                                                              |
+| Done   | Progress charts, statistics, and accessibility | Best-record and trend statistics, period filters, and a text/table chart alternative are delivered. [Fix](https://github.com/metalfurius/gym/commit/2d63198). History/Progress correctness follow-up is accepted under objective 2.                                                                                                                                                                                                                              |
 | Done   | Routine export/import                          | JSON clipboard export and validated import into the signed-in account, including batched writes and import status. Imports create copies and require a connection; workout history is not included. [PR #98](https://github.com/metalfurius/gym/pull/98).                                                                                                                                                                                             |
-| Done   | PWA update implementation                      | Release revisions, asset hashes, verified service-worker installation, cache-busting update requests, session preservation, and offline restart. CDN-transformed HTML is checked by revision while other assets retain hash verification. [PR #79](https://github.com/metalfurius/gym/pull/79), [#99](https://github.com/metalfurius/gym/pull/99), [#100](https://github.com/metalfurius/gym/pull/100). Operational cache purging remains priority 1. |
-| Done   | Local-first foundations and quality tooling    | Per-user caching for several data paths, Firebase usage telemetry, documented Firestore compatibility, offline replay tests, no-skipped-tests enforcement, coverage ratchet, and browser smoke scripts. The full Daily Hub v1.1 optimization is still partial.                                                                                                                                                                                        |
+| Done   | PWA update implementation                      | Release revisions, asset hashes, verified service-worker installation, cache-busting update requests, session preservation, and offline restart. CDN-transformed HTML is checked by revision while other assets retain hash verification. [PR #79](https://github.com/metalfurius/gym/pull/79), [#99](https://github.com/metalfurius/gym/pull/99), [#100](https://github.com/metalfurius/gym/pull/100). Actual cache delivery and retained installed-client evidence are recorded in [v7 acceptance](docs/publication-v7-installed-2026-11-29.md). |
+| Done   | Local-first foundations and quality tooling    | Per-user caching for several data paths, Firebase usage telemetry, documented Firestore compatibility, offline replay tests, no-skipped-tests enforcement, coverage ratchet, and browser smoke scripts. Daily Hub v1.1 persistent snapshots and measured read reduction are now delivered.                                                                                                                                                                                        |
 
 Historical November 28 review update, before the accepted e55 source: both independent judges rejected unpublished `cc389d4` despite its passing local and hosted checks. Three reproduced issues concern cache barriers after definitive rejection, warm Progress completeness while offline, and the real-QA runner's partial payload comparison. The [integration record](docs/sync-integration-2026-11-28.md) tracks their corrections and historical failures. Those issues were open at that checkpoint; the later accepted e55 result and v2.8.6 publication above supersede that status.
 
-Further November28 review found a same-intent cancellation race in two tabs and a cached offline Hub notice regression; the equivalent Settings race was also reproduced. The local follow-up retains session/weekly intents on errors and restores correct Hub completeness and normal cache recovery. These remain unpublished objective 2 correctness work with fresh checks/reviews/real60 pending.
+Historical November 28 follow-up: the same-intent cancellation races and cached offline Hub notice regression were corrected in accepted v6/v7. Their failures remain retained; they are no longer unpublished objective-2 work.
 
 ## Next Improvements, in Priority Order
 
@@ -59,28 +62,27 @@ Implementation plans and criterion IDs for all seven active objectives are in
 **GPT-6.1-Sol xhigh** approvals of its identical final head before merge. A prerequisite merge does not
 close an objective whose required operational/device evidence is still outstanding.
 
-P0 addresses the observed production problem. P1 protects correctness and maintainability before expanding the product.
-P2 adds training value and reduces the cost of future changes. Within a priority, follow the order below.
-No calendar dates are committed until the preceding completion conditions are met.
+The original P0 production problem now has passing operational evidence, submitted here for final closure review.
+P1's remaining device gate is highest priority. Independent backup work may proceed while physical iOS access
+is unavailable, followed by saved-workout editing and the final refactor. No delivery dates are committed.
 
-| Order | Priority | Improvement                                                      | State                           | Completion condition                                                                                                     |
-| ----- | -------- | ---------------------------------------------------------------- | ------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
-| 1     | P0       | Reliable production cache delivery                               | Partial; v6 delivery passed, old installed-client journey failed/open | Purge and canonical production verification both pass for a deployed revision, with preserved installed-client workouts. |
-| 3     | P1       | Complete read-optimized weekly consistency v1.1                  | Current-main integration in validation | Measurably fewer Firestore reads, persistent per-user Daily Hub cache, and no correctness regression.                    |
-| 4     | P1       | Maintain dependencies and make quality checks reproducible       | Published foundations; actual iOS evidence open | Current compatible dependency updates pass, documented commands match `main`, and actual Safari/Home Screen PWA scenarios pass. |
-| 5     | P2       | Portable workout-history backup                                  | Local implementation; real paginated exporter proof passed | A user can export a complete, versioned copy of their own saved workouts with clear completeness information.            |
-| 6     | P2       | Correct saved workouts without recreating them                   | Local review fixes; server component deployed, real edit acceptance open | A correction keeps the session ID/date, validates values, and refreshes affected views without duplicate sessions.       |
-| 7     | P2       | Separate dashboard, Quick Log, and weekly state responsibilities | Local helpers and orchestration; parity checks pass, final review open | Smaller modules retain existing behavior, compatibility fields, offline ordering, and measured read ceilings.            |
+| Order | Priority | Improvement | State | Completion condition |
+| --- | --- | --- | --- | --- |
+| 4 | P1 | Maintain dependencies and reproducible quality checks | Published foundations; actual iOS evidence open | Actual Safari and Home Screen PWA offline/preservation/update scenarios pass. |
+| 5 | P2 | Portable workout-history backup | Next implementation; local exporter and actual paginated/UI proofs need renewal on current main | Complete versioned own-account export with honest completeness, exact values and reviewed restore design. |
+| 6 | P2 | Correct saved workouts without recreating them | Local implementation; reviewed server deployed, actual frontend acceptance open | Same ID/date, valid corrections, durable reconnect/conflict safety and coherent views. |
+| 7 | P2 | Separate dashboard, Quick Log and weekly responsibilities | Local implementation; integrate after 5/6 | Behavior, wire/queue contracts, read ceilings and PWA graph preserved. |
 
-### 1. Reliable Production Cache Delivery
+### 1. Reliable Production Cache Delivery — Operational Evidence Complete
 
-The Cloudflare credential and Gym rule order are repaired by [PR #103](https://github.com/metalfurius/gym/pull/103).
-The workflow now binds its immutable checkouts and purge to the successful matching Pages deployment and validates
-two complete canonical sweeps. Real v2.8.4, v2.8.5 and v2.8.6 delivery runs passed; see the [latest publication evidence](docs/sync-publication-2026-11-28.md).
+[Current closure evidence](docs/publication-v7-installed-2026-11-29.md) ties the real 79-URL purge and two
+canonical sweeps to the exact deployed v7 SHA, then follows the same retained v6 installation through update,
+offline restart, one offline Save and normal reconnect/reopen without duplicate. The old v5 failure remains
+failed. Two independent final reviews of this closure documentation are required before merging it.
 
-Still required: verify an already-installed previous-release client updates and restarts offline without losing
-its in-progress workout, then reconnects and saves once. Obtain both judges' review of the full closure evidence.
-The retained v2.8.3 browser profile and the fresh v2.8.4 settings test do not establish that installed-client journey.
+Historical prerequisite: the Cloudflare credential and Gym rule order were repaired by [PR #103](https://github.com/metalfurius/gym/pull/103).
+The workflow binds immutable checkouts/purge to the successful matching Pages deployment and rejects superseded
+runs. Real v4/v5/v6/v7 delivery results remain in their dated records.
 
 ### 2. History, Progress, and Sync Correctness — Delivered
 
@@ -90,16 +92,13 @@ The [publication record](docs/sync-publication-2026-11-28.md) ties those verdict
 identical merged tree. Keep these account, mutation, durable-intent, completeness and routine-selection
 regressions as prerequisites of objectives 3, 5, 6 and 7.
 
-### 3. Complete Read-Optimized Weekly Consistency v1.1
+### 3. Read-Optimized Weekly Consistency v1.1 — Delivered
 
-Keep the shipped bounded 52-week query, short-lived memory cache, and offline replay behavior. Port and finish
-the useful local changes rather than treating their presence on a branch as delivery. Reuse fresh results,
-including empty results, persist the dashboard snapshot per user, invalidate on mutations, and avoid duplicate
-reads during navigation or simultaneous refreshes. [Detailed plan](docs/read-optimized-weekly-consistency-plan.md).
-
-Done when deterministic tests record read counts before/after repeated navigation and show zero extra session
-reads while the snapshot is fresh. Expiry, explicit refresh, save/delete, account changes, and offline cold start
-must still work, and high-volume/truncated results must not corrupt historical outcomes.
+Published in v2.8.7 through [PR #111](https://github.com/metalfurius/gym/pull/111), after both independent
+exact-head approvals. Persistent per-owner snapshots, shared durable generations, empty-result reuse,
+in-flight deduplication and guarded invalidation preserve accepted sync and completeness contracts.
+The five-fixture AFFA comparison records weekly query cycles 5 → 2 and zero extra fresh-cache session reads.
+[Final checks, reviews, measurement links and publication](docs/publication-v7-installed-2026-11-29.md).
 
 ### 4. Dependencies and Reproducible Quality Checks
 
@@ -153,7 +152,7 @@ when modules change. Measure against the read budget established in priority 3.
   statistics, previous-workout suggestions, accessible chart alternatives, and the recent numeric/target fixes.
   Their follow-ups belong to the specific items above.
 - **Reclassified:** Linux/Windows Chromium/Firefox browser CI is delivered. Physical mobile coverage remains
-  open. PWA update code and public cache delivery pass; the installed-client acceptance is not closed.
+  open. PWA update, public cache delivery and the retained v6 → v7 installed-client journey have passing evidence; the separate physical iOS gate remains open.
 - **Deferred:** optional personal challenges until the core flow is reliable and a concrete user need is defined.
   Social sharing, leaderboards, and competitive mechanics have no implementation commitment.
 - **Deferred:** nutrition and broader body-composition/goal schemas. Reconsider only with a concrete use case,

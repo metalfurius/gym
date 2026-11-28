@@ -1,0 +1,38 @@
+{
+  "head": "1fb4f899158040d4426321be655eedf8b54340ad",
+  "base": "affa033a845b38fffd2c153e2203dc0c06124bea",
+  "tree": "b08942db992eabd10900f745ddbfafb38e95f6ef",
+  "analysisId": 2269640006,
+  "analysisCommit": "9418aa158487737bc499c0e2876f496f405ae760",
+  "mergeParents": [
+    "affa033a845b38fffd2c153e2203dc0c06124bea",
+    "1fb4f899158040d4426321be655eedf8b54340ad"
+  ],
+  "sourceTreeExact": true,
+  "analysisError": "",
+  "tool": {
+    "name": "CodeQL",
+    "guid": null,
+    "version": "2.27.6"
+  },
+  "openAlerts": [
+    17,
+    18,
+    19,
+    22,
+    23
+  ],
+  "newHighAlerts53and54": "Absent in current branch analysis; individual fixed-state readback retained separately",
+  "checkedAt": "2026-11-28T22:21:13.123Z",
+  "alert53": {
+    "globalState": null,
+    "prState": "fixed",
+    "dismissedAt": null
+  },
+  "alert54": {
+    "globalState": null,
+    "prState": "fixed",
+    "dismissedAt": null
+  },
+  "topLevelNullExplanation": "PR-only alert; instance state is authoritative for branch closure"
+}

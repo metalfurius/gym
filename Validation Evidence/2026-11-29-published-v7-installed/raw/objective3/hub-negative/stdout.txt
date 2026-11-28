@@ -1,0 +1,1 @@
+[daily-hub-snapshot] failed; artifacts C:\tmp\gym-root-objective3-final-1fb4f89\hub-negative

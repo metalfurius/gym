@@ -1,0 +1,7 @@
+{
+  "status": "failed preparation, not upgrade evidence",
+  "standalone": true,
+  "error": "Timed out waiting for fixed test owner after public pointer input; no identitytoolkit response was observed",
+  "correction": "Wait for initial documented SDK auth callback before typing; use a visible public DOM control click as in the accepted real60 runner. Preserve original scripts/results; no product changes or profile clearing.",
+  "oldFailedV5ProfileTouched": false
+}

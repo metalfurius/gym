@@ -1,0 +1,57 @@
+{
+  "at": "2026-11-28T23:23:37.437Z",
+  "scope": "Documentation/evidence only; no new application acceptance tests claimed",
+  "readOnlyEvidenceVerifier": {
+    "exitCode": 0,
+    "result": {
+      "status": "passed",
+      "artifactsVerified": true,
+      "sameInstalledProfile": true,
+      "previousReleaseTransition": true,
+      "originalCaptureAndTimestampPreserved": true,
+      "coldOffline": true,
+      "onePublicSave": true,
+      "oneServerSession": true,
+      "fullPayloadExact": true,
+      "revisionAfterCreateAndReopen": 1,
+      "priorFailuresPreserved": true
+    }
+  },
+  "relativeMarkdownLinks": {
+    "checked": 59,
+    "broken": []
+  },
+  "releaseIntegrity": {
+    "command": "node scripts/release-integrity.mjs --two-build",
+    "exitCode": 0,
+    "stdout": "two-build check passed: v2.8.7 -> v2.8.8; verified v2.8.7 with 76 cached assets",
+    "simulatedNextVersionOnly": true
+  },
+  "credentialScan": {
+    "pwaJsonCredentialFields": 0,
+    "rawJsonCredentialValuesFound": 0,
+    "note": "Public Git commit author/committer email metadata exists in original GitHub response; source hash preserved"
+  },
+  "ownedCleanupVerified": {
+    "publicDeleteClicks": 1,
+    "remainingSessions": 0,
+    "revision": 2,
+    "createReceiptRetained": true,
+    "deleteReceiptRetained": true,
+    "processExit": 0,
+    "cleanupErrors": []
+  },
+  "originalDiffCheck": {
+    "exitCode": 1,
+    "reason": "Exact CRLF raw artifacts were initially marked only -text; line-oriented diff treated CR as whitespace. No product source failure. The archive is now explicitly binary; original raw bytes are unchanged and verified by manifests.",
+    "originalToolOutputRetainedInConversation": true
+  },
+  "finalDiffCheck": {
+    "exitCode": 0
+  },
+  "gitIndexIntegrity": {
+    "rawArtifacts": 173,
+    "mismatches": 0,
+    "productFilesChanged": 0
+  }
+}

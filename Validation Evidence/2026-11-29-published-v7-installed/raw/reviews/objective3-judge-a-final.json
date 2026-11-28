@@ -1,0 +1,94 @@
+{
+  "judge":"A",
+  "model":"GPT-6.1-Sol",
+  "reasoningEffort":"xhigh",
+  "phase":"2: final independent acceptance of objective03",
+  "verdict":"APPROVE",
+  "formalApproval":true,
+  "head":"1fb4f899158040d4426321be655eedf8b54340ad",
+  "base":"affa033a845b38fffd2c153e2203dc0c06124bea",
+  "tree":"b08942db992eabd10900f745ddbfafb38e95f6ef",
+  "pr":111,
+  "blockers":[],
+  "independence":"I completed this phase before receiving or inspecting judge B phase2 observations/verdict. Own sealed phase1 remains valid on unchanged H. No product, tracked file, root/original worktree, real browser profile, backend, credentials, service, gate, deadline, alert or GitHub mutation. Phase2 used original packet readers and read-only GitHub API; no browser started.",
+  "criteria":{
+    "READ-01":{
+      "verdict":"PASS",
+      "basis":"Own new five-fixture measurements use immutable Git archive AFFA baseline and exact H candidate with identical harness/mock hashes and controlled clock/scenario. Raw/telemetry comparisons reproduce weekly cycles5->2 on all five fixtures, nonempty documents15->6, exact1500 7500->3000, over1500 7505->3002; empty/old-only latest queries3->2. Baseline already had fresh0; reduction is accurately attributed to login/expired overlap. Preference/protocol/counter/calendar/History costs remain reported. No bill claim."
+    },
+    "READ-02":{
+      "verdict":"PASS",
+      "basis":"Own measurements and public app tests assert zero incremental Hub weekly/latest session queries/documents across fresh navigation, language/routine selection and preference-only edits, including valid empty snapshots. Current native fresh repeated-presentation keeps read count and timestamp unchanged."
+    },
+    "READ-03":{
+      "verdict":"PASS",
+      "basis":"UID/window/auth/mutation in-flight scope, forced supersession and failure/finally cleanup are code-reviewed and tested. Concurrent presentation calls share one valid bounded cycle and at most one required latest fallback. Both own natural two-cache and real native cross-realm first-load tests now adopt a single persisted generation and commit compatible snapshots. This does not promise cross-device/global network-query deduplication."
+    },
+    "READ-04":{
+      "verdict":"PASS",
+      "basis":"Current root native Hub original records11 scenarios with actual IndexedDB/localStorage and full owned browser process restarts. Nonempty stale snapshot cold-restores2 with original stored timestamp and0 SDK reads; empty cold-restores0 with its timestamp and0 reads. Reconnect obtains3 current sessions in one weekly cycle. Alternate-owner, foreign, corrupt and unavailable-IDB entries remain limited and do not leak data. Own native multi-realm generation and partial-store-repair controls independently confirm coherent durable data and cache canFinalize:false."
+    },
+    "READ-05":{
+      "verdict":"PASS",
+      "basis":"Own143 focused tests cover elapsed30s TTL versus injected calendar, exact TTL boundary, changed window, expiry/explicit refresh, mutation-during-fetch, preference-only edit, authABA, NoCommit normal reauth/replay and retained routine selection. Init/adopt/create and explicit eviction+replacement use the same UID Web Lock; authority/commit reads bypass RAM. Own LS/IDB partial generation write failure keeps marker nonDurable, grants no cold data/freezing while inconsistent, repairs its own newer token without reseeding, and restores coherent cold1. Existing accepted mutation publisher and guarded idle-repair/no-duplicate-ACK-read contracts remain intact."
+    },
+    "READ-06":{
+      "verdict":"PASS",
+      "basis":"Bounded1501 query lookahead and1500 stored cap, independent limit1 latest fallback, complete/truncated/owner/source/date schema validation, original DTO values and session counting remain intact. Cached/stale/offline/partial data cannot finalize outcomes. Own S1unknown then independent S2accepted probe still renders current server data with durable:false/canFinalize:false/persisted:false and verified cache barrier rejection. Public completeness downgrades before invalidated fetch await. Exact/over-limit and storage/restart tests retain flags and exclude unsafe freezing."
+    },
+    "READ-07":{
+      "verdict":"PASS",
+      "basis":"Complete current root13 gates independently verified:96 suites1421 tests with no XML failures/errors/skips and83.40% statements; lint/no-skips/app/offline, Hub11 positive plus real cleanup-negative childexit1, outbox26 positive plus26 cleanup-negative childexit1, normal and1500ms delayed upgrade, release76 two-build. Fresh GitHub API and packet agree all16 required checks SUCCESS for H. Exact CodeQL2269640006 analyzes B/H merge9418aa/treeb089;53/54 are fixed PR instances without dismissal. Original Firefox attempt1 startup failure is retained; actual attempt2 metadata has8 new matrix jobs, allPASS, on same source."
+    }
+  },
+  "ownPhase1":{
+    "report":"C:/tmp/gym-acceptance-a-1fb4f89-phase1.json",
+    "sha256":"57e6401b97cf8496d78ec82a3c77e335c72a8fdc495ab2c84cdbc6d47084f5f6",
+    "checks":"npmci400;14suites143PASS35.832s; baseline5PASS26.443s; candidate5PASS28.536s; own comparison; natural marker; failed invalidation; real Chromium158.0.8127.36 native stores/WebLocks; real Windows FD/path replacement normal+failure controls; S1/S2 barrier probe; release76/two-build PASS",
+    "integrity":"114 source Git buffers,108 protected ec0 bytes,6 changed/new contracts;30 canonical artifacts and27 original raw buffers directly verified; no mismatch",
+    "lifecycle":"Real Node wrapper/descendant lifecycle tests pass and owned native Chromium cleanupErrors[]. All own browser/server processes and current profiles closed; old denied-cleanup ec0 profile untouched."
+  },
+  "ownPhase2":{
+    "packet":"C:/tmp/gym-root-objective3-final-1fb4f89/acceptance-packet.json",
+    "packetSha256":"5f4b42d777f16e3b466007aa7d180e8349abc776a2b55098cadd530e4d5fb491",
+    "rawArtifactsChecked":104,
+    "errors":[],
+    "verificationScript":"C:/tmp/gym-acceptance-a-1fb4f89/scripts/acceptance-a-phase2-evidence.mjs",
+    "verificationReport":"C:/tmp/gym-acceptance-a-1fb4f89-phase2-check.json",
+    "verificationLog":"C:/tmp/gym-acceptance-a-1fb4f89-phase2-check.txt",
+    "verificationGroups":14,
+    "verificationStatus":"PASS",
+    "source":"Fresh own HEAD/tree and tracked-clean check; original114 fingerprint agrees with own phase1 verification; PR API still open/draft H on AFFA base",
+    "negativeSemantics":"Negative wrappers PASS only because their actual owned-browser children completed functional assertions then exited1 with failed evidence and exactly injected cleanup errors. These are not discarded failures or weakened positive checks."
+  },
+  "codeql":{
+    "analysis":2269640006,
+    "analyzedMerge":"9418aa158487737bc499c0e2876f496f405ae760",
+    "parents":["affa033a845b38fffd2c153e2203dc0c06124bea","1fb4f899158040d4426321be655eedf8b54340ad"],
+    "tree":"b08942db992eabd10900f745ddbfafb38e95f6ef",
+    "analysisError":"",
+    "requiredCheck":"SUCCESS on H verified independently",
+    "openAlerts":[17,18,19,22,23],
+    "alerts53and54":"Fixed in PR111 instances, dismissed_at null. Top-level PR-only state null is preserved accurately. Root's earlier incorrect global-state verifier assumption and correction are retained."
+  },
+  "firefoxRetry":{
+    "workflow":46195962672,
+    "initialFailedJob":141137098284,
+    "failedArtifact":15283558236,
+    "artifactBytes":3565,
+    "artifactSha256":"0d6e27f8c893d5947251e194a0977fcf96f70a956ae5edb75b4ff2ad300582db",
+    "ownDownloadedZip":"C:/tmp/gym-acceptance-a-1fb4f89-firefox-attempt1.zip",
+    "verification":"Independent API metadata and fresh ZIP download match digest/size. Original evidence failed before owned browsing context, stage build-isolated-releases, checkout merged9418aa exact reviewed tree, with Windows socket/tab child invalid-argument stderr. This failed attempt remains failed.",
+    "attempt2":"A failed-only retry was requested, but GitHub actually executed all8 matrix jobs with new IDs. Own fresh attempt2 API confirms all8 SUCCESS/headH and opt-in real backend job skipped. No assertion, source, timeout or sandbox change was used to obtain the rerun.",
+    "qualification":"A bounded retry after a before-product-context startup failure is accepted here with the original retained. No claim that only one job reran or that the first attempt was green."
+  },
+  "limits":[
+    "Approval applies only to objective03/PR111 on this exact H/tree. The coordinator still needs the second independent identical-H final approval before merge. It is not a production-v7 publication observation.",
+    "The read-count matrix uses controlled SDK fixtures with actual app modules; it does not establish live billed-read savings. Native Hub/outbox fixtures use genuine storage/processes and synthetic SDK, not a new real Firebase60 run.",
+    "Automated upgrade gates use H-built isolated fixtures labelledv2.7.0/v2.7.1 with normal/1500ms bootstrap; they preserve exact synthetic workout strings offline/reconnect. The separate release-integrity two-build is v2.8.7->v2.8.8. Neither proves a real retained public-v6->v7 OS-installed upgrade.",
+    "Actual v7 publication/canonical delivery, retained installed-v6 update/save/retry and physical iOS remain unexecuted/open under their own P0/objective04 gates. The failed historicalv5->v6 remains FAILED with limited causality. The distinct new public-v6 baseline is preparation only.",
+    "Future session.edit is outside H; its eventual producer must preserve this shared invalidation contract and join the guarded retained-write repair type check.",
+    "The packet formalApproval:false predates these verdicts and remains unchanged. Historical rejected ec0 results, original root/harness failures and current scoped corrections remain retained; no old acceptance is reused for a different source."
+  ],
+  "cleanup":"Phase2 launched only offline readers and read-only GitHub API/download commands, all completed. No Chrome/profile/server/service was opened. Own phase1 normal browser cleanup remains verified; previous ec0 denied profile remains preserved untouched. No fix implemented or external mutation made."
+}

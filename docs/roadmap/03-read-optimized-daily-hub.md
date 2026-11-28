@@ -1,5 +1,11 @@
 # 3. Complete the read-optimized Daily Hub
 
+Current status, November 29: **accepted and published in v2.8.7**, protected PR #111, reviewed head 1fb4f89 and identical merged tree at 407beb6. Both independent GPT-6.1-Sol xhigh final verdicts approved READ-01..07. Final source gates passed 1,421 tests / 96 suites / 83.40% statements; all 16 required hosted checks passed. The AFFA comparison records 5 → 2 weekly cycles across five fixtures and zero incremental fresh-cache session reads. [Final reviews, checks, publication and limits](../publication-v7-installed-2026-11-29.md).
+
+## Historical integration checkpoints
+
+The dated status descriptions below record earlier local/rejected checkpoints. They are superseded by the published acceptance above; their failures remain retained.
+
 Latest November28 review correction: both judges rejected ec0 for shared-generation persistence and
 measurement result handling. The [new correction ledger](../../Validation%20Evidence/2026-11-28-objective3-shared-marker/) retains both reports,
 A's native two-realm reproduction, root failures, two permanent baseline regressions and renewed

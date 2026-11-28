@@ -1,0 +1,686 @@
+[
+  {
+    "originalPath": "C:/tmp/gym-sync-production-407beb6-2026-11-28/evidence/production-release-smoke.json",
+    "path": "raw/production/evidence/production-release-smoke.json",
+    "bytes": 164424,
+    "sha256": "3bc06d84447f6f55bc547bc14bdbe05f675d727dc746e1cfc4ff45ad7addada1"
+  },
+  {
+    "originalPath": "C:/tmp/gym-sync-production-407beb6-2026-11-28/root-verification.json",
+    "path": "raw/production/root-verification.json",
+    "bytes": 926,
+    "sha256": "f7f223ec050dff2323de80576b9745bd8b530593774268f2e24addac3d644e43"
+  },
+  {
+    "originalPath": "C:/tmp/gym-acceptance-a-1fb4f89-final.json",
+    "path": "raw/reviews/objective3-judge-a-final.json",
+    "bytes": 10210,
+    "sha256": "8416621361915d71965b1d52edf6b6774d9d283be970095283b7f9865fbbc8e8"
+  },
+  {
+    "originalPath": "C:/tmp/gym-acceptance-b-1fb4f89/tmp/acceptance-b-1fb4f89/phase2/final-verdict.json",
+    "path": "raw/reviews/objective3-judge-b-final.json",
+    "bytes": 17489,
+    "sha256": "502f77c405275e7d264134f6768fcbcfc267041af1e6fefc2ad7b3ad73ac4314"
+  },
+  {
+    "originalPath": "C:/tmp/gym-root-objective3-final-1fb4f89/two-final-approvals.json",
+    "path": "raw/objective3/two-final-approvals.json",
+    "bytes": 1380,
+    "sha256": "6bba2f440d1f38c3873fabb71f29d44dbe7f4f8b9e63957a26f9b9028a34fa37"
+  },
+  {
+    "originalPath": "C:/tmp/gym-root-objective3-final-1fb4f89/merged-tree-confirmed.json",
+    "path": "raw/objective3/merged-tree-confirmed.json",
+    "bytes": 620,
+    "sha256": "fbfefd807a18c586a1e82d966f36779e4b4b9da169e1eae078d04aefc3c49fe3"
+  },
+  {
+    "originalPath": "C:/tmp/gym-root-objective3-final-1fb4f89/main-workflows-final.json",
+    "path": "raw/objective3/main-workflows-final.json",
+    "bytes": 872,
+    "sha256": "5c9355334f9c4c0b7f053c3fbcccbc5a8023c10c8d00809c6709a15e05634d5e"
+  },
+  {
+    "originalPath": "C:/tmp/gym-root-objective3-final-1fb4f89/acceptance-packet.json",
+    "path": "raw/objective3/acceptance-packet.json",
+    "bytes": 19806,
+    "sha256": "5f4b42d777f16e3b466007aa7d180e8349abc776a2b55098cadd530e4d5fb491"
+  },
+  {
+    "originalPath": "C:/tmp/gym-root-objective3-final-1fb4f89/app.txt",
+    "path": "raw/objective3/app.txt",
+    "bytes": 1480,
+    "sha256": "8612f63efd66f4fd25da0b395403f50163f724fedb800e691b93e8056affac35"
+  },
+  {
+    "originalPath": "C:/tmp/gym-root-objective3-final-1fb4f89/browser-jobs-attempt2.json",
+    "path": "raw/objective3/browser-jobs-attempt2.json",
+    "bytes": 25782,
+    "sha256": "681ae0355c2beaa1785f0dc7deab8e17e3a37923e91f1a8f7eb34409cb8fe612"
+  },
+  {
+    "originalPath": "C:/tmp/gym-root-objective3-final-1fb4f89/browser-jobs-initial.json",
+    "path": "raw/objective3/browser-jobs-initial.json",
+    "bytes": 25761,
+    "sha256": "533ee64d2b73f9804c9cb5d81ba82b2b23aa375d6763ce563d20029fa6599e98"
+  },
+  {
+    "originalPath": "C:/tmp/gym-root-objective3-final-1fb4f89/check-runs-final.json",
+    "path": "raw/objective3/check-runs-final.json",
+    "bytes": 62176,
+    "sha256": "8db8fc6a8db3a28ca0ca691c54e7f3e23e03747792b919f492d2e8bcbaa27f0d"
+  },
+  {
+    "originalPath": "C:/tmp/gym-root-objective3-final-1fb4f89/codeql-alert53-instances.json",
+    "path": "raw/objective3/codeql-alert53-instances.json",
+    "bytes": 442,
+    "sha256": "4cf93691ca4acd30e86123d70e5a7845200c5c64efbd790abc01fb090099b9e7"
+  },
+  {
+    "originalPath": "C:/tmp/gym-root-objective3-final-1fb4f89/codeql-alert53.json",
+    "path": "raw/objective3/codeql-alert53.json",
+    "bytes": 63,
+    "sha256": "fa224f32f581cb436f78c16a6585435bd91aaf68c8aedf7d810c6ec5c0843644"
+  },
+  {
+    "originalPath": "C:/tmp/gym-root-objective3-final-1fb4f89/codeql-alert54-instances.json",
+    "path": "raw/objective3/codeql-alert54-instances.json",
+    "bytes": 442,
+    "sha256": "d156e533cdbf0072e09bb6819686dbbb4e08491e23aa8c2683d9845f3bd1ef5f"
+  },
+  {
+    "originalPath": "C:/tmp/gym-root-objective3-final-1fb4f89/codeql-alert54.json",
+    "path": "raw/objective3/codeql-alert54.json",
+    "bytes": 63,
+    "sha256": "a7c6f0f5760d14377f9f4b3596d5e0d04206a80fdd9c3cf59da5b99adf5006d5"
+  },
+  {
+    "originalPath": "C:/tmp/gym-root-objective3-final-1fb4f89/codeql-analyses.json",
+    "path": "raw/objective3/codeql-analyses.json",
+    "bytes": 1632,
+    "sha256": "63443b8c12db490eeedd72f735fbcb40c4e3b6341c951b341b310efd24b72d42"
+  },
+  {
+    "originalPath": "C:/tmp/gym-root-objective3-final-1fb4f89/codeql-merge-commit.json",
+    "path": "raw/objective3/codeql-merge-commit.json",
+    "bytes": 998584,
+    "sha256": "04e8112abcf2d858eff8cc45c2637fc1baaf7bdf03f1e567ca7ba71d482ea9a8"
+  },
+  {
+    "originalPath": "C:/tmp/gym-root-objective3-final-1fb4f89/codeql-open-alerts.json",
+    "path": "raw/objective3/codeql-open-alerts.json",
+    "bytes": 13933,
+    "sha256": "208d4008e027a86082ab64e7bb8a21dbf7d3e9f28f5db3e67dcd1bd371e81e70"
+  },
+  {
+    "originalPath": "C:/tmp/gym-root-objective3-final-1fb4f89/codeql-source-verification-with-fixed-instances.json",
+    "path": "raw/objective3/codeql-source-verification-with-fixed-instances.json",
+    "bytes": 1013,
+    "sha256": "5b9d346b534ed293c3d01b16294ff68dfe95bf9696d474f4f87ea4f27562eefc"
+  },
+  {
+    "originalPath": "C:/tmp/gym-root-objective3-final-1fb4f89/codeql-source-verification.json",
+    "path": "raw/objective3/codeql-source-verification.json",
+    "bytes": 729,
+    "sha256": "2e19356563fdc49b5d13a49245bdfc3945d2b7c093562a8e54b3f1fc862e0700"
+  },
+  {
+    "originalPath": "C:/tmp/gym-root-objective3-final-1fb4f89/coverage-summary.json",
+    "path": "raw/objective3/coverage-summary.json",
+    "bytes": 15379,
+    "sha256": "5665833bbaa213cacff351e38f1a1b56afb61a6ed7c25e36a4bf93c68b4cfd3e"
+  },
+  {
+    "originalPath": "C:/tmp/gym-root-objective3-final-1fb4f89/coverage.txt",
+    "path": "raw/objective3/coverage.txt",
+    "bytes": 121464,
+    "sha256": "349fe12474b75fc08f62b69965f3b470c923f59b6c3878d50bf611749465f7bb"
+  },
+  {
+    "originalPath": "C:/tmp/gym-root-objective3-final-1fb4f89/final-verifier-attempt1.json",
+    "path": "raw/objective3/final-verifier-attempt1.json",
+    "bytes": 495,
+    "sha256": "dcbf8cc244689c8bca17b21fd3d0b5e93072ba06136a9edc730a57e680b1ea64"
+  },
+  {
+    "originalPath": "C:/tmp/gym-root-objective3-final-1fb4f89/firefox-retry-decision.json",
+    "path": "raw/objective3/firefox-retry-decision.json",
+    "bytes": 775,
+    "sha256": "51e7a1604fc71b997e0f167fc94c3ca2513f62efd3cdd5ce518ef39c02f6e513"
+  },
+  {
+    "originalPath": "C:/tmp/gym-root-objective3-final-1fb4f89/firefox-retry-observed.json",
+    "path": "raw/objective3/firefox-retry-observed.json",
+    "bytes": 2276,
+    "sha256": "f2e06f9610241d7bde83687abb74e5b13c804da2de7f661849aa8d2c95ff0431"
+  },
+  {
+    "originalPath": "C:/tmp/gym-root-objective3-final-1fb4f89/firefox-windows-attempt1-job-log.txt",
+    "path": "raw/objective3/firefox-windows-attempt1-job-log.txt",
+    "bytes": 31264,
+    "sha256": "4436ce59988ce218d430fd3ea42599fc940102f5080fc8a2d44c011e81e1611d"
+  },
+  {
+    "originalPath": "C:/tmp/gym-root-objective3-final-1fb4f89/full-junit.xml",
+    "path": "raw/objective3/full-junit.xml",
+    "bytes": 392981,
+    "sha256": "9da701adc71b3d921ba4a2c13c5c97500cf351b717140de3d08adeb523f41b8b"
+  },
+  {
+    "originalPath": "C:/tmp/gym-root-objective3-final-1fb4f89/gate-state.json",
+    "path": "raw/objective3/gate-state.json",
+    "bytes": 2417,
+    "sha256": "ac3f924209d103f5f2c29c7d5d79e6824641d1047fb572024e5f4665015a972a"
+  },
+  {
+    "originalPath": "C:/tmp/gym-root-objective3-final-1fb4f89/hub-negative/empty-offline-restart.png",
+    "path": "raw/objective3/hub-negative/empty-offline-restart.png",
+    "bytes": 188480,
+    "sha256": "e9dc2c151daea6987b34bf97ddab8711cae456f46ff1e030a9da7943daea40d2"
+  },
+  {
+    "originalPath": "C:/tmp/gym-root-objective3-final-1fb4f89/hub-negative/evidence.json",
+    "path": "raw/objective3/hub-negative/evidence.json",
+    "bytes": 115683,
+    "sha256": "2242c7df1320f3ccbd2046054cef1abe6c7a3a703356cfd83c7352d21eff87e5"
+  },
+  {
+    "originalPath": "C:/tmp/gym-root-objective3-final-1fb4f89/hub-negative/fresh-mobile-390.png",
+    "path": "raw/objective3/hub-negative/fresh-mobile-390.png",
+    "bytes": 120188,
+    "sha256": "2df3252d37f11a8895273cf14d92f7ee477498da14c6933c1bf423652464e394"
+  },
+  {
+    "originalPath": "C:/tmp/gym-root-objective3-final-1fb4f89/hub-negative/fresh-online.png",
+    "path": "raw/objective3/hub-negative/fresh-online.png",
+    "bytes": 144001,
+    "sha256": "4d06f9975961d32a352f7407a6398f11a28d5e9371b062660f29ef1aaa4d94a3"
+  },
+  {
+    "originalPath": "C:/tmp/gym-root-objective3-final-1fb4f89/hub-negative/negative-verification.json",
+    "path": "raw/objective3/hub-negative/negative-verification.json",
+    "bytes": 360,
+    "sha256": "8cd103eb26067d2d73d3224a958662946990db1b034ff5d171202ffd5d9f0866"
+  },
+  {
+    "originalPath": "C:/tmp/gym-root-objective3-final-1fb4f89/hub-negative/stale-offline-restart.png",
+    "path": "raw/objective3/hub-negative/stale-offline-restart.png",
+    "bytes": 192171,
+    "sha256": "7ce568f22cc1e676083c9444873405d357d8a794da0954910565bf04653028e9"
+  },
+  {
+    "originalPath": "C:/tmp/gym-root-objective3-final-1fb4f89/hub-negative/stderr.txt",
+    "path": "raw/objective3/hub-negative/stderr.txt",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "originalPath": "C:/tmp/gym-root-objective3-final-1fb4f89/hub-negative/stdout.txt",
+    "path": "raw/objective3/hub-negative/stdout.txt",
+    "bytes": 93,
+    "sha256": "16b4842ee109f1440f86c44a6632a712c691f7c0edba4f503ee6993923811bf3"
+  },
+  {
+    "originalPath": "C:/tmp/gym-root-objective3-final-1fb4f89/hub-negative/trace.json",
+    "path": "raw/objective3/hub-negative/trace.json",
+    "bytes": 1207,
+    "sha256": "fca13c1caea836765a58f60323bd8b371bde940efa558c2b4487268ab16e450c"
+  },
+  {
+    "originalPath": "C:/tmp/gym-root-objective3-final-1fb4f89/hub-negative.txt",
+    "path": "raw/objective3/hub-negative.txt",
+    "bytes": 415,
+    "sha256": "70e0046ac5654b262e8e973ecaaa11758e1c61fb5a6d3e2435d1903441184c20"
+  },
+  {
+    "originalPath": "C:/tmp/gym-root-objective3-final-1fb4f89/hub-positive/empty-offline-restart.png",
+    "path": "raw/objective3/hub-positive/empty-offline-restart.png",
+    "bytes": 191316,
+    "sha256": "3d7ba8865a1cda3e1e4f04bb583a1d9a048e32063c43173c154179ebd5a7e16d"
+  },
+  {
+    "originalPath": "C:/tmp/gym-root-objective3-final-1fb4f89/hub-positive/evidence.json",
+    "path": "raw/objective3/hub-positive/evidence.json",
+    "bytes": 115589,
+    "sha256": "a0cf43e2e1d05b3c381ae13c72a203e1da5ea10e9cacaeecc6d3dbbff050189d"
+  },
+  {
+    "originalPath": "C:/tmp/gym-root-objective3-final-1fb4f89/hub-positive/fresh-mobile-390.png",
+    "path": "raw/objective3/hub-positive/fresh-mobile-390.png",
+    "bytes": 109209,
+    "sha256": "895be7ee5c79c57cf4fbf73e0552f13ee8a9d4c06fc4f3b162f0e9481b9484b6"
+  },
+  {
+    "originalPath": "C:/tmp/gym-root-objective3-final-1fb4f89/hub-positive/fresh-online.png",
+    "path": "raw/objective3/hub-positive/fresh-online.png",
+    "bytes": 143829,
+    "sha256": "ccdd1e15eb68d3a2728e16e7b505a08390e7e8cc45ca7d91655d02d54ee2ffc7"
+  },
+  {
+    "originalPath": "C:/tmp/gym-root-objective3-final-1fb4f89/hub-positive/stale-offline-restart.png",
+    "path": "raw/objective3/hub-positive/stale-offline-restart.png",
+    "bytes": 192154,
+    "sha256": "4a98255f6ccfb5ecd02b4065f604f65d415e45e14103af869ed670a939e1621d"
+  },
+  {
+    "originalPath": "C:/tmp/gym-root-objective3-final-1fb4f89/hub-positive/trace.json",
+    "path": "raw/objective3/hub-positive/trace.json",
+    "bytes": 1207,
+    "sha256": "10946fef38f5bc0721d6355ecb5f9c0b328fded0cfca6c8692a97141bb72261e"
+  },
+  {
+    "originalPath": "C:/tmp/gym-root-objective3-final-1fb4f89/hub-positive.txt",
+    "path": "raw/objective3/hub-positive.txt",
+    "bytes": 198,
+    "sha256": "0045377feb830b50b1b0403e5039f6450a7eb642841074eeecbd15a3516f7fb3"
+  },
+  {
+    "originalPath": "C:/tmp/gym-root-objective3-final-1fb4f89/lint.txt",
+    "path": "raw/objective3/lint.txt",
+    "bytes": 74,
+    "sha256": "5781e5bca89dc89ce4b92a561b8b0927d60d96fd4835698e0ae2a9ceece520a3"
+  },
+  {
+    "originalPath": "C:/tmp/gym-root-objective3-final-1fb4f89/no-skips.txt",
+    "path": "raw/objective3/no-skips.txt",
+    "bytes": 131,
+    "sha256": "3d452cda51f3972563c3dd5162880aa7bf9666413deda8b62753e675bb2e9706"
+  },
+  {
+    "originalPath": "C:/tmp/gym-root-objective3-final-1fb4f89/npm-ci.txt",
+    "path": "raw/objective3/npm-ci.txt",
+    "bytes": 756,
+    "sha256": "611dc8c8948cff8b30384a87cebc21fa2ecfa023c0cbf859353d4b9c42131275"
+  },
+  {
+    "originalPath": "C:/tmp/gym-root-objective3-final-1fb4f89/offline.txt",
+    "path": "raw/objective3/offline.txt",
+    "bytes": 747,
+    "sha256": "f5e0e31630eb70eeb3ccae4a7669daf3da75f758db3e23e6645df52fabd59797"
+  },
+  {
+    "originalPath": "C:/tmp/gym-root-objective3-final-1fb4f89/outbox-negative/capture-draft-cleanup.png",
+    "path": "raw/objective3/outbox-negative/capture-draft-cleanup.png",
+    "bytes": 196032,
+    "sha256": "d76691be1904bf3e02db8fe182e07a8364b102c7ddfc61172be2568e9076b849"
+  },
+  {
+    "originalPath": "C:/tmp/gym-root-objective3-final-1fb4f89/outbox-negative/capture-lost-rpc.png",
+    "path": "raw/objective3/outbox-negative/capture-lost-rpc.png",
+    "bytes": 179077,
+    "sha256": "a059139567dfa25570ffdddfadb17d852845523b249de41a18588bec48903b9c"
+  },
+  {
+    "originalPath": "C:/tmp/gym-root-objective3-final-1fb4f89/outbox-negative/capture-offline.png",
+    "path": "raw/objective3/outbox-negative/capture-offline.png",
+    "bytes": 214843,
+    "sha256": "6079628af490ed5951909da1dcf0c3a0afec38adc544b58bc0ac3599240bb102"
+  },
+  {
+    "originalPath": "C:/tmp/gym-root-objective3-final-1fb4f89/outbox-negative/capture-proven-abort-retained-draft.png",
+    "path": "raw/objective3/outbox-negative/capture-proven-abort-retained-draft.png",
+    "bytes": 180327,
+    "sha256": "1d4ddcfcb31c660ca984f1f90a3294c781427ceaf81bf7dd02950d77ce2b335a"
+  },
+  {
+    "originalPath": "C:/tmp/gym-root-objective3-final-1fb4f89/outbox-negative/capture-unknown-before-commit.png",
+    "path": "raw/objective3/outbox-negative/capture-unknown-before-commit.png",
+    "bytes": 201693,
+    "sha256": "9628d47c9b8b346a132e6fbf2a147f6f6b8e329be6153a5fd891561f862dd409"
+  },
+  {
+    "originalPath": "C:/tmp/gym-root-objective3-final-1fb4f89/outbox-negative/capture-unknown-journal.png",
+    "path": "raw/objective3/outbox-negative/capture-unknown-journal.png",
+    "bytes": 216849,
+    "sha256": "6a9e8e6932fc85e630df45f0972ea7a0a4d9882f45bce6f22be1d567178d0315"
+  },
+  {
+    "originalPath": "C:/tmp/gym-root-objective3-final-1fb4f89/outbox-negative/consumed-mirror-false-false.png",
+    "path": "raw/objective3/outbox-negative/consumed-mirror-false-false.png",
+    "bytes": 222284,
+    "sha256": "ef4297639b271461aaff83309583ceebc81558dd7a7a45963d57f28eaf51f78d"
+  },
+  {
+    "originalPath": "C:/tmp/gym-root-objective3-final-1fb4f89/outbox-negative/consumed-mirror-false-true.png",
+    "path": "raw/objective3/outbox-negative/consumed-mirror-false-true.png",
+    "bytes": 226603,
+    "sha256": "50f3dabb9cc854970397e78e3497bbd41156428438d3a7676b3ef05e31d15fda"
+  },
+  {
+    "originalPath": "C:/tmp/gym-root-objective3-final-1fb4f89/outbox-negative/consumed-mirror-true-false.png",
+    "path": "raw/objective3/outbox-negative/consumed-mirror-true-false.png",
+    "bytes": 227205,
+    "sha256": "ee6dd18ad4a66ae31494efa9cff0973064aeb635d768f392c0fa4b13923c75fc"
+  },
+  {
+    "originalPath": "C:/tmp/gym-root-objective3-final-1fb4f89/outbox-negative/consumed-mirror-true-true.png",
+    "path": "raw/objective3/outbox-negative/consumed-mirror-true-true.png",
+    "bytes": 218578,
+    "sha256": "1dd6bd5a9307910d5af7f4f6e102443c0ff7f79c7a6413a9749465e8ad7bcfc4"
+  },
+  {
+    "originalPath": "C:/tmp/gym-root-objective3-final-1fb4f89/outbox-negative/consumed-primary-false-false.png",
+    "path": "raw/objective3/outbox-negative/consumed-primary-false-false.png",
+    "bytes": 222881,
+    "sha256": "b1af484443ced082008390cc9500276b1e90795463e017362be22b2ccf879b78"
+  },
+  {
+    "originalPath": "C:/tmp/gym-root-objective3-final-1fb4f89/outbox-negative/consumed-primary-false-true.png",
+    "path": "raw/objective3/outbox-negative/consumed-primary-false-true.png",
+    "bytes": 224721,
+    "sha256": "ae98dad5ed99c6abba4acad7871a74437762d2f69e2ec1357c687af7433450ae"
+  },
+  {
+    "originalPath": "C:/tmp/gym-root-objective3-final-1fb4f89/outbox-negative/consumed-primary-true-false.png",
+    "path": "raw/objective3/outbox-negative/consumed-primary-true-false.png",
+    "bytes": 229660,
+    "sha256": "bc33167ad2b8dadebc9bab0a3c20377cb217b6a1274ccc780e5c4eea244bf171"
+  },
+  {
+    "originalPath": "C:/tmp/gym-root-objective3-final-1fb4f89/outbox-negative/consumed-primary-true-true.png",
+    "path": "raw/objective3/outbox-negative/consumed-primary-true-true.png",
+    "bytes": 225718,
+    "sha256": "1fa5e1e252f2556c7b6d4e351e538ab72ed3dc1326f2ede34e4e1e64ae561de0"
+  },
+  {
+    "originalPath": "C:/tmp/gym-root-objective3-final-1fb4f89/outbox-negative/negative-verification.json",
+    "path": "raw/objective3/outbox-negative/negative-verification.json",
+    "bytes": 396,
+    "sha256": "45efa6c838bf9dafd744716071f62b8377048ade557c7de694305160a035c718"
+  },
+  {
+    "originalPath": "C:/tmp/gym-root-objective3-final-1fb4f89/outbox-negative/result.json",
+    "path": "raw/objective3/outbox-negative/result.json",
+    "bytes": 142087,
+    "sha256": "c720b1dadf1c55969cac84418958b733b3441b22d051e005db63a9e3dc3986fd"
+  },
+  {
+    "originalPath": "C:/tmp/gym-root-objective3-final-1fb4f89/outbox-negative/stderr.txt",
+    "path": "raw/objective3/outbox-negative/stderr.txt",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "originalPath": "C:/tmp/gym-root-objective3-final-1fb4f89/outbox-negative/stdout.txt",
+    "path": "raw/objective3/outbox-negative/stdout.txt",
+    "bytes": 125,
+    "sha256": "dc8211cd75e097600cb1693ff70a337a891c250fb5f614754e6b250a1a89a40a"
+  },
+  {
+    "originalPath": "C:/tmp/gym-root-objective3-final-1fb4f89/outbox-negative/trace.json",
+    "path": "raw/objective3/outbox-negative/trace.json",
+    "bytes": 16328354,
+    "sha256": "44644d9a55e667167b3b47d62ee0f3d456a71e72b163d7d6f71b0cd420dcd6b2"
+  },
+  {
+    "originalPath": "C:/tmp/gym-root-objective3-final-1fb4f89/outbox-negative/weekly-advisory-cache-cold-memory.png",
+    "path": "raw/objective3/outbox-negative/weekly-advisory-cache-cold-memory.png",
+    "bytes": 182435,
+    "sha256": "21c203d0ae09f8237c74d79ddd8c439f72eee6a3b7d78c6b6868863bd7260f37"
+  },
+  {
+    "originalPath": "C:/tmp/gym-root-objective3-final-1fb4f89/outbox-negative.txt",
+    "path": "raw/objective3/outbox-negative.txt",
+    "bytes": 450,
+    "sha256": "f0949f63fe7c1bf13821f245b72292856f5aa5ed200d17a883405891161ba38e"
+  },
+  {
+    "originalPath": "C:/tmp/gym-root-objective3-final-1fb4f89/outbox-positive/capture-draft-cleanup.png",
+    "path": "raw/objective3/outbox-positive/capture-draft-cleanup.png",
+    "bytes": 202279,
+    "sha256": "8b168c20ab6d49d43b74b677ae541acf3b1348f6c5412747dd28d57c992b1ac4"
+  },
+  {
+    "originalPath": "C:/tmp/gym-root-objective3-final-1fb4f89/outbox-positive/capture-lost-rpc.png",
+    "path": "raw/objective3/outbox-positive/capture-lost-rpc.png",
+    "bytes": 156157,
+    "sha256": "95b3a6fe95f728067d4ec4358f2c9c7d38861d37f27f4d458b77f43776c94a60"
+  },
+  {
+    "originalPath": "C:/tmp/gym-root-objective3-final-1fb4f89/outbox-positive/capture-offline.png",
+    "path": "raw/objective3/outbox-positive/capture-offline.png",
+    "bytes": 160112,
+    "sha256": "26665ea89c7a0d630b5a589a7a314e0816be5d2c3da17c628aa85f08a67e4883"
+  },
+  {
+    "originalPath": "C:/tmp/gym-root-objective3-final-1fb4f89/outbox-positive/capture-proven-abort-retained-draft.png",
+    "path": "raw/objective3/outbox-positive/capture-proven-abort-retained-draft.png",
+    "bytes": 202765,
+    "sha256": "5d77e67eb5a78f3fa2daaa54d3ff72c7ef2014e374de5c9f5cd37054eda6cdf4"
+  },
+  {
+    "originalPath": "C:/tmp/gym-root-objective3-final-1fb4f89/outbox-positive/capture-unknown-before-commit.png",
+    "path": "raw/objective3/outbox-positive/capture-unknown-before-commit.png",
+    "bytes": 194928,
+    "sha256": "2a8e60186ea50eef5472f1b0810a10f163d1c813efe2c63c9fb34851e1f4d70c"
+  },
+  {
+    "originalPath": "C:/tmp/gym-root-objective3-final-1fb4f89/outbox-positive/capture-unknown-journal.png",
+    "path": "raw/objective3/outbox-positive/capture-unknown-journal.png",
+    "bytes": 200971,
+    "sha256": "8506794bd6774e63848fe3c3520439a73f645c4106e4becb7d4dda18b0794f7b"
+  },
+  {
+    "originalPath": "C:/tmp/gym-root-objective3-final-1fb4f89/outbox-positive/consumed-mirror-false-false.png",
+    "path": "raw/objective3/outbox-positive/consumed-mirror-false-false.png",
+    "bytes": 223205,
+    "sha256": "64c721317551931dd8d50a350086fd8e34703b5550c91fad5db3222b88748a04"
+  },
+  {
+    "originalPath": "C:/tmp/gym-root-objective3-final-1fb4f89/outbox-positive/consumed-mirror-false-true.png",
+    "path": "raw/objective3/outbox-positive/consumed-mirror-false-true.png",
+    "bytes": 222812,
+    "sha256": "750402726fc2ffa0dd7faf5705dd9d96eb96a60af8bb3e6b861a2d087125dce7"
+  },
+  {
+    "originalPath": "C:/tmp/gym-root-objective3-final-1fb4f89/outbox-positive/consumed-mirror-true-false.png",
+    "path": "raw/objective3/outbox-positive/consumed-mirror-true-false.png",
+    "bytes": 225492,
+    "sha256": "725bd5f13927a931b43ab27cadcc0c8a4431a10f97b303f31b46c5ca08f3c11c"
+  },
+  {
+    "originalPath": "C:/tmp/gym-root-objective3-final-1fb4f89/outbox-positive/consumed-mirror-true-true.png",
+    "path": "raw/objective3/outbox-positive/consumed-mirror-true-true.png",
+    "bytes": 224069,
+    "sha256": "4361acb0d354cb8b88881a7cb79feed88836ff37214b435ba3db35b15eaa8de2"
+  },
+  {
+    "originalPath": "C:/tmp/gym-root-objective3-final-1fb4f89/outbox-positive/consumed-primary-false-false.png",
+    "path": "raw/objective3/outbox-positive/consumed-primary-false-false.png",
+    "bytes": 225328,
+    "sha256": "e3b1f3047ae25a59dd2bd7e4ae4f85994efcbfaee186e299fcf8a5947e719e12"
+  },
+  {
+    "originalPath": "C:/tmp/gym-root-objective3-final-1fb4f89/outbox-positive/consumed-primary-false-true.png",
+    "path": "raw/objective3/outbox-positive/consumed-primary-false-true.png",
+    "bytes": 222796,
+    "sha256": "49d46a902d851fa1808d46f62a04de2b64d5104523767d273a738ab36313af1b"
+  },
+  {
+    "originalPath": "C:/tmp/gym-root-objective3-final-1fb4f89/outbox-positive/consumed-primary-true-false.png",
+    "path": "raw/objective3/outbox-positive/consumed-primary-true-false.png",
+    "bytes": 228758,
+    "sha256": "7a4f70a44f094d02f91c5e3406bb0402dbca98764b465bc0bdf34c32ca3635b4"
+  },
+  {
+    "originalPath": "C:/tmp/gym-root-objective3-final-1fb4f89/outbox-positive/consumed-primary-true-true.png",
+    "path": "raw/objective3/outbox-positive/consumed-primary-true-true.png",
+    "bytes": 208710,
+    "sha256": "f56fe55c6d0554bfe84e9c3722338059a637fab77e541b2f8f7cddd1c65b54b6"
+  },
+  {
+    "originalPath": "C:/tmp/gym-root-objective3-final-1fb4f89/outbox-positive/result.json",
+    "path": "raw/objective3/outbox-positive/result.json",
+    "bytes": 141669,
+    "sha256": "1a355f2314a08f406e089215792760744eff45fb7bfd0418db7d1ea4cf498f97"
+  },
+  {
+    "originalPath": "C:/tmp/gym-root-objective3-final-1fb4f89/outbox-positive/trace.json",
+    "path": "raw/objective3/outbox-positive/trace.json",
+    "bytes": 15902004,
+    "sha256": "52b818cba2cd6675a8d512f18ba9e2bf31c356636c5740944dd5a9e37067cbfe"
+  },
+  {
+    "originalPath": "C:/tmp/gym-root-objective3-final-1fb4f89/outbox-positive/weekly-advisory-cache-cold-memory.png",
+    "path": "raw/objective3/outbox-positive/weekly-advisory-cache-cold-memory.png",
+    "bytes": 185731,
+    "sha256": "5bd2d2e5cd933ab66628a450634f27e8653709f16c5ac38464854746d154d71e"
+  },
+  {
+    "originalPath": "C:/tmp/gym-root-objective3-final-1fb4f89/outbox-positive.txt",
+    "path": "raw/objective3/outbox-positive.txt",
+    "bytes": 200,
+    "sha256": "ab21da071f6a41b032c6d35e5240447c08d7ae6abd63e517ee2db6df84bd1cc7"
+  },
+  {
+    "originalPath": "C:/tmp/gym-root-objective3-final-1fb4f89/pr-final-source.json",
+    "path": "raw/objective3/pr-final-source.json",
+    "bytes": 208,
+    "sha256": "80f258a740470f334b7453b84313161e79797a960901f4936adba20bc7fe15cb"
+  },
+  {
+    "originalPath": "C:/tmp/gym-root-objective3-final-1fb4f89/release.txt",
+    "path": "raw/objective3/release.txt",
+    "bytes": 217,
+    "sha256": "402d5c773835efd4b49dbb7d60a366379d06da980f4db06c4fee41a51dab69c9"
+  },
+  {
+    "originalPath": "C:/tmp/gym-root-objective3-final-1fb4f89/required-checks-after-codeql.json",
+    "path": "raw/objective3/required-checks-after-codeql.json",
+    "bytes": 2552,
+    "sha256": "a7a8a6f5dc770a730934c7b99791a2b9daeca083855c411b25691d624290d8d1"
+  },
+  {
+    "originalPath": "C:/tmp/gym-root-objective3-final-1fb4f89/required-checks-before-final-review.json",
+    "path": "raw/objective3/required-checks-before-final-review.json",
+    "bytes": 2538,
+    "sha256": "336dde55ea8a83775ed22b208d66085c92d70947b7b971815c3279f90a44a33e"
+  },
+  {
+    "originalPath": "C:/tmp/gym-root-objective3-final-1fb4f89/required-checks-current.json",
+    "path": "raw/objective3/required-checks-current.json",
+    "bytes": 2538,
+    "sha256": "336dde55ea8a83775ed22b208d66085c92d70947b7b971815c3279f90a44a33e"
+  },
+  {
+    "originalPath": "C:/tmp/gym-root-objective3-final-1fb4f89/required-checks-final.json",
+    "path": "raw/objective3/required-checks-final.json",
+    "bytes": 2538,
+    "sha256": "336dde55ea8a83775ed22b208d66085c92d70947b7b971815c3279f90a44a33e"
+  },
+  {
+    "originalPath": "C:/tmp/gym-root-objective3-final-1fb4f89/required-checks-initial.json",
+    "path": "raw/objective3/required-checks-initial.json",
+    "bytes": 2438,
+    "sha256": "b736370f2384ff8ce8cfa19cb9102e883cdca571f55498850a748ad3a5ee7376"
+  },
+  {
+    "originalPath": "C:/tmp/gym-root-objective3-final-1fb4f89/run-gates.ps1",
+    "path": "raw/objective3/run-gates.ps1.txt",
+    "bytes": 3404,
+    "sha256": "92d1ba454de8e8988d54c206e5895b579e7d6212b6235b24acb6fc5ca923a7e0"
+  },
+  {
+    "originalPath": "C:/tmp/gym-root-objective3-final-1fb4f89/source-fingerprint.json",
+    "path": "raw/objective3/source-fingerprint.json",
+    "bytes": 570,
+    "sha256": "53d03adf6992db185ba8088c7049960e8b12938376323a69c01c4daaa39b1a75"
+  },
+  {
+    "originalPath": "C:/tmp/gym-root-objective3-final-1fb4f89/upgrade/desktop.png",
+    "path": "raw/objective3/upgrade/desktop.png",
+    "bytes": 18145,
+    "sha256": "d9be06fbef3f17f12ebf50423a7fd3d3289f8056de263b840c0a8fe2165260ab"
+  },
+  {
+    "originalPath": "C:/tmp/gym-root-objective3-final-1fb4f89/upgrade/evidence.json",
+    "path": "raw/objective3/upgrade/evidence.json",
+    "bytes": 83812,
+    "sha256": "da610b17a7f23f4e4492d6505797fb8a5bba1dc8ae69700001f4fc244ed6c1cc"
+  },
+  {
+    "originalPath": "C:/tmp/gym-root-objective3-final-1fb4f89/upgrade/mobile.png",
+    "path": "raw/objective3/upgrade/mobile.png",
+    "bytes": 14351,
+    "sha256": "c8f8183fe99dcdd88eb5a8b752756611a70cd8414d264b9d67e99b241c451593"
+  },
+  {
+    "originalPath": "C:/tmp/gym-root-objective3-final-1fb4f89/upgrade/trace.json",
+    "path": "raw/objective3/upgrade/trace.json",
+    "bytes": 107953,
+    "sha256": "bfae3475ba1aa2c75882b6bb503ce642de24563a294d023cb27fd948b6594b29"
+  },
+  {
+    "originalPath": "C:/tmp/gym-root-objective3-final-1fb4f89/upgrade/update-available.png",
+    "path": "raw/objective3/upgrade/update-available.png",
+    "bytes": 20558,
+    "sha256": "5ab707ea784682929019d50e69e774c73ac08de6fe33fc0172a7fc84260f9419"
+  },
+  {
+    "originalPath": "C:/tmp/gym-root-objective3-final-1fb4f89/upgrade-delayed/desktop.png",
+    "path": "raw/objective3/upgrade-delayed/desktop.png",
+    "bytes": 18139,
+    "sha256": "1935eed129d8ebffab494d6cdae274380aea4e9dc54e01e47f208b708e529b81"
+  },
+  {
+    "originalPath": "C:/tmp/gym-root-objective3-final-1fb4f89/upgrade-delayed/evidence.json",
+    "path": "raw/objective3/upgrade-delayed/evidence.json",
+    "bytes": 90651,
+    "sha256": "ec84648be004d8f5b020ba595267a1d364adab3ff91e93fd1f298f53ec75e9dd"
+  },
+  {
+    "originalPath": "C:/tmp/gym-root-objective3-final-1fb4f89/upgrade-delayed/mobile.png",
+    "path": "raw/objective3/upgrade-delayed/mobile.png",
+    "bytes": 14337,
+    "sha256": "721defbeaead07e272c4360aa58d8cc7ba8b80396d4a75d0b433d4d64dfa9880"
+  },
+  {
+    "originalPath": "C:/tmp/gym-root-objective3-final-1fb4f89/upgrade-delayed/trace.json",
+    "path": "raw/objective3/upgrade-delayed/trace.json",
+    "bytes": 123976,
+    "sha256": "5a7137b9fcde11083b9e43f656ebba0e668a61c09c277993952f6a559498dd28"
+  },
+  {
+    "originalPath": "C:/tmp/gym-root-objective3-final-1fb4f89/upgrade-delayed/update-available.png",
+    "path": "raw/objective3/upgrade-delayed/update-available.png",
+    "bytes": 20556,
+    "sha256": "dac85bece4e854a73e69c15c3d440fc30ae06f1635ab908d2065678f9ba109b0"
+  },
+  {
+    "originalPath": "C:/tmp/gym-root-objective3-final-1fb4f89/upgrade-delayed.txt",
+    "path": "raw/objective3/upgrade-delayed.txt",
+    "bytes": 730,
+    "sha256": "932b721e7fc21463b53ad5c90f75910546bb3877b7cdf9f4881445dbc0446b20"
+  },
+  {
+    "originalPath": "C:/tmp/gym-root-objective3-final-1fb4f89/upgrade.txt",
+    "path": "raw/objective3/upgrade.txt",
+    "bytes": 722,
+    "sha256": "fa22281bb77b4307aac1eed0b536b8e1ef656b63862a543c293b0d091e888cea"
+  },
+  {
+    "originalPath": "C:/tmp/gym-root-objective3-final-1fb4f89/workflows-final.json",
+    "path": "raw/objective3/workflows-final.json",
+    "bytes": 849,
+    "sha256": "69d3cab6a7a28493a6bf19e73a3253498fa31ad8aed77012087d0e33c7ca7e1a"
+  },
+  {
+    "originalPath": "C:/tmp/gym-root-objective3-final-1fb4f89/workflows-initial.json",
+    "path": "raw/objective3/workflows-initial.json",
+    "bytes": 839,
+    "sha256": "5411d37940473f2975cf88472e7ae361c5a14f07be08603d388b356a73258da0"
+  },
+  {
+    "originalPath": "C:/tmp/gym-p0-journey-judge-a-phase1.json",
+    "path": "raw/reviews/p0-judge-a-phase1.json",
+    "bytes": 33671,
+    "sha256": "9806eb7a731a7920ba04f4afc2f59428d32d6652a961863e8729fe754f3ac470"
+  },
+  {
+    "originalPath": "C:/tmp/gym-acceptance-b-1fb4f89/tmp/acceptance-b-1fb4f89/p0-complete-phase1/phase1-review.json",
+    "path": "raw/reviews/p0-judge-b-phase1.json",
+    "bytes": 13161,
+    "sha256": "5c26fc99d29f089e2a2dd12d5ee4ea6f2020ed97d67dcb3548af7abf008ac184"
+  }
+]

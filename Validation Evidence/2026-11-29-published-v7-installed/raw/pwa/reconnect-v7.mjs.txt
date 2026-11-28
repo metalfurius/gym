@@ -1,0 +1,22 @@
+import fs from 'node:fs/promises';
+import assert from 'node:assert/strict';
+import {withOwnedPwa,uid,log} from './owned-pwa-v8-background-control.mjs';
+const directory="C:/tmp/gym-pwa-retained-v6-920e146d-ec37-4fe5-a821-636239236594-qa";
+const queued=JSON.parse(await fs.readFile(directory+'/offline-save-v7-result.json','utf8'));
+const baseline=JSON.parse(await fs.readFile(directory+'/setup-attempt3-result.json','utf8'));
+assert.equal(queued.status,'passed');assert.equal(queued.publicSaveClicks,1);assert.deepEqual(queued.cleanupErrors,[]);assert.equal(queued.processExit.code,0);
+const output=process.argv[2];assert(['reconnect-v7-result.json','reconnect-v7-cold-retry-result.json'].includes(output));
+await withOwnedPwa(directory+'/'+output,async ctx=>{
+ const {record}=ctx;Object.assign(record,{noSaveAction:true,noManualProcessing:true,normalStartupReplay:true,queuedId:queued.entry.id,captureId:baseline.captureId,sourceSha:'1fb4f899158040d4426321be655eedf8b54340ad',deploymentSha:'407beb6c6a443ac94db8f2fd0572576d5db4560b'});
+ record.initial=await ctx.snapshot();assert.equal(record.initial.standalone,true);assert.equal(record.initial.revision,'v2.8.7');
+ await ctx.wait(`(async()=>{const {getCurrentUser}=await import('./js/auth.js');return getCurrentUser()?.uid||null})()`,x=>x===uid,'same-owner');
+ record.queue=await ctx.wait(`(async()=>{const {offlineManager:m}=await import('./js/utils/offline-manager.js');return {verified:m.queueViewVerified,owner:m.activeUserId,pending:m.pendingOperations,acknowledged:[...m.acknowledged],ack:m.acknowledged.get(${JSON.stringify(queued.entry.id)})||null,staged:[...m.stagedIds],unknown:[...m.unknownIds],executing:[...m.executingIds],pendingAcknowledgements:[...m.pendingAcknowledgements]}})()`,s=>s.verified&&s.ack==='accepted'&&!s.pending.some(e=>e.id===queued.entry.id)&&s.pendingAcknowledgements.length===0,'natural-replay-accepted');
+ record.server=await ctx.evaluate(`(async()=>{const {getCurrentUser}=await import('./js/auth.js');if(getCurrentUser()?.uid!==${JSON.stringify(uid)})throw Error('Unexpected owner');const {db}=await import('./js/firebase-config.js');const {collection,doc,getDocsFromServer,getDocFromServer}=await import('https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js');const sessions=await getDocsFromServer(collection(db,'users',${JSON.stringify(uid)},'sesiones_entrenamiento'));const revision=await getDocFromServer(doc(db,'users',${JSON.stringify(uid)},'app_data','session_revision'));const receipt=await getDocFromServer(doc(db,'users',${JSON.stringify(uid)},'session_mutations',${JSON.stringify(baseline.captureId)},'receipts','create'));return {sessions:sessions.docs.map(d=>{const {fecha,...data}=d.data();return {id:d.id,data:{...data,fechaIso:fecha.toDate().toISOString()}}}),sessionsFromCache:sessions.metadata.fromCache,revision:revision.data(),revisionFromCache:revision.metadata.fromCache,receipt:receipt.exists()?receipt.data():null,receiptFromCache:receipt.metadata.fromCache}})()`);
+ assert.equal(record.server.sessionsFromCache,false);assert.equal(record.server.revisionFromCache,false);assert.equal(record.server.receiptFromCache,false);
+ assert.equal(record.server.sessions.length,baseline.serverBefore.sessionIds.length+1);assert.equal(record.server.sessions.filter(s=>s.id===baseline.captureId).length,1);
+ assert.deepEqual(record.server.sessions.find(s=>s.id===baseline.captureId).data,queued.payload.sessionData);
+ assert.equal(record.server.revision.revision,baseline.serverBefore.sessionRevision.revision+1);assert.equal(record.server.revision.lastSessionId,baseline.captureId);
+ assert.equal(record.server.receipt.sessionId,baseline.captureId);assert.equal(record.server.receipt.kind,'create');assert.equal(record.server.receipt.changed,true);assert.equal(record.server.receipt.revision,1);
+ record.final=await ctx.snapshot();record.fullPayloadExact=true;record.exactlyOneSession=true;record.originalSubmissionDatePreserved=true;
+ log('normal-startup-replay-one-session-full-original-payload');
+},{initialOffline:false,install:false});

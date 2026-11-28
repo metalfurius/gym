@@ -1,0 +1,53 @@
+(() => {
+    if (globalThis.__gymPwaStorageObserved) return;
+    globalThis.__gymPwaStorageObserved = true;
+    const emit = value => {
+        try { globalThis.__gymPwaObserve(JSON.stringify(value)); } catch {}
+    };
+    emit({ kind: 'observer-installed', at: Date.now(), readyState: document.readyState,
+        url: location.origin + location.pathname });
+    for (const method of ['setItem', 'removeItem', 'clear']) {
+        const original = Storage.prototype[method];
+        Storage.prototype[method] = function (...args) {
+            try {
+                const key = String(args[0] ?? '');
+                if (this === globalThis.localStorage && (method === 'clear'
+                    || key.startsWith('gymTracker_inProgressSession') || key === 'gym-tracker-backup-session')) {
+                    emit({ kind: 'draft-storage-mutation', method, key: method === 'clear' ? '' : key,
+                        at: Date.now(), revision: document.querySelector('meta[name="gym-release-revision"]')?.content || null,
+                        valueLength: method === 'setItem' ? String(args[1]).length : null,
+                        frames: String(new Error().stack || '').split('\n')
+                            .filter(line => line.includes('https://codeoverdose.es/gym/'))
+                            .map(line => line.replace(/\?[^)\s]*/g, '')).slice(0, 10) });
+                }
+            } catch {}
+            return Reflect.apply(original, this, args);
+        };
+    }
+})();
+
+(() => {
+    if (globalThis.__gymPwaRegisterObserved || typeof ServiceWorkerContainer === 'undefined') return;
+    globalThis.__gymPwaRegisterObserved = true;
+    const original = ServiceWorkerContainer.prototype.register;
+    let sequence = 0;
+    const emit = value => { try { globalThis.__gymPwaObserve(JSON.stringify(value)); } catch {} };
+    ServiceWorkerContainer.prototype.register = function (...args) {
+        const id = ++sequence;
+        try {
+            const url = new URL(args[0], location.href);
+            emit({ kind: 'sw-register-start', id, at: Date.now(), scriptURL: url.origin + url.pathname,
+                revisionParameter: url.searchParams.get('gym_revision'), queryKeys: [...url.searchParams.keys()],
+                scope: args[1]?.scope || null });
+        } catch {}
+        const result = Reflect.apply(original, this, args);
+        result.then(registration => {
+            emit({ kind: 'sw-register-fulfilled', id, at: Date.now(), scope: registration.scope,
+                active: registration.active?.scriptURL?.split('?')[0] || null,
+                installing: registration.installing?.scriptURL?.split('?')[0] || null,
+                waiting: registration.waiting?.scriptURL?.split('?')[0] || null });
+        }, error => { emit({ kind: 'sw-register-rejected', id, at: Date.now(), name: error.name,
+            message: String(error.message || '').replace(/\?[^)\s]*/g, '') }); });
+        return result;
+    };
+})();

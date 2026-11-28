@@ -1,0 +1,34 @@
+{
+  "head": "1fb4f899158040d4426321be655eedf8b54340ad",
+  "base": "affa033a845b38fffd2c153e2203dc0c06124bea",
+  "tree": "b08942db992eabd10900f745ddbfafb38e95f6ef",
+  "allApproved": true,
+  "approvals": [
+    {
+      "judge": "A",
+      "verdict": "APPROVE",
+      "head": "1fb4f899158040d4426321be655eedf8b54340ad",
+      "base": "affa033a845b38fffd2c153e2203dc0c06124bea",
+      "tree": "b08942db992eabd10900f745ddbfafb38e95f6ef",
+      "model": "GPT-6.1-Sol",
+      "reasoningEffort": "xhigh",
+      "reportPath": "C:/tmp/gym-acceptance-a-1fb4f89-final.json",
+      "reportSha256": "8416621361915d71965b1d52edf6b6774d9d283be970095283b7f9865fbbc8e8"
+    },
+    {
+      "judge": "B",
+      "verdict": "APPROVE",
+      "head": "1fb4f899158040d4426321be655eedf8b54340ad",
+      "base": "affa033a845b38fffd2c153e2203dc0c06124bea",
+      "tree": "b08942db992eabd10900f745ddbfafb38e95f6ef",
+      "model": "GPT-6.1-Sol",
+      "reasoningEffort": "xhigh",
+      "reportPath": "C:/tmp/gym-acceptance-b-1fb4f89/tmp/acceptance-b-1fb4f89/phase2/final-verdict.json",
+      "reportSha256": "502f77c405275e7d264134f6768fcbcfc267041af1e6fefc2ad7b3ad73ac4314"
+    }
+  ],
+  "root13Passed": true,
+  "required16Success": true,
+  "createdAt": "2026-11-28T22:36:21.585Z",
+  "scope": "Objective03 accepted implementation; publication/P0 installed journey/physical iOS remain separate observations."
+}

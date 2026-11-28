@@ -1,0 +1,12 @@
+{
+  "checkedAt": "2026-11-28T21:45:37.6940910Z",
+  "profile": "C:/tmp/gym-pwa-retained-v6-920e146d-ec37-4fe5-a821-636239236594",
+  "ownedShortcutCount": 1,
+  "shortcuts": [
+    {
+      "path": "C:\\Users\\Fran\\AppData\\Roaming\\Microsoft\\Windows\\Start Menu\\Programs\\Aplicaciones de Chrome\\My Workout Tracker (1).lnk",
+      "target": "C:\\Program Files\\Google\\Chrome\\Application\\chrome_proxy.exe",
+      "arguments": " --user-data-dir=\"C:\\tmp\\gym-pwa-retained-v6-920e146d-ec37-4fe5-a821-636239236594\" --profile-directory=Default --app-id=dgjlhemogemnplibeoejhhdaphmflnka"
+    }
+  ]
+}
