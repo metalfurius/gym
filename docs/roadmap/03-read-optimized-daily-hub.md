@@ -1,5 +1,11 @@
 # 3. Complete the read-optimized Daily Hub
 
+Latest November28 review correction: both judges rejected ec0 for shared-generation persistence and
+measurement result handling. The [new correction ledger](../../Validation%20Evidence/2026-11-28-objective3-shared-marker/) retains both reports,
+A's native two-realm reproduction, root failures, two permanent baseline regressions and renewed
+AFFA/candidate measurements. It records the unpublished successor; final same-SHA checks/reviews remain open.
+
+
 Status: current-main integration under validation, not published. Current baseline: v2.8.6 / affa033. Depends on accepted objective 2's
 account, mutation, clock and completeness contracts. See [the detailed reference](../read-optimized-weekly-consistency-plan.md)
 and the [shared review protocol](README.md#two-judge-merge-protocol).

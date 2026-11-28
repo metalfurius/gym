@@ -1,0 +1,86 @@
+{
+  "judge":"A",
+  "model":"GPT-6.1-Sol",
+  "reasoningEffort":"xhigh",
+  "phase":"Independent preliminary complete objective03 audit",
+  "head":"ec0db603273014cb09ac748ab9833c88b4c7e97c",
+  "base":"affa033a845b38fffd2c153e2203dc0c06124bea",
+  "tree":"0eeda68ad75f207a3834ddc8f2e57eb79d7b6903",
+  "pr":111,
+  "verdict":"REQUEST_CHANGES",
+  "formalApproval":false,
+  "independence":"Completed without receiving or inspecting judge B current objective03 observations/verdict. Worktree created fresh at exact H; no tracked source, original workspace, root worktree, real profile, backend, secret, service or GitHub mutation. Own diagnostics are two untracked scripts only.",
+  "scope":"Read complete plan03 and shared contract; inspected complete B..H runtime/workflow/test/tool changes and documentation/evidence scope. Independently verified source/artifact provenance, actual AFFA versus H measurements, focused inherited sync/capture/auth/selection/completeness behavior and adversarial marker concurrency.",
+  "findings":[
+    {
+      "id":"A-03-01",
+      "priority":2,
+      "title":"Concurrent first loads can confirm incompatible durable marker and snapshot",
+      "location":"js/utils/daily-hub-snapshot.js:143-151 and193-201; LocalFirstCache.getEntry:274-275",
+      "criteria":["READ-04","READ-05"],
+      "reproduction":"Start two DailyHubSnapshotCache instances for the same UID over independent real LocalFirstCache objects and shared initially empty durable storage. Both fetchers start and independently create distinct generation tokens. Complete B server response first, A last. No cache/read/storage method is replaced in the natural reproduction; only synthetic server-response completion order is scheduled.",
+      "observed":"Both return durable:true, canFinalize:true, source:server. Shared generation token is B but the final persisted snapshot contains A token. A fresh cache/helper reopened offline returns cacheState:invalid, reason:generation, sessions:0 even though both online fetches successfully obtained the same existing session. The first-generation writes are not serialized/reused under the shared UID mutation lock, and the final getEntry marker check can read the writer's still-valid private RAM entry instead of observing its sibling's durable marker.",
+      "expected":"Successful concurrent initial hydration must leave a coherent durable generation/snapshot pair that restores the verified session offline. Only confirm durability after validating the actual shared durable generation; coordinate missing-marker creation with sibling writers.",
+      "control":"Same two-instance response ordering with a preexisting shared marker restores fresh/one session. This isolates the missing-marker creation case; raw workout/backend records are not lost by this cache defect.",
+      "certainty":"Reproduced with actual product helper and cache modules, deterministic isolated localStorage authority. No native two-tab run because root reserved Chrome. The two-instance race does not depend on replacing storage reads or on failing storage.",
+      "scripts":["C:/tmp/gym-acceptance-a-ec0db60/scripts/acceptance-a-hub-marker-race.mjs","C:/tmp/gym-acceptance-a-ec0db60/scripts/acceptance-a-hub-marker-race-natural.mjs"],
+      "results":["C:/tmp/gym-acceptance-a-ec0db60-marker-race.json","C:/tmp/gym-acceptance-a-ec0db60-marker-race-natural.json","C:/tmp/gym-acceptance-a-ec0db60-marker-race-control.json"]
+    }
+  ],
+  "validationBlockers":[
+    {
+      "id":"A-03-G1",
+      "location":"scripts/measure-daily-hub.mjs:49 and66",
+      "observed":"Fresh GitHub API returns required CodeQL FAILURE on H and new open alerts53/54 js/file-system-race at named existsSync/read/write artifact paths. Analyze itself succeeded. Independently inspected both existsSync->readFileSync->writeFileSync sequences; root has acknowledged code corrections are required on a future candidate.",
+      "qualification":"No destructive/exfiltration exploit against real files was attempted. The current required check has failed and cannot be inherited or dismissed as a green gate.",
+      "codeqlAnalysis":2269603983,
+      "analyzedMerge":"61a6d305078bda0ec47702dbea5806b92907224f",
+      "verifiedParents":["affa033a845b38fffd2c153e2203dc0c06124bea","ec0db603273014cb09ac748ab9833c88b4c7e97c"],
+      "verifiedTree":"0eeda68ad75f207a3834ddc8f2e57eb79d7b6903"
+    },
+    {
+      "id":"A-03-G2",
+      "location":"C:/tmp/gym-root-objective3-final-ec0db60/gate-state.json and hub-positive/evidence.json",
+      "observed":"Root13-gate attempt stopped FAILED at hub-positive after successful coverage. Hub original evidence contains all eleven functional scenarios and assertions but browser cleanup throws taskkill PID24336/descendants not found; cleanupErrors is nonempty and evidence status failed. Later gates in that attempt are not counted as passed.",
+      "qualification":"This is a current acceptance/cleanup failure, not a newly proven application-data defect. I did not retry, alter its evidence, relax the lifecycle helper or open any Chrome profile."
+    }
+  ],
+  "criteria":{
+    "READ-01":{"status":"PASS","basis":"Own pinned AFFA Git archive and exact H use identical measurement harness/mock hashes, clocks and five fixtures. Raw query/document counters reproduced ledger5->2 cycles; baseline already has fresh0, so saving is correctly attributed to login/expired overlap, not invented fresh-navigation savings. Other request labels and telemetry reconciliation remain recorded; no bill claim."},
+    "READ-02":{"status":"PASS","basis":"Own actual-app five-fixture comparison and focused app tests confirm zero additional weekly/latest session queries and returned documents across fresh History/dashboard/routines/language/selection/overlap phases, including empty and old-history-only snapshots."},
+    "READ-03":{"status":"PASS_LOCAL_ORCHESTRATOR","basis":"Reviewed inflight UID/window/scope/online key, forced generations and finally cleanup; permanent deferred tests pass for single-orchestrator concurrent refreshes, failure/retry and bounded fallback. A-03-01 independently fails cross-instance initial durable marker coherence; no global cross-tab network deduplication claim is made."},
+    "READ-04":{"status":"FAIL","basis":"Ordinary stale/empty/foreign/corrupt/offline restore branches and storage-failure tests pass, but A-03-01 leaves a successfully fetched snapshot unavailable on cold offline reopen after concurrent first loads."},
+    "READ-05":{"status":"FAIL","basis":"TTL30s boundary, clock/calendar separation, authABA, forced supersession, mutation/publisher and unknown-S1 barriers pass focused checks. Initial shared generation creation and final marker verification fail A-03-01; coherent durable generation refresh is required."},
+    "READ-06":{"status":"PASS_FOCUSED","basis":"Lookahead1501/storecap1500, separate limit1 fallback, exact original serialization, revision/epoch proof, cache canFinalize:false, stale/offline/partial limited state and nofreezing unknown S1 pass own focused/probe checks. Idle retained-write repair checks owner/scope/online/verified idle queue/noexecuting/staged/unknown/pendingACK and absent durable snapshot; future session.edit is explicitly outside this source and must join the gate when introduced."},
+    "READ-07":{"status":"BLOCKED_FAILED_GATES","basis":"Own release76 and inherited integration checks pass; current required CodeQL fails and root native Hub cleanup fails. All13 full gates and hosted checks on a corrected frozen H remain mandatory. No final approval is possible on ec0."}
+  },
+  "ownChecks":{
+    "npmCi":"PASS400packages; existing18moderate audit findings unchanged",
+    "focused":"PASS10suites111tests14.809s",
+    "focusedLog":"C:/tmp/gym-acceptance-a-ec0db60-focused.txt",
+    "baselineMeasurement":"PASS5fixtures26.202s using immutable AFFA archive",
+    "candidateMeasurement":"PASS5fixtures31.366s exact H",
+    "comparison":"C:/tmp/gym-acceptance-a-ec0db60-measure-comparison.json",
+    "measurements":{"nonempty":{"weekly":"5->2","documents":"15->6","latest":"0->0"},"empty":{"weekly":"5->2","documents":"0->0","latest":"3->2"},"oldHistoryOnly":{"weekly":"5->2","documents":"0->0","latest":"3->2"},"exact1500":{"weekly":"5->2","documents":"7500->3000","latest":"0->0"},"over1500":{"weekly":"5->2","documents":"7505->3002","latest":"0->0"}},
+    "multiplePending":"PASS actual shared cache/helper: S1unknown + S2accepted renders1, durable:false, canFinalize:false, coldpersisted:false, verifiedread cache/persistence-unavailable",
+    "pendingLog":"C:/tmp/gym-acceptance-a-ec0db60-pending-probe.txt",
+    "release":"PASS two-build v2.8.7->v2.8.8,76cachedassets",
+    "ownNative":"NOT_RUN: root reservation; no real profiles accessed"
+  },
+  "integrity":{
+    "sources":111,
+    "gitArtifactEntries":78,
+    "rawArtifactEntries":71,
+    "errors":[],
+    "report":"C:/tmp/gym-acceptance-a-ec0db60-integrity.json",
+    "qualification":"All candidate/base source Git buffers and declared artifact Git hashes/lengths match. Raw artifacts reconstruct from declared newline normalization except two mixed/trailing-blank logs, whose supplied retained originals were directly read and hash/length verified. Differences are CRLF->LF plus trailing blank EOF normalization, BOM unchanged. Conversion labels mention CRLF but omit the blank-EOF detail; this is documented here rather than called source corruption.",
+    "priorAcceptance":"Published E55 real60/reviews/production originals remain historically scoped. New v6 installed-client cold baseline remains preparation; failed v5->v6 and original oracle/harness failures are retained. No future update/iOS/P0closure claim was found. Renaming historical scripts to .js.txt/.mjs.txt preserves original bytes and prevents treating archived evidence as maintained executable source; lint policy is unchanged."
+  },
+  "limits":[
+    "This is rejection of exact ec0 preliminary acceptance, not a final approval of any later correction. New source invalidates this audit and needs renewed own verification and both same-SHA approvals.",
+    "No real backend, live read billing, physical iOS, installed previous-client update, credentials or profile state was tested. Read measurements use synthetic SDK with actual app modules; local concurrency probes use actual cache/helper modules over isolated localStorage.",
+    "The inherited accepted objective02 real60 proves its E55 predecessor only; it is not a new real60 on objective03 source. The objective03 plan's own native storage/restart gates remain required and currently failed in cleanup.",
+    "No actionable current source finding beyond A-03-01 was reproduced; CodeQL and native cleanup remain independently observed acceptance blockers. No fix or alert dismissal was performed."
+  ],
+  "cleanup":"Own Jest/Node/npm processes completed. No Chrome/server/real service was started. Tracked source remains clean at H; two own untracked probe scripts and external evidence/logs are retained."
+}

@@ -1,0 +1,37 @@
+{
+  "head": "ec0db603273014cb09ac748ab9833c88b4c7e97c",
+  "status": "reproduced-clean",
+  "scope": "Two owned Chromium realms with actual native IndexedDB/localStorage/WebLocks; real product helper/cache. Only first empty marker reads and synthetic server responses scheduled. No SDK/auth/services.",
+  "browser": {
+    "protocolVersion": "1.3",
+    "product": "Chrome/158.0.8127.36",
+    "revision": "@14d6f648e8cd7ad750a4044200ce94d3321be260",
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+    "jsVersion": "15.8.62.31"
+  },
+  "b": {
+    "durable": true,
+    "canFinalize": true,
+    "source": "server",
+    "sessions": 1
+  },
+  "a": {
+    "durable": true,
+    "canFinalize": true,
+    "source": "server",
+    "sessions": 1
+  },
+  "cold": {
+    "state": "invalid",
+    "reason": "generation",
+    "sessions": 0,
+    "indexedDbEnabled": true,
+    "webLocks": true,
+    "localMarker": "hub-dc6d393b-f249-4004-bc05-4925a8c76602",
+    "diskMarker": "hub-dc6d393b-f249-4004-bc05-4925a8c76602",
+    "localSnapshotMarker": "hub-892d3a89-1a60-4540-bb08-40873e979927",
+    "diskSnapshotMarker": "hub-892d3a89-1a60-4540-bb08-40873e979927"
+  },
+  "reproduced": true,
+  "cleanupErrors": []
+}

@@ -112,10 +112,14 @@ export class DailyHubSnapshotCache {
         if (!durable) return Promise.resolve();
         const marker = { schemaVersion: DAILY_HUB_SNAPSHOT_VERSION, ownerId: userId,
             token: createSecureId('hub'), invalidatedAtIso: new Date(this.elapsedNow()).toISOString(), reason };
-        return this.queueWrite(userId, async () => {
-            await this.cache.remove(dailyHubSnapshotKey(userId));
+        this.markers.set(userId, { value: marker, durable: false });
+        return this.queueWrite(userId, () => withCacheMutationLock(`user:${userId}`, async () => {
+            // Eviction and its replacement marker are one cross-tab transition.
+            // invalidateDurably does not recursively acquire this same lock.
+            await this.cache.invalidateDurably(dailyHubSnapshotKey(userId), { exact: true });
             await this.cache.set(dailyHubGenerationKey(userId), marker, { requireDurable: true });
-        });
+            if (this.markers.get(userId)?.value.token === marker.token) this.markers.set(userId, { value: marker, durable: true });
+        }));
     }
     load({ userId, forceRefresh = false, online = true, fetcher, now = this.clock() } = {}) {
         if (typeof userId !== 'string' || !userId) throw new Error('Daily Hub load requires an owner UID');
@@ -136,21 +140,38 @@ export class DailyHubSnapshotCache {
         flight.promise = Promise.resolve().then(async () => {
             let storageError = null;
             try { await this.writeChains.get(userId); } catch (error) { storageError = error; }
-            const read = async cacheKey => {
-                try { return (await this.cache.getEntry(cacheKey, { requireVerified: true }))?.value; } catch (error) { storageError = error; return null; }
+            const read = async (cacheKey, persisted = false) => {
+                try {
+                    const entry = await this.cache.getEntry(cacheKey, { requireVerified: true });
+                    if (!persisted) return entry?.value;
+                    // getEntry may return this tab's RAM after another tab wrote
+                    // the marker. Generation authority must bypass that RAM.
+                    return (await this.cache.getPersistedEntries(cacheKey)).find(item => item.key === cacheKey)?.value;
+                } catch (error) { storageError = error; return null; }
             };
-            let marker = await read(dailyHubGenerationKey(userId));
+            let marker = await read(dailyHubGenerationKey(userId), true);
             if (!current()) return superseded();
             const memoryMarker = this.markers.get(userId);
             let markerWasDurable = validMarker(marker, userId, this.elapsedNow())
-                && !(memoryMarker?.durable === false && memoryMarker.value.token === marker.token) && !storageError;
+                && memoryMarker?.durable !== false && !storageError;
             if (!markerWasDurable) {
-                marker = validMarker(marker, userId, this.elapsedNow()) ? marker : memoryMarker?.durable === false ? memoryMarker.value : null;
+                marker = memoryMarker?.durable === false ? memoryMarker.value : marker;
                 if (!validMarker(marker, userId, this.elapsedNow())) marker = null;
                 if (online) {
                     marker ||= { schemaVersion: DAILY_HUB_SNAPSHOT_VERSION, ownerId: userId, token: createSecureId('hub'), invalidatedAtIso: new Date(this.elapsedNow()).toISOString() };
-                    try { markerWasDurable = !!await this.queueWrite(userId, () => current() ? this.cache.set(dailyHubGenerationKey(userId), marker, { ifCurrent: current, requireDurable: true }) : null); }
-                    catch (error) { storageError = error; }
+                    try {
+                        await this.queueWrite(userId, () => withCacheMutationLock(`user:${userId}`, async () => {
+                            if (!current()) return;
+                            const shared = await read(dailyHubGenerationKey(userId), true);
+                            if (!current()) return;
+                            // Concurrent first loads adopt one shared token. A
+                            // failed explicit invalidation must repair its own
+                            // newer marker instead of accepting the old one.
+                            const repairInvalidation = memoryMarker?.durable === false && memoryMarker.value.reason;
+                            if (!repairInvalidation && validMarker(shared, userId, this.elapsedNow())) marker = shared;
+                            markerWasDurable = !!await this.cache.set(dailyHubGenerationKey(userId), marker, { ifCurrent: current, requireDurable: true });
+                        }));
+                    } catch (error) { storageError = error; }
                 }
             }
             if (!current()) return superseded();
@@ -192,7 +213,7 @@ export class DailyHubSnapshotCache {
                 await this.queueWrite(userId, async () => {
                     await withCacheMutationLock(`user:${userId}`, async () => {
                         if (!current()) return;
-                        const latestMarker = await read(dailyHubGenerationKey(userId));
+                        const latestMarker = await read(dailyHubGenerationKey(userId), true);
                         if (!current()) return;
                         // Eviction of a previously verified marker is the other
                         // tab's durable mutation fence, not a storage miss that

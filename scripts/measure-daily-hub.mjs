@@ -18,8 +18,14 @@ function removeFixture(directory) {
     fs.rmSync(resolved, { recursive: true });
 }
 let fixture;
+let measurementDirectory;
+let measurement;
+let outputDescriptor;
 let failure;
 try {
+    outputDescriptor = fs.openSync(output, 'wx');
+    measurementDirectory = fs.mkdtempSync(path.join(temporaryRoot, 'daily-hub-measurement-'));
+    const measurementPath = path.join(measurementDirectory, 'result.json');
     let sourceRoot = root;
     if (baseline) {
         if (!/^[a-f\d]{40}$/.test(baseline)) throw new Error('A baseline requires its full immutable commit SHA');
@@ -40,30 +46,35 @@ try {
     const run = spawnSync(process.execPath, ['--experimental-vm-modules', 'node_modules/jest/bin/jest.js', '--runInBand', '--runTestsByPath',
         'tests/integration/daily-hub-read-measurement.test.js'], { cwd: root, encoding: 'utf8', maxBuffer: 10_000_000,
         env: { ...process.env, DAILY_HUB_SOURCE_ROOT: sourceRoot, DAILY_HUB_SOURCE_PROVENANCE: JSON.stringify(provenance),
-            DAILY_HUB_EXPECT_FRESH_ZERO: baseline ? '0' : '1', DAILY_HUB_MEASUREMENT_PATH: output } });
+            DAILY_HUB_EXPECT_FRESH_ZERO: baseline ? '0' : '1', DAILY_HUB_MEASUREMENT_PATH: measurementPath } });
     process.stdout.write(run.stdout || ''); process.stderr.write(run.stderr || '');
-    if (fs.existsSync(output)) {
-        const evidence = JSON.parse(fs.readFileSync(output, 'utf8'));
-        Object.assign(evidence, { runnerExit: run.status, runtime: { node: process.version, platform: process.platform, release: os.release() },
-            status: run.status === 0 ? 'measured-mock' : 'failed-partial' });
-        fs.writeFileSync(output, `${JSON.stringify(evidence, null, 2)}\n`);
-    }
+    measurement = JSON.parse(fs.readFileSync(measurementPath, 'utf8'));
+    Object.assign(measurement, { runnerExit: run.status, runtime: { node: process.version, platform: process.platform, release: os.release() },
+        status: run.status === 0 ? 'measured-mock' : 'failed-partial' });
     if (run.status !== 0) throw new Error(`Daily Hub measurement failed with exit ${run.status}`);
-    console.log(`Measured ${baseline || 'candidate worktree'}: ${output}`);
 } catch (error) {
     failure = error;
 } finally {
-    if (fixture) {
-        try {
-            removeFixture(fixture);
-        } catch (error) { failure = failure ? new AggregateError([failure, error], 'Measurement and cleanup failed') : error; }
+    for (const directory of [fixture, measurementDirectory].filter(Boolean)) {
+        try { removeFixture(directory); }
+        catch (error) { failure = failure ? new AggregateError([failure, error], 'Measurement and cleanup failed') : error; }
     }
 }
-if (failure) {
-    if (fs.existsSync(output)) {
-        const evidence = JSON.parse(fs.readFileSync(output, 'utf8'));
-        evidence.status = 'failed-runner'; evidence.runnerError = failure.message;
-        fs.writeFileSync(output, `${JSON.stringify(evidence, null, 2)}\n`);
-    }
-    throw failure;
+if (outputDescriptor !== undefined) {
+    try {
+        measurement ||= { status: 'failed-runner' };
+        if (failure) { measurement.status = 'failed-runner'; measurement.runnerError = failure.message; }
+        // Retain the exclusively created descriptor through child execution and
+        // cleanup. Replacing the pathname cannot redirect this write.
+        fs.writeFileSync(outputDescriptor, `${JSON.stringify(measurement, null, 2)}\n`);
+        fs.fsyncSync(outputDescriptor);
+        const owned = fs.fstatSync(outputDescriptor, { bigint: true });
+        const published = fs.lstatSync(output, { bigint: true });
+        if (!published.isFile() || published.ino !== owned.ino || published.dev !== owned.dev || owned.nlink !== 1n) {
+            throw new Error('Measurement output identity changed; result is not published');
+        }
+    } catch (error) { failure = failure ? new AggregateError([failure, error], 'Measurement and publication failed') : error; }
+    finally { fs.closeSync(outputDescriptor); }
 }
+if (failure) throw failure;
+console.log(`Measured ${baseline || 'candidate worktree'}: ${output}`);

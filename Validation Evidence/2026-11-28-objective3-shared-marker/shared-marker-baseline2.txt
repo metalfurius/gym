@@ -1,0 +1,80 @@
+  console.warn
+    [WARN] LocalFirstCache: localStorage write failed Error: Generation persistence unavailable
+        at Proxy.<anonymous> (C:\tmp\gym-hub-shared-generation\tests\unit\daily-hub-shared-marker.test.js:54:90)
+        at C:\tmp\gym-hub-shared-generation\node_modules\jest-mock\build\index.js:370:39
+        at Proxy.<anonymous> (C:\tmp\gym-hub-shared-generation\node_modules\jest-mock\build\index.js:377:13)
+        at Proxy.mockConstructor (C:\tmp\gym-hub-shared-generation\node_modules\jest-mock\build\index.js:116:19)
+        at LocalFirstCache.writeToLocalStorage (C:\tmp\gym-hub-shared-generation\js\utils\local-first-cache.js:206:26)
+        at LocalFirstCache.set (C:\tmp\gym-hub-shared-generation\js\utils\local-first-cache.js:356:35)
+        at C:\tmp\gym-hub-shared-generation\js\utils\daily-hub-snapshot.js:117:13
+
+      71 |         warn: (...args) => {
+      72 |             if (getLevel() <= LOG_LEVELS.WARN) {
+    > 73 |                 console.warn('[WARN]', ...args);
+         |                         ^
+      74 |             }
+      75 |         },
+      76 |
+
+      at Object.warn (js/utils/logger.js:73:25)
+      at LocalFirstCache.writeToLocalStorage (js/utils/local-first-cache.js:209:20)
+      at LocalFirstCache.set (js/utils/local-first-cache.js:356:35)
+      at js/utils/daily-hub-snapshot.js:117:13
+
+(node:22520) ExperimentalWarning: VM Modules is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+FAIL tests/unit/daily-hub-shared-marker.test.js
+  Daily Hub durable generation across independent cache instances
+    × retains an offline-readable snapshot when two first loads finish in reverse order (18 ms)
+    × repairs the persisted marker after a failed invalidation write before claiming durable recovery (36 ms)
+
+  ● Daily Hub durable generation across independent cache instances › retains an offline-readable snapshot when two first loads finish in reverse order
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "hub-77a61ccb-a5d6-4f47-badc-7c1de4fda8c2"
+    Received: "hub-dde0545e-581b-456a-9eab-968a1d7af048"
+
+      39 |         const marker = (await freshStorage.getEntry(dailyHubGenerationKey(owner))).value;
+      40 |         const snapshot = (await freshStorage.getEntry(dailyHubSnapshotKey(owner))).value;
+    > 41 |         expect(snapshot.generationToken).toBe(marker.token);
+         |                                          ^
+      42 |         const cold = new DailyHubSnapshotCache({ cache: storage(), ...adapters(revision) });
+      43 |         expect(await cold.load({ userId: owner, online: false })).toMatchObject({
+      44 |             sessions: [expect.objectContaining({ id: 'shared-session' })], canFinalize: false });
+
+      at Object.<anonymous> (tests/unit/daily-hub-shared-marker.test.js:41:42)
+
+  ● Daily Hub durable generation across independent cache instances › repairs the persisted marker after a failed invalidation write before claiming durable recovery
+
+    expect(received).toMatchObject(expected)
+
+    - Expected  - 5
+    + Received  + 1
+
+      Object {
+        "canFinalize": false,
+    -   "sessions": Array [
+    -     ObjectContaining {
+    -       "id": "shared-session",
+    -     },
+    -   ],
+    +   "sessions": Array [],
+      }
+
+      58 |         expect(await helper.load({ userId: owner, fetcher })).toMatchObject({ durable: true });
+      59 |         const cold = new DailyHubSnapshotCache({ cache: storage(), ...adapters(revision) });
+    > 60 |         expect(await cold.load({ userId: owner, online: false })).toMatchObject({
+         |                                                                   ^
+      61 |             sessions: [expect.objectContaining({ id: 'shared-session' })], canFinalize: false });
+      62 |     });
+      63 | });
+
+      at Object.<anonymous> (tests/unit/daily-hub-shared-marker.test.js:60:67)
+
+Test Suites: 1 failed, 1 total
+Tests:       2 failed, 2 total
+Snapshots:   0 total
+Time:        4.015 s
+Ran all test suites within paths "tests/unit/daily-hub-shared-marker.test.js".
+Test results written to: ..\gym-root-objective3-port-2026-11-28\shared-marker-baseline2.json

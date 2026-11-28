@@ -1,5 +1,11 @@
 # Daily Hub integration — current-main candidate, objective 3 remains open
 
+Latest November28 review correction: both judges rejected ec0 for shared-generation persistence and
+measurement result handling. The [new correction ledger](../Validation%20Evidence/2026-11-28-objective3-shared-marker/) retains both reports,
+A's native two-realm reproduction, root failures, two permanent baseline regressions and renewed
+AFFA/candidate measurements. It records the unpublished successor; final same-SHA checks/reviews remain open.
+
+
 Current November28 candidate is integrated onto accepted/public v2.8.6 main affa033a845b38fffd2c153e2203dc0c06124bea.
 [Current composition, regressions and new baseline comparison](../Validation%20Evidence/2026-11-28-objective3-affa-integration/)
 records v2.8.7 preparation, measured weekly-query reduction 5 to 2, zero fresh incremental reads and the
