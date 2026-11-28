@@ -1,0 +1,17 @@
+# Durable account-write retention and Hub integration
+
+Application source parent: `f22d058367771278bdb6d108159bc619046fac08`; main baseline `3cf38202e5974acf97d0b2926ca365acf7019eba` / published v2.8.5. The subsequent freeze adds documentation and evidence attributes only and intentionally does not name its own future commit. No objective is closed and no final approval/publication/actual60 is claimed.
+
+Both independent judges rejected c872d97 despite all 11 local / 16 hosted gates passing. A reproduced a same-intent multitab cancellation race; both independently reproduced a warm offline Hub losing its limited notice. A follow-up reproduced the same cancellation problem in real Settings controls with the transactional weekly utility. Those failures and intermediate fixture errors remain in the component ledgers.
+
+The common direct path and Settings no longer automatically cancel the five durable account write types on errors: session save/delete, Quick Log and weekly target/recompute intents. They retain the original ID/payload/time until acceptance, confirmed conflict or explicit caller-authorized abandonment. Read-only routines.fetch keeps its prior error policy. NoCommit authorizes only cleanup of the four tickets for that attempt; cancellation certificates, dispatch tokens and epochs are removed. No schema, lease, lock, backend or version change was introduced.
+
+Hub completeness remains limited through offline selection/navigation/language changes and cached returns. An online warm RAM hit verifies matching valid durable owner/window/revision; an invalidated snapshot follows the bounded server refresh. The warning remains until verified data arrives. The strengthened auth test removes the manual connectivity trigger: normal replay observation restores the durable prior session, preserves pending intent 1, survives cold offline readback and then accepts once when retry succeeds.
+
+Root independently verified isolated source/artifact SHA256 handoffs and422 component entries. Their selected immutable Git objects match the integrated tree, with declared additive attributes/generated release, an exact independent three-way app composition and the auth-only fixture substitution. See component-integrity.json; all other source/artifact data is identical. No mismatch was accepted silently.
+
+Scoped component checks: session 87 suites / 1,338 tests / 82.59%; Hub 87 / 1,335 / 82.67%; weekly 89 / 1,341 / 82.59%, plus focused/native/negative/app/offline/upgrade/release gates as recorded separately. These are component results, not a final combined full run. Root combined focused verification on this source passed 8 suites / 84 tests in 8.288 seconds; its raw/canonical provenance is retained. App and SDK fixtures are synthetic, not Firebase acceptance.
+
+The source manifest contains 96 code/rules entries. Actual backend prerequisite is the successful fixed-project RulesAPI release/source read at 18:46 UTC on November 28, hash 96c0 / 12,878 bytes; no later backend write or new UI hash claim is inferred. New exact-SHA local gates, 16 hosted checks with CodeQL parent/tree verification, two independent GPT-6.1-Sol xhigh code audits, real60 and both final approvals remain required.
+
+[Integration](../../docs/sync-integration-2026-11-28.md) · [SYNC criteria](../../docs/roadmap/02-history-progress-sync.md) · [Attempt/intent contract](../../docs/session-rejection-proof.md). Installed old-client delivery and physical iOS remain separate open gates.

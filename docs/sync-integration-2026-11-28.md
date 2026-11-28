@@ -1,5 +1,7 @@
 # Objective 2 integrated verification, November 28, 2026
 
+**Latest status: unpublished write-retention/Hub integration; no final acceptance.** Both cc389d4 and c872d97 were rejected. The latest policy below supersedes local cancellation certificates; actual60 has not started on either rejected head.
+
 **Unpublished v2.8.6; final acceptance remains open.** Baseline is main
 `3cf38202e5974acf97d0b2926ca365acf7019eba` (published v2.8.5). This record prepares one frozen source for full
 checks, independent reviews and the extended real-account run. It does not substitute authoring fixtures or
@@ -96,3 +98,20 @@ and ruleset response bodies from a new owned background Console tab. Both the ac
 and the actual rules source hash/12,878 bytes matched the reviewed editor server component. This additional
 record makes no new UI editor hash claim: its strict top-level CodeMirror probe was terminated after the
 authoritative API read, and its own tab was closed. No account write or user-browser closure occurred.
+
+## Superseding follow-up: durable write retention
+
+The c872d97 checkpoint passed all 11 root gates (86 suites / 1,327 tests / 82.57%) and16 actual required hosted checks, but both independent audits requested changes. A proved in two native tabs that a sibling could commit the same intent after a local rejection proof and before terminal cancellation. Both judges separately proved the Hub warning could disappear offline through fresh RAM. Neither reported a false historical finalization from that Hub issue.
+
+The same-intent race was then reproduced with the actual Settings handler and transactional weekly utility: serverrevision 6 / stale denied-proof snapshot 6, sibling receipt 7 / target 5 with lost ACK, followed by an incorrect cancellation that stranded the previously observed conflict. The new policy retains all five durable account write types on errors in both common execution and direct Settings; only routines.fetch retains its former read-error cancellation. A local NoCommit proof now settles only its own cache tickets and never terminalizes an intent.
+
+| Component | Immutable isolated checkpoint | Scope |
+| --- | --- | --- |
+| Session intent retention | `8ef3dcd060fcbfb123c6d8409a729277f6820c4b` | No automatic cancellation; six dispatcher variants and three native mutation cases with original identity/receipt recovery |
+| Hub completeness/cache validation | `fb6c6c08ba14d21730cde0f902cc83d0233472f7` | Immediate offline notice,8 public regressions, durable snapshot validation before online RAM reuse |
+| Weekly intent retention | `447ce3ffb5a96e6ecbe0d59b0c6bb1fa18a62142` | Common five-write policy and direct Settings preserve intent/observed IDs; native multitabreceipt 7 replay accepts/resolves without revision 8 |
+| Normal observer integration | `716e6191482b2ad24cd78299bb6d489070c56ad6` | Removes the extra manual connectivity refresh; exact author-supplied auth-only fixture passes on the combined app |
+
+The [new integration ledger](../Validation%20Evidence/2026-11-28-objective2-write-retention/) records 96 source/rules entries and422 component object checks, exact app composition and84focused passing tests across 8 suites. Individual full/native checks remain scoped to their components. Both rejected candidates and all failures remain historical; neither green checks nor these fixtures substitute for the new frozen head, its own complete gates, the real60 run and both identical-SHA approvals.
+
+The five-write policy, attempt-only cleanup and normal-observer cache recovery are dependencies for later goals. Saved-edit REST must retain its own durable intent and supply its own attempt proof for cache cleanup; MOD-07 must preserve this policy and the direct Settings path. Payloads, original timestamps, observed conflict identities, queue wire format and backend schemas remain unchanged.

@@ -53,6 +53,8 @@ These are dated observations, not a guarantee that future commits or deployments
 
 November 28 review update: both independent judges rejected unpublished `cc389d4` despite its passing local and hosted checks. Three reproduced issues concern cache barriers after definitive rejection, warm Progress completeness while offline, and the real-QA runner's partial payload comparison. The [integration record](docs/sync-integration-2026-11-28.md) tracks their corrections and historical failures. These remain priority 2 correctness work; no new feature is marked shipped and no objective is closed.
 
+Further November28 review found a same-intent cancellation race in two tabs and a cached offline Hub notice regression; the equivalent Settings race was also reproduced. The local follow-up retains session/weekly intents on errors and restores correct Hub completeness and normal cache recovery. These remain unpublished objective 2 correctness work with fresh checks/reviews/real60 pending.
+
 ## Next Improvements, in Priority Order
 
 Implementation plans and criterion IDs for all seven active objectives are in
@@ -67,7 +69,7 @@ No calendar dates are committed until the preceding completion conditions are me
 | Order | Priority | Improvement                                                      | State                           | Completion condition                                                                                                     |
 | ----- | -------- | ---------------------------------------------------------------- | ------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
 | 1     | P0       | Reliable production cache delivery                               | Partial; live purge/coherence pass, installed-client proof open | Purge and canonical production verification both pass for a deployed revision, with preserved installed-client workouts. |
-| 2     | P1       | History, progress, and sync correctness                          | Three reproduced review fixes local; real 60-phase run and final reviews open | Cross-view, account-switch, date-boundary, and reconnect scenarios produce the same saved data and metrics.              |
+| 2     | P1       | History, progress, and sync correctness                          | Write-retention and Hub review fixes local; real run/final reviews open | Cross-view, account-switch, date-boundary, and reconnect scenarios produce the same saved data and metrics.              |
 | 3     | P1       | Complete read-optimized weekly consistency v1.1                  | Partial / local                 | Measurably fewer Firestore reads, persistent per-user Daily Hub cache, and no correctness regression.                    |
 | 4     | P1       | Maintain dependencies and make quality checks reproducible       | Published foundations; actual iOS evidence open | Current compatible dependency updates pass, documented commands match `main`, and actual Safari/Home Screen PWA scenarios pass. |
 | 5     | P2       | Portable workout-history backup                                  | Local implementation; real paginated exporter proof passed | A user can export a complete, versioned copy of their own saved workouts with clear completeness information.            |

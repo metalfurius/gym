@@ -1,0 +1,22 @@
+{
+  "at": "2026-11-28T19:56:50.238Z",
+  "textTransform": "LF and terminal padding/redundant EOF blank normalization only; original outputs retained",
+  "files": [
+    {
+      "rawPath": "C:/tmp/gym-root-sync-final-post-cc389/combined-all-retention-results.json",
+      "rawSha256": "28fd8f278735562658446f55882223e39044f7d8468f8bb42e8146aa89e6d96d",
+      "rawBytes": 45171,
+      "path": "focused-results.json",
+      "sha256": "28fd8f278735562658446f55882223e39044f7d8468f8bb42e8146aa89e6d96d",
+      "bytes": 45171
+    },
+    {
+      "rawPath": "C:/tmp/gym-root-sync-final-post-cc389/combined-all-retention.txt",
+      "rawSha256": "2a0554e0f4c91ab4d46ac7c3f340cb9078958da7ea58851bcf0c9389c6c1e255",
+      "rawBytes": 54328,
+      "path": "focused.txt",
+      "sha256": "12014b3e0129ae742d10719e5197546d8091924048a0337a05b7a655c1ff006e",
+      "bytes": 52657
+    }
+  ]
+}

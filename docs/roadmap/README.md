@@ -110,3 +110,5 @@ November 28 acceptance update: both independent judges requested changes on `cc3
 findings and isolated corrections are recorded in the [integration record](../sync-integration-2026-11-28.md).
 The real 47-phase result remains historical. The new 60-phase driver, full-payload oracle and integrated source
 need their own real run and identical-SHA approvals; current local authoring results close no objective.
+
+Latest November28 follow-up: c872d97 was rejected despite all 27 gates passing. Session and weekly durable writes now retain intent on errors; NoCommit only cleans the current cache attempt. Offline Hub completeness and invalidated-cache recovery are corrected, including normal auth/replay without a manual refresh. See the integration record for immutable checkpoints and scoped tests. New combined-head checks, two same-SHA reviews and real60 remain mandatory; no objective is closed.

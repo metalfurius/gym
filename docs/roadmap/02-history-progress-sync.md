@@ -79,3 +79,5 @@ Their exact baseline failures, regression results and source checkpoints are in 
 dated ledgers. Ambiguous writes must retain their original durable intent; offline data must remain visibly
 limited; real replay proof must compare the entire sealed original payload against raw server fields.
 The final integrated SHA, all required checks, real 60-phase run and both same-SHA verdicts remain acceptance gates.
+
+Latest November28 follow-up: c872d97 was rejected despite all 27 gates passing. Session and weekly durable writes now retain intent on errors; NoCommit only cleans the current cache attempt. Offline Hub completeness and invalidated-cache recovery are corrected, including normal auth/replay without a manual refresh. See the integration record for immutable checkpoints and scoped tests. New combined-head checks, two same-SHA reviews and real60 remain mandatory; no objective is closed.

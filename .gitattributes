@@ -118,3 +118,7 @@ firestore.rules text eol=lf
 "Validation Evidence/2026-11-28-weekly-cancel-race/**/*.mjs" text eol=lf
 "Validation Evidence/2026-11-28-weekly-cancel-race/**/*.xml" text eol=lf
 "Validation Evidence/2026-11-28-weekly-cancel-race/**/*.png" -text
+
+"Validation Evidence/2026-11-28-objective2-write-retention/**/*.json" text eol=lf
+"Validation Evidence/2026-11-28-objective2-write-retention/**/*.md" text eol=lf
+"Validation Evidence/2026-11-28-objective2-write-retention/**/*.txt" text eol=lf
