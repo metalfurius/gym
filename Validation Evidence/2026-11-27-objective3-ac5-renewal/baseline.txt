@@ -1,0 +1,16 @@
+(node:2272) ExperimentalWarning: VM Modules is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+PASS tests/integration/daily-hub-read-measurement.test.js (22.011 s)
+  Daily Hub actual-app read measurement (mock Firestore, no live billing claim)
+    √ records login/navigation/overlap for nonempty with exact request/document counters (4110 ms)
+    √ records login/navigation/overlap for empty with exact request/document counters (4100 ms)
+    √ records login/navigation/overlap for old-history-only with exact request/document counters (4072 ms)
+    √ records login/navigation/overlap for exact-1500 with exact request/document counters (4226 ms)
+    √ records login/navigation/overlap for over-1500 with exact request/document counters (4201 ms)
+
+Test Suites: 1 passed, 1 total
+Tests:       5 passed, 5 total
+Snapshots:   0 total
+Time:        23.235 s, estimated 24 s
+Ran all test suites within paths "tests/integration/daily-hub-read-measurement.test.js".
+Measured ac5f08e4f75e741e77abbb6aced8a4758121425b: C:\tmp\gym-roadmap-03\Validation Evidence\2026-11-27-objective3-ac5-renewal\baseline.json

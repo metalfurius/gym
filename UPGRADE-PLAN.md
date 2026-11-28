@@ -4,10 +4,10 @@ Last reviewed: November 28, 2026
 
 ## Scope and Status
 
-This is the ordered product and technical backlog. The published baseline is **v2.8.5**, on
-[`main` at `3cf3820`](https://github.com/metalfurius/gym/commit/3cf38202e5974acf97d0b2926ca365acf7019eba).
-The application was published from `fd82d8080007c19426a47a17cddb3428ea6ab59d`; the later main commit updates evidence and roadmap documentation.
-Status is based on merged code, release checks, and the latest deployment results, rather than the age of a plan.
+This is the ordered product and technical backlog. The published baseline is **v2.8.6**, from
+[main at affa033](https://github.com/metalfurius/gym/commit/affa033a845b38fffd2c153e2203dc0c06124bea).
+Objective 2 is accepted and published; the remaining active objectives stay ordered below.
+[Final reviews, actual 60-phase Windows/Ubuntu run and publication evidence](docs/sync-publication-2026-11-28.md).
 
 - **Done:** merged into `main` with validation evidence.
 - **Partial / local:** some foundations are shipped, but the remaining implementation is local or unmerged.
@@ -21,24 +21,21 @@ Port useful changes onto current `main` and validate them against the newer rele
 
 ## Verified Baseline
 
-- Version **2.8.5** was released and deployed on November 27, 2026; its exact Pages deployment and public delivery checks passed.
-- **894 tests across 60 suites** passed on the reviewed implementation. Application statements coverage was **74.95%**, above the permanent **70%** gate.
-- Lint, CodeQL, release verification, app/offline journeys and Chromium checks passed. Main's first upgrade-smoke attempt failed with an old shell after activation; its second attempt passed. The reproduced fixture race was then fixed in reviewed [PR #105](https://github.com/metalfurius/gym/pull/105), with normal and delayed-bootstrap cases passing in Linux CI; both earlier results remain recorded.
-- The scoped Cloudflare credential and rule precedence are repaired. The real production workflow purged **64 canonical URLs** after the matching Pages deployment; **two complete 64-response sweeps** agreed on v2.8.5. **Objective 1 remains partial** because the old installed-client preservation/offline/reconnect journey and final two-judge closure review are outstanding.
-- Maintenance [#109](https://github.com/metalfurius/gym/pull/109) is merged and published; superseded PRs [#67](https://github.com/metalfurius/gym/pull/67) and [#70](https://github.com/metalfurius/gym/pull/70) are closed with replacement references. Eight real Linux/Windows browser checks and the Firestore rules emulator are required on main. The sync backend is now activated; the separately two-judge-reviewed editor rules extension was deployed with exact-source readback. Frontend feature acceptance and publication remain separate.
-- A real 47-phase synchronization run passed on unpublished candidate `949c791` across independent Windows and Ubuntu hosts. Both agreed on target conflicts, offline recovery, History, calendar, Progress, details and suggestions. Two review findings still require fixes and final-source acceptance. [Evidence, backend scope and limitations](docs/real-sync-47-2026-11-27.md).
+- Version **2.8.6** was published on November 28, 2026 through normally protected PR #106 after two independent GPT-6.1-Sol xhigh approvals of the identical final SHA.
+- Reviewed-head checks passed **1,355 tests across 91 suites**, **82.83% statements**, all shared/native gates and all 16 required hosted checks.
+- Both independent real Windows/Ubuntu clients passed **60/60 phases**, including full queued payloads, weekly conflicts, date/account boundaries, cross-view agreement and final fresh-capture recovery. Objective 2 is complete.
+- Actual Pages-bound Cloudflare delivery purged **78 URLs** and passed **two 78-response canonical sweeps** of v2.8.6 with matching asset hashes.
+- **Objective 1 stays open:** the retained installed-v5-to-v6 preservation journey failed. Its original profile/evidence is retained. A distinct genuine public-v6 installation and new capture passed cold offline retention and are held for the next reviewed release; this is preparation, not an upgrade pass.
+- Maintenance #109 and eight Linux/Windows browser gates remain published. **Objective 4 stays open** for actual Safari/Home Screen PWA evidence. The separately reviewed editor backend is deployed; editor frontend acceptance is still separate.
 
-Evidence: [release v2.8.5](https://github.com/metalfurius/gym/releases/tag/v2.8.5),
-[reviewed-head tests](https://github.com/metalfurius/gym/actions/runs/46019955555),
-[matching Pages deployment](https://github.com/metalfurius/gym/actions/runs/46022677867),
-[successful production cache workflow](https://github.com/metalfurius/gym/actions/runs/46022758077),
-[maintenance publication record and open criteria](docs/maintenance-evidence-2026-11-27.md).
-These are dated observations, not a guarantee that future commits or deployments pass.
+[Publication record, exact sources, immutable workflow links and limitations](docs/sync-publication-2026-11-28.md).
+Earlier dated release and failed-candidate records retain their original results.
 
 ## Delivered
 
 | Status | Capability                                     | Delivered behavior and evidence                                                                                                                                                                                                                                                                                                                                                                                                                       |
 | ------ | ---------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Done | History, progress and durable synchronization | Accepted and published v2.8.6, both exact-head reviews and real two-host 60/60. [Evidence](docs/sync-publication-2026-11-28.md). |
 | Done   | Core workout tracking                          | Authentication, routine editing, strength/cardio sessions, history, rest timer, and in-progress session recovery.                                                                                                                                                                                                                                                                                                                                     |
 | Done   | Quick Log, Daily Hub, and activity calendar    | Lightweight workout entries, monthly session count, last workout, weekly progress, calendar activity, and offline queue status. [Scope](docs/quick-log-daily-hub-readiness.md).                                                                                                                                                                                                                                                                       |
 | Done   | Exercise variants and ES/EN                    | Execution mode and external/bodyweight load selection during a session, device-local variant memory, previous-workout suggestions, and translated UI. [Scope](docs/session-variants-i18n-plan.md).                                                                                                                                                                                                                                                    |
@@ -51,7 +48,7 @@ These are dated observations, not a guarantee that future commits or deployments
 | Done   | PWA update implementation                      | Release revisions, asset hashes, verified service-worker installation, cache-busting update requests, session preservation, and offline restart. CDN-transformed HTML is checked by revision while other assets retain hash verification. [PR #79](https://github.com/metalfurius/gym/pull/79), [#99](https://github.com/metalfurius/gym/pull/99), [#100](https://github.com/metalfurius/gym/pull/100). Operational cache purging remains priority 1. |
 | Done   | Local-first foundations and quality tooling    | Per-user caching for several data paths, Firebase usage telemetry, documented Firestore compatibility, offline replay tests, no-skipped-tests enforcement, coverage ratchet, and browser smoke scripts. The full Daily Hub v1.1 optimization is still partial.                                                                                                                                                                                        |
 
-November 28 review update: both independent judges rejected unpublished `cc389d4` despite its passing local and hosted checks. Three reproduced issues concern cache barriers after definitive rejection, warm Progress completeness while offline, and the real-QA runner's partial payload comparison. The [integration record](docs/sync-integration-2026-11-28.md) tracks their corrections and historical failures. These remain priority 2 correctness work; no new feature is marked shipped and no objective is closed.
+Historical November 28 review update, before the accepted e55 source: both independent judges rejected unpublished `cc389d4` despite its passing local and hosted checks. Three reproduced issues concern cache barriers after definitive rejection, warm Progress completeness while offline, and the real-QA runner's partial payload comparison. The [integration record](docs/sync-integration-2026-11-28.md) tracks their corrections and historical failures. Those issues were open at that checkpoint; the later accepted e55 result and v2.8.6 publication above supersede that status.
 
 Further November28 review found a same-intent cancellation race in two tabs and a cached offline Hub notice regression; the equivalent Settings race was also reproduced. The local follow-up retains session/weekly intents on errors and restores correct Hub completeness and normal cache recovery. These remain unpublished objective 2 correctness work with fresh checks/reviews/real60 pending.
 
@@ -68,9 +65,8 @@ No calendar dates are committed until the preceding completion conditions are me
 
 | Order | Priority | Improvement                                                      | State                           | Completion condition                                                                                                     |
 | ----- | -------- | ---------------------------------------------------------------- | ------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
-| 1     | P0       | Reliable production cache delivery                               | Partial; live purge/coherence pass, installed-client proof open | Purge and canonical production verification both pass for a deployed revision, with preserved installed-client workouts. |
-| 2     | P1       | History, progress, and sync correctness                          | Write-retention and Hub review fixes local; real run/final reviews open | Cross-view, account-switch, date-boundary, and reconnect scenarios produce the same saved data and metrics.              |
-| 3     | P1       | Complete read-optimized weekly consistency v1.1                  | Partial / local                 | Measurably fewer Firestore reads, persistent per-user Daily Hub cache, and no correctness regression.                    |
+| 1     | P0       | Reliable production cache delivery                               | Partial; v6 delivery passed, old installed-client journey failed/open | Purge and canonical production verification both pass for a deployed revision, with preserved installed-client workouts. |
+| 3     | P1       | Complete read-optimized weekly consistency v1.1                  | Current-main integration in validation | Measurably fewer Firestore reads, persistent per-user Daily Hub cache, and no correctness regression.                    |
 | 4     | P1       | Maintain dependencies and make quality checks reproducible       | Published foundations; actual iOS evidence open | Current compatible dependency updates pass, documented commands match `main`, and actual Safari/Home Screen PWA scenarios pass. |
 | 5     | P2       | Portable workout-history backup                                  | Local implementation; real paginated exporter proof passed | A user can export a complete, versioned copy of their own saved workouts with clear completeness information.            |
 | 6     | P2       | Correct saved workouts without recreating them                   | Local review fixes; server component deployed, real edit acceptance open | A correction keeps the session ID/date, validates values, and refreshes affected views without duplicate sessions.       |
@@ -80,23 +76,19 @@ No calendar dates are committed until the preceding completion conditions are me
 
 The Cloudflare credential and Gym rule order are repaired by [PR #103](https://github.com/metalfurius/gym/pull/103).
 The workflow now binds its immutable checkouts and purge to the successful matching Pages deployment and validates
-two complete canonical sweeps. Real v2.8.4 and v2.8.5 runs passed; see the [latest publication evidence](docs/maintenance-evidence-2026-11-27.md).
+two complete canonical sweeps. Real v2.8.4, v2.8.5 and v2.8.6 delivery runs passed; see the [latest publication evidence](docs/sync-publication-2026-11-28.md).
 
 Still required: verify an already-installed previous-release client updates and restarts offline without losing
 its in-progress workout, then reconnects and saves once. Obtain both judges' review of the full closure evidence.
 The retained v2.8.3 browser profile and the fresh v2.8.4 settings test do not establish that installed-client journey.
 
-### 2. History, Progress, and Sync Correctness
+### 2. History, Progress, and Sync Correctness — Delivered
 
-Extend regression coverage around rapid exercise/period switching, save/delete followed by dashboard/calendar/
-history/progress refresh, account changes, and simultaneous or delayed preference writes from two devices.
-Use a consistent test clock for week rollover, Sunday/Monday, timezone, and daylight-saving boundaries.
-These are verification targets; only reproducible failures should be reported as confirmed bugs.
-
-Done when outdated asynchronous results cannot replace the latest selection, caches do not leak between users,
-and reconnect/reload preserves the latest valid target and saved sessions. A truncated history must not be
-presented as complete or frozen into an incorrect historical result. Preserve the session-counting contract
-already delivered in #97; this work must not revert it to distinct-day counting.
+Accepted and published in v2.8.6 through [PR #106](https://github.com/metalfurius/gym/pull/106).
+Both same-SHA independent reviews passed SYNC-01 through SYNC-07 after the real two-host 60-phase run.
+The [publication record](docs/sync-publication-2026-11-28.md) ties those verdicts and artifacts to the
+identical merged tree. Keep these account, mutation, durable-intent, completeness and routine-selection
+regressions as prerequisites of objectives 3, 5, 6 and 7.
 
 ### 3. Complete Read-Optimized Weekly Consistency v1.1
 
@@ -178,4 +170,4 @@ On each merged milestone, update this file and the README summary, link the merg
 remove that item from the active queue. Record outstanding operational failures separately from delivered code.
 Keep detailed feature specifications as references; this file owns priority and shipped/pending status.
 
-November28 real acceptance follow-up: both judges requested changes on `dbdb4e6` after the actual Windows/Ubuntu run failed its final paired gate (A59/60, B60/60 then peer failure). Both independently reproduced a pending routine refresh erasing a newer selection. The correction preserves a still-valid choice when cache/server results apply, with explicit empty/removed/account-switch cases. The [failed real60 record](Validation%20Evidence/2026-11-28-real60-failed-dbdb/) retains originals and both verdicts; the [selection correction](Validation%20Evidence/2026-11-28-routine-selection-refresh/) records baseline2FAIL/4PASS and candidate6PASS plus focused39PASS. This reproduced race is a plausible explanation, not a proven unique cause of the recorded timeout. A new frozen head, all gates, both renewed reviews and a complete same-source real60 remain required. No objective is closed.
+Historical November28 real acceptance follow-up, before e55 acceptance: both judges requested changes on `dbdb4e6` after the actual Windows/Ubuntu run failed its final paired gate (A59/60, B60/60 then peer failure). Both independently reproduced a pending routine refresh erasing a newer selection. The correction preserves a still-valid choice when cache/server results apply, with explicit empty/removed/account-switch cases. The [failed real60 record](Validation%20Evidence/2026-11-28-real60-failed-dbdb/) retains originals and both verdicts; the [selection correction](Validation%20Evidence/2026-11-28-routine-selection-refresh/) records baseline2FAIL/4PASS and candidate6PASS plus focused39PASS. This reproduced race is a plausible explanation, not a proven unique cause of the recorded timeout. At that checkpoint a new frozen head, all gates, both renewed reviews and a complete same-source real60 remained required. These subsequently passed on e55, as recorded above.

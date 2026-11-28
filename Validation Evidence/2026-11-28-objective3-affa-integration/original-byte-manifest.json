@@ -1,0 +1,101 @@
+{
+  "base": "affa033a845b38fffd2c153e2203dc0c06124bea",
+  "scope": "Current-main composition and pre-freeze measurement; final frozen-head gates are separate external artifacts",
+  "files": [
+    {
+      "path": "composition-preparation.json",
+      "bytes": 541,
+      "rawSha256": "9690bb54ef812b40f1150c65ffb2f603c0fca2ece27ddef006a6511cb424f27b"
+    },
+    {
+      "path": "first-focused.json",
+      "bytes": 36986,
+      "rawSha256": "50dd74e8c92bf84ef4a08d46421fee9e1e6d5e1c77ae065111cf684c3f5f223a"
+    },
+    {
+      "path": "first-focused.txt",
+      "bytes": 2855,
+      "rawSha256": "67b980650063c67aeebe96acd7677816e4b763a187647d10c1ff2d0f68fb2f56"
+    },
+    {
+      "path": "memory-repair-probe.json",
+      "bytes": 25197,
+      "rawSha256": "31bdcd96f8b5a082d2ca2990b53f0160cce728bc83e6befd4e57b68ce1d04128"
+    },
+    {
+      "path": "memory-repair-probe.txt",
+      "bytes": 2957,
+      "rawSha256": "98ee0391705d6a20db1f9199985c02896d95d308c972549aa675aa0088a27149"
+    },
+    {
+      "path": "idle-retained-repair.json",
+      "bytes": 25229,
+      "rawSha256": "ea3352ab387b117a056f9ad6ef64830caaab151d4001c0fa45d7e23143bb3300"
+    },
+    {
+      "path": "idle-retained-repair.txt",
+      "bytes": 1068,
+      "rawSha256": "dd1ea6e0bb9bdf03c3b0c0f278193489964d5304a34fe32a0e968cf705104938"
+    },
+    {
+      "path": "combined-focused.json",
+      "bytes": 44507,
+      "rawSha256": "e9ef1aac512239b53f7ced9e9354dbf135fd824fe7cf15cebb5e900c001fc789"
+    },
+    {
+      "path": "combined-focused.txt",
+      "bytes": 43218,
+      "rawSha256": "4ae778d5333f65903272e5a93752767b24c5f89a36513c9ee9b6d264e1678add"
+    },
+    {
+      "path": "freshness-notice-focused.json",
+      "bytes": 40250,
+      "rawSha256": "0ccc2fcd53522c856492da673232b12ed2bb40fc00d872f27969021b5fae1eb6"
+    },
+    {
+      "path": "freshness-notice-focused.txt",
+      "bytes": 41981,
+      "rawSha256": "6e5f1994689a697f4dbc6828b7f9ebecffd852773b51fd8548e2c0a99cbaf7fa"
+    },
+    {
+      "path": "baseline-affa.json",
+      "bytes": 201479,
+      "rawSha256": "f680e0f5c5f294d1d8ccdea0cc0f497cdf24ee35d53b44e64bfd7c3af485bb5d"
+    },
+    {
+      "path": "baseline-affa.txt",
+      "bytes": 1158,
+      "rawSha256": "f2730cb16ef8d7d4375a59ed95696aea4e6b6d87a339250b5f684a1b47d4413f"
+    },
+    {
+      "path": "candidate-v7.json",
+      "bytes": 85361,
+      "rawSha256": "25c32c084f332b7880928d5d04b7be9f6f97cf1130822edfeb055043528b1b07"
+    },
+    {
+      "path": "candidate-v7.txt",
+      "bytes": 1152,
+      "rawSha256": "80dd19a11866d3e1d9b908c7ba911b2f3a2d411faa3712ab7780694a062944ec"
+    },
+    {
+      "path": "comparison-affa-v7.json",
+      "bytes": 183402,
+      "rawSha256": "d798b7090796ad2f43dd63580ee9d272f833262570ed98d0b89ebdd1c8497c41"
+    },
+    {
+      "path": "comparison-affa-v7.txt",
+      "bytes": 514,
+      "rawSha256": "52efc5c56edd3916541c831035f5164a2f4d4bdbf3b5dd46f627c8782355db77"
+    },
+    {
+      "path": "release-write-v7.txt",
+      "bytes": 129,
+      "rawSha256": "d3792d80e52b54db8682dc5b8cf81f29016e94628d3284f144cb10ced12879cf"
+    },
+    {
+      "path": "lint-v7.txt",
+      "bytes": 74,
+      "rawSha256": "5781e5bca89dc89ce4b92a561b8b0927d60d96fd4835698e0ae2a9ceece520a3"
+    }
+  ]
+}

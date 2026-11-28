@@ -1,0 +1,33 @@
+
+> my-workout-tracker@1.0.2 test
+> node --experimental-vm-modules node_modules/jest/bin/jest.js --runInBand tests/unit/daily-hub-snapshot.test.js tests/integration/app-daily-hub-snapshot.test.js tests/unit/outbox-journal-v3.test.js tests/integration/app-outbox-journal-v3.test.js tests/unit/local-first-cache.test.js --silent
+
+(node:8452) ExperimentalWarning: VM Modules is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+PASS tests/unit/outbox-journal-v3.test.js
+PASS tests/integration/app-outbox-journal-v3.test.js
+FAIL tests/integration/app-daily-hub-snapshot.test.js
+  ● actual app Daily Hub snapshot integration › refreshes once after accepted Quick Log and delete, and evicts the saved generation durably
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 1
+    Received: 2
+
+      192 |         const { saveQuickLogEntry } = await import('../../js/modules/session-manager.js');
+      193 |         const result = await saveQuickLogEntry({ workoutLabel: 'New fixture', dateTimeLocal: '2026-11-20T12:00', notes: 'Original timestamp' });
+    > 194 |         expect(result.ok).toBe(true); expect(weeklyReads()).toBe(1); expect(monthCount()).toBe('2');
+          |                                                             ^
+      195 |         const snapshot = await localFirstCache.get(dailyHubSnapshotKey(uid));
+      196 |         expect(snapshot.generationToken).not.toBe(previousGeneration); expect(snapshot.sessions).toHaveLength(2);
+      197 |         reads.length = 0; document.getElementById('nav-history').click();
+
+      at Object.<anonymous> (tests/integration/app-daily-hub-snapshot.test.js:194:61)
+
+PASS tests/unit/daily-hub-snapshot.test.js
+PASS tests/unit/local-first-cache.test.js
+
+Test Suites: 1 failed, 4 passed, 5 total
+Tests:       1 failed, 115 passed, 116 total
+Snapshots:   0 total
+Time:        6.669 s

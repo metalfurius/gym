@@ -1,0 +1,74 @@
+{
+  "sourceSha": "e55e111066cc9614201a880833390ac370d518a0",
+  "startedAt": "2026-11-28T20:38:19.1693004Z",
+  "status": "passed",
+  "gates": [
+    {
+      "name": "npm-ci",
+      "exitCode": 0,
+      "startedAt": "2026-11-28T20:38:19.2842568Z",
+      "completedAt": "2026-11-28T20:38:29.6821690Z"
+    },
+    {
+      "name": "lint",
+      "exitCode": 0,
+      "startedAt": "2026-11-28T20:38:29.7145186Z",
+      "completedAt": "2026-11-28T20:38:36.5229006Z"
+    },
+    {
+      "name": "no-skips",
+      "exitCode": 0,
+      "startedAt": "2026-11-28T20:38:36.5302211Z",
+      "completedAt": "2026-11-28T20:38:37.6678330Z"
+    },
+    {
+      "name": "app",
+      "exitCode": 0,
+      "startedAt": "2026-11-28T20:38:37.6720728Z",
+      "completedAt": "2026-11-28T20:39:20.0061462Z"
+    },
+    {
+      "name": "offline",
+      "exitCode": 0,
+      "startedAt": "2026-11-28T20:39:20.0321986Z",
+      "completedAt": "2026-11-28T20:39:41.2280176Z"
+    },
+    {
+      "name": "coverage",
+      "exitCode": 0,
+      "startedAt": "2026-11-28T20:39:41.2320246Z",
+      "completedAt": "2026-11-28T20:42:30.8685358Z"
+    },
+    {
+      "name": "outbox-positive",
+      "exitCode": 0,
+      "startedAt": "2026-11-28T20:42:30.8717086Z",
+      "completedAt": "2026-11-28T20:43:01.6936098Z"
+    },
+    {
+      "name": "outbox-negative",
+      "exitCode": 0,
+      "startedAt": "2026-11-28T20:43:01.6981745Z",
+      "completedAt": "2026-11-28T20:43:31.8305812Z"
+    },
+    {
+      "name": "upgrade",
+      "exitCode": 0,
+      "startedAt": "2026-11-28T20:43:31.8334562Z",
+      "completedAt": "2026-11-28T20:43:39.0446216Z"
+    },
+    {
+      "name": "upgrade-delayed",
+      "exitCode": 0,
+      "startedAt": "2026-11-28T20:43:39.0478215Z",
+      "completedAt": "2026-11-28T20:43:49.6400416Z"
+    },
+    {
+      "name": "release",
+      "exitCode": 0,
+      "startedAt": "2026-11-28T20:43:49.6547693Z",
+      "completedAt": "2026-11-28T20:43:50.4124880Z"
+    }
+  ],
+  "completedAt": "2026-11-28T20:43:50.5402010Z"
+}

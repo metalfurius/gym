@@ -57,7 +57,19 @@ jobs:
         env:
           OUTBOX_SMOKE_EVIDENCE_DIR: ${{ runner.temp }}/gym-upgrade-smoke/outbox-cleanup-negative
 
-      - name: Upload Chromium upgrade and outbox evidence
+      - name: Verify durable Daily Hub snapshots across offline process restarts
+        timeout-minutes: 3
+        run: npm run test:e2e:daily-hub
+        env:
+          DAILY_HUB_BROWSER_EVIDENCE_DIR: ${{ runner.temp }}/gym-upgrade-smoke/daily-hub
+
+      - name: Verify Daily Hub cleanup failures produce failed evidence
+        timeout-minutes: 3
+        run: npm run test:e2e:daily-hub:negative
+        env:
+          DAILY_HUB_BROWSER_EVIDENCE_DIR: ${{ runner.temp }}/gym-upgrade-smoke/daily-hub-cleanup-negative
+
+      - name: Upload Chromium upgrade, outbox and Daily Hub evidence
         if: always()
         uses: actions/upload-artifact@v6
         with:

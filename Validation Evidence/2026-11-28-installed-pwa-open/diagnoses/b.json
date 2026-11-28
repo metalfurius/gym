@@ -1,0 +1,138 @@
+{
+  "status": "P0_OPEN_DIAGNOSTIC_ONLY",
+  "judge": "B independent, GPT-6.1-Sol / xhigh",
+  "createdAtUtc": "2026-11-28T21:27:49.142689+00:00",
+  "deployedMerge": "affa033a845b38fffd2c153e2203dc0c06124bea",
+  "reviewedSource": "e55e111066cc9614201a880833390ac370d518a0",
+  "tree": "2d9d47f3322c0eb70c3ae522ae28d064599c3560",
+  "legacySource": "fd82d8080007c19426a47a17cddb3428ea6ab59d",
+  "currentJudgeAFindingsRead": false,
+  "confirmedFindings": [
+    {
+      "id": "LEGACY_DRAFT_DELETE",
+      "certainty": "Reproduced, high confidence for this code path; actual retained-profile causality unproven",
+      "source": "fd82d808 js/modules/session-manager.js:754-781; destructive call777; storage removal314; actual auth startup js/app.js:1119",
+      "behavior": "A valid application user plus a missing/unavailable routine list deletes the unowned legacy draft. The array is not evidence of a remotely deleted routine. A later empty refresh can also remove a previously offered draft.",
+      "ownProof": "Same six module cases and one actual-app auth-initialization case on both exact sources. Actual app v5 stack auth callback→initializeAppAfterAuth→checkAndOfferResumeSession→clearInProgressSession→localStorage.removeItem, with navigator offline and no routine cache, without input/click/save.",
+      "currentBehavior": "E55 current session-manager914-948 preserves the identical legacy bytes if routines are unverified; no owner returns before reconciliation. Matching explicit Resume adopts owner/captureID and preserves original data/time. This confirmed legacy branch is already corrected in current code."
+    },
+    {
+      "id": "HARNESS_OFFLINE_AND_READY_ASSUMPTIONS",
+      "certainty": "Confirmed script behavior and observed transition; unique network route unproven",
+      "source": "C:/tmp/gym-pwa-v5-to-v6/owned-pwa.mjs:54-57,93-94,103; update.mjs:31-37,44-56",
+      "behavior": "Only page targets are auto-attached/emulated offline; service-worker targets are excluded by filter. navigator.onLine=false does not prove global offline here. The real run switches v5→v6 during the initial Resume wait. Before waiting, the script verifies raw draft/shell but not current application owner or a matching fetched routine.",
+      "impact": "The expected frozen v5/pre-update capture checkpoint was not established. The timeout occurs before any Input dispatch, reconnect call or force-update button. This does not explain away the observed disappearance of all draft slots; it limits attribution and invalidates a claim of a completed controlled offline upgrade journey."
+    }
+  ],
+  "observedActualFacts": {
+    "baselineDataAndLatestTimestampExactBefore": true,
+    "beforeRevision": "v2.8.5",
+    "beforeOwnedAndBackupNull": true,
+    "failureRevision": "v2.8.6",
+    "allThreeSlotsNullAtFailure": true,
+    "laterDiagnosticOwner": null,
+    "laterDiagnosticDraftSlots": [],
+    "laterPendingCount": 0,
+    "cleanupErrors": [],
+    "publicationCanonicalTwoSweepsAndExactReleaseMetadata": true
+  },
+  "unproven": [
+    "Whether a valid user and routines[] existed at the exact real deletion time. Later ownerId=null is not historical auth evidence.",
+    "Which script/version/stack removed the real slot; the real run did not record mutation stacks/module versions at removal.",
+    "Whether worker networking, another browser context or an already progressing update supplied v6; navigator offline alone cannot distinguish.",
+    "Why application auth was null in the later diagnostic. No auth stores were inspected.",
+    "No current-v6 data-loss reproduction has been obtained; no statement of absence of every possible current bug is made."
+  ],
+  "ownChecks": {
+    "v5_module": {
+      "success": true,
+      "suites": 1,
+      "tests": 6
+    },
+    "v6_module": {
+      "success": true,
+      "suites": 1,
+      "tests": 6
+    },
+    "v5_app": {
+      "success": true,
+      "suites": 1,
+      "tests": 1
+    },
+    "v6_app": {
+      "success": true,
+      "suites": 1,
+      "tests": 1
+    }
+  },
+  "sourceHashesGit": {
+    "fd82d8080007c19426a47a17cddb3428ea6ab59d": {
+      "js/modules/session-manager.js": "dd9632d7b1a54c352a1fa4897f5cac9da4d4f4d5ab4192715d6beb31e10ddae3",
+      "js/app.js": "8fed1002c777166ffcaf56e14992a77b0d9630f6dddfd8014ccb74ee3a00dc96",
+      "js/auth.js": "3864422660daf574d8fa1c3f4b9dcd0222762b0643ac7a9beeaaeef376100802",
+      "js/version-manager.js": "0c6cf3852bcafb0f078139b7d0b77d6bfc0184669dce667e2d13ffd338b88a55"
+    },
+    "e55e111066cc9614201a880833390ac370d518a0": {
+      "js/modules/session-manager.js": "b6127a826ef19ac58229413a6ea69388933a9bbd3a4b06b29c5c9c767920fd6c",
+      "js/app.js": "483138edfb82755d9d8ec218d5a3fd103c307aa3eef317326200677de017aaa1",
+      "js/auth.js": "3ed342e63abf170506661bd8c097dd33fe4352d3ef17780a68bd04bb97d8e074",
+      "js/version-manager.js": "67766d3096392cdbd8c4a3b371a6813c66fc4c0d4b80f340799f5ea24a616983"
+    }
+  },
+  "inputHashes": {
+    "C:\\tmp\\gym-pwa-installed-v5-baseline.json": {
+      "bytes": 2200,
+      "sha256": "08c8be5d4984edfd62a035ee738a901a0883f3a47774b0aae38e37a22296048a"
+    },
+    "C:\\tmp\\gym-pwa-installed-v5-readback-2026-11-28-attempt5.json": {
+      "bytes": 2645,
+      "sha256": "566d304b01c893bdcd69d8a031713b1085258a31d46fdc14e8d0ddda600f7e50"
+    },
+    "C:\\tmp\\gym-pwa-v5-to-v6\\owned-pwa.mjs": {
+      "bytes": 8973,
+      "sha256": "654fc11890765d8c0d38505f1408ee00df2bc965a0678b1b5e268bdc4d577cbb"
+    },
+    "C:\\tmp\\gym-pwa-v5-to-v6\\update.mjs": {
+      "bytes": 5226,
+      "sha256": "113f835b3372e076254b1e9a143140c5b33510ee20675fbd0110eda6c118ac8a"
+    },
+    "C:\\tmp\\gym-pwa-v5-to-v6\\update-result.json": {
+      "bytes": 3459,
+      "sha256": "6b5b7a502aea80db799261521c7da85a9090e985dbddf348e4af14198a6f1ddc"
+    },
+    "C:\\tmp\\gym-pwa-v5-to-v6\\diagnostic.mjs": {
+      "bytes": 1693,
+      "sha256": "a719497befffde5655b301b15cc7c3eee387611e5d79b6be03c2494d2827d52f"
+    },
+    "C:\\tmp\\gym-pwa-v5-to-v6\\diagnostic-result.json": {
+      "bytes": 1505,
+      "sha256": "7465e28f9238008004c6f55bc8a5e3ea9c82989c5fdda7d6d6632ece53821518"
+    },
+    "C:\\tmp\\gym-sync-production-affa033-2026-11-28\\evidence\\production-release-smoke.json": {
+      "bytes": 162416,
+      "sha256": "ac6d05bd467b953e6f41f6bdd8a21df0e440becaa10f82c6c40490bae1425d5f"
+    }
+  },
+  "recommendation": [
+    "Preserve the failed retained profile and raw failed evidence. Do not repopulate its draft, reinstall or clear storage to manufacture a passing retry.",
+    "For causal diagnosis, use a separate explicitly sacrificial/local legacy fixture. Trace only relevant draft mutators with stack and before/after hashes, application owner/routine-count, loaded source and worker/controller lifecycle before unpausing. Do not inspect auth stores or log credentials.",
+    "Before a real retained-client retry, prove full offline at page and worker/network level and application readiness separately: correct public owner, matching verified routine, exact raw legacy snapshot and visible Resume. If owner/routine readiness is absent, report that precondition as blocked and preserve the draft instead of waiting while an update can run.",
+    "Genuine v5→v6 retention acceptance requires another independently retained, unmodified installed-v5 client with its own original workout baseline. The now-v6 empty failed profile cannot supply that proof. A new/reconstructed fixture may diagnose behavior but must be labelled as such. If no such retained v5 exists, keep this old-client evidence failed/open and establish a new honest v6 baseline for a subsequent real update.",
+    "On the next eligible real client, record pre-update values via public Resume, then intentional online update and exact post-update/cold-offline/reconnect values with a complete timeline. No closure until the requested actual preserved-client journey passes."
+  ],
+  "harnessCorrections": {
+    "moduleProbe": "Six cases passed on first run per source. These assertions document different old/new behavior, not a v5 product PASS.",
+    "appProbeAttempt1": "Instrumentation failure before auth: spyOn Storage proxy instance is not a mock. Exact logs retained. Changed instrumentation to Storage.prototype; product untouched.",
+    "appProbeAttempt2": "Observation already reproduced v5 removal/v6 retention; over-specific assertion expected one blank option while the UI has two placeholders. Logs/results/observation retained. Changed assertion to no nonempty routine IDs.",
+    "appProbeAttempt3": "Final actual-app case passes on both sources with removal witness in v5 and none in v6."
+  },
+  "safety": {
+    "failedRetainedProfileTouched": false,
+    "authStoresRead": false,
+    "browserStarted": false,
+    "realBackendWrites": false,
+    "sourceFixes": false,
+    "rootOrOriginalWorkspaceModified": false,
+    "ownWorktreesClean": true
+  }
+}

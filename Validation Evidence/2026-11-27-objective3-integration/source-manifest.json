@@ -1,0 +1,24 @@
+{
+  "base": "7822c812426b7ab18639e1d74310487c39969132",
+  "sourceBytes": "canonical staged Git LF blobs with BOM preserved",
+  "sources": {
+    ".gitattributes": "7955b8996a2d57cbec7ad5df399f4960e45d586e7c9cb5f48e05dd440edcc271",
+    ".github/workflows/test.yml": "b716047758c29ed17afabeb11b347a9fe0ccf6b00b438d7edb967b1d0e34f44a",
+    "scripts/browser-daily-hub-snapshot-smoke.mjs": "c3ae26a68dea646849a8e62d7fea2fed1c654686855549245e6f38d49df22ef8",
+    "js/app.js": "e92e2350c27bb6fb3170e851b443cad7dc970952b7e5e3b7ee0f252e4fe3111d",
+    "js/utils/daily-hub-snapshot.js": "a1050dc448459c584bc1d7ba2f29a67cd672f9493c0543e18f0ee28e5e508fcb",
+    "js/utils/local-first-cache.js": "b1971aa84d685b4ed073c9629ac56eddec3758edcdf63465b415dbe14653e034",
+    "package.json": "67e7d006a074ca1d19b3d8d83ce0c59b8ba1623e799562e8981739c4e6da5dac",
+    "sw.js": "2d01c4cd61f82617a7924cebb9ce15d98d190eeecce675fd006fe31f711da54a",
+    "release.json": "aa9a4ff773a9f338d7c86a87f6bb1e2e87b94b383066f816a5a9946fe574f0be"
+  },
+  "artifacts": {
+    "browser-positive.json": "556fe68b924892be0868bc50fbc68f2ce108bdc43ed5bb0e2972cbb61cff3097",
+    "cleanup-negative.json": "d5323d8dfef6b3ec75bcf530d729a6bf0b40fe01bf32458553d1847b148e0f47",
+    "focused.txt": "f5b32f27fee35d51b72757ad46918efb72fb888b6d54d5e5560b247501aa81b8",
+    "pending-probe.json": "0dd87af8e3e48f4a26107ce707653e7bbcd71c4423deeb2e7dae5f70acd170d9",
+    "local-native-positive-trace": "0e417cbbd43a1081b884e52e04395f53db69edfb26b82fbab944bf4d3c029862",
+    "local-cleanup-negative-trace": "388e6dfd1a7c989224d39dd81b80eb6ef79edf78aafade38d6d25f7ab7940994"
+  },
+  "logNormalization": "CRLF to LF and trailing console whitespace removed"
+}

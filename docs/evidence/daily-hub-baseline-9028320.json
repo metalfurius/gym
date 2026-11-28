@@ -1,0 +1,1804 @@
+{
+  "status": "measured-mock",
+  "baselineSha": "9028320061aa388cd529a5a415d4785e1e084a82",
+  "clockIso": "2026-11-20T12:00:00.000Z",
+  "transport": "mock-firestore-in-actual-app",
+  "notes": [
+    "Returned documents and minimum read units are separate; these are not live billed reads.",
+    "Telemetry excludes zero-count operations; raw request counters retain missing-document reads.",
+    "Other limit-10 session queries are grouped in raw counters; history/exercise telemetry labels remain separate."
+  ],
+  "scenarios": [
+    {
+      "fixture": {
+        "name": "nonempty",
+        "count": 3,
+        "old": false
+      },
+      "phases": [
+        {
+          "name": "login-dashboard",
+          "clockIso": "2026-11-20T12:00:01.050Z",
+          "labels": {
+            "preferences.weeklyTarget.read": {
+              "requests": 1,
+              "returnedDocuments": 1,
+              "minimumDocumentReads": 1,
+              "telemetryReadUnits": 1
+            },
+            "routines.fetch": {
+              "requests": 1,
+              "returnedDocuments": 1,
+              "minimumDocumentReads": 1,
+              "telemetryReadUnits": 1
+            },
+            "dashboard.dailyHub": {
+              "requests": 2,
+              "returnedDocuments": 6,
+              "minimumDocumentReads": 6,
+              "telemetryReadUnits": 6
+            },
+            "sessions.other.limit10": {
+              "requests": 1,
+              "returnedDocuments": 3,
+              "minimumDocumentReads": 3,
+              "telemetryReadUnits": 0
+            },
+            "exerciseCache.restoreBackup": {
+              "requests": 1,
+              "returnedDocuments": 0,
+              "minimumDocumentReads": 1,
+              "telemetryReadUnits": 0
+            },
+            "sessions.other.limit200": {
+              "requests": 1,
+              "returnedDocuments": 3,
+              "minimumDocumentReads": 3,
+              "telemetryReadUnits": 0
+            },
+            "calendar.minimumBound": {
+              "requests": 1,
+              "returnedDocuments": 3,
+              "minimumDocumentReads": 3,
+              "telemetryReadUnits": 3
+            },
+            "calendar.monthlyActivity": {
+              "requests": 1,
+              "returnedDocuments": 3,
+              "minimumDocumentReads": 3,
+              "telemetryReadUnits": 3
+            },
+            "exerciseCache.verifyIntegrity": {
+              "requests": 0,
+              "returnedDocuments": 0,
+              "minimumDocumentReads": 0,
+              "telemetryReadUnits": 3
+            },
+            "exerciseCache.buildFromHistory": {
+              "requests": 0,
+              "returnedDocuments": 0,
+              "minimumDocumentReads": 0,
+              "telemetryReadUnits": 3
+            }
+          }
+        },
+        {
+          "name": "history",
+          "clockIso": "2026-11-20T12:00:01.400Z",
+          "labels": {
+            "sessions.other.limit10": {
+              "requests": 1,
+              "returnedDocuments": 3,
+              "minimumDocumentReads": 3,
+              "telemetryReadUnits": 0
+            },
+            "history.pageFetch": {
+              "requests": 0,
+              "returnedDocuments": 0,
+              "minimumDocumentReads": 0,
+              "telemetryReadUnits": 3
+            }
+          }
+        },
+        {
+          "name": "dashboard-from-history",
+          "clockIso": "2026-11-20T12:00:01.750Z",
+          "labels": {
+            "dashboard.dailyHub": {
+              "requests": 1,
+              "returnedDocuments": 3,
+              "minimumDocumentReads": 3,
+              "telemetryReadUnits": 3
+            }
+          }
+        },
+        {
+          "name": "routines",
+          "clockIso": "2026-11-20T12:00:02.100Z",
+          "labels": {}
+        },
+        {
+          "name": "dashboard-from-routines",
+          "clockIso": "2026-11-20T12:00:02.450Z",
+          "labels": {
+            "dashboard.dailyHub": {
+              "requests": 1,
+              "returnedDocuments": 3,
+              "minimumDocumentReads": 3,
+              "telemetryReadUnits": 3
+            }
+          }
+        },
+        {
+          "name": "language-and-routine-selection",
+          "clockIso": "2026-11-20T12:00:02.800Z",
+          "labels": {}
+        },
+        {
+          "name": "three-overlapping-dashboard-refreshes",
+          "clockIso": "2026-11-20T12:00:03.150Z",
+          "labels": {
+            "dashboard.dailyHub": {
+              "requests": 3,
+              "returnedDocuments": 9,
+              "minimumDocumentReads": 9,
+              "telemetryReadUnits": 9
+            }
+          }
+        }
+      ],
+      "labels": {
+        "preferences.weeklyTarget.read": {
+          "requests": 1,
+          "returnedDocuments": 1,
+          "minimumDocumentReads": 1,
+          "telemetryReadUnits": 1
+        },
+        "routines.fetch": {
+          "requests": 1,
+          "returnedDocuments": 1,
+          "minimumDocumentReads": 1,
+          "telemetryReadUnits": 1
+        },
+        "dashboard.dailyHub": {
+          "requests": 7,
+          "returnedDocuments": 21,
+          "minimumDocumentReads": 21,
+          "telemetryReadUnits": 21
+        },
+        "sessions.other.limit10": {
+          "requests": 2,
+          "returnedDocuments": 6,
+          "minimumDocumentReads": 6,
+          "telemetryReadUnits": 0
+        },
+        "exerciseCache.restoreBackup": {
+          "requests": 1,
+          "returnedDocuments": 0,
+          "minimumDocumentReads": 1,
+          "telemetryReadUnits": 0
+        },
+        "sessions.other.limit200": {
+          "requests": 1,
+          "returnedDocuments": 3,
+          "minimumDocumentReads": 3,
+          "telemetryReadUnits": 0
+        },
+        "calendar.minimumBound": {
+          "requests": 1,
+          "returnedDocuments": 3,
+          "minimumDocumentReads": 3,
+          "telemetryReadUnits": 3
+        },
+        "calendar.monthlyActivity": {
+          "requests": 1,
+          "returnedDocuments": 3,
+          "minimumDocumentReads": 3,
+          "telemetryReadUnits": 3
+        },
+        "exerciseCache.verifyIntegrity": {
+          "requests": 0,
+          "returnedDocuments": 0,
+          "minimumDocumentReads": 0,
+          "telemetryReadUnits": 3
+        },
+        "exerciseCache.buildFromHistory": {
+          "requests": 0,
+          "returnedDocuments": 0,
+          "minimumDocumentReads": 0,
+          "telemetryReadUnits": 3
+        },
+        "history.pageFetch": {
+          "requests": 0,
+          "returnedDocuments": 0,
+          "minimumDocumentReads": 0,
+          "telemetryReadUnits": 3
+        }
+      },
+      "requests": [
+        {
+          "label": "preferences.weeklyTarget.read",
+          "kind": "document",
+          "path": "users/read-measurement-nonempty/app_data/user_preferences",
+          "returnedDocuments": 1,
+          "minimumDocumentReads": 1,
+          "limit": null,
+          "timestamp": "2026-11-20T12:00:00.700Z"
+        },
+        {
+          "label": "routines.fetch",
+          "kind": "query",
+          "path": "users/read-measurement-nonempty/routines",
+          "returnedDocuments": 1,
+          "minimumDocumentReads": 1,
+          "limit": null,
+          "timestamp": "2026-11-20T12:00:00.700Z"
+        },
+        {
+          "label": "dashboard.dailyHub",
+          "kind": "query",
+          "path": "users/read-measurement-nonempty/sesiones_entrenamiento",
+          "returnedDocuments": 3,
+          "minimumDocumentReads": 3,
+          "limit": 1500,
+          "timestamp": "2026-11-20T12:00:00.700Z"
+        },
+        {
+          "label": "dashboard.dailyHub",
+          "kind": "query",
+          "path": "users/read-measurement-nonempty/sesiones_entrenamiento",
+          "returnedDocuments": 3,
+          "minimumDocumentReads": 3,
+          "limit": 1500,
+          "timestamp": "2026-11-20T12:00:00.700Z"
+        },
+        {
+          "label": "sessions.other.limit10",
+          "kind": "query",
+          "path": "users/read-measurement-nonempty/sesiones_entrenamiento",
+          "returnedDocuments": 3,
+          "minimumDocumentReads": 3,
+          "limit": 10,
+          "timestamp": "2026-11-20T12:00:00.700Z"
+        },
+        {
+          "label": "exerciseCache.restoreBackup",
+          "kind": "document",
+          "path": "users/read-measurement-nonempty/app_data/exercise_cache",
+          "returnedDocuments": 0,
+          "minimumDocumentReads": 1,
+          "limit": null,
+          "timestamp": "2026-11-20T12:00:00.700Z"
+        },
+        {
+          "label": "sessions.other.limit200",
+          "kind": "query",
+          "path": "users/read-measurement-nonempty/sesiones_entrenamiento",
+          "returnedDocuments": 3,
+          "minimumDocumentReads": 3,
+          "limit": 200,
+          "timestamp": "2026-11-20T12:00:00.700Z"
+        },
+        {
+          "label": "calendar.minimumBound",
+          "kind": "query",
+          "path": "users/read-measurement-nonempty/sesiones_entrenamiento",
+          "returnedDocuments": 3,
+          "minimumDocumentReads": 3,
+          "limit": 10,
+          "timestamp": "2026-11-20T12:00:01.050Z"
+        },
+        {
+          "label": "calendar.monthlyActivity",
+          "kind": "query",
+          "path": "users/read-measurement-nonempty/sesiones_entrenamiento",
+          "returnedDocuments": 3,
+          "minimumDocumentReads": 3,
+          "limit": null,
+          "timestamp": "2026-11-20T12:00:01.050Z"
+        },
+        {
+          "label": "sessions.other.limit10",
+          "kind": "query",
+          "path": "users/read-measurement-nonempty/sesiones_entrenamiento",
+          "returnedDocuments": 3,
+          "minimumDocumentReads": 3,
+          "limit": 10,
+          "timestamp": "2026-11-20T12:00:01.050Z"
+        },
+        {
+          "label": "dashboard.dailyHub",
+          "kind": "query",
+          "path": "users/read-measurement-nonempty/sesiones_entrenamiento",
+          "returnedDocuments": 3,
+          "minimumDocumentReads": 3,
+          "limit": 1500,
+          "timestamp": "2026-11-20T12:00:01.400Z"
+        },
+        {
+          "label": "dashboard.dailyHub",
+          "kind": "query",
+          "path": "users/read-measurement-nonempty/sesiones_entrenamiento",
+          "returnedDocuments": 3,
+          "minimumDocumentReads": 3,
+          "limit": 1500,
+          "timestamp": "2026-11-20T12:00:02.100Z"
+        },
+        {
+          "label": "dashboard.dailyHub",
+          "kind": "query",
+          "path": "users/read-measurement-nonempty/sesiones_entrenamiento",
+          "returnedDocuments": 3,
+          "minimumDocumentReads": 3,
+          "limit": 1500,
+          "timestamp": "2026-11-20T12:00:02.800Z"
+        },
+        {
+          "label": "dashboard.dailyHub",
+          "kind": "query",
+          "path": "users/read-measurement-nonempty/sesiones_entrenamiento",
+          "returnedDocuments": 3,
+          "minimumDocumentReads": 3,
+          "limit": 1500,
+          "timestamp": "2026-11-20T12:00:02.800Z"
+        },
+        {
+          "label": "dashboard.dailyHub",
+          "kind": "query",
+          "path": "users/read-measurement-nonempty/sesiones_entrenamiento",
+          "returnedDocuments": 3,
+          "minimumDocumentReads": 3,
+          "limit": 1500,
+          "timestamp": "2026-11-20T12:00:02.800Z"
+        }
+      ]
+    },
+    {
+      "fixture": {
+        "name": "empty",
+        "count": 0,
+        "old": false
+      },
+      "phases": [
+        {
+          "name": "login-dashboard",
+          "clockIso": "2026-11-20T12:00:03.850Z",
+          "labels": {
+            "preferences.weeklyTarget.read": {
+              "requests": 1,
+              "returnedDocuments": 1,
+              "minimumDocumentReads": 1,
+              "telemetryReadUnits": 1
+            },
+            "routines.fetch": {
+              "requests": 1,
+              "returnedDocuments": 1,
+              "minimumDocumentReads": 1,
+              "telemetryReadUnits": 1
+            },
+            "dashboard.dailyHub": {
+              "requests": 3,
+              "returnedDocuments": 0,
+              "minimumDocumentReads": 3,
+              "telemetryReadUnits": 3
+            },
+            "dashboard.dailyHubLatestWorkout": {
+              "requests": 3,
+              "returnedDocuments": 0,
+              "minimumDocumentReads": 3,
+              "telemetryReadUnits": 3
+            },
+            "sessions.other.limit10": {
+              "requests": 1,
+              "returnedDocuments": 0,
+              "minimumDocumentReads": 1,
+              "telemetryReadUnits": 0
+            },
+            "exerciseCache.restoreBackup": {
+              "requests": 1,
+              "returnedDocuments": 0,
+              "minimumDocumentReads": 1,
+              "telemetryReadUnits": 0
+            },
+            "sessions.other.limit200": {
+              "requests": 1,
+              "returnedDocuments": 0,
+              "minimumDocumentReads": 1,
+              "telemetryReadUnits": 0
+            },
+            "calendar.minimumBound": {
+              "requests": 1,
+              "returnedDocuments": 0,
+              "minimumDocumentReads": 1,
+              "telemetryReadUnits": 1
+            },
+            "calendar.monthlyActivity": {
+              "requests": 1,
+              "returnedDocuments": 0,
+              "minimumDocumentReads": 1,
+              "telemetryReadUnits": 1
+            },
+            "exerciseCache.verifyIntegrity": {
+              "requests": 0,
+              "returnedDocuments": 0,
+              "minimumDocumentReads": 0,
+              "telemetryReadUnits": 1
+            },
+            "exerciseCache.buildFromHistory": {
+              "requests": 0,
+              "returnedDocuments": 0,
+              "minimumDocumentReads": 0,
+              "telemetryReadUnits": 1
+            }
+          }
+        },
+        {
+          "name": "history",
+          "clockIso": "2026-11-20T12:00:04.200Z",
+          "labels": {
+            "sessions.other.limit10": {
+              "requests": 1,
+              "returnedDocuments": 0,
+              "minimumDocumentReads": 1,
+              "telemetryReadUnits": 0
+            },
+            "history.pageFetch": {
+              "requests": 0,
+              "returnedDocuments": 0,
+              "minimumDocumentReads": 0,
+              "telemetryReadUnits": 1
+            }
+          }
+        },
+        {
+          "name": "dashboard-from-history",
+          "clockIso": "2026-11-20T12:00:04.550Z",
+          "labels": {
+            "dashboard.dailyHub": {
+              "requests": 3,
+              "returnedDocuments": 0,
+              "minimumDocumentReads": 3,
+              "telemetryReadUnits": 3
+            },
+            "dashboard.dailyHubLatestWorkout": {
+              "requests": 3,
+              "returnedDocuments": 0,
+              "minimumDocumentReads": 3,
+              "telemetryReadUnits": 3
+            }
+          }
+        },
+        {
+          "name": "routines",
+          "clockIso": "2026-11-20T12:00:04.900Z",
+          "labels": {}
+        },
+        {
+          "name": "dashboard-from-routines",
+          "clockIso": "2026-11-20T12:00:05.250Z",
+          "labels": {
+            "dashboard.dailyHub": {
+              "requests": 3,
+              "returnedDocuments": 0,
+              "minimumDocumentReads": 3,
+              "telemetryReadUnits": 3
+            },
+            "dashboard.dailyHubLatestWorkout": {
+              "requests": 3,
+              "returnedDocuments": 0,
+              "minimumDocumentReads": 3,
+              "telemetryReadUnits": 3
+            }
+          }
+        },
+        {
+          "name": "language-and-routine-selection",
+          "clockIso": "2026-11-20T12:00:05.600Z",
+          "labels": {
+            "dashboard.dailyHub": {
+              "requests": 1,
+              "returnedDocuments": 0,
+              "minimumDocumentReads": 1,
+              "telemetryReadUnits": 1
+            },
+            "dashboard.dailyHubLatestWorkout": {
+              "requests": 1,
+              "returnedDocuments": 0,
+              "minimumDocumentReads": 1,
+              "telemetryReadUnits": 1
+            }
+          }
+        },
+        {
+          "name": "three-overlapping-dashboard-refreshes",
+          "clockIso": "2026-11-20T12:00:05.950Z",
+          "labels": {
+            "dashboard.dailyHub": {
+              "requests": 9,
+              "returnedDocuments": 0,
+              "minimumDocumentReads": 9,
+              "telemetryReadUnits": 9
+            },
+            "dashboard.dailyHubLatestWorkout": {
+              "requests": 9,
+              "returnedDocuments": 0,
+              "minimumDocumentReads": 9,
+              "telemetryReadUnits": 9
+            }
+          }
+        }
+      ],
+      "labels": {
+        "preferences.weeklyTarget.read": {
+          "requests": 1,
+          "returnedDocuments": 1,
+          "minimumDocumentReads": 1,
+          "telemetryReadUnits": 1
+        },
+        "routines.fetch": {
+          "requests": 1,
+          "returnedDocuments": 1,
+          "minimumDocumentReads": 1,
+          "telemetryReadUnits": 1
+        },
+        "dashboard.dailyHub": {
+          "requests": 19,
+          "returnedDocuments": 0,
+          "minimumDocumentReads": 19,
+          "telemetryReadUnits": 19
+        },
+        "dashboard.dailyHubLatestWorkout": {
+          "requests": 19,
+          "returnedDocuments": 0,
+          "minimumDocumentReads": 19,
+          "telemetryReadUnits": 19
+        },
+        "sessions.other.limit10": {
+          "requests": 2,
+          "returnedDocuments": 0,
+          "minimumDocumentReads": 2,
+          "telemetryReadUnits": 0
+        },
+        "exerciseCache.restoreBackup": {
+          "requests": 1,
+          "returnedDocuments": 0,
+          "minimumDocumentReads": 1,
+          "telemetryReadUnits": 0
+        },
+        "sessions.other.limit200": {
+          "requests": 1,
+          "returnedDocuments": 0,
+          "minimumDocumentReads": 1,
+          "telemetryReadUnits": 0
+        },
+        "calendar.minimumBound": {
+          "requests": 1,
+          "returnedDocuments": 0,
+          "minimumDocumentReads": 1,
+          "telemetryReadUnits": 1
+        },
+        "calendar.monthlyActivity": {
+          "requests": 1,
+          "returnedDocuments": 0,
+          "minimumDocumentReads": 1,
+          "telemetryReadUnits": 1
+        },
+        "exerciseCache.verifyIntegrity": {
+          "requests": 0,
+          "returnedDocuments": 0,
+          "minimumDocumentReads": 0,
+          "telemetryReadUnits": 1
+        },
+        "exerciseCache.buildFromHistory": {
+          "requests": 0,
+          "returnedDocuments": 0,
+          "minimumDocumentReads": 0,
+          "telemetryReadUnits": 1
+        },
+        "history.pageFetch": {
+          "requests": 0,
+          "returnedDocuments": 0,
+          "minimumDocumentReads": 0,
+          "telemetryReadUnits": 1
+        }
+      },
+      "requests": [
+        {
+          "label": "preferences.weeklyTarget.read",
+          "kind": "document",
+          "path": "users/read-measurement-empty/app_data/user_preferences",
+          "returnedDocuments": 1,
+          "minimumDocumentReads": 1,
+          "limit": null,
+          "timestamp": "2026-11-20T12:00:03.500Z"
+        },
+        {
+          "label": "routines.fetch",
+          "kind": "query",
+          "path": "users/read-measurement-empty/routines",
+          "returnedDocuments": 1,
+          "minimumDocumentReads": 1,
+          "limit": null,
+          "timestamp": "2026-11-20T12:00:03.500Z"
+        },
+        {
+          "label": "dashboard.dailyHub",
+          "kind": "query",
+          "path": "users/read-measurement-empty/sesiones_entrenamiento",
+          "returnedDocuments": 0,
+          "minimumDocumentReads": 1,
+          "limit": 1500,
+          "timestamp": "2026-11-20T12:00:03.500Z"
+        },
+        {
+          "label": "dashboard.dailyHubLatestWorkout",
+          "kind": "query",
+          "path": "users/read-measurement-empty/sesiones_entrenamiento",
+          "returnedDocuments": 0,
+          "minimumDocumentReads": 1,
+          "limit": 1,
+          "timestamp": "2026-11-20T12:00:03.500Z"
+        },
+        {
+          "label": "dashboard.dailyHub",
+          "kind": "query",
+          "path": "users/read-measurement-empty/sesiones_entrenamiento",
+          "returnedDocuments": 0,
+          "minimumDocumentReads": 1,
+          "limit": 1500,
+          "timestamp": "2026-11-20T12:00:03.500Z"
+        },
+        {
+          "label": "dashboard.dailyHubLatestWorkout",
+          "kind": "query",
+          "path": "users/read-measurement-empty/sesiones_entrenamiento",
+          "returnedDocuments": 0,
+          "minimumDocumentReads": 1,
+          "limit": 1,
+          "timestamp": "2026-11-20T12:00:03.500Z"
+        },
+        {
+          "label": "sessions.other.limit10",
+          "kind": "query",
+          "path": "users/read-measurement-empty/sesiones_entrenamiento",
+          "returnedDocuments": 0,
+          "minimumDocumentReads": 1,
+          "limit": 10,
+          "timestamp": "2026-11-20T12:00:03.500Z"
+        },
+        {
+          "label": "exerciseCache.restoreBackup",
+          "kind": "document",
+          "path": "users/read-measurement-empty/app_data/exercise_cache",
+          "returnedDocuments": 0,
+          "minimumDocumentReads": 1,
+          "limit": null,
+          "timestamp": "2026-11-20T12:00:03.500Z"
+        },
+        {
+          "label": "sessions.other.limit200",
+          "kind": "query",
+          "path": "users/read-measurement-empty/sesiones_entrenamiento",
+          "returnedDocuments": 0,
+          "minimumDocumentReads": 1,
+          "limit": 200,
+          "timestamp": "2026-11-20T12:00:03.500Z"
+        },
+        {
+          "label": "dashboard.dailyHub",
+          "kind": "query",
+          "path": "users/read-measurement-empty/sesiones_entrenamiento",
+          "returnedDocuments": 0,
+          "minimumDocumentReads": 1,
+          "limit": 1500,
+          "timestamp": "2026-11-20T12:00:03.500Z"
+        },
+        {
+          "label": "dashboard.dailyHubLatestWorkout",
+          "kind": "query",
+          "path": "users/read-measurement-empty/sesiones_entrenamiento",
+          "returnedDocuments": 0,
+          "minimumDocumentReads": 1,
+          "limit": 1,
+          "timestamp": "2026-11-20T12:00:03.500Z"
+        },
+        {
+          "label": "calendar.minimumBound",
+          "kind": "query",
+          "path": "users/read-measurement-empty/sesiones_entrenamiento",
+          "returnedDocuments": 0,
+          "minimumDocumentReads": 1,
+          "limit": 10,
+          "timestamp": "2026-11-20T12:00:03.850Z"
+        },
+        {
+          "label": "calendar.monthlyActivity",
+          "kind": "query",
+          "path": "users/read-measurement-empty/sesiones_entrenamiento",
+          "returnedDocuments": 0,
+          "minimumDocumentReads": 1,
+          "limit": null,
+          "timestamp": "2026-11-20T12:00:03.850Z"
+        },
+        {
+          "label": "sessions.other.limit10",
+          "kind": "query",
+          "path": "users/read-measurement-empty/sesiones_entrenamiento",
+          "returnedDocuments": 0,
+          "minimumDocumentReads": 1,
+          "limit": 10,
+          "timestamp": "2026-11-20T12:00:03.850Z"
+        },
+        {
+          "label": "dashboard.dailyHub",
+          "kind": "query",
+          "path": "users/read-measurement-empty/sesiones_entrenamiento",
+          "returnedDocuments": 0,
+          "minimumDocumentReads": 1,
+          "limit": 1500,
+          "timestamp": "2026-11-20T12:00:04.200Z"
+        },
+        {
+          "label": "dashboard.dailyHub",
+          "kind": "query",
+          "path": "users/read-measurement-empty/sesiones_entrenamiento",
+          "returnedDocuments": 0,
+          "minimumDocumentReads": 1,
+          "limit": 1500,
+          "timestamp": "2026-11-20T12:00:04.200Z"
+        },
+        {
+          "label": "dashboard.dailyHubLatestWorkout",
+          "kind": "query",
+          "path": "users/read-measurement-empty/sesiones_entrenamiento",
+          "returnedDocuments": 0,
+          "minimumDocumentReads": 1,
+          "limit": 1,
+          "timestamp": "2026-11-20T12:00:04.200Z"
+        },
+        {
+          "label": "dashboard.dailyHub",
+          "kind": "query",
+          "path": "users/read-measurement-empty/sesiones_entrenamiento",
+          "returnedDocuments": 0,
+          "minimumDocumentReads": 1,
+          "limit": 1500,
+          "timestamp": "2026-11-20T12:00:04.200Z"
+        },
+        {
+          "label": "dashboard.dailyHubLatestWorkout",
+          "kind": "query",
+          "path": "users/read-measurement-empty/sesiones_entrenamiento",
+          "returnedDocuments": 0,
+          "minimumDocumentReads": 1,
+          "limit": 1,
+          "timestamp": "2026-11-20T12:00:04.200Z"
+        },
+        {
+          "label": "dashboard.dailyHubLatestWorkout",
+          "kind": "query",
+          "path": "users/read-measurement-empty/sesiones_entrenamiento",
+          "returnedDocuments": 0,
+          "minimumDocumentReads": 1,
+          "limit": 1,
+          "timestamp": "2026-11-20T12:00:04.200Z"
+        },
+        {
+          "label": "dashboard.dailyHub",
+          "kind": "query",
+          "path": "users/read-measurement-empty/sesiones_entrenamiento",
+          "returnedDocuments": 0,
+          "minimumDocumentReads": 1,
+          "limit": 1500,
+          "timestamp": "2026-11-20T12:00:04.900Z"
+        },
+        {
+          "label": "dashboard.dailyHub",
+          "kind": "query",
+          "path": "users/read-measurement-empty/sesiones_entrenamiento",
+          "returnedDocuments": 0,
+          "minimumDocumentReads": 1,
+          "limit": 1500,
+          "timestamp": "2026-11-20T12:00:04.900Z"
+        },
+        {
+          "label": "dashboard.dailyHubLatestWorkout",
+          "kind": "query",
+          "path": "users/read-measurement-empty/sesiones_entrenamiento",
+          "returnedDocuments": 0,
+          "minimumDocumentReads": 1,
+          "limit": 1,
+          "timestamp": "2026-11-20T12:00:04.900Z"
+        },
+        {
+          "label": "dashboard.dailyHub",
+          "kind": "query",
+          "path": "users/read-measurement-empty/sesiones_entrenamiento",
+          "returnedDocuments": 0,
+          "minimumDocumentReads": 1,
+          "limit": 1500,
+          "timestamp": "2026-11-20T12:00:04.900Z"
+        },
+        {
+          "label": "dashboard.dailyHubLatestWorkout",
+          "kind": "query",
+          "path": "users/read-measurement-empty/sesiones_entrenamiento",
+          "returnedDocuments": 0,
+          "minimumDocumentReads": 1,
+          "limit": 1,
+          "timestamp": "2026-11-20T12:00:04.900Z"
+        },
+        {
+          "label": "dashboard.dailyHubLatestWorkout",
+          "kind": "query",
+          "path": "users/read-measurement-empty/sesiones_entrenamiento",
+          "returnedDocuments": 0,
+          "minimumDocumentReads": 1,
+          "limit": 1,
+          "timestamp": "2026-11-20T12:00:04.900Z"
+        },
+        {
+          "label": "dashboard.dailyHub",
+          "kind": "query",
+          "path": "users/read-measurement-empty/sesiones_entrenamiento",
+          "returnedDocuments": 0,
+          "minimumDocumentReads": 1,
+          "limit": 1500,
+          "timestamp": "2026-11-20T12:00:05.250Z"
+        },
+        {
+          "label": "dashboard.dailyHubLatestWorkout",
+          "kind": "query",
+          "path": "users/read-measurement-empty/sesiones_entrenamiento",
+          "returnedDocuments": 0,
+          "minimumDocumentReads": 1,
+          "limit": 1,
+          "timestamp": "2026-11-20T12:00:05.250Z"
+        },
+        {
+          "label": "dashboard.dailyHub",
+          "kind": "query",
+          "path": "users/read-measurement-empty/sesiones_entrenamiento",
+          "returnedDocuments": 0,
+          "minimumDocumentReads": 1,
+          "limit": 1500,
+          "timestamp": "2026-11-20T12:00:05.600Z"
+        },
+        {
+          "label": "dashboard.dailyHub",
+          "kind": "query",
+          "path": "users/read-measurement-empty/sesiones_entrenamiento",
+          "returnedDocuments": 0,
+          "minimumDocumentReads": 1,
+          "limit": 1500,
+          "timestamp": "2026-11-20T12:00:05.600Z"
+        },
+        {
+          "label": "dashboard.dailyHub",
+          "kind": "query",
+          "path": "users/read-measurement-empty/sesiones_entrenamiento",
+          "returnedDocuments": 0,
+          "minimumDocumentReads": 1,
+          "limit": 1500,
+          "timestamp": "2026-11-20T12:00:05.600Z"
+        },
+        {
+          "label": "dashboard.dailyHub",
+          "kind": "query",
+          "path": "users/read-measurement-empty/sesiones_entrenamiento",
+          "returnedDocuments": 0,
+          "minimumDocumentReads": 1,
+          "limit": 1500,
+          "timestamp": "2026-11-20T12:00:05.600Z"
+        },
+        {
+          "label": "dashboard.dailyHub",
+          "kind": "query",
+          "path": "users/read-measurement-empty/sesiones_entrenamiento",
+          "returnedDocuments": 0,
+          "minimumDocumentReads": 1,
+          "limit": 1500,
+          "timestamp": "2026-11-20T12:00:05.600Z"
+        },
+        {
+          "label": "dashboard.dailyHub",
+          "kind": "query",
+          "path": "users/read-measurement-empty/sesiones_entrenamiento",
+          "returnedDocuments": 0,
+          "minimumDocumentReads": 1,
+          "limit": 1500,
+          "timestamp": "2026-11-20T12:00:05.600Z"
+        },
+        {
+          "label": "dashboard.dailyHub",
+          "kind": "query",
+          "path": "users/read-measurement-empty/sesiones_entrenamiento",
+          "returnedDocuments": 0,
+          "minimumDocumentReads": 1,
+          "limit": 1500,
+          "timestamp": "2026-11-20T12:00:05.600Z"
+        },
+        {
+          "label": "dashboard.dailyHub",
+          "kind": "query",
+          "path": "users/read-measurement-empty/sesiones_entrenamiento",
+          "returnedDocuments": 0,
+          "minimumDocumentReads": 1,
+          "limit": 1500,
+          "timestamp": "2026-11-20T12:00:05.600Z"
+        },
+        {
+          "label": "dashboard.dailyHub",
+          "kind": "query",
+          "path": "users/read-measurement-empty/sesiones_entrenamiento",
+          "returnedDocuments": 0,
+          "minimumDocumentReads": 1,
+          "limit": 1500,
+          "timestamp": "2026-11-20T12:00:05.600Z"
+        },
+        {
+          "label": "dashboard.dailyHubLatestWorkout",
+          "kind": "query",
+          "path": "users/read-measurement-empty/sesiones_entrenamiento",
+          "returnedDocuments": 0,
+          "minimumDocumentReads": 1,
+          "limit": 1,
+          "timestamp": "2026-11-20T12:00:05.600Z"
+        },
+        {
+          "label": "dashboard.dailyHubLatestWorkout",
+          "kind": "query",
+          "path": "users/read-measurement-empty/sesiones_entrenamiento",
+          "returnedDocuments": 0,
+          "minimumDocumentReads": 1,
+          "limit": 1,
+          "timestamp": "2026-11-20T12:00:05.600Z"
+        },
+        {
+          "label": "dashboard.dailyHubLatestWorkout",
+          "kind": "query",
+          "path": "users/read-measurement-empty/sesiones_entrenamiento",
+          "returnedDocuments": 0,
+          "minimumDocumentReads": 1,
+          "limit": 1,
+          "timestamp": "2026-11-20T12:00:05.600Z"
+        },
+        {
+          "label": "dashboard.dailyHubLatestWorkout",
+          "kind": "query",
+          "path": "users/read-measurement-empty/sesiones_entrenamiento",
+          "returnedDocuments": 0,
+          "minimumDocumentReads": 1,
+          "limit": 1,
+          "timestamp": "2026-11-20T12:00:05.600Z"
+        },
+        {
+          "label": "dashboard.dailyHubLatestWorkout",
+          "kind": "query",
+          "path": "users/read-measurement-empty/sesiones_entrenamiento",
+          "returnedDocuments": 0,
+          "minimumDocumentReads": 1,
+          "limit": 1,
+          "timestamp": "2026-11-20T12:00:05.600Z"
+        },
+        {
+          "label": "dashboard.dailyHubLatestWorkout",
+          "kind": "query",
+          "path": "users/read-measurement-empty/sesiones_entrenamiento",
+          "returnedDocuments": 0,
+          "minimumDocumentReads": 1,
+          "limit": 1,
+          "timestamp": "2026-11-20T12:00:05.600Z"
+        },
+        {
+          "label": "dashboard.dailyHubLatestWorkout",
+          "kind": "query",
+          "path": "users/read-measurement-empty/sesiones_entrenamiento",
+          "returnedDocuments": 0,
+          "minimumDocumentReads": 1,
+          "limit": 1,
+          "timestamp": "2026-11-20T12:00:05.600Z"
+        },
+        {
+          "label": "dashboard.dailyHubLatestWorkout",
+          "kind": "query",
+          "path": "users/read-measurement-empty/sesiones_entrenamiento",
+          "returnedDocuments": 0,
+          "minimumDocumentReads": 1,
+          "limit": 1,
+          "timestamp": "2026-11-20T12:00:05.600Z"
+        },
+        {
+          "label": "dashboard.dailyHubLatestWorkout",
+          "kind": "query",
+          "path": "users/read-measurement-empty/sesiones_entrenamiento",
+          "returnedDocuments": 0,
+          "minimumDocumentReads": 1,
+          "limit": 1,
+          "timestamp": "2026-11-20T12:00:05.600Z"
+        }
+      ]
+    },
+    {
+      "fixture": {
+        "name": "old-history-only",
+        "count": 3,
+        "old": true
+      },
+      "phases": [
+        {
+          "name": "login-dashboard",
+          "clockIso": "2026-11-20T12:00:06.650Z",
+          "labels": {
+            "preferences.weeklyTarget.read": {
+              "requests": 1,
+              "returnedDocuments": 1,
+              "minimumDocumentReads": 1,
+              "telemetryReadUnits": 1
+            },
+            "routines.fetch": {
+              "requests": 1,
+              "returnedDocuments": 1,
+              "minimumDocumentReads": 1,
+              "telemetryReadUnits": 1
+            },
+            "dashboard.dailyHub": {
+              "requests": 2,
+              "returnedDocuments": 0,
+              "minimumDocumentReads": 2,
+              "telemetryReadUnits": 2
+            },
+            "dashboard.dailyHubLatestWorkout": {
+              "requests": 2,
+              "returnedDocuments": 2,
+              "minimumDocumentReads": 2,
+              "telemetryReadUnits": 2
+            },
+            "sessions.other.limit10": {
+              "requests": 1,
+              "returnedDocuments": 3,
+              "minimumDocumentReads": 3,
+              "telemetryReadUnits": 0
+            },
+            "exerciseCache.restoreBackup": {
+              "requests": 1,
+              "returnedDocuments": 0,
+              "minimumDocumentReads": 1,
+              "telemetryReadUnits": 0
+            },
+            "sessions.other.limit200": {
+              "requests": 1,
+              "returnedDocuments": 3,
+              "minimumDocumentReads": 3,
+              "telemetryReadUnits": 0
+            },
+            "calendar.minimumBound": {
+              "requests": 1,
+              "returnedDocuments": 3,
+              "minimumDocumentReads": 3,
+              "telemetryReadUnits": 3
+            },
+            "calendar.monthlyActivity": {
+              "requests": 1,
+              "returnedDocuments": 0,
+              "minimumDocumentReads": 1,
+              "telemetryReadUnits": 1
+            },
+            "exerciseCache.verifyIntegrity": {
+              "requests": 0,
+              "returnedDocuments": 0,
+              "minimumDocumentReads": 0,
+              "telemetryReadUnits": 3
+            },
+            "exerciseCache.buildFromHistory": {
+              "requests": 0,
+              "returnedDocuments": 0,
+              "minimumDocumentReads": 0,
+              "telemetryReadUnits": 3
+            }
+          }
+        },
+        {
+          "name": "history",
+          "clockIso": "2026-11-20T12:00:07.000Z",
+          "labels": {
+            "sessions.other.limit10": {
+              "requests": 1,
+              "returnedDocuments": 3,
+              "minimumDocumentReads": 3,
+              "telemetryReadUnits": 0
+            },
+            "history.pageFetch": {
+              "requests": 0,
+              "returnedDocuments": 0,
+              "minimumDocumentReads": 0,
+              "telemetryReadUnits": 3
+            }
+          }
+        },
+        {
+          "name": "dashboard-from-history",
+          "clockIso": "2026-11-20T12:00:07.350Z",
+          "labels": {
+            "dashboard.dailyHub": {
+              "requests": 1,
+              "returnedDocuments": 0,
+              "minimumDocumentReads": 1,
+              "telemetryReadUnits": 1
+            },
+            "dashboard.dailyHubLatestWorkout": {
+              "requests": 1,
+              "returnedDocuments": 1,
+              "minimumDocumentReads": 1,
+              "telemetryReadUnits": 1
+            }
+          }
+        },
+        {
+          "name": "routines",
+          "clockIso": "2026-11-20T12:00:07.700Z",
+          "labels": {}
+        },
+        {
+          "name": "dashboard-from-routines",
+          "clockIso": "2026-11-20T12:00:08.050Z",
+          "labels": {
+            "dashboard.dailyHub": {
+              "requests": 1,
+              "returnedDocuments": 0,
+              "minimumDocumentReads": 1,
+              "telemetryReadUnits": 1
+            },
+            "dashboard.dailyHubLatestWorkout": {
+              "requests": 1,
+              "returnedDocuments": 1,
+              "minimumDocumentReads": 1,
+              "telemetryReadUnits": 1
+            }
+          }
+        },
+        {
+          "name": "language-and-routine-selection",
+          "clockIso": "2026-11-20T12:00:08.400Z",
+          "labels": {}
+        },
+        {
+          "name": "three-overlapping-dashboard-refreshes",
+          "clockIso": "2026-11-20T12:00:08.750Z",
+          "labels": {
+            "dashboard.dailyHub": {
+              "requests": 3,
+              "returnedDocuments": 0,
+              "minimumDocumentReads": 3,
+              "telemetryReadUnits": 3
+            },
+            "dashboard.dailyHubLatestWorkout": {
+              "requests": 3,
+              "returnedDocuments": 3,
+              "minimumDocumentReads": 3,
+              "telemetryReadUnits": 3
+            }
+          }
+        }
+      ],
+      "labels": {
+        "preferences.weeklyTarget.read": {
+          "requests": 1,
+          "returnedDocuments": 1,
+          "minimumDocumentReads": 1,
+          "telemetryReadUnits": 1
+        },
+        "routines.fetch": {
+          "requests": 1,
+          "returnedDocuments": 1,
+          "minimumDocumentReads": 1,
+          "telemetryReadUnits": 1
+        },
+        "dashboard.dailyHub": {
+          "requests": 7,
+          "returnedDocuments": 0,
+          "minimumDocumentReads": 7,
+          "telemetryReadUnits": 7
+        },
+        "dashboard.dailyHubLatestWorkout": {
+          "requests": 7,
+          "returnedDocuments": 7,
+          "minimumDocumentReads": 7,
+          "telemetryReadUnits": 7
+        },
+        "sessions.other.limit10": {
+          "requests": 2,
+          "returnedDocuments": 6,
+          "minimumDocumentReads": 6,
+          "telemetryReadUnits": 0
+        },
+        "exerciseCache.restoreBackup": {
+          "requests": 1,
+          "returnedDocuments": 0,
+          "minimumDocumentReads": 1,
+          "telemetryReadUnits": 0
+        },
+        "sessions.other.limit200": {
+          "requests": 1,
+          "returnedDocuments": 3,
+          "minimumDocumentReads": 3,
+          "telemetryReadUnits": 0
+        },
+        "calendar.minimumBound": {
+          "requests": 1,
+          "returnedDocuments": 3,
+          "minimumDocumentReads": 3,
+          "telemetryReadUnits": 3
+        },
+        "calendar.monthlyActivity": {
+          "requests": 1,
+          "returnedDocuments": 0,
+          "minimumDocumentReads": 1,
+          "telemetryReadUnits": 1
+        },
+        "exerciseCache.verifyIntegrity": {
+          "requests": 0,
+          "returnedDocuments": 0,
+          "minimumDocumentReads": 0,
+          "telemetryReadUnits": 3
+        },
+        "exerciseCache.buildFromHistory": {
+          "requests": 0,
+          "returnedDocuments": 0,
+          "minimumDocumentReads": 0,
+          "telemetryReadUnits": 3
+        },
+        "history.pageFetch": {
+          "requests": 0,
+          "returnedDocuments": 0,
+          "minimumDocumentReads": 0,
+          "telemetryReadUnits": 3
+        }
+      },
+      "requests": [
+        {
+          "label": "preferences.weeklyTarget.read",
+          "kind": "document",
+          "path": "users/read-measurement-old-history-only/app_data/user_preferences",
+          "returnedDocuments": 1,
+          "minimumDocumentReads": 1,
+          "limit": null,
+          "timestamp": "2026-11-20T12:00:06.300Z"
+        },
+        {
+          "label": "routines.fetch",
+          "kind": "query",
+          "path": "users/read-measurement-old-history-only/routines",
+          "returnedDocuments": 1,
+          "minimumDocumentReads": 1,
+          "limit": null,
+          "timestamp": "2026-11-20T12:00:06.300Z"
+        },
+        {
+          "label": "dashboard.dailyHub",
+          "kind": "query",
+          "path": "users/read-measurement-old-history-only/sesiones_entrenamiento",
+          "returnedDocuments": 0,
+          "minimumDocumentReads": 1,
+          "limit": 1500,
+          "timestamp": "2026-11-20T12:00:06.300Z"
+        },
+        {
+          "label": "dashboard.dailyHubLatestWorkout",
+          "kind": "query",
+          "path": "users/read-measurement-old-history-only/sesiones_entrenamiento",
+          "returnedDocuments": 1,
+          "minimumDocumentReads": 1,
+          "limit": 1,
+          "timestamp": "2026-11-20T12:00:06.300Z"
+        },
+        {
+          "label": "dashboard.dailyHub",
+          "kind": "query",
+          "path": "users/read-measurement-old-history-only/sesiones_entrenamiento",
+          "returnedDocuments": 0,
+          "minimumDocumentReads": 1,
+          "limit": 1500,
+          "timestamp": "2026-11-20T12:00:06.300Z"
+        },
+        {
+          "label": "dashboard.dailyHubLatestWorkout",
+          "kind": "query",
+          "path": "users/read-measurement-old-history-only/sesiones_entrenamiento",
+          "returnedDocuments": 1,
+          "minimumDocumentReads": 1,
+          "limit": 1,
+          "timestamp": "2026-11-20T12:00:06.300Z"
+        },
+        {
+          "label": "sessions.other.limit10",
+          "kind": "query",
+          "path": "users/read-measurement-old-history-only/sesiones_entrenamiento",
+          "returnedDocuments": 3,
+          "minimumDocumentReads": 3,
+          "limit": 10,
+          "timestamp": "2026-11-20T12:00:06.300Z"
+        },
+        {
+          "label": "exerciseCache.restoreBackup",
+          "kind": "document",
+          "path": "users/read-measurement-old-history-only/app_data/exercise_cache",
+          "returnedDocuments": 0,
+          "minimumDocumentReads": 1,
+          "limit": null,
+          "timestamp": "2026-11-20T12:00:06.300Z"
+        },
+        {
+          "label": "sessions.other.limit200",
+          "kind": "query",
+          "path": "users/read-measurement-old-history-only/sesiones_entrenamiento",
+          "returnedDocuments": 3,
+          "minimumDocumentReads": 3,
+          "limit": 200,
+          "timestamp": "2026-11-20T12:00:06.300Z"
+        },
+        {
+          "label": "calendar.minimumBound",
+          "kind": "query",
+          "path": "users/read-measurement-old-history-only/sesiones_entrenamiento",
+          "returnedDocuments": 3,
+          "minimumDocumentReads": 3,
+          "limit": 10,
+          "timestamp": "2026-11-20T12:00:06.650Z"
+        },
+        {
+          "label": "calendar.monthlyActivity",
+          "kind": "query",
+          "path": "users/read-measurement-old-history-only/sesiones_entrenamiento",
+          "returnedDocuments": 0,
+          "minimumDocumentReads": 1,
+          "limit": null,
+          "timestamp": "2026-11-20T12:00:06.650Z"
+        },
+        {
+          "label": "sessions.other.limit10",
+          "kind": "query",
+          "path": "users/read-measurement-old-history-only/sesiones_entrenamiento",
+          "returnedDocuments": 3,
+          "minimumDocumentReads": 3,
+          "limit": 10,
+          "timestamp": "2026-11-20T12:00:06.650Z"
+        },
+        {
+          "label": "dashboard.dailyHub",
+          "kind": "query",
+          "path": "users/read-measurement-old-history-only/sesiones_entrenamiento",
+          "returnedDocuments": 0,
+          "minimumDocumentReads": 1,
+          "limit": 1500,
+          "timestamp": "2026-11-20T12:00:07.000Z"
+        },
+        {
+          "label": "dashboard.dailyHubLatestWorkout",
+          "kind": "query",
+          "path": "users/read-measurement-old-history-only/sesiones_entrenamiento",
+          "returnedDocuments": 1,
+          "minimumDocumentReads": 1,
+          "limit": 1,
+          "timestamp": "2026-11-20T12:00:07.000Z"
+        },
+        {
+          "label": "dashboard.dailyHub",
+          "kind": "query",
+          "path": "users/read-measurement-old-history-only/sesiones_entrenamiento",
+          "returnedDocuments": 0,
+          "minimumDocumentReads": 1,
+          "limit": 1500,
+          "timestamp": "2026-11-20T12:00:07.700Z"
+        },
+        {
+          "label": "dashboard.dailyHubLatestWorkout",
+          "kind": "query",
+          "path": "users/read-measurement-old-history-only/sesiones_entrenamiento",
+          "returnedDocuments": 1,
+          "minimumDocumentReads": 1,
+          "limit": 1,
+          "timestamp": "2026-11-20T12:00:07.700Z"
+        },
+        {
+          "label": "dashboard.dailyHub",
+          "kind": "query",
+          "path": "users/read-measurement-old-history-only/sesiones_entrenamiento",
+          "returnedDocuments": 0,
+          "minimumDocumentReads": 1,
+          "limit": 1500,
+          "timestamp": "2026-11-20T12:00:08.400Z"
+        },
+        {
+          "label": "dashboard.dailyHub",
+          "kind": "query",
+          "path": "users/read-measurement-old-history-only/sesiones_entrenamiento",
+          "returnedDocuments": 0,
+          "minimumDocumentReads": 1,
+          "limit": 1500,
+          "timestamp": "2026-11-20T12:00:08.400Z"
+        },
+        {
+          "label": "dashboard.dailyHub",
+          "kind": "query",
+          "path": "users/read-measurement-old-history-only/sesiones_entrenamiento",
+          "returnedDocuments": 0,
+          "minimumDocumentReads": 1,
+          "limit": 1500,
+          "timestamp": "2026-11-20T12:00:08.400Z"
+        },
+        {
+          "label": "dashboard.dailyHubLatestWorkout",
+          "kind": "query",
+          "path": "users/read-measurement-old-history-only/sesiones_entrenamiento",
+          "returnedDocuments": 1,
+          "minimumDocumentReads": 1,
+          "limit": 1,
+          "timestamp": "2026-11-20T12:00:08.400Z"
+        },
+        {
+          "label": "dashboard.dailyHubLatestWorkout",
+          "kind": "query",
+          "path": "users/read-measurement-old-history-only/sesiones_entrenamiento",
+          "returnedDocuments": 1,
+          "minimumDocumentReads": 1,
+          "limit": 1,
+          "timestamp": "2026-11-20T12:00:08.400Z"
+        },
+        {
+          "label": "dashboard.dailyHubLatestWorkout",
+          "kind": "query",
+          "path": "users/read-measurement-old-history-only/sesiones_entrenamiento",
+          "returnedDocuments": 1,
+          "minimumDocumentReads": 1,
+          "limit": 1,
+          "timestamp": "2026-11-20T12:00:08.400Z"
+        }
+      ]
+    },
+    {
+      "fixture": {
+        "name": "over-1500",
+        "count": 1501,
+        "old": false
+      },
+      "phases": [
+        {
+          "name": "login-dashboard",
+          "clockIso": "2026-11-20T12:00:09.450Z",
+          "labels": {
+            "preferences.weeklyTarget.read": {
+              "requests": 1,
+              "returnedDocuments": 1,
+              "minimumDocumentReads": 1,
+              "telemetryReadUnits": 1
+            },
+            "routines.fetch": {
+              "requests": 1,
+              "returnedDocuments": 1,
+              "minimumDocumentReads": 1,
+              "telemetryReadUnits": 1
+            },
+            "dashboard.dailyHub": {
+              "requests": 2,
+              "returnedDocuments": 3000,
+              "minimumDocumentReads": 3000,
+              "telemetryReadUnits": 3000
+            },
+            "sessions.other.limit10": {
+              "requests": 1,
+              "returnedDocuments": 10,
+              "minimumDocumentReads": 10,
+              "telemetryReadUnits": 0
+            },
+            "exerciseCache.restoreBackup": {
+              "requests": 1,
+              "returnedDocuments": 0,
+              "minimumDocumentReads": 1,
+              "telemetryReadUnits": 0
+            },
+            "sessions.other.limit200": {
+              "requests": 1,
+              "returnedDocuments": 200,
+              "minimumDocumentReads": 200,
+              "telemetryReadUnits": 0
+            },
+            "calendar.minimumBound": {
+              "requests": 1,
+              "returnedDocuments": 10,
+              "minimumDocumentReads": 10,
+              "telemetryReadUnits": 10
+            },
+            "calendar.monthlyActivity": {
+              "requests": 1,
+              "returnedDocuments": 1501,
+              "minimumDocumentReads": 1501,
+              "telemetryReadUnits": 1501
+            },
+            "exerciseCache.verifyIntegrity": {
+              "requests": 0,
+              "returnedDocuments": 0,
+              "minimumDocumentReads": 0,
+              "telemetryReadUnits": 10
+            },
+            "exerciseCache.buildFromHistory": {
+              "requests": 0,
+              "returnedDocuments": 0,
+              "minimumDocumentReads": 0,
+              "telemetryReadUnits": 200
+            }
+          }
+        },
+        {
+          "name": "history",
+          "clockIso": "2026-11-20T12:00:09.800Z",
+          "labels": {
+            "sessions.other.limit10": {
+              "requests": 1,
+              "returnedDocuments": 10,
+              "minimumDocumentReads": 10,
+              "telemetryReadUnits": 0
+            },
+            "history.pageFetch": {
+              "requests": 0,
+              "returnedDocuments": 0,
+              "minimumDocumentReads": 0,
+              "telemetryReadUnits": 10
+            }
+          }
+        },
+        {
+          "name": "dashboard-from-history",
+          "clockIso": "2026-11-20T12:00:10.150Z",
+          "labels": {
+            "dashboard.dailyHub": {
+              "requests": 1,
+              "returnedDocuments": 1500,
+              "minimumDocumentReads": 1500,
+              "telemetryReadUnits": 1500
+            }
+          }
+        },
+        {
+          "name": "routines",
+          "clockIso": "2026-11-20T12:00:10.500Z",
+          "labels": {}
+        },
+        {
+          "name": "dashboard-from-routines",
+          "clockIso": "2026-11-20T12:00:10.850Z",
+          "labels": {
+            "dashboard.dailyHub": {
+              "requests": 1,
+              "returnedDocuments": 1500,
+              "minimumDocumentReads": 1500,
+              "telemetryReadUnits": 1500
+            }
+          }
+        },
+        {
+          "name": "language-and-routine-selection",
+          "clockIso": "2026-11-20T12:00:11.200Z",
+          "labels": {}
+        },
+        {
+          "name": "three-overlapping-dashboard-refreshes",
+          "clockIso": "2026-11-20T12:00:11.550Z",
+          "labels": {
+            "dashboard.dailyHub": {
+              "requests": 3,
+              "returnedDocuments": 4500,
+              "minimumDocumentReads": 4500,
+              "telemetryReadUnits": 4500
+            }
+          }
+        }
+      ],
+      "labels": {
+        "preferences.weeklyTarget.read": {
+          "requests": 1,
+          "returnedDocuments": 1,
+          "minimumDocumentReads": 1,
+          "telemetryReadUnits": 1
+        },
+        "routines.fetch": {
+          "requests": 1,
+          "returnedDocuments": 1,
+          "minimumDocumentReads": 1,
+          "telemetryReadUnits": 1
+        },
+        "dashboard.dailyHub": {
+          "requests": 7,
+          "returnedDocuments": 10500,
+          "minimumDocumentReads": 10500,
+          "telemetryReadUnits": 10500
+        },
+        "sessions.other.limit10": {
+          "requests": 2,
+          "returnedDocuments": 20,
+          "minimumDocumentReads": 20,
+          "telemetryReadUnits": 0
+        },
+        "exerciseCache.restoreBackup": {
+          "requests": 1,
+          "returnedDocuments": 0,
+          "minimumDocumentReads": 1,
+          "telemetryReadUnits": 0
+        },
+        "sessions.other.limit200": {
+          "requests": 1,
+          "returnedDocuments": 200,
+          "minimumDocumentReads": 200,
+          "telemetryReadUnits": 0
+        },
+        "calendar.minimumBound": {
+          "requests": 1,
+          "returnedDocuments": 10,
+          "minimumDocumentReads": 10,
+          "telemetryReadUnits": 10
+        },
+        "calendar.monthlyActivity": {
+          "requests": 1,
+          "returnedDocuments": 1501,
+          "minimumDocumentReads": 1501,
+          "telemetryReadUnits": 1501
+        },
+        "exerciseCache.verifyIntegrity": {
+          "requests": 0,
+          "returnedDocuments": 0,
+          "minimumDocumentReads": 0,
+          "telemetryReadUnits": 10
+        },
+        "exerciseCache.buildFromHistory": {
+          "requests": 0,
+          "returnedDocuments": 0,
+          "minimumDocumentReads": 0,
+          "telemetryReadUnits": 200
+        },
+        "history.pageFetch": {
+          "requests": 0,
+          "returnedDocuments": 0,
+          "minimumDocumentReads": 0,
+          "telemetryReadUnits": 10
+        }
+      },
+      "requests": [
+        {
+          "label": "preferences.weeklyTarget.read",
+          "kind": "document",
+          "path": "users/read-measurement-over-1500/app_data/user_preferences",
+          "returnedDocuments": 1,
+          "minimumDocumentReads": 1,
+          "limit": null,
+          "timestamp": "2026-11-20T12:00:09.100Z"
+        },
+        {
+          "label": "routines.fetch",
+          "kind": "query",
+          "path": "users/read-measurement-over-1500/routines",
+          "returnedDocuments": 1,
+          "minimumDocumentReads": 1,
+          "limit": null,
+          "timestamp": "2026-11-20T12:00:09.100Z"
+        },
+        {
+          "label": "dashboard.dailyHub",
+          "kind": "query",
+          "path": "users/read-measurement-over-1500/sesiones_entrenamiento",
+          "returnedDocuments": 1500,
+          "minimumDocumentReads": 1500,
+          "limit": 1500,
+          "timestamp": "2026-11-20T12:00:09.100Z"
+        },
+        {
+          "label": "dashboard.dailyHub",
+          "kind": "query",
+          "path": "users/read-measurement-over-1500/sesiones_entrenamiento",
+          "returnedDocuments": 1500,
+          "minimumDocumentReads": 1500,
+          "limit": 1500,
+          "timestamp": "2026-11-20T12:00:09.100Z"
+        },
+        {
+          "label": "sessions.other.limit10",
+          "kind": "query",
+          "path": "users/read-measurement-over-1500/sesiones_entrenamiento",
+          "returnedDocuments": 10,
+          "minimumDocumentReads": 10,
+          "limit": 10,
+          "timestamp": "2026-11-20T12:00:09.100Z"
+        },
+        {
+          "label": "exerciseCache.restoreBackup",
+          "kind": "document",
+          "path": "users/read-measurement-over-1500/app_data/exercise_cache",
+          "returnedDocuments": 0,
+          "minimumDocumentReads": 1,
+          "limit": null,
+          "timestamp": "2026-11-20T12:00:09.100Z"
+        },
+        {
+          "label": "sessions.other.limit200",
+          "kind": "query",
+          "path": "users/read-measurement-over-1500/sesiones_entrenamiento",
+          "returnedDocuments": 200,
+          "minimumDocumentReads": 200,
+          "limit": 200,
+          "timestamp": "2026-11-20T12:00:09.100Z"
+        },
+        {
+          "label": "calendar.minimumBound",
+          "kind": "query",
+          "path": "users/read-measurement-over-1500/sesiones_entrenamiento",
+          "returnedDocuments": 10,
+          "minimumDocumentReads": 10,
+          "limit": 10,
+          "timestamp": "2026-11-20T12:00:09.450Z"
+        },
+        {
+          "label": "calendar.monthlyActivity",
+          "kind": "query",
+          "path": "users/read-measurement-over-1500/sesiones_entrenamiento",
+          "returnedDocuments": 1501,
+          "minimumDocumentReads": 1501,
+          "limit": null,
+          "timestamp": "2026-11-20T12:00:09.450Z"
+        },
+        {
+          "label": "sessions.other.limit10",
+          "kind": "query",
+          "path": "users/read-measurement-over-1500/sesiones_entrenamiento",
+          "returnedDocuments": 10,
+          "minimumDocumentReads": 10,
+          "limit": 10,
+          "timestamp": "2026-11-20T12:00:09.450Z"
+        },
+        {
+          "label": "dashboard.dailyHub",
+          "kind": "query",
+          "path": "users/read-measurement-over-1500/sesiones_entrenamiento",
+          "returnedDocuments": 1500,
+          "minimumDocumentReads": 1500,
+          "limit": 1500,
+          "timestamp": "2026-11-20T12:00:09.800Z"
+        },
+        {
+          "label": "dashboard.dailyHub",
+          "kind": "query",
+          "path": "users/read-measurement-over-1500/sesiones_entrenamiento",
+          "returnedDocuments": 1500,
+          "minimumDocumentReads": 1500,
+          "limit": 1500,
+          "timestamp": "2026-11-20T12:00:10.500Z"
+        },
+        {
+          "label": "dashboard.dailyHub",
+          "kind": "query",
+          "path": "users/read-measurement-over-1500/sesiones_entrenamiento",
+          "returnedDocuments": 1500,
+          "minimumDocumentReads": 1500,
+          "limit": 1500,
+          "timestamp": "2026-11-20T12:00:11.200Z"
+        },
+        {
+          "label": "dashboard.dailyHub",
+          "kind": "query",
+          "path": "users/read-measurement-over-1500/sesiones_entrenamiento",
+          "returnedDocuments": 1500,
+          "minimumDocumentReads": 1500,
+          "limit": 1500,
+          "timestamp": "2026-11-20T12:00:11.200Z"
+        },
+        {
+          "label": "dashboard.dailyHub",
+          "kind": "query",
+          "path": "users/read-measurement-over-1500/sesiones_entrenamiento",
+          "returnedDocuments": 1500,
+          "minimumDocumentReads": 1500,
+          "limit": 1500,
+          "timestamp": "2026-11-20T12:00:11.200Z"
+        }
+      ]
+    }
+  ]
+}

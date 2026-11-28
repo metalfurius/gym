@@ -1,8 +1,23 @@
 # 3. Complete the read-optimized Daily Hub
 
-Status: partial on published main; completion planned. Baseline: v2.8.3 / `d4c6d0d`. Depends on objective 2's
+Status: current-main integration under validation, not published. Current baseline: v2.8.6 / affa033. Depends on accepted objective 2's
 account, mutation, clock and completeness contracts. See [the detailed reference](../read-optimized-weekly-consistency-plan.md)
 and the [shared review protocol](README.md#two-judge-merge-protocol).
+
+November28: [new affa-based integration and five-fixture measurement](../../Validation%20Evidence/2026-11-28-objective3-affa-integration/)
+preserves all accepted sync contracts, corrects two reproduced app integration regressions and prepares v2.8.7.
+Final frozen-head gates and both same-SHA reviews remain required. The original planning baseline was v2.8.3.
+Earlier renewal descriptions below are historical.
+
+November 27 renewed local integration: [implementation and measured ledger](../daily-hub-snapshot-integration.md).
+The later sequential integration uses objective-2 checkpoint
+`9a69595b33d6eb5f49475b5849e4a3e0d2bb0bb3` and records new gates/measurements in
+[its ledger](../../Validation%20Evidence/2026-11-27-objective3-9a-integration/README.md).
+This integrates the base capture/cold-preference corrections without closing final acceptance.
+The renewed comparison uses immutable objective-2 V3/maintenance checkpoint
+`353d569152a7aa20b1df06ec566d0da34e6d5755`; older 660/902 measurements remain historical.
+Final integration, final-SHA verification, the remaining objective-2 review corrections, real-backend
+acceptance and both independent reviews remain open. This local record does not close the objective.
 
 ## Starting point and read budget
 

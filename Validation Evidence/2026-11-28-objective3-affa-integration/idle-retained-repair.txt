@@ -1,0 +1,16 @@
+
+> my-workout-tracker@1.0.2 test
+> node --experimental-vm-modules node_modules/jest/bin/jest.js --runInBand tests/integration/rejected-session-barriers.test.js tests/integration/daily-hub-read-measurement.test.js tests/unit/daily-hub-snapshot.test.js --json --outputFile=C:/tmp/gym-root-objective3-port-2026-11-28/idle-retained-repair.json
+
+(node:6700) ExperimentalWarning: VM Modules is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+PASS tests/integration/rejected-session-barriers.test.js
+PASS tests/unit/daily-hub-snapshot.test.js
+PASS tests/integration/daily-hub-read-measurement.test.js (22.63 s)
+
+Test Suites: 3 passed, 3 total
+Tests:       49 passed, 49 total
+Snapshots:   0 total
+Time:        25.412 s
+Ran all test suites matching tests/integration/rejected-session-barriers.test.js|tests/integration/daily-hub-read-measurement.test.js|tests/unit/daily-hub-snapshot.test.js.
+Test results written to: ..\gym-root-objective3-port-2026-11-28\idle-retained-repair.json

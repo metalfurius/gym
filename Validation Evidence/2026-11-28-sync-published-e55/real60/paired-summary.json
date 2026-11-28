@@ -1,0 +1,202 @@
+{
+  "verifiedAt": "2026-11-28T21:01:07.851Z",
+  "sourceSha": "e55e111066cc9614201a880833390ac370d518a0",
+  "runId": "bb730af5-c41d-4146-8dc4-9eb18487082f",
+  "status": "passed-scoped-real-60",
+  "roles": [
+    {
+      "role": "A",
+      "platform": "win32",
+      "browser": "Chrome/158.0.8127.36",
+      "status": "passed",
+      "phaseCount": 60,
+      "requiredPhases": 60,
+      "baseline": {
+        "count": 0,
+        "hash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "frozenHash": "2f3b609a35fb85fc83ae690b11caf6d729501eace001881197603475048d0d6f"
+      },
+      "finalDomain": {
+        "baselineCount": 0,
+        "baselinePreserved": true,
+        "ownSessionsRemaining": 0,
+        "bothUiObservedByRole": "A",
+        "historyIdsHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "monthCount": 0,
+        "dayCount": 0,
+        "weekCount": 0,
+        "ownProgressAbsent": true,
+        "suggestions": {
+          "absent": true,
+          "publicCaptureInspected": true,
+          "saved": false
+        }
+      },
+      "cleanupErrors": [],
+      "ownedProfile": {
+        "basename": "gym-smoke-real-sync-E9NIBn",
+        "removed": true
+      }
+    },
+    {
+      "role": "B",
+      "platform": "linux",
+      "browser": "Chrome/158.0.8127.36",
+      "status": "passed",
+      "phaseCount": 60,
+      "requiredPhases": 60,
+      "baseline": {
+        "count": 0,
+        "hash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "frozenHash": "2f3b609a35fb85fc83ae690b11caf6d729501eace001881197603475048d0d6f"
+      },
+      "finalDomain": {
+        "baselineCount": 0,
+        "baselinePreserved": true,
+        "ownSessionsRemaining": 0,
+        "bothUiObservedByRole": "B",
+        "historyIdsHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "monthCount": 0,
+        "dayCount": 0,
+        "weekCount": 0,
+        "ownProgressAbsent": true,
+        "suggestions": {
+          "absent": true,
+          "publicCaptureInspected": true,
+          "saved": false
+        }
+      },
+      "cleanupErrors": [],
+      "ownedProfile": {
+        "basename": "gym-smoke-real-sync-jEkR00",
+        "removed": true
+      }
+    }
+  ],
+  "original47Unchanged": true,
+  "proofs": [
+    {
+      "queueId": "capture-save-52f6c32e-8963-46bd-88b7-096207a2b917",
+      "sessionId": "session-e73b6760-63fd-4414-a9b0-1b7cb26add84",
+      "payloadHash": "4f0fa49ad50d7c1822dab1f1d00f33d2a8054e7984f826b454ab72e365a315eb",
+      "expectedServerHash": "ad134a9805786906761dc3d723b9f502c256a865088b9487bb22b8cd8047e1bc"
+    },
+    {
+      "queueId": "offline-be9ba4c3-bb20-4d26-b09b-68310e45098b",
+      "sessionId": "session-41fbe4a5-c182-419a-ba3e-b665e0213b5c",
+      "payloadHash": "db23758a3448cd07203034421fb8b7426fcee3bca34a0208c6d2857450398fdb",
+      "expectedServerHash": "9694412666e7032014223452d7034f5580ef13de4bbfbfd4a237458f0e7d2939"
+    }
+  ],
+  "onlineRace": {
+    "winner": "B",
+    "loser": "A",
+    "revision": 13,
+    "overlap": {
+      "bObservedOpenBetween": true,
+      "bOrdinal": 1,
+      "clockSynchronizationAssumed": false,
+      "aOrdinal": 1,
+      "online": true,
+      "sameARequestStillOpen": true
+    },
+    "receipts": [
+      {
+        "operationId": "target-447b8c27-0dfc-401a-94a1-5430bfeca855",
+        "dataHash": "8356bb835d2c996cba7d9719eda1f427924f7c7424538343c6cefdbfea65a75d"
+      },
+      {
+        "operationId": "target-11830cc3-142f-49cc-9869-0e4867309d3b",
+        "dataHash": "8a54a333fe860a43a788135a4a5e0451ef7ff6a9e1423bd7270b4cecb34d2e74"
+      }
+    ]
+  },
+  "surfaces": [
+    {
+      "name": "both-all-surfaces-before-delete",
+      "count": 11,
+      "historyIdsHash": "eb4dfa50c4e5bcdd72447975a2343ff7147ac5d62956740f6b452445de6589b6",
+      "progressSessions": 4,
+      "weight": 53.5
+    },
+    {
+      "name": "both-all-surfaces-after-delete",
+      "count": 10,
+      "historyIdsHash": "48e1a6781847a6e76f04f668b6ac0bb031adbec09f81e45eccd9e3e2d8cb6aeb",
+      "progressSessions": 4,
+      "weight": 53.5
+    },
+    {
+      "name": "both-surfaces-fallback-previous-strength",
+      "count": 9,
+      "historyIdsHash": "0c4d0d85dc63637ddcab1b2df10a390a611091156b39bd75dc33a87c207f05f2",
+      "progressSessions": 3,
+      "weight": 52.5
+    },
+    {
+      "name": "both-reload-warm-all-surfaces-after-deletes",
+      "count": 9,
+      "historyIdsHash": "0c4d0d85dc63637ddcab1b2df10a390a611091156b39bd75dc33a87c207f05f2",
+      "progressSessions": 3,
+      "weight": 52.5
+    },
+    {
+      "name": "both-return-online-reconcile-deleted-records",
+      "count": 9,
+      "historyIdsHash": "0c4d0d85dc63637ddcab1b2df10a390a611091156b39bd75dc33a87c207f05f2",
+      "progressSessions": 3,
+      "weight": 52.5
+    }
+  ],
+  "createdAndDeletedOwnIdsExact": true,
+  "artifactId": 15280228604,
+  "artifactDigest": "sha256:41ba8e70db6b7066b4b40017777a2301abb82ea8d82673a270f9bc9f6deeafa1",
+  "artifacts": [
+    {
+      "path": "A/result.json",
+      "bytes": 359645,
+      "sha256": "b03740d54ac10f6391f599795986712111d905bd5e9e22946408a10067220372"
+    },
+    {
+      "path": "A/trace.json",
+      "bytes": 5717490,
+      "sha256": "9fe1c6efde5f9f83d4f71e3b102e379b0a0e5fe656956399a2e031d92fee4b38"
+    },
+    {
+      "path": "B-remote/browser-install.json",
+      "bytes": 596,
+      "sha256": "88dfebe370eb9ddb72b69e247e323c6f3a9b8170ea68285b2f846d0518c52b70"
+    },
+    {
+      "path": "B-remote/role-B/result.json",
+      "bytes": 277325,
+      "sha256": "74dc8fe8f54aed22a3955f90cfce9a1a636bdf9cd9d3be9f6216d18b44ce5422"
+    },
+    {
+      "path": "B-remote/role-B/trace.json",
+      "bytes": 4943767,
+      "sha256": "412abd418b1d325b0b46649c556f4e27dd70a04db519c0cd8b65427b83be9c9b"
+    },
+    {
+      "path": "B-remote/sandbox-helper.json",
+      "bytes": 1086,
+      "sha256": "272d063951dc433da296cebb4a47f5a4ea5ff679c577f76e10775eb1cc7276b6"
+    },
+    {
+      "path": "B-artifact.zip",
+      "bytes": 185552,
+      "sha256": "41ba8e70db6b7066b4b40017777a2301abb82ea8d82673a270f9bc9f6deeafa1"
+    },
+    {
+      "path": "B-artifact-metadata.json",
+      "bytes": 777,
+      "sha256": "8c951499050fbab14d5724d4d3c3138dd5c1823b1bd3277a81021e6a1d6588e3"
+    }
+  ],
+  "limitations": [
+    "Synthetic designated accounts; real SDK/backend/two hosts, not physical iOS or OS-installed PWA.",
+    "Original complete typed payload resealed and compared to recorded verified raw-server hashes. Deleted session documents are not re-fetched by this offline verifier.",
+    "Online evidence proves causal overlapping HTTP windows, not simultaneous server execution. No forced Commit-response loss is injected.",
+    "Formal same-H independent approvals remain required; this root verification alone permits no merge."
+  ]
+}

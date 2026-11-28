@@ -1,0 +1,52 @@
+
+> my-workout-tracker@1.0.2 test
+> node --experimental-vm-modules node_modules/jest/bin/jest.js --runInBand tests/unit/daily-hub-snapshot.test.js tests/integration/app-daily-hub-snapshot.test.js tests/integration/daily-hub-read-measurement.test.js tests/integration/rejected-session-barriers.test.js tests/integration/app-routine-selection-refresh.test.js tests/integration/app-hub-offline-completeness.test.js --json --outputFile=C:/tmp/gym-root-objective3-port-2026-11-28/first-focused.json
+
+(node:23056) ExperimentalWarning: VM Modules is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+PASS tests/unit/daily-hub-snapshot.test.js
+PASS tests/integration/app-daily-hub-snapshot.test.js
+PASS tests/integration/daily-hub-read-measurement.test.js (22.048 s)
+PASS tests/integration/app-routine-selection-refresh.test.js
+  ● Console
+
+    console.log
+      [INFO] User logged out
+
+      at Object.info (js/utils/logger.js:63:25)
+
+    console.log
+      [DEBUG] EventManager: Cleaned up 2 listeners for view session
+
+      at Object.debug (js/utils/logger.js:53:25)
+
+    console.log
+      [DEBUG] Cleaned up listeners for view: session
+
+      at Object.debug (js/utils/logger.js:53:25)
+
+FAIL tests/integration/rejected-session-barriers.test.js
+  ● recovers durable snapshots after a certified single-attempt rejection without committing or losing the retained workout
+
+    TypeError: expect(received).toHaveLength(expected)
+
+    Matcher error: received value must have a length property whose value must be a number
+
+    Received has value: undefined
+
+      52 |     const cold = new LocalFirstCache();
+      53 |     expect((await cold.invalidationRows()).filter(row => row.value?.pending)).toHaveLength(0);
+    > 54 |     expect((await cold.getEntry(key))?.value.sessions).toHaveLength(1);
+         |                                                        ^
+      55 |     expect(offlineManager.getPendingCount()).toBe(1);
+      56 |     Object.defineProperty(navigator, 'onLine', { configurable: true, value: false });
+      57 |     localFirstCache.memoryCache.clear(); await authenticate();
+
+      at Object.<anonymous> (tests/integration/rejected-session-barriers.test.js:54:56)
+
+Test Suites: 1 failed, 4 passed, 5 total
+Tests:       1 failed, 68 passed, 69 total
+Snapshots:   0 total
+Time:        28.633 s
+Ran all test suites matching tests/unit/daily-hub-snapshot.test.js|tests/integration/app-daily-hub-snapshot.test.js|tests/integration/daily-hub-read-measurement.test.js|tests/integration/rejected-session-barriers.test.js|tests/integration/app-routine-selection-refresh.test.js|tests/integration/app-hub-offline-completeness.test.js.
+Test results written to: ..\gym-root-objective3-port-2026-11-28\first-focused.json

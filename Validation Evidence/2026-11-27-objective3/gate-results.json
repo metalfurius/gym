@@ -1,0 +1,138 @@
+{
+  "status": "local-checks-passed-with-blocked-dependency",
+  "generatedAt": "2026-11-27T14:09:18.164Z",
+  "head": "b466f8b37158f553319af66dbf9a8e39d0ad0c5d",
+  "baseline": "660aaeb534a051c89d809f4903780e4cd197bc74",
+  "sourceState": "uncommitted candidate; no frozen or published SHA",
+  "runtime": {
+    "node": "v24.12.0",
+    "platform": "win32",
+    "release": "10.0.26200",
+    "chromium": "Chrome/158.0.8127.36"
+  },
+  "applicationJsHashes": {
+    "app": "e92e2350c27bb6fb3170e851b443cad7dc970952b7e5e3b7ee0f252e4fe3111d",
+    "snapshotHelper": "a1050dc448459c584bc1d7ba2f29a67cd672f9493c0543e18f0ee28e5e508fcb"
+  },
+  "coverage": {
+    "suites": 71,
+    "tests": 1056,
+    "lines": {
+      "total": 6023,
+      "covered": 5001,
+      "skipped": 0,
+      "pct": 83.03
+    },
+    "statements": {
+      "total": 6798,
+      "covered": 5481,
+      "skipped": 0,
+      "pct": 80.62
+    },
+    "functions": {
+      "total": 997,
+      "covered": 867,
+      "skipped": 0,
+      "pct": 86.96
+    },
+    "branches": {
+      "total": 5012,
+      "covered": 3552,
+      "skipped": 0,
+      "pct": 70.86
+    },
+    "branchesTrue": {
+      "total": 0,
+      "covered": 0,
+      "skipped": 0,
+      "pct": 100
+    }
+  },
+  "gates": [
+    {
+      "command": "npm ci",
+      "exit": 0,
+      "result": "passed early fresh install; output not retained; lockfile unchanged"
+    },
+    {
+      "command": "npm run lint:ratchet",
+      "exit": 0,
+      "artifact": "lint-ratchet.txt"
+    },
+    {
+      "command": "npm run test:no-skips",
+      "exit": 0,
+      "artifact": "no-skips.txt"
+    },
+    {
+      "command": "npm run test:app",
+      "exit": 0,
+      "suites": 6,
+      "tests": 6,
+      "artifact": "app-gate.txt"
+    },
+    {
+      "command": "npm run test:app:offline",
+      "exit": 0,
+      "suites": 2,
+      "tests": 2,
+      "artifact": "app-offline-gate.txt"
+    },
+    {
+      "command": "npm run test:coverage:gate",
+      "exit": 0,
+      "suites": 71,
+      "tests": 1056,
+      "artifact": "coverage-gate.txt"
+    },
+    {
+      "command": "node scripts/measure-daily-hub.mjs --baseline 660aaeb534a051c89d809f4903780e4cd197bc74 --output ...",
+      "exit": 0,
+      "artifact": "baseline-660aaeb.json"
+    },
+    {
+      "command": "node scripts/measure-daily-hub.mjs --candidate --output ...",
+      "exit": 0,
+      "artifact": "candidate.json"
+    },
+    {
+      "command": "node scripts/compare-daily-hub-measurements.mjs --baseline ... --candidate ... --output ...",
+      "exit": 0,
+      "artifact": "comparison.json"
+    },
+    {
+      "command": "npm run release:write",
+      "exit": 0,
+      "result": "local v2.8.5 / 73 assets; no version bump"
+    },
+    {
+      "command": "npm run release:check",
+      "exit": 0,
+      "artifact": "release-check.txt"
+    },
+    {
+      "command": "npm run test:e2e:daily-hub",
+      "exit": 0,
+      "artifact": "browser/evidence.json"
+    },
+    {
+      "command": "npm run test:e2e:upgrade",
+      "exit": 0,
+      "artifact": "upgrade-chromium/evidence.json"
+    },
+    {
+      "command": "node tests/fixtures/daily-hub-multiple-pending-probe.mjs",
+      "exit": 1,
+      "result": "failed-known-dependency on 660; must pass after foundation integration",
+      "artifact": "pending-barrier-probe-660.json"
+    }
+  ],
+  "notRun": [
+    "Integrate parent checkpoint 62b71bdf and renew final-head gates",
+    "CI and CodeQL on frozen head",
+    "Two exact-model independent final-head reviews",
+    "Live deployed backend/rules/client acceptance",
+    "Physical iOS Safari/Home Screen"
+  ],
+  "scope": "Coverage matches final app JavaScript; later width-only control adjustment/release hashes were replayed through release/browser/upgrade checks. Objective remains open."
+}

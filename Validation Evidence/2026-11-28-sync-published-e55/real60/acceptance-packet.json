@@ -1,0 +1,101 @@
+{
+  "sourceSha": "e55e111066cc9614201a880833390ac370d518a0",
+  "base": "3cf38202e5974acf97d0b2926ca365acf7019eba",
+  "tree": "2d9d47f3322c0eb70c3ae522ae28d064599c3560",
+  "runId": "bb730af5-c41d-4146-8dc4-9eb18487082f",
+  "roleASessionExit": 0,
+  "roleBWorkflow": 46188306149,
+  "roleBJob": 141113101573,
+  "roleBArtifact": 15280228604,
+  "artifactDigest": "41ba8e70db6b7066b4b40017777a2301abb82ea8d82673a270f9bc9f6deeafa1",
+  "bothActual60Passed": true,
+  "root11Passed": true,
+  "required16Success": true,
+  "codeqlSourceVerification": "C:/tmp/gym-root-sync-final-routine-selection/codeql-source-verification.json",
+  "requiredChecks": "C:/tmp/gym-root-sync-final-routine-selection/required-checks-after-real60.json",
+  "originalArtifacts": [
+    {
+      "path": "A/result.json",
+      "bytes": 359645,
+      "sha256": "b03740d54ac10f6391f599795986712111d905bd5e9e22946408a10067220372"
+    },
+    {
+      "path": "A/trace.json",
+      "bytes": 5717490,
+      "sha256": "9fe1c6efde5f9f83d4f71e3b102e379b0a0e5fe656956399a2e031d92fee4b38"
+    },
+    {
+      "path": "B-remote/browser-install.json",
+      "bytes": 596,
+      "sha256": "88dfebe370eb9ddb72b69e247e323c6f3a9b8170ea68285b2f846d0518c52b70"
+    },
+    {
+      "path": "B-remote/role-B/result.json",
+      "bytes": 277325,
+      "sha256": "74dc8fe8f54aed22a3955f90cfce9a1a636bdf9cd9d3be9f6216d18b44ce5422"
+    },
+    {
+      "path": "B-remote/role-B/trace.json",
+      "bytes": 4943767,
+      "sha256": "412abd418b1d325b0b46649c556f4e27dd70a04db519c0cd8b65427b83be9c9b"
+    },
+    {
+      "path": "B-remote/sandbox-helper.json",
+      "bytes": 1086,
+      "sha256": "272d063951dc433da296cebb4a47f5a4ea5ff679c577f76e10775eb1cc7276b6"
+    },
+    {
+      "path": "B-artifact.zip",
+      "bytes": 185552,
+      "sha256": "41ba8e70db6b7066b4b40017777a2301abb82ea8d82673a270f9bc9f6deeafa1"
+    },
+    {
+      "path": "B-artifact-metadata.json",
+      "bytes": 777,
+      "sha256": "8c951499050fbab14d5724d4d3c3138dd5c1823b1bd3277a81021e6a1d6588e3"
+    }
+  ],
+  "additionalFiles": [
+    {
+      "path": "paired-summary.json",
+      "bytes": 6797,
+      "sha256": "46bb32d1933cb964c2d9fcbe2ee5ad88a9f384c0fd5f1996d614e4cdff16a243"
+    },
+    {
+      "path": "preflight-server-readback.json",
+      "bytes": 1759,
+      "sha256": "48d5b599d39ef8c90e0936afd1482fd0688a766ecaa113ccce7de17a2fd356ef"
+    },
+    {
+      "path": "post-run-server-readback.json",
+      "bytes": 1695,
+      "sha256": "97c4fa8eb8917f4694f77bf23108a0ff19dbd12ba09d30e900a8cc88731569fd"
+    },
+    {
+      "path": "github-final-run.json",
+      "bytes": 22070,
+      "sha256": "bd5d68851aa79cd96a3a4b1937a9b39a7e3f10a07f0557458febdfb09e430e19"
+    },
+    {
+      "path": "verify-paired.mjs",
+      "bytes": 7142,
+      "sha256": "b2b827a3b58f4162c5767fc4d1b5a349e8d1559b319bec7e7b36158dde3156bd"
+    },
+    {
+      "path": "verify-paired-attempt1.mjs",
+      "bytes": 7055,
+      "sha256": "42e1f9e8960e0b3138f47407e2162b7dee812667b9e9bbc8b6210220a25d8ddd"
+    },
+    {
+      "path": "root-verification-attempt1.txt",
+      "bytes": 528,
+      "sha256": "c0524c5126c1612ac221e0bb3229cc9657249435cf7292ec60f3b5bf2268ed06"
+    },
+    {
+      "path": "root-verification-correction.json",
+      "bytes": 456,
+      "sha256": "6c5655b759f66665fd8f16caf6922c40376b308bbddc6ece7a42d6c0f9baf953"
+    }
+  ],
+  "formalApproval": false
+}

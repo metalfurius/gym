@@ -1,0 +1,783 @@
+{
+  "base": "affa033a845b38fffd2c153e2203dc0c06124bea",
+  "basis": "Git index buffer bytes, inherited e55 97-entry manifest union exact changed source/test/fixture/generated files. No self-reference.",
+  "files": [
+    {
+      "path": ".github/workflows/browser-gates.yml",
+      "bytes": 9395,
+      "sha256": "93669c8f3c758f6f79d481ce2c7bdc52bb2f995063296d70c312265eb562a007",
+      "baseSha256": "93669c8f3c758f6f79d481ce2c7bdc52bb2f995063296d70c312265eb562a007",
+      "changedFromBase": false
+    },
+    {
+      "path": ".github/workflows/test.yml",
+      "bytes": 3641,
+      "sha256": "04bce5e276ec28bde86df9494ba50c5040db380ace00a59cb7e385da473f0218",
+      "baseSha256": "04a1ce0e3c36fb394de609f4949cac5436e2d31725a0962f23a16f0ef1be17fb",
+      "changedFromBase": true
+    },
+    {
+      "path": "css/components/daily-hub.css",
+      "bytes": 7871,
+      "sha256": "ef8b60bb2f5536e2da9b208d2735fc00cb3d429b670423ab1b4d92cded7ba025",
+      "baseSha256": "4f5aa178a8d3c062960f9f6b0ba7da72dba123d96382e987d27902b048f8ed31",
+      "changedFromBase": true
+    },
+    {
+      "path": "css/components/progress.css",
+      "bytes": 6215,
+      "sha256": "bbe205d32c1ac4f54e369597be0221a84a25d2386bf42f396d24be04d7f10859",
+      "baseSha256": "bbe205d32c1ac4f54e369597be0221a84a25d2386bf42f396d24be04d7f10859",
+      "changedFromBase": false
+    },
+    {
+      "path": "firestore.rules",
+      "bytes": 7636,
+      "sha256": "b177634716de15d1d320ffe07f28f2581a6198a57ec7aef8d90ecc9977805504",
+      "baseSha256": "b177634716de15d1d320ffe07f28f2581a6198a57ec7aef8d90ecc9977805504",
+      "changedFromBase": false
+    },
+    {
+      "path": "index.html",
+      "bytes": 31774,
+      "sha256": "e8ae3ceac078cb6290ef0a233fcb911a6424ad3a93a9c3b24f98e701d518c16a",
+      "baseSha256": "58a9cf61da3625d9d992235f7ae32fcd69636f1e9c160e39a5e5bb4c841c01b9",
+      "changedFromBase": true
+    },
+    {
+      "path": "js/app.js",
+      "bytes": 87098,
+      "sha256": "acfb607a185a1d5f6d14aaf3e0928b7b73fa6bf8403a569db5411d8a70d93e14",
+      "baseSha256": "483138edfb82755d9d8ec218d5a3fd103c307aa3eef317326200677de017aaa1",
+      "changedFromBase": true
+    },
+    {
+      "path": "js/auth.js",
+      "bytes": 5335,
+      "sha256": "3ed342e63abf170506661bd8c097dd33fe4352d3ef17780a68bd04bb97d8e074",
+      "baseSha256": "3ed342e63abf170506661bd8c097dd33fe4352d3ef17780a68bd04bb97d8e074",
+      "changedFromBase": false
+    },
+    {
+      "path": "js/exercise-cache.js",
+      "bytes": 24852,
+      "sha256": "7d854ca05c29a636c7ae741e73ed439da4f967739e4ccbf621311bf217ed7ab6",
+      "baseSha256": "7d854ca05c29a636c7ae741e73ed439da4f967739e4ccbf621311bf217ed7ab6",
+      "changedFromBase": false
+    },
+    {
+      "path": "js/i18n.js",
+      "bytes": 62361,
+      "sha256": "0ee0602445d90ed6e20da9738b938c1a4346c0f9c7d664b2836e666269cff531",
+      "baseSha256": "47c54076679e578f349db1642f8f3cf9eac6697b187c98bbd36c9d61d0949e50",
+      "changedFromBase": true
+    },
+    {
+      "path": "js/modules/calendar.js",
+      "bytes": 28289,
+      "sha256": "54f671b50cf1474b6e9c820aa89834c854fb0efe48b7561c114671e52ceacd44",
+      "baseSha256": "54f671b50cf1474b6e9c820aa89834c854fb0efe48b7561c114671e52ceacd44",
+      "changedFromBase": false
+    },
+    {
+      "path": "js/modules/history-manager.js",
+      "bytes": 12270,
+      "sha256": "3f45fe54f1b93bf9f796d4ae11aa713513990fede9c549da76dddc9e59234292",
+      "baseSha256": "3f45fe54f1b93bf9f796d4ae11aa713513990fede9c549da76dddc9e59234292",
+      "changedFromBase": false
+    },
+    {
+      "path": "js/modules/session-manager.js",
+      "bytes": 45900,
+      "sha256": "b6127a826ef19ac58229413a6ea69388933a9bbd3a4b06b29c5c9c767920fd6c",
+      "baseSha256": "b6127a826ef19ac58229413a6ea69388933a9bbd3a4b06b29c5c9c767920fd6c",
+      "changedFromBase": false
+    },
+    {
+      "path": "js/progress.js",
+      "bytes": 36494,
+      "sha256": "c613da7cc612ad5bd101a7ea3b04e132f5dae1ab9bbd94713aade76e725be4aa",
+      "baseSha256": "c613da7cc612ad5bd101a7ea3b04e132f5dae1ab9bbd94713aade76e725be4aa",
+      "changedFromBase": false
+    },
+    {
+      "path": "js/ui.js",
+      "bytes": 69970,
+      "sha256": "94c5655115f107718c37e18f0f8b6c5c479d28c8dfc096ef16c31aa31b4995ec",
+      "baseSha256": "94c5655115f107718c37e18f0f8b6c5c479d28c8dfc096ef16c31aa31b4995ec",
+      "changedFromBase": false
+    },
+    {
+      "path": "js/utils/account-scope.js",
+      "bytes": 997,
+      "sha256": "9d48e6569eb63241de907bf0af88cc9e1656b7527861a23c5e05418ba98d9a62",
+      "baseSha256": "9d48e6569eb63241de907bf0af88cc9e1656b7527861a23c5e05418ba98d9a62",
+      "changedFromBase": false
+    },
+    {
+      "path": "js/utils/auth-state.js",
+      "bytes": 233,
+      "sha256": "49cb3e81611b9c44b3a2d9cf95f3f5dc8b86d9aaf5a987446f6cef1a105afc29",
+      "baseSha256": "49cb3e81611b9c44b3a2d9cf95f3f5dc8b86d9aaf5a987446f6cef1a105afc29",
+      "changedFromBase": false
+    },
+    {
+      "path": "js/utils/cache-mutation-lock.js",
+      "bytes": 804,
+      "sha256": "6a1766a6b54b2ca4a738916d62ee49de75f50bb61c7e6cfcdcadf1a367b672e6",
+      "baseSha256": "6a1766a6b54b2ca4a738916d62ee49de75f50bb61c7e6cfcdcadf1a367b672e6",
+      "changedFromBase": false
+    },
+    {
+      "path": "js/utils/calendar-clock.js",
+      "bytes": 664,
+      "sha256": "16cf90832347596bfe1da0f79ff8b6a5b148990f0043a1adcf06e1c2df95b272",
+      "baseSha256": "16cf90832347596bfe1da0f79ff8b6a5b148990f0043a1adcf06e1c2df95b272",
+      "changedFromBase": false
+    },
+    {
+      "path": "js/utils/daily-hub-snapshot.js",
+      "bytes": 17394,
+      "sha256": "a1050dc448459c584bc1d7ba2f29a67cd672f9493c0543e18f0ee28e5e508fcb",
+      "baseSha256": null,
+      "changedFromBase": true
+    },
+    {
+      "path": "js/utils/durable-outbox.js",
+      "bytes": 12859,
+      "sha256": "d6ff0541b49facf80683d5cb3c179e2c8172845694a88929b604693cb4927e11",
+      "baseSha256": "d6ff0541b49facf80683d5cb3c179e2c8172845694a88929b604693cb4927e11",
+      "changedFromBase": false
+    },
+    {
+      "path": "js/utils/local-first-cache.js",
+      "bytes": 25175,
+      "sha256": "1fddedc47506a9c00d71242605dae169d7f03e35c1db563827d4437c24c783a0",
+      "baseSha256": "1fddedc47506a9c00d71242605dae169d7f03e35c1db563827d4437c24c783a0",
+      "changedFromBase": false
+    },
+    {
+      "path": "js/utils/offline-manager.js",
+      "bytes": 40557,
+      "sha256": "a23db1176dd8ff1b5a31eba5c281c3791b988b264582d4e2bb9cb0fa792c9fd3",
+      "baseSha256": "a23db1176dd8ff1b5a31eba5c281c3791b988b264582d4e2bb9cb0fa792c9fd3",
+      "changedFromBase": false
+    },
+    {
+      "path": "js/utils/outbox-journal-storage.js",
+      "bytes": 4126,
+      "sha256": "da20eebdc4d924ba888c416d9f34750d571fa54d300d345a5932b8b5a2107690",
+      "baseSha256": "da20eebdc4d924ba888c416d9f34750d571fa54d300d345a5932b8b5a2107690",
+      "changedFromBase": false
+    },
+    {
+      "path": "js/utils/outbox-order.js",
+      "bytes": 5530,
+      "sha256": "2edddfec323bb7d3f090224de185746a2c6e3671d23a7504e73bf7968427c66d",
+      "baseSha256": "2edddfec323bb7d3f090224de185746a2c6e3671d23a7504e73bf7968427c66d",
+      "changedFromBase": false
+    },
+    {
+      "path": "js/utils/owned-transaction.js",
+      "bytes": 7369,
+      "sha256": "7c1ff164ce96c3f222d8eb43f583009f1222ececc4349c857e3788eb6ec9737b",
+      "baseSha256": "7c1ff164ce96c3f222d8eb43f583009f1222ececc4349c857e3788eb6ec9737b",
+      "changedFromBase": false
+    },
+    {
+      "path": "js/utils/quick-log.js",
+      "bytes": 22047,
+      "sha256": "9cb5026c714e355b58b3598ecee46cd4302b96daf6f128cdd28a415218077109",
+      "baseSha256": "9cb5026c714e355b58b3598ecee46cd4302b96daf6f128cdd28a415218077109",
+      "changedFromBase": false
+    },
+    {
+      "path": "js/utils/secure-id.js",
+      "bytes": 538,
+      "sha256": "52969514e48e0dc7081a23966b790e14501de9db4624844c55c5bd5c3a45365e",
+      "baseSha256": "52969514e48e0dc7081a23966b790e14501de9db4624844c55c5bd5c3a45365e",
+      "changedFromBase": false
+    },
+    {
+      "path": "js/utils/session-mutations.js",
+      "bytes": 2034,
+      "sha256": "f3ff0bf9e2d7e37fed0b9af01b2b72de2d3d591b5e27eda8c54ff770f5f0f790",
+      "baseSha256": "f3ff0bf9e2d7e37fed0b9af01b2b72de2d3d591b5e27eda8c54ff770f5f0f790",
+      "changedFromBase": false
+    },
+    {
+      "path": "js/utils/session-store.js",
+      "bytes": 5660,
+      "sha256": "0132e9a3ceea1ffec4a8c4a1cbcf91b7c2443e97c22d5aa33cab2b3d081e3e80",
+      "baseSha256": "0132e9a3ceea1ffec4a8c4a1cbcf91b7c2443e97c22d5aa33cab2b3d081e3e80",
+      "changedFromBase": false
+    },
+    {
+      "path": "js/utils/sync-protocol-contract.js",
+      "bytes": 1065,
+      "sha256": "45c0cfa6382bbd6eeeacee6b413cc637664b31bda03de6570879dbe1e350be6f",
+      "baseSha256": "45c0cfa6382bbd6eeeacee6b413cc637664b31bda03de6570879dbe1e350be6f",
+      "changedFromBase": false
+    },
+    {
+      "path": "js/utils/sync-protocol.js",
+      "bytes": 2742,
+      "sha256": "2cd637a993bc267e0bbf07adb5ecd80c0fcde2a2c2067ece801891a1e24bb11e",
+      "baseSha256": "2cd637a993bc267e0bbf07adb5ecd80c0fcde2a2c2067ece801891a1e24bb11e",
+      "changedFromBase": false
+    },
+    {
+      "path": "js/utils/weekly-preferences.js",
+      "bytes": 14722,
+      "sha256": "c652c6f115799275360b8604426c6d82d7e64083eb848231dc781525e44c86e3",
+      "baseSha256": "c652c6f115799275360b8604426c6d82d7e64083eb848231dc781525e44c86e3",
+      "changedFromBase": false
+    },
+    {
+      "path": "js/version-manager.js",
+      "bytes": 15696,
+      "sha256": "f652c0c690e820fa7e7631381f866e196d97cecc4fb18617ab344a5b0a0715ab",
+      "baseSha256": "67766d3096392cdbd8c4a3b371a6813c66fc4c0d4b80f340799f5ea24a616983",
+      "changedFromBase": true
+    },
+    {
+      "path": "manifest.json",
+      "bytes": 685,
+      "sha256": "1c870ee72f663b7947c15e693c719e1947baaefd831b4317cedfe45bea969dca",
+      "baseSha256": "faa705b62ceeafa627d09d4c805fa4b7871a2d199ba548b2cce05a4ae7d8094a",
+      "changedFromBase": true
+    },
+    {
+      "path": "package.json",
+      "bytes": 3645,
+      "sha256": "33183700651d9e78986653e7102c6c0eb9edb65d785e6c865cf63cc27d79b233",
+      "baseSha256": "6eb39010e82fd6313307ad76b0a4ebea72d1690a4b04ccbed29e49feb7fa70fc",
+      "changedFromBase": true
+    },
+    {
+      "path": "release.json",
+      "bytes": 7750,
+      "sha256": "a452f80d412f4d51cee051cc1977cd3f3ab8b36805c2600725cb5b584f9b40ce",
+      "baseSha256": "ac2146eab957ae0a9bc3c0e9482da178e8a389e148819c586bade6dada23206d",
+      "changedFromBase": true
+    },
+    {
+      "path": "scripts/browser-daily-hub-snapshot-smoke.mjs",
+      "bytes": 19759,
+      "sha256": "e467bf56be9e4a451a575848d2eecc5e1eb629e42d88ae8f8c670fbab5439b39",
+      "baseSha256": null,
+      "changedFromBase": true
+    },
+    {
+      "path": "scripts/browser-outbox-smoke.mjs",
+      "bytes": 41769,
+      "sha256": "f95b8450c8e1bee73bb3f8ca4e78be202e5f3679dc251a68c0f1fda1ff8f8450",
+      "baseSha256": "f95b8450c8e1bee73bb3f8ca4e78be202e5f3679dc251a68c0f1fda1ff8f8450",
+      "changedFromBase": false
+    },
+    {
+      "path": "scripts/compare-daily-hub-measurements.mjs",
+      "bytes": 4663,
+      "sha256": "747f0cda49ee794f15907b6220381e21e4820f5cee4f75a014b60027ead964c6",
+      "baseSha256": null,
+      "changedFromBase": true
+    },
+    {
+      "path": "scripts/live-sync-qa-artifacts.mjs",
+      "bytes": 11752,
+      "sha256": "b7e4fec5c8a7314e4eff38ea62dea37f4ad080227a56d70743f5a6a30d3a53e6",
+      "baseSha256": "b7e4fec5c8a7314e4eff38ea62dea37f4ad080227a56d70743f5a6a30d3a53e6",
+      "changedFromBase": false
+    },
+    {
+      "path": "scripts/live-sync-qa-browser.mjs",
+      "bytes": 42539,
+      "sha256": "0c7ba979438fd9b7ac4fa5f8f5c855a8ff12dd30aac804ff1c64766c3bf280c8",
+      "baseSha256": "0c7ba979438fd9b7ac4fa5f8f5c855a8ff12dd30aac804ff1c64766c3bf280c8",
+      "changedFromBase": false
+    },
+    {
+      "path": "scripts/live-sync-qa-observations.mjs",
+      "bytes": 5617,
+      "sha256": "c9bd5e646a7c7095fce3221665d2677ed75a333fdb603f5258555d5bec82c5d2",
+      "baseSha256": "c9bd5e646a7c7095fce3221665d2677ed75a333fdb603f5258555d5bec82c5d2",
+      "changedFromBase": false
+    },
+    {
+      "path": "scripts/live-sync-qa-protocol.mjs",
+      "bytes": 25897,
+      "sha256": "768272f3151f26d3ea5a9545877fb92143f1bb128b165135ae57cb25c2d0c785",
+      "baseSha256": "768272f3151f26d3ea5a9545877fb92143f1bb128b165135ae57cb25c2d0c785",
+      "changedFromBase": false
+    },
+    {
+      "path": "scripts/live-sync-qa-scenarios.mjs",
+      "bytes": 5909,
+      "sha256": "56be850454040bc394eed2c89c251b18425e9fa9c41dd12df19d007ed1f93437",
+      "baseSha256": "56be850454040bc394eed2c89c251b18425e9fa9c41dd12df19d007ed1f93437",
+      "changedFromBase": false
+    },
+    {
+      "path": "scripts/live-sync-qa-session-proof.mjs",
+      "bytes": 13455,
+      "sha256": "e89f7bef8e2957a827b2a5ae0fc651b45419bc06e2b48c0101b31e8ee31b309c",
+      "baseSha256": "e89f7bef8e2957a827b2a5ae0fc651b45419bc06e2b48c0101b31e8ee31b309c",
+      "changedFromBase": false
+    },
+    {
+      "path": "scripts/live-sync-qa.mjs",
+      "bytes": 74442,
+      "sha256": "472742c19faf0f3edcc49d1cfb39b1cb20af294a8e6c3532de2942ecfdffbcff",
+      "baseSha256": "472742c19faf0f3edcc49d1cfb39b1cb20af294a8e6c3532de2942ecfdffbcff",
+      "changedFromBase": false
+    },
+    {
+      "path": "scripts/measure-daily-hub.mjs",
+      "bytes": 4132,
+      "sha256": "0b7d2bced5c9f21e886e72fdb27d88e447fd65db760e1c317118db7d7843653e",
+      "baseSha256": null,
+      "changedFromBase": true
+    },
+    {
+      "path": "scripts/reproduce-sync-baseline.mjs",
+      "bytes": 1932,
+      "sha256": "cd2a0004c19b3ba0699e0b92f20a25ea03a29aac089ae00fad6d6be38858be1d",
+      "baseSha256": "cd2a0004c19b3ba0699e0b92f20a25ea03a29aac089ae00fad6d6be38858be1d",
+      "changedFromBase": false
+    },
+    {
+      "path": "scripts/verify-daily-hub-smoke-negative.mjs",
+      "bytes": 2228,
+      "sha256": "448efeeec2c030e04a4f520a1dcf21018ec4beb809fcadd4eadda319d7bec6cb",
+      "baseSha256": null,
+      "changedFromBase": true
+    },
+    {
+      "path": "scripts/verify-outbox-smoke-negative.mjs",
+      "bytes": 3316,
+      "sha256": "672cf2f3f096a1520e5864840d55a76ea3f7a86083f82cbd7ebdea8165ca4647",
+      "baseSha256": "672cf2f3f096a1520e5864840d55a76ea3f7a86083f82cbd7ebdea8165ca4647",
+      "changedFromBase": false
+    },
+    {
+      "path": "sw.js",
+      "bytes": 10993,
+      "sha256": "1dcd56df6358f05225c6f16a232e723ffe112e704a91c8f71fd6efa1762d5ce7",
+      "baseSha256": "8632f04188be0aef5577e8a45e8dfaaa1376eda19c4386e4b01327cd5e2c3927",
+      "changedFromBase": true
+    },
+    {
+      "path": "tests/README.md",
+      "bytes": 10816,
+      "sha256": "ff703aa60872501ce4a26525578be9e4820a7a699030f4045de3b55f0e2ea02e",
+      "baseSha256": "e49d842c8eaa567d21ffb6e5e84b8acaf95f2bd434d4609dc328c72bbee9b75d",
+      "changedFromBase": true
+    },
+    {
+      "path": "tests/browser/daily-hub-bootstrap.js",
+      "bytes": 2940,
+      "sha256": "deb009b568936425880a3047ccb57031c6c6098ece4dc6059479dca3a3284685",
+      "baseSha256": null,
+      "changedFromBase": true
+    },
+    {
+      "path": "tests/browser/daily-hub-environment.js",
+      "bytes": 2252,
+      "sha256": "5b0fed8fd783de5d91459242e80aa70c99d8eb36d6156bcbc68506f419072284",
+      "baseSha256": null,
+      "changedFromBase": true
+    },
+    {
+      "path": "tests/browser/daily-hub-firestore.js",
+      "bytes": 1586,
+      "sha256": "d1d44b8ddcb434584380470ed5285583865024f1a8b1a579183bbadbfbc17996",
+      "baseSha256": null,
+      "changedFromBase": true
+    },
+    {
+      "path": "tests/browser/outbox-app-bootstrap.js",
+      "bytes": 12187,
+      "sha256": "3d3bdc6f069c9b2f36325c021788e312ca8e2f8bd2f7f6515e4d1201723b2836",
+      "baseSha256": "3d3bdc6f069c9b2f36325c021788e312ca8e2f8bd2f7f6515e4d1201723b2836",
+      "changedFromBase": false
+    },
+    {
+      "path": "tests/browser/outbox-app-environment.js",
+      "bytes": 1639,
+      "sha256": "5102f315e9e89069715fbaf13abdd5795355f1ed787814ed9403df78d405e87e",
+      "baseSha256": "5102f315e9e89069715fbaf13abdd5795355f1ed787814ed9403df78d405e87e",
+      "changedFromBase": false
+    },
+    {
+      "path": "tests/fixtures/calendar-clock-matrix.mjs",
+      "bytes": 3683,
+      "sha256": "eb478d007893671697937a436979a57a78f409a0d802b0238f4321cd4349a703",
+      "baseSha256": "5764d85d17f100ba605f04a21209e1718fdebdb7e2d72ef88631aa3568f88b8d",
+      "changedFromBase": true
+    },
+    {
+      "path": "tests/fixtures/daily-hub-multiple-pending-probe.mjs",
+      "bytes": 3636,
+      "sha256": "b143a310558e3538ef9f6c9710a69415b5551a7206e6cd8e372bede16abcbc82",
+      "baseSha256": null,
+      "changedFromBase": true
+    },
+    {
+      "path": "tests/fixtures/live-session-payload-proof.mjs",
+      "bytes": 4359,
+      "sha256": "e4faefbc98346164f5872aa3b436ce371f1270c42a1bc1d1244fff875fb84756",
+      "baseSha256": "e4faefbc98346164f5872aa3b436ce371f1270c42a1bc1d1244fff875fb84756",
+      "changedFromBase": false
+    },
+    {
+      "path": "tests/fixtures/live-sync-qa-phases-949c791.json",
+      "bytes": 6161,
+      "sha256": "6639b73c75572b5a19c2270d7bfea639f7d48f515a95a8f442b57784f68cdb7f",
+      "baseSha256": "6639b73c75572b5a19c2270d7bfea639f7d48f515a95a8f442b57784f68cdb7f",
+      "changedFromBase": false
+    },
+    {
+      "path": "tests/integration/app-capture-durable-identity.test.js",
+      "bytes": 17791,
+      "sha256": "62d56aa6bed3709ffbcea5abe0574ca353d093e4ad5c4e18d8e37f9ca7bd2e5c",
+      "baseSha256": "62d56aa6bed3709ffbcea5abe0574ca353d093e4ad5c4e18d8e37f9ca7bd2e5c",
+      "changedFromBase": false
+    },
+    {
+      "path": "tests/integration/app-daily-hub-snapshot.test.js",
+      "bytes": 17011,
+      "sha256": "87a16e49b6343bddb062d80b3249293c4aa8b2db3941bd3f089e8b28d9c2fbf7",
+      "baseSha256": null,
+      "changedFromBase": true
+    },
+    {
+      "path": "tests/integration/app-offline-recovery.test.js",
+      "bytes": 11090,
+      "sha256": "2af82e3a14f98e445145c153c9eff13e75ce2773673b2fdc2017724e275553fb",
+      "baseSha256": "2af82e3a14f98e445145c153c9eff13e75ce2773673b2fdc2017724e275553fb",
+      "changedFromBase": false
+    },
+    {
+      "path": "tests/integration/app-offline-retry.test.js",
+      "bytes": 8915,
+      "sha256": "bf8d931cdf1e7f32b90f3425aba0358010cf378938f2ddc9a15415e80284b8f3",
+      "baseSha256": "bf8d931cdf1e7f32b90f3425aba0358010cf378938f2ddc9a15415e80284b8f3",
+      "changedFromBase": false
+    },
+    {
+      "path": "tests/integration/app-outbox-journal-v3.test.js",
+      "bytes": 26746,
+      "sha256": "2150dd0b4876f61b492d9b29906a04c33aa2f327e11cd3a43d1f399c8adb942e",
+      "baseSha256": "2150dd0b4876f61b492d9b29906a04c33aa2f327e11cd3a43d1f399c8adb942e",
+      "changedFromBase": false
+    },
+    {
+      "path": "tests/integration/app-routine-selection-refresh.test.js",
+      "bytes": 5939,
+      "sha256": "2ba238ccda72c38f99a17dffc11e092802e4d943ebd46d9e0d8471c28c727930",
+      "baseSha256": "2ba238ccda72c38f99a17dffc11e092802e4d943ebd46d9e0d8471c28c727930",
+      "changedFromBase": false
+    },
+    {
+      "path": "tests/integration/app-sync-accounts.test.js",
+      "bytes": 11765,
+      "sha256": "4766815943332713b09f32246140bfb4546d455729ab13c481e85ec0b7ec0f7d",
+      "baseSha256": "4766815943332713b09f32246140bfb4546d455729ab13c481e85ec0b7ec0f7d",
+      "changedFromBase": false
+    },
+    {
+      "path": "tests/integration/app-sync-completeness.test.js",
+      "bytes": 5632,
+      "sha256": "1ea8c003d192513441b35016d8e2c0454fb4fa60aa650d3aacf5b129398c1644",
+      "baseSha256": "1ea8c003d192513441b35016d8e2c0454fb4fa60aa650d3aacf5b129398c1644",
+      "changedFromBase": false
+    },
+    {
+      "path": "tests/integration/app-sync-review-regressions.test.js",
+      "bytes": 20585,
+      "sha256": "3713df50a52488ac0dbf514bf015ff442dff1cc7a96077190567a2c057920cef",
+      "baseSha256": "3713df50a52488ac0dbf514bf015ff442dff1cc7a96077190567a2c057920cef",
+      "changedFromBase": false
+    },
+    {
+      "path": "tests/integration/app-sync-surfaces.test.js",
+      "bytes": 8783,
+      "sha256": "ef67aeedf1d3800fe044a621d9f28aecedc3ca9f55eb2e4d49226c75dba26194",
+      "baseSha256": "ef67aeedf1d3800fe044a621d9f28aecedc3ca9f55eb2e4d49226c75dba26194",
+      "changedFromBase": false
+    },
+    {
+      "path": "tests/integration/daily-hub-read-measurement.test.js",
+      "bytes": 13526,
+      "sha256": "ee19338c157ca4dcf11aec9c384d895faad340b343a493740fb695449c188957",
+      "baseSha256": null,
+      "changedFromBase": true
+    },
+    {
+      "path": "tests/integration/hub-connectivity.test.js",
+      "bytes": 8829,
+      "sha256": "194a82e7d8900009c7eeb814476a34be64933222b692f15aa50a79d8aa5d2270",
+      "baseSha256": "194a82e7d8900009c7eeb814476a34be64933222b692f15aa50a79d8aa5d2270",
+      "changedFromBase": false
+    },
+    {
+      "path": "tests/integration/progress-connectivity.test.js",
+      "bytes": 8397,
+      "sha256": "047d79658c78c1ba4b19ab02696afb4b2128ffc2c5f4cf6bf5226140c1d8f2af",
+      "baseSha256": "047d79658c78c1ba4b19ab02696afb4b2128ffc2c5f4cf6bf5226140c1d8f2af",
+      "changedFromBase": false
+    },
+    {
+      "path": "tests/integration/rejected-session-barriers.test.js",
+      "bytes": 4324,
+      "sha256": "99947811e5908642b5d382ab92c82b7a2a6a09a957a1654fb7ef2ecdd22d1281",
+      "baseSha256": "99947811e5908642b5d382ab92c82b7a2a6a09a957a1654fb7ef2ecdd22d1281",
+      "changedFromBase": false
+    },
+    {
+      "path": "tests/integration/settings-weekly-cancel-race.test.js",
+      "bytes": 5702,
+      "sha256": "78eaf590bf231f0e6b865705685f9053b6e07183c899d75d58bf9de186c38244",
+      "baseSha256": "78eaf590bf231f0e6b865705685f9053b6e07183c899d75d58bf9de186c38244",
+      "changedFromBase": false
+    },
+    {
+      "path": "tests/mocks/firebase-firestore.js",
+      "bytes": 12313,
+      "sha256": "295dc71007c54a5c11720b4b7e04b87e91297c6d32d3f5941ecf1bca539e93c3",
+      "baseSha256": "295dc71007c54a5c11720b4b7e04b87e91297c6d32d3f5941ecf1bca539e93c3",
+      "changedFromBase": false
+    },
+    {
+      "path": "tests/mocks/firebase-state.js",
+      "bytes": 8202,
+      "sha256": "3d790c7e7b023471999a1e89465157a59db82d39e328d7ebe0bc42d6e1da2150",
+      "baseSha256": "3d790c7e7b023471999a1e89465157a59db82d39e328d7ebe0bc42d6e1da2150",
+      "changedFromBase": false
+    },
+    {
+      "path": "tests/unit/app-core.test.js",
+      "bytes": 17081,
+      "sha256": "a7219879016b2965aef27e58336b2141c7e22123bdd88ad40b0b6a46871d6da2",
+      "baseSha256": "a7219879016b2965aef27e58336b2141c7e22123bdd88ad40b0b6a46871d6da2",
+      "changedFromBase": false
+    },
+    {
+      "path": "tests/unit/calendar-clock.test.js",
+      "bytes": 1442,
+      "sha256": "13f84f37f23229102bf51256ab707b18d2656ecae5e56e0a47fc50d1670fbbda",
+      "baseSha256": "dbb2a20033fdf4b604ec03f5864b4bf705afa3f176a58bbce60f8595395e6ce0",
+      "changedFromBase": true
+    },
+    {
+      "path": "tests/unit/calendar.test.js",
+      "bytes": 20555,
+      "sha256": "2dea80af213a7eda9d1caf07c9a6d2f33fda63da0dc04272280df29ac241b9fc",
+      "baseSha256": "2dea80af213a7eda9d1caf07c9a6d2f33fda63da0dc04272280df29ac241b9fc",
+      "changedFromBase": false
+    },
+    {
+      "path": "tests/unit/daily-hub-snapshot.test.js",
+      "bytes": 22248,
+      "sha256": "02fd5d11e1588342bf298fc53504fd0a106ab9031572ec158c00887bd1e3c600",
+      "baseSha256": null,
+      "changedFromBase": true
+    },
+    {
+      "path": "tests/unit/denied-transaction-retry.test.js",
+      "bytes": 10899,
+      "sha256": "8c0e3719376a7919efb4d4eca719093a7400c67bc10dde2b7e2bcaab88079f48",
+      "baseSha256": "8c0e3719376a7919efb4d4eca719093a7400c67bc10dde2b7e2bcaab88079f48",
+      "changedFromBase": false
+    },
+    {
+      "path": "tests/unit/durable-outbox.test.js",
+      "bytes": 5920,
+      "sha256": "6e12c5f8a0387bfc98a7446a227c7d44cd3fd3789ae189d4eba719dba8be5f26",
+      "baseSha256": "6e12c5f8a0387bfc98a7446a227c7d44cd3fd3789ae189d4eba719dba8be5f26",
+      "changedFromBase": false
+    },
+    {
+      "path": "tests/unit/history-manager.test.js",
+      "bytes": 16730,
+      "sha256": "b91e1872bae83d9a7d0fd8f70dedeaf7970d3b67f6a2525a3b51d50cb8eb93b9",
+      "baseSha256": "b91e1872bae83d9a7d0fd8f70dedeaf7970d3b67f6a2525a3b51d50cb8eb93b9",
+      "changedFromBase": false
+    },
+    {
+      "path": "tests/unit/live-sync-qa-artifacts.test.js",
+      "bytes": 16477,
+      "sha256": "9673c240260ebafe36b6d9f44b694dc22de2de19d610889a55a1684fbeb395c4",
+      "baseSha256": "9673c240260ebafe36b6d9f44b694dc22de2de19d610889a55a1684fbeb395c4",
+      "changedFromBase": false
+    },
+    {
+      "path": "tests/unit/live-sync-qa-extension.test.js",
+      "bytes": 15888,
+      "sha256": "d1a7ee97de4fed0069380d1fb9be205cafc8cae25a85de8d2de0a03f35e40ec8",
+      "baseSha256": "d1a7ee97de4fed0069380d1fb9be205cafc8cae25a85de8d2de0a03f35e40ec8",
+      "changedFromBase": false
+    },
+    {
+      "path": "tests/unit/live-sync-qa-offline.test.js",
+      "bytes": 25829,
+      "sha256": "2fa874a375f1e72f4aefbddc30722988d4148d345c37caf87bd678ea518097ea",
+      "baseSha256": "2fa874a375f1e72f4aefbddc30722988d4148d345c37caf87bd678ea518097ea",
+      "changedFromBase": false
+    },
+    {
+      "path": "tests/unit/live-sync-qa-session-proof.test.js",
+      "bytes": 20288,
+      "sha256": "4cc2275c47548faacecbe1af9bd5207d8f05e0b400b743d240b0e1a5054d9891",
+      "baseSha256": "4cc2275c47548faacecbe1af9bd5207d8f05e0b400b743d240b0e1a5054d9891",
+      "changedFromBase": false
+    },
+    {
+      "path": "tests/unit/live-sync-qa-ui.test.js",
+      "bytes": 9896,
+      "sha256": "bcec8a3f742d7b02546ecff096d73f8ae8328ee684b2edbc3a83ce4e1b5606f8",
+      "baseSha256": "bcec8a3f742d7b02546ecff096d73f8ae8328ee684b2edbc3a83ce4e1b5606f8",
+      "changedFromBase": false
+    },
+    {
+      "path": "tests/unit/live-sync-qa.test.js",
+      "bytes": 23593,
+      "sha256": "85c535d724f33a999953351d38d0995fac8faab57da856e74f85689b8366d814",
+      "baseSha256": "85c535d724f33a999953351d38d0995fac8faab57da856e74f85689b8366d814",
+      "changedFromBase": false
+    },
+    {
+      "path": "tests/unit/local-first-cache.test.js",
+      "bytes": 13135,
+      "sha256": "1c29c4fce2a4c74c9e4eec326c0653223a215ad6589dd557fcceeaaaa02b207c",
+      "baseSha256": "1c29c4fce2a4c74c9e4eec326c0653223a215ad6589dd557fcceeaaaa02b207c",
+      "changedFromBase": false
+    },
+    {
+      "path": "tests/unit/offline-manager.test.js",
+      "bytes": 18381,
+      "sha256": "78f1f927b0455015c14c50750e65d887b763bec276871d0a7f5999593d481465",
+      "baseSha256": "78f1f927b0455015c14c50750e65d887b763bec276871d0a7f5999593d481465",
+      "changedFromBase": false
+    },
+    {
+      "path": "tests/unit/offline-owner-queue.test.js",
+      "bytes": 6200,
+      "sha256": "fc7a9b9744def47168441e46678817969be316a05fde16ccbf3a648ce140f5a8",
+      "baseSha256": "fc7a9b9744def47168441e46678817969be316a05fde16ccbf3a648ce140f5a8",
+      "changedFromBase": false
+    },
+    {
+      "path": "tests/unit/outbox-conflict-metadata.test.js",
+      "bytes": 10623,
+      "sha256": "ea3a4b94c76999803f49da6ece67c22601311f9152660d532a9fb1c71436c0e0",
+      "baseSha256": "ea3a4b94c76999803f49da6ece67c22601311f9152660d532a9fb1c71436c0e0",
+      "changedFromBase": false
+    },
+    {
+      "path": "tests/unit/outbox-journal-v3.test.js",
+      "bytes": 26638,
+      "sha256": "9bfc4f9cb2ce85fdda0fe606882a0a71679fac81df25f2621d33f03f39696263",
+      "baseSha256": "9bfc4f9cb2ce85fdda0fe606882a0a71679fac81df25f2621d33f03f39696263",
+      "changedFromBase": false
+    },
+    {
+      "path": "tests/unit/progress-flow.test.js",
+      "bytes": 27019,
+      "sha256": "985e8e3096734ab2407c8173a7a2bffd284be6134a52f42783abc88433251d1d",
+      "baseSha256": "985e8e3096734ab2407c8173a7a2bffd284be6134a52f42783abc88433251d1d",
+      "changedFromBase": false
+    },
+    {
+      "path": "tests/unit/quick-log.test.js",
+      "bytes": 23065,
+      "sha256": "7a3a395eeafb4b1e0e1941050d8ee734134d1f59e31d133856dba6e8dcdd3c29",
+      "baseSha256": "7a3a395eeafb4b1e0e1941050d8ee734134d1f59e31d133856dba6e8dcdd3c29",
+      "changedFromBase": false
+    },
+    {
+      "path": "tests/unit/rejected-session-proofs.test.js",
+      "bytes": 21332,
+      "sha256": "d685d3e3ee38fbc686fe3076d6446fcb57f3d95fcb6483542fb5c210071df8b2",
+      "baseSha256": "d685d3e3ee38fbc686fe3076d6446fcb57f3d95fcb6483542fb5c210071df8b2",
+      "changedFromBase": false
+    },
+    {
+      "path": "tests/unit/secure-id.test.js",
+      "bytes": 1484,
+      "sha256": "840060be42fb32e8cd4013bfa65befd9f1f63d37f56a72079c2081c9799f7c36",
+      "baseSha256": "840060be42fb32e8cd4013bfa65befd9f1f63d37f56a72079c2081c9799f7c36",
+      "changedFromBase": false
+    },
+    {
+      "path": "tests/unit/session-cancel-race.test.js",
+      "bytes": 7478,
+      "sha256": "708aa4702eb5a9073f1ccba2c08018ca45a69f61f7318ec14c1dd75b067edc09",
+      "baseSha256": "708aa4702eb5a9073f1ccba2c08018ca45a69f61f7318ec14c1dd75b067edc09",
+      "changedFromBase": false
+    },
+    {
+      "path": "tests/unit/session-manager.test.js",
+      "bytes": 31877,
+      "sha256": "3e506d1d1aa2f9ccb9ddb24a6089410a7597458b0729a3441e7789298b820a36",
+      "baseSha256": "3e506d1d1aa2f9ccb9ddb24a6089410a7597458b0729a3441e7789298b820a36",
+      "changedFromBase": false
+    },
+    {
+      "path": "tests/unit/sync-protocol.test.js",
+      "bytes": 18240,
+      "sha256": "3da9cac2340e6d5cd1e4260261b9215f0e4a80f5fe6abf756dcca58fc671116b",
+      "baseSha256": "3da9cac2340e6d5cd1e4260261b9215f0e4a80f5fe6abf756dcca58fc671116b",
+      "changedFromBase": false
+    },
+    {
+      "path": "tests/unit/version-manager.test.js",
+      "bytes": 8429,
+      "sha256": "d0e96cbd13fb8fa0519041c4296d51362de116e524b30ccc4341963d5319e707",
+      "baseSha256": "d0e96cbd13fb8fa0519041c4296d51362de116e524b30ccc4341963d5319e707",
+      "changedFromBase": false
+    },
+    {
+      "path": "tests/unit/weekly-cancel-race.test.js",
+      "bytes": 7049,
+      "sha256": "a91a2fdbd5c5a7147ddf82b437309236b0a4443515e60431a282770dd04b1156",
+      "baseSha256": "a91a2fdbd5c5a7147ddf82b437309236b0a4443515e60431a282770dd04b1156",
+      "changedFromBase": false
+    },
+    {
+      "path": "tests/unit/weekly-conflict-resolution.test.js",
+      "bytes": 3796,
+      "sha256": "ad947ff19659f095aa4ddc46bf1df38c219d196e94d1ef651561653585ba8d9b",
+      "baseSha256": "ad947ff19659f095aa4ddc46bf1df38c219d196e94d1ef651561653585ba8d9b",
+      "changedFromBase": false
+    },
+    {
+      "path": "tests/unit/weekly-observed-resolution.test.js",
+      "bytes": 18158,
+      "sha256": "2c954b6430fc630a99f5ae689d7a875f1d23711fe9e60c686958d0acdaa9f72d",
+      "baseSha256": "2c954b6430fc630a99f5ae689d7a875f1d23711fe9e60c686958d0acdaa9f72d",
+      "changedFromBase": false
+    },
+    {
+      "path": "tests/unit/weekly-preferences.test.js",
+      "bytes": 11678,
+      "sha256": "39df6023f16c76cb910b44d067cf3f743188df1e4543e32e0b074cf2f1c64ddd",
+      "baseSha256": "39df6023f16c76cb910b44d067cf3f743188df1e4543e32e0b074cf2f1c64ddd",
+      "changedFromBase": false
+    },
+    {
+      "path": "tests/utils/app-harness.js",
+      "bytes": 1465,
+      "sha256": "4363a47b6a802dd2b3874a37892d066f5b93a5f07fceb394e58cd1b89bad8d00",
+      "baseSha256": "4363a47b6a802dd2b3874a37892d066f5b93a5f07fceb394e58cd1b89bad8d00",
+      "changedFromBase": false
+    },
+    {
+      "path": "tests/utils/sync-protocol-fixture.js",
+      "bytes": 653,
+      "sha256": "778b930aea1c636e0f68d0f1e71b61bbe50736eaa19747da703b1fc44013d590",
+      "baseSha256": "778b930aea1c636e0f68d0f1e71b61bbe50736eaa19747da703b1fc44013d590",
+      "changedFromBase": false
+    }
+  ]
+}

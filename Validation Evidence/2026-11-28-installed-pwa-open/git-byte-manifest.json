@@ -1,0 +1,166 @@
+{
+  "basis": "Git index buffers before this manifest, no self-reference; raw originals and hashes retained separately",
+  "files": [
+    {
+      "path": "README.md",
+      "bytes": 2454,
+      "gitSha256": "db5f0414f697d7d2c54972d6927f85debaaccd09fdf75fd7d332630b8704b4ee",
+      "originalRawSha256": null,
+      "conversion": "generated repository record"
+    },
+    {
+      "path": "diagnoses/a.json",
+      "bytes": 8165,
+      "gitSha256": "a811933f855c81a90f92de8994bfdac3e151759f7fd7bc4fdd3678eb07015a62",
+      "originalRawSha256": "a811933f855c81a90f92de8994bfdac3e151759f7fd7bc4fdd3678eb07015a62",
+      "conversion": "exact original bytes"
+    },
+    {
+      "path": "diagnoses/b.json",
+      "bytes": 8879,
+      "gitSha256": "a531f8409a1fe1501cb9ff3eab6534ba0f72ee10d11e0b89c7c8b055e27a60a1",
+      "originalRawSha256": "c9342db5670c9fe8a0edaf3333eec78787fd442a2d8e95809b7116ad3b1a194c",
+      "conversion": "Git text CRLF to LF; BOM retained"
+    },
+    {
+      "path": "new-v6-baseline/cold-pre-v7-attempt1-note.json",
+      "bytes": 573,
+      "gitSha256": "831cb7bb41f9c5c3f18add89a888bb67b19866ea9ed4decb51f153d67b084549",
+      "originalRawSha256": "831cb7bb41f9c5c3f18add89a888bb67b19866ea9ed4decb51f153d67b084549",
+      "conversion": "exact original bytes"
+    },
+    {
+      "path": "new-v6-baseline/cold-pre-v7-attempt2-result.json",
+      "bytes": 31814,
+      "gitSha256": "6391a84a57d027f2174da4a27caa5a6ddd690674f79bff84e3b1847d4aeb15a5",
+      "originalRawSha256": "6391a84a57d027f2174da4a27caa5a6ddd690674f79bff84e3b1847d4aeb15a5",
+      "conversion": "exact original bytes"
+    },
+    {
+      "path": "new-v6-baseline/cold-pre-v7-attempt2.mjs",
+      "bytes": 2777,
+      "gitSha256": "a45b8c528dd483d89c17658863a076fbf150ed9d1b52529649d386d191343f34",
+      "originalRawSha256": "a45b8c528dd483d89c17658863a076fbf150ed9d1b52529649d386d191343f34",
+      "conversion": "exact original bytes"
+    },
+    {
+      "path": "new-v6-baseline/cold-pre-v7-result.json",
+      "bytes": 31330,
+      "gitSha256": "4e170c97052e4f4c6c3e73631dc2658bf537b7d6080cfe83b7fb4af2cc337151",
+      "originalRawSha256": "4e170c97052e4f4c6c3e73631dc2658bf537b7d6080cfe83b7fb4af2cc337151",
+      "conversion": "exact original bytes"
+    },
+    {
+      "path": "new-v6-baseline/cold-pre-v7.mjs",
+      "bytes": 2385,
+      "gitSha256": "c5918df49988a0e684d3ceb122e0ec87d7aa7f98e3a88ece1950f76554480d94",
+      "originalRawSha256": "c5918df49988a0e684d3ceb122e0ec87d7aa7f98e3a88ece1950f76554480d94",
+      "conversion": "exact original bytes"
+    },
+    {
+      "path": "new-v6-baseline/fixture-spec.json",
+      "bytes": 1293,
+      "gitSha256": "95e38954739d14b62b2c8e4d7c202f00672f6c95ff4d9c6bd10565a3e7b31881",
+      "originalRawSha256": "95e38954739d14b62b2c8e4d7c202f00672f6c95ff4d9c6bd10565a3e7b31881",
+      "conversion": "exact original bytes"
+    },
+    {
+      "path": "new-v6-baseline/installed-v6-new-workout.png",
+      "bytes": 66788,
+      "gitSha256": "c04d9ee23592c725b7be1fde65f05b6ad4c576efbe2b1d3965e076cf8c9b3ddb",
+      "originalRawSha256": "c04d9ee23592c725b7be1fde65f05b6ad4c576efbe2b1d3965e076cf8c9b3ddb",
+      "conversion": "exact original bytes"
+    },
+    {
+      "path": "new-v6-baseline/os-registration.json",
+      "bytes": 598,
+      "gitSha256": "0c4a15e11d146f4cf92b6b83a7f1318ac2f714fdd58ca1f71765971e3cd32bfa",
+      "originalRawSha256": "32c1d84ed7e592169a38b461236e1bdbab6aa269b9a751bf18e80a1c65dd73d0",
+      "conversion": "Git text CRLF to LF; BOM retained"
+    },
+    {
+      "path": "new-v6-baseline/owned-pwa-v2.mjs",
+      "bytes": 13262,
+      "gitSha256": "3fa320aeb7291c9163465c4ae5caf7faa05a90096c79666cc0bdbd263e4fa550",
+      "originalRawSha256": "3fa320aeb7291c9163465c4ae5caf7faa05a90096c79666cc0bdbd263e4fa550",
+      "conversion": "exact original bytes"
+    },
+    {
+      "path": "new-v6-baseline/owned-pwa.mjs",
+      "bytes": 13065,
+      "gitSha256": "1e3fac7d804d01c6e7a462c27e09ecfe9c550010c46ecb89b7e9be031969bf7c",
+      "originalRawSha256": "1e3fac7d804d01c6e7a462c27e09ecfe9c550010c46ecb89b7e9be031969bf7c",
+      "conversion": "exact original bytes"
+    },
+    {
+      "path": "new-v6-baseline/scope-agreement.json",
+      "bytes": 934,
+      "gitSha256": "2f3e88af03eb4d619e5c11f1564438e55b9fda3df3e2bd8a0f0a924c207613a4",
+      "originalRawSha256": "2f3e88af03eb4d619e5c11f1564438e55b9fda3df3e2bd8a0f0a924c207613a4",
+      "conversion": "exact original bytes"
+    },
+    {
+      "path": "new-v6-baseline/setup-attempt3-result.json",
+      "bytes": 65188,
+      "gitSha256": "6a10ba3a12fae058633f10f430100f54d60eb4ea6b649ef939c9417200e1323f",
+      "originalRawSha256": "6a10ba3a12fae058633f10f430100f54d60eb4ea6b649ef939c9417200e1323f",
+      "conversion": "exact original bytes"
+    },
+    {
+      "path": "new-v6-baseline/setup-continue3.mjs",
+      "bytes": 7163,
+      "gitSha256": "0e53675fa908cacb1c0c8012cc76dfa80a8b6ccaadf3eb7909143fe838f3dc17",
+      "originalRawSha256": "0e53675fa908cacb1c0c8012cc76dfa80a8b6ccaadf3eb7909143fe838f3dc17",
+      "conversion": "exact original bytes"
+    },
+    {
+      "path": "new-v6-baseline/storage-observer.js",
+      "bytes": 1490,
+      "gitSha256": "a9d395a5ae3e1eea792539bbb9de95451a4ef226dcfd0ecae838d60ef56d61ca",
+      "originalRawSha256": "a9d395a5ae3e1eea792539bbb9de95451a4ef226dcfd0ecae838d60ef56d61ca",
+      "conversion": "exact original bytes"
+    },
+    {
+      "path": "old-v5-failed/diagnostic-result.json",
+      "bytes": 1505,
+      "gitSha256": "7465e28f9238008004c6f55bc8a5e3ea9c82989c5fdda7d6d6632ece53821518",
+      "originalRawSha256": "7465e28f9238008004c6f55bc8a5e3ea9c82989c5fdda7d6d6632ece53821518",
+      "conversion": "exact original bytes"
+    },
+    {
+      "path": "old-v5-failed/diagnostic.mjs",
+      "bytes": 1693,
+      "gitSha256": "a719497befffde5655b301b15cc7c3eee387611e5d79b6be03c2494d2827d52f",
+      "originalRawSha256": "a719497befffde5655b301b15cc7c3eee387611e5d79b6be03c2494d2827d52f",
+      "conversion": "exact original bytes"
+    },
+    {
+      "path": "old-v5-failed/owned-pwa.mjs",
+      "bytes": 8973,
+      "gitSha256": "654fc11890765d8c0d38505f1408ee00df2bc965a0678b1b5e268bdc4d577cbb",
+      "originalRawSha256": "654fc11890765d8c0d38505f1408ee00df2bc965a0678b1b5e268bdc4d577cbb",
+      "conversion": "exact original bytes"
+    },
+    {
+      "path": "old-v5-failed/update-result.json",
+      "bytes": 3459,
+      "gitSha256": "6b5b7a502aea80db799261521c7da85a9090e985dbddf348e4af14198a6f1ddc",
+      "originalRawSha256": "6b5b7a502aea80db799261521c7da85a9090e985dbddf348e4af14198a6f1ddc",
+      "conversion": "exact original bytes"
+    },
+    {
+      "path": "old-v5-failed/update.mjs",
+      "bytes": 5226,
+      "gitSha256": "113f835b3372e076254b1e9a143140c5b33510ee20675fbd0110eda6c118ac8a",
+      "originalRawSha256": "113f835b3372e076254b1e9a143140c5b33510ee20675fbd0110eda6c118ac8a",
+      "conversion": "exact original bytes"
+    },
+    {
+      "path": "original-byte-manifest.json",
+      "bytes": 3753,
+      "gitSha256": "ed627777b319d7893e02aaf491c86b4063728769ba9816bbe6ca58cb4b17848c",
+      "originalRawSha256": null,
+      "conversion": "generated repository record"
+    }
+  ]
+}

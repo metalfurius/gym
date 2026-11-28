@@ -1,0 +1,32 @@
+{
+  "verifiedAt": "2026-11-28T21:15:15.388Z",
+  "head": "e55e111066cc9614201a880833390ac370d518a0",
+  "mergedSha": "affa033a845b38fffd2c153e2203dc0c06124bea",
+  "tree": "2d9d47f3322c0eb70c3ae522ae28d064599c3560",
+  "revision": "v2.8.6",
+  "workflow": 46190188663,
+  "artifact": 15280459386,
+  "artifactZipSha256": "87eef463883d56a2f1f985fed531ad0f7a1a21c325602ad81ea635bdb37570a5",
+  "deployment": 8135682833,
+  "successfulDeploymentUtc": "2026-11-28T21:10:26Z",
+  "purgeUrls": 78,
+  "purgeBatches": 4,
+  "tokenActiveOwnership": "account",
+  "policy": {
+    "operation": "verified",
+    "rulesetId": "fb7c0ca335fd4f5db70a8ee340c5eeec",
+    "ref": "gym-pwa-fixed-cache-policy-v1",
+    "ruleId": "71339a5f16554e7c8bf5792d45674b8c",
+    "index": 2
+  },
+  "consecutiveCanonicalSweeps": 2,
+  "responsesEach": 78,
+  "intervalMs": 6037,
+  "allNonHtmlCachedHashesMatchReviewed": true,
+  "transport": [
+    "cloudflare-challenge-browser",
+    "cloudflare-challenge-browser"
+  ],
+  "rawEvidenceSha256": "ac6d05bd467b953e6f41f6bdd8a21df0e440becaa10f82c6c40490bae1425d5f",
+  "installedPwa": "in progress; not inferred from publication"
+}

@@ -1,0 +1,119 @@
+{
+  "startedAt": "2026-11-28T21:13:25.100Z",
+  "profile": "C:/tmp/gym-pwa-installed-v5-2ee6eb71-00a6-4a94-8cce-d8ea111cbbb2",
+  "existingInstalledProfile": true,
+  "reinstalled": false,
+  "storageCleared": false,
+  "oldDeniedProfileTouched": false,
+  "cleanupErrors": [],
+  "browser": "Chrome/158.0.8127.37",
+  "osState": {
+    "badgeCount": 0,
+    "fileHandlers": []
+  },
+  "targets": [
+    {
+      "id": "AB6A09D5D9D5DA4CC2A0A69EE822B4D4",
+      "type": "page",
+      "url": "https://codeoverdose.es/gym/index.html"
+    }
+  ],
+  "launch": {
+    "targetId": "EB30F71663CEBB8AEAC6FD7A201566E1"
+  },
+  "sourceSha": "e55e111066cc9614201a880833390ac370d518a0",
+  "deploymentSha": "affa033a845b38fffd2c153e2203dc0c06124bea",
+  "expectedRevision": "v2.8.6",
+  "publicationProof": {
+    "path": "C:/tmp/gym-sync-production-affa033-2026-11-28/evidence/production-release-smoke.json",
+    "sha256": "ac6d05bd467b953e6f41f6bdd8a21df0e440becaa10f82c6c40490bae1425d5f"
+  },
+  "oldReadback": {
+    "path": "C:/tmp/gym-pwa-installed-v5-readback-2026-11-28-attempt5.json",
+    "sha256": "566d304b01c893bdcd69d8a031713b1085258a31d46fdc14e8d0ddda600f7e50",
+    "observedAt": "2026-11-28T17:08:34.791Z",
+    "revision": "v2.8.5"
+  },
+  "before": {
+    "url": "https://codeoverdose.es/gym/index.html",
+    "online": false,
+    "standalone": true,
+    "revision": "v2.8.5",
+    "footer": "v2.8.5",
+    "ready": "complete",
+    "controller": "https://codeoverdose.es/gym/sw.js",
+    "controllerIsActive": true,
+    "activeState": "activated",
+    "installing": false,
+    "waiting": false,
+    "cacheNames": [
+      "gym-tracker-v2.8.5"
+    ],
+    "ownedDraft": null,
+    "legacyDraft": {
+      "routineId": "yavKsO4s4BqNAkQhtKSF",
+      "data": {
+        "ejercicios": [
+          {
+            "nombreEjercicio": "Jalon PWA QA",
+            "tipoEjercicio": "strength",
+            "objetivoSets": 3,
+            "objetivoReps": "8",
+            "objetivoDuracion": "",
+            "sets": [
+              {
+                "peso": 62.5,
+                "reps": 8,
+                "tiempoDescanso": "00:00"
+              },
+              {
+                "peso": 60,
+                "reps": 9,
+                "tiempoDescanso": "00:00"
+              },
+              {
+                "peso": 57.5,
+                "reps": 10,
+                "tiempoDescanso": "00:00"
+              }
+            ],
+            "notasEjercicio": "PWA v2.8.5 instalada: conservar 75.3 kg, polea 62.5 x 8, y estas notas al actualizar.",
+            "modoEjecucion": "pulley",
+            "tipoCarga": "external"
+          }
+        ],
+        "pesoUsuario": 75.3,
+        "validation": {
+          "isValid": true,
+          "errors": []
+        }
+      },
+      "timestamp": 1795798669509
+    },
+    "backup": null,
+    "sessionVisible": false
+  },
+  "status": "failed",
+  "primaryError": "PWA_TIMEOUT:control:#resume-session-btn",
+  "failureState": {
+    "url": "https://codeoverdose.es/gym/index.html",
+    "online": false,
+    "standalone": true,
+    "revision": "v2.8.6",
+    "footer": "v2.8.6",
+    "ready": "complete",
+    "controller": "https://codeoverdose.es/gym/sw.js",
+    "controllerIsActive": true,
+    "activeState": "activated",
+    "installing": false,
+    "waiting": false,
+    "cacheNames": [
+      "gym-tracker-v2.8.6"
+    ],
+    "ownedDraft": null,
+    "legacyDraft": null,
+    "backup": null,
+    "sessionVisible": false
+  },
+  "completedAt": "2026-11-28T21:14:56.073Z"
+}

@@ -1,0 +1,7 @@
+{
+  "purpose": "Offline verifier fixture assumption correction; no source or original result changed",
+  "firstAttempt": "Assumed original enqueueTime plain number; actual sealed codec value is typed integer pair. First script/error retained.",
+  "correction": "Compare safe numeric receipt time against original typed integer string without losing representation.",
+  "sourceSha": "e55e111066cc9614201a880833390ac370d518a0",
+  "artifactsChanged": false
+}

@@ -1,0 +1,8 @@
+{
+  "baseCurrent": "affa033a845b38fffd2c153e2203dc0c06124bea",
+  "oldFeatureBase": "ac5f08e4f75e741e77abbb6aced8a4758121425b",
+  "oldFeatureHead": "56e5f1f0ee72ca5194f60c04f9940e1099098cca",
+  "method": "Apply exact feature-only delta with Git 3-way blob ancestry. Trial sequential rebase and ordinary merge were discarded in isolated worktree; ordinary Git merge-base is too old after the accepted squash merge. Original checkpoint untouched.",
+  "patchBytes": 75626759,
+  "status": "composition in progress; not a candidate/gate result"
+}

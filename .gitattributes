@@ -130,3 +130,28 @@ firestore.rules text eol=lf
 "Validation Evidence/2026-11-28-routine-selection-refresh/**/*.md" text eol=lf
 "Validation Evidence/2026-11-28-routine-selection-refresh/**/*.txt" text eol=lf
 "Validation Evidence/2026-11-28-real60-failed-dbdb/**/*.txt" text eol=lf
+"Validation Evidence/2026-11-27-objective3/**/*.json" text eol=lf
+"Validation Evidence/2026-11-27-objective3/**/*.xml" text eol=lf
+"Validation Evidence/2026-11-27-objective3/**/*.md" text eol=lf
+"Validation Evidence/2026-11-27-objective3/**/*.sha256" text eol=lf
+"Validation Evidence/2026-11-27-objective3/**/*.txt" text eol=lf
+"Validation Evidence/2026-11-27-objective3-integration/**" text eol=lf
+"Validation Evidence/2026-11-27-objective3-v3-renewal/**/*.json" text eol=lf
+"Validation Evidence/2026-11-27-objective3-v3-renewal/**/*.xml" text eol=lf
+"Validation Evidence/2026-11-27-objective3-v3-renewal/**/*.md" text eol=lf
+"Validation Evidence/2026-11-27-objective3-v3-renewal/**/*.sha256" text eol=lf
+"Validation Evidence/2026-11-27-objective3-v3-renewal/**/*.txt" text eol=lf
+"Validation Evidence/2026-11-27-objective3-v3-renewal/**/*.png" -text
+"Validation Evidence/2026-11-27-objective3-9a-integration/**/*.json" text eol=lf
+"Validation Evidence/2026-11-27-objective3-9a-integration/**/*.xml" text eol=lf
+"Validation Evidence/2026-11-27-objective3-9a-integration/**/*.txt" text eol=lf
+"Validation Evidence/2026-11-27-objective3-9a-integration/**/*.md" text eol=lf
+"Validation Evidence/2026-11-27-objective3-9a-integration/**/*.png" -text
+"Validation Evidence/2026-11-27-objective3-ac5-renewal/**/*.json" text eol=lf
+"Validation Evidence/2026-11-27-objective3-ac5-renewal/**/*.xml" text eol=lf
+"Validation Evidence/2026-11-27-objective3-ac5-renewal/**/*.txt" text eol=lf
+"Validation Evidence/2026-11-27-objective3-ac5-renewal/**/*.md" text eol=lf
+"Validation Evidence/2026-11-27-objective3-ac5-renewal/**/*.png" -text
+
+"Validation Evidence/**/*.png" -text
+"Validation Evidence/**/*.zip" -text

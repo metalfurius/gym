@@ -1,0 +1,156 @@
+{
+  "verdict": "APPROVE",
+  "scope": "Objective02 / PR106 exact frozen source; not deployment or other objectives",
+  "judge": "B independent",
+  "model": "GPT-6.1-Sol",
+  "reasoningEffort": "xhigh",
+  "head": "e55e111066cc9614201a880833390ac370d518a0",
+  "base": "3cf38202e5974acf97d0b2926ca365acf7019eba",
+  "tree": "2d9d47f3322c0eb70c3ae522ae28d064599c3560",
+  "createdAtUtc": "2026-11-28T21:07:53.507144+00:00",
+  "independent": true,
+  "otherJudgeCurrentVerdictRead": false,
+  "findings": [],
+  "blockers": [],
+  "criteria": {
+    "SYNC-01": {
+      "result": "PASS",
+      "evidence": "PASS: guardas de última selección, propietario, auth ABA y mutaciones verificadas en fase1. El selector conserva la elección al aplicar caché o servidor; probe público y dos casos nativos propios pasan. Ambos clientes completan ahora la inspección pública de captura del paso60."
+    },
+    "SYNC-02": {
+      "result": "PASS",
+      "evidence": "PASS: cachés, borradores y colas separados por UID. Real20/48 conserva exactamente cola, hash IDB y perfil durante el reinicio offline. Real42..45 mantiene pendiente el intento primary bajo other y sólo lo reanuda al recuperar el propietario."
+    },
+    "SYNC-03": {
+      "result": "PASS",
+      "evidence": "PASS: dos payloads completos tipados y sellados antes del replay mantienen IDs, fecha, enqueue y contenido. El oráculo REST estricto verifica contenido y metadata tras reload. Ambos clientes muestran history11→10→9, calendario10→10→9, Progress4→3 y peso/sugerencias53.5→52.5. Once IDs creados son los once borrados; baseline final0 en ambas UI."
+    },
+    "SYNC-04": {
+      "result": "PASS",
+      "evidence": "PASS: X en conflicto permite progresar Y; resolución pública offline conserva observedIDs exactos y ACK resolved/accepted. Ediciones de misma/distinta semana, reinicio frío y ambos órdenes de reconexión convergen. La carrera online produce un aplicado y un conflicto, seguido de resolución explícita. Atomicidad ante abort/unknown está cubierta por pruebas actuales sintéticas/nativas."
+    },
+    "SYNC-05": {
+      "result": "PASS",
+      "evidence": "PASS: matriz UTC, Europe/Paris, America/Los_Angeles y DST en fase1. Fechas originales de captura, Quick Log y recibos permanecen iguales. El retroceso del reloj no invierte la revisión causal; detalles ES/EN representan la misma fecha y los mismos valores."
+    },
+    "SYNC-06": {
+      "result": "PASS",
+      "evidence": "PASS: límites/lookahead, estado limitado offline, validación durable de RAM y ausencia de finalización sin prueba completa verificados en fase1. Real57 restaura9 registros sin respuestas de red y sin resucitar borrados. Readbacks conservan semanas previamente congeladas y añaden legítimamente2026-12-07."
+    },
+    "SYNC-07": {
+      "result": "PASS",
+      "evidence": "PASS:11 gates actuales de raíz,91 suites/1355 tests/82.83%, upgrades normal y delay1500, release75. Verificación propia31/448+probe1+nativos2/26.16 checks requeridos SUCCESS; CodeQL2269403376 analiza merge44816fce con padres B/H y árbol exacto. Workflow real46188306149/job141113101573 SUCCESS en H."
+    }
+  },
+  "phase1": {
+    "status": "CODE_AUDIT_READY",
+    "report": "C:/tmp/gym-acceptance-b-e55e/tmp/acceptance-b-e55e/phase1-report.json",
+    "reportSha256": "528b9193715e670ceca98ca2597a0ce167d4a33f2d2057141ab5748ee6a07462",
+    "checks": {
+      "npmCi": "PASS",
+      "focused": {
+        "suites": 31,
+        "tests": 448,
+        "failures": 0,
+        "skips": 0
+      },
+      "ownQaBrowserRegression": {
+        "tests": 1,
+        "status": "PASS",
+        "source": "acceptance-b-e55e-start-race.test.js.txt"
+      },
+      "nativeSelection": {
+        "cases": 2,
+        "status": "PASS",
+        "result": "selection-native/result.json",
+        "profileRemoved": true
+      },
+      "nativeOutbox": {
+        "scenarios": 26,
+        "status": "PASS",
+        "result": "outbox-native/result.json",
+        "assertions": true,
+        "retainedStorage": true,
+        "serversClosed": true,
+        "cleanupErrors": []
+      },
+      "release": "PASS two-build / v2.8.6 /75cachedassets",
+      "noSkips": "PASS",
+      "trackedSourceClean": true
+    }
+  },
+  "real": {
+    "status": "passed",
+    "head": "e55e111066cc9614201a880833390ac370d518a0",
+    "runId": "bb730af5-c41d-4146-8dc4-9eb18487082f",
+    "independentAssertions": 386,
+    "roles": {
+      "A": {
+        "phaseCount": 60,
+        "platform": "win32",
+        "status": "passed",
+        "cleanupErrors": [],
+        "profileRemoved": true
+      },
+      "B": {
+        "phaseCount": 60,
+        "platform": "linux",
+        "status": "passed",
+        "cleanupErrors": [],
+        "profileRemoved": true
+      }
+    },
+    "artifactsChecked": 16,
+    "zipDigest": "41ba8e70db6b7066b4b40017777a2301abb82ea8d82673a270f9bc9f6deeafa1",
+    "typedPayloads": 2,
+    "exactCreatedDeleted": 11,
+    "counter": [
+      44,
+      66
+    ]
+  },
+  "ci": {
+    "independentlyQueriedAfterRun": true,
+    "requiredSuccess": 16,
+    "workflow": 46188306149,
+    "job": 141113101573,
+    "workflowConclusion": "success",
+    "jobConclusion": "success",
+    "artifactId": 15280228604,
+    "artifactServerDigest": "sha256:41ba8e70db6b7066b4b40017777a2301abb82ea8d82673a270f9bc9f6deeafa1",
+    "codeqlAnalysis": 2269403376,
+    "codeqlCheck": 141110866200,
+    "merge": "44816fce3f6025a361284163f075439ec95e8c40",
+    "parents": [
+      "3cf38202e5974acf97d0b2926ca365acf7019eba",
+      "e55e111066cc9614201a880833390ac370d518a0"
+    ],
+    "tree": "2d9d47f3322c0eb70c3ae522ae28d064599c3560",
+    "newOpenAlerts": [],
+    "baselineOpenAlerts": [
+      17,
+      18,
+      19,
+      22,
+      23
+    ]
+  },
+  "evidenceDirectory": "C:\\tmp\\gym-acceptance-b-e55e\\tmp\\acceptance-b-e55e\\phase2",
+  "originalInputDirectory": "C:\\tmp\\gym-real-qa-bb730af5-c41d-4146-8dc4-9eb18487082f",
+  "ownVerifierCorrectionsRetained": "harness-corrections.json",
+  "limitations": [
+    "Raw REST field bodies are not retained in sanitized traces. Full equality is established by the reviewed strict oracle executing during the real run; independent offline checks reconstruct sealed expected trees and compare all recorded oracle/receipt identities and hashes.",
+    "Causal HTTP overlap does not prove simultaneous server execution or synchronized clocks.",
+    "No forced lost Commit response was injected in this real run; ambiguous response/abort coverage remains current native/synthetic tests.",
+    "Approval concerns only H e55e111066cc9614201a880833390ac370d518a0 and must be renewed if source/base/tree changes under the two-judge protocol.",
+    "Does not establish physical iOS, actual OS-installed production PWA update/offline/reconnect, production publication/P0, or completion of objectives03/05/06/07.",
+    "Active separately reviewed backend96c0/12878bytes ahead of repository base rules remains explicitly scoped; no new server/editor/publication claim.",
+    "Actual failed DBDB60 and historical949c79147 remain historical only; they are not used as successful acceptance of H.",
+    "No browser, backend writes, credentials, resets, alert changes, product edits, or original workspace modifications were performed in this phase."
+  ],
+  "cleanup": {
+    "noBrowserStartedInPhase2": true,
+    "phase1OwnProfilesRemovedAndServersClosed": true,
+    "sourceClean": true
+  }
+}

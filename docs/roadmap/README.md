@@ -1,24 +1,21 @@
 # Roadmap execution plans
 
-Status: execution in progress, November 28, 2026. No objective has closed. Production delivery and maintenance
-prerequisites are published in v2.8.5; public purge/coherence and desktop browser CI pass. Old installed-client
-and actual iOS evidence remain open. [Latest publication record](../maintenance-evidence-2026-11-27.md).
+Status: execution in progress, November 28, 2026. **Objective 2 is accepted and published in v2.8.6**.
+Production main is affa033a845b38fffd2c153e2203dc0c06124bea, with the identical tree reviewed by both
+independent GPT-6.1-Sol xhigh judges. The real Windows/Ubuntu clients each passed all 60 phases;
+78-URL purge and two canonical sweeps passed. [Evidence and final reviews](../sync-publication-2026-11-28.md).
 
-[UPGRADE-PLAN.md](../../UPGRADE-PLAN.md) owns priority and shipped status. These plans turn its seven active
-objectives into implementation and acceptance work. Their original planning baseline was published `main`
-`d4c6d0d2b8e3950ab1bc97ce9c371dde166fe612` (v2.8.3), including the later counting, numeric-input,
-weekly-target and PWA fixes. Local branch `codex/stabilize-read-optimized-v1` and commit `9a6d883` are
-reference material, not a delivered implementation or an acceptable substitute baseline. Current published
-application source is `fd82d8080007c19426a47a17cddb3428ea6ab59d` (v2.8.5); current main is its
-documentation descendant `3cf38202e5974acf97d0b2926ca365acf7019eba`. Refresh dependency integration and both
-reviews against the actual final implementation head. Local implementations of objectives 2/3/5/6/7 are not
-shipped features. The real Windows/Ubuntu 47-phase run on unpublished `949c791` passed; review fixes and final
-acceptance remain open. [Dated evidence and limitations](../real-sync-47-2026-11-27.md).
+Objective 1 remains open after the actual installed-v5 preservation failure. A distinct genuine public-v6
+installation and capture passed pre-update cold offline retention and are retained for a future v7 update;
+that is preparation only. Objective 4 still requires actual Safari/Home Screen PWA evidence.
+Objective 3 is now being integrated onto accepted affa033; objectives 5/6/7 remain local/unpublished.
+[UPGRADE-PLAN.md](../../UPGRADE-PLAN.md) owns active priority. The seven original plans retain stable IDs;
+their original v2.8.3 planning baseline and older local results are historical.
 
 | Order | Individual plan                                            | Required dependencies                                  | Closure evidence                                                                                                |
 | ----- | ---------------------------------------------------------- | ------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------- |
 | 1     | [Production delivery](01-production-delivery.md)           | Repaired Cloudflare token/policy; installed client     | Successful real purge, repeated canonical coherence, preserved workout through update/offline/reconnect         |
-| 2     | [History, progress and sync](02-history-progress-sync.md)  | Independent clients and a designated real test account | Deterministic race/date tests, cross-view agreement, real two-device reconnect/conflict run                     |
+| Done | [History, progress and sync](02-history-progress-sync.md) | Accepted/published v2.8.6 | Both same-SHA final reviews, actual Windows/Ubuntu 60/60, identical merged tree and verified publication |
 | 3     | [Read-optimized Daily Hub](03-read-optimized-daily-hub.md) | Objective 2 account/mutation/completeness contracts    | Current-main baseline versus candidate read counts, persistent offline snapshot, zero fresh-cache session reads |
 | 4     | [Maintenance and quality](04-maintenance-quality.md)       | Published #107/#109 foundations; actual iOS device     | Compatible maintenance, reproducible browser CI, observed Safari and installed iOS PWA results                  |
 | 5     | [Portable backup](05-portable-backup.md)                   | Objective 2 account/completeness rules                 | Full paginated export fidelity, honest local-only export, reviewed restore design                               |
@@ -105,6 +102,11 @@ device never becomes a passing manual test.
   the real 47-phase run used that backend. See the dated evidence above for the server component SHA/hash and
   its limited approval scope. Client features remain local until their own accepted rollout; server deployment
   does not approve the frontend, editor scenarios or objective completion.
+
+## Historical acceptance attempts before e55 publication
+
+The following dated attempts remain unchanged in scope. Objective 2 was subsequently accepted on e55 and
+published as recorded above; these old open/rejected statements describe their own checkpoints.
 
 November 28 acceptance update: both independent judges requested changes on `cc389d4`. The three reproduced
 findings and isolated corrections are recorded in the [integration record](../sync-integration-2026-11-28.md).

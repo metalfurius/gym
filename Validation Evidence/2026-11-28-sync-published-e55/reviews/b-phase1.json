@@ -1,0 +1,206 @@
+{
+  "status": "CODE_AUDIT_READY",
+  "phase": "1 code audit; not formal APPROVE",
+  "judge": "independent B",
+  "model": "GPT-6.1-Sol",
+  "reasoningEffort": "xhigh",
+  "head": "e55e111066cc9614201a880833390ac370d518a0",
+  "base": "3cf38202e5974acf97d0b2926ca365acf7019eba",
+  "tree": "2d9d47f3322c0eb70c3ae522ae28d064599c3560",
+  "createdAtUtc": "2026-11-28T20:47:50.149952+00:00",
+  "codeBlockers": [],
+  "criteria": {
+    "SYNC-01": {
+      "code": "PASS",
+      "evidenceFinal": "PENDING real60 exactH",
+      "assessment": "PASS de código: generaciones de consulta/propietario/auth ABA y revisión de mutación; selección actual leída al aplicar caché/servidor; prueba pública QaBrowser y dos pruebas nativas de selección pasan. No se atribuye causalidad única al timeout DBDB."
+    },
+    "SYNC-02": {
+      "code": "PASS",
+      "evidenceFinal": "PENDING real60 exactH",
+      "assessment": "PASS de código: memoria, cachés durables, borradores y colas separados por UID; resultados antiguos no reaplican tras cambio de generación; restauración fría/IDB y cambios de cuenta cubiertos por suites actuales y outbox nativo."
+    },
+    "SYNC-03": {
+      "code": "PASS",
+      "evidenceFinal": "PENDING real60 exactH",
+      "assessment": "PASS de código: captura/Quick Log/replay/delete usan identidad persistida, recibos inmutables/tombstone e invalidación durable común. Se conservan ID/payload/fecha preparados ante limpieza fallida/reauth/cambio de rutina; barreras únicas por intento y recuperación exacta de recibos."
+    },
+    "SYNC-04": {
+      "code": "PASS",
+      "evidenceFinal": "PENDING real60 exactH",
+      "assessment": "PASS de código: CAS semanal por revisión/base/fingerprint y recibos inmutables; causalidad separada de dependencia semántica, semanas mixtas y metadatos canónicos monotónicos. Los cinco writes conservan intentos tras error. ACK atómico del reemplazo aceptado y conflictos observados elegibles; formato legacy compatible."
+    },
+    "SYNC-05": {
+      "code": "PASS",
+      "evidenceFinal": "PENDING real60 exactH",
+      "assessment": "PASS de código: reloj calendario inyectado separado de edad de caché; matriz UTC/Paris/Los Angeles y DST en pruebas actuales; fecha original y orden causal de replay conservados sin depender del reloj de pared."
+    },
+    "SYNC-06": {
+      "code": "PASS",
+      "evidenceFinal": "PENDING real60 exactH",
+      "assessment": "PASS de código: consultas acotadas con lookahead, metadatos complete/limited y degradación inmediata offline en Progress/Hub; reutilización RAM exige validación durable. Finalización requiere evidencia completa/servidor/política/revisión; parcial/offline no autoriza congelación."
+    },
+    "SYNC-07": {
+      "code": "PASS",
+      "evidenceFinal": "PENDING real60 exactH",
+      "assessment": "PASS de código/automatización actual: 31 suites/448 tests + probe propio1 + nativos2/26, no-skips y release75/two-build. Root11 gates y16required SUCCESS exactH, CodeQL merge/tree comprobados. No implica publicación, PWA instalada ni iOS."
+    }
+  },
+  "integrity": {
+    "head": "e55e111066cc9614201a880833390ac370d518a0",
+    "tree": "2d9d47f3322c0eb70c3ae522ae28d064599c3560",
+    "sources": 97,
+    "sourceMismatches": [],
+    "artifactEntries": 27,
+    "artifactMismatches": [],
+    "parentChecks": 96,
+    "parentMismatches": [],
+    "changedSources": [
+      "js/app.js",
+      "release.json",
+      "tests/integration/app-routine-selection-refresh.test.js"
+    ],
+    "protectedIdentical": 94,
+    "deltaNonEvidence": [
+      "js/app.js",
+      "release.json",
+      "tests/integration/app-routine-selection-refresh.test.js"
+    ]
+  },
+  "ownChecks": {
+    "npmCi": "PASS",
+    "focused": {
+      "suites": 31,
+      "tests": 448,
+      "failures": 0,
+      "skips": 0
+    },
+    "ownQaBrowserRegression": {
+      "tests": 1,
+      "status": "PASS",
+      "source": "acceptance-b-e55e-start-race.test.js.txt"
+    },
+    "nativeSelection": {
+      "cases": 2,
+      "status": "PASS",
+      "result": "selection-native/result.json",
+      "profileRemoved": true
+    },
+    "nativeOutbox": {
+      "scenarios": 26,
+      "status": "PASS",
+      "result": "outbox-native/result.json",
+      "assertions": true,
+      "retainedStorage": true,
+      "serversClosed": true,
+      "cleanupErrors": []
+    },
+    "release": "PASS two-build / v2.8.6 /75cachedassets",
+    "noSkips": "PASS",
+    "trackedSourceClean": true
+  },
+  "currentCi": {
+    "requiredSuccess": 16,
+    "head": "e55e111066cc9614201a880833390ac370d518a0",
+    "codeqlRequiredId": 141110866200,
+    "analysisId": 2269403376,
+    "analyzedMerge": "44816fce3f6025a361284163f075439ec95e8c40",
+    "mergeParents": [
+      "3cf38202e5974acf97d0b2926ca365acf7019eba",
+      "e55e111066cc9614201a880833390ac370d518a0"
+    ],
+    "mergeTree": "2d9d47f3322c0eb70c3ae522ae28d064599c3560",
+    "newOpenAlerts": [],
+    "openBaselineAlerts": [
+      17,
+      18,
+      19,
+      22,
+      23
+    ]
+  },
+  "rootGates": {
+    "sourceSha": "e55e111066cc9614201a880833390ac370d518a0",
+    "startedAt": "2026-11-28T20:38:19.1693004Z",
+    "status": "passed",
+    "gates": [
+      {
+        "name": "npm-ci",
+        "exitCode": 0,
+        "startedAt": "2026-11-28T20:38:19.2842568Z",
+        "completedAt": "2026-11-28T20:38:29.6821690Z"
+      },
+      {
+        "name": "lint",
+        "exitCode": 0,
+        "startedAt": "2026-11-28T20:38:29.7145186Z",
+        "completedAt": "2026-11-28T20:38:36.5229006Z"
+      },
+      {
+        "name": "no-skips",
+        "exitCode": 0,
+        "startedAt": "2026-11-28T20:38:36.5302211Z",
+        "completedAt": "2026-11-28T20:38:37.6678330Z"
+      },
+      {
+        "name": "app",
+        "exitCode": 0,
+        "startedAt": "2026-11-28T20:38:37.6720728Z",
+        "completedAt": "2026-11-28T20:39:20.0061462Z"
+      },
+      {
+        "name": "offline",
+        "exitCode": 0,
+        "startedAt": "2026-11-28T20:39:20.0321986Z",
+        "completedAt": "2026-11-28T20:39:41.2280176Z"
+      },
+      {
+        "name": "coverage",
+        "exitCode": 0,
+        "startedAt": "2026-11-28T20:39:41.2320246Z",
+        "completedAt": "2026-11-28T20:42:30.8685358Z"
+      },
+      {
+        "name": "outbox-positive",
+        "exitCode": 0,
+        "startedAt": "2026-11-28T20:42:30.8717086Z",
+        "completedAt": "2026-11-28T20:43:01.6936098Z"
+      },
+      {
+        "name": "outbox-negative",
+        "exitCode": 0,
+        "startedAt": "2026-11-28T20:43:01.6981745Z",
+        "completedAt": "2026-11-28T20:43:31.8305812Z"
+      },
+      {
+        "name": "upgrade",
+        "exitCode": 0,
+        "startedAt": "2026-11-28T20:43:31.8334562Z",
+        "completedAt": "2026-11-28T20:43:39.0446216Z"
+      },
+      {
+        "name": "upgrade-delayed",
+        "exitCode": 0,
+        "startedAt": "2026-11-28T20:43:39.0478215Z",
+        "completedAt": "2026-11-28T20:43:49.6400416Z"
+      },
+      {
+        "name": "release",
+        "exitCode": 0,
+        "startedAt": "2026-11-28T20:43:49.6547693Z",
+        "completedAt": "2026-11-28T20:43:50.4124880Z"
+      }
+    ],
+    "completedAt": "2026-11-28T20:43:50.5402010Z"
+  },
+  "materialLimits": [
+    "No real60 run exists yet on e55e; new complete paired Windows/Ubuntu60/60 and final CI verification are mandatory before formal approval.",
+    "DBDB UUID577e8bfb real60 remains FAILED historical evidence; 949c791 real47 is historical only. Neither substitutes for newH.",
+    "Native tests use real Chromium/IndexedDB/WebLocks/localStorage with synthetic SDK backend only; no real service/credential/backend write was used by judge.",
+    "Active separately reviewed backend96c0/12878bytes is ahead of repository base rules, explicitly declared; no server/editor/publication claim inferred from CI.",
+    "Physical iOS and postpublication OS-installed PWA update belong separate objectives.",
+    "No current findings/verdict from judge A were read; no source fixes, gate/timeout changes, alert actions, real backend writes or original workspace edits."
+  ],
+  "evidenceDirectory": "C:\\tmp\\gym-acceptance-b-e55e\\tmp\\acceptance-b-e55e",
+  "nativeSlotReleased": true
+}

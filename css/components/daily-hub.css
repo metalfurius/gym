@@ -119,6 +119,31 @@
     gap: var(--spacing-sm);
 }
 
+.daily-hub-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--spacing-sm);
+    margin-bottom: var(--spacing-md);
+}
+
+.daily-hub-heading .dashboard-panel-title {
+    margin: 0;
+}
+
+#daily-hub-refresh-btn {
+    width: auto;
+    padding: var(--spacing-xs) var(--spacing-sm);
+    font-size: 0.9rem;
+}
+
+.daily-hub-snapshot-status {
+    color: var(--text-secondary-color);
+    font-size: 0.85rem;
+    margin: var(--spacing-sm) 0 0;
+}
+
 .daily-hub-card {
     padding: var(--spacing-md);
     border: 1px solid var(--border-color);

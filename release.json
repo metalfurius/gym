@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
-  "version": "2.8.6",
-  "revision": "v2.8.6",
-  "cacheName": "gym-tracker-v2.8.6",
+  "version": "2.8.7",
+  "revision": "v2.8.7",
+  "cacheName": "gym-tracker-v2.8.7",
   "assets": {
     "assets/icons/favicon.ico": "90dac1094ca5af65d0b42be44e007e3f60e132706be9d49ce54dec823c2f0b20",
     "assets/icons/icon-192x192.png": "336f3706e122b235fbd56292c461b7ed0b10ae5951cefc5f517ddcca18dda60d",
@@ -11,7 +11,7 @@
     "css/components/base.css": "841a7d59d989b676041addae061b2b324c1f763cd87a6925cf8a5b5e4da76547",
     "css/components/buttons.css": "4668cef24e75d93af44ffa1d2d8e4e3a4e32beb4fcc06bf387f7750e1a6c9eac",
     "css/components/calendar.css": "d5ce59299e8936abf4e4aae5bc64938944e3fef1ef45f1df704eaaf418a28b03",
-    "css/components/daily-hub.css": "4f5aa178a8d3c062960f9f6b0ba7da72dba123d96382e987d27902b048f8ed31",
+    "css/components/daily-hub.css": "ef8b60bb2f5536e2da9b208d2735fc00cb3d429b670423ab1b4d92cded7ba025",
     "css/components/exercise-cache.css": "eed2335a3cfb0e87bd04943768d42497a20a75f4b1f7871169811b6e5b0a2837",
     "css/components/footer.css": "98609c0fb7e7134759805da53161c3cf9457edcb327b94cbb810ba49e12ade16",
     "css/components/forms.css": "8ac1bd0b9b3f0e06cc7d58acfd11b241f8ce59f032c2e3a71cd7f8ced09846c4",
@@ -27,13 +27,13 @@
     "css/components/timer.css": "a0efd8dbefe7f09f44fdcb721adede92f63499ef2d10918f112a6fda03545961",
     "css/components/variables.css": "015fc2733a4fc3dc53c88479ac43147a3d37a5f448ee93c1b41a55436cd53cdb",
     "css/user-weight.css": "449007bcab599b8553d46c54f496768cd60e463bcab14169e690646db07a27b5",
-    "index.html": "58a9cf61da3625d9d992235f7ae32fcd69636f1e9c160e39a5e5bb4c841c01b9",
-    "js/app.js": "483138edfb82755d9d8ec218d5a3fd103c307aa3eef317326200677de017aaa1",
+    "index.html": "e8ae3ceac078cb6290ef0a233fcb911a6424ad3a93a9c3b24f98e701d518c16a",
+    "js/app.js": "acfb607a185a1d5f6d14aaf3e0928b7b73fa6bf8403a569db5411d8a70d93e14",
     "js/auth.js": "3ed342e63abf170506661bd8c097dd33fe4352d3ef17780a68bd04bb97d8e074",
     "js/exercise-cache.js": "7d854ca05c29a636c7ae741e73ed439da4f967739e4ccbf621311bf217ed7ab6",
     "js/firebase-config.js": "3188081eda986d81f9631490ff32074a96e6b5f6d609058ef42cf3c0da58cbd0",
     "js/firebase-diagnostics.js": "07479ed45ab6d24ecae4ae7ea5fc62a2fdd8168f5dacb08b9188c9eb925732d7",
-    "js/i18n.js": "47c54076679e578f349db1642f8f3cf9eac6697b187c98bbd36c9d61d0949e50",
+    "js/i18n.js": "0ee0602445d90ed6e20da9738b938c1a4346c0f9c7d664b2836e666269cff531",
     "js/modules/calendar.js": "54f671b50cf1474b6e9c820aa89834c854fb0efe48b7561c114671e52ceacd44",
     "js/modules/history-manager.js": "3f45fe54f1b93bf9f796d4ae11aa713513990fede9c549da76dddc9e59234292",
     "js/modules/pagination.js": "ea61fc5c4d05ba39347551fa5d3b67391d546a22a0b8543677b2bb33da9c4905",
@@ -50,6 +50,7 @@
     "js/utils/bodyweight.js": "8063c1c288ab364cec28b50ebec685d9fdfe491c6e5757ecbb6f3a8aedbe442a",
     "js/utils/cache-mutation-lock.js": "6a1766a6b54b2ca4a738916d62ee49de75f50bb61c7e6cfcdcadf1a367b672e6",
     "js/utils/calendar-clock.js": "16cf90832347596bfe1da0f79ff8b6a5b148990f0043a1adcf06e1c2df95b272",
+    "js/utils/daily-hub-snapshot.js": "a1050dc448459c584bc1d7ba2f29a67cd672f9493c0543e18f0ee28e5e508fcb",
     "js/utils/debounce.js": "3a9cfac02f264edb9903e0304ca9fd5b3bff67602fc02e19bc1cd97d8c463ce5",
     "js/utils/durable-outbox.js": "d6ff0541b49facf80683d5cb3c179e2c8172845694a88929b604693cb4927e11",
     "js/utils/event-manager.js": "e190553f9e585083cfd4de9fa08268b0269380414ae4e86b1179b8898fafb044",
@@ -77,7 +78,7 @@
     "js/utils/sync-protocol.js": "2cd637a993bc267e0bbf07adb5ecd80c0fcde2a2c2067ece801891a1e24bb11e",
     "js/utils/validation.js": "9c2ca6ebd41efdccc3f5b3bf863e7f67199d99019606f24abc4bb005003fe8a6",
     "js/utils/weekly-preferences.js": "c652c6f115799275360b8604426c6d82d7e64083eb848231dc781525e44c86e3",
-    "js/version-manager.js": "67766d3096392cdbd8c4a3b371a6813c66fc4c0d4b80f340799f5ea24a616983",
-    "manifest.json": "faa705b62ceeafa627d09d4c805fa4b7871a2d199ba548b2cce05a4ae7d8094a"
+    "js/version-manager.js": "f652c0c690e820fa7e7631381f866e196d97cecc4fb18617ab344a5b0a0715ab",
+    "manifest.json": "1c870ee72f663b7947c15e693c719e1947baaefd831b4317cedfe45bea969dca"
   }
 }

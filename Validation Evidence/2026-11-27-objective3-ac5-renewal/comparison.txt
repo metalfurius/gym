@@ -1,0 +1,5 @@
+nonempty: weekly queries 5 -> 2; documents 15 -> 6; minimum units 15 -> 6; latest queries 0 -> 0
+empty: weekly queries 5 -> 2; documents 0 -> 0; minimum units 5 -> 2; latest queries 3 -> 2
+old-history-only: weekly queries 5 -> 2; documents 0 -> 0; minimum units 5 -> 2; latest queries 3 -> 2
+exact-1500: weekly queries 5 -> 2; documents 7500 -> 3000; minimum units 7500 -> 3000; latest queries 0 -> 0
+over-1500: weekly queries 5 -> 2; documents 7505 -> 3002; minimum units 7505 -> 3002; latest queries 0 -> 0
