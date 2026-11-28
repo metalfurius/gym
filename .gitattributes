@@ -109,3 +109,5 @@ firestore.rules text eol=lf
 "Validation Evidence/2026-11-28-hub-offline-completeness/judge-b-own-probe-results.json" -text whitespace=cr-at-eol
 "Validation Evidence/2026-11-28-hub-offline-completeness/judge-a-hub-probe.test.js.txt" -text whitespace=cr-at-eol
 "Validation Evidence/2026-11-28-hub-offline-completeness/judge-a-hub-state.json" -text whitespace=cr-at-eol
+
+"Validation Evidence/2026-11-28-objective2-combined-recovery/**" text eol=lf

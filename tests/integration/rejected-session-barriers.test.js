@@ -48,9 +48,6 @@ it('recovers durable snapshots after a certified single-attempt rejection withou
     expect(__firestoreState.documents.has(`users/${uid}/sesiones_entrenamiento/${intent.descriptor.payload.sessionId}`)).toBe(false);
     expect(__firestoreState.documents.get(revisionPath).revision).toBe(1);
     await authenticate();
-    // Auth replay invalidates the snapshot fetched before its rejected attempt.
-    // Exercise the public app connectivity refresh after its tickets settle.
-    await offlineManager.notifyListeners(true);
     expect(document.getElementById('daily-hub-month-count').textContent).toBe('1');
     const cold = new LocalFirstCache();
     expect((await cold.invalidationRows()).filter(row => row.value?.pending)).toHaveLength(0);
