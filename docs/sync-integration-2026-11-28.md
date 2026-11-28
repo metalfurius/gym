@@ -59,3 +59,40 @@ Production publication and the retained OS-installed v2.8.5 PWA's actual update/
 subsequent delivery evidence. A fresh November 28 cold/offline readback preserved its exact workout contents,
 latest pre-update autosave timestamp and visible v2.8.5 footer/meta. Physical iOS remains a separate open quality
 gate; no device result is inferred from desktop Chromium or native fixtures.
+
+## Follow-up after independent rejection of cc389d4
+
+Both independent GPT-6.1-Sol xhigh judges returned **REQUEST_CHANGES** on
+`cc389d42320ecf6bf11949203505cca06ceb08b0`. Its 11 root gates (82 suites / 1,257 tests, 82.29% statements) and all
+16 actual required hosted checks passed, but three reproduced correctness/evidence findings remained. Passing
+checks did not override either rejection. No real 60-phase run was started on that rejected source.
+
+| Correction | Immutable isolated source | Scope |
+| --- | --- | --- |
+| Invocation-bound rejection recovery | `16e39c38311ede8a0e9178be6ca62750512b4a33` | A trusted pinned-SDK no-commit proof and durable settlement of only the current cache tickets are required before automatic session cancellation; unknown outcomes retain the original intent. See [the contract](session-rejection-proof.md). |
+| Warm Progress offline completeness | `4a984ce79cf119e84a5a9cb5ebb6f50b59e0a051` | Offline observation downgrades session/chart memory and updates the public notice immediately; retained data, ES/EN, cached navigation, refreshed reconnect and account isolation have five public-application regressions. |
+| Complete original session oracle | `3dcc49399cd5476bd98c1c4e7a2ecbc3f8ed558b` | Independent typed/frozen queue payload precedes replay and cold restart; raw REST comparison checks every field before adopting observed hashes and again after reload. Only the actual fechaIso-to-fecha transform is allowed. |
+
+The [rejection ledger](../Validation%20Evidence/2026-11-28-rejected-session-barriers/),
+[Progress ledger](../Validation%20Evidence/2026-11-28-progress-offline-completeness/) and
+[full-payload ledger](../Validation%20Evidence/2026-11-28-live-qa-full-payload/) retain the independent baseline
+probes, failed/partial authoring attempts and precisely scoped final checks. Progress passed 83 suites / 1,262
+tests (82.42%) and a pinned native local upgrade fixture. The oracle passed 189 focused tests (147 existing plus
+42 new). Those individual results are neither a combined-head result nor actual Firebase acceptance.
+
+The updated source and component-integrity manifests identify the combined code bytes without referring to
+their own later documentation commit. Full source gates, required CI and two fresh independent reviews must
+match the resulting frozen SHA. Both code audits precede the real run; formal objective acceptance still
+requires its actual same-source 60-phase result. No receipt, policy, counter or frozen outcome may be reset.
+
+Both judges independently verified alert 34 as a contextual false positive: the validated closed UUID is
+serialized as a JavaScript literal for direct CDP evaluation, with no HTML sink. It was dismissed with that
+recorded rationale, not suppressed in source/configuration. Genuine artifact-race alerts 32/33 were corrected
+in code and removed by actual analysis; baseline open alerts 17/18/19/22/23 remain separately identified. The
+new frozen head still requires its own actual CodeQL check and merge-parent/tree verification.
+
+A second read-only check at `2026-11-28T18:46:12.464Z` captured successful fixed-project Rules API release
+and ruleset response bodies from a new owned background Console tab. Both the active release ID/update time
+and the actual rules source hash/12,878 bytes matched the reviewed editor server component. This additional
+record makes no new UI editor hash claim: its strict top-level CodeMirror probe was terminated after the
+authoritative API read, and its own tab was closed. No account write or user-browser closure occurred.

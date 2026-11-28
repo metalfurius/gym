@@ -71,3 +71,11 @@ identity, Monday-based local weeks and existing frozen historical decisions. Rep
 Keep raw reproduction and before/after results in the evidence record; do not call every risk above a confirmed
 bug. The real device/account run is a completion gate, not an optional manual checklist. Both **independent
 GPT-6.1-Sol xhigh judges** must approve the identical final SHA and evaluate SYNC-01 through SYNC-07 before closure.
+
+November 28 follow-up: both independent judges rejected `cc389d4` after its full checks passed. The additional
+corrections address a definitive no-commit rejection leaving orphan cache barriers, cached Progress still
+claiming all history offline, and QA accepting changes to session fields outside its selected comparisons.
+Their exact baseline failures, regression results and source checkpoints are in the integration record and
+dated ledgers. Ambiguous writes must retain their original durable intent; offline data must remain visibly
+limited; real replay proof must compare the entire sealed original payload against raw server fields.
+The final integrated SHA, all required checks, real 60-phase run and both same-SHA verdicts remain acceptance gates.

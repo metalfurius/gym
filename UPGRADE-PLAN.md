@@ -1,11 +1,12 @@
 # My Workout Tracker - Product and Technical Roadmap
 
-Last reviewed: November 27, 2026
+Last reviewed: November 28, 2026
 
 ## Scope and Status
 
 This is the ordered product and technical backlog. The published baseline is **v2.8.5**, on
-[`main` at `fd82d80`](https://github.com/metalfurius/gym/commit/fd82d8080007c19426a47a17cddb3428ea6ab59d).
+[`main` at `3cf3820`](https://github.com/metalfurius/gym/commit/3cf38202e5974acf97d0b2926ca365acf7019eba).
+The application was published from `fd82d8080007c19426a47a17cddb3428ea6ab59d`; the later main commit updates evidence and roadmap documentation.
 Status is based on merged code, release checks, and the latest deployment results, rather than the age of a plan.
 
 - **Done:** merged into `main` with validation evidence.
@@ -50,6 +51,8 @@ These are dated observations, not a guarantee that future commits or deployments
 | Done   | PWA update implementation                      | Release revisions, asset hashes, verified service-worker installation, cache-busting update requests, session preservation, and offline restart. CDN-transformed HTML is checked by revision while other assets retain hash verification. [PR #79](https://github.com/metalfurius/gym/pull/79), [#99](https://github.com/metalfurius/gym/pull/99), [#100](https://github.com/metalfurius/gym/pull/100). Operational cache purging remains priority 1. |
 | Done   | Local-first foundations and quality tooling    | Per-user caching for several data paths, Firebase usage telemetry, documented Firestore compatibility, offline replay tests, no-skipped-tests enforcement, coverage ratchet, and browser smoke scripts. The full Daily Hub v1.1 optimization is still partial.                                                                                                                                                                                        |
 
+November 28 review update: both independent judges rejected unpublished `cc389d4` despite its passing local and hosted checks. Three reproduced issues concern cache barriers after definitive rejection, warm Progress completeness while offline, and the real-QA runner's partial payload comparison. The [integration record](docs/sync-integration-2026-11-28.md) tracks their corrections and historical failures. These remain priority 2 correctness work; no new feature is marked shipped and no objective is closed.
+
 ## Next Improvements, in Priority Order
 
 Implementation plans and criterion IDs for all seven active objectives are in
@@ -64,7 +67,7 @@ No calendar dates are committed until the preceding completion conditions are me
 | Order | Priority | Improvement                                                      | State                           | Completion condition                                                                                                     |
 | ----- | -------- | ---------------------------------------------------------------- | ------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
 | 1     | P0       | Reliable production cache delivery                               | Partial; live purge/coherence pass, installed-client proof open | Purge and canonical production verification both pass for a deployed revision, with preserved installed-client workouts. |
-| 2     | P1       | History, progress, and sync correctness                          | Review fixes integrated locally; extended real run and final reviews open | Cross-view, account-switch, date-boundary, and reconnect scenarios produce the same saved data and metrics.              |
+| 2     | P1       | History, progress, and sync correctness                          | Three reproduced review fixes local; real 60-phase run and final reviews open | Cross-view, account-switch, date-boundary, and reconnect scenarios produce the same saved data and metrics.              |
 | 3     | P1       | Complete read-optimized weekly consistency v1.1                  | Partial / local                 | Measurably fewer Firestore reads, persistent per-user Daily Hub cache, and no correctness regression.                    |
 | 4     | P1       | Maintain dependencies and make quality checks reproducible       | Published foundations; actual iOS evidence open | Current compatible dependency updates pass, documented commands match `main`, and actual Safari/Home Screen PWA scenarios pass. |
 | 5     | P2       | Portable workout-history backup                                  | Local implementation; real paginated exporter proof passed | A user can export a complete, versioned copy of their own saved workouts with clear completeness information.            |

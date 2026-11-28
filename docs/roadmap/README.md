@@ -1,6 +1,6 @@
 # Roadmap execution plans
 
-Status: execution in progress, November 27, 2026. No objective has closed. Production delivery and maintenance
+Status: execution in progress, November 28, 2026. No objective has closed. Production delivery and maintenance
 prerequisites are published in v2.8.5; public purge/coherence and desktop browser CI pass. Old installed-client
 and actual iOS evidence remain open. [Latest publication record](../maintenance-evidence-2026-11-27.md).
 
@@ -9,7 +9,8 @@ objectives into implementation and acceptance work. Their original planning base
 `d4c6d0d2b8e3950ab1bc97ce9c371dde166fe612` (v2.8.3), including the later counting, numeric-input,
 weekly-target and PWA fixes. Local branch `codex/stabilize-read-optimized-v1` and commit `9a6d883` are
 reference material, not a delivered implementation or an acceptable substitute baseline. Current published
-source is `fd82d8080007c19426a47a17cddb3428ea6ab59d` (v2.8.5); refresh dependency integration and both
+application source is `fd82d8080007c19426a47a17cddb3428ea6ab59d` (v2.8.5); current main is its
+documentation descendant `3cf38202e5974acf97d0b2926ca365acf7019eba`. Refresh dependency integration and both
 reviews against the actual final implementation head. Local implementations of objectives 2/3/5/6/7 are not
 shipped features. The real Windows/Ubuntu 47-phase run on unpublished `949c791` passed; review fixes and final
 acceptance remain open. [Dated evidence and limitations](../real-sync-47-2026-11-27.md).
@@ -104,3 +105,8 @@ device never becomes a passing manual test.
   the real 47-phase run used that backend. See the dated evidence above for the server component SHA/hash and
   its limited approval scope. Client features remain local until their own accepted rollout; server deployment
   does not approve the frontend, editor scenarios or objective completion.
+
+November 28 acceptance update: both independent judges requested changes on `cc389d4`. The three reproduced
+findings and isolated corrections are recorded in the [integration record](../sync-integration-2026-11-28.md).
+The real 47-phase result remains historical. The new 60-phase driver, full-payload oracle and integrated source
+need their own real run and identical-SHA approvals; current local authoring results close no objective.

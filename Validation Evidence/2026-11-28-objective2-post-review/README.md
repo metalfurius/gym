@@ -1,0 +1,15 @@
+# Objective 2 post-review integration
+
+Published application: v2.8.5 / fd82d8080007c19426a47a17cddb3428ea6ab59d; main baseline 3cf38202e5974acf97d0b2926ca365acf7019eba. The earlier candidate cc389d42320ecf6bf11949203505cca06ceb08b0 passed its checks but received two REQUEST_CHANGES verdicts. It never ran actual60 and is not accepted.
+
+This ledger anchors the combined source parent 3e5ea5bfcfe18dac192e9098b58f4b17338238f3. The subsequent freeze adds documentation and evidence attributes only; it intentionally cannot name its own future commit. Full local/hosted gates, independent exact-SHA code audits, the real coordinated 60-phase run and final two GPT-6.1-Sol xhigh approvals remain required. No goal is closed or publication claimed.
+
+source-manifest.json covers 92 entries comprising changed code/test/tool files and repository rules by exact Git bytes. component-integrity.json independently verifies 421 component source/artifact entries against this parent. The only declared divergences are the union of scoped evidence attributes, combined release metadata, and the root Progress changes compared with the barrier author's untouched app/Progress baseline. There are zero unexpected divergences, including binary evidence. Component manifests remain immutable historical records.
+
+Individual authoring checks: barrier correction 84 suites / 1280 tests / 82.46% (171.425 seconds), 117 focused tests across 6 suites; four native storage cases plus cleanup negative and original 26-case positive/negative, app/offline, upgrade, lint/no-skips/release75 passed. Progress correction 83/1262/82.42 with 5 public-application cases and native local upgrade passed. Full-payload oracle 189 focused cases (147 existing+42 new), lint/no-skips/syntax/release passed. These are scoped component results, not a combined-source or real Firebase acceptance run. Native SDK fixtures are labelled synthetic. Earlier failures and intermediate passes remain in their dated ledgers with original scope.
+
+backend-evening-readback.json records a real read-only successful release/source RulesAPI check on November 28 at 18:46 UTC, matching the separately reviewed editor server component's exact hash/bytes/ruleset. The strict UI-selector probe was not collected; no new UI hash is asserted. The owned background tab was closed; no account write occurred. This does not prove frontend editing or synchronization acceptance.
+
+codeql34-disposition.json records the contextual false-positive rationale independently agreed by both prior judges. The genuine artifact races 32/33 were fixed in code, not dismissed. Baseline open alerts 17/18/19/22/23 remain identified. A new actual CodeQL check and merge-parent/tree verification are still required on the final freeze.
+
+See [the integration narrative](../../docs/sync-integration-2026-11-28.md) and [the individual plan](../../docs/roadmap/02-history-progress-sync.md). Final run outputs are attached against the immutable frozen SHA without changing it during acceptance. Physical iOS and the retained OS-installed v2.8.5 client's actual published update journey remain separate open gates.

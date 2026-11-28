@@ -93,3 +93,6 @@ firestore.rules text eol=lf
 "Validation Evidence/2026-11-28-progress-offline-completeness/judge-public-probe.test.js.txt" -text whitespace=cr-at-eol
 "Validation Evidence/2026-11-28-progress-offline-completeness/judge-warm-probe.test.js.txt" -text whitespace=cr-at-eol
 "Validation Evidence/2026-11-28-progress-offline-completeness/judge-public-probe-results.json" -text whitespace=cr-at-eol
+
+"Validation Evidence/2026-11-28-objective2-post-review/**/*.json" text eol=lf
+"Validation Evidence/2026-11-28-objective2-post-review/**/*.md" text eol=lf
