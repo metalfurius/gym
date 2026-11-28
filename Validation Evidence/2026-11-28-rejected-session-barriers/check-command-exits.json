@@ -1,0 +1,20 @@
+{
+  "npmCi": 0,
+  "releaseWrite": 0,
+  "focused": 0,
+  "coverage": 0,
+  "lint": 0,
+  "noSkips": 0,
+  "app": 0,
+  "offline": 0,
+  "rejected": 0,
+  "unknown": 0,
+  "split": 0,
+  "readDenied": 0,
+  "newCleanupNegative": 0,
+  "outbox": 0,
+  "outboxNegative": 0,
+  "upgrade": 0,
+  "release": 0,
+  "finalLint": 0
+}

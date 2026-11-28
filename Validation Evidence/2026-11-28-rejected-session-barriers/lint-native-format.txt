@@ -1,0 +1,13 @@
+
+> my-workout-tracker@1.0.2 lint:ratchet
+> eslint . --max-warnings 0
+
+
+C:\tmp\gym-sync-rejected-barriers\Validation Evidence\2026-11-28-rejected-session-barriers\native-rejection.mjs
+  72:1  warning  Expected indentation of 12 spaces but found 8  @stylistic/indent
+  73:1  warning  Expected indentation of 12 spaces but found 8  @stylistic/indent
+
+✖ 2 problems (0 errors, 2 warnings)
+  0 errors and 2 warnings potentially fixable with the `--fix` option.
+
+ESLint found too many warnings (maximum: 0).

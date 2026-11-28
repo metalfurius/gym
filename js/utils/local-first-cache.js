@@ -7,6 +7,15 @@ const DB_VERSION = 1;
 const STORE_NAME = 'entries';
 const LOCAL_STORAGE_PREFIX = 'gym-tracker-local-cache:';
 const INVALIDATION_PREFIX = '__cache_invalidation__:';
+const verifiedRejections = new WeakMap();
+const mutationEpochs = new WeakMap();
+export function consumeSessionRejectionProof(error, userId, sessionId, kind, invocation) {
+    const proof = error && verifiedRejections.get(error);
+    if (!proof || proof.userId !== userId || proof.sessionId !== sessionId || proof.kind !== kind || proof.invocation !== invocation
+        || mutationEpochs.get(invocation) !== proof.epoch) return false;
+    verifiedRejections.delete(error);
+    return true;
+}
 
 function persistenceError() {
     const error = new Error('Durable cache invalidation is unavailable');
@@ -445,7 +454,9 @@ export class LocalFirstCache {
         return withCacheMutationLock(cacheOwnerForPrefix(prefix), () => this.invalidateDurably(prefix));
     }
 
-    async withSessionMutation(userId, operation, mutation) {
+    async withSessionMutation(userId, operation, mutation, { invocation, isNoCommitError, canCancelError } = {}) {
+        const epoch = {};
+        if (invocation && typeof invocation === 'object') mutationEpochs.set(invocation, epoch);
         const prefixes = [
             { prefix: `history:${userId}:` }, { prefix: `calendar:${userId}:` },
             { prefix: `progress:sessions:${userId}`, exact: true }, { prefix: `daily-hub:${userId}:` },
@@ -467,7 +478,28 @@ export class LocalFirstCache {
                 }
                 throw error;
             }
-            const result = await operation();
+            let result;
+            try { result = await operation(); }
+            catch (error) {
+                const failure = new Error(error?.message || String(error), { cause: error });
+                if (error?.code) failure.code = error.code;
+                if (error?.userId) failure.userId = error.userId;
+                if (error?.result) failure.result = error.result;
+                if (invocation && mutation?.sessionId && ['create', 'delete'].includes(mutation.kind) && isNoCommitError?.(error) === true) {
+                    try {
+                        // A no-commit certificate belongs to THIS attempt only.
+                        // An older attempt, even for the same intent, may still
+                        // have an unknown/in-flight Commit and keeps its fence.
+                        for (const ticket of tickets) await this.invalidateDurably(ticket.prefix, { exact: ticket.exact, settlePending: ticket });
+                        const unknown = (await this.invalidationRows()).some(entry => entry.value?.pending
+                            && cacheOwnerForPrefix(entry.value.prefix) === `user:${userId}`
+                            && (!entry.value.mutation?.sessionId || !['create', 'delete'].includes(entry.value.mutation?.kind)
+                                || (entry.value.mutation.sessionId === mutation.sessionId && entry.value.mutation.kind === mutation.kind)));
+                        if (!unknown && canCancelError?.(error) === true) verifiedRejections.set(failure, { userId, ...mutation, invocation, epoch });
+                    } catch (settlementError) { logger.warn('Rejected attempt cleanup remains pending; original intent must retry:', settlementError); }
+                }
+                throw failure;
+            }
             try {
                 // A successful stable session intent is backed by its immutable
                 // receipt. It also fences older attempts of that SAME intent,

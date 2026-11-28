@@ -1,0 +1,14 @@
+{
+  "status": "passed",
+  "runId": "34a9573e-59bb-44cb-ba84-5a8b8d61f8c1",
+  "childExitCode": 1,
+  "childStatus": "failed",
+  "assertionsCompleted": true,
+  "cleanupErrors": [
+    {
+      "step": "owner",
+      "message": "Injected owner cleanup failure after actual close"
+    }
+  ],
+  "traceExists": true
+}

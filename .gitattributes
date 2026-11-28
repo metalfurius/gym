@@ -74,6 +74,14 @@ firestore.rules text eol=lf
 "Validation Evidence/2026-11-28-weekly-offline-resolution/**/*.md" text eol=lf
 "Validation Evidence/2026-11-28-weekly-offline-resolution/**/*.mjs" text eol=lf
 "Validation Evidence/2026-11-28-weekly-offline-resolution/**/*.png" -text
+
+"Validation Evidence/2026-11-28-rejected-session-barriers/**/*.json" text eol=lf
+"Validation Evidence/2026-11-28-rejected-session-barriers/**/*.xml" text eol=lf
+"Validation Evidence/2026-11-28-rejected-session-barriers/**/*.txt" text eol=lf
+"Validation Evidence/2026-11-28-rejected-session-barriers/**/*.md" text eol=lf
+"Validation Evidence/2026-11-28-rejected-session-barriers/**/*.mjs" text eol=lf
+"Validation Evidence/2026-11-28-rejected-session-barriers/**/*.png" -text
+"Validation Evidence/2026-11-28-rejected-session-barriers/original-inputs/**" binary
 "Validation Evidence/2026-11-28-objective2-integration/**/*.json" text eol=lf
 "Validation Evidence/2026-11-28-live-qa-full-payload/**" text eol=lf
 # Preserve the original rejected-candidate probe/result bytes, including CRLF.

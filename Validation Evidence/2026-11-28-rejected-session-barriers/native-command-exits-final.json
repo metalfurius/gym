@@ -1,0 +1,13 @@
+{
+  "rejected": 0,
+  "unknown": 0,
+  "split": 0,
+  "readDenied": 0,
+  "newCleanupNegative": 0,
+  "outbox": 0,
+  "outboxNegative": 0,
+  "upgrade": 0,
+  "release": 0,
+  "finalLint": 0,
+  "noSkips": 0
+}

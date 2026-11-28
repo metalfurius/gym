@@ -1,0 +1,1105 @@
+{
+  "status": "passed",
+  "runId": "8d92c3d5-6515-4fdc-99e1-3c12a5047d39",
+  "base": "cc389d42320ecf6bf11949203505cca06ceb08b0",
+  "mode": "unknown",
+  "baseline": false,
+  "negative": false,
+  "scope": "Actual app, native Chromium storage, synthetic transaction-capable SDK; no live backend",
+  "runnerSha256Lf": "97463d8785231ba9c6ff1f6d26abecceb25b0f045e85b5acac026bc0aa1d367e",
+  "sourceHashesLf": {
+    "js/app.js": "f40a0a012173f674f5f8383266ccdb173c9e6549c108a5c5e4a69b7aa8b55017",
+    "js/modules/session-manager.js": "2f50ee5c1b3634946ca95c79df2cc9affd86a0d296e0f861f6627520d09ff14c",
+    "js/modules/history-manager.js": "9e48458109f9ff23fee37214e6d18b324f55caa5fae3d1bc7a29045841b15c09",
+    "js/utils/local-first-cache.js": "d094503b9bee832cf44ade6fc720899bdda5dcab7327ab51fc14fbac36045117",
+    "js/utils/owned-transaction.js": "893839e8f7617c9de499029d9771f13a90adfb9c967adcfd8b378ad1d020ef73",
+    "js/utils/session-store.js": "01227bf00d8233ec86d5dc858badae6def25c3202c1d1237421548f89fd77158",
+    "js/utils/offline-manager.js": "f7a5b1e7654cd38c0baf5b78cbc75fd45d289f4225fb4beb09ebfaad3884f5f1",
+    "js/utils/durable-outbox.js": "d6ff0541b49facf80683d5cb3c179e2c8172845694a88929b604693cb4927e11",
+    "js/utils/outbox-order.js": "2edddfec323bb7d3f090224de185746a2c6e3671d23a7504e73bf7968427c66d",
+    "js/utils/outbox-journal-storage.js": "da20eebdc4d924ba888c416d9f34750d571fa54d300d345a5932b8b5a2107690",
+    "tests/mocks/firebase-firestore.js": "295dc71007c54a5c11720b4b7e04b87e91297c6d32d3f5941ecf1bca539e93c3",
+    "tests/browser/outbox-app-bootstrap.js": "3d3bdc6f069c9b2f36325c021788e312ca8e2f8bd2f7f6515e4d1201723b2836",
+    "tests/browser/outbox-app-environment.js": "5102f315e9e89069715fbaf13abdd5795355f1ed787814ed9403df78d405e87e"
+  },
+  "origin": "http://127.0.0.1:58311",
+  "browser": {
+    "protocolVersion": "1.3",
+    "product": "Chrome/158.0.8127.37",
+    "revision": "@b8c2be851f62f6a394ec57955d7f31335d7cb6d4",
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+    "jsVersion": "15.8.62.31"
+  },
+  "before": {
+    "revision": 1,
+    "documents": [
+      "users/rejected-native-owner/sesiones_entrenamiento/retained"
+    ],
+    "pending": [],
+    "cache": {
+      "key": "daily-hub:rejected-native-owner:weekly",
+      "value": {
+        "ownerId": "rejected-native-owner",
+        "sessions": [
+          {
+            "userId": "rejected-native-owner",
+            "nombreEntrenamiento": "Retained",
+            "ejercicios": [],
+            "id": "retained",
+            "fechaIso": "2026-11-28T10:00:00.000Z"
+          }
+        ],
+        "complete": true,
+        "weeklyWindowTruncated": false,
+        "sessionRevision": 1,
+        "windowStartIso": "2025-11-30T23:00:00.000Z"
+      },
+      "metadata": {
+        "ownerId": "rejected-native-owner",
+        "complete": true,
+        "weeklyWindowTruncated": false,
+        "sessionRevision": 1,
+        "windowStartIso": "2025-11-30T23:00:00.000Z"
+      },
+      "updatedAt": 1795780800000,
+      "cacheInvalidations": {
+        "__cache_invalidation__:prefix:daily-hub%3Arejected-native-owner%3A:mutation:mutation-db497e29-569a-4de4-b6a3-219dea66931d": "invalidation-ad7f50a0-e0ce-4e90-a356-146955438063"
+      }
+    },
+    "entries": [],
+    "acks": [
+      [
+        "offline-3fa297ad-6ee4-4596-bded-1522a5596d88",
+        "accepted"
+      ]
+    ],
+    "intents": [
+      {
+        "id": "offline-3fa297ad-6ee4-4596-bded-1522a5596d88",
+        "description": "No se pueden cargar las rutinas sin conexión. Se reintentará cuando vuelvas a estar en línea.",
+        "timestamp": 1795780800000,
+        "predecessorIds": [],
+        "semanticDependencyIds": [],
+        "ownerId": "rejected-native-owner",
+        "descriptor": {
+          "type": "routines.fetch",
+          "payload": {
+            "userId": "rejected-native-owner"
+          }
+        }
+      }
+    ],
+    "count": "1",
+    "pendingCount": 0,
+    "online": true,
+    "idb": true,
+    "sdkAttempts": 8
+  },
+  "save": {
+    "ok": true,
+    "queued": true,
+    "sessionId": "session-903693d0-21c0-46f6-86ef-0304446aae13",
+    "fechaIso": "2026-11-27T11:00:00.000Z"
+  },
+  "afterSave": {
+    "revision": 2,
+    "documents": [
+      "users/rejected-native-owner/sesiones_entrenamiento/retained",
+      "users/rejected-native-owner/sesiones_entrenamiento/session-903693d0-21c0-46f6-86ef-0304446aae13"
+    ],
+    "pending": [
+      {
+        "key": "__cache_invalidation__:prefix:calendar%3Arejected-native-owner%3A:mutation:mutation-2f5b7956-c8cd-4d81-b978-2839ba8e6f16",
+        "value": {
+          "prefix": "calendar:rejected-native-owner:",
+          "exact": false,
+          "token": "invalidation-729f7a03-9de6-4f48-be20-1f7b1da3c8f9",
+          "kind": "mutation",
+          "pending": true,
+          "mutation": {
+            "sessionId": "session-903693d0-21c0-46f6-86ef-0304446aae13",
+            "kind": "create"
+          },
+          "barrierId": "mutation-2f5b7956-c8cd-4d81-b978-2839ba8e6f16"
+        }
+      },
+      {
+        "key": "__cache_invalidation__:prefix:history%3Arejected-native-owner%3A:mutation:mutation-2f5b7956-c8cd-4d81-b978-2839ba8e6f16",
+        "value": {
+          "prefix": "history:rejected-native-owner:",
+          "exact": false,
+          "token": "invalidation-bb151122-6799-4233-af3e-bee98de14d21",
+          "kind": "mutation",
+          "pending": true,
+          "mutation": {
+            "sessionId": "session-903693d0-21c0-46f6-86ef-0304446aae13",
+            "kind": "create"
+          },
+          "barrierId": "mutation-2f5b7956-c8cd-4d81-b978-2839ba8e6f16"
+        }
+      },
+      {
+        "key": "__cache_invalidation__:exact:progress%3Asessions%3Arejected-native-owner:mutation:mutation-2f5b7956-c8cd-4d81-b978-2839ba8e6f16",
+        "value": {
+          "prefix": "progress:sessions:rejected-native-owner",
+          "exact": true,
+          "token": "invalidation-a0770bca-fdeb-4b21-8326-f3cd8a340a99",
+          "kind": "mutation",
+          "pending": true,
+          "mutation": {
+            "sessionId": "session-903693d0-21c0-46f6-86ef-0304446aae13",
+            "kind": "create"
+          },
+          "barrierId": "mutation-2f5b7956-c8cd-4d81-b978-2839ba8e6f16"
+        }
+      },
+      {
+        "key": "__cache_invalidation__:prefix:daily-hub%3Arejected-native-owner%3A:mutation:mutation-2f5b7956-c8cd-4d81-b978-2839ba8e6f16",
+        "value": {
+          "prefix": "daily-hub:rejected-native-owner:",
+          "exact": false,
+          "token": "invalidation-343476c8-df0d-45c0-b1f5-0cc8808524f4",
+          "kind": "mutation",
+          "pending": true,
+          "mutation": {
+            "sessionId": "session-903693d0-21c0-46f6-86ef-0304446aae13",
+            "kind": "create"
+          },
+          "barrierId": "mutation-2f5b7956-c8cd-4d81-b978-2839ba8e6f16"
+        }
+      },
+      {
+        "key": "__cache_invalidation__:exact:progress%3Asessions%3Arejected-native-owner:mutation:mutation-2f5b7956-c8cd-4d81-b978-2839ba8e6f16",
+        "value": {
+          "prefix": "progress:sessions:rejected-native-owner",
+          "exact": true,
+          "token": "invalidation-a0770bca-fdeb-4b21-8326-f3cd8a340a99",
+          "kind": "mutation",
+          "pending": true,
+          "mutation": {
+            "sessionId": "session-903693d0-21c0-46f6-86ef-0304446aae13",
+            "kind": "create"
+          },
+          "barrierId": "mutation-2f5b7956-c8cd-4d81-b978-2839ba8e6f16"
+        }
+      },
+      {
+        "key": "__cache_invalidation__:prefix:calendar%3Arejected-native-owner%3A:mutation:mutation-2f5b7956-c8cd-4d81-b978-2839ba8e6f16",
+        "value": {
+          "prefix": "calendar:rejected-native-owner:",
+          "exact": false,
+          "token": "invalidation-729f7a03-9de6-4f48-be20-1f7b1da3c8f9",
+          "kind": "mutation",
+          "pending": true,
+          "mutation": {
+            "sessionId": "session-903693d0-21c0-46f6-86ef-0304446aae13",
+            "kind": "create"
+          },
+          "barrierId": "mutation-2f5b7956-c8cd-4d81-b978-2839ba8e6f16"
+        }
+      },
+      {
+        "key": "__cache_invalidation__:prefix:daily-hub%3Arejected-native-owner%3A:mutation:mutation-2f5b7956-c8cd-4d81-b978-2839ba8e6f16",
+        "value": {
+          "prefix": "daily-hub:rejected-native-owner:",
+          "exact": false,
+          "token": "invalidation-343476c8-df0d-45c0-b1f5-0cc8808524f4",
+          "kind": "mutation",
+          "pending": true,
+          "mutation": {
+            "sessionId": "session-903693d0-21c0-46f6-86ef-0304446aae13",
+            "kind": "create"
+          },
+          "barrierId": "mutation-2f5b7956-c8cd-4d81-b978-2839ba8e6f16"
+        }
+      },
+      {
+        "key": "__cache_invalidation__:prefix:history%3Arejected-native-owner%3A:mutation:mutation-2f5b7956-c8cd-4d81-b978-2839ba8e6f16",
+        "value": {
+          "prefix": "history:rejected-native-owner:",
+          "exact": false,
+          "token": "invalidation-bb151122-6799-4233-af3e-bee98de14d21",
+          "kind": "mutation",
+          "pending": true,
+          "mutation": {
+            "sessionId": "session-903693d0-21c0-46f6-86ef-0304446aae13",
+            "kind": "create"
+          },
+          "barrierId": "mutation-2f5b7956-c8cd-4d81-b978-2839ba8e6f16"
+        }
+      }
+    ],
+    "cache": null,
+    "entries": [
+      {
+        "id": "offline-9f6dbec9-ddb8-4c77-b66a-f18e7d8b2511",
+        "description": "Sin conexión. El Quick Log se guardará al recuperar Internet.",
+        "timestamp": 1795780800000,
+        "predecessorIds": [
+          "offline-3fa297ad-6ee4-4596-bded-1522a5596d88"
+        ],
+        "semanticDependencyIds": [],
+        "ownerId": "rejected-native-owner",
+        "descriptor": {
+          "type": "quicklog.save",
+          "payload": {
+            "userId": "rejected-native-owner",
+            "sessionData": {
+              "routineId": null,
+              "nombreEntrenamiento": "One intended workout",
+              "userId": "rejected-native-owner",
+              "ejercicios": [
+                {
+                  "nombreEjercicio": "Nota 1",
+                  "tipoEjercicio": "other",
+                  "objetivoSets": null,
+                  "objetivoReps": null,
+                  "objetivoDuracion": null,
+                  "sets": [],
+                  "notasEjercicio": "Original browser notes"
+                }
+              ],
+              "pesoUsuario": null,
+              "quickLog": {
+                "source": "quick_log",
+                "noteCount": 1,
+                "createdAtIso": "2026-11-28T12:00:00.000Z"
+              },
+              "sessionId": "session-903693d0-21c0-46f6-86ef-0304446aae13",
+              "fechaIso": "2026-11-27T11:00:00.000Z"
+            },
+            "sessionId": "session-903693d0-21c0-46f6-86ef-0304446aae13"
+          }
+        }
+      }
+    ],
+    "acks": [
+      [
+        "offline-3fa297ad-6ee4-4596-bded-1522a5596d88",
+        "accepted"
+      ]
+    ],
+    "intents": [
+      {
+        "id": "offline-3fa297ad-6ee4-4596-bded-1522a5596d88",
+        "description": "No se pueden cargar las rutinas sin conexión. Se reintentará cuando vuelvas a estar en línea.",
+        "timestamp": 1795780800000,
+        "predecessorIds": [],
+        "semanticDependencyIds": [],
+        "ownerId": "rejected-native-owner",
+        "descriptor": {
+          "type": "routines.fetch",
+          "payload": {
+            "userId": "rejected-native-owner"
+          }
+        }
+      },
+      {
+        "id": "offline-9f6dbec9-ddb8-4c77-b66a-f18e7d8b2511",
+        "description": "Sin conexión. El Quick Log se guardará al recuperar Internet.",
+        "timestamp": 1795780800000,
+        "predecessorIds": [
+          "offline-3fa297ad-6ee4-4596-bded-1522a5596d88"
+        ],
+        "semanticDependencyIds": [],
+        "ownerId": "rejected-native-owner",
+        "descriptor": {
+          "type": "quicklog.save",
+          "payload": {
+            "userId": "rejected-native-owner",
+            "sessionData": {
+              "routineId": null,
+              "nombreEntrenamiento": "One intended workout",
+              "userId": "rejected-native-owner",
+              "ejercicios": [
+                {
+                  "nombreEjercicio": "Nota 1",
+                  "tipoEjercicio": "other",
+                  "objetivoSets": null,
+                  "objetivoReps": null,
+                  "objetivoDuracion": null,
+                  "sets": [],
+                  "notasEjercicio": "Original browser notes"
+                }
+              ],
+              "pesoUsuario": null,
+              "quickLog": {
+                "source": "quick_log",
+                "noteCount": 1,
+                "createdAtIso": "2026-11-28T12:00:00.000Z"
+              },
+              "sessionId": "session-903693d0-21c0-46f6-86ef-0304446aae13",
+              "fechaIso": "2026-11-27T11:00:00.000Z"
+            },
+            "sessionId": "session-903693d0-21c0-46f6-86ef-0304446aae13"
+          }
+        }
+      }
+    ],
+    "count": "1",
+    "pendingCount": 1,
+    "online": true,
+    "idb": true,
+    "sdkAttempts": 10
+  },
+  "online": {
+    "revision": 2,
+    "documents": [
+      "users/rejected-native-owner/sesiones_entrenamiento/retained",
+      "users/rejected-native-owner/sesiones_entrenamiento/session-903693d0-21c0-46f6-86ef-0304446aae13"
+    ],
+    "pending": [
+      {
+        "key": "__cache_invalidation__:prefix:calendar%3Arejected-native-owner%3A:mutation:mutation-2f5b7956-c8cd-4d81-b978-2839ba8e6f16",
+        "value": {
+          "prefix": "calendar:rejected-native-owner:",
+          "exact": false,
+          "token": "invalidation-729f7a03-9de6-4f48-be20-1f7b1da3c8f9",
+          "kind": "mutation",
+          "pending": true,
+          "mutation": {
+            "sessionId": "session-903693d0-21c0-46f6-86ef-0304446aae13",
+            "kind": "create"
+          },
+          "barrierId": "mutation-2f5b7956-c8cd-4d81-b978-2839ba8e6f16"
+        }
+      },
+      {
+        "key": "__cache_invalidation__:prefix:history%3Arejected-native-owner%3A:mutation:mutation-2f5b7956-c8cd-4d81-b978-2839ba8e6f16",
+        "value": {
+          "prefix": "history:rejected-native-owner:",
+          "exact": false,
+          "token": "invalidation-bb151122-6799-4233-af3e-bee98de14d21",
+          "kind": "mutation",
+          "pending": true,
+          "mutation": {
+            "sessionId": "session-903693d0-21c0-46f6-86ef-0304446aae13",
+            "kind": "create"
+          },
+          "barrierId": "mutation-2f5b7956-c8cd-4d81-b978-2839ba8e6f16"
+        }
+      },
+      {
+        "key": "__cache_invalidation__:exact:progress%3Asessions%3Arejected-native-owner:mutation:mutation-2f5b7956-c8cd-4d81-b978-2839ba8e6f16",
+        "value": {
+          "prefix": "progress:sessions:rejected-native-owner",
+          "exact": true,
+          "token": "invalidation-a0770bca-fdeb-4b21-8326-f3cd8a340a99",
+          "kind": "mutation",
+          "pending": true,
+          "mutation": {
+            "sessionId": "session-903693d0-21c0-46f6-86ef-0304446aae13",
+            "kind": "create"
+          },
+          "barrierId": "mutation-2f5b7956-c8cd-4d81-b978-2839ba8e6f16"
+        }
+      },
+      {
+        "key": "__cache_invalidation__:prefix:daily-hub%3Arejected-native-owner%3A:mutation:mutation-2f5b7956-c8cd-4d81-b978-2839ba8e6f16",
+        "value": {
+          "prefix": "daily-hub:rejected-native-owner:",
+          "exact": false,
+          "token": "invalidation-343476c8-df0d-45c0-b1f5-0cc8808524f4",
+          "kind": "mutation",
+          "pending": true,
+          "mutation": {
+            "sessionId": "session-903693d0-21c0-46f6-86ef-0304446aae13",
+            "kind": "create"
+          },
+          "barrierId": "mutation-2f5b7956-c8cd-4d81-b978-2839ba8e6f16"
+        }
+      },
+      {
+        "key": "__cache_invalidation__:exact:progress%3Asessions%3Arejected-native-owner:mutation:mutation-2f5b7956-c8cd-4d81-b978-2839ba8e6f16",
+        "value": {
+          "prefix": "progress:sessions:rejected-native-owner",
+          "exact": true,
+          "token": "invalidation-a0770bca-fdeb-4b21-8326-f3cd8a340a99",
+          "kind": "mutation",
+          "pending": true,
+          "mutation": {
+            "sessionId": "session-903693d0-21c0-46f6-86ef-0304446aae13",
+            "kind": "create"
+          },
+          "barrierId": "mutation-2f5b7956-c8cd-4d81-b978-2839ba8e6f16"
+        }
+      },
+      {
+        "key": "__cache_invalidation__:prefix:calendar%3Arejected-native-owner%3A:mutation:mutation-2f5b7956-c8cd-4d81-b978-2839ba8e6f16",
+        "value": {
+          "prefix": "calendar:rejected-native-owner:",
+          "exact": false,
+          "token": "invalidation-729f7a03-9de6-4f48-be20-1f7b1da3c8f9",
+          "kind": "mutation",
+          "pending": true,
+          "mutation": {
+            "sessionId": "session-903693d0-21c0-46f6-86ef-0304446aae13",
+            "kind": "create"
+          },
+          "barrierId": "mutation-2f5b7956-c8cd-4d81-b978-2839ba8e6f16"
+        }
+      },
+      {
+        "key": "__cache_invalidation__:prefix:daily-hub%3Arejected-native-owner%3A:mutation:mutation-2f5b7956-c8cd-4d81-b978-2839ba8e6f16",
+        "value": {
+          "prefix": "daily-hub:rejected-native-owner:",
+          "exact": false,
+          "token": "invalidation-343476c8-df0d-45c0-b1f5-0cc8808524f4",
+          "kind": "mutation",
+          "pending": true,
+          "mutation": {
+            "sessionId": "session-903693d0-21c0-46f6-86ef-0304446aae13",
+            "kind": "create"
+          },
+          "barrierId": "mutation-2f5b7956-c8cd-4d81-b978-2839ba8e6f16"
+        }
+      },
+      {
+        "key": "__cache_invalidation__:prefix:history%3Arejected-native-owner%3A:mutation:mutation-2f5b7956-c8cd-4d81-b978-2839ba8e6f16",
+        "value": {
+          "prefix": "history:rejected-native-owner:",
+          "exact": false,
+          "token": "invalidation-bb151122-6799-4233-af3e-bee98de14d21",
+          "kind": "mutation",
+          "pending": true,
+          "mutation": {
+            "sessionId": "session-903693d0-21c0-46f6-86ef-0304446aae13",
+            "kind": "create"
+          },
+          "barrierId": "mutation-2f5b7956-c8cd-4d81-b978-2839ba8e6f16"
+        }
+      }
+    ],
+    "cache": null,
+    "entries": [
+      {
+        "id": "offline-9f6dbec9-ddb8-4c77-b66a-f18e7d8b2511",
+        "description": "Sin conexión. El Quick Log se guardará al recuperar Internet.",
+        "timestamp": 1795780800000,
+        "predecessorIds": [
+          "offline-3fa297ad-6ee4-4596-bded-1522a5596d88"
+        ],
+        "semanticDependencyIds": [],
+        "ownerId": "rejected-native-owner",
+        "descriptor": {
+          "type": "quicklog.save",
+          "payload": {
+            "userId": "rejected-native-owner",
+            "sessionData": {
+              "routineId": null,
+              "nombreEntrenamiento": "One intended workout",
+              "userId": "rejected-native-owner",
+              "ejercicios": [
+                {
+                  "nombreEjercicio": "Nota 1",
+                  "tipoEjercicio": "other",
+                  "objetivoSets": null,
+                  "objetivoReps": null,
+                  "objetivoDuracion": null,
+                  "sets": [],
+                  "notasEjercicio": "Original browser notes"
+                }
+              ],
+              "pesoUsuario": null,
+              "quickLog": {
+                "source": "quick_log",
+                "noteCount": 1,
+                "createdAtIso": "2026-11-28T12:00:00.000Z"
+              },
+              "sessionId": "session-903693d0-21c0-46f6-86ef-0304446aae13",
+              "fechaIso": "2026-11-27T11:00:00.000Z"
+            },
+            "sessionId": "session-903693d0-21c0-46f6-86ef-0304446aae13"
+          }
+        }
+      }
+    ],
+    "acks": [
+      [
+        "offline-3fa297ad-6ee4-4596-bded-1522a5596d88",
+        "accepted"
+      ]
+    ],
+    "intents": [
+      {
+        "id": "offline-3fa297ad-6ee4-4596-bded-1522a5596d88",
+        "description": "No se pueden cargar las rutinas sin conexión. Se reintentará cuando vuelvas a estar en línea.",
+        "timestamp": 1795780800000,
+        "predecessorIds": [],
+        "semanticDependencyIds": [],
+        "ownerId": "rejected-native-owner",
+        "descriptor": {
+          "type": "routines.fetch",
+          "payload": {
+            "userId": "rejected-native-owner"
+          }
+        }
+      },
+      {
+        "id": "offline-9f6dbec9-ddb8-4c77-b66a-f18e7d8b2511",
+        "description": "Sin conexión. El Quick Log se guardará al recuperar Internet.",
+        "timestamp": 1795780800000,
+        "predecessorIds": [
+          "offline-3fa297ad-6ee4-4596-bded-1522a5596d88"
+        ],
+        "semanticDependencyIds": [],
+        "ownerId": "rejected-native-owner",
+        "descriptor": {
+          "type": "quicklog.save",
+          "payload": {
+            "userId": "rejected-native-owner",
+            "sessionData": {
+              "routineId": null,
+              "nombreEntrenamiento": "One intended workout",
+              "userId": "rejected-native-owner",
+              "ejercicios": [
+                {
+                  "nombreEjercicio": "Nota 1",
+                  "tipoEjercicio": "other",
+                  "objetivoSets": null,
+                  "objetivoReps": null,
+                  "objetivoDuracion": null,
+                  "sets": [],
+                  "notasEjercicio": "Original browser notes"
+                }
+              ],
+              "pesoUsuario": null,
+              "quickLog": {
+                "source": "quick_log",
+                "noteCount": 1,
+                "createdAtIso": "2026-11-28T12:00:00.000Z"
+              },
+              "sessionId": "session-903693d0-21c0-46f6-86ef-0304446aae13",
+              "fechaIso": "2026-11-27T11:00:00.000Z"
+            },
+            "sessionId": "session-903693d0-21c0-46f6-86ef-0304446aae13"
+          }
+        }
+      }
+    ],
+    "count": "1",
+    "pendingCount": 1,
+    "online": true,
+    "idb": true,
+    "sdkAttempts": 0
+  },
+  "cold": {
+    "revision": 2,
+    "documents": [
+      "users/rejected-native-owner/sesiones_entrenamiento/retained",
+      "users/rejected-native-owner/sesiones_entrenamiento/session-903693d0-21c0-46f6-86ef-0304446aae13"
+    ],
+    "pending": [
+      {
+        "key": "__cache_invalidation__:prefix:calendar%3Arejected-native-owner%3A:mutation:mutation-2f5b7956-c8cd-4d81-b978-2839ba8e6f16",
+        "value": {
+          "prefix": "calendar:rejected-native-owner:",
+          "exact": false,
+          "token": "invalidation-729f7a03-9de6-4f48-be20-1f7b1da3c8f9",
+          "kind": "mutation",
+          "pending": true,
+          "mutation": {
+            "sessionId": "session-903693d0-21c0-46f6-86ef-0304446aae13",
+            "kind": "create"
+          },
+          "barrierId": "mutation-2f5b7956-c8cd-4d81-b978-2839ba8e6f16"
+        }
+      },
+      {
+        "key": "__cache_invalidation__:prefix:history%3Arejected-native-owner%3A:mutation:mutation-2f5b7956-c8cd-4d81-b978-2839ba8e6f16",
+        "value": {
+          "prefix": "history:rejected-native-owner:",
+          "exact": false,
+          "token": "invalidation-bb151122-6799-4233-af3e-bee98de14d21",
+          "kind": "mutation",
+          "pending": true,
+          "mutation": {
+            "sessionId": "session-903693d0-21c0-46f6-86ef-0304446aae13",
+            "kind": "create"
+          },
+          "barrierId": "mutation-2f5b7956-c8cd-4d81-b978-2839ba8e6f16"
+        }
+      },
+      {
+        "key": "__cache_invalidation__:exact:progress%3Asessions%3Arejected-native-owner:mutation:mutation-2f5b7956-c8cd-4d81-b978-2839ba8e6f16",
+        "value": {
+          "prefix": "progress:sessions:rejected-native-owner",
+          "exact": true,
+          "token": "invalidation-a0770bca-fdeb-4b21-8326-f3cd8a340a99",
+          "kind": "mutation",
+          "pending": true,
+          "mutation": {
+            "sessionId": "session-903693d0-21c0-46f6-86ef-0304446aae13",
+            "kind": "create"
+          },
+          "barrierId": "mutation-2f5b7956-c8cd-4d81-b978-2839ba8e6f16"
+        }
+      },
+      {
+        "key": "__cache_invalidation__:prefix:daily-hub%3Arejected-native-owner%3A:mutation:mutation-2f5b7956-c8cd-4d81-b978-2839ba8e6f16",
+        "value": {
+          "prefix": "daily-hub:rejected-native-owner:",
+          "exact": false,
+          "token": "invalidation-343476c8-df0d-45c0-b1f5-0cc8808524f4",
+          "kind": "mutation",
+          "pending": true,
+          "mutation": {
+            "sessionId": "session-903693d0-21c0-46f6-86ef-0304446aae13",
+            "kind": "create"
+          },
+          "barrierId": "mutation-2f5b7956-c8cd-4d81-b978-2839ba8e6f16"
+        }
+      },
+      {
+        "key": "__cache_invalidation__:exact:progress%3Asessions%3Arejected-native-owner:mutation:mutation-2f5b7956-c8cd-4d81-b978-2839ba8e6f16",
+        "value": {
+          "prefix": "progress:sessions:rejected-native-owner",
+          "exact": true,
+          "token": "invalidation-a0770bca-fdeb-4b21-8326-f3cd8a340a99",
+          "kind": "mutation",
+          "pending": true,
+          "mutation": {
+            "sessionId": "session-903693d0-21c0-46f6-86ef-0304446aae13",
+            "kind": "create"
+          },
+          "barrierId": "mutation-2f5b7956-c8cd-4d81-b978-2839ba8e6f16"
+        }
+      },
+      {
+        "key": "__cache_invalidation__:prefix:calendar%3Arejected-native-owner%3A:mutation:mutation-2f5b7956-c8cd-4d81-b978-2839ba8e6f16",
+        "value": {
+          "prefix": "calendar:rejected-native-owner:",
+          "exact": false,
+          "token": "invalidation-729f7a03-9de6-4f48-be20-1f7b1da3c8f9",
+          "kind": "mutation",
+          "pending": true,
+          "mutation": {
+            "sessionId": "session-903693d0-21c0-46f6-86ef-0304446aae13",
+            "kind": "create"
+          },
+          "barrierId": "mutation-2f5b7956-c8cd-4d81-b978-2839ba8e6f16"
+        }
+      },
+      {
+        "key": "__cache_invalidation__:prefix:daily-hub%3Arejected-native-owner%3A:mutation:mutation-2f5b7956-c8cd-4d81-b978-2839ba8e6f16",
+        "value": {
+          "prefix": "daily-hub:rejected-native-owner:",
+          "exact": false,
+          "token": "invalidation-343476c8-df0d-45c0-b1f5-0cc8808524f4",
+          "kind": "mutation",
+          "pending": true,
+          "mutation": {
+            "sessionId": "session-903693d0-21c0-46f6-86ef-0304446aae13",
+            "kind": "create"
+          },
+          "barrierId": "mutation-2f5b7956-c8cd-4d81-b978-2839ba8e6f16"
+        }
+      },
+      {
+        "key": "__cache_invalidation__:prefix:history%3Arejected-native-owner%3A:mutation:mutation-2f5b7956-c8cd-4d81-b978-2839ba8e6f16",
+        "value": {
+          "prefix": "history:rejected-native-owner:",
+          "exact": false,
+          "token": "invalidation-bb151122-6799-4233-af3e-bee98de14d21",
+          "kind": "mutation",
+          "pending": true,
+          "mutation": {
+            "sessionId": "session-903693d0-21c0-46f6-86ef-0304446aae13",
+            "kind": "create"
+          },
+          "barrierId": "mutation-2f5b7956-c8cd-4d81-b978-2839ba8e6f16"
+        }
+      }
+    ],
+    "cache": null,
+    "entries": [
+      {
+        "id": "offline-9f6dbec9-ddb8-4c77-b66a-f18e7d8b2511",
+        "description": "Sin conexión. El Quick Log se guardará al recuperar Internet.",
+        "timestamp": 1795780800000,
+        "predecessorIds": [
+          "offline-3fa297ad-6ee4-4596-bded-1522a5596d88"
+        ],
+        "semanticDependencyIds": [],
+        "ownerId": "rejected-native-owner",
+        "descriptor": {
+          "type": "quicklog.save",
+          "payload": {
+            "userId": "rejected-native-owner",
+            "sessionData": {
+              "routineId": null,
+              "nombreEntrenamiento": "One intended workout",
+              "userId": "rejected-native-owner",
+              "ejercicios": [
+                {
+                  "nombreEjercicio": "Nota 1",
+                  "tipoEjercicio": "other",
+                  "objetivoSets": null,
+                  "objetivoReps": null,
+                  "objetivoDuracion": null,
+                  "sets": [],
+                  "notasEjercicio": "Original browser notes"
+                }
+              ],
+              "pesoUsuario": null,
+              "quickLog": {
+                "source": "quick_log",
+                "noteCount": 1,
+                "createdAtIso": "2026-11-28T12:00:00.000Z"
+              },
+              "sessionId": "session-903693d0-21c0-46f6-86ef-0304446aae13",
+              "fechaIso": "2026-11-27T11:00:00.000Z"
+            },
+            "sessionId": "session-903693d0-21c0-46f6-86ef-0304446aae13"
+          }
+        }
+      }
+    ],
+    "acks": [
+      [
+        "offline-3fa297ad-6ee4-4596-bded-1522a5596d88",
+        "accepted"
+      ]
+    ],
+    "intents": [
+      {
+        "id": "offline-3fa297ad-6ee4-4596-bded-1522a5596d88",
+        "description": "No se pueden cargar las rutinas sin conexión. Se reintentará cuando vuelvas a estar en línea.",
+        "timestamp": 1795780800000,
+        "predecessorIds": [],
+        "semanticDependencyIds": [],
+        "ownerId": "rejected-native-owner",
+        "descriptor": {
+          "type": "routines.fetch",
+          "payload": {
+            "userId": "rejected-native-owner"
+          }
+        }
+      },
+      {
+        "id": "offline-9f6dbec9-ddb8-4c77-b66a-f18e7d8b2511",
+        "description": "Sin conexión. El Quick Log se guardará al recuperar Internet.",
+        "timestamp": 1795780800000,
+        "predecessorIds": [
+          "offline-3fa297ad-6ee4-4596-bded-1522a5596d88"
+        ],
+        "semanticDependencyIds": [],
+        "ownerId": "rejected-native-owner",
+        "descriptor": {
+          "type": "quicklog.save",
+          "payload": {
+            "userId": "rejected-native-owner",
+            "sessionData": {
+              "routineId": null,
+              "nombreEntrenamiento": "One intended workout",
+              "userId": "rejected-native-owner",
+              "ejercicios": [
+                {
+                  "nombreEjercicio": "Nota 1",
+                  "tipoEjercicio": "other",
+                  "objetivoSets": null,
+                  "objetivoReps": null,
+                  "objetivoDuracion": null,
+                  "sets": [],
+                  "notasEjercicio": "Original browser notes"
+                }
+              ],
+              "pesoUsuario": null,
+              "quickLog": {
+                "source": "quick_log",
+                "noteCount": 1,
+                "createdAtIso": "2026-11-28T12:00:00.000Z"
+              },
+              "sessionId": "session-903693d0-21c0-46f6-86ef-0304446aae13",
+              "fechaIso": "2026-11-27T11:00:00.000Z"
+            },
+            "sessionId": "session-903693d0-21c0-46f6-86ef-0304446aae13"
+          }
+        }
+      }
+    ],
+    "count": "0",
+    "pendingCount": 1,
+    "online": false,
+    "idb": true,
+    "sdkAttempts": 0
+  },
+  "recovered": {
+    "revision": 2,
+    "documents": [
+      "users/rejected-native-owner/sesiones_entrenamiento/retained",
+      "users/rejected-native-owner/sesiones_entrenamiento/session-903693d0-21c0-46f6-86ef-0304446aae13"
+    ],
+    "pending": [],
+    "cache": {
+      "key": "daily-hub:rejected-native-owner:weekly",
+      "value": {
+        "ownerId": "rejected-native-owner",
+        "sessions": [
+          {
+            "userId": "rejected-native-owner",
+            "nombreEntrenamiento": "Retained",
+            "ejercicios": [],
+            "id": "retained",
+            "fechaIso": "2026-11-28T10:00:00.000Z"
+          },
+          {
+            "routineId": null,
+            "nombreEntrenamiento": "One intended workout",
+            "userId": "rejected-native-owner",
+            "ejercicios": [
+              {
+                "nombreEjercicio": "Nota 1",
+                "tipoEjercicio": "other",
+                "objetivoSets": null,
+                "objetivoReps": null,
+                "objetivoDuracion": null,
+                "sets": [],
+                "notasEjercicio": "Original browser notes"
+              }
+            ],
+            "pesoUsuario": null,
+            "quickLog": {
+              "source": "quick_log",
+              "noteCount": 1,
+              "createdAtIso": "2026-11-28T12:00:00.000Z"
+            },
+            "sessionId": "session-903693d0-21c0-46f6-86ef-0304446aae13",
+            "id": "session-903693d0-21c0-46f6-86ef-0304446aae13",
+            "fechaIso": "2026-11-27T11:00:00.000Z"
+          }
+        ],
+        "complete": true,
+        "weeklyWindowTruncated": false,
+        "sessionRevision": 2,
+        "windowStartIso": "2025-11-30T23:00:00.000Z"
+      },
+      "metadata": {
+        "ownerId": "rejected-native-owner",
+        "complete": true,
+        "weeklyWindowTruncated": false,
+        "sessionRevision": 2,
+        "windowStartIso": "2025-11-30T23:00:00.000Z"
+      },
+      "updatedAt": 1795780800000,
+      "cacheInvalidations": {
+        "__cache_invalidation__:prefix:daily-hub%3Arejected-native-owner%3A:mutation:mutation-db497e29-569a-4de4-b6a3-219dea66931d": "invalidation-ad7f50a0-e0ce-4e90-a356-146955438063",
+        "__cache_invalidation__:prefix:daily-hub%3Arejected-native-owner%3A:mutation:mutation-b6417a60-bd4d-4369-81a9-bfe8907c4702": "invalidation-9fdc27ea-3f28-4578-9b9b-a456e8681012",
+        "__cache_invalidation__:prefix:daily-hub%3Arejected-native-owner%3A:mutation:mutation-2f5b7956-c8cd-4d81-b978-2839ba8e6f16": "invalidation-01430a8d-7b11-4068-a77a-5d8297386d39"
+      }
+    },
+    "entries": [],
+    "acks": [
+      [
+        "offline-3fa297ad-6ee4-4596-bded-1522a5596d88",
+        "accepted"
+      ],
+      [
+        "offline-9f6dbec9-ddb8-4c77-b66a-f18e7d8b2511",
+        "accepted"
+      ]
+    ],
+    "intents": [
+      {
+        "id": "offline-3fa297ad-6ee4-4596-bded-1522a5596d88",
+        "description": "No se pueden cargar las rutinas sin conexión. Se reintentará cuando vuelvas a estar en línea.",
+        "timestamp": 1795780800000,
+        "predecessorIds": [],
+        "semanticDependencyIds": [],
+        "ownerId": "rejected-native-owner",
+        "descriptor": {
+          "type": "routines.fetch",
+          "payload": {
+            "userId": "rejected-native-owner"
+          }
+        }
+      },
+      {
+        "id": "offline-9f6dbec9-ddb8-4c77-b66a-f18e7d8b2511",
+        "description": "Sin conexión. El Quick Log se guardará al recuperar Internet.",
+        "timestamp": 1795780800000,
+        "predecessorIds": [
+          "offline-3fa297ad-6ee4-4596-bded-1522a5596d88"
+        ],
+        "semanticDependencyIds": [],
+        "ownerId": "rejected-native-owner",
+        "descriptor": {
+          "type": "quicklog.save",
+          "payload": {
+            "userId": "rejected-native-owner",
+            "sessionData": {
+              "routineId": null,
+              "nombreEntrenamiento": "One intended workout",
+              "userId": "rejected-native-owner",
+              "ejercicios": [
+                {
+                  "nombreEjercicio": "Nota 1",
+                  "tipoEjercicio": "other",
+                  "objetivoSets": null,
+                  "objetivoReps": null,
+                  "objetivoDuracion": null,
+                  "sets": [],
+                  "notasEjercicio": "Original browser notes"
+                }
+              ],
+              "pesoUsuario": null,
+              "quickLog": {
+                "source": "quick_log",
+                "noteCount": 1,
+                "createdAtIso": "2026-11-28T12:00:00.000Z"
+              },
+              "sessionId": "session-903693d0-21c0-46f6-86ef-0304446aae13",
+              "fechaIso": "2026-11-27T11:00:00.000Z"
+            },
+            "sessionId": "session-903693d0-21c0-46f6-86ef-0304446aae13"
+          }
+        }
+      }
+    ],
+    "count": "2",
+    "pendingCount": 0,
+    "online": true,
+    "idb": true,
+    "sdkAttempts": 2
+  },
+  "duplicate": {
+    "revision": 2,
+    "documents": [
+      "users/rejected-native-owner/sesiones_entrenamiento/retained",
+      "users/rejected-native-owner/sesiones_entrenamiento/session-903693d0-21c0-46f6-86ef-0304446aae13"
+    ],
+    "pending": [],
+    "cache": {
+      "key": "daily-hub:rejected-native-owner:weekly",
+      "value": {
+        "ownerId": "rejected-native-owner",
+        "sessions": [
+          {
+            "userId": "rejected-native-owner",
+            "nombreEntrenamiento": "Retained",
+            "ejercicios": [],
+            "id": "retained",
+            "fechaIso": "2026-11-28T10:00:00.000Z"
+          },
+          {
+            "routineId": null,
+            "nombreEntrenamiento": "One intended workout",
+            "userId": "rejected-native-owner",
+            "ejercicios": [
+              {
+                "nombreEjercicio": "Nota 1",
+                "tipoEjercicio": "other",
+                "objetivoSets": null,
+                "objetivoReps": null,
+                "objetivoDuracion": null,
+                "sets": [],
+                "notasEjercicio": "Original browser notes"
+              }
+            ],
+            "pesoUsuario": null,
+            "quickLog": {
+              "source": "quick_log",
+              "noteCount": 1,
+              "createdAtIso": "2026-11-28T12:00:00.000Z"
+            },
+            "sessionId": "session-903693d0-21c0-46f6-86ef-0304446aae13",
+            "id": "session-903693d0-21c0-46f6-86ef-0304446aae13",
+            "fechaIso": "2026-11-27T11:00:00.000Z"
+          }
+        ],
+        "complete": true,
+        "weeklyWindowTruncated": false,
+        "sessionRevision": 2,
+        "windowStartIso": "2025-11-30T23:00:00.000Z"
+      },
+      "metadata": {
+        "ownerId": "rejected-native-owner",
+        "complete": true,
+        "weeklyWindowTruncated": false,
+        "sessionRevision": 2,
+        "windowStartIso": "2025-11-30T23:00:00.000Z"
+      },
+      "updatedAt": 1795780800000,
+      "cacheInvalidations": {
+        "__cache_invalidation__:prefix:daily-hub%3Arejected-native-owner%3A:mutation:mutation-db497e29-569a-4de4-b6a3-219dea66931d": "invalidation-ad7f50a0-e0ce-4e90-a356-146955438063",
+        "__cache_invalidation__:prefix:daily-hub%3Arejected-native-owner%3A:mutation:mutation-b6417a60-bd4d-4369-81a9-bfe8907c4702": "invalidation-9fdc27ea-3f28-4578-9b9b-a456e8681012",
+        "__cache_invalidation__:prefix:daily-hub%3Arejected-native-owner%3A:mutation:mutation-2f5b7956-c8cd-4d81-b978-2839ba8e6f16": "invalidation-01430a8d-7b11-4068-a77a-5d8297386d39"
+      }
+    },
+    "entries": [],
+    "acks": [
+      [
+        "offline-3fa297ad-6ee4-4596-bded-1522a5596d88",
+        "accepted"
+      ],
+      [
+        "offline-9f6dbec9-ddb8-4c77-b66a-f18e7d8b2511",
+        "accepted"
+      ]
+    ],
+    "intents": [
+      {
+        "id": "offline-3fa297ad-6ee4-4596-bded-1522a5596d88",
+        "description": "No se pueden cargar las rutinas sin conexión. Se reintentará cuando vuelvas a estar en línea.",
+        "timestamp": 1795780800000,
+        "predecessorIds": [],
+        "semanticDependencyIds": [],
+        "ownerId": "rejected-native-owner",
+        "descriptor": {
+          "type": "routines.fetch",
+          "payload": {
+            "userId": "rejected-native-owner"
+          }
+        }
+      },
+      {
+        "id": "offline-9f6dbec9-ddb8-4c77-b66a-f18e7d8b2511",
+        "description": "Sin conexión. El Quick Log se guardará al recuperar Internet.",
+        "timestamp": 1795780800000,
+        "predecessorIds": [
+          "offline-3fa297ad-6ee4-4596-bded-1522a5596d88"
+        ],
+        "semanticDependencyIds": [],
+        "ownerId": "rejected-native-owner",
+        "descriptor": {
+          "type": "quicklog.save",
+          "payload": {
+            "userId": "rejected-native-owner",
+            "sessionData": {
+              "routineId": null,
+              "nombreEntrenamiento": "One intended workout",
+              "userId": "rejected-native-owner",
+              "ejercicios": [
+                {
+                  "nombreEjercicio": "Nota 1",
+                  "tipoEjercicio": "other",
+                  "objetivoSets": null,
+                  "objetivoReps": null,
+                  "objetivoDuracion": null,
+                  "sets": [],
+                  "notasEjercicio": "Original browser notes"
+                }
+              ],
+              "pesoUsuario": null,
+              "quickLog": {
+                "source": "quick_log",
+                "noteCount": 1,
+                "createdAtIso": "2026-11-28T12:00:00.000Z"
+              },
+              "sessionId": "session-903693d0-21c0-46f6-86ef-0304446aae13",
+              "fechaIso": "2026-11-27T11:00:00.000Z"
+            },
+            "sessionId": "session-903693d0-21c0-46f6-86ef-0304446aae13"
+          }
+        }
+      }
+    ],
+    "count": "2",
+    "pendingCount": 0,
+    "online": true,
+    "idb": true,
+    "sdkAttempts": 2
+  },
+  "assertionsCompleted": true,
+  "cleanupErrors": []
+}

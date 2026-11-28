@@ -1,0 +1,22 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs/promises';
+import path from 'node:path';
+import { spawn } from 'node:child_process';
+const recipe = path.resolve('Validation Evidence/2026-11-28-rejected-session-barriers/native-rejection.mjs');
+const evidence = path.resolve(process.env.REJECTION_EVIDENCE_DIR || path.dirname(recipe));
+const output = path.join(evidence, 'negative-verifier'); await fs.mkdir(output);
+const child = spawn(process.execPath, [recipe, '--negative-cleanup'], { cwd: process.cwd(), stdio: ['ignore', 'pipe', 'pipe'], signal: AbortSignal.timeout(110_000) });
+let stdout = '', stderr = ''; child.stdout.setEncoding('utf8'); child.stderr.setEncoding('utf8');
+child.stdout.on('data', chunk => { stdout += chunk; }); child.stderr.on('data', chunk => { stderr += chunk; });
+const exitCode = await new Promise((resolve, reject) => { child.once('error', reject); child.once('close', resolve); });
+await fs.writeFile(path.join(output, 'stdout.txt'), stdout); await fs.writeFile(path.join(output, 'stderr.txt'), stderr);
+const summary = JSON.parse(stdout.trim()); assert.equal(path.resolve(summary.output), path.join(evidence, 'negative-rejected'));
+const result = JSON.parse(await fs.readFile(path.join(summary.output, 'result.json'), 'utf8'));
+const trace = JSON.parse(await fs.readFile(path.join(summary.output, 'trace.json'), 'utf8'));
+assert.equal(exitCode, 1); assert.equal(summary.runId, result.runId); assert.equal(result.status, 'failed');
+assert.equal(result.error, undefined); assert.equal(result.assertionsCompleted, true); assert.ok(trace.length > 0);
+assert.deepEqual(result.cleanupErrors, [{ step: 'owner', message: 'Injected owner cleanup failure after actual close' }]);
+const verification = { status: 'passed', runId: result.runId, childExitCode: exitCode, childStatus: result.status,
+    assertionsCompleted: result.assertionsCompleted, cleanupErrors: result.cleanupErrors, traceExists: true };
+await fs.writeFile(path.join(output, 'negative-verification.json'), `${JSON.stringify(verification, null, 2)}\n`);
+console.log(JSON.stringify(verification));

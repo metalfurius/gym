@@ -154,7 +154,7 @@ async function deleteSession(sessionId, targetButton) {
     showLoading(targetButton, t('routines.delete_loading'));
     try {
         const mutation = await offlineManager.executeWithOfflineHandling(
-            () => writeSessionDocument(db, user.uid, sessionId, null, { remove: true }),
+            invocation => writeSessionDocument(db, user.uid, sessionId, null, { remove: true, invocation }),
             t('history.delete_error'), true, { type: 'session.delete', payload: { userId: user.uid, sessionId } });
         try { await publishSessionMutation({ userId: user.uid, sessionId, source: 'history', kind: 'delete' }, mutation); }
         catch (error) { logger.warn('Deletion accepted; surface refresh deferred:', error); }
@@ -250,9 +250,9 @@ registerSessionMutationInvalidator(({ userId }) => {
     if (ownerId === userId) invalidateHistoryCache();
 });
 
-offlineManager.registerOperationHandler('session.delete', async payload => {
+offlineManager.registerOperationHandler('session.delete', async (payload, invocation) => {
     if (!payload?.userId || !payload?.sessionId) throw new Error('Invalid queued delete payload');
-    const mutation = await writeSessionDocument(db, payload.userId, payload.sessionId, null, { remove: true });
+    const mutation = await writeSessionDocument(db, payload.userId, payload.sessionId, null, { remove: true, invocation });
     await publishSessionMutation({ userId: payload.userId, sessionId: payload.sessionId, source: 'history', kind: 'delete', replayed: true }, mutation);
 });
 

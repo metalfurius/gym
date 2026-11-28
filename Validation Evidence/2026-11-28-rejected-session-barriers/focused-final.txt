@@ -1,0 +1,17 @@
+
+> my-workout-tracker@1.0.2 test
+> node --experimental-vm-modules node_modules/jest/bin/jest.js --runInBand tests/unit/rejected-session-proofs.test.js tests/integration/rejected-session-barriers.test.js tests/unit/denied-transaction-retry.test.js tests/unit/local-first-cache.test.js tests/unit/offline-manager.test.js tests/unit/session-manager.test.js --silent
+
+(node:22024) ExperimentalWarning: VM Modules is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+PASS tests/unit/session-manager.test.js
+PASS tests/integration/rejected-session-barriers.test.js
+PASS tests/unit/rejected-session-proofs.test.js
+PASS tests/unit/denied-transaction-retry.test.js
+PASS tests/unit/offline-manager.test.js
+PASS tests/unit/local-first-cache.test.js
+
+Test Suites: 6 passed, 6 total
+Tests:       110 passed, 110 total
+Snapshots:   0 total
+Time:        3.018 s, estimated 4 s

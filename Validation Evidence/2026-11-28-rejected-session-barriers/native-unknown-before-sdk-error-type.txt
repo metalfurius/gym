@@ -1,0 +1,1 @@
+{"status":"passed","runId":"d992c4af-41a6-47ac-a690-37eb460d6047","output":"C:\\tmp\\gym-sync-rejected-barriers\\Validation Evidence\\2026-11-28-rejected-session-barriers\\native-unknown","cleanupErrors":[]}

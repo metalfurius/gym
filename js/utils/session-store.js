@@ -1,5 +1,5 @@
 import { doc, getDocFromServer } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js';
-import { assertMutationOwner, runOwnedTransaction } from './owned-transaction.js';
+import { assertMutationOwner, runOwnedTransaction, hasTransactionNoCommitProof } from './owned-transaction.js';
 import { localFirstCache } from './local-first-cache.js';
 import { captureAccountScope } from './account-scope.js';
 import { firebaseUsageTracker } from './firebase-usage-tracker.js';
@@ -21,13 +21,15 @@ function validReceipt(snapshot, sessionId, kind) {
 // The revision and the session change commit together. A bounded history reader
 // can verify its revision in a later outcome transaction without reading every
 // session in that transaction. This is also the foundation for saved editing.
-export async function writeSessionDocument(db, userId, sessionId, data, { remove = false } = {}) {
+export async function writeSessionDocument(db, userId, sessionId, data, { remove = false, invocation = {} } = {}) {
     if (typeof sessionId !== 'string' || !sessionId || sessionId.includes('/')) throw new Error('Session mutation requires a persisted identity');
     const scope = captureAccountScope(userId, { mutations: false });
+    const transactionInvocation = {};
+    let preparedChange = false;
     assertMutationOwner(userId, scope);
     const result = await localFirstCache.withSessionMutation(userId, () => {
-        assertMutationOwner(userId, scope);
         return runOwnedTransaction(db, userId, async (transaction, assertOwner) => {
+            preparedChange = false;
             const reference = doc(db, 'users', userId, 'sesiones_entrenamiento', sessionId);
             const revisionRef = sessionRevisionRef(db, userId);
             const createRef = sessionMutationReceiptRef(db, userId, sessionId, 'create');
@@ -44,6 +46,7 @@ export async function writeSessionDocument(db, userId, sessionId, data, { remove
             const previousRevision = revision.data()?.revision;
             const currentRevision = Number.isInteger(previousRevision) && previousRevision >= 0 ? previousRevision : 0;
             const changed = remove ? session.exists() : !session.exists();
+            preparedChange = changed;
             const nextRevision = currentRevision + (changed ? 1 : 0);
             transaction.set(remove ? deleteRef : createRef, { sessionId, kind: remove ? 'delete' : 'create', changed, revision: nextRevision });
             // A no-op also gets an immutable receipt. In particular, deleting
@@ -53,8 +56,11 @@ export async function writeSessionDocument(db, userId, sessionId, data, { remove
             else transaction.set(reference, data);
             transaction.set(revisionRef, { revision: nextRevision, lastSessionId: sessionId });
             return { changed: true, sessionId };
-        }, 'session.mutation', { revisionRef: sessionRevisionRef(db, userId) });
-    }, { sessionId, kind: remove ? 'delete' : 'create' });
+        }, 'session.mutation', { revisionRef: sessionRevisionRef(db, userId), ownerScope: scope, invocation: transactionInvocation });
+    }, { sessionId, kind: remove ? 'delete' : 'create' }, {
+        invocation, isNoCommitError: error => hasTransactionNoCommitProof(error, userId, transactionInvocation),
+        canCancelError: error => preparedChange && hasTransactionNoCommitProof(error, userId, transactionInvocation, { forCancellation: true }),
+    });
     return { ...result, invalidationVerified: true };
 }
 

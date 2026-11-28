@@ -1,0 +1,36 @@
+
+> my-workout-tracker@1.0.2 test
+> node --experimental-vm-modules node_modules/jest/bin/jest.js --runInBand tests/unit/rejected-session-proofs.test.js --testNamePattern already-applied queued intent --silent
+
+(node:20716) ExperimentalWarning: VM Modules is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+FAIL tests/unit/rejected-session-proofs.test.js
+  ● invocation-bound session rejection proof › does not cancel an already-applied queued intent when receipt recovery cleared its older tickets and replay reads are denied
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 2
+    + Received  + 2
+
+      Object {
+    -   "pending": 1,
+    +   "pending": 0,
+        "revision": 1,
+    -   "terminal": null,
+    +   "terminal": "cancelled",
+      }
+
+      121 |         const disk = await q.outbox.read();
+      122 |         expect({ revision: counter(), terminal: disk.acknowledgements.get('recovered-before-denial') || null, pending: q.getPendingCount() })
+    > 123 |             .toEqual({ revision: 1, terminal: null, pending: 1 });
+          |              ^
+      124 |         __resetMockFirestoreBehavior(); await q.processPendingOperations();
+      125 |         expect(counter()).toBe(1); expect((await q.outbox.read()).acknowledgements.get('recovered-before-denial')).toBe('accepted');
+      126 |     });
+
+      at Object.<anonymous> (tests/unit/rejected-session-proofs.test.js:123:14)
+
+Test Suites: 1 failed, 1 total
+Tests:       1 failed, 19 skipped, 20 total
+Snapshots:   0 total
+Time:        1.824 s

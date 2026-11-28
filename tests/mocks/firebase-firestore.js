@@ -27,6 +27,7 @@ let batchCommitGate = null;
 let transactionBeforeCommit = null;
 let transactionAfterCommit = null;
 let transactionAuthorization = null;
+let transactionReadHandler = null;
 let queryResultHandler = null;
 let documentResultHandler = null;
 let transactionAttempts = 0;
@@ -169,6 +170,7 @@ export function __resetMockFirestoreBehavior() {
     transactionBeforeCommit = null;
     transactionAfterCommit = null;
     transactionAuthorization = null;
+    transactionReadHandler = null;
     queryResultHandler = null;
     documentResultHandler = null;
     transactionAttempts = 0;
@@ -177,6 +179,7 @@ export function __resetMockFirestoreBehavior() {
 export function __setMockTransactionBeforeCommit(handler) { transactionBeforeCommit = handler; }
 export function __setMockTransactionAfterCommit(handler) { transactionAfterCommit = handler; }
 export function __setMockTransactionAuthorization(handler) { transactionAuthorization = handler; }
+export function __setMockTransactionReadHandler(handler) { transactionReadHandler = handler; }
 export function __getMockTransactionAttempts() { return transactionAttempts; }
 export function __setMockQueryResultHandler(handler) { queryResultHandler = handler; }
 export function __setMockDocumentResultHandler(handler) { documentResultHandler = handler; }
@@ -195,16 +198,30 @@ export async function runTransaction(_db, callback, { maxAttempts = 5 } = {}) {
                 if (writes.length) throw new Error('Transactions require reads before writes');
                 const value = __firestoreState.documents.get(reference.path);
                 reads.set(reference.path, JSON.stringify(value));
-                return __createDocumentSnapshot(reference.path, __cloneMockValue(value));
+                const snapshot = __createDocumentSnapshot(reference.path, __cloneMockValue(value));
+                return transactionReadHandler ? transactionReadHandler({ attempt, reference, snapshot }) : snapshot;
             },
             set(reference, value, options = {}) { writes.push({ reference, value, options }); },
             delete(reference) { writes.push({ reference, remove: true }); },
         });
-        if (transactionBeforeCommit) await transactionBeforeCommit({ attempt, reads, writes });
+        // Explicit transport-fault fixtures may request another SDK callback,
+        // including a lost response after an applied Commit. Normal hooks keep
+        // their existing behavior; no reducer-specific decision lives here.
+        if (transactionBeforeCommit && await transactionBeforeCommit({ attempt, reads, writes }) === 'retry') continue;
         // Real rules may reject against the latest state before the SDK sees an
         // optimistic precondition conflict. Authorization denial is not ABORTED
         // and must escape without an automatic mock/SDK retry.
-        if (transactionAuthorization) await transactionAuthorization({ attempt, reads, writes });
+        if (transactionAuthorization) {
+            try { await transactionAuthorization({ attempt, reads, writes }); }
+            catch (error) {
+                // This hook models a server authorization response at the SDK
+                // boundary. Match its public error shape with a fresh wrapper;
+                // never mutate/rebrand the original injected Error object.
+                const failure = new Error(error.message, { cause: error });
+                failure.name = 'FirebaseError'; failure.code = error.code || 'unknown';
+                throw failure;
+            }
+        }
         if ([...reads].some(([path, value]) => JSON.stringify(__firestoreState.documents.get(path)) !== value)) continue;
         if (writes.length && firestoreWriteFailuresRemaining > 0
             && (!firestoreWriteFailurePath || writes.some(write => write.reference.path.includes(firestoreWriteFailurePath)))) {
@@ -219,7 +236,7 @@ export async function runTransaction(_db, callback, { maxAttempts = 5 } = {}) {
                 __firestoreState.documents.set(write.reference.path, { ...__cloneMockValue(current), ...__cloneMockValue(write.value) });
             }
         }
-        if (transactionAfterCommit) await transactionAfterCommit({ attempt, reads, writes });
+        if (transactionAfterCommit && await transactionAfterCommit({ attempt, reads, writes }) === 'retry') continue;
         return result;
     }
     const error = new Error('Transaction aborted after concurrent modifications');

@@ -11,6 +11,7 @@ import { t } from '../i18n.js';
 import { createSecureId } from './secure-id.js';
 import { orderOutboxEntries, causalFrontier, outboxOwner, stableOutboxJson, mergeOutboxConflict, validOutboxWeekKey, validOutboxId } from './outbox-order.js';
 import { getWeekKeyForDate } from './quick-log.js';
+import { consumeSessionRejectionProof } from './local-first-cache.js';
 
 const ACCOUNT_OPERATION_TYPES = new Set([
     'session.save', 'session.delete', 'quicklog.save', 'preferences.saveWeeklyTarget',
@@ -18,6 +19,16 @@ const ACCOUNT_OPERATION_TYPES = new Set([
 ]);
 const isOwnerId = value => typeof value === 'string' && value.trim().length > 0;
 const isWeekKey = validOutboxWeekKey;
+function sessionMutationIdentity(entry) {
+    const type = entry?.descriptor?.type, payload = entry?.descriptor?.payload;
+    if (!['session.save', 'quicklog.save', 'session.delete'].includes(type)) return null;
+    return { userId: payload?.userId, sessionId: payload?.sessionId, kind: type === 'session.delete' ? 'delete' : 'create' };
+}
+
+function verifiedSessionRejection(entry, error, invocation) {
+    const identity = sessionMutationIdentity(entry);
+    return !!identity && consumeSessionRejectionProof(error, identity.userId, identity.sessionId, identity.kind, invocation);
+}
 
 function weeklyConflictDetails(error) {
     return { code: 'sync/conflict', currentRevision: error.result?.currentRevision ?? null,
@@ -565,13 +576,14 @@ export class OfflineManager {
                     throw this.queuedError(resolvedErrorMessage, id);
                 }
                 let result;
-                try { result = await operation(); }
+                const invocation = {};
+                try { result = sessionMutationIdentity(entry) ? await operation(invocation) : await operation(); }
                 catch (error) {
                     if (error.code === 'sync/conflict') {
                         try { await this.markConflict(id, error); } catch (storageError) { logger.warn('Conflict retained; persistence deferred:', storageError); }
                         throw error;
                     }
-                    if (this.isPermanentError(error)) {
+                    if (this.isPermanentError(error) && (!sessionMutationIdentity(entry) || verifiedSessionRejection(entry, error, invocation))) {
                         try { await this.cancelOperation(id); }
                         catch (storageError) { throw this.queuedError(resolvedErrorMessage, id, storageError); }
                         throw error;
@@ -692,11 +704,11 @@ export class OfflineManager {
         return queueEntry.id;
     }
 
-    resolveOperation(entry) {
+    resolveOperation(entry, invocation) {
         if (isSerializableDescriptor(entry.descriptor)) {
             const handler = this.operationHandlers.get(entry.descriptor.type);
             if (typeof handler === 'function') {
-                return () => handler(entry.descriptor.payload);
+                return () => sessionMutationIdentity(entry) ? handler(entry.descriptor.payload, invocation) : handler(entry.descriptor.payload);
             }
         }
 
@@ -741,7 +753,8 @@ export class OfflineManager {
                     && this.belongsToActiveUser(entry) && this.isEntryEligible(entry));
             for (let queueEntry = nextEntry(); queueEntry; queueEntry = nextEntry()) {
                 attempted.add(queueEntry.id);
-                const operationToRun = this.resolveOperation(queueEntry);
+                const invocation = {};
+                const operationToRun = this.resolveOperation(queueEntry, invocation);
                 if (!operationToRun) {
                     failureCount++;
                     logger.warn(`No handler found for queued operation: ${queueEntry.description}`);
@@ -767,6 +780,8 @@ export class OfflineManager {
                             const merged = mergeOutboxConflict(current.conflict, weeklyConflictDetails(error));
                             current.status = 'conflict'; current.conflict = merged;
                         }
+                    } else if (this.isPermanentError(error) && verifiedSessionRejection(queueEntry, error, invocation)) {
+                        await this.cancelOperation(queueEntry.id);
                     }
                 }
                 // Keep in-flight work durable until each individual acknowledgement.

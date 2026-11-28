@@ -1,0 +1,3736 @@
+[
+  {
+    "receivedAt": "2026-11-28T18:54:40.970Z",
+    "method": "BrowserProcess.started",
+    "params": {
+      "kind": "chromium",
+      "executable": "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe",
+      "args": [
+        "--headless=new",
+        "--disable-gpu",
+        "--use-angle=swiftshader",
+        "--disable-gpu-compositing",
+        "--disable-dev-shm-usage",
+        "--disable-extensions",
+        "--no-first-run",
+        "--no-default-browser-check",
+        "--remote-allow-origins=*",
+        "--remote-debugging-address=127.0.0.1",
+        "--remote-debugging-port=0",
+        "--user-data-dir=C:\\Users\\Fran\\AppData\\Local\\Temp\\gym-pwa-chrome-profile-SIsNVP",
+        "--window-size=1440,900",
+        "about:blank"
+      ],
+      "pid": 15648,
+      "exitCode": null,
+      "signal": null,
+      "stderr": ""
+    }
+  },
+  {
+    "receivedAt": "2026-11-28T18:54:41.258Z",
+    "method": "BrowserProtocol.command",
+    "params": {
+      "method": "Browser.getVersion"
+    }
+  },
+  {
+    "receivedAt": "2026-11-28T18:54:41.275Z",
+    "method": "BrowserProtocol.command",
+    "params": {
+      "method": "Target.createTarget",
+      "url": "http://127.0.0.1:52180/"
+    }
+  },
+  {
+    "receivedAt": "2026-11-28T18:54:41.301Z",
+    "method": "BrowserProtocol.command",
+    "params": {
+      "method": "Target.attachToTarget",
+      "targetId": "B310DFB7CD86297B7D9C9254C275A1F9"
+    }
+  },
+  {
+    "receivedAt": "2026-11-28T18:54:41.309Z",
+    "method": "Target.attachedToTarget",
+    "params": {
+      "sessionId": "A78C3DEBF4BFC15BF8FF137C8579648D",
+      "targetInfo": {
+        "targetId": "B310DFB7CD86297B7D9C9254C275A1F9",
+        "type": "page",
+        "title": "",
+        "url": "http://127.0.0.1:52180/",
+        "attached": true,
+        "canAccessOpener": false,
+        "browserContextId": "845CF6485A2A0C4A90B557E743B09D80"
+      },
+      "waitingForDebugger": false
+    }
+  },
+  {
+    "receivedAt": "2026-11-28T18:54:41.309Z",
+    "method": "BrowserProtocol.command",
+    "params": {
+      "method": "Runtime.enable",
+      "sessionId": "A78C3DEBF4BFC15BF8FF137C8579648D"
+    }
+  },
+  {
+    "receivedAt": "2026-11-28T18:54:41.335Z",
+    "method": "Runtime.executionContextCreated",
+    "params": {
+      "context": {
+        "id": 1,
+        "origin": "http://127.0.0.1:52180",
+        "name": "",
+        "uniqueId": "-4485039072931052753.-5117624226844842819",
+        "auxData": {
+          "isDefault": true,
+          "type": "default",
+          "frameId": "B310DFB7CD86297B7D9C9254C275A1F9"
+        }
+      }
+    },
+    "sessionId": "A78C3DEBF4BFC15BF8FF137C8579648D"
+  },
+  {
+    "receivedAt": "2026-11-28T18:54:41.336Z",
+    "method": "BrowserProtocol.command",
+    "params": {
+      "method": "Page.enable",
+      "sessionId": "A78C3DEBF4BFC15BF8FF137C8579648D"
+    }
+  },
+  {
+    "receivedAt": "2026-11-28T18:54:41.363Z",
+    "method": "BrowserProtocol.command",
+    "params": {
+      "method": "Network.enable",
+      "sessionId": "A78C3DEBF4BFC15BF8FF137C8579648D"
+    }
+  },
+  {
+    "receivedAt": "2026-11-28T18:54:41.376Z",
+    "method": "BrowserProtocol.command",
+    "params": {
+      "method": "Log.enable",
+      "sessionId": "A78C3DEBF4BFC15BF8FF137C8579648D"
+    }
+  },
+  {
+    "receivedAt": "2026-11-28T18:54:41.384Z",
+    "method": "Log.entryAdded",
+    "params": {
+      "entry": {
+        "source": "network",
+        "level": "error",
+        "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "timestamp": 1795892081346.776,
+        "url": "http://127.0.0.1:52180/favicon.ico",
+        "networkRequestId": "17848.2"
+      }
+    },
+    "sessionId": "A78C3DEBF4BFC15BF8FF137C8579648D"
+  },
+  {
+    "receivedAt": "2026-11-28T18:54:41.384Z",
+    "method": "BrowserProtocol.command",
+    "params": {
+      "method": "ServiceWorker.enable",
+      "sessionId": "A78C3DEBF4BFC15BF8FF137C8579648D"
+    }
+  },
+  {
+    "receivedAt": "2026-11-28T18:54:41.386Z",
+    "method": "BrowserProtocol.command",
+    "params": {
+      "method": "Page.setLifecycleEventsEnabled",
+      "sessionId": "A78C3DEBF4BFC15BF8FF137C8579648D"
+    }
+  },
+  {
+    "receivedAt": "2026-11-28T18:54:41.386Z",
+    "method": "ServiceWorker.workerRegistrationUpdated",
+    "params": {
+      "registrations": [
+        {
+          "registrationId": "3",
+          "scopeURL": "http://127.0.0.1:52180/",
+          "isDeleted": false
+        },
+        {
+          "registrationId": "2",
+          "scopeURL": "chrome-extension://fignfifoniblkonapihmkfakmlgkbkcf/",
+          "isDeleted": false
+        },
+        {
+          "registrationId": "1",
+          "scopeURL": "chrome-extension://admccjkmockfdflocgggjfgdacdodkdf/",
+          "isDeleted": false
+        },
+        {
+          "registrationId": "0",
+          "scopeURL": "chrome-extension://nkeimhogjdpnpccoofpliimaahmaaome/",
+          "isDeleted": false
+        }
+      ]
+    },
+    "sessionId": "A78C3DEBF4BFC15BF8FF137C8579648D"
+  },
+  {
+    "receivedAt": "2026-11-28T18:54:41.387Z",
+    "method": "ServiceWorker.workerVersionUpdated",
+    "params": {
+      "versions": [
+        {
+          "versionId": "2",
+          "registrationId": "2",
+          "scriptURL": "chrome-extension://fignfifoniblkonapihmkfakmlgkbkcf/service_worker.js",
+          "runningStatus": "starting",
+          "status": "new",
+          "scriptLastModified": 0,
+          "scriptResponseTime": 0,
+          "controlledClients": [],
+          "targetId": "99A299B5E6D37A0865A9F6AF2B5AD330"
+        },
+        {
+          "versionId": "1",
+          "registrationId": "1",
+          "scriptURL": "chrome-extension://admccjkmockfdflocgggjfgdacdodkdf/background.js",
+          "runningStatus": "starting",
+          "status": "new",
+          "scriptLastModified": 0,
+          "scriptResponseTime": 0,
+          "controlledClients": [],
+          "targetId": "A2036B748539ED5F2177000F180B0A40"
+        },
+        {
+          "versionId": "0",
+          "registrationId": "0",
+          "scriptURL": "chrome-extension://nkeimhogjdpnpccoofpliimaahmaaome/thunk.js",
+          "runningStatus": "starting",
+          "status": "new",
+          "scriptLastModified": 0,
+          "scriptResponseTime": 0,
+          "controlledClients": [],
+          "targetId": "574043ED3275ABF6FAD1ABEA4F1AAEF5"
+        },
+        {
+          "versionId": "3",
+          "registrationId": "3",
+          "scriptURL": "http://127.0.0.1:52180/sw.js",
+          "runningStatus": "running",
+          "status": "installing",
+          "scriptLastModified": 0,
+          "scriptResponseTime": 1795892081.365371,
+          "controlledClients": [],
+          "targetId": "C3EC4CEF51A4B3962B1EB7D359618CB8"
+        }
+      ]
+    },
+    "sessionId": "A78C3DEBF4BFC15BF8FF137C8579648D"
+  },
+  {
+    "receivedAt": "2026-11-28T18:54:41.387Z",
+    "method": "Page.lifecycleEvent",
+    "params": {
+      "frameId": "B310DFB7CD86297B7D9C9254C275A1F9",
+      "loaderId": "58F2A61F5417C04DD089CA240C2D8D91",
+      "name": "commit",
+      "timestamp": 21753.338185
+    },
+    "sessionId": "A78C3DEBF4BFC15BF8FF137C8579648D"
+  },
+  {
+    "receivedAt": "2026-11-28T18:54:41.387Z",
+    "method": "Page.lifecycleEvent",
+    "params": {
+      "frameId": "B310DFB7CD86297B7D9C9254C275A1F9",
+      "loaderId": "58F2A61F5417C04DD089CA240C2D8D91",
+      "name": "DOMContentLoaded",
+      "timestamp": 21753.368928
+    },
+    "sessionId": "A78C3DEBF4BFC15BF8FF137C8579648D"
+  },
+  {
+    "receivedAt": "2026-11-28T18:54:41.387Z",
+    "method": "Page.lifecycleEvent",
+    "params": {
+      "frameId": "B310DFB7CD86297B7D9C9254C275A1F9",
+      "loaderId": "58F2A61F5417C04DD089CA240C2D8D91",
+      "name": "load",
+      "timestamp": 21753.370089
+    },
+    "sessionId": "A78C3DEBF4BFC15BF8FF137C8579648D"
+  },
+  {
+    "receivedAt": "2026-11-28T18:54:41.387Z",
+    "method": "Page.lifecycleEvent",
+    "params": {
+      "frameId": "B310DFB7CD86297B7D9C9254C275A1F9",
+      "loaderId": "58F2A61F5417C04DD089CA240C2D8D91",
+      "name": "networkAlmostIdle",
+      "timestamp": 21753.368992
+    },
+    "sessionId": "A78C3DEBF4BFC15BF8FF137C8579648D"
+  },
+  {
+    "receivedAt": "2026-11-28T18:54:41.388Z",
+    "method": "Page.lifecycleEvent",
+    "params": {
+      "frameId": "B310DFB7CD86297B7D9C9254C275A1F9",
+      "loaderId": "58F2A61F5417C04DD089CA240C2D8D91",
+      "name": "networkIdle",
+      "timestamp": 21753.386896
+    },
+    "sessionId": "A78C3DEBF4BFC15BF8FF137C8579648D"
+  },
+  {
+    "receivedAt": "2026-11-28T18:54:41.388Z",
+    "method": "BrowserProtocol.command",
+    "params": {
+      "method": "Page.getFrameTree",
+      "sessionId": "A78C3DEBF4BFC15BF8FF137C8579648D"
+    }
+  },
+  {
+    "receivedAt": "2026-11-28T18:54:41.392Z",
+    "method": "BrowserProtocol.command",
+    "params": {
+      "method": "Runtime.evaluate",
+      "sessionId": "A78C3DEBF4BFC15BF8FF137C8579648D"
+    }
+  },
+  {
+    "receivedAt": "2026-11-28T18:54:41.397Z",
+    "method": "BrowserProtocol.command",
+    "params": {
+      "method": "Target.getTargetInfo",
+      "targetId": "B310DFB7CD86297B7D9C9254C275A1F9"
+    }
+  },
+  {
+    "receivedAt": "2026-11-28T18:54:41.398Z",
+    "method": "BrowserTarget.ready",
+    "params": {
+      "targetId": "B310DFB7CD86297B7D9C9254C275A1F9",
+      "sessionId": "A78C3DEBF4BFC15BF8FF137C8579648D",
+      "requestedUrl": "http://127.0.0.1:52180/",
+      "actualUrl": "http://127.0.0.1:52180/",
+      "loaderId": "58F2A61F5417C04DD089CA240C2D8D91"
+    }
+  },
+  {
+    "receivedAt": "2026-11-28T18:54:41.398Z",
+    "method": "BrowserProtocol.command",
+    "params": {
+      "method": "Browser.getVersion"
+    }
+  },
+  {
+    "receivedAt": "2026-11-28T18:54:41.399Z",
+    "method": "BrowserProtocol.command",
+    "params": {
+      "method": "Runtime.evaluate",
+      "sessionId": "A78C3DEBF4BFC15BF8FF137C8579648D"
+    }
+  },
+  {
+    "receivedAt": "2026-11-28T18:54:41.401Z",
+    "method": "ServiceWorker.workerVersionUpdated",
+    "params": {
+      "versions": [
+        {
+          "versionId": "0",
+          "registrationId": "0",
+          "scriptURL": "chrome-extension://nkeimhogjdpnpccoofpliimaahmaaome/thunk.js",
+          "runningStatus": "starting",
+          "status": "installing",
+          "scriptLastModified": 0,
+          "scriptResponseTime": 0,
+          "controlledClients": [],
+          "targetId": "574043ED3275ABF6FAD1ABEA4F1AAEF5"
+        }
+      ]
+    },
+    "sessionId": "A78C3DEBF4BFC15BF8FF137C8579648D"
+  },
+  {
+    "receivedAt": "2026-11-28T18:54:41.401Z",
+    "method": "ServiceWorker.workerRegistrationUpdated",
+    "params": {
+      "registrations": [
+        {
+          "registrationId": "0",
+          "scopeURL": "chrome-extension://nkeimhogjdpnpccoofpliimaahmaaome/",
+          "isDeleted": false
+        }
+      ]
+    },
+    "sessionId": "A78C3DEBF4BFC15BF8FF137C8579648D"
+  },
+  {
+    "receivedAt": "2026-11-28T18:54:41.401Z",
+    "method": "ServiceWorker.workerVersionUpdated",
+    "params": {
+      "versions": [
+        {
+          "versionId": "0",
+          "registrationId": "0",
+          "scriptURL": "chrome-extension://nkeimhogjdpnpccoofpliimaahmaaome/thunk.js",
+          "runningStatus": "running",
+          "status": "installing",
+          "scriptLastModified": 0,
+          "scriptResponseTime": 0,
+          "controlledClients": [],
+          "targetId": "574043ED3275ABF6FAD1ABEA4F1AAEF5"
+        }
+      ]
+    },
+    "sessionId": "A78C3DEBF4BFC15BF8FF137C8579648D"
+  },
+  {
+    "receivedAt": "2026-11-28T18:54:41.402Z",
+    "method": "ServiceWorker.workerVersionUpdated",
+    "params": {
+      "versions": [
+        {
+          "versionId": "0",
+          "registrationId": "0",
+          "scriptURL": "chrome-extension://nkeimhogjdpnpccoofpliimaahmaaome/thunk.js",
+          "runningStatus": "running",
+          "status": "installed",
+          "scriptLastModified": 0,
+          "scriptResponseTime": 0,
+          "controlledClients": [],
+          "targetId": "574043ED3275ABF6FAD1ABEA4F1AAEF5"
+        }
+      ]
+    },
+    "sessionId": "A78C3DEBF4BFC15BF8FF137C8579648D"
+  },
+  {
+    "receivedAt": "2026-11-28T18:54:41.402Z",
+    "method": "ServiceWorker.workerVersionUpdated",
+    "params": {
+      "versions": [
+        {
+          "versionId": "0",
+          "registrationId": "0",
+          "scriptURL": "chrome-extension://nkeimhogjdpnpccoofpliimaahmaaome/thunk.js",
+          "runningStatus": "running",
+          "status": "activating",
+          "scriptLastModified": 0,
+          "scriptResponseTime": 0,
+          "controlledClients": [],
+          "targetId": "574043ED3275ABF6FAD1ABEA4F1AAEF5"
+        }
+      ]
+    },
+    "sessionId": "A78C3DEBF4BFC15BF8FF137C8579648D"
+  },
+  {
+    "receivedAt": "2026-11-28T18:54:41.403Z",
+    "method": "ServiceWorker.workerVersionUpdated",
+    "params": {
+      "versions": [
+        {
+          "versionId": "0",
+          "registrationId": "0",
+          "scriptURL": "chrome-extension://nkeimhogjdpnpccoofpliimaahmaaome/thunk.js",
+          "runningStatus": "running",
+          "status": "activated",
+          "scriptLastModified": 0,
+          "scriptResponseTime": 0,
+          "controlledClients": [],
+          "targetId": "574043ED3275ABF6FAD1ABEA4F1AAEF5"
+        }
+      ]
+    },
+    "sessionId": "A78C3DEBF4BFC15BF8FF137C8579648D"
+  },
+  {
+    "receivedAt": "2026-11-28T18:54:41.403Z",
+    "method": "ServiceWorker.workerVersionUpdated",
+    "params": {
+      "versions": [
+        {
+          "versionId": "1",
+          "registrationId": "1",
+          "scriptURL": "chrome-extension://admccjkmockfdflocgggjfgdacdodkdf/background.js",
+          "runningStatus": "starting",
+          "status": "installing",
+          "scriptLastModified": 0,
+          "scriptResponseTime": 0,
+          "controlledClients": [],
+          "targetId": "A2036B748539ED5F2177000F180B0A40"
+        }
+      ]
+    },
+    "sessionId": "A78C3DEBF4BFC15BF8FF137C8579648D"
+  },
+  {
+    "receivedAt": "2026-11-28T18:54:41.403Z",
+    "method": "ServiceWorker.workerRegistrationUpdated",
+    "params": {
+      "registrations": [
+        {
+          "registrationId": "1",
+          "scopeURL": "chrome-extension://admccjkmockfdflocgggjfgdacdodkdf/",
+          "isDeleted": false
+        }
+      ]
+    },
+    "sessionId": "A78C3DEBF4BFC15BF8FF137C8579648D"
+  },
+  {
+    "receivedAt": "2026-11-28T18:54:41.403Z",
+    "method": "ServiceWorker.workerVersionUpdated",
+    "params": {
+      "versions": [
+        {
+          "versionId": "1",
+          "registrationId": "1",
+          "scriptURL": "chrome-extension://admccjkmockfdflocgggjfgdacdodkdf/background.js",
+          "runningStatus": "running",
+          "status": "installing",
+          "scriptLastModified": 0,
+          "scriptResponseTime": 0,
+          "controlledClients": [],
+          "targetId": "A2036B748539ED5F2177000F180B0A40"
+        }
+      ]
+    },
+    "sessionId": "A78C3DEBF4BFC15BF8FF137C8579648D"
+  },
+  {
+    "receivedAt": "2026-11-28T18:54:41.403Z",
+    "method": "ServiceWorker.workerVersionUpdated",
+    "params": {
+      "versions": [
+        {
+          "versionId": "1",
+          "registrationId": "1",
+          "scriptURL": "chrome-extension://admccjkmockfdflocgggjfgdacdodkdf/background.js",
+          "runningStatus": "running",
+          "status": "installed",
+          "scriptLastModified": 0,
+          "scriptResponseTime": 0,
+          "controlledClients": [],
+          "targetId": "A2036B748539ED5F2177000F180B0A40"
+        }
+      ]
+    },
+    "sessionId": "A78C3DEBF4BFC15BF8FF137C8579648D"
+  },
+  {
+    "receivedAt": "2026-11-28T18:54:41.403Z",
+    "method": "ServiceWorker.workerVersionUpdated",
+    "params": {
+      "versions": [
+        {
+          "versionId": "1",
+          "registrationId": "1",
+          "scriptURL": "chrome-extension://admccjkmockfdflocgggjfgdacdodkdf/background.js",
+          "runningStatus": "running",
+          "status": "activating",
+          "scriptLastModified": 0,
+          "scriptResponseTime": 0,
+          "controlledClients": [],
+          "targetId": "A2036B748539ED5F2177000F180B0A40"
+        }
+      ]
+    },
+    "sessionId": "A78C3DEBF4BFC15BF8FF137C8579648D"
+  },
+  {
+    "receivedAt": "2026-11-28T18:54:41.404Z",
+    "method": "ServiceWorker.workerVersionUpdated",
+    "params": {
+      "versions": [
+        {
+          "versionId": "1",
+          "registrationId": "1",
+          "scriptURL": "chrome-extension://admccjkmockfdflocgggjfgdacdodkdf/background.js",
+          "runningStatus": "running",
+          "status": "activated",
+          "scriptLastModified": 0,
+          "scriptResponseTime": 0,
+          "controlledClients": [],
+          "targetId": "A2036B748539ED5F2177000F180B0A40"
+        }
+      ]
+    },
+    "sessionId": "A78C3DEBF4BFC15BF8FF137C8579648D"
+  },
+  {
+    "receivedAt": "2026-11-28T18:54:41.407Z",
+    "method": "ServiceWorker.workerVersionUpdated",
+    "params": {
+      "versions": [
+        {
+          "versionId": "2",
+          "registrationId": "2",
+          "scriptURL": "chrome-extension://fignfifoniblkonapihmkfakmlgkbkcf/service_worker.js",
+          "runningStatus": "starting",
+          "status": "installing",
+          "scriptLastModified": 0,
+          "scriptResponseTime": 0,
+          "controlledClients": [],
+          "targetId": "99A299B5E6D37A0865A9F6AF2B5AD330"
+        }
+      ]
+    },
+    "sessionId": "A78C3DEBF4BFC15BF8FF137C8579648D"
+  },
+  {
+    "receivedAt": "2026-11-28T18:54:41.407Z",
+    "method": "ServiceWorker.workerRegistrationUpdated",
+    "params": {
+      "registrations": [
+        {
+          "registrationId": "2",
+          "scopeURL": "chrome-extension://fignfifoniblkonapihmkfakmlgkbkcf/",
+          "isDeleted": false
+        }
+      ]
+    },
+    "sessionId": "A78C3DEBF4BFC15BF8FF137C8579648D"
+  },
+  {
+    "receivedAt": "2026-11-28T18:54:41.408Z",
+    "method": "ServiceWorker.workerVersionUpdated",
+    "params": {
+      "versions": [
+        {
+          "versionId": "2",
+          "registrationId": "2",
+          "scriptURL": "chrome-extension://fignfifoniblkonapihmkfakmlgkbkcf/service_worker.js",
+          "runningStatus": "running",
+          "status": "installing",
+          "scriptLastModified": 0,
+          "scriptResponseTime": 0,
+          "controlledClients": [],
+          "targetId": "99A299B5E6D37A0865A9F6AF2B5AD330"
+        }
+      ]
+    },
+    "sessionId": "A78C3DEBF4BFC15BF8FF137C8579648D"
+  },
+  {
+    "receivedAt": "2026-11-28T18:54:41.408Z",
+    "method": "ServiceWorker.workerVersionUpdated",
+    "params": {
+      "versions": [
+        {
+          "versionId": "2",
+          "registrationId": "2",
+          "scriptURL": "chrome-extension://fignfifoniblkonapihmkfakmlgkbkcf/service_worker.js",
+          "runningStatus": "running",
+          "status": "installed",
+          "scriptLastModified": 0,
+          "scriptResponseTime": 0,
+          "controlledClients": [],
+          "targetId": "99A299B5E6D37A0865A9F6AF2B5AD330"
+        }
+      ]
+    },
+    "sessionId": "A78C3DEBF4BFC15BF8FF137C8579648D"
+  },
+  {
+    "receivedAt": "2026-11-28T18:54:41.408Z",
+    "method": "ServiceWorker.workerVersionUpdated",
+    "params": {
+      "versions": [
+        {
+          "versionId": "2",
+          "registrationId": "2",
+          "scriptURL": "chrome-extension://fignfifoniblkonapihmkfakmlgkbkcf/service_worker.js",
+          "runningStatus": "running",
+          "status": "activating",
+          "scriptLastModified": 0,
+          "scriptResponseTime": 0,
+          "controlledClients": [],
+          "targetId": "99A299B5E6D37A0865A9F6AF2B5AD330"
+        }
+      ]
+    },
+    "sessionId": "A78C3DEBF4BFC15BF8FF137C8579648D"
+  },
+  {
+    "receivedAt": "2026-11-28T18:54:41.415Z",
+    "method": "ServiceWorker.workerVersionUpdated",
+    "params": {
+      "versions": [
+        {
+          "versionId": "2",
+          "registrationId": "2",
+          "scriptURL": "chrome-extension://fignfifoniblkonapihmkfakmlgkbkcf/service_worker.js",
+          "runningStatus": "running",
+          "status": "activated",
+          "scriptLastModified": 0,
+          "scriptResponseTime": 0,
+          "controlledClients": [],
+          "targetId": "99A299B5E6D37A0865A9F6AF2B5AD330"
+        }
+      ]
+    },
+    "sessionId": "A78C3DEBF4BFC15BF8FF137C8579648D"
+  },
+  {
+    "receivedAt": "2026-11-28T18:54:41.663Z",
+    "method": "BrowserProtocol.command",
+    "params": {
+      "method": "Runtime.evaluate",
+      "sessionId": "A78C3DEBF4BFC15BF8FF137C8579648D"
+    }
+  },
+  {
+    "receivedAt": "2026-11-28T18:54:41.837Z",
+    "method": "ServiceWorker.workerVersionUpdated",
+    "params": {
+      "versions": [
+        {
+          "versionId": "3",
+          "registrationId": "3",
+          "scriptURL": "http://127.0.0.1:52180/sw.js",
+          "runningStatus": "running",
+          "status": "installed",
+          "scriptLastModified": 0,
+          "scriptResponseTime": 1795892081.365371,
+          "controlledClients": [],
+          "targetId": "C3EC4CEF51A4B3962B1EB7D359618CB8"
+        }
+      ]
+    },
+    "sessionId": "A78C3DEBF4BFC15BF8FF137C8579648D"
+  },
+  {
+    "receivedAt": "2026-11-28T18:54:41.837Z",
+    "method": "ServiceWorker.workerVersionUpdated",
+    "params": {
+      "versions": [
+        {
+          "versionId": "3",
+          "registrationId": "3",
+          "scriptURL": "http://127.0.0.1:52180/sw.js",
+          "runningStatus": "running",
+          "status": "activating",
+          "scriptLastModified": 0,
+          "scriptResponseTime": 1795892081.365371,
+          "controlledClients": [],
+          "targetId": "C3EC4CEF51A4B3962B1EB7D359618CB8"
+        }
+      ]
+    },
+    "sessionId": "A78C3DEBF4BFC15BF8FF137C8579648D"
+  },
+  {
+    "receivedAt": "2026-11-28T18:54:41.838Z",
+    "method": "ServiceWorker.workerVersionUpdated",
+    "params": {
+      "versions": [
+        {
+          "versionId": "3",
+          "registrationId": "3",
+          "scriptURL": "http://127.0.0.1:52180/sw.js",
+          "runningStatus": "running",
+          "status": "activating",
+          "scriptLastModified": 0,
+          "scriptResponseTime": 1795892081.365371,
+          "controlledClients": [
+            "B310DFB7CD86297B7D9C9254C275A1F9"
+          ],
+          "targetId": "C3EC4CEF51A4B3962B1EB7D359618CB8"
+        }
+      ]
+    },
+    "sessionId": "A78C3DEBF4BFC15BF8FF137C8579648D"
+  },
+  {
+    "receivedAt": "2026-11-28T18:54:41.838Z",
+    "method": "ServiceWorker.workerVersionUpdated",
+    "params": {
+      "versions": [
+        {
+          "versionId": "3",
+          "registrationId": "3",
+          "scriptURL": "http://127.0.0.1:52180/sw.js",
+          "runningStatus": "running",
+          "status": "activated",
+          "scriptLastModified": 0,
+          "scriptResponseTime": 1795892081.365371,
+          "controlledClients": [
+            "B310DFB7CD86297B7D9C9254C275A1F9"
+          ],
+          "targetId": "C3EC4CEF51A4B3962B1EB7D359618CB8"
+        }
+      ]
+    },
+    "sessionId": "A78C3DEBF4BFC15BF8FF137C8579648D"
+  },
+  {
+    "receivedAt": "2026-11-28T18:54:41.928Z",
+    "method": "BrowserProtocol.command",
+    "params": {
+      "method": "Runtime.evaluate",
+      "sessionId": "A78C3DEBF4BFC15BF8FF137C8579648D"
+    }
+  },
+  {
+    "receivedAt": "2026-11-28T18:54:41.929Z",
+    "method": "Page.lifecycleEvent",
+    "params": {
+      "frameId": "B310DFB7CD86297B7D9C9254C275A1F9",
+      "loaderId": "58F2A61F5417C04DD089CA240C2D8D91",
+      "name": "networkAlmostIdle",
+      "timestamp": 21753.368992
+    },
+    "sessionId": "A78C3DEBF4BFC15BF8FF137C8579648D"
+  },
+  {
+    "receivedAt": "2026-11-28T18:54:41.930Z",
+    "method": "Page.lifecycleEvent",
+    "params": {
+      "frameId": "B310DFB7CD86297B7D9C9254C275A1F9",
+      "loaderId": "58F2A61F5417C04DD089CA240C2D8D91",
+      "name": "firstMeaningfulPaint",
+      "timestamp": 21753.387745
+    },
+    "sessionId": "A78C3DEBF4BFC15BF8FF137C8579648D"
+  },
+  {
+    "receivedAt": "2026-11-28T18:54:41.930Z",
+    "method": "Page.lifecycleEvent",
+    "params": {
+      "frameId": "B310DFB7CD86297B7D9C9254C275A1F9",
+      "loaderId": "58F2A61F5417C04DD089CA240C2D8D91",
+      "name": "networkIdle",
+      "timestamp": 21753.386896
+    },
+    "sessionId": "A78C3DEBF4BFC15BF8FF137C8579648D"
+  },
+  {
+    "receivedAt": "2026-11-28T18:54:41.930Z",
+    "method": "BrowserProtocol.command",
+    "params": {
+      "method": "Runtime.evaluate",
+      "sessionId": "A78C3DEBF4BFC15BF8FF137C8579648D"
+    }
+  },
+  {
+    "receivedAt": "2026-11-28T18:54:41.931Z",
+    "method": "BrowserProtocol.command",
+    "params": {
+      "method": "Runtime.evaluate",
+      "sessionId": "A78C3DEBF4BFC15BF8FF137C8579648D"
+    }
+  },
+  {
+    "receivedAt": "2026-11-28T18:54:41.936Z",
+    "method": "Network.requestWillBeSent",
+    "params": {
+      "requestId": "17848.85",
+      "loaderId": "58F2A61F5417C04DD089CA240C2D8D91",
+      "documentURL": "http://127.0.0.1:52180/",
+      "request": {
+        "url": "http://127.0.0.1:52180/release.json",
+        "method": "GET",
+        "headers": {
+          "sec-ch-ua-platform": "\"Windows\"",
+          "Referer": "http://127.0.0.1:52180/",
+          "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+          "sec-ch-ua": "\"Chromium\";v=\"158\", \"Not.A/Brand\";v=\"24\", \"Google Chrome\";v=\"158\"",
+          "sec-ch-ua-mobile": "?0"
+        },
+        "mixedContentType": "none",
+        "initialPriority": "High",
+        "referrerPolicy": "strict-origin-when-cross-origin",
+        "isSameSite": true
+      },
+      "timestamp": 21753.97647,
+      "wallTime": 1795892081.936613,
+      "initiator": {
+        "type": "script",
+        "stack": {
+          "callFrames": [
+            {
+              "functionName": "",
+              "scriptId": "7",
+              "url": "",
+              "lineNumber": 1,
+              "columnNumber": 31
+            },
+            {
+              "functionName": "",
+              "scriptId": "7",
+              "url": "",
+              "lineNumber": 31,
+              "columnNumber": 6
+            }
+          ]
+        }
+      },
+      "redirectHasExtraInfo": false,
+      "type": "Fetch",
+      "frameId": "B310DFB7CD86297B7D9C9254C275A1F9",
+      "hasUserGesture": true
+    },
+    "sessionId": "A78C3DEBF4BFC15BF8FF137C8579648D"
+  },
+  {
+    "receivedAt": "2026-11-28T18:54:41.941Z",
+    "method": "Network.responseReceived",
+    "params": {
+      "requestId": "17848.85",
+      "loaderId": "58F2A61F5417C04DD089CA240C2D8D91",
+      "timestamp": 21753.98087,
+      "type": "Fetch",
+      "response": {
+        "url": "http://127.0.0.1:52180/release.json",
+        "status": 200,
+        "statusText": "OK",
+        "headers": {
+          "Transfer-Encoding": "chunked",
+          "CDN-Cache-Control": "no-store",
+          "Cache-Control": "no-store, no-cache, must-revalidate",
+          "Service-Worker-Allowed": "/",
+          "Connection": "keep-alive",
+          "Keep-Alive": "timeout=5",
+          "Date": "Sat, 28 Nov 2026 18:54:41 GMT",
+          "Content-Type": "application/json; charset=utf-8"
+        },
+        "mimeType": "application/json",
+        "charset": "utf-8",
+        "connectionReused": false,
+        "connectionId": 0,
+        "fromDiskCache": false,
+        "fromServiceWorker": true,
+        "fromPrefetchCache": false,
+        "encodedDataLength": -1,
+        "timing": {
+          "requestTime": 21753.976952,
+          "proxyStart": -1,
+          "proxyEnd": -1,
+          "dnsStart": -1,
+          "dnsEnd": -1,
+          "connectStart": -1,
+          "connectEnd": -1,
+          "sslStart": -1,
+          "sslEnd": -1,
+          "workerStart": 0.003,
+          "workerReady": 0.206,
+          "workerFetchStart": 0.206,
+          "workerRespondWithSettled": 3.576,
+          "sendStart": 0.206,
+          "sendEnd": 0.206,
+          "pushStart": 0,
+          "pushEnd": 0,
+          "receiveHeadersStart": 3.716,
+          "receiveHeadersEnd": 3.716
+        },
+        "serviceWorkerResponseSource": "network",
+        "responseTime": 1795892081939.613,
+        "protocol": "http/1.1",
+        "alternateProtocolUsage": "alternativeJobWonWithoutRace",
+        "securityState": "secure"
+      },
+      "hasExtraInfo": false,
+      "frameId": "B310DFB7CD86297B7D9C9254C275A1F9"
+    },
+    "sessionId": "A78C3DEBF4BFC15BF8FF137C8579648D"
+  },
+  {
+    "receivedAt": "2026-11-28T18:54:41.941Z",
+    "method": "Network.dataReceived",
+    "params": {
+      "requestId": "17848.85",
+      "timestamp": 21753.981247,
+      "dataLength": 7644,
+      "encodedDataLength": 0
+    },
+    "sessionId": "A78C3DEBF4BFC15BF8FF137C8579648D"
+  },
+  {
+    "receivedAt": "2026-11-28T18:54:41.941Z",
+    "method": "Network.loadingFinished",
+    "params": {
+      "requestId": "17848.85",
+      "timestamp": 21753.980742,
+      "encodedDataLength": 0,
+      "encodedBodyLength": 7644
+    },
+    "sessionId": "A78C3DEBF4BFC15BF8FF137C8579648D"
+  },
+  {
+    "receivedAt": "2026-11-28T18:54:41.942Z",
+    "method": "Network.requestWillBeSent",
+    "params": {
+      "requestId": "17848.87",
+      "loaderId": "58F2A61F5417C04DD089CA240C2D8D91",
+      "documentURL": "http://127.0.0.1:52180/",
+      "request": {
+        "url": "http://127.0.0.1:52180/js/progress.js",
+        "method": "GET",
+        "headers": {
+          "sec-ch-ua-platform": "\"Windows\"",
+          "Referer": "http://127.0.0.1:52180/",
+          "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+          "sec-ch-ua": "\"Chromium\";v=\"158\", \"Not.A/Brand\";v=\"24\", \"Google Chrome\";v=\"158\"",
+          "sec-ch-ua-mobile": "?0"
+        },
+        "mixedContentType": "none",
+        "initialPriority": "High",
+        "referrerPolicy": "strict-origin-when-cross-origin",
+        "isSameSite": true
+      },
+      "timestamp": 21753.982074,
+      "wallTime": 1795892081.94217,
+      "initiator": {
+        "type": "script",
+        "stack": {
+          "callFrames": [
+            {
+              "functionName": "",
+              "scriptId": "7",
+              "url": "",
+              "lineNumber": 3,
+              "columnNumber": 39
+            }
+          ]
+        }
+      },
+      "redirectHasExtraInfo": false,
+      "type": "Fetch",
+      "frameId": "B310DFB7CD86297B7D9C9254C275A1F9",
+      "hasUserGesture": true
+    },
+    "sessionId": "A78C3DEBF4BFC15BF8FF137C8579648D"
+  },
+  {
+    "receivedAt": "2026-11-28T18:54:41.943Z",
+    "method": "Network.responseReceived",
+    "params": {
+      "requestId": "17848.87",
+      "loaderId": "58F2A61F5417C04DD089CA240C2D8D91",
+      "timestamp": 21753.983648,
+      "type": "Fetch",
+      "response": {
+        "url": "http://127.0.0.1:52180/js/progress.js",
+        "status": 200,
+        "statusText": "OK",
+        "headers": {
+          "Transfer-Encoding": "chunked",
+          "CDN-Cache-Control": "no-store",
+          "Cache-Control": "no-store, no-cache, must-revalidate",
+          "Service-Worker-Allowed": "/",
+          "Connection": "keep-alive",
+          "Keep-Alive": "timeout=5",
+          "Date": "Sat, 28 Nov 2026 18:54:41 GMT",
+          "Content-Type": "application/javascript; charset=utf-8"
+        },
+        "mimeType": "application/javascript",
+        "charset": "utf-8",
+        "connectionReused": false,
+        "connectionId": 0,
+        "fromDiskCache": true,
+        "fromServiceWorker": true,
+        "fromPrefetchCache": false,
+        "encodedDataLength": 0,
+        "timing": {
+          "requestTime": 21753.98236,
+          "proxyStart": -1,
+          "proxyEnd": -1,
+          "dnsStart": -1,
+          "dnsEnd": -1,
+          "connectStart": -1,
+          "connectEnd": -1,
+          "sslStart": -1,
+          "sslEnd": -1,
+          "workerStart": 0.001,
+          "workerReady": 0.098,
+          "workerFetchStart": 0.098,
+          "workerRespondWithSettled": 1.062,
+          "sendStart": 0.098,
+          "sendEnd": 0.098,
+          "pushStart": 0,
+          "pushEnd": 0,
+          "receiveHeadersStart": 1.137,
+          "receiveHeadersEnd": 1.137
+        },
+        "serviceWorkerResponseSource": "cache-storage",
+        "responseTime": 1795892081486.101,
+        "cacheStorageCacheName": "gym-tracker-v2.7.0",
+        "protocol": "http/1.1",
+        "alternateProtocolUsage": "alternativeJobWonWithoutRace",
+        "securityState": "secure"
+      },
+      "hasExtraInfo": false,
+      "frameId": "B310DFB7CD86297B7D9C9254C275A1F9"
+    },
+    "sessionId": "A78C3DEBF4BFC15BF8FF137C8579648D"
+  },
+  {
+    "receivedAt": "2026-11-28T18:54:41.943Z",
+    "method": "Network.dataReceived",
+    "params": {
+      "requestId": "17848.87",
+      "timestamp": 21753.983801,
+      "dataLength": 36912,
+      "encodedDataLength": 0
+    },
+    "sessionId": "A78C3DEBF4BFC15BF8FF137C8579648D"
+  },
+  {
+    "receivedAt": "2026-11-28T18:54:41.943Z",
+    "method": "Network.loadingFinished",
+    "params": {
+      "requestId": "17848.87",
+      "timestamp": 21753.983545,
+      "encodedDataLength": 0,
+      "encodedBodyLength": 36912
+    },
+    "sessionId": "A78C3DEBF4BFC15BF8FF137C8579648D"
+  },
+  {
+    "receivedAt": "2026-11-28T18:54:41.946Z",
+    "method": "BrowserProtocol.command",
+    "params": {
+      "method": "Runtime.evaluate",
+      "sessionId": "A78C3DEBF4BFC15BF8FF137C8579648D"
+    }
+  },
+  {
+    "receivedAt": "2026-11-28T18:54:43.349Z",
+    "method": "ServiceWorker.workerVersionUpdated",
+    "params": {
+      "versions": [
+        {
+          "versionId": "4",
+          "registrationId": "3",
+          "scriptURL": "http://127.0.0.1:52180/sw.js",
+          "runningStatus": "stopped",
+          "status": "new",
+          "scriptLastModified": 0,
+          "scriptResponseTime": 0,
+          "controlledClients": []
+        }
+      ]
+    },
+    "sessionId": "A78C3DEBF4BFC15BF8FF137C8579648D"
+  },
+  {
+    "receivedAt": "2026-11-28T18:54:43.349Z",
+    "method": "ServiceWorker.workerVersionUpdated",
+    "params": {
+      "versions": [
+        {
+          "versionId": "4",
+          "registrationId": "3",
+          "scriptURL": "http://127.0.0.1:52180/sw.js",
+          "runningStatus": "starting",
+          "status": "new",
+          "scriptLastModified": 0,
+          "scriptResponseTime": 0,
+          "controlledClients": []
+        }
+      ]
+    },
+    "sessionId": "A78C3DEBF4BFC15BF8FF137C8579648D"
+  },
+  {
+    "receivedAt": "2026-11-28T18:54:43.350Z",
+    "method": "ServiceWorker.workerVersionUpdated",
+    "params": {
+      "versions": [
+        {
+          "versionId": "4",
+          "registrationId": "3",
+          "scriptURL": "http://127.0.0.1:52180/sw.js",
+          "runningStatus": "starting",
+          "status": "new",
+          "scriptLastModified": 0,
+          "scriptResponseTime": 0,
+          "controlledClients": [],
+          "targetId": "E2ED3474E1AA5EC3618F36E497DFE3B1"
+        }
+      ]
+    },
+    "sessionId": "A78C3DEBF4BFC15BF8FF137C8579648D"
+  },
+  {
+    "receivedAt": "2026-11-28T18:54:43.353Z",
+    "method": "ServiceWorker.workerVersionUpdated",
+    "params": {
+      "versions": [
+        {
+          "versionId": "4",
+          "registrationId": "3",
+          "scriptURL": "http://127.0.0.1:52180/sw.js",
+          "runningStatus": "starting",
+          "status": "new",
+          "scriptLastModified": 0,
+          "scriptResponseTime": 1795892083.346314,
+          "controlledClients": [],
+          "targetId": "E2ED3474E1AA5EC3618F36E497DFE3B1"
+        }
+      ]
+    },
+    "sessionId": "A78C3DEBF4BFC15BF8FF137C8579648D"
+  },
+  {
+    "receivedAt": "2026-11-28T18:54:43.356Z",
+    "method": "ServiceWorker.workerVersionUpdated",
+    "params": {
+      "versions": [
+        {
+          "versionId": "4",
+          "registrationId": "3",
+          "scriptURL": "http://127.0.0.1:52180/sw.js",
+          "runningStatus": "starting",
+          "status": "installing",
+          "scriptLastModified": 0,
+          "scriptResponseTime": 1795892083.346314,
+          "controlledClients": [],
+          "targetId": "E2ED3474E1AA5EC3618F36E497DFE3B1"
+        }
+      ]
+    },
+    "sessionId": "A78C3DEBF4BFC15BF8FF137C8579648D"
+  },
+  {
+    "receivedAt": "2026-11-28T18:54:43.356Z",
+    "method": "ServiceWorker.workerVersionUpdated",
+    "params": {
+      "versions": [
+        {
+          "versionId": "4",
+          "registrationId": "3",
+          "scriptURL": "http://127.0.0.1:52180/sw.js",
+          "runningStatus": "running",
+          "status": "installing",
+          "scriptLastModified": 0,
+          "scriptResponseTime": 1795892083.346314,
+          "controlledClients": [],
+          "targetId": "E2ED3474E1AA5EC3618F36E497DFE3B1"
+        }
+      ]
+    },
+    "sessionId": "A78C3DEBF4BFC15BF8FF137C8579648D"
+  },
+  {
+    "receivedAt": "2026-11-28T18:54:43.357Z",
+    "method": "BrowserProtocol.command",
+    "params": {
+      "method": "Runtime.evaluate",
+      "sessionId": "A78C3DEBF4BFC15BF8FF137C8579648D"
+    }
+  },
+  {
+    "receivedAt": "2026-11-28T18:54:43.621Z",
+    "method": "BrowserProtocol.command",
+    "params": {
+      "method": "Runtime.evaluate",
+      "sessionId": "A78C3DEBF4BFC15BF8FF137C8579648D"
+    }
+  },
+  {
+    "receivedAt": "2026-11-28T18:54:43.804Z",
+    "method": "ServiceWorker.workerVersionUpdated",
+    "params": {
+      "versions": [
+        {
+          "versionId": "4",
+          "registrationId": "3",
+          "scriptURL": "http://127.0.0.1:52180/sw.js",
+          "runningStatus": "running",
+          "status": "installed",
+          "scriptLastModified": 0,
+          "scriptResponseTime": 1795892083.346314,
+          "controlledClients": [],
+          "targetId": "E2ED3474E1AA5EC3618F36E497DFE3B1"
+        }
+      ]
+    },
+    "sessionId": "A78C3DEBF4BFC15BF8FF137C8579648D"
+  },
+  {
+    "receivedAt": "2026-11-28T18:54:43.886Z",
+    "method": "BrowserProtocol.command",
+    "params": {
+      "method": "Runtime.evaluate",
+      "sessionId": "A78C3DEBF4BFC15BF8FF137C8579648D"
+    }
+  },
+  {
+    "receivedAt": "2026-11-28T18:54:43.888Z",
+    "method": "BrowserProtocol.command",
+    "params": {
+      "method": "Runtime.evaluate",
+      "sessionId": "A78C3DEBF4BFC15BF8FF137C8579648D"
+    }
+  },
+  {
+    "receivedAt": "2026-11-28T18:54:43.889Z",
+    "method": "Network.requestWillBeSent",
+    "params": {
+      "requestId": "17848.170",
+      "loaderId": "58F2A61F5417C04DD089CA240C2D8D91",
+      "documentURL": "http://127.0.0.1:52180/",
+      "request": {
+        "url": "http://127.0.0.1:52180/release.json",
+        "method": "GET",
+        "headers": {
+          "sec-ch-ua-platform": "\"Windows\"",
+          "Referer": "http://127.0.0.1:52180/",
+          "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+          "sec-ch-ua": "\"Chromium\";v=\"158\", \"Not.A/Brand\";v=\"24\", \"Google Chrome\";v=\"158\"",
+          "sec-ch-ua-mobile": "?0"
+        },
+        "mixedContentType": "none",
+        "initialPriority": "High",
+        "referrerPolicy": "strict-origin-when-cross-origin",
+        "isSameSite": true
+      },
+      "timestamp": 21755.929445,
+      "wallTime": 1795892083.889538,
+      "initiator": {
+        "type": "script",
+        "stack": {
+          "callFrames": [
+            {
+              "functionName": "",
+              "scriptId": "7",
+              "url": "",
+              "lineNumber": 1,
+              "columnNumber": 31
+            },
+            {
+              "functionName": "",
+              "scriptId": "7",
+              "url": "",
+              "lineNumber": 31,
+              "columnNumber": 6
+            }
+          ]
+        }
+      },
+      "redirectHasExtraInfo": false,
+      "type": "Fetch",
+      "frameId": "B310DFB7CD86297B7D9C9254C275A1F9",
+      "hasUserGesture": true
+    },
+    "sessionId": "A78C3DEBF4BFC15BF8FF137C8579648D"
+  },
+  {
+    "receivedAt": "2026-11-28T18:54:43.894Z",
+    "method": "Network.responseReceived",
+    "params": {
+      "requestId": "17848.170",
+      "loaderId": "58F2A61F5417C04DD089CA240C2D8D91",
+      "timestamp": 21755.933842,
+      "type": "Fetch",
+      "response": {
+        "url": "http://127.0.0.1:52180/release.json",
+        "status": 200,
+        "statusText": "OK",
+        "headers": {
+          "Transfer-Encoding": "chunked",
+          "CDN-Cache-Control": "no-store",
+          "Cache-Control": "no-store, no-cache, must-revalidate",
+          "Service-Worker-Allowed": "/",
+          "Connection": "keep-alive",
+          "Keep-Alive": "timeout=5",
+          "Date": "Sat, 28 Nov 2026 18:54:43 GMT",
+          "Content-Type": "application/json; charset=utf-8"
+        },
+        "mimeType": "application/json",
+        "charset": "utf-8",
+        "connectionReused": false,
+        "connectionId": 0,
+        "fromDiskCache": false,
+        "fromServiceWorker": true,
+        "fromPrefetchCache": false,
+        "encodedDataLength": -1,
+        "timing": {
+          "requestTime": 21755.929683,
+          "proxyStart": -1,
+          "proxyEnd": -1,
+          "dnsStart": -1,
+          "dnsEnd": -1,
+          "connectStart": -1,
+          "connectEnd": -1,
+          "sslStart": -1,
+          "sslEnd": -1,
+          "workerStart": 0.001,
+          "workerReady": 0.117,
+          "workerFetchStart": 0.117,
+          "workerRespondWithSettled": 3.799,
+          "sendStart": 0.117,
+          "sendEnd": 0.117,
+          "pushStart": 0,
+          "pushEnd": 0,
+          "receiveHeadersStart": 3.91,
+          "receiveHeadersEnd": 3.91
+        },
+        "serviceWorkerResponseSource": "network",
+        "responseTime": 1795892083892.751,
+        "protocol": "http/1.1",
+        "alternateProtocolUsage": "alternativeJobWonWithoutRace",
+        "securityState": "secure"
+      },
+      "hasExtraInfo": false,
+      "frameId": "B310DFB7CD86297B7D9C9254C275A1F9"
+    },
+    "sessionId": "A78C3DEBF4BFC15BF8FF137C8579648D"
+  },
+  {
+    "receivedAt": "2026-11-28T18:54:43.894Z",
+    "method": "Network.dataReceived",
+    "params": {
+      "requestId": "17848.170",
+      "timestamp": 21755.934086,
+      "dataLength": 7644,
+      "encodedDataLength": 0
+    },
+    "sessionId": "A78C3DEBF4BFC15BF8FF137C8579648D"
+  },
+  {
+    "receivedAt": "2026-11-28T18:54:43.894Z",
+    "method": "Network.loadingFinished",
+    "params": {
+      "requestId": "17848.170",
+      "timestamp": 21755.933689,
+      "encodedDataLength": 0,
+      "encodedBodyLength": 7644
+    },
+    "sessionId": "A78C3DEBF4BFC15BF8FF137C8579648D"
+  },
+  {
+    "receivedAt": "2026-11-28T18:54:43.894Z",
+    "method": "Network.requestWillBeSent",
+    "params": {
+      "requestId": "17848.172",
+      "loaderId": "58F2A61F5417C04DD089CA240C2D8D91",
+      "documentURL": "http://127.0.0.1:52180/",
+      "request": {
+        "url": "http://127.0.0.1:52180/js/progress.js",
+        "method": "GET",
+        "headers": {
+          "sec-ch-ua-platform": "\"Windows\"",
+          "Referer": "http://127.0.0.1:52180/",
+          "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+          "sec-ch-ua": "\"Chromium\";v=\"158\", \"Not.A/Brand\";v=\"24\", \"Google Chrome\";v=\"158\"",
+          "sec-ch-ua-mobile": "?0"
+        },
+        "mixedContentType": "none",
+        "initialPriority": "High",
+        "referrerPolicy": "strict-origin-when-cross-origin",
+        "isSameSite": true
+      },
+      "timestamp": 21755.934895,
+      "wallTime": 1795892083.895004,
+      "initiator": {
+        "type": "script",
+        "stack": {
+          "callFrames": [
+            {
+              "functionName": "",
+              "scriptId": "7",
+              "url": "",
+              "lineNumber": 3,
+              "columnNumber": 39
+            }
+          ]
+        }
+      },
+      "redirectHasExtraInfo": false,
+      "type": "Fetch",
+      "frameId": "B310DFB7CD86297B7D9C9254C275A1F9",
+      "hasUserGesture": true
+    },
+    "sessionId": "A78C3DEBF4BFC15BF8FF137C8579648D"
+  },
+  {
+    "receivedAt": "2026-11-28T18:54:43.896Z",
+    "method": "Network.responseReceived",
+    "params": {
+      "requestId": "17848.172",
+      "loaderId": "58F2A61F5417C04DD089CA240C2D8D91",
+      "timestamp": 21755.936833,
+      "type": "Fetch",
+      "response": {
+        "url": "http://127.0.0.1:52180/js/progress.js",
+        "status": 200,
+        "statusText": "OK",
+        "headers": {
+          "Transfer-Encoding": "chunked",
+          "CDN-Cache-Control": "no-store",
+          "Cache-Control": "no-store, no-cache, must-revalidate",
+          "Service-Worker-Allowed": "/",
+          "Connection": "keep-alive",
+          "Keep-Alive": "timeout=5",
+          "Date": "Sat, 28 Nov 2026 18:54:41 GMT",
+          "Content-Type": "application/javascript; charset=utf-8"
+        },
+        "mimeType": "application/javascript",
+        "charset": "utf-8",
+        "connectionReused": false,
+        "connectionId": 0,
+        "fromDiskCache": true,
+        "fromServiceWorker": true,
+        "fromPrefetchCache": false,
+        "encodedDataLength": 0,
+        "timing": {
+          "requestTime": 21755.935198,
+          "proxyStart": -1,
+          "proxyEnd": -1,
+          "dnsStart": -1,
+          "dnsEnd": -1,
+          "connectStart": -1,
+          "connectEnd": -1,
+          "sslStart": -1,
+          "sslEnd": -1,
+          "workerStart": 0.001,
+          "workerReady": 0.138,
+          "workerFetchStart": 0.138,
+          "workerRespondWithSettled": 1.373,
+          "sendStart": 0.138,
+          "sendEnd": 0.138,
+          "pushStart": 0,
+          "pushEnd": 0,
+          "receiveHeadersStart": 1.483,
+          "receiveHeadersEnd": 1.483
+        },
+        "serviceWorkerResponseSource": "cache-storage",
+        "responseTime": 1795892081486.101,
+        "cacheStorageCacheName": "gym-tracker-v2.7.0",
+        "protocol": "http/1.1",
+        "alternateProtocolUsage": "alternativeJobWonWithoutRace",
+        "securityState": "secure"
+      },
+      "hasExtraInfo": false,
+      "frameId": "B310DFB7CD86297B7D9C9254C275A1F9"
+    },
+    "sessionId": "A78C3DEBF4BFC15BF8FF137C8579648D"
+  },
+  {
+    "receivedAt": "2026-11-28T18:54:43.896Z",
+    "method": "Network.dataReceived",
+    "params": {
+      "requestId": "17848.172",
+      "timestamp": 21755.937041,
+      "dataLength": 36912,
+      "encodedDataLength": 0
+    },
+    "sessionId": "A78C3DEBF4BFC15BF8FF137C8579648D"
+  },
+  {
+    "receivedAt": "2026-11-28T18:54:43.897Z",
+    "method": "Network.loadingFinished",
+    "params": {
+      "requestId": "17848.172",
+      "timestamp": 21755.936738,
+      "encodedDataLength": 0,
+      "encodedBodyLength": 36912
+    },
+    "sessionId": "A78C3DEBF4BFC15BF8FF137C8579648D"
+  },
+  {
+    "receivedAt": "2026-11-28T18:54:43.898Z",
+    "method": "BrowserProtocol.command",
+    "params": {
+      "method": "Emulation.setDeviceMetricsOverride",
+      "sessionId": "A78C3DEBF4BFC15BF8FF137C8579648D"
+    }
+  },
+  {
+    "receivedAt": "2026-11-28T18:54:43.900Z",
+    "method": "Page.frameResized",
+    "params": {},
+    "sessionId": "A78C3DEBF4BFC15BF8FF137C8579648D"
+  },
+  {
+    "receivedAt": "2026-11-28T18:54:43.900Z",
+    "method": "BrowserProtocol.command",
+    "params": {
+      "method": "Page.captureScreenshot",
+      "sessionId": "A78C3DEBF4BFC15BF8FF137C8579648D"
+    }
+  },
+  {
+    "receivedAt": "2026-11-28T18:54:43.903Z",
+    "method": "Page.frameResized",
+    "params": {},
+    "sessionId": "A78C3DEBF4BFC15BF8FF137C8579648D"
+  },
+  {
+    "receivedAt": "2026-11-28T18:54:43.903Z",
+    "method": "Page.frameResized",
+    "params": {},
+    "sessionId": "A78C3DEBF4BFC15BF8FF137C8579648D"
+  },
+  {
+    "receivedAt": "2026-11-28T18:54:43.951Z",
+    "method": "BrowserProtocol.command",
+    "params": {
+      "method": "Runtime.evaluate",
+      "sessionId": "A78C3DEBF4BFC15BF8FF137C8579648D"
+    }
+  },
+  {
+    "receivedAt": "2026-11-28T18:54:43.952Z",
+    "method": "BrowserProtocol.command",
+    "params": {
+      "method": "Input.dispatchMouseEvent",
+      "sessionId": "A78C3DEBF4BFC15BF8FF137C8579648D"
+    }
+  },
+  {
+    "receivedAt": "2026-11-28T18:54:43.953Z",
+    "method": "BrowserProtocol.command",
+    "params": {
+      "method": "Input.dispatchMouseEvent",
+      "sessionId": "A78C3DEBF4BFC15BF8FF137C8579648D"
+    }
+  },
+  {
+    "receivedAt": "2026-11-28T18:54:43.955Z",
+    "method": "BrowserProtocol.command",
+    "params": {
+      "method": "Runtime.evaluate",
+      "sessionId": "A78C3DEBF4BFC15BF8FF137C8579648D"
+    }
+  },
+  {
+    "receivedAt": "2026-11-28T18:54:43.955Z",
+    "method": "ServiceWorker.workerVersionUpdated",
+    "params": {
+      "versions": [
+        {
+          "versionId": "3",
+          "registrationId": "3",
+          "scriptURL": "http://127.0.0.1:52180/sw.js",
+          "runningStatus": "stopping",
+          "status": "activated",
+          "scriptLastModified": 0,
+          "scriptResponseTime": 1795892081.365371,
+          "controlledClients": [
+            "B310DFB7CD86297B7D9C9254C275A1F9"
+          ],
+          "targetId": "C3EC4CEF51A4B3962B1EB7D359618CB8"
+        }
+      ]
+    },
+    "sessionId": "A78C3DEBF4BFC15BF8FF137C8579648D"
+  },
+  {
+    "receivedAt": "2026-11-28T18:54:43.961Z",
+    "method": "ServiceWorker.workerVersionUpdated",
+    "params": {
+      "versions": [
+        {
+          "versionId": "3",
+          "registrationId": "3",
+          "scriptURL": "http://127.0.0.1:52180/sw.js",
+          "runningStatus": "stopped",
+          "status": "activated",
+          "scriptLastModified": 0,
+          "scriptResponseTime": 1795892081.365371,
+          "controlledClients": [
+            "B310DFB7CD86297B7D9C9254C275A1F9"
+          ]
+        }
+      ]
+    },
+    "sessionId": "A78C3DEBF4BFC15BF8FF137C8579648D"
+  },
+  {
+    "receivedAt": "2026-11-28T18:54:43.962Z",
+    "method": "ServiceWorker.workerVersionUpdated",
+    "params": {
+      "versions": [
+        {
+          "versionId": "3",
+          "registrationId": "3",
+          "scriptURL": "http://127.0.0.1:52180/sw.js",
+          "runningStatus": "stopped",
+          "status": "redundant",
+          "scriptLastModified": 0,
+          "scriptResponseTime": 1795892081.365371,
+          "controlledClients": [
+            "B310DFB7CD86297B7D9C9254C275A1F9"
+          ]
+        }
+      ]
+    },
+    "sessionId": "A78C3DEBF4BFC15BF8FF137C8579648D"
+  },
+  {
+    "receivedAt": "2026-11-28T18:54:43.962Z",
+    "method": "ServiceWorker.workerVersionUpdated",
+    "params": {
+      "versions": [
+        {
+          "versionId": "4",
+          "registrationId": "3",
+          "scriptURL": "http://127.0.0.1:52180/sw.js",
+          "runningStatus": "running",
+          "status": "activating",
+          "scriptLastModified": 0,
+          "scriptResponseTime": 1795892083.346314,
+          "controlledClients": [],
+          "targetId": "E2ED3474E1AA5EC3618F36E497DFE3B1"
+        }
+      ]
+    },
+    "sessionId": "A78C3DEBF4BFC15BF8FF137C8579648D"
+  },
+  {
+    "receivedAt": "2026-11-28T18:54:43.962Z",
+    "method": "ServiceWorker.workerVersionUpdated",
+    "params": {
+      "versions": [
+        {
+          "versionId": "4",
+          "registrationId": "3",
+          "scriptURL": "http://127.0.0.1:52180/sw.js",
+          "runningStatus": "running",
+          "status": "activating",
+          "scriptLastModified": 0,
+          "scriptResponseTime": 1795892083.346314,
+          "controlledClients": [
+            "B310DFB7CD86297B7D9C9254C275A1F9"
+          ],
+          "targetId": "E2ED3474E1AA5EC3618F36E497DFE3B1"
+        }
+      ]
+    },
+    "sessionId": "A78C3DEBF4BFC15BF8FF137C8579648D"
+  },
+  {
+    "receivedAt": "2026-11-28T18:54:43.962Z",
+    "method": "Page.frameScheduledNavigation",
+    "params": {
+      "frameId": "B310DFB7CD86297B7D9C9254C275A1F9",
+      "delay": 0,
+      "reason": "reload",
+      "url": "http://127.0.0.1:52180/"
+    },
+    "sessionId": "A78C3DEBF4BFC15BF8FF137C8579648D"
+  },
+  {
+    "receivedAt": "2026-11-28T18:54:43.962Z",
+    "method": "Page.frameRequestedNavigation",
+    "params": {
+      "frameId": "B310DFB7CD86297B7D9C9254C275A1F9",
+      "reason": "reload",
+      "url": "http://127.0.0.1:52180/",
+      "disposition": "currentTab"
+    },
+    "sessionId": "A78C3DEBF4BFC15BF8FF137C8579648D"
+  },
+  {
+    "receivedAt": "2026-11-28T18:54:43.965Z",
+    "method": "Page.frameStartedNavigating",
+    "params": {
+      "frameId": "B310DFB7CD86297B7D9C9254C275A1F9",
+      "url": "http://127.0.0.1:52180/",
+      "loaderId": "E0CC97150D147D7AE2AD70691F8CA4BA",
+      "navigationType": "reload"
+    },
+    "sessionId": "A78C3DEBF4BFC15BF8FF137C8579648D"
+  },
+  {
+    "receivedAt": "2026-11-28T18:54:43.966Z",
+    "method": "Page.frameStartedLoading",
+    "params": {
+      "frameId": "B310DFB7CD86297B7D9C9254C275A1F9"
+    },
+    "sessionId": "A78C3DEBF4BFC15BF8FF137C8579648D"
+  },
+  {
+    "receivedAt": "2026-11-28T18:54:43.966Z",
+    "method": "Network.requestWillBeSent",
+    "params": {
+      "requestId": "E0CC97150D147D7AE2AD70691F8CA4BA",
+      "loaderId": "E0CC97150D147D7AE2AD70691F8CA4BA",
+      "documentURL": "http://127.0.0.1:52180/",
+      "request": {
+        "url": "http://127.0.0.1:52180/",
+        "method": "GET",
+        "headers": {
+          "Referer": "http://127.0.0.1:52180/",
+          "Upgrade-Insecure-Requests": "1",
+          "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+          "sec-ch-ua": "\"Chromium\";v=\"158\", \"Not.A/Brand\";v=\"24\", \"Google Chrome\";v=\"158\"",
+          "sec-ch-ua-mobile": "?0",
+          "sec-ch-ua-platform": "\"Windows\""
+        },
+        "mixedContentType": "none",
+        "initialPriority": "VeryHigh",
+        "referrerPolicy": "strict-origin-when-cross-origin",
+        "isSameSite": true
+      },
+      "timestamp": 21756.007128,
+      "wallTime": 1795892083.967222,
+      "initiator": {
+        "type": "script",
+        "stack": {
+          "callFrames": [
+            {
+              "functionName": "",
+              "scriptId": "3",
+              "url": "http://127.0.0.1:52180/",
+              "lineNumber": 70,
+              "columnNumber": 22
+            }
+          ]
+        }
+      },
+      "redirectHasExtraInfo": false,
+      "type": "Document",
+      "frameId": "B310DFB7CD86297B7D9C9254C275A1F9",
+      "hasUserGesture": true
+    },
+    "sessionId": "A78C3DEBF4BFC15BF8FF137C8579648D"
+  },
+  {
+    "receivedAt": "2026-11-28T18:54:43.967Z",
+    "method": "Page.frameClearedScheduledNavigation",
+    "params": {
+      "frameId": "B310DFB7CD86297B7D9C9254C275A1F9"
+    },
+    "sessionId": "A78C3DEBF4BFC15BF8FF137C8579648D"
+  },
+  {
+    "receivedAt": "2026-11-28T18:54:44.213Z",
+    "method": "BrowserProtocol.command",
+    "params": {
+      "method": "Runtime.evaluate",
+      "sessionId": "A78C3DEBF4BFC15BF8FF137C8579648D"
+    }
+  },
+  {
+    "receivedAt": "2026-11-28T18:54:44.979Z",
+    "method": "ServiceWorker.workerVersionUpdated",
+    "params": {
+      "versions": [
+        {
+          "versionId": "4",
+          "registrationId": "3",
+          "scriptURL": "http://127.0.0.1:52180/sw.js",
+          "runningStatus": "running",
+          "status": "activated",
+          "scriptLastModified": 0,
+          "scriptResponseTime": 1795892083.346314,
+          "controlledClients": [
+            "B310DFB7CD86297B7D9C9254C275A1F9"
+          ],
+          "targetId": "E2ED3474E1AA5EC3618F36E497DFE3B1"
+        }
+      ]
+    },
+    "sessionId": "A78C3DEBF4BFC15BF8FF137C8579648D"
+  },
+  {
+    "receivedAt": "2026-11-28T18:54:44.979Z",
+    "method": "ServiceWorker.workerVersionUpdated",
+    "params": {
+      "versions": [
+        {
+          "versionId": "4",
+          "registrationId": "3",
+          "scriptURL": "http://127.0.0.1:52180/sw.js",
+          "runningStatus": "running",
+          "status": "activated",
+          "scriptLastModified": 0,
+          "scriptResponseTime": 1795892083.346314,
+          "controlledClients": [
+            "B310DFB7CD86297B7D9C9254C275A1F9"
+          ],
+          "targetId": "E2ED3474E1AA5EC3618F36E497DFE3B1"
+        }
+      ]
+    },
+    "sessionId": "A78C3DEBF4BFC15BF8FF137C8579648D"
+  },
+  {
+    "receivedAt": "2026-11-28T18:54:44.981Z",
+    "method": "Network.responseReceived",
+    "params": {
+      "requestId": "E0CC97150D147D7AE2AD70691F8CA4BA",
+      "loaderId": "E0CC97150D147D7AE2AD70691F8CA4BA",
+      "timestamp": 21757.021605,
+      "type": "Document",
+      "response": {
+        "url": "http://127.0.0.1:52180/",
+        "status": 200,
+        "statusText": "OK",
+        "headers": {
+          "CDN-Cache-Control": "no-store",
+          "Cache-Control": "no-store, no-cache, must-revalidate",
+          "Connection": "keep-alive",
+          "Content-Type": "text/html; charset=utf-8",
+          "Date": "Sat, 28 Nov 2026 18:54:43 GMT",
+          "Keep-Alive": "timeout=5",
+          "Service-Worker-Allowed": "/",
+          "Transfer-Encoding": "chunked"
+        },
+        "mimeType": "text/html",
+        "charset": "utf-8",
+        "connectionReused": false,
+        "connectionId": 0,
+        "remoteIPAddress": "",
+        "remotePort": 0,
+        "fromDiskCache": true,
+        "fromServiceWorker": true,
+        "fromPrefetchCache": false,
+        "encodedDataLength": 0,
+        "timing": {
+          "requestTime": 21757.018938,
+          "proxyStart": -1,
+          "proxyEnd": -1,
+          "dnsStart": -1,
+          "dnsEnd": -1,
+          "connectStart": -1,
+          "connectEnd": -1,
+          "sslStart": -1,
+          "sslEnd": -1,
+          "workerStart": -1,
+          "workerReady": -1,
+          "workerFetchStart": 0.496,
+          "workerRespondWithSettled": 1.811,
+          "sendStart": 0.496,
+          "sendEnd": 0.496,
+          "pushStart": 0,
+          "pushEnd": 0,
+          "receiveHeadersStart": 2.054,
+          "receiveHeadersEnd": 2.054
+        },
+        "serviceWorkerResponseSource": "cache-storage",
+        "responseTime": 1795892083371.05,
+        "cacheStorageCacheName": "gym-tracker-v2.7.1",
+        "protocol": "http/1.1",
+        "alternateProtocolUsage": "alternativeJobWonWithoutRace",
+        "securityState": "secure"
+      },
+      "hasExtraInfo": false,
+      "frameId": "B310DFB7CD86297B7D9C9254C275A1F9"
+    },
+    "sessionId": "A78C3DEBF4BFC15BF8FF137C8579648D"
+  },
+  {
+    "receivedAt": "2026-11-28T18:54:44.983Z",
+    "method": "Runtime.executionContextsCleared",
+    "params": {},
+    "sessionId": "A78C3DEBF4BFC15BF8FF137C8579648D"
+  },
+  {
+    "receivedAt": "2026-11-28T18:54:44.984Z",
+    "method": "ServiceWorker.workerVersionUpdated",
+    "params": {
+      "versions": [
+        {
+          "versionId": "4",
+          "registrationId": "3",
+          "scriptURL": "http://127.0.0.1:52180/sw.js",
+          "runningStatus": "running",
+          "status": "activated",
+          "scriptLastModified": 0,
+          "scriptResponseTime": 1795892083.346314,
+          "controlledClients": [],
+          "targetId": "E2ED3474E1AA5EC3618F36E497DFE3B1"
+        }
+      ]
+    },
+    "sessionId": "A78C3DEBF4BFC15BF8FF137C8579648D"
+  },
+  {
+    "receivedAt": "2026-11-28T18:54:44.985Z",
+    "method": "Page.lifecycleEvent",
+    "params": {
+      "frameId": "B310DFB7CD86297B7D9C9254C275A1F9",
+      "loaderId": "E0CC97150D147D7AE2AD70691F8CA4BA",
+      "name": "init",
+      "timestamp": 21757.025667
+    },
+    "sessionId": "A78C3DEBF4BFC15BF8FF137C8579648D"
+  },
+  {
+    "receivedAt": "2026-11-28T18:54:44.985Z",
+    "method": "Runtime.executionContextsCleared",
+    "params": {},
+    "sessionId": "A78C3DEBF4BFC15BF8FF137C8579648D"
+  },
+  {
+    "receivedAt": "2026-11-28T18:54:44.985Z",
+    "method": "Page.frameNavigated",
+    "params": {
+      "frame": {
+        "id": "B310DFB7CD86297B7D9C9254C275A1F9",
+        "loaderId": "E0CC97150D147D7AE2AD70691F8CA4BA",
+        "url": "http://127.0.0.1:52180/",
+        "domainAndRegistry": "",
+        "securityOrigin": "http://127.0.0.1:52180",
+        "securityOriginDetails": {
+          "isLocalhost": true
+        },
+        "mimeType": "text/html",
+        "adFrameStatus": {
+          "adFrameType": "none"
+        },
+        "secureContextType": "SecureLocalhost",
+        "crossOriginIsolatedContextType": "NotIsolated",
+        "gatedAPIFeatures": []
+      },
+      "type": "Navigation"
+    },
+    "sessionId": "A78C3DEBF4BFC15BF8FF137C8579648D"
+  },
+  {
+    "receivedAt": "2026-11-28T18:54:44.989Z",
+    "method": "Network.policyUpdated",
+    "params": {},
+    "sessionId": "A78C3DEBF4BFC15BF8FF137C8579648D"
+  },
+  {
+    "receivedAt": "2026-11-28T18:54:44.994Z",
+    "method": "Network.dataReceived",
+    "params": {
+      "requestId": "E0CC97150D147D7AE2AD70691F8CA4BA",
+      "timestamp": 21757.026425,
+      "dataLength": 4251,
+      "encodedDataLength": 0
+    },
+    "sessionId": "A78C3DEBF4BFC15BF8FF137C8579648D"
+  },
+  {
+    "receivedAt": "2026-11-28T18:54:44.995Z",
+    "method": "Runtime.executionContextCreated",
+    "params": {
+      "context": {
+        "id": 2,
+        "origin": "http://127.0.0.1:52180",
+        "name": "",
+        "uniqueId": "-4164614440454310489.-6446138435429322719",
+        "auxData": {
+          "isDefault": true,
+          "type": "default",
+          "frameId": "B310DFB7CD86297B7D9C9254C275A1F9"
+        }
+      }
+    },
+    "sessionId": "A78C3DEBF4BFC15BF8FF137C8579648D"
+  },
+  {
+    "receivedAt": "2026-11-28T18:54:44.995Z",
+    "method": "Network.loadingFinished",
+    "params": {
+      "requestId": "E0CC97150D147D7AE2AD70691F8CA4BA",
+      "timestamp": 21757.023559,
+      "encodedDataLength": 0,
+      "encodedBodyLength": 4251
+    },
+    "sessionId": "A78C3DEBF4BFC15BF8FF137C8579648D"
+  },
+  {
+    "receivedAt": "2026-11-28T18:54:44.995Z",
+    "method": "Page.domContentEventFired",
+    "params": {
+      "timestamp": 21757.030355
+    },
+    "sessionId": "A78C3DEBF4BFC15BF8FF137C8579648D"
+  },
+  {
+    "receivedAt": "2026-11-28T18:54:44.995Z",
+    "method": "Page.lifecycleEvent",
+    "params": {
+      "frameId": "B310DFB7CD86297B7D9C9254C275A1F9",
+      "loaderId": "E0CC97150D147D7AE2AD70691F8CA4BA",
+      "name": "DOMContentLoaded",
+      "timestamp": 21757.030355
+    },
+    "sessionId": "A78C3DEBF4BFC15BF8FF137C8579648D"
+  },
+  {
+    "receivedAt": "2026-11-28T18:54:44.995Z",
+    "method": "Page.loadEventFired",
+    "params": {
+      "timestamp": 21757.031497
+    },
+    "sessionId": "A78C3DEBF4BFC15BF8FF137C8579648D"
+  },
+  {
+    "receivedAt": "2026-11-28T18:54:44.996Z",
+    "method": "Page.lifecycleEvent",
+    "params": {
+      "frameId": "B310DFB7CD86297B7D9C9254C275A1F9",
+      "loaderId": "E0CC97150D147D7AE2AD70691F8CA4BA",
+      "name": "load",
+      "timestamp": 21757.031497
+    },
+    "sessionId": "A78C3DEBF4BFC15BF8FF137C8579648D"
+  },
+  {
+    "receivedAt": "2026-11-28T18:54:44.996Z",
+    "method": "Page.frameStoppedLoading",
+    "params": {
+      "frameId": "B310DFB7CD86297B7D9C9254C275A1F9"
+    },
+    "sessionId": "A78C3DEBF4BFC15BF8FF137C8579648D"
+  },
+  {
+    "receivedAt": "2026-11-28T18:54:45.002Z",
+    "method": "ServiceWorker.workerRegistrationUpdated",
+    "params": {
+      "registrations": [
+        {
+          "registrationId": "3",
+          "scopeURL": "http://127.0.0.1:52180/",
+          "isDeleted": false
+        }
+      ]
+    },
+    "sessionId": "A78C3DEBF4BFC15BF8FF137C8579648D"
+  },
+  {
+    "receivedAt": "2026-11-28T18:54:45.007Z",
+    "method": "Page.lifecycleEvent",
+    "params": {
+      "frameId": "B310DFB7CD86297B7D9C9254C275A1F9",
+      "loaderId": "E0CC97150D147D7AE2AD70691F8CA4BA",
+      "name": "firstMeaningfulPaintCandidate",
+      "timestamp": 21757.046785
+    },
+    "sessionId": "A78C3DEBF4BFC15BF8FF137C8579648D"
+  },
+  {
+    "receivedAt": "2026-11-28T18:54:45.007Z",
+    "method": "Page.lifecycleEvent",
+    "params": {
+      "frameId": "B310DFB7CD86297B7D9C9254C275A1F9",
+      "loaderId": "E0CC97150D147D7AE2AD70691F8CA4BA",
+      "name": "firstContentfulPaint",
+      "timestamp": 21757.046785
+    },
+    "sessionId": "A78C3DEBF4BFC15BF8FF137C8579648D"
+  },
+  {
+    "receivedAt": "2026-11-28T18:54:45.007Z",
+    "method": "Page.lifecycleEvent",
+    "params": {
+      "frameId": "B310DFB7CD86297B7D9C9254C275A1F9",
+      "loaderId": "E0CC97150D147D7AE2AD70691F8CA4BA",
+      "name": "firstPaint",
+      "timestamp": 21757.046785
+    },
+    "sessionId": "A78C3DEBF4BFC15BF8FF137C8579648D"
+  },
+  {
+    "receivedAt": "2026-11-28T18:54:45.262Z",
+    "method": "BrowserProtocol.command",
+    "params": {
+      "method": "Runtime.evaluate",
+      "sessionId": "A78C3DEBF4BFC15BF8FF137C8579648D"
+    }
+  },
+  {
+    "receivedAt": "2026-11-28T18:54:45.263Z",
+    "method": "BrowserProtocol.command",
+    "params": {
+      "method": "Runtime.evaluate",
+      "sessionId": "A78C3DEBF4BFC15BF8FF137C8579648D"
+    }
+  },
+  {
+    "receivedAt": "2026-11-28T18:54:45.264Z",
+    "method": "Network.requestWillBeSent",
+    "params": {
+      "requestId": "17848.174",
+      "loaderId": "E0CC97150D147D7AE2AD70691F8CA4BA",
+      "documentURL": "http://127.0.0.1:52180/",
+      "request": {
+        "url": "http://127.0.0.1:52180/release.json",
+        "method": "GET",
+        "headers": {
+          "sec-ch-ua-platform": "\"Windows\"",
+          "Referer": "http://127.0.0.1:52180/",
+          "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+          "sec-ch-ua": "\"Chromium\";v=\"158\", \"Not.A/Brand\";v=\"24\", \"Google Chrome\";v=\"158\"",
+          "sec-ch-ua-mobile": "?0"
+        },
+        "mixedContentType": "none",
+        "initialPriority": "High",
+        "referrerPolicy": "strict-origin-when-cross-origin",
+        "isSameSite": true
+      },
+      "timestamp": 21757.304981,
+      "wallTime": 1795892085.265075,
+      "initiator": {
+        "type": "script",
+        "stack": {
+          "callFrames": [
+            {
+              "functionName": "",
+              "scriptId": "7",
+              "url": "",
+              "lineNumber": 1,
+              "columnNumber": 31
+            },
+            {
+              "functionName": "",
+              "scriptId": "7",
+              "url": "",
+              "lineNumber": 31,
+              "columnNumber": 6
+            }
+          ]
+        }
+      },
+      "redirectHasExtraInfo": false,
+      "type": "Fetch",
+      "frameId": "B310DFB7CD86297B7D9C9254C275A1F9",
+      "hasUserGesture": true
+    },
+    "sessionId": "A78C3DEBF4BFC15BF8FF137C8579648D"
+  },
+  {
+    "receivedAt": "2026-11-28T18:54:45.268Z",
+    "method": "Network.responseReceived",
+    "params": {
+      "requestId": "17848.174",
+      "loaderId": "E0CC97150D147D7AE2AD70691F8CA4BA",
+      "timestamp": 21757.308028,
+      "type": "Fetch",
+      "response": {
+        "url": "http://127.0.0.1:52180/release.json",
+        "status": 200,
+        "statusText": "OK",
+        "headers": {
+          "Transfer-Encoding": "chunked",
+          "CDN-Cache-Control": "no-store",
+          "Cache-Control": "no-store, no-cache, must-revalidate",
+          "Service-Worker-Allowed": "/",
+          "Connection": "keep-alive",
+          "Keep-Alive": "timeout=5",
+          "Date": "Sat, 28 Nov 2026 18:54:45 GMT",
+          "Content-Type": "application/json; charset=utf-8"
+        },
+        "mimeType": "application/json",
+        "charset": "utf-8",
+        "connectionReused": false,
+        "connectionId": 0,
+        "fromDiskCache": false,
+        "fromServiceWorker": true,
+        "fromPrefetchCache": false,
+        "encodedDataLength": -1,
+        "timing": {
+          "requestTime": 21757.30532,
+          "proxyStart": -1,
+          "proxyEnd": -1,
+          "dnsStart": -1,
+          "dnsEnd": -1,
+          "connectStart": -1,
+          "connectEnd": -1,
+          "sslStart": -1,
+          "sslEnd": -1,
+          "workerStart": 0.001,
+          "workerReady": 0.099,
+          "workerFetchStart": 0.099,
+          "workerRespondWithSettled": 2.507,
+          "sendStart": 0.099,
+          "sendEnd": 0.099,
+          "pushStart": 0,
+          "pushEnd": 0,
+          "receiveHeadersStart": 2.576,
+          "receiveHeadersEnd": 2.576
+        },
+        "serviceWorkerResponseSource": "network",
+        "responseTime": 1795892085267.441,
+        "protocol": "http/1.1",
+        "alternateProtocolUsage": "alternativeJobWonWithoutRace",
+        "securityState": "secure"
+      },
+      "hasExtraInfo": false,
+      "frameId": "B310DFB7CD86297B7D9C9254C275A1F9"
+    },
+    "sessionId": "A78C3DEBF4BFC15BF8FF137C8579648D"
+  },
+  {
+    "receivedAt": "2026-11-28T18:54:45.268Z",
+    "method": "Network.dataReceived",
+    "params": {
+      "requestId": "17848.174",
+      "timestamp": 21757.308208,
+      "dataLength": 7644,
+      "encodedDataLength": 0
+    },
+    "sessionId": "A78C3DEBF4BFC15BF8FF137C8579648D"
+  },
+  {
+    "receivedAt": "2026-11-28T18:54:45.268Z",
+    "method": "Network.loadingFinished",
+    "params": {
+      "requestId": "17848.174",
+      "timestamp": 21757.30795,
+      "encodedDataLength": 0,
+      "encodedBodyLength": 7644
+    },
+    "sessionId": "A78C3DEBF4BFC15BF8FF137C8579648D"
+  },
+  {
+    "receivedAt": "2026-11-28T18:54:45.268Z",
+    "method": "Network.requestWillBeSent",
+    "params": {
+      "requestId": "17848.176",
+      "loaderId": "E0CC97150D147D7AE2AD70691F8CA4BA",
+      "documentURL": "http://127.0.0.1:52180/",
+      "request": {
+        "url": "http://127.0.0.1:52180/js/progress.js",
+        "method": "GET",
+        "headers": {
+          "sec-ch-ua-platform": "\"Windows\"",
+          "Referer": "http://127.0.0.1:52180/",
+          "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+          "sec-ch-ua": "\"Chromium\";v=\"158\", \"Not.A/Brand\";v=\"24\", \"Google Chrome\";v=\"158\"",
+          "sec-ch-ua-mobile": "?0"
+        },
+        "mixedContentType": "none",
+        "initialPriority": "High",
+        "referrerPolicy": "strict-origin-when-cross-origin",
+        "isSameSite": true
+      },
+      "timestamp": 21757.308771,
+      "wallTime": 1795892085.268863,
+      "initiator": {
+        "type": "script",
+        "stack": {
+          "callFrames": [
+            {
+              "functionName": "",
+              "scriptId": "7",
+              "url": "",
+              "lineNumber": 3,
+              "columnNumber": 39
+            }
+          ]
+        }
+      },
+      "redirectHasExtraInfo": false,
+      "type": "Fetch",
+      "frameId": "B310DFB7CD86297B7D9C9254C275A1F9",
+      "hasUserGesture": true
+    },
+    "sessionId": "A78C3DEBF4BFC15BF8FF137C8579648D"
+  },
+  {
+    "receivedAt": "2026-11-28T18:54:45.270Z",
+    "method": "Network.responseReceived",
+    "params": {
+      "requestId": "17848.176",
+      "loaderId": "E0CC97150D147D7AE2AD70691F8CA4BA",
+      "timestamp": 21757.310078,
+      "type": "Fetch",
+      "response": {
+        "url": "http://127.0.0.1:52180/js/progress.js",
+        "status": 200,
+        "statusText": "OK",
+        "headers": {
+          "Transfer-Encoding": "chunked",
+          "CDN-Cache-Control": "no-store",
+          "Cache-Control": "no-store, no-cache, must-revalidate",
+          "Service-Worker-Allowed": "/",
+          "Connection": "keep-alive",
+          "Keep-Alive": "timeout=5",
+          "Date": "Sat, 28 Nov 2026 18:54:43 GMT",
+          "Content-Type": "application/javascript; charset=utf-8"
+        },
+        "mimeType": "application/javascript",
+        "charset": "utf-8",
+        "connectionReused": false,
+        "connectionId": 0,
+        "fromDiskCache": true,
+        "fromServiceWorker": true,
+        "fromPrefetchCache": false,
+        "encodedDataLength": 0,
+        "timing": {
+          "requestTime": 21757.308968,
+          "proxyStart": -1,
+          "proxyEnd": -1,
+          "dnsStart": -1,
+          "dnsEnd": -1,
+          "connectStart": -1,
+          "connectEnd": -1,
+          "sslStart": -1,
+          "sslEnd": -1,
+          "workerStart": 0.001,
+          "workerReady": 0.07,
+          "workerFetchStart": 0.07,
+          "workerRespondWithSettled": 0.919,
+          "sendStart": 0.07,
+          "sendEnd": 0.07,
+          "pushStart": 0,
+          "pushEnd": 0,
+          "receiveHeadersStart": 0.989,
+          "receiveHeadersEnd": 0.989
+        },
+        "serviceWorkerResponseSource": "cache-storage",
+        "responseTime": 1795892083440.336,
+        "cacheStorageCacheName": "gym-tracker-v2.7.1",
+        "protocol": "http/1.1",
+        "alternateProtocolUsage": "alternativeJobWonWithoutRace",
+        "securityState": "secure"
+      },
+      "hasExtraInfo": false,
+      "frameId": "B310DFB7CD86297B7D9C9254C275A1F9"
+    },
+    "sessionId": "A78C3DEBF4BFC15BF8FF137C8579648D"
+  },
+  {
+    "receivedAt": "2026-11-28T18:54:45.270Z",
+    "method": "Network.dataReceived",
+    "params": {
+      "requestId": "17848.176",
+      "timestamp": 21757.310205,
+      "dataLength": 36912,
+      "encodedDataLength": 0
+    },
+    "sessionId": "A78C3DEBF4BFC15BF8FF137C8579648D"
+  },
+  {
+    "receivedAt": "2026-11-28T18:54:45.270Z",
+    "method": "Network.loadingFinished",
+    "params": {
+      "requestId": "17848.176",
+      "timestamp": 21757.310018,
+      "encodedDataLength": 0,
+      "encodedBodyLength": 36912
+    },
+    "sessionId": "A78C3DEBF4BFC15BF8FF137C8579648D"
+  },
+  {
+    "receivedAt": "2026-11-28T18:54:45.272Z",
+    "method": "BrowserProtocol.command",
+    "params": {
+      "method": "Network.emulateNetworkConditions",
+      "sessionId": "A78C3DEBF4BFC15BF8FF137C8579648D"
+    }
+  },
+  {
+    "receivedAt": "2026-11-28T18:54:45.273Z",
+    "method": "BrowserProtocol.command",
+    "params": {
+      "method": "Page.getFrameTree",
+      "sessionId": "A78C3DEBF4BFC15BF8FF137C8579648D"
+    }
+  },
+  {
+    "receivedAt": "2026-11-28T18:54:45.275Z",
+    "method": "BrowserProtocol.command",
+    "params": {
+      "method": "Page.reload",
+      "sessionId": "A78C3DEBF4BFC15BF8FF137C8579648D"
+    }
+  },
+  {
+    "receivedAt": "2026-11-28T18:54:45.278Z",
+    "method": "Page.frameStartedNavigating",
+    "params": {
+      "frameId": "B310DFB7CD86297B7D9C9254C275A1F9",
+      "url": "http://127.0.0.1:52180/",
+      "loaderId": "DC4D0AAC266D6F262EC85EED706629FF",
+      "navigationType": "reload"
+    },
+    "sessionId": "A78C3DEBF4BFC15BF8FF137C8579648D"
+  },
+  {
+    "receivedAt": "2026-11-28T18:54:45.278Z",
+    "method": "Page.frameStartedLoading",
+    "params": {
+      "frameId": "B310DFB7CD86297B7D9C9254C275A1F9"
+    },
+    "sessionId": "A78C3DEBF4BFC15BF8FF137C8579648D"
+  },
+  {
+    "receivedAt": "2026-11-28T18:54:45.279Z",
+    "method": "Network.requestWillBeSent",
+    "params": {
+      "requestId": "DC4D0AAC266D6F262EC85EED706629FF",
+      "loaderId": "DC4D0AAC266D6F262EC85EED706629FF",
+      "documentURL": "http://127.0.0.1:52180/",
+      "request": {
+        "url": "http://127.0.0.1:52180/",
+        "method": "GET",
+        "headers": {
+          "Referer": "http://127.0.0.1:52180/",
+          "Upgrade-Insecure-Requests": "1",
+          "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+          "sec-ch-ua": "\"Chromium\";v=\"158\", \"Not.A/Brand\";v=\"24\", \"Google Chrome\";v=\"158\"",
+          "sec-ch-ua-mobile": "?0",
+          "sec-ch-ua-platform": "\"Windows\""
+        },
+        "mixedContentType": "none",
+        "initialPriority": "VeryHigh",
+        "referrerPolicy": "strict-origin-when-cross-origin",
+        "isSameSite": true
+      },
+      "timestamp": 21757.319948,
+      "wallTime": 1795892085.280018,
+      "initiator": {
+        "type": "other"
+      },
+      "redirectHasExtraInfo": false,
+      "type": "Document",
+      "frameId": "B310DFB7CD86297B7D9C9254C275A1F9",
+      "hasUserGesture": true
+    },
+    "sessionId": "A78C3DEBF4BFC15BF8FF137C8579648D"
+  },
+  {
+    "receivedAt": "2026-11-28T18:54:45.280Z",
+    "method": "BrowserProtocol.command",
+    "params": {
+      "method": "Page.getFrameTree",
+      "sessionId": "A78C3DEBF4BFC15BF8FF137C8579648D"
+    }
+  },
+  {
+    "receivedAt": "2026-11-28T18:54:45.280Z",
+    "method": "ServiceWorker.workerVersionUpdated",
+    "params": {
+      "versions": [
+        {
+          "versionId": "4",
+          "registrationId": "3",
+          "scriptURL": "http://127.0.0.1:52180/sw.js",
+          "runningStatus": "running",
+          "status": "activated",
+          "scriptLastModified": 0,
+          "scriptResponseTime": 1795892083.346314,
+          "controlledClients": [],
+          "targetId": "E2ED3474E1AA5EC3618F36E497DFE3B1"
+        }
+      ]
+    },
+    "sessionId": "A78C3DEBF4BFC15BF8FF137C8579648D"
+  },
+  {
+    "receivedAt": "2026-11-28T18:54:45.281Z",
+    "method": "Network.responseReceived",
+    "params": {
+      "requestId": "DC4D0AAC266D6F262EC85EED706629FF",
+      "loaderId": "DC4D0AAC266D6F262EC85EED706629FF",
+      "timestamp": 21757.3221,
+      "type": "Document",
+      "response": {
+        "url": "http://127.0.0.1:52180/",
+        "status": 200,
+        "statusText": "OK",
+        "headers": {
+          "CDN-Cache-Control": "no-store",
+          "Cache-Control": "no-store, no-cache, must-revalidate",
+          "Connection": "keep-alive",
+          "Content-Type": "text/html; charset=utf-8",
+          "Date": "Sat, 28 Nov 2026 18:54:43 GMT",
+          "Keep-Alive": "timeout=5",
+          "Service-Worker-Allowed": "/",
+          "Transfer-Encoding": "chunked"
+        },
+        "mimeType": "text/html",
+        "charset": "utf-8",
+        "connectionReused": false,
+        "connectionId": 0,
+        "remoteIPAddress": "",
+        "remotePort": 0,
+        "fromDiskCache": true,
+        "fromServiceWorker": true,
+        "fromPrefetchCache": false,
+        "encodedDataLength": 0,
+        "timing": {
+          "requestTime": 21757.320156,
+          "proxyStart": -1,
+          "proxyEnd": -1,
+          "dnsStart": -1,
+          "dnsEnd": -1,
+          "connectStart": -1,
+          "connectEnd": -1,
+          "sslStart": -1,
+          "sslEnd": -1,
+          "workerStart": -1,
+          "workerReady": -1,
+          "workerFetchStart": 0.372,
+          "workerRespondWithSettled": 1.42,
+          "sendStart": 0.372,
+          "sendEnd": 0.372,
+          "pushStart": 0,
+          "pushEnd": 0,
+          "receiveHeadersStart": 1.583,
+          "receiveHeadersEnd": 1.583
+        },
+        "serviceWorkerResponseSource": "cache-storage",
+        "responseTime": 1795892083371.05,
+        "cacheStorageCacheName": "gym-tracker-v2.7.1",
+        "protocol": "http/1.1",
+        "alternateProtocolUsage": "alternativeJobWonWithoutRace",
+        "securityState": "secure"
+      },
+      "hasExtraInfo": false,
+      "frameId": "B310DFB7CD86297B7D9C9254C275A1F9"
+    },
+    "sessionId": "A78C3DEBF4BFC15BF8FF137C8579648D"
+  },
+  {
+    "receivedAt": "2026-11-28T18:54:45.283Z",
+    "method": "Runtime.executionContextsCleared",
+    "params": {},
+    "sessionId": "A78C3DEBF4BFC15BF8FF137C8579648D"
+  },
+  {
+    "receivedAt": "2026-11-28T18:54:45.283Z",
+    "method": "ServiceWorker.workerVersionUpdated",
+    "params": {
+      "versions": [
+        {
+          "versionId": "4",
+          "registrationId": "3",
+          "scriptURL": "http://127.0.0.1:52180/sw.js",
+          "runningStatus": "running",
+          "status": "activated",
+          "scriptLastModified": 0,
+          "scriptResponseTime": 1795892083.346314,
+          "controlledClients": [],
+          "targetId": "E2ED3474E1AA5EC3618F36E497DFE3B1"
+        }
+      ]
+    },
+    "sessionId": "A78C3DEBF4BFC15BF8FF137C8579648D"
+  },
+  {
+    "receivedAt": "2026-11-28T18:54:45.284Z",
+    "method": "Page.lifecycleEvent",
+    "params": {
+      "frameId": "B310DFB7CD86297B7D9C9254C275A1F9",
+      "loaderId": "DC4D0AAC266D6F262EC85EED706629FF",
+      "name": "init",
+      "timestamp": 21757.324919
+    },
+    "sessionId": "A78C3DEBF4BFC15BF8FF137C8579648D"
+  },
+  {
+    "receivedAt": "2026-11-28T18:54:45.284Z",
+    "method": "Runtime.executionContextsCleared",
+    "params": {},
+    "sessionId": "A78C3DEBF4BFC15BF8FF137C8579648D"
+  },
+  {
+    "receivedAt": "2026-11-28T18:54:45.284Z",
+    "method": "Page.frameNavigated",
+    "params": {
+      "frame": {
+        "id": "B310DFB7CD86297B7D9C9254C275A1F9",
+        "loaderId": "DC4D0AAC266D6F262EC85EED706629FF",
+        "url": "http://127.0.0.1:52180/",
+        "domainAndRegistry": "",
+        "securityOrigin": "http://127.0.0.1:52180",
+        "securityOriginDetails": {
+          "isLocalhost": true
+        },
+        "mimeType": "text/html",
+        "adFrameStatus": {
+          "adFrameType": "none"
+        },
+        "secureContextType": "SecureLocalhost",
+        "crossOriginIsolatedContextType": "NotIsolated",
+        "gatedAPIFeatures": []
+      },
+      "type": "Navigation"
+    },
+    "sessionId": "A78C3DEBF4BFC15BF8FF137C8579648D"
+  },
+  {
+    "receivedAt": "2026-11-28T18:54:45.287Z",
+    "method": "Network.policyUpdated",
+    "params": {},
+    "sessionId": "A78C3DEBF4BFC15BF8FF137C8579648D"
+  },
+  {
+    "receivedAt": "2026-11-28T18:54:45.290Z",
+    "method": "Network.dataReceived",
+    "params": {
+      "requestId": "DC4D0AAC266D6F262EC85EED706629FF",
+      "timestamp": 21757.325574,
+      "dataLength": 4251,
+      "encodedDataLength": 0
+    },
+    "sessionId": "A78C3DEBF4BFC15BF8FF137C8579648D"
+  },
+  {
+    "receivedAt": "2026-11-28T18:54:45.290Z",
+    "method": "Runtime.executionContextCreated",
+    "params": {
+      "context": {
+        "id": 3,
+        "origin": "http://127.0.0.1:52180",
+        "name": "",
+        "uniqueId": "8798931465728371570.5447852905223149105",
+        "auxData": {
+          "isDefault": true,
+          "type": "default",
+          "frameId": "B310DFB7CD86297B7D9C9254C275A1F9"
+        }
+      }
+    },
+    "sessionId": "A78C3DEBF4BFC15BF8FF137C8579648D"
+  },
+  {
+    "receivedAt": "2026-11-28T18:54:45.290Z",
+    "method": "Network.loadingFinished",
+    "params": {
+      "requestId": "DC4D0AAC266D6F262EC85EED706629FF",
+      "timestamp": 21757.323394,
+      "encodedDataLength": 0,
+      "encodedBodyLength": 4251
+    },
+    "sessionId": "A78C3DEBF4BFC15BF8FF137C8579648D"
+  },
+  {
+    "receivedAt": "2026-11-28T18:54:45.291Z",
+    "method": "Page.domContentEventFired",
+    "params": {
+      "timestamp": 21757.328177
+    },
+    "sessionId": "A78C3DEBF4BFC15BF8FF137C8579648D"
+  },
+  {
+    "receivedAt": "2026-11-28T18:54:45.291Z",
+    "method": "Page.lifecycleEvent",
+    "params": {
+      "frameId": "B310DFB7CD86297B7D9C9254C275A1F9",
+      "loaderId": "DC4D0AAC266D6F262EC85EED706629FF",
+      "name": "DOMContentLoaded",
+      "timestamp": 21757.328177
+    },
+    "sessionId": "A78C3DEBF4BFC15BF8FF137C8579648D"
+  },
+  {
+    "receivedAt": "2026-11-28T18:54:45.291Z",
+    "method": "Page.loadEventFired",
+    "params": {
+      "timestamp": 21757.328911
+    },
+    "sessionId": "A78C3DEBF4BFC15BF8FF137C8579648D"
+  },
+  {
+    "receivedAt": "2026-11-28T18:54:45.291Z",
+    "method": "Page.lifecycleEvent",
+    "params": {
+      "frameId": "B310DFB7CD86297B7D9C9254C275A1F9",
+      "loaderId": "DC4D0AAC266D6F262EC85EED706629FF",
+      "name": "load",
+      "timestamp": 21757.328911
+    },
+    "sessionId": "A78C3DEBF4BFC15BF8FF137C8579648D"
+  },
+  {
+    "receivedAt": "2026-11-28T18:54:45.291Z",
+    "method": "Page.frameStoppedLoading",
+    "params": {
+      "frameId": "B310DFB7CD86297B7D9C9254C275A1F9"
+    },
+    "sessionId": "A78C3DEBF4BFC15BF8FF137C8579648D"
+  },
+  {
+    "receivedAt": "2026-11-28T18:54:45.298Z",
+    "method": "BrowserProtocol.command",
+    "params": {
+      "method": "Runtime.evaluate",
+      "sessionId": "A78C3DEBF4BFC15BF8FF137C8579648D"
+    }
+  },
+  {
+    "receivedAt": "2026-11-28T18:54:45.301Z",
+    "method": "ServiceWorker.workerRegistrationUpdated",
+    "params": {
+      "registrations": [
+        {
+          "registrationId": "3",
+          "scopeURL": "http://127.0.0.1:52180/",
+          "isDeleted": false
+        }
+      ]
+    },
+    "sessionId": "A78C3DEBF4BFC15BF8FF137C8579648D"
+  },
+  {
+    "receivedAt": "2026-11-28T18:54:45.302Z",
+    "method": "BrowserProtocol.command",
+    "params": {
+      "method": "Runtime.evaluate",
+      "sessionId": "A78C3DEBF4BFC15BF8FF137C8579648D"
+    }
+  },
+  {
+    "receivedAt": "2026-11-28T18:54:45.303Z",
+    "method": "BrowserProtocol.command",
+    "params": {
+      "method": "Runtime.evaluate",
+      "sessionId": "A78C3DEBF4BFC15BF8FF137C8579648D"
+    }
+  },
+  {
+    "receivedAt": "2026-11-28T18:54:45.304Z",
+    "method": "Network.requestWillBeSent",
+    "params": {
+      "requestId": "17848.178",
+      "loaderId": "DC4D0AAC266D6F262EC85EED706629FF",
+      "documentURL": "http://127.0.0.1:52180/",
+      "request": {
+        "url": "http://127.0.0.1:52180/smoke-connectivity?probe=1795892085304",
+        "method": "GET",
+        "headers": {
+          "sec-ch-ua-platform": "\"Windows\"",
+          "Referer": "http://127.0.0.1:52180/",
+          "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+          "sec-ch-ua": "\"Chromium\";v=\"158\", \"Not.A/Brand\";v=\"24\", \"Google Chrome\";v=\"158\"",
+          "sec-ch-ua-mobile": "?0"
+        },
+        "mixedContentType": "none",
+        "initialPriority": "High",
+        "referrerPolicy": "strict-origin-when-cross-origin",
+        "isSameSite": true
+      },
+      "timestamp": 21757.344558,
+      "wallTime": 1795892085.304666,
+      "initiator": {
+        "type": "script",
+        "stack": {
+          "callFrames": [
+            {
+              "functionName": "",
+              "scriptId": "14",
+              "url": "",
+              "lineNumber": 0,
+              "columnNumber": 0
+            }
+          ]
+        }
+      },
+      "redirectHasExtraInfo": false,
+      "type": "Fetch",
+      "frameId": "B310DFB7CD86297B7D9C9254C275A1F9",
+      "hasUserGesture": true
+    },
+    "sessionId": "A78C3DEBF4BFC15BF8FF137C8579648D"
+  },
+  {
+    "receivedAt": "2026-11-28T18:54:45.305Z",
+    "method": "Network.loadingFailed",
+    "params": {
+      "requestId": "17848.178",
+      "timestamp": 21757.346184,
+      "type": "Fetch",
+      "errorText": "net::ERR_INTERNET_DISCONNECTED",
+      "canceled": false
+    },
+    "sessionId": "A78C3DEBF4BFC15BF8FF137C8579648D"
+  },
+  {
+    "receivedAt": "2026-11-28T18:54:45.306Z",
+    "method": "Log.entryAdded",
+    "params": {
+      "entry": {
+        "source": "network",
+        "level": "error",
+        "text": "Failed to load resource: net::ERR_INTERNET_DISCONNECTED",
+        "timestamp": 1795892085306.259,
+        "url": "http://127.0.0.1:52180/smoke-connectivity?probe=1795892085304",
+        "networkRequestId": "17848.178"
+      }
+    },
+    "sessionId": "A78C3DEBF4BFC15BF8FF137C8579648D"
+  },
+  {
+    "receivedAt": "2026-11-28T18:54:45.306Z",
+    "method": "BrowserProtocol.command",
+    "params": {
+      "method": "Runtime.evaluate",
+      "sessionId": "A78C3DEBF4BFC15BF8FF137C8579648D"
+    }
+  },
+  {
+    "receivedAt": "2026-11-28T18:54:45.306Z",
+    "method": "Page.lifecycleEvent",
+    "params": {
+      "frameId": "B310DFB7CD86297B7D9C9254C275A1F9",
+      "loaderId": "DC4D0AAC266D6F262EC85EED706629FF",
+      "name": "firstMeaningfulPaintCandidate",
+      "timestamp": 21757.346665
+    },
+    "sessionId": "A78C3DEBF4BFC15BF8FF137C8579648D"
+  },
+  {
+    "receivedAt": "2026-11-28T18:54:45.306Z",
+    "method": "Page.lifecycleEvent",
+    "params": {
+      "frameId": "B310DFB7CD86297B7D9C9254C275A1F9",
+      "loaderId": "DC4D0AAC266D6F262EC85EED706629FF",
+      "name": "firstContentfulPaint",
+      "timestamp": 21757.346665
+    },
+    "sessionId": "A78C3DEBF4BFC15BF8FF137C8579648D"
+  },
+  {
+    "receivedAt": "2026-11-28T18:54:45.307Z",
+    "method": "Page.lifecycleEvent",
+    "params": {
+      "frameId": "B310DFB7CD86297B7D9C9254C275A1F9",
+      "loaderId": "DC4D0AAC266D6F262EC85EED706629FF",
+      "name": "firstPaint",
+      "timestamp": 21757.346665
+    },
+    "sessionId": "A78C3DEBF4BFC15BF8FF137C8579648D"
+  },
+  {
+    "receivedAt": "2026-11-28T18:54:45.308Z",
+    "method": "Network.requestWillBeSent",
+    "params": {
+      "requestId": "17848.179",
+      "loaderId": "DC4D0AAC266D6F262EC85EED706629FF",
+      "documentURL": "http://127.0.0.1:52180/",
+      "request": {
+        "url": "http://127.0.0.1:52180/release.json",
+        "method": "GET",
+        "headers": {
+          "sec-ch-ua-platform": "\"Windows\"",
+          "Referer": "http://127.0.0.1:52180/",
+          "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+          "sec-ch-ua": "\"Chromium\";v=\"158\", \"Not.A/Brand\";v=\"24\", \"Google Chrome\";v=\"158\"",
+          "sec-ch-ua-mobile": "?0"
+        },
+        "mixedContentType": "none",
+        "initialPriority": "High",
+        "referrerPolicy": "strict-origin-when-cross-origin",
+        "isSameSite": true
+      },
+      "timestamp": 21757.347788,
+      "wallTime": 1795892085.307893,
+      "initiator": {
+        "type": "script",
+        "stack": {
+          "callFrames": [
+            {
+              "functionName": "",
+              "scriptId": "7",
+              "url": "",
+              "lineNumber": 1,
+              "columnNumber": 31
+            },
+            {
+              "functionName": "",
+              "scriptId": "7",
+              "url": "",
+              "lineNumber": 31,
+              "columnNumber": 6
+            }
+          ]
+        }
+      },
+      "redirectHasExtraInfo": false,
+      "type": "Fetch",
+      "frameId": "B310DFB7CD86297B7D9C9254C275A1F9",
+      "hasUserGesture": true
+    },
+    "sessionId": "A78C3DEBF4BFC15BF8FF137C8579648D"
+  },
+  {
+    "receivedAt": "2026-11-28T18:54:45.311Z",
+    "method": "Network.responseReceived",
+    "params": {
+      "requestId": "17848.179",
+      "loaderId": "DC4D0AAC266D6F262EC85EED706629FF",
+      "timestamp": 21757.351135,
+      "type": "Fetch",
+      "response": {
+        "url": "http://127.0.0.1:52180/release.json",
+        "status": 200,
+        "statusText": "OK",
+        "headers": {
+          "Transfer-Encoding": "chunked",
+          "CDN-Cache-Control": "no-store",
+          "Cache-Control": "no-store, no-cache, must-revalidate",
+          "Service-Worker-Allowed": "/",
+          "Connection": "keep-alive",
+          "Keep-Alive": "timeout=5",
+          "Date": "Sat, 28 Nov 2026 18:54:45 GMT",
+          "Content-Type": "application/json; charset=utf-8"
+        },
+        "mimeType": "application/json",
+        "charset": "utf-8",
+        "connectionReused": false,
+        "connectionId": 0,
+        "fromDiskCache": false,
+        "fromServiceWorker": true,
+        "fromPrefetchCache": false,
+        "encodedDataLength": -1,
+        "timing": {
+          "requestTime": 21757.348046,
+          "proxyStart": -1,
+          "proxyEnd": -1,
+          "dnsStart": -1,
+          "dnsEnd": -1,
+          "connectStart": -1,
+          "connectEnd": -1,
+          "sslStart": -1,
+          "sslEnd": -1,
+          "workerStart": 0.001,
+          "workerReady": 0.105,
+          "workerFetchStart": 0.105,
+          "workerRespondWithSettled": 2.853,
+          "sendStart": 0.105,
+          "sendEnd": 0.105,
+          "pushStart": 0,
+          "pushEnd": 0,
+          "receiveHeadersStart": 2.929,
+          "receiveHeadersEnd": 2.929
+        },
+        "serviceWorkerResponseSource": "network",
+        "responseTime": 1795892085310.409,
+        "protocol": "http/1.1",
+        "alternateProtocolUsage": "alternativeJobWonWithoutRace",
+        "securityState": "secure"
+      },
+      "hasExtraInfo": false,
+      "frameId": "B310DFB7CD86297B7D9C9254C275A1F9"
+    },
+    "sessionId": "A78C3DEBF4BFC15BF8FF137C8579648D"
+  },
+  {
+    "receivedAt": "2026-11-28T18:54:45.311Z",
+    "method": "Network.dataReceived",
+    "params": {
+      "requestId": "17848.179",
+      "timestamp": 21757.351358,
+      "dataLength": 7644,
+      "encodedDataLength": 0
+    },
+    "sessionId": "A78C3DEBF4BFC15BF8FF137C8579648D"
+  },
+  {
+    "receivedAt": "2026-11-28T18:54:45.311Z",
+    "method": "Network.loadingFinished",
+    "params": {
+      "requestId": "17848.179",
+      "timestamp": 21757.35104,
+      "encodedDataLength": 0,
+      "encodedBodyLength": 7644
+    },
+    "sessionId": "A78C3DEBF4BFC15BF8FF137C8579648D"
+  },
+  {
+    "receivedAt": "2026-11-28T18:54:45.311Z",
+    "method": "Network.requestWillBeSent",
+    "params": {
+      "requestId": "17848.181",
+      "loaderId": "DC4D0AAC266D6F262EC85EED706629FF",
+      "documentURL": "http://127.0.0.1:52180/",
+      "request": {
+        "url": "http://127.0.0.1:52180/js/progress.js",
+        "method": "GET",
+        "headers": {
+          "sec-ch-ua-platform": "\"Windows\"",
+          "Referer": "http://127.0.0.1:52180/",
+          "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+          "sec-ch-ua": "\"Chromium\";v=\"158\", \"Not.A/Brand\";v=\"24\", \"Google Chrome\";v=\"158\"",
+          "sec-ch-ua-mobile": "?0"
+        },
+        "mixedContentType": "none",
+        "initialPriority": "High",
+        "referrerPolicy": "strict-origin-when-cross-origin",
+        "isSameSite": true
+      },
+      "timestamp": 21757.352009,
+      "wallTime": 1795892085.312103,
+      "initiator": {
+        "type": "script",
+        "stack": {
+          "callFrames": [
+            {
+              "functionName": "",
+              "scriptId": "7",
+              "url": "",
+              "lineNumber": 3,
+              "columnNumber": 39
+            }
+          ]
+        }
+      },
+      "redirectHasExtraInfo": false,
+      "type": "Fetch",
+      "frameId": "B310DFB7CD86297B7D9C9254C275A1F9",
+      "hasUserGesture": true
+    },
+    "sessionId": "A78C3DEBF4BFC15BF8FF137C8579648D"
+  },
+  {
+    "receivedAt": "2026-11-28T18:54:45.313Z",
+    "method": "Network.responseReceived",
+    "params": {
+      "requestId": "17848.181",
+      "loaderId": "DC4D0AAC266D6F262EC85EED706629FF",
+      "timestamp": 21757.353395,
+      "type": "Fetch",
+      "response": {
+        "url": "http://127.0.0.1:52180/js/progress.js",
+        "status": 200,
+        "statusText": "OK",
+        "headers": {
+          "Transfer-Encoding": "chunked",
+          "CDN-Cache-Control": "no-store",
+          "Cache-Control": "no-store, no-cache, must-revalidate",
+          "Service-Worker-Allowed": "/",
+          "Connection": "keep-alive",
+          "Keep-Alive": "timeout=5",
+          "Date": "Sat, 28 Nov 2026 18:54:43 GMT",
+          "Content-Type": "application/javascript; charset=utf-8"
+        },
+        "mimeType": "application/javascript",
+        "charset": "utf-8",
+        "connectionReused": false,
+        "connectionId": 0,
+        "fromDiskCache": true,
+        "fromServiceWorker": true,
+        "fromPrefetchCache": false,
+        "encodedDataLength": 0,
+        "timing": {
+          "requestTime": 21757.352223,
+          "proxyStart": -1,
+          "proxyEnd": -1,
+          "dnsStart": -1,
+          "dnsEnd": -1,
+          "connectStart": -1,
+          "connectEnd": -1,
+          "sslStart": -1,
+          "sslEnd": -1,
+          "workerStart": 0,
+          "workerReady": 0.107,
+          "workerFetchStart": 0.107,
+          "workerRespondWithSettled": 0.979,
+          "sendStart": 0.107,
+          "sendEnd": 0.107,
+          "pushStart": 0,
+          "pushEnd": 0,
+          "receiveHeadersStart": 1.049,
+          "receiveHeadersEnd": 1.049
+        },
+        "serviceWorkerResponseSource": "cache-storage",
+        "responseTime": 1795892083440.336,
+        "cacheStorageCacheName": "gym-tracker-v2.7.1",
+        "protocol": "http/1.1",
+        "alternateProtocolUsage": "alternativeJobWonWithoutRace",
+        "securityState": "secure"
+      },
+      "hasExtraInfo": false,
+      "frameId": "B310DFB7CD86297B7D9C9254C275A1F9"
+    },
+    "sessionId": "A78C3DEBF4BFC15BF8FF137C8579648D"
+  },
+  {
+    "receivedAt": "2026-11-28T18:54:45.313Z",
+    "method": "Network.dataReceived",
+    "params": {
+      "requestId": "17848.181",
+      "timestamp": 21757.353532,
+      "dataLength": 36912,
+      "encodedDataLength": 0
+    },
+    "sessionId": "A78C3DEBF4BFC15BF8FF137C8579648D"
+  },
+  {
+    "receivedAt": "2026-11-28T18:54:45.313Z",
+    "method": "Network.loadingFinished",
+    "params": {
+      "requestId": "17848.181",
+      "timestamp": 21757.353321,
+      "encodedDataLength": 0,
+      "encodedBodyLength": 36912
+    },
+    "sessionId": "A78C3DEBF4BFC15BF8FF137C8579648D"
+  },
+  {
+    "receivedAt": "2026-11-28T18:54:45.314Z",
+    "method": "BrowserProtocol.command",
+    "params": {
+      "method": "Network.emulateNetworkConditions",
+      "sessionId": "A78C3DEBF4BFC15BF8FF137C8579648D"
+    }
+  },
+  {
+    "receivedAt": "2026-11-28T18:54:45.314Z",
+    "method": "BrowserProtocol.command",
+    "params": {
+      "method": "Runtime.evaluate",
+      "sessionId": "A78C3DEBF4BFC15BF8FF137C8579648D"
+    }
+  },
+  {
+    "receivedAt": "2026-11-28T18:54:45.315Z",
+    "method": "Network.requestWillBeSent",
+    "params": {
+      "requestId": "17848.182",
+      "loaderId": "DC4D0AAC266D6F262EC85EED706629FF",
+      "documentURL": "http://127.0.0.1:52180/",
+      "request": {
+        "url": "http://127.0.0.1:52180/smoke-connectivity?probe=1795892085315",
+        "method": "GET",
+        "headers": {
+          "sec-ch-ua-platform": "\"Windows\"",
+          "Referer": "http://127.0.0.1:52180/",
+          "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+          "sec-ch-ua": "\"Chromium\";v=\"158\", \"Not.A/Brand\";v=\"24\", \"Google Chrome\";v=\"158\"",
+          "sec-ch-ua-mobile": "?0"
+        },
+        "mixedContentType": "none",
+        "initialPriority": "High",
+        "referrerPolicy": "strict-origin-when-cross-origin",
+        "isSameSite": true
+      },
+      "timestamp": 21757.356034,
+      "wallTime": 1795892085.316124,
+      "initiator": {
+        "type": "script",
+        "stack": {
+          "callFrames": [
+            {
+              "functionName": "",
+              "scriptId": "15",
+              "url": "",
+              "lineNumber": 0,
+              "columnNumber": 0
+            }
+          ]
+        }
+      },
+      "redirectHasExtraInfo": false,
+      "type": "Fetch",
+      "frameId": "B310DFB7CD86297B7D9C9254C275A1F9",
+      "hasUserGesture": true
+    },
+    "sessionId": "A78C3DEBF4BFC15BF8FF137C8579648D"
+  },
+  {
+    "receivedAt": "2026-11-28T18:54:45.316Z",
+    "method": "Network.requestWillBeSentExtraInfo",
+    "params": {
+      "requestId": "17848.182",
+      "associatedCookies": [],
+      "headers": {
+        "Accept": "*/*",
+        "Accept-Encoding": "gzip, deflate, br, zstd",
+        "Accept-Language": "es-ES,es;q=0.9",
+        "Cache-Control": "no-cache",
+        "Connection": "keep-alive",
+        "Host": "127.0.0.1:52180",
+        "Pragma": "no-cache",
+        "Referer": "http://127.0.0.1:52180/",
+        "Sec-Fetch-Dest": "empty",
+        "Sec-Fetch-Mode": "cors",
+        "Sec-Fetch-Site": "same-origin",
+        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+        "sec-ch-ua": "\"Chromium\";v=\"158\", \"Not.A/Brand\";v=\"24\", \"Google Chrome\";v=\"158\"",
+        "sec-ch-ua-mobile": "?0",
+        "sec-ch-ua-platform": "\"Windows\""
+      },
+      "connectTiming": {
+        "requestTime": 21757.356496
+      },
+      "clientSecurityState": {
+        "initiatorIsSecureContext": true,
+        "initiatorIPAddressSpace": "Loopback",
+        "localNetworkAccessRequestPolicy": "PermissionBlock"
+      },
+      "siteHasCookieInOtherPartition": false
+    },
+    "sessionId": "A78C3DEBF4BFC15BF8FF137C8579648D"
+  },
+  {
+    "receivedAt": "2026-11-28T18:54:45.316Z",
+    "method": "Network.responseReceivedExtraInfo",
+    "params": {
+      "requestId": "17848.182",
+      "blockedCookies": [],
+      "headers": {
+        "Cache-Control": "no-store",
+        "Connection": "keep-alive",
+        "Content-Type": "text/plain",
+        "Date": "Sat, 28 Nov 2026 18:54:45 GMT",
+        "Keep-Alive": "timeout=5",
+        "Transfer-Encoding": "chunked"
+      },
+      "resourceIPAddressSpace": "Loopback",
+      "statusCode": 200,
+      "headersText": "HTTP/1.1 200 OK\r\nCache-Control: no-store\r\nContent-Type: text/plain\r\nDate: Sat, 28 Nov 2026 18:54:45 GMT\r\nConnection: keep-alive\r\nKeep-Alive: timeout=5\r\nTransfer-Encoding: chunked\r\n\r\n",
+      "cookiePartitionKey": {
+        "topLevelSite": "http://127.0.0.1",
+        "hasCrossSiteAncestor": false
+      },
+      "cookiePartitionKeyOpaque": false,
+      "exemptedCookies": []
+    },
+    "sessionId": "A78C3DEBF4BFC15BF8FF137C8579648D"
+  },
+  {
+    "receivedAt": "2026-11-28T18:54:45.317Z",
+    "method": "Network.responseReceived",
+    "params": {
+      "requestId": "17848.182",
+      "loaderId": "DC4D0AAC266D6F262EC85EED706629FF",
+      "timestamp": 21757.357568,
+      "type": "Fetch",
+      "response": {
+        "url": "http://127.0.0.1:52180/smoke-connectivity?probe=1795892085315",
+        "status": 200,
+        "statusText": "OK",
+        "headers": {
+          "Transfer-Encoding": "chunked",
+          "Cache-Control": "no-store",
+          "Keep-Alive": "timeout=5",
+          "Date": "Sat, 28 Nov 2026 18:54:45 GMT",
+          "Content-Type": "text/plain",
+          "Connection": "keep-alive"
+        },
+        "mimeType": "text/plain",
+        "charset": "",
+        "connectionReused": true,
+        "connectionId": 262,
+        "remoteIPAddress": "127.0.0.1",
+        "remotePort": 52180,
+        "fromDiskCache": false,
+        "fromServiceWorker": false,
+        "fromPrefetchCache": false,
+        "encodedDataLength": 182,
+        "timing": {
+          "requestTime": 21757.356496,
+          "proxyStart": -1,
+          "proxyEnd": -1,
+          "dnsStart": -1,
+          "dnsEnd": -1,
+          "connectStart": -1,
+          "connectEnd": -1,
+          "sslStart": -1,
+          "sslEnd": -1,
+          "workerStart": -0.287,
+          "workerReady": -0.197,
+          "workerFetchStart": -1,
+          "workerRespondWithSettled": -1,
+          "sendStart": 0.124,
+          "sendEnd": 0.169,
+          "pushStart": 0,
+          "pushEnd": 0,
+          "receiveHeadersStart": 0.411,
+          "receiveHeadersEnd": 0.441
+        },
+        "responseTime": 1795892085316.972,
+        "protocol": "http/1.1",
+        "alternateProtocolUsage": "unspecifiedReason",
+        "securityState": "secure"
+      },
+      "hasExtraInfo": true,
+      "frameId": "B310DFB7CD86297B7D9C9254C275A1F9"
+    },
+    "sessionId": "A78C3DEBF4BFC15BF8FF137C8579648D"
+  },
+  {
+    "receivedAt": "2026-11-28T18:54:45.317Z",
+    "method": "Network.dataReceived",
+    "params": {
+      "requestId": "17848.182",
+      "timestamp": 21757.357738,
+      "dataLength": 6,
+      "encodedDataLength": 16
+    },
+    "sessionId": "A78C3DEBF4BFC15BF8FF137C8579648D"
+  },
+  {
+    "receivedAt": "2026-11-28T18:54:45.317Z",
+    "method": "Network.loadingFinished",
+    "params": {
+      "requestId": "17848.182",
+      "timestamp": 21757.357193,
+      "encodedDataLength": 198,
+      "encodedBodyLength": 6
+    },
+    "sessionId": "A78C3DEBF4BFC15BF8FF137C8579648D"
+  },
+  {
+    "receivedAt": "2026-11-28T18:54:45.317Z",
+    "method": "BrowserProtocol.command",
+    "params": {
+      "method": "Runtime.evaluate",
+      "sessionId": "A78C3DEBF4BFC15BF8FF137C8579648D"
+    }
+  },
+  {
+    "receivedAt": "2026-11-28T18:54:45.318Z",
+    "method": "Network.requestWillBeSent",
+    "params": {
+      "requestId": "17848.183",
+      "loaderId": "DC4D0AAC266D6F262EC85EED706629FF",
+      "documentURL": "http://127.0.0.1:52180/",
+      "request": {
+        "url": "http://127.0.0.1:52180/release.json",
+        "method": "GET",
+        "headers": {
+          "sec-ch-ua-platform": "\"Windows\"",
+          "Referer": "http://127.0.0.1:52180/",
+          "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+          "sec-ch-ua": "\"Chromium\";v=\"158\", \"Not.A/Brand\";v=\"24\", \"Google Chrome\";v=\"158\"",
+          "sec-ch-ua-mobile": "?0"
+        },
+        "mixedContentType": "none",
+        "initialPriority": "High",
+        "referrerPolicy": "strict-origin-when-cross-origin",
+        "isSameSite": true
+      },
+      "timestamp": 21757.358711,
+      "wallTime": 1795892085.318795,
+      "initiator": {
+        "type": "script",
+        "stack": {
+          "callFrames": [
+            {
+              "functionName": "",
+              "scriptId": "7",
+              "url": "",
+              "lineNumber": 1,
+              "columnNumber": 31
+            },
+            {
+              "functionName": "",
+              "scriptId": "7",
+              "url": "",
+              "lineNumber": 31,
+              "columnNumber": 6
+            }
+          ]
+        }
+      },
+      "redirectHasExtraInfo": false,
+      "type": "Fetch",
+      "frameId": "B310DFB7CD86297B7D9C9254C275A1F9",
+      "hasUserGesture": true
+    },
+    "sessionId": "A78C3DEBF4BFC15BF8FF137C8579648D"
+  },
+  {
+    "receivedAt": "2026-11-28T18:54:45.321Z",
+    "method": "Network.responseReceived",
+    "params": {
+      "requestId": "17848.183",
+      "loaderId": "DC4D0AAC266D6F262EC85EED706629FF",
+      "timestamp": 21757.361256,
+      "type": "Fetch",
+      "response": {
+        "url": "http://127.0.0.1:52180/release.json",
+        "status": 200,
+        "statusText": "OK",
+        "headers": {
+          "Transfer-Encoding": "chunked",
+          "CDN-Cache-Control": "no-store",
+          "Cache-Control": "no-store, no-cache, must-revalidate",
+          "Service-Worker-Allowed": "/",
+          "Connection": "keep-alive",
+          "Keep-Alive": "timeout=5",
+          "Date": "Sat, 28 Nov 2026 18:54:45 GMT",
+          "Content-Type": "application/json; charset=utf-8"
+        },
+        "mimeType": "application/json",
+        "charset": "utf-8",
+        "connectionReused": false,
+        "connectionId": 0,
+        "fromDiskCache": false,
+        "fromServiceWorker": true,
+        "fromPrefetchCache": false,
+        "encodedDataLength": -1,
+        "timing": {
+          "requestTime": 21757.358884,
+          "proxyStart": -1,
+          "proxyEnd": -1,
+          "dnsStart": -1,
+          "dnsEnd": -1,
+          "connectStart": -1,
+          "connectEnd": -1,
+          "sslStart": -1,
+          "sslEnd": -1,
+          "workerStart": 0.001,
+          "workerReady": 0.082,
+          "workerFetchStart": 0.082,
+          "workerRespondWithSettled": 2.194,
+          "sendStart": 0.082,
+          "sendEnd": 0.082,
+          "pushStart": 0,
+          "pushEnd": 0,
+          "receiveHeadersStart": 2.252,
+          "receiveHeadersEnd": 2.252
+        },
+        "serviceWorkerResponseSource": "network",
+        "responseTime": 1795892085320.688,
+        "protocol": "http/1.1",
+        "alternateProtocolUsage": "alternativeJobWonWithoutRace",
+        "securityState": "secure"
+      },
+      "hasExtraInfo": false,
+      "frameId": "B310DFB7CD86297B7D9C9254C275A1F9"
+    },
+    "sessionId": "A78C3DEBF4BFC15BF8FF137C8579648D"
+  },
+  {
+    "receivedAt": "2026-11-28T18:54:45.321Z",
+    "method": "Network.dataReceived",
+    "params": {
+      "requestId": "17848.183",
+      "timestamp": 21757.361379,
+      "dataLength": 7644,
+      "encodedDataLength": 0
+    },
+    "sessionId": "A78C3DEBF4BFC15BF8FF137C8579648D"
+  },
+  {
+    "receivedAt": "2026-11-28T18:54:45.321Z",
+    "method": "Network.loadingFinished",
+    "params": {
+      "requestId": "17848.183",
+      "timestamp": 21757.361184,
+      "encodedDataLength": 0,
+      "encodedBodyLength": 7644
+    },
+    "sessionId": "A78C3DEBF4BFC15BF8FF137C8579648D"
+  },
+  {
+    "receivedAt": "2026-11-28T18:54:45.321Z",
+    "method": "Network.requestWillBeSent",
+    "params": {
+      "requestId": "17848.185",
+      "loaderId": "DC4D0AAC266D6F262EC85EED706629FF",
+      "documentURL": "http://127.0.0.1:52180/",
+      "request": {
+        "url": "http://127.0.0.1:52180/js/progress.js",
+        "method": "GET",
+        "headers": {
+          "sec-ch-ua-platform": "\"Windows\"",
+          "Referer": "http://127.0.0.1:52180/",
+          "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+          "sec-ch-ua": "\"Chromium\";v=\"158\", \"Not.A/Brand\";v=\"24\", \"Google Chrome\";v=\"158\"",
+          "sec-ch-ua-mobile": "?0"
+        },
+        "mixedContentType": "none",
+        "initialPriority": "High",
+        "referrerPolicy": "strict-origin-when-cross-origin",
+        "isSameSite": true
+      },
+      "timestamp": 21757.36183,
+      "wallTime": 1795892085.321915,
+      "initiator": {
+        "type": "script",
+        "stack": {
+          "callFrames": [
+            {
+              "functionName": "",
+              "scriptId": "7",
+              "url": "",
+              "lineNumber": 3,
+              "columnNumber": 39
+            }
+          ]
+        }
+      },
+      "redirectHasExtraInfo": false,
+      "type": "Fetch",
+      "frameId": "B310DFB7CD86297B7D9C9254C275A1F9",
+      "hasUserGesture": true
+    },
+    "sessionId": "A78C3DEBF4BFC15BF8FF137C8579648D"
+  },
+  {
+    "receivedAt": "2026-11-28T18:54:45.322Z",
+    "method": "Network.responseReceived",
+    "params": {
+      "requestId": "17848.185",
+      "loaderId": "DC4D0AAC266D6F262EC85EED706629FF",
+      "timestamp": 21757.363154,
+      "type": "Fetch",
+      "response": {
+        "url": "http://127.0.0.1:52180/js/progress.js",
+        "status": 200,
+        "statusText": "OK",
+        "headers": {
+          "Transfer-Encoding": "chunked",
+          "CDN-Cache-Control": "no-store",
+          "Cache-Control": "no-store, no-cache, must-revalidate",
+          "Service-Worker-Allowed": "/",
+          "Connection": "keep-alive",
+          "Keep-Alive": "timeout=5",
+          "Date": "Sat, 28 Nov 2026 18:54:43 GMT",
+          "Content-Type": "application/javascript; charset=utf-8"
+        },
+        "mimeType": "application/javascript",
+        "charset": "utf-8",
+        "connectionReused": false,
+        "connectionId": 0,
+        "fromDiskCache": true,
+        "fromServiceWorker": true,
+        "fromPrefetchCache": false,
+        "encodedDataLength": 0,
+        "timing": {
+          "requestTime": 21757.362,
+          "proxyStart": -1,
+          "proxyEnd": -1,
+          "dnsStart": -1,
+          "dnsEnd": -1,
+          "connectStart": -1,
+          "connectEnd": -1,
+          "sslStart": -1,
+          "sslEnd": -1,
+          "workerStart": 0.001,
+          "workerReady": 0.068,
+          "workerFetchStart": 0.068,
+          "workerRespondWithSettled": 0.965,
+          "sendStart": 0.068,
+          "sendEnd": 0.068,
+          "pushStart": 0,
+          "pushEnd": 0,
+          "receiveHeadersStart": 1.031,
+          "receiveHeadersEnd": 1.031
+        },
+        "serviceWorkerResponseSource": "cache-storage",
+        "responseTime": 1795892083440.336,
+        "cacheStorageCacheName": "gym-tracker-v2.7.1",
+        "protocol": "http/1.1",
+        "alternateProtocolUsage": "alternativeJobWonWithoutRace",
+        "securityState": "secure"
+      },
+      "hasExtraInfo": false,
+      "frameId": "B310DFB7CD86297B7D9C9254C275A1F9"
+    },
+    "sessionId": "A78C3DEBF4BFC15BF8FF137C8579648D"
+  },
+  {
+    "receivedAt": "2026-11-28T18:54:45.323Z",
+    "method": "Network.dataReceived",
+    "params": {
+      "requestId": "17848.185",
+      "timestamp": 21757.363287,
+      "dataLength": 36912,
+      "encodedDataLength": 0
+    },
+    "sessionId": "A78C3DEBF4BFC15BF8FF137C8579648D"
+  },
+  {
+    "receivedAt": "2026-11-28T18:54:45.323Z",
+    "method": "Network.loadingFinished",
+    "params": {
+      "requestId": "17848.185",
+      "timestamp": 21757.363076,
+      "encodedDataLength": 0,
+      "encodedBodyLength": 36912
+    },
+    "sessionId": "A78C3DEBF4BFC15BF8FF137C8579648D"
+  },
+  {
+    "receivedAt": "2026-11-28T18:54:45.324Z",
+    "method": "BrowserProtocol.command",
+    "params": {
+      "method": "Emulation.setDeviceMetricsOverride",
+      "sessionId": "A78C3DEBF4BFC15BF8FF137C8579648D"
+    }
+  },
+  {
+    "receivedAt": "2026-11-28T18:54:45.325Z",
+    "method": "BrowserProtocol.command",
+    "params": {
+      "method": "Page.captureScreenshot",
+      "sessionId": "A78C3DEBF4BFC15BF8FF137C8579648D"
+    }
+  },
+  {
+    "receivedAt": "2026-11-28T18:54:45.326Z",
+    "method": "Page.frameResized",
+    "params": {},
+    "sessionId": "A78C3DEBF4BFC15BF8FF137C8579648D"
+  },
+  {
+    "receivedAt": "2026-11-28T18:54:45.327Z",
+    "method": "Page.frameResized",
+    "params": {},
+    "sessionId": "A78C3DEBF4BFC15BF8FF137C8579648D"
+  },
+  {
+    "receivedAt": "2026-11-28T18:54:45.384Z",
+    "method": "BrowserProtocol.command",
+    "params": {
+      "method": "Emulation.setDeviceMetricsOverride",
+      "sessionId": "A78C3DEBF4BFC15BF8FF137C8579648D"
+    }
+  },
+  {
+    "receivedAt": "2026-11-28T18:54:45.387Z",
+    "method": "Page.frameResized",
+    "params": {},
+    "sessionId": "A78C3DEBF4BFC15BF8FF137C8579648D"
+  },
+  {
+    "receivedAt": "2026-11-28T18:54:45.387Z",
+    "method": "BrowserProtocol.command",
+    "params": {
+      "method": "Page.captureScreenshot",
+      "sessionId": "A78C3DEBF4BFC15BF8FF137C8579648D"
+    }
+  },
+  {
+    "receivedAt": "2026-11-28T18:54:45.388Z",
+    "method": "Page.frameResized",
+    "params": {},
+    "sessionId": "A78C3DEBF4BFC15BF8FF137C8579648D"
+  },
+  {
+    "receivedAt": "2026-11-28T18:54:45.389Z",
+    "method": "Page.frameResized",
+    "params": {},
+    "sessionId": "A78C3DEBF4BFC15BF8FF137C8579648D"
+  },
+  {
+    "receivedAt": "2026-11-28T18:54:45.419Z",
+    "method": "BrowserProtocol.command",
+    "params": {
+      "method": "Browser.close"
+    }
+  },
+  {
+    "receivedAt": "2026-11-28T18:54:45.532Z",
+    "method": "BrowserProcess.exited",
+    "params": {
+      "kind": "chromium",
+      "executable": "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe",
+      "args": [
+        "--headless=new",
+        "--disable-gpu",
+        "--use-angle=swiftshader",
+        "--disable-gpu-compositing",
+        "--disable-dev-shm-usage",
+        "--disable-extensions",
+        "--no-first-run",
+        "--no-default-browser-check",
+        "--remote-allow-origins=*",
+        "--remote-debugging-address=127.0.0.1",
+        "--remote-debugging-port=0",
+        "--user-data-dir=C:\\Users\\Fran\\AppData\\Local\\Temp\\gym-pwa-chrome-profile-SIsNVP",
+        "--window-size=1440,900",
+        "about:blank"
+      ],
+      "pid": 15648,
+      "exitCode": 0,
+      "signal": null,
+      "stderr": "\r\nDevTools listening on ws://127.0.0.1:52181/devtools/browser/2f1db1fe-5699-4363-8432-33257714d884\r\n"
+    }
+  }
+]

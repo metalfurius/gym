@@ -1,0 +1,52 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs/promises';
+import os from 'node:os';
+import path from 'node:path';
+import { createServer } from 'node:http';
+import { openSmokeBrowser } from './browser-smoke-driver.mjs';
+import { connectOwnedChromium } from './browser-cdp-target.mjs';
+const root = path.resolve(import.meta.dirname, '..');
+const output = 'C:/tmp/gym-acceptance-a-cc389-native-probe.json';
+const signal = AbortSignal.timeout(90000);
+const trace = [];
+const html = `<!doctype html><title>Acceptance A native probe</title><script type="module">
+import {OfflineManager} from '/js/utils/offline-manager.js';
+window.q=new OfflineManager();q.setActiveUser('A');await q.restorePersistedQueue();window.ready=true;</script>`;
+const server = createServer(async (request,response) => {
+    try {
+        const url=new URL(request.url,'http://localhost');
+        if(url.pathname==='/probe'){response.writeHead(200,{'Content-Type':'text/html'});response.end(html);return;}
+        const file=path.resolve(root,`.${url.pathname}`);
+        if(!file.startsWith(root+path.sep)){response.writeHead(403);response.end();return;}
+        const body=await fs.readFile(file);response.writeHead(200,{'Content-Type':'application/javascript'});response.end(body);
+    } catch {response.writeHead(404);response.end();}
+});
+await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
+const url=`http://127.0.0.1:${server.address().port}/probe`;
+const profile=await fs.mkdtemp(path.join(os.tmpdir(),'gym-smoke-acceptance-a-'));
+let browser, cold;
+const waitReady=async client=>{for(let i=0;i<300;i++){if(await client.evaluate('window.ready===true'))return;await new Promise(r=>setTimeout(r,30));}throw Error('probe startup timeout');};
+try {
+    browser=await openSmokeBrowser('chromium',url,profile,event=>trace.push(event),signal);await waitReady(browser.client);
+    const first=await browser.client.evaluate(`(async()=>{
+        const {localFirstCache:c}=await import('/js/utils/local-first-cache.js');
+        await c.set('daily-hub:A:weekly',{ownerId:'A',sessions:[{id:'retained'}]});
+        let code;
+        try{await q.executeWithOfflineHandling(()=>c.withSessionMutation('A',async()=>{throw Object.assign(new Error('Missing or insufficient permissions'),{code:'permission-denied'});},{sessionId:'denied-session',kind:'create'}),'probe',true,{type:'quicklog.save',payload:{userId:'A',sessionId:'denied-session'}});}catch(error){code=error.code;}
+        const state=await q.outbox.read();const intent=[...state.intents.values()].find(e=>e.descriptor.type==='quicklog.save');
+        const recovered=await c.recoverSessionInvalidations('A',async()=>false);
+        return {code,outcome:state.acknowledgements.get(intent.id),pendingRows:(await c.invalidationRows()).filter(e=>e.value?.pending).length,
+            recovered,cache:await c.getEntry('daily-hub:A:weekly'),idbAuthority:c.needsIndexedDb()};})()`);
+    assert.deepEqual(first,{code:'permission-denied',outcome:'cancelled',pendingRows:8,recovered:0,cache:null,idbAuthority:true});
+    cold=await connectOwnedChromium(browser.owner,profile,url,event=>trace.push(event),signal);await waitReady(cold.client);
+    const after=await cold.client.evaluate(`(async()=>{const {localFirstCache:c}=await import('/js/utils/local-first-cache.js');return {pendingRows:(await c.invalidationRows()).filter(e=>e.value?.pending).length,cache:await c.getEntry('daily-hub:A:weekly'),pendingOperations:q.getPendingCount()};})()`);
+    assert.deepEqual(after,{pendingRows:8,cache:null,pendingOperations:0});
+    const codeql=await cold.client.evaluate(`(()=>{const values=['QA Press 3b4f76bc-fe25-4949-84be-548d8523728b','QA Press \");globalThis.__injected=true;//','QA Press </script><script>globalThis.__injected=true</script>'];const results=values.map(value=>Function('return '+JSON.stringify(value))());return {equal:results.every((value,i)=>value===values[i]),injected:globalThis.__injected===true};})()`);
+    assert.deepEqual(codeql,{equal:true,injected:false});
+    const result={sourceSha:'cc389d42320ecf6bf11949203505cca06ceb08b0',browser:browser.version,mode:'native Chromium storage; actual outbox/cache modules; synthetic rejected operation; no Firebase',first,cold:after,codeql34LiteralProbe:codeql};
+    await fs.writeFile(output,JSON.stringify(result,null,2));console.log(JSON.stringify(result));
+} finally {
+    try {if(browser)await browser.owner.close();} finally {
+        if(cold)cold.client.close();server.closeAllConnections();await new Promise(resolve=>server.close(resolve));
+    }
+}

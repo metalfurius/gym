@@ -17,6 +17,13 @@ const session = `users/${uid}/sesiones_entrenamiento/immutable-id`;
 const originalIso = '2026-11-20T12:34:56.789Z';
 const denied = () => Object.assign(new Error('Missing or insufficient permissions'), { code: 'permission-denied' });
 const current = () => normalizeWeeklyState(__firestoreState.documents.get(preferences) || {});
+async function expectWrappedDenial(operation, original) {
+    const failure = await operation.catch(error => error);
+    expect(failure).not.toBe(original);
+    expect(failure.code).toBe(original.code);
+    expect(failure.cause.cause.name).toBe('FirebaseError');
+    expect(failure.cause.cause.cause).toBe(original);
+}
 function advanceSession() {
     const revision = __firestoreState.documents.get(marker).revision + 1;
     const id = `other-${revision}`;
@@ -59,7 +66,7 @@ describe('bounded retry after rules denial and proven concurrent revision', () =
                 : reason === 'cached policy' && ref.path === `users/${uid}/app_data/sync_protocol`;
             return cached ? { ...snapshot, metadata: { fromCache: true, hasPendingWrites: false } } : snapshot;
         });
-        await expect(writeSessionDocument({}, uid, 'immutable-id', { userId: uid })).rejects.toBe(failure);
+        await expectWrappedDenial(writeSessionDocument({}, uid, 'immutable-id', { userId: uid }), failure);
         expect(__getMockTransactionAttempts()).toBe(1);
         expect(__firestoreState.documents.has(session)).toBe(false);
     });
@@ -81,7 +88,7 @@ describe('bounded retry after rules denial and proven concurrent revision', () =
             if (ref.path === `users/${uid}/app_data/sync_protocol`) __firestoreState.documents.set('runtime_config/sync_protocol', { version: 1, epoch: 'changed-after-proof' });
             return snapshot;
         });
-        await expect(writeSessionDocument({}, uid, 'immutable-id', { userId: uid })).rejects.toBe(failure);
+        await expectWrappedDenial(writeSessionDocument({}, uid, 'immutable-id', { userId: uid }), failure);
         expect(__getMockTransactionAttempts()).toBe(2);
         expect(__firestoreState.documents.has(session)).toBe(false);
     });
