@@ -1,0 +1,190 @@
+{
+  "schemaVersion": 1,
+  "baseSha": "cc389d42320ecf6bf11949203505cca06ceb08b0",
+  "scope": "Root-authored Progress correction only; full local gates on these application/test bytes before documentation packaging. Not a final integrated approval/publication/live backend result.",
+  "encoding": "SHA-256 and bytes of staged Git blobs, preserving UTF-8 BOM if present. Manifest excludes itself. Canonicalization is separately recorded with retained raw hashes.",
+  "sources": {
+    ".gitattributes": {
+      "sha256": "7fc042dd5297b003e5a5bb6705441e08a41b227a3daa9d947c758de2021743f1",
+      "bytes": 5284
+    },
+    "js/app.js": {
+      "sha256": "7a9494ce4c795e943381d8b1956b00eff229fbfe5d54437ba9291c3c0a2720a3",
+      "bytes": 82975
+    },
+    "js/progress.js": {
+      "sha256": "c613da7cc612ad5bd101a7ea3b04e132f5dae1ab9bbd94713aade76e725be4aa",
+      "bytes": 36494
+    },
+    "release.json": {
+      "sha256": "d974180c9284e0a2ccef22ce736f9e6b8879f0ed670eddeea483591d1eef1314",
+      "bytes": 7644
+    },
+    "tests/integration/progress-connectivity.test.js": {
+      "sha256": "047d79658c78c1ba4b19ab02696afb4b2128ffc2c5f4cf6bf5226140c1d8f2af",
+      "bytes": 8397
+    },
+    "tests/unit/app-core.test.js": {
+      "sha256": "a7219879016b2965aef27e58336b2141c7e22123bdd88ad40b0b6a46871d6da2",
+      "bytes": 17081
+    }
+  },
+  "artifacts": {
+    "Validation Evidence/2026-11-28-progress-offline-completeness/README.md": {
+      "sha256": "5a65d64e6f1847e1ff931965785f6bb89d5a56c3be8db6c2481abc398ad03747",
+      "bytes": 2609
+    },
+    "Validation Evidence/2026-11-28-progress-offline-completeness/app.txt": {
+      "sha256": "d1c8b5490b8022a3aa53053bdf31a5a3677d750cbee851fd2ced38dd6ee3ef53",
+      "bytes": 1445
+    },
+    "Validation Evidence/2026-11-28-progress-offline-completeness/baseline-results.json": {
+      "sha256": "73f932cb496654c897472f2a24310286f7a37e4dd2824e6a61ca9ddc03e35937",
+      "bytes": 2621
+    },
+    "Validation Evidence/2026-11-28-progress-offline-completeness/baseline.txt": {
+      "sha256": "c22bb4bbd85ff37d41e8e24320c28a605cb0416799bd267461ffc9ed82a9bfd7",
+      "bytes": 1876
+    },
+    "Validation Evidence/2026-11-28-progress-offline-completeness/canonicalization.json": {
+      "sha256": "7d71bb54139f358f1b5d75a3fad6f8104f7171e1d7b5dd0b13573cae9b3c41d1",
+      "bytes": 16234
+    },
+    "Validation Evidence/2026-11-28-progress-offline-completeness/coverage.txt": {
+      "sha256": "9b8d21f92ef12b995a3a56f2ba351b46b1055b78bbdfa268602a2b925e4d18e8",
+      "bytes": 33850
+    },
+    "Validation Evidence/2026-11-28-progress-offline-completeness/expanded-distinct-date-results.json": {
+      "sha256": "5498fa314615f74909571925f48dd9dbdd6f7e46848556a631afb9f30f0d0d2b",
+      "bytes": 7265
+    },
+    "Validation Evidence/2026-11-28-progress-offline-completeness/expanded-distinct-date.txt": {
+      "sha256": "7b5e5583e7a5a21ceb4e8b66fcedce95e83656f8fa8ca2bb83b0d8282f9dd7cd",
+      "bytes": 16651
+    },
+    "Validation Evidence/2026-11-28-progress-offline-completeness/expanded-results.json": {
+      "sha256": "76335e3bc64873c89abf4a75b40add7f5f4029493b893a18353a116d7834dd99",
+      "bytes": 11711
+    },
+    "Validation Evidence/2026-11-28-progress-offline-completeness/expanded-retained-metric-harness-results.json": {
+      "sha256": "5498fa314615f74909571925f48dd9dbdd6f7e46848556a631afb9f30f0d0d2b",
+      "bytes": 7265
+    },
+    "Validation Evidence/2026-11-28-progress-offline-completeness/expanded-retained-metric-harness.test.js.txt": {
+      "sha256": "5c7dde3c1a3ab9096c4cf4d6653a360b9d89c2ca3336baeb275d1148c4a82391",
+      "bytes": 8107
+    },
+    "Validation Evidence/2026-11-28-progress-offline-completeness/expanded-retained-metric-harness.txt": {
+      "sha256": "7b5e5583e7a5a21ceb4e8b66fcedce95e83656f8fa8ca2bb83b0d8282f9dd7cd",
+      "bytes": 16651
+    },
+    "Validation Evidence/2026-11-28-progress-offline-completeness/expanded-same-day-harness-results.json": {
+      "sha256": "76335e3bc64873c89abf4a75b40add7f5f4029493b893a18353a116d7834dd99",
+      "bytes": 11711
+    },
+    "Validation Evidence/2026-11-28-progress-offline-completeness/expanded-same-day-harness.test.js.txt": {
+      "sha256": "f27adcebc827d9331a6eb0a9ab41502f35271d4900f449489313efea3dec5c22",
+      "bytes": 8099
+    },
+    "Validation Evidence/2026-11-28-progress-offline-completeness/expanded-same-day-harness.txt": {
+      "sha256": "a9bd7b166548494b5e60c54798e49ba1925c73a6051cb9faafb5aa6fd819bd42",
+      "bytes": 16476
+    },
+    "Validation Evidence/2026-11-28-progress-offline-completeness/expanded.txt": {
+      "sha256": "a9bd7b166548494b5e60c54798e49ba1925c73a6051cb9faafb5aa6fd819bd42",
+      "bytes": 16476
+    },
+    "Validation Evidence/2026-11-28-progress-offline-completeness/fixed-original-results.json": {
+      "sha256": "ab7448ff0b79cae6b62b73c7c641a80a3b8b065d7696ca0afa866cac7115ff4e",
+      "bytes": 1257
+    },
+    "Validation Evidence/2026-11-28-progress-offline-completeness/fixed-original.txt": {
+      "sha256": "77267bdf64ffaf34b69de62f98e9ca1bf9aab3d93506f7c25087438d561c8a41",
+      "bytes": 947
+    },
+    "Validation Evidence/2026-11-28-progress-offline-completeness/focused-public-results.json": {
+      "sha256": "be8bb6514e1c525e906e84ddf5eb22563146cf861a1b37276bdad55a931e21fa",
+      "bytes": 3661
+    },
+    "Validation Evidence/2026-11-28-progress-offline-completeness/focused-public.txt": {
+      "sha256": "0d6f434109d11f8adb26e2930b03d36ac234f210d2e63180d7cf2267cec5eb88",
+      "bytes": 21657
+    },
+    "Validation Evidence/2026-11-28-progress-offline-completeness/gate-state.json": {
+      "sha256": "64c2c0a4fdb83274735467dbede5d4936a90250a2fc0c70ff6dc94f3f82f6907",
+      "bytes": 1492
+    },
+    "Validation Evidence/2026-11-28-progress-offline-completeness/harness-correction.json": {
+      "sha256": "9537a3e838fb73f9824f41684c16fde8ca32cc2bb97818e9aacb1be6e47aa3d1",
+      "bytes": 980
+    },
+    "Validation Evidence/2026-11-28-progress-offline-completeness/judge-public-probe-results.json": {
+      "sha256": "5dcc3cc29d11d7db959a9ed2ec5071efd817c03363b6abae5497115b9523dfb8",
+      "bytes": 2617
+    },
+    "Validation Evidence/2026-11-28-progress-offline-completeness/judge-public-probe.test.js.txt": {
+      "sha256": "1b7a0da68fdccfaa648571bce5c74a6986218a77fdf61d3b569ba2dda8fc0158",
+      "bytes": 3469
+    },
+    "Validation Evidence/2026-11-28-progress-offline-completeness/judge-warm-probe.test.js.txt": {
+      "sha256": "dd129b0bf4ee6f145a0a99d2e4f7554b703232f75ec4f6042a0694cf1280931c",
+      "bytes": 7337
+    },
+    "Validation Evidence/2026-11-28-progress-offline-completeness/lint.txt": {
+      "sha256": "c6b3446a873ec29d25179c417bf533683d776b14fa87ff68b770bcfa3112a94b",
+      "bytes": 69
+    },
+    "Validation Evidence/2026-11-28-progress-offline-completeness/no-skips.txt": {
+      "sha256": "ad3610f3461b3abebdd85bd73539540a508f4d493db8a966eb9391445d8c897b",
+      "bytes": 126
+    },
+    "Validation Evidence/2026-11-28-progress-offline-completeness/npm-ci.txt": {
+      "sha256": "dd215a370e53d235157748be899ca012aa03d83bd6eec883e1f4090a5e97715e",
+      "bytes": 738
+    },
+    "Validation Evidence/2026-11-28-progress-offline-completeness/offline.txt": {
+      "sha256": "538e65bede90b5fced9a921a2c90f8066b602d83b6eaafc9b5a4f8ab3c068835",
+      "bytes": 732
+    },
+    "Validation Evidence/2026-11-28-progress-offline-completeness/original-probe-hashes.json": {
+      "sha256": "0fc1dc72f39cc427d0e46273fe195afd880bc25032dd025386caba749d6252d6",
+      "bytes": 501
+    },
+    "Validation Evidence/2026-11-28-progress-offline-completeness/release-write.txt": {
+      "sha256": "5a3e36625fcf408db76536b28901424ac290d66d2408f56713db5b39e13e64ac",
+      "bytes": 143
+    },
+    "Validation Evidence/2026-11-28-progress-offline-completeness/release.txt": {
+      "sha256": "a0246d07fce78ec5cbd914ac399843354442068cc1162e8c5b1234df10dc864b",
+      "bytes": 211
+    },
+    "Validation Evidence/2026-11-28-progress-offline-completeness/run-gates.ps1": {
+      "sha256": "58f4d34787eaf82e94dfb7c83567255e99fc8f6d4887fccd3fc5aac73e1e5867",
+      "bytes": 2126
+    },
+    "Validation Evidence/2026-11-28-progress-offline-completeness/upgrade.txt": {
+      "sha256": "75efea70bf5062656a38ec68a1d5be122e21f521963292c7ffb0909f22abc633",
+      "bytes": 769
+    },
+    "Validation Evidence/2026-11-28-progress-offline-completeness/upgrade/desktop.png": {
+      "sha256": "36190940ac46272cfc3e45ce3070ec4ca49c9144c9ca0b3ab709a753181a43a8",
+      "bytes": 18082
+    },
+    "Validation Evidence/2026-11-28-progress-offline-completeness/upgrade/evidence.json": {
+      "sha256": "2367a04122ce7de7597ae0abeff0b35615885df9bc8a09774768874c3506753c",
+      "bytes": 86661
+    },
+    "Validation Evidence/2026-11-28-progress-offline-completeness/upgrade/mobile.png": {
+      "sha256": "067674fd3bf8c691c24ed862e6e73011b122159568618664c4feef3078ed5651",
+      "bytes": 14301
+    },
+    "Validation Evidence/2026-11-28-progress-offline-completeness/upgrade/trace.json": {
+      "sha256": "4b8b664bca57342ce7e5deb7dc41cdd8b7400edfcdc99e9e8c16ab888c84e26b",
+      "bytes": 114649
+    },
+    "Validation Evidence/2026-11-28-progress-offline-completeness/upgrade/update-available.png": {
+      "sha256": "0af780b31d91c0b4656fa2ef6444eeae5c584c3a21cf069ad9ce801fe1d6ea1f",
+      "bytes": 20498
+    }
+  }
+}

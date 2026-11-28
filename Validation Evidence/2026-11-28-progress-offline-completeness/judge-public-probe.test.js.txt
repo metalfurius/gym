@@ -1,0 +1,52 @@
+import { afterAll, beforeAll, beforeEach, describe, expect, it } from '@jest/globals';
+import { __authState, __firestoreState, __notifyAuthListeners, __resetMockFirebase, MockTimestamp } from '../mocks/firebase-state.js';
+import { __resetMockFirestoreBehavior, __setMockQueryResultHandler } from '../mocks/firebase-firestore.js';
+import { mountAppDom, until, waitForUi } from '../utils/app-harness.js';
+import { setCalendarClock } from '../../js/utils/calendar-clock.js';
+import { localFirstCache } from '../../js/utils/local-first-cache.js';
+import { offlineManager } from '../../js/utils/offline-manager.js';
+import { serializeSessionsForCache } from '../../js/utils/firestore-serialization.js';
+import { setLanguage } from '../../js/i18n.js';
+import { seedSyncProtocol } from '../utils/sync-protocol-fixture.js';
+
+const preferencesPath = uid => `users/${uid}/app_data/user_preferences`;
+const session = (id, date = new Date(2026, 10, 9, 10)) => ({ id, fecha: MockTimestamp.fromDate(date),
+    nombreEntrenamiento: id, ejercicios: [], userId: 'fixture' });
+function seed(uid, count) {
+    seedSyncProtocol(uid);
+    for (let index = 0; index < count; index++) __firestoreState.documents.set(`users/${uid}/sesiones_entrenamiento/s-${index}`, { ...session(`wire-${index}`), userId: uid });
+    __firestoreState.documents.set(preferencesPath(uid), { weeklyTargetDays: 3, untouched: 'metadata' });
+}
+async function authenticate(uid) {
+    __authState.currentUser = uid ? { uid, email: `${uid}@example.test` } : null;
+    await __notifyAuthListeners();
+    await waitForUi(20);
+}
+
+
+describe('acceptance B actual app warm offline completeness',()=>{
+ beforeAll(async()=>{
+  __resetMockFirebase();mountAppDom();
+  Object.defineProperty(navigator,'onLine',{configurable:true,value:true});
+  setCalendarClock(()=>new Date(2026,10,20,12));
+  await import('../../js/app.js');document.dispatchEvent(new Event('DOMContentLoaded'));await waitForUi(50);
+ });
+ afterAll(async()=>{__resetMockFirestoreBehavior();setCalendarClock();await authenticate(null);});
+ it('changes complete-history presentation on public offline navigation',async()=>{
+  const uid='B-public-warm';seed(uid,3);
+  for(let i=0;i<3;i++){
+   const row=__firestoreState.documents.get(`users/${uid}/sesiones_entrenamiento/s-${i}`);
+   row.ejercicios=[{nombreEjercicio:'Bench',tipoEjercicio:'strength',modoEjecucion:'two_hand',tipoCarga:'external',sets:[{peso:50+i,reps:8}]}];
+  }
+  await authenticate(uid);document.getElementById('nav-progress').click();
+  await until(()=>document.getElementById('exercise-select').textContent.includes('Bench'));
+  const select=document.getElementById('exercise-select');select.value=[...select.options].find(o=>o.value).value;
+  select.dispatchEvent(new Event('change',{bubbles:true}));
+  await until(()=>document.getElementById('session-count').textContent==='3');
+  expect(document.getElementById('progress-data-status').classList.contains('hidden')).toBe(true);
+  Object.defineProperty(navigator,'onLine',{configurable:true,value:false});window.dispatchEvent(new Event('offline'));
+  document.getElementById('nav-dashboard').click();document.getElementById('nav-progress').click();await waitForUi(150);
+  expect(document.getElementById('progress-data-status').classList.contains('hidden')).toBe(false);
+  expect(document.querySelector('#period-select option[value="all"]').textContent).toBe('Historial disponible');
+ });
+});

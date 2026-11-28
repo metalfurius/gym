@@ -204,14 +204,28 @@ export function invalidateProgressCache(userId = getCurrentUser()?.uid, { durabl
     return localFirstCache.remove(`progress:sessions:${userId}`);
 }
 
+function markProgressMemoryLimited() {
+    sessionCompleteness = { ...sessionCompleteness, complete: false };
+    for (const cached of exerciseDataCache.values()) cached.complete = false;
+}
+
 function showDataCompleteness(metadata) {
+    const online = isProgressOnline();
+    if (!online) markProgressMemoryLimited();
+    const complete = online && metadata.complete === true;
     const element = document.getElementById('progress-data-status');
     if (element) {
-        element.textContent = metadata.complete ? '' : t('progress.limited_data', { limit: MAX_PROGRESS_SESSIONS });
-        element.classList.toggle('hidden', metadata.complete === true);
+        element.textContent = complete ? '' : t('progress.limited_data', { limit: MAX_PROGRESS_SESSIONS });
+        element.classList.toggle('hidden', complete);
     }
     const allOption = progressElements.periodSelect?.querySelector('option[value="all"]');
-    if (allOption) allOption.textContent = t(metadata.complete ? 'progress.period_all' : 'progress.period_available');
+    if (allOption) allOption.textContent = t(complete ? 'progress.period_all' : 'progress.period_available');
+}
+
+export function refreshProgressCompleteness(online = isProgressOnline()) {
+    if (!ensureProgressOwner()) return;
+    if (!online) markProgressMemoryLimited();
+    showDataCompleteness(sessionCompleteness);
 }
 
 function staleRead() { const error = new Error('Superseded progress request'); error.code = 'sync/stale'; return error; }

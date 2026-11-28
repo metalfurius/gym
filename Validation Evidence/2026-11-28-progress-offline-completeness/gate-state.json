@@ -1,0 +1,56 @@
+{
+  "baseSha": "cc389d42320ecf6bf11949203505cca06ceb08b0",
+  "startedAt": "2026-11-28T18:22:41.9919673Z",
+  "status": "passed",
+  "gates": [
+    {
+      "name": "release-write",
+      "exitCode": 0,
+      "startedAt": "2026-11-28T18:22:42.0025192Z",
+      "completedAt": "2026-11-28T18:22:42.7035020Z"
+    },
+    {
+      "name": "lint",
+      "exitCode": 0,
+      "startedAt": "2026-11-28T18:22:42.7231432Z",
+      "completedAt": "2026-11-28T18:22:47.2500114Z"
+    },
+    {
+      "name": "no-skips",
+      "exitCode": 0,
+      "startedAt": "2026-11-28T18:22:47.2551254Z",
+      "completedAt": "2026-11-28T18:22:47.8494043Z"
+    },
+    {
+      "name": "coverage",
+      "exitCode": 0,
+      "startedAt": "2026-11-28T18:22:47.8517097Z",
+      "completedAt": "2026-11-28T18:24:46.1226765Z"
+    },
+    {
+      "name": "app",
+      "exitCode": 0,
+      "startedAt": "2026-11-28T18:24:46.1252705Z",
+      "completedAt": "2026-11-28T18:25:19.0502403Z"
+    },
+    {
+      "name": "offline",
+      "exitCode": 0,
+      "startedAt": "2026-11-28T18:25:19.0520302Z",
+      "completedAt": "2026-11-28T18:25:32.7741063Z"
+    },
+    {
+      "name": "upgrade",
+      "exitCode": 0,
+      "startedAt": "2026-11-28T18:25:32.7917880Z",
+      "completedAt": "2026-11-28T18:25:39.7041760Z"
+    },
+    {
+      "name": "release",
+      "exitCode": 0,
+      "startedAt": "2026-11-28T18:25:39.7078216Z",
+      "completedAt": "2026-11-28T18:25:40.4429748Z"
+    }
+  ],
+  "completedAt": "2026-11-28T18:25:40.4456223Z"
+}

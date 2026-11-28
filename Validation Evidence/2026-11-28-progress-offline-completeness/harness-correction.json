@@ -1,0 +1,13 @@
+{
+  "reason": "The first expanded fixture used three sessions on one date but expected three chart rows. Existing Progress intentionally aggregates daily chart points; its session count remained3. Fixture now uses three distinct dates; no product aggregation or assertions weakened.",
+  "preservedSource": "expanded-same-day-harness.test.js.txt",
+  "preservedOutput": "expanded-same-day-harness.txt",
+  "preservedResult": "expanded-same-day-harness-results.json",
+  "productionChangeForThisCorrection": false,
+  "second": {
+    "reason": "The chart-cache case intentionally chose reps. Later cases inherited that legitimate UI preference but their warm helper expected weight; set the public metric explicitly for each fixture and wait for visible new stats/table instead of stale hidden count text.",
+    "source": "expanded-retained-metric-harness.test.js.txt",
+    "result": "expanded-retained-metric-harness-results.json",
+    "productionChangeForThisCorrection": false
+  }
+}

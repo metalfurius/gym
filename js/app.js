@@ -22,7 +22,7 @@ import {
     registerServiceWorkerUpdates
 } from './version-manager.js';
 import ThemeManager from './theme-manager.js';
-import { initializeProgressView, loadExerciseList, updateChart, resetProgressView, handleExerciseChange, invalidateProgressCache } from './progress.js';
+import { initializeProgressView, loadExerciseList, updateChart, resetProgressView, handleExerciseChange, invalidateProgressCache, refreshProgressCompleteness } from './progress.js';
 import {
     initI18n,
     setLanguage,
@@ -1674,6 +1674,7 @@ navButtons.progress.addEventListener('click', () => {
 navButtons.logout.addEventListener('click', handleLogout);
 
 offlineManager.addListener(async isOnline => {
+    refreshProgressCompleteness(isOnline);
     if (routineImportUi.open && routineImportUi.busy && routineImportUi.awaitingWrite) {
         const operation = routineImportUi.operation;
         setRoutineImportStatus(isOnline ? 'routines.import_progress' : 'routines.import_pending_connection', {
