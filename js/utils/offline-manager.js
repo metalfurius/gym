@@ -18,7 +18,9 @@ const ACCOUNT_OPERATION_TYPES = new Set([
 ]);
 const isOwnerId = value => typeof value === 'string' && value.trim().length > 0;
 const isWeekKey = validOutboxWeekKey;
-const isSessionMutation = entry => ['session.save', 'quicklog.save', 'session.delete'].includes(entry?.descriptor?.type);
+const ACCOUNT_WRITE_TYPES = new Set([
+    'session.save', 'quicklog.save', 'session.delete', 'preferences.saveWeeklyTarget', 'preferences.syncWeeklyState',
+]);
 
 function weeklyConflictDetails(error) {
     return { code: 'sync/conflict', currentRevision: error.result?.currentRevision ?? null,
@@ -575,7 +577,7 @@ export class OfflineManager {
                     // A rejected attempt cannot prove that a sibling dispatcher
                     // has not committed this durable intent. Only acceptance or
                     // explicit caller-authorized abandonment makes it terminal.
-                    if (this.isPermanentError(error) && !isSessionMutation(entry)) {
+                    if (this.isPermanentError(error) && !ACCOUNT_WRITE_TYPES.has(entry?.descriptor?.type)) {
                         try { await this.cancelOperation(id); }
                         catch (storageError) { throw this.queuedError(resolvedErrorMessage, id, storageError); }
                         throw error;

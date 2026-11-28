@@ -1,0 +1,8 @@
+{
+  "command": "npm ci --no-audit --no-fund",
+  "exit": 0,
+  "source": "Early exec_command tool output, not redirected stdout",
+  "observed": "added 400 packages in 6s",
+  "base": "8ef3dcd060fcbfb123c6d8409a729277f6820c4b",
+  "lockfileUnchanged": true
+}

@@ -4,7 +4,7 @@ import { __resetMockFirestoreBehavior, __setMockDocumentResultHandler, __setMock
 import { mountAppDom, field, until, waitForUi } from '../utils/app-harness.js';
 import { setCalendarClock } from '../../js/utils/calendar-clock.js';
 import { localFirstCache } from '../../js/utils/local-first-cache.js';
-import { offlineManager } from '../../js/utils/offline-manager.js';
+import { offlineManager, OfflineManager } from '../../js/utils/offline-manager.js';
 
 const preferencePath = uid => `users/${uid}/app_data/user_preferences`;
 let elapsedClock;
@@ -99,14 +99,23 @@ describe('actual app account/read/write generations', () => {
         expect(document.getElementById('weekly-target-conflict-status').classList.contains('hidden')).toBe(true);
     });
 
-    it('restores the acknowledged value when a permanent server error rejects the optimistic target', async () => {
+    it('retains a rejected optimistic target and accepts its original durable identity when replay is allowed', async () => {
         await authenticate('A');
         __setMockWriteFailuresForPath(preferencePath('A'), 1, new Error('permission denied'));
         clickSave('4');
-        await until(() => target() === '7' && !document.getElementById('weekly-target-save-btn').disabled);
+        await until(() => !document.getElementById('weekly-target-save-btn').disabled);
+        expect(target()).toBe('4');
         expect(__firestoreState.documents.get(preferencePath('A')).weeklyTargetDays).toBe(7);
-        expect(offlineManager.getPendingCount()).toBe(0);
-        expect((await localFirstCache.get('user-preferences:A')).weeklyTargetDays).toBe(7);
+        expect(offlineManager.getPendingCount()).toBe(1);
+        expect((await localFirstCache.get('user-preferences:A')).weeklyTargetDays).toBe(4);
+        const original = (await offlineManager.outbox.read()).entries.find(entry => entry.descriptor.type === 'preferences.saveWeeklyTarget');
+        const cold = new OfflineManager(); cold.setActiveUser('A'); await cold.restorePersistedQueue();
+        expect(cold.acknowledged.has(original.id)).toBe(false);
+        expect(cold.knownIntents.get(original.id).descriptor).toEqual(original.descriptor);
+        expect(cold.knownIntents.get(original.id).timestamp).toBe(original.timestamp);
+        await offlineManager.processPendingOperations();
+        expect(__firestoreState.documents.get(preferencePath('A')).weeklyTargetDays).toBe(4);
+        expect(offlineManager.acknowledged.get(original.id)).toBe('accepted'); expect(offlineManager.getPendingCount()).toBe(0);
     });
     it('cold-restores offline history, selectors, suggestions and targets only for the returning owner', async () => {
         for (const owner of ['A', 'B']) {

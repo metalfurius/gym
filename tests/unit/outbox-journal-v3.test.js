@@ -185,19 +185,20 @@ describe('journal authority and commit boundaries', () => {
         expect(rpc).toHaveBeenCalledTimes(1); expect(manager.getPendingCount()).toBe(0);
     });
 
-    it('reports a permanent RPC failure only after safe durable cancellation, retaining the ID if cancellation aborts', async () => {
+    it('reports a permanent read failure only after safe durable cancellation, retaining the ID if cancellation aborts', async () => {
         const { cache } = indexedCache(); const manager = create(cache); const write = cache.writeToIndexedDb.getMockImplementation();
+        const readDescriptor = operationId => ({ ...descriptor(operationId), type: 'routines.fetch' });
         let failCancel = true;
         cache.writeToIndexedDb.mockImplementation(async row => {
             if (failCancel && JSON.parse(row.value.eventsJson).some(event => event.kind === 'ack' && event.outcome === 'cancelled')) throw Object.assign(new Error('Cancel aborted'), { provenNotCommitted: true });
             return write(row);
         });
         const denied = jest.fn(async () => { throw Object.assign(new Error('Denied'), { code: 'permission-denied' }); });
-        await expect(manager.executeWithOfflineHandling(denied, 'save', true, descriptor('op-A'))).rejects.toMatchObject({ code: 'sync/queued' });
+        await expect(manager.executeWithOfflineHandling(denied, 'read', true, readDescriptor('op-A'))).rejects.toMatchObject({ code: 'sync/queued' });
         expect((await manager.outbox.read()).entries).toHaveLength(1);
         failCancel = false; await manager.processPendingOperations();
         expect(denied).toHaveBeenCalledTimes(1); expect((await manager.outbox.read()).entries).toHaveLength(0);
-        await expect(manager.executeWithOfflineHandling(denied, 'save', true, descriptor('op-B'))).rejects.toMatchObject({ code: 'permission-denied' });
+        await expect(manager.executeWithOfflineHandling(denied, 'read', true, readDescriptor('op-B'))).rejects.toMatchObject({ code: 'permission-denied' });
         expect((await manager.outbox.read()).entries).toHaveLength(0);
     });
 

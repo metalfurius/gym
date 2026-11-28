@@ -1,0 +1,31 @@
+{
+  "status": "failed",
+  "runId": "ec631670-722e-4bb2-8f29-0b0073dbd0de",
+  "base": "8ef3dcd060fcbfb123c6d8409a729277f6820c4b",
+  "baseline": true,
+  "negative": false,
+  "scope": "Actual Settings UI and transactional weekly utility; native multi-tab IDB journal; synthetic SDK/auth only, no live backend",
+  "sourceHashesLf": {
+    "js/app.js": "7a9494ce4c795e943381d8b1956b00eff229fbfe5d54437ba9291c3c0a2720a3",
+    "js/utils/offline-manager.js": "d96d7fa6fcd90b6658fd350c386ad51c97c9a4acec62ac7cc27058752bea7121",
+    "js/utils/weekly-preferences.js": "c652c6f115799275360b8604426c6d82d7e64083eb848231dc781525e44c86e3",
+    "js/utils/owned-transaction.js": "7c1ff164ce96c3f222d8eb43f583009f1222ececc4349c857e3788eb6ec9737b",
+    "js/utils/durable-outbox.js": "d6ff0541b49facf80683d5cb3c179e2c8172845694a88929b604693cb4927e11",
+    "js/utils/outbox-order.js": "2edddfec323bb7d3f090224de185746a2c6e3671d23a7504e73bf7968427c66d",
+    "js/utils/outbox-journal-storage.js": "da20eebdc4d924ba888c416d9f34750d571fa54d300d345a5932b8b5a2107690",
+    "tests/mocks/firebase-firestore.js": "295dc71007c54a5c11720b4b7e04b87e91297c6d32d3f5941ecf1bca539e93c3",
+    "tests/browser/outbox-app-bootstrap.js": "3d3bdc6f069c9b2f36325c021788e312ca8e2f8bd2f7f6515e4d1201723b2836",
+    "tests/browser/outbox-app-environment.js": "5102f315e9e89069715fbaf13abdd5795355f1ed787814ed9403df78d405e87e"
+  },
+  "origin": "http://127.0.0.1:65524",
+  "browser": {
+    "protocolVersion": "1.3",
+    "product": "Chrome/158.0.8127.36",
+    "revision": "@14d6f648e8cd7ad750a4044200ce94d3321be260",
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+    "jsVersion": "15.8.62.31"
+  },
+  "primaryError": "Error: Browser readiness timed out\n    at waitForSmoke (file:///C:/tmp/gym-weekly-cancel-race/scripts/browser-smoke-driver.mjs:163:11)\n    at async file:///C:/tmp/gym-weekly-cancel-race/Validation%20Evidence/2026-11-28-weekly-cancel-race/native-weekly-race.mjs:67:5",
+  "serverClosed": true,
+  "cleanupErrors": []
+}

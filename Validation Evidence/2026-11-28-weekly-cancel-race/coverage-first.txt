@@ -1,0 +1,1327 @@
+
+> my-workout-tracker@1.0.2 test:coverage:gate
+> npm run test:coverage -- --runInBand && npm run coverage:gate
+
+
+> my-workout-tracker@1.0.2 test:coverage
+> node --experimental-vm-modules node_modules/jest/bin/jest.js --coverage --runInBand
+
+(node:5592) ExperimentalWarning: VM Modules is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+PASS tests/unit/session-manager.test.js
+PASS tests/unit/progress-flow.test.js
+PASS tests/integration/app-outbox-journal-v3.test.js
+FAIL tests/unit/outbox-journal-v3.test.js
+  ● journal authority and commit boundaries › reports a permanent RPC failure only after safe durable cancellation, retaining the ID if cancellation aborts
+
+    expect(received).toHaveLength(expected)
+
+    Expected length: 0
+    Received length: 1
+    Received array:  [{"description": "save", "descriptor": {"payload": {"baseOperationId": null, "operationId": "op-A", "updatedAtIso": "2026-11-27T12:01:02.123Z", "userId": "A", "weekKey": "2026-11-23"}, "type": "preferences.saveWeeklyTarget"}, "id": "offline-f4ef1676-c2a7-4207-a0d5-213654715efe", "ownerId": "A", "predecessorIds": [], "semanticDependencyIds": [], "timestamp": 1795894803208}]
+
+      197 |         expect((await manager.outbox.read()).entries).toHaveLength(1);
+      198 |         failCancel = false; await manager.processPendingOperations();
+    > 199 |         expect(denied).toHaveBeenCalledTimes(1); expect((await manager.outbox.read()).entries).toHaveLength(0);
+          |                                                                                                ^
+      200 |         await expect(manager.executeWithOfflineHandling(denied, 'save', true, descriptor('op-B'))).rejects.toMatchObject({ code: 'permission-denied' });
+      201 |         expect((await manager.outbox.read()).entries).toHaveLength(0);
+      202 |     });
+
+      at Object.<anonymous> (tests/unit/outbox-journal-v3.test.js:199:96)
+
+PASS tests/unit/live-sync-qa-offline.test.js
+PASS tests/unit/live-sync-qa.test.js
+PASS tests/unit/quick-log.test.js
+PASS tests/unit/progress.test.js
+PASS tests/unit/ui-dom.test.js
+PASS tests/unit/rejected-session-proofs.test.js
+  ● Console
+
+    console.log
+      [INFO] Queued operation: save
+
+      at Object.log [as info] (js/utils/logger.js:63:25)
+
+    console.log
+      [INFO] Queued operation: save
+
+      at Object.log [as info] (js/utils/logger.js:63:25)
+
+    console.log
+      [INFO] Queued operation: save
+
+      at Object.log [as info] (js/utils/logger.js:63:25)
+
+    console.log
+      [INFO] Processing 1 pending operations
+
+      at Object.log [as info] (js/utils/logger.js:63:25)
+
+    console.log
+      [INFO] Completed queued operation: save
+
+      at Object.log [as info] (js/utils/logger.js:63:25)
+
+    console.log
+      [INFO] Queued operation: save
+
+      at Object.log [as info] (js/utils/logger.js:63:25)
+
+    console.log
+      [INFO] Processing 1 pending operations
+
+      at Object.log [as info] (js/utils/logger.js:63:25)
+
+    console.log
+      [INFO] Completed queued operation: save
+
+      at Object.log [as info] (js/utils/logger.js:63:25)
+
+    console.log
+      [INFO] Queued operation: save
+
+      at Object.log [as info] (js/utils/logger.js:63:25)
+
+    console.log
+      [INFO] Queued operation: save
+
+      at Object.log [as info] (js/utils/logger.js:63:25)
+
+    console.log
+      [INFO] Queued operation: save
+
+      at Object.log [as info] (js/utils/logger.js:63:25)
+
+    console.log
+      [INFO] Queued operation: save
+
+      at Object.log [as info] (js/utils/logger.js:63:25)
+
+    console.log
+      [INFO] Processing 2 pending operations
+
+      at Object.log [as info] (js/utils/logger.js:63:25)
+
+    console.log
+      [INFO] Completed queued operation: save
+
+      at Object.log [as info] (js/utils/logger.js:63:25)
+
+    console.log
+      [INFO] Completed queued operation: save
+
+      at Object.log [as info] (js/utils/logger.js:63:25)
+
+    console.log
+      [INFO] Queued operation: save
+
+      at Object.log [as info] (js/utils/logger.js:63:25)
+
+    console.log
+      [INFO] Processing 1 pending operations
+
+      at Object.log [as info] (js/utils/logger.js:63:25)
+
+    console.log
+      [INFO] Completed queued operation: save
+
+      at Object.log [as info] (js/utils/logger.js:63:25)
+
+    console.log
+      [INFO] Queued operation: save
+
+      at Object.log [as info] (js/utils/logger.js:63:25)
+
+    console.log
+      [INFO] Processing 1 pending operations
+
+      at Object.log [as info] (js/utils/logger.js:63:25)
+
+    console.log
+      [INFO] Completed queued operation: save
+
+      at Object.log [as info] (js/utils/logger.js:63:25)
+
+    console.log
+      [INFO] Queued operation: save
+
+      at Object.log [as info] (js/utils/logger.js:63:25)
+
+    console.log
+      [INFO] Processing 1 pending operations
+
+      at Object.log [as info] (js/utils/logger.js:63:25)
+
+    console.error
+      [ERROR] Failed queued operation: save Error: Read no longer allowed
+          at C:\tmp\gym-weekly-cancel-race\js\utils\local-first-cache.js:473:33
+          at writeSessionDocument (C:\tmp\gym-weekly-cancel-race\js\utils\session-store.js:29:20)
+          ... 2 lines matching cause stack trace ...
+          at Object.<anonymous> (C:\tmp\gym-weekly-cancel-race\tests\unit\rejected-session-proofs.test.js:120:9) {
+        code: 'permission-denied',
+        [cause]: Error: Read no longer allowed
+            at runOwnedTransaction (C:\tmp\gym-weekly-cancel-race\js\utils\owned-transaction.js:113:25)
+            at C:\tmp\gym-weekly-cancel-race\js\utils\local-first-cache.js:471:28
+            at writeSessionDocument (C:\tmp\gym-weekly-cancel-race\js\utils\session-store.js:29:20)
+            ... 2 lines matching cause stack trace ...
+            at Object.<anonymous> (C:\tmp\gym-weekly-cancel-race\tests\unit\rejected-session-proofs.test.js:120:9) {
+          code: 'permission-denied',
+          [cause]: Error [FirebaseError]: Read no longer allowed
+              at C:\tmp\gym-weekly-cancel-race\tests\unit\rejected-session-proofs.test.js:119:69
+              at Object.get (C:\tmp\gym-weekly-cancel-race\tests\mocks\firebase-firestore.js:202:49)
+              at Object.get (C:\tmp\gym-weekly-cancel-race\js\utils\owned-transaction.js:67:64)
+              at get (C:\tmp\gym-weekly-cancel-race\js\utils\session-store.js:36:29)
+              at reducer (C:\tmp\gym-weekly-cancel-race\js\utils\owned-transaction.js:85:41)
+              at runTransaction (C:\tmp\gym-weekly-cancel-race\tests\mocks\firebase-firestore.js:195:30)
+              at runTransaction (C:\tmp\gym-weekly-cancel-race\js\utils\owned-transaction.js:61:38)
+              at runOwnedTransaction (C:\tmp\gym-weekly-cancel-race\js\utils\session-store.js:30:16)
+              at operation (C:\tmp\gym-weekly-cancel-race\js\utils\local-first-cache.js:471:34)
+              at writeSessionDocument (C:\tmp\gym-weekly-cancel-race\js\utils\session-store.js:29:20)
+              at OfflineManager.processPendingOperationsInternal (C:\tmp\gym-weekly-cancel-race\js\utils\offline-manager.js:758:21)
+              at OfflineManager.processPendingOperations (C:\tmp\gym-weekly-cancel-race\js\utils\offline-manager.js:723:22)
+              at Object.<anonymous> (C:\tmp\gym-weekly-cancel-race\tests\unit\rejected-session-proofs.test.js:120:9) {
+            code: 'permission-denied'
+          }
+        }
+      }
+
+      80 |          */
+      81 |         error: (...args) => {
+    > 82 |             console.error('[ERROR]', ...args);
+         |                     ^
+      83 |         },
+      84 |
+      85 |         /**
+
+      at Object.error (js/utils/logger.js:82:21)
+      at OfflineManager.error [as processPendingOperationsInternal] (js/utils/offline-manager.js:769:28)
+      at OfflineManager.processPendingOperations (js/utils/offline-manager.js:723:22)
+      at Object.<anonymous> (tests/unit/rejected-session-proofs.test.js:120:9)
+
+    console.log
+      [INFO] Processing 1 pending operations
+
+      at Object.log [as info] (js/utils/logger.js:63:25)
+
+    console.log
+      [INFO] Completed queued operation: save
+
+      at Object.log [as info] (js/utils/logger.js:63:25)
+
+    console.log
+      [INFO] Queued operation: save
+
+      at Object.log [as info] (js/utils/logger.js:63:25)
+
+    console.warn
+      [WARN] Failed to persist offline queue: Error: Outbox ACK outcome unavailable
+          at OutboxJournalStorage.q.outbox.storage.append (C:\tmp\gym-weekly-cancel-race\tests\unit\rejected-session-proofs.test.js:131:97)
+          at DurableOutbox.append [as save] (C:\tmp\gym-weekly-cancel-race\js\utils\durable-outbox.js:113:44)
+          at persist (C:\tmp\gym-weekly-cancel-race\js\utils\offline-manager.js:304:27)
+
+      71 |         warn: (...args) => {
+      72 |             if (getLevel() <= LOG_LEVELS.WARN) {
+    > 73 |                 console.warn('[WARN]', ...args);
+         |                         ^
+      74 |             }
+      75 |         },
+      76 |
+
+      at Object.warn (js/utils/logger.js:73:25)
+      at warn (js/utils/offline-manager.js:349:64)
+
+    console.warn
+      [WARN] RPC accepted; acknowledgement remains pending: Error: Outbox ACK outcome unavailable
+          at OutboxJournalStorage.q.outbox.storage.append (C:\tmp\gym-weekly-cancel-race\tests\unit\rejected-session-proofs.test.js:131:97)
+          at DurableOutbox.append [as save] (C:\tmp\gym-weekly-cancel-race\js\utils\durable-outbox.js:113:44)
+          at persist (C:\tmp\gym-weekly-cancel-race\js\utils\offline-manager.js:304:27)
+
+      71 |         warn: (...args) => {
+      72 |             if (getLevel() <= LOG_LEVELS.WARN) {
+    > 73 |                 console.warn('[WARN]', ...args);
+         |                         ^
+      74 |             }
+      75 |         },
+      76 |
+
+      at Object.warn (js/utils/logger.js:73:25)
+      at OfflineManager.warn [as acknowledgeOperation] (js/utils/offline-manager.js:444:20)
+      at OfflineManager.executeWithOfflineHandling (js/utils/offline-manager.js:588:17)
+      at Object.<anonymous> (tests/unit/rejected-session-proofs.test.js:134:9)
+
+    console.log
+      [INFO] Processing 1 pending operations
+
+      at Object.log [as info] (js/utils/logger.js:63:25)
+
+    console.error
+      [ERROR] Failed queued operation: save Error: Read denied after saved
+          at C:\tmp\gym-weekly-cancel-race\js\utils\local-first-cache.js:473:33
+          at writeSessionDocument (C:\tmp\gym-weekly-cancel-race\js\utils\session-store.js:29:20)
+          ... 2 lines matching cause stack trace ...
+          at Object.<anonymous> (C:\tmp\gym-weekly-cancel-race\tests\unit\rejected-session-proofs.test.js:138:9) {
+        code: 'permission-denied',
+        [cause]: Error: Read denied after saved
+            at runOwnedTransaction (C:\tmp\gym-weekly-cancel-race\js\utils\owned-transaction.js:113:25)
+            at C:\tmp\gym-weekly-cancel-race\js\utils\local-first-cache.js:471:28
+            at writeSessionDocument (C:\tmp\gym-weekly-cancel-race\js\utils\session-store.js:29:20)
+            ... 2 lines matching cause stack trace ...
+            at Object.<anonymous> (C:\tmp\gym-weekly-cancel-race\tests\unit\rejected-session-proofs.test.js:138:9) {
+          code: 'permission-denied',
+          [cause]: Error [FirebaseError]: Read denied after saved
+              at C:\tmp\gym-weekly-cancel-race\tests\unit\rejected-session-proofs.test.js:137:69
+              at Object.get (C:\tmp\gym-weekly-cancel-race\tests\mocks\firebase-firestore.js:202:49)
+              at Object.get (C:\tmp\gym-weekly-cancel-race\js\utils\owned-transaction.js:67:64)
+              at get (C:\tmp\gym-weekly-cancel-race\js\utils\session-store.js:36:29)
+              at reducer (C:\tmp\gym-weekly-cancel-race\js\utils\owned-transaction.js:85:41)
+              at runTransaction (C:\tmp\gym-weekly-cancel-race\tests\mocks\firebase-firestore.js:195:30)
+              at runTransaction (C:\tmp\gym-weekly-cancel-race\js\utils\owned-transaction.js:61:38)
+              at runOwnedTransaction (C:\tmp\gym-weekly-cancel-race\js\utils\session-store.js:30:16)
+              at operation (C:\tmp\gym-weekly-cancel-race\js\utils\local-first-cache.js:471:34)
+              at writeSessionDocument (C:\tmp\gym-weekly-cancel-race\js\utils\session-store.js:29:20)
+              at OfflineManager.processPendingOperationsInternal (C:\tmp\gym-weekly-cancel-race\js\utils\offline-manager.js:758:21)
+              at OfflineManager.processPendingOperations (C:\tmp\gym-weekly-cancel-race\js\utils\offline-manager.js:723:22)
+              at Object.<anonymous> (C:\tmp\gym-weekly-cancel-race\tests\unit\rejected-session-proofs.test.js:138:9) {
+            code: 'permission-denied'
+          }
+        }
+      }
+
+      80 |          */
+      81 |         error: (...args) => {
+    > 82 |             console.error('[ERROR]', ...args);
+         |                     ^
+      83 |         },
+      84 |
+      85 |         /**
+
+      at Object.error (js/utils/logger.js:82:21)
+      at OfflineManager.error [as processPendingOperationsInternal] (js/utils/offline-manager.js:769:28)
+      at OfflineManager.processPendingOperations (js/utils/offline-manager.js:723:22)
+      at Object.<anonymous> (tests/unit/rejected-session-proofs.test.js:138:9)
+
+    console.log
+      [INFO] Processing 1 pending operations
+
+      at Object.log [as info] (js/utils/logger.js:63:25)
+
+    console.log
+      [INFO] Completed queued operation: save
+
+      at Object.log [as info] (js/utils/logger.js:63:25)
+
+    console.log
+      [INFO] Queued operation: save
+
+      at Object.log [as info] (js/utils/logger.js:63:25)
+
+    console.log
+      [INFO] Processing 1 pending operations
+
+      at Object.log [as info] (js/utils/logger.js:63:25)
+
+    console.log
+      [INFO] Completed queued operation: save
+
+      at Object.log [as info] (js/utils/logger.js:63:25)
+
+    console.log
+      [INFO] Queued operation: delete
+
+      at Object.log [as info] (js/utils/logger.js:63:25)
+
+    console.log
+      [INFO] Queued operation: save
+
+      at Object.log [as info] (js/utils/logger.js:63:25)
+
+    console.log
+      [INFO] Queued operation: save
+
+      at Object.log [as info] (js/utils/logger.js:63:25)
+
+    console.log
+      [INFO] Processing 1 pending operations
+
+      at Object.log [as info] (js/utils/logger.js:63:25)
+
+    console.log
+      [INFO] Completed queued operation: save
+
+      at Object.log [as info] (js/utils/logger.js:63:25)
+
+    console.log
+      [INFO] Queued operation: save
+
+      at Object.log [as info] (js/utils/logger.js:63:25)
+
+    console.log
+      [INFO] Processing 1 pending operations
+
+      at Object.log [as info] (js/utils/logger.js:63:25)
+
+    console.log
+      [INFO] Completed queued operation: save
+
+      at Object.log [as info] (js/utils/logger.js:63:25)
+
+    console.log
+      [INFO] Queued operation: save
+
+      at Object.log [as info] (js/utils/logger.js:63:25)
+
+    console.log
+      [INFO] Processing 1 pending operations
+
+      at Object.log [as info] (js/utils/logger.js:63:25)
+
+    console.log
+      [INFO] Completed queued operation: save
+
+      at Object.log [as info] (js/utils/logger.js:63:25)
+
+    console.log
+      [INFO] Queued operation: save
+
+      at Object.log [as info] (js/utils/logger.js:63:25)
+
+    console.log
+      [INFO] Processing 1 pending operations
+
+      at Object.log [as info] (js/utils/logger.js:63:25)
+
+    console.log
+      [INFO] Completed queued operation: save
+
+      at Object.log [as info] (js/utils/logger.js:63:25)
+
+    console.log
+      [INFO] Queued operation: save
+
+      at Object.log [as info] (js/utils/logger.js:63:25)
+
+    console.log
+      [INFO] Queued operation: save
+
+      at Object.log [as info] (js/utils/logger.js:63:25)
+
+    console.log
+      [INFO] Queued operation: save
+
+      at Object.log [as info] (js/utils/logger.js:63:25)
+
+    console.log
+      [INFO] Queued operation: save
+
+      at Object.log [as info] (js/utils/logger.js:63:25)
+
+    console.warn
+      [WARN] Rejected attempt cleanup remains pending; original intent must retry: Error: Injected settlement storage failure
+          at LocalFirstCache.<anonymous> (C:\tmp\gym-weekly-cancel-race\tests\unit\rejected-session-proofs.test.js:259:60)
+          at C:\tmp\gym-weekly-cancel-race\node_modules\jest-mock\build\index.js:370:39
+          at LocalFirstCache.<anonymous> (C:\tmp\gym-weekly-cancel-race\node_modules\jest-mock\build\index.js:377:13)
+          at LocalFirstCache.mockConstructor [as writeInvalidation] (C:\tmp\gym-weekly-cancel-race\node_modules\jest-mock\build\index.js:116:19)
+          at writeInvalidation (C:\tmp\gym-weekly-cancel-race\js\utils\local-first-cache.js:431:24)
+
+      71 |         warn: (...args) => {
+      72 |             if (getLevel() <= LOG_LEVELS.WARN) {
+    > 73 |                 console.warn('[WARN]', ...args);
+         |                         ^
+      74 |             }
+      75 |         },
+      76 |
+
+      at Object.warn (js/utils/logger.js:73:25)
+      at warn (js/utils/local-first-cache.js:483:56)
+      at writeSessionDocument (js/utils/session-store.js:29:20)
+      at OfflineManager.executeWithOfflineHandling (js/utils/offline-manager.js:571:32)
+      at Object.<anonymous> (tests/unit/rejected-session-proofs.test.js:263:9)
+
+    console.log
+      [INFO] Processing 1 pending operations
+
+      at Object.log [as info] (js/utils/logger.js:63:25)
+
+    console.log
+      [INFO] Completed queued operation: save
+
+      at Object.log [as info] (js/utils/logger.js:63:25)
+
+PASS tests/unit/calendar.test.js
+PASS tests/integration/app-sync-review-regressions.test.js
+PASS tests/unit/live-sync-qa-session-proof.test.js
+PASS tests/unit/offline-manager.test.js
+PASS tests/unit/sync-protocol.test.js
+PASS tests/integration/app-capture-durable-identity.test.js
+PASS tests/unit/app-core.test.js
+PASS tests/unit/history-manager.test.js
+PASS tests/unit/live-sync-qa-artifacts.test.js (40.632 s)
+PASS tests/unit/live-sync-qa-extension.test.js
+PASS tests/unit/cloudflare-cache-control.test.js
+PASS tests/integration/app-user-journey.test.js (7.697 s)
+PASS tests/integration/firebase-integration.test.js
+PASS tests/unit/validation.test.js
+PASS tests/integration/app-routine-import.test.js
+PASS tests/unit/local-first-cache.test.js
+PASS tests/unit/exercise-cache.test.js
+PASS tests/unit/ui-escape-html.test.js
+PASS tests/unit/timer.test.js
+PASS tests/integration/app-offline-recovery.test.js (6.305 s)
+FAIL tests/integration/app-sync-accounts.test.js
+  ● actual app account/read/write generations › restores the acknowledged value when a permanent server error rejects the optimistic target
+
+    App UI condition did not become true
+
+      4 |     const start = Date.now();
+      5 |     while (!predicate()) {
+    > 6 |         if (Date.now() - start > timeout) throw new Error('App UI condition did not become true');
+        |                                                 ^
+      7 |         await waitForUi(10);
+      8 |     }
+      9 | }
+
+      at until (tests/utils/app-harness.js:6:49)
+      at Object.<anonymous> (tests/integration/app-sync-accounts.test.js:106:9)
+
+PASS tests/unit/denied-transaction-retry.test.js
+PASS tests/unit/outbox-conflict-metadata.test.js
+PASS tests/unit/settings.test.js
+PASS tests/unit/exercise-cache-comprehensive.test.js
+PASS tests/unit/notifications.test.js
+PASS tests/unit/production-release-smoke.test.js
+PASS tests/unit/debounce.test.js
+PASS tests/unit/live-sync-qa-ui.test.js
+PASS tests/unit/pagination.test.js
+PASS tests/unit/auth.test.js
+PASS tests/unit/event-manager.test.js
+PASS tests/integration/app-offline-retry.test.js (5.278 s)
+PASS tests/integration/app-sync-surfaces.test.js
+PASS tests/unit/version-manager.test.js
+PASS tests/integration/progress-connectivity.test.js
+  ● Console
+
+    console.log
+      [INFO] User logged out
+
+      at Object.log [as info] (js/utils/logger.js:63:25)
+
+    console.log
+      [DEBUG] EventManager: Cleaned up 3 listeners for view progress
+
+      at Object.log [as debug] (js/utils/logger.js:53:25)
+
+    console.log
+      [DEBUG] Cleaned up listeners for view: progress
+
+      at Object.log [as debug] (js/utils/logger.js:53:25)
+
+    console.log
+      [INFO] App is now online
+
+      at Object.log [as info] (js/utils/logger.js:63:25)
+
+    console.log
+      [INFO] User logged in: offline-warm-en@example.test
+
+      at Object.log [as info] (js/utils/logger.js:63:25)
+
+    console.log
+      [INFO] Queued operation: Routines cannot be loaded while offline. We will retry when connection is back.
+
+      at Object.log [as info] (js/utils/logger.js:63:25)
+
+    console.log
+      [INFO] 🧹 Exercise cache cleared - will rebuild on next use
+
+      at Object.log [as info] (js/utils/logger.js:63:25)
+
+    console.log
+      [INFO] Progress view initialized
+
+      at Object.log [as info] (js/utils/logger.js:63:25)
+
+    console.log
+      [DEBUG] Cleaned up listeners for view: auth
+
+      at Object.log [as debug] (js/utils/logger.js:53:25)
+
+    console.log
+      [DEBUG] EventManager: Cleaned up 4 listeners for view dashboard
+
+      at Object.log [as debug] (js/utils/logger.js:53:25)
+
+    console.log
+      [DEBUG] Calendar DOM references refreshed
+
+      at Object.log [as debug] (js/utils/logger.js:53:25)
+
+    console.log
+      [DEBUG] EventManager: Added change listener for view dashboard
+
+      at Object.log [as debug] (js/utils/logger.js:53:25)
+
+    console.log
+      [DEBUG] EventManager: Added click listener for view dashboard
+
+      at Object.log [as debug] (js/utils/logger.js:53:25)
+
+    console.log
+      [DEBUG] EventManager: Added click listener for view dashboard
+
+      at Object.log [as debug] (js/utils/logger.js:53:25)
+
+    console.log
+      [DEBUG] EventManager: Added submit listener for view dashboard
+
+      at Object.log [as debug] (js/utils/logger.js:53:25)
+
+    console.log
+      [DEBUG] EventManager: Cleaned up 4 listeners for view dashboard
+
+      at Object.log [as debug] (js/utils/logger.js:53:25)
+
+    console.log
+      [DEBUG] Cleaned up listeners for view: dashboard
+
+      at Object.log [as debug] (js/utils/logger.js:53:25)
+
+    console.log
+      [DEBUG] EventManager: Added change listener for view progress
+
+      at Object.log [as debug] (js/utils/logger.js:53:25)
+
+    console.log
+      [DEBUG] EventManager: Added change listener for view progress
+
+      at Object.log [as debug] (js/utils/logger.js:53:25)
+
+    console.log
+      [DEBUG] EventManager: Added change listener for view progress
+
+      at Object.log [as debug] (js/utils/logger.js:53:25)
+
+    console.log
+      [INFO] Analytical history: Loading Bench data from bounded sessions
+
+      at Object.log [as info] (js/utils/logger.js:63:25)
+
+    console.warn
+      [WARN] App is now offline
+
+      71 |         warn: (...args) => {
+      72 |             if (getLevel() <= LOG_LEVELS.WARN) {
+    > 73 |                 console.warn('[WARN]', ...args);
+         |                         ^
+      74 |             }
+      75 |         },
+      76 |
+
+      at Object.warn (js/utils/logger.js:73:25)
+      at OfflineManager.warn [as handleOffline] (js/utils/offline-manager.js:497:16)
+      at handleOffline (js/utils/offline-manager.js:121:42)
+      at callTheUserObjectsOperation (node_modules/jsdom/lib/jsdom/living/generated/EventListener.js:26:30)
+      at innerInvokeEventListeners (node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:350:25)
+      at invokeEventListeners (node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:286:3)
+      at EventTargetImpl._dispatch (node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:233:9)
+      at EventTargetImpl.dispatchEvent (node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:104:17)
+      at dispatchEvent (node_modules/jsdom/lib/jsdom/living/generated/EventTarget.js:241:34)
+      at setOnline (tests/integration/progress-connectivity.test.js:15:26)
+      at tests/integration/progress-connectivity.test.js:87:9
+
+    console.log
+      [DEBUG] EventManager: Cleaned up 3 listeners for view progress
+
+      at Object.log [as debug] (js/utils/logger.js:53:25)
+
+    console.log
+      [DEBUG] Cleaned up listeners for view: progress
+
+      at Object.log [as debug] (js/utils/logger.js:53:25)
+
+    console.log
+      [DEBUG] Calendar DOM references refreshed
+
+      at Object.log [as debug] (js/utils/logger.js:53:25)
+
+    console.log
+      [DEBUG] EventManager: Added change listener for view dashboard
+
+      at Object.log [as debug] (js/utils/logger.js:53:25)
+
+    console.log
+      [DEBUG] EventManager: Added click listener for view dashboard
+
+      at Object.log [as debug] (js/utils/logger.js:53:25)
+
+    console.log
+      [DEBUG] EventManager: Added click listener for view dashboard
+
+      at Object.log [as debug] (js/utils/logger.js:53:25)
+
+    console.log
+      [DEBUG] EventManager: Added submit listener for view dashboard
+
+      at Object.log [as debug] (js/utils/logger.js:53:25)
+
+    console.log
+      [DEBUG] EventManager: Added change listener for view progress
+
+      at Object.log [as debug] (js/utils/logger.js:53:25)
+
+    console.log
+      [DEBUG] EventManager: Added change listener for view progress
+
+      at Object.log [as debug] (js/utils/logger.js:53:25)
+
+    console.log
+      [DEBUG] EventManager: Added change listener for view progress
+
+      at Object.log [as debug] (js/utils/logger.js:53:25)
+
+    console.log
+      [INFO] User logged out
+
+      at Object.log [as info] (js/utils/logger.js:63:25)
+
+    console.log
+      [DEBUG] EventManager: Cleaned up 3 listeners for view progress
+
+      at Object.log [as debug] (js/utils/logger.js:53:25)
+
+    console.log
+      [DEBUG] Cleaned up listeners for view: progress
+
+      at Object.log [as debug] (js/utils/logger.js:53:25)
+
+    console.log
+      [INFO] App is now online
+
+      at Object.log [as info] (js/utils/logger.js:63:25)
+
+    console.log
+      [INFO] User logged in: chart-offline-before-event@example.test
+
+      at Object.log [as info] (js/utils/logger.js:63:25)
+
+    console.log
+      [INFO] Queued operation: No se pueden cargar las rutinas sin conexión. Se reintentará cuando vuelvas a estar en línea.
+
+      at Object.log [as info] (js/utils/logger.js:63:25)
+
+    console.log
+      [INFO] 🧹 Exercise cache cleared - will rebuild on next use
+
+      at Object.log [as info] (js/utils/logger.js:63:25)
+
+    console.log
+      [INFO] Progress view initialized
+
+      at Object.log [as info] (js/utils/logger.js:63:25)
+
+    console.log
+      [DEBUG] Cleaned up listeners for view: auth
+
+      at Object.log [as debug] (js/utils/logger.js:53:25)
+
+    console.log
+      [DEBUG] EventManager: Cleaned up 4 listeners for view dashboard
+
+      at Object.log [as debug] (js/utils/logger.js:53:25)
+
+    console.log
+      [DEBUG] Calendar DOM references refreshed
+
+      at Object.log [as debug] (js/utils/logger.js:53:25)
+
+    console.log
+      [DEBUG] EventManager: Added change listener for view dashboard
+
+      at Object.log [as debug] (js/utils/logger.js:53:25)
+
+    console.log
+      [DEBUG] EventManager: Added click listener for view dashboard
+
+      at Object.log [as debug] (js/utils/logger.js:53:25)
+
+    console.log
+      [DEBUG] EventManager: Added click listener for view dashboard
+
+      at Object.log [as debug] (js/utils/logger.js:53:25)
+
+    console.log
+      [DEBUG] EventManager: Added submit listener for view dashboard
+
+      at Object.log [as debug] (js/utils/logger.js:53:25)
+
+    console.log
+      [DEBUG] EventManager: Cleaned up 4 listeners for view dashboard
+
+      at Object.log [as debug] (js/utils/logger.js:53:25)
+
+    console.log
+      [DEBUG] Cleaned up listeners for view: dashboard
+
+      at Object.log [as debug] (js/utils/logger.js:53:25)
+
+    console.log
+      [DEBUG] EventManager: Added change listener for view progress
+
+      at Object.log [as debug] (js/utils/logger.js:53:25)
+
+    console.log
+      [DEBUG] EventManager: Added change listener for view progress
+
+      at Object.log [as debug] (js/utils/logger.js:53:25)
+
+    console.log
+      [DEBUG] EventManager: Added change listener for view progress
+
+      at Object.log [as debug] (js/utils/logger.js:53:25)
+
+    console.log
+      [INFO] Analytical history: Loading Bench data from bounded sessions
+
+      at Object.log [as info] (js/utils/logger.js:63:25)
+
+    console.log
+      [INFO] User logged out
+
+      at Object.log [as info] (js/utils/logger.js:63:25)
+
+    console.log
+      [DEBUG] EventManager: Cleaned up 3 listeners for view progress
+
+      at Object.log [as debug] (js/utils/logger.js:53:25)
+
+    console.log
+      [DEBUG] Cleaned up listeners for view: progress
+
+      at Object.log [as debug] (js/utils/logger.js:53:25)
+
+    console.log
+      [INFO] App is now online
+
+      at Object.log [as info] (js/utils/logger.js:63:25)
+
+    console.log
+      [INFO] User logged in: progress-reconnect-refresh@example.test
+
+      at Object.log [as info] (js/utils/logger.js:63:25)
+
+    console.log
+      [INFO] Queued operation: No se pueden cargar las rutinas sin conexión. Se reintentará cuando vuelvas a estar en línea.
+
+      at Object.log [as info] (js/utils/logger.js:63:25)
+
+    console.log
+      [INFO] 🧹 Exercise cache cleared - will rebuild on next use
+
+      at Object.log [as info] (js/utils/logger.js:63:25)
+
+    console.log
+      [INFO] Progress view initialized
+
+      at Object.log [as info] (js/utils/logger.js:63:25)
+
+    console.log
+      [DEBUG] Cleaned up listeners for view: auth
+
+      at Object.log [as debug] (js/utils/logger.js:53:25)
+
+    console.log
+      [DEBUG] Calendar DOM references refreshed
+
+      at Object.log [as debug] (js/utils/logger.js:53:25)
+
+    console.log
+      [DEBUG] EventManager: Added change listener for view dashboard
+
+      at Object.log [as debug] (js/utils/logger.js:53:25)
+
+    console.log
+      [DEBUG] EventManager: Added click listener for view dashboard
+
+      at Object.log [as debug] (js/utils/logger.js:53:25)
+
+    console.log
+      [DEBUG] EventManager: Added click listener for view dashboard
+
+      at Object.log [as debug] (js/utils/logger.js:53:25)
+
+    console.log
+      [DEBUG] EventManager: Added submit listener for view dashboard
+
+      at Object.log [as debug] (js/utils/logger.js:53:25)
+
+    console.log
+      [DEBUG] EventManager: Cleaned up 4 listeners for view dashboard
+
+      at Object.log [as debug] (js/utils/logger.js:53:25)
+
+    console.log
+      [DEBUG] Cleaned up listeners for view: dashboard
+
+      at Object.log [as debug] (js/utils/logger.js:53:25)
+
+    console.log
+      [DEBUG] EventManager: Added change listener for view progress
+
+      at Object.log [as debug] (js/utils/logger.js:53:25)
+
+    console.log
+      [DEBUG] EventManager: Added change listener for view progress
+
+      at Object.log [as debug] (js/utils/logger.js:53:25)
+
+    console.log
+      [DEBUG] EventManager: Added change listener for view progress
+
+      at Object.log [as debug] (js/utils/logger.js:53:25)
+
+    console.log
+      [INFO] Analytical history: Loading Bench data from bounded sessions
+
+      at Object.log [as info] (js/utils/logger.js:63:25)
+
+    console.warn
+      [WARN] App is now offline
+
+      71 |         warn: (...args) => {
+      72 |             if (getLevel() <= LOG_LEVELS.WARN) {
+    > 73 |                 console.warn('[WARN]', ...args);
+         |                         ^
+      74 |             }
+      75 |         },
+      76 |
+
+      at Object.warn (js/utils/logger.js:73:25)
+      at OfflineManager.warn [as handleOffline] (js/utils/offline-manager.js:497:16)
+      at handleOffline (js/utils/offline-manager.js:121:42)
+      at callTheUserObjectsOperation (node_modules/jsdom/lib/jsdom/living/generated/EventListener.js:26:30)
+      at innerInvokeEventListeners (node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:350:25)
+      at invokeEventListeners (node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:286:3)
+      at EventTargetImpl._dispatch (node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:233:9)
+      at EventTargetImpl.dispatchEvent (node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:104:17)
+      at dispatchEvent (node_modules/jsdom/lib/jsdom/living/generated/EventTarget.js:241:34)
+      at setOnline (tests/integration/progress-connectivity.test.js:15:26)
+      at Object.<anonymous> (tests/integration/progress-connectivity.test.js:124:9)
+
+    console.log
+      [INFO] App is now online
+
+      at Object.log [as info] (js/utils/logger.js:63:25)
+
+    console.log
+      [INFO] Cache de ejercicios limpiado
+
+      at Object.log [as info] (js/utils/logger.js:63:25)
+          at async Promise.allSettled (index 0)
+
+    console.log
+      [INFO] 🧹 Exercise cache cleared - will rebuild on next use
+
+      at Object.log [as info] (js/utils/logger.js:63:25)
+          at async Promise.allSettled (index 0)
+
+    console.log
+      [INFO] Analytical history: Loading Bench data from bounded sessions
+
+      at Object.log [as info] (js/utils/logger.js:63:25)
+          at async Promise.allSettled (index 0)
+
+    console.log
+      [INFO] User logged out
+
+      at Object.log [as info] (js/utils/logger.js:63:25)
+
+    console.log
+      [DEBUG] EventManager: Cleaned up 3 listeners for view progress
+
+      at Object.log [as debug] (js/utils/logger.js:53:25)
+
+    console.log
+      [DEBUG] Cleaned up listeners for view: progress
+
+      at Object.log [as debug] (js/utils/logger.js:53:25)
+
+    console.log
+      [INFO] App is now online
+
+      at Object.log [as info] (js/utils/logger.js:63:25)
+
+    console.log
+      [INFO] User logged in: progress-offline-owner-A@example.test
+
+      at Object.log [as info] (js/utils/logger.js:63:25)
+
+    console.log
+      [INFO] Queued operation: No se pueden cargar las rutinas sin conexión. Se reintentará cuando vuelvas a estar en línea.
+
+      at Object.log [as info] (js/utils/logger.js:63:25)
+
+    console.log
+      [INFO] 🧹 Exercise cache cleared - will rebuild on next use
+
+      at Object.log [as info] (js/utils/logger.js:63:25)
+
+    console.log
+      [INFO] Progress view initialized
+
+      at Object.log [as info] (js/utils/logger.js:63:25)
+
+    console.log
+      [DEBUG] Cleaned up listeners for view: auth
+
+      at Object.log [as debug] (js/utils/logger.js:53:25)
+
+    console.log
+      [DEBUG] Calendar DOM references refreshed
+
+      at Object.log [as debug] (js/utils/logger.js:53:25)
+
+    console.log
+      [DEBUG] EventManager: Added change listener for view dashboard
+
+      at Object.log [as debug] (js/utils/logger.js:53:25)
+
+    console.log
+      [DEBUG] EventManager: Added click listener for view dashboard
+
+      at Object.log [as debug] (js/utils/logger.js:53:25)
+
+    console.log
+      [DEBUG] EventManager: Added click listener for view dashboard
+
+      at Object.log [as debug] (js/utils/logger.js:53:25)
+
+    console.log
+      [DEBUG] EventManager: Added submit listener for view dashboard
+
+      at Object.log [as debug] (js/utils/logger.js:53:25)
+
+    console.log
+      [DEBUG] EventManager: Cleaned up 4 listeners for view dashboard
+
+      at Object.log [as debug] (js/utils/logger.js:53:25)
+
+    console.log
+      [DEBUG] Cleaned up listeners for view: dashboard
+
+      at Object.log [as debug] (js/utils/logger.js:53:25)
+
+    console.log
+      [DEBUG] EventManager: Added change listener for view progress
+
+      at Object.log [as debug] (js/utils/logger.js:53:25)
+
+    console.log
+      [DEBUG] EventManager: Added change listener for view progress
+
+      at Object.log [as debug] (js/utils/logger.js:53:25)
+
+    console.log
+      [DEBUG] EventManager: Added change listener for view progress
+
+      at Object.log [as debug] (js/utils/logger.js:53:25)
+
+    console.log
+      [INFO] Analytical history: Loading Bench data from bounded sessions
+
+      at Object.log [as info] (js/utils/logger.js:63:25)
+
+    console.warn
+      [WARN] App is now offline
+
+      71 |         warn: (...args) => {
+      72 |             if (getLevel() <= LOG_LEVELS.WARN) {
+    > 73 |                 console.warn('[WARN]', ...args);
+         |                         ^
+      74 |             }
+      75 |         },
+      76 |
+
+      at Object.warn (js/utils/logger.js:73:25)
+      at OfflineManager.warn [as handleOffline] (js/utils/offline-manager.js:497:16)
+      at handleOffline (js/utils/offline-manager.js:121:42)
+      at callTheUserObjectsOperation (node_modules/jsdom/lib/jsdom/living/generated/EventListener.js:26:30)
+      at innerInvokeEventListeners (node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:350:25)
+      at invokeEventListeners (node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:286:3)
+      at EventTargetImpl._dispatch (node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:233:9)
+      at EventTargetImpl.dispatchEvent (node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:104:17)
+      at dispatchEvent (node_modules/jsdom/lib/jsdom/living/generated/EventTarget.js:241:34)
+      at setOnline (tests/integration/progress-connectivity.test.js:15:26)
+      at Object.<anonymous> (tests/integration/progress-connectivity.test.js:141:9)
+
+    console.log
+      [INFO] User logged in: progress-offline-owner-B@example.test
+
+      at Object.log [as info] (js/utils/logger.js:63:25)
+
+    console.log
+      [INFO] Queued operation: No se pueden cargar las rutinas sin conexión. Se reintentará cuando vuelvas a estar en línea.
+
+      at Object.log [as info] (js/utils/logger.js:63:25)
+
+    console.error
+      [ERROR] Error fetching user routines: Error: Offline: No se pueden cargar las rutinas sin conexión. Se reintentará cuando vuelvas a estar en línea.
+          at OfflineManager.queuedError (C:\tmp\gym-weekly-cancel-race\js\utils\offline-manager.js:633:30)
+          at OfflineManager.queuedError [as executeWithOfflineHandling] (C:\tmp\gym-weekly-cancel-race\js\utils\offline-manager.js:568:32)
+          at fetchUserRoutines (C:\tmp\gym-weekly-cancel-race\js\app.js:927:9)
+          at initializeAppAfterAuth (C:\tmp\gym-weekly-cancel-race\js\app.js:788:9)
+          at C:\tmp\gym-weekly-cancel-race\js\auth.js:139:9
+          at notifyAuthListeners (C:\tmp\gym-weekly-cancel-race\tests\mocks\firebase-state.js:96:9)
+          at authenticate (C:\tmp\gym-weekly-cancel-race\tests\integration\progress-connectivity.test.js:35:5)
+          at Object.<anonymous> (C:\tmp\gym-weekly-cancel-race\tests\integration\progress-connectivity.test.js:143:9) {
+        code: 'sync/queued',
+        queueId: 'offline-f2ff46d9-14ee-490f-b4a5-7611ceaf0270'
+      }
+
+      80 |          */
+      81 |         error: (...args) => {
+    > 82 |             console.error('[ERROR]', ...args);
+         |                     ^
+      83 |         },
+      84 |
+      85 |         /**
+
+      at Object.error (js/utils/logger.js:82:21)
+      at error (js/app.js:940:16)
+      at initializeAppAfterAuth (js/app.js:788:9)
+      at js/auth.js:139:9
+      at notifyAuthListeners (tests/mocks/firebase-state.js:96:9)
+      at authenticate (tests/integration/progress-connectivity.test.js:35:5)
+      at Object.<anonymous> (tests/integration/progress-connectivity.test.js:143:9)
+
+    console.log
+      [INFO] Progress view initialized
+
+      at Object.log [as info] (js/utils/logger.js:63:25)
+
+    console.log
+      [DEBUG] EventManager: Cleaned up 3 listeners for view progress
+
+      at Object.log [as debug] (js/utils/logger.js:53:25)
+
+    console.log
+      [DEBUG] Cleaned up listeners for view: progress
+
+      at Object.log [as debug] (js/utils/logger.js:53:25)
+
+    console.log
+      [DEBUG] Calendar DOM references refreshed
+
+      at Object.log [as debug] (js/utils/logger.js:53:25)
+
+    console.log
+      [DEBUG] EventManager: Added change listener for view dashboard
+
+      at Object.log [as debug] (js/utils/logger.js:53:25)
+
+    console.log
+      [DEBUG] EventManager: Added click listener for view dashboard
+
+      at Object.log [as debug] (js/utils/logger.js:53:25)
+
+    console.log
+      [DEBUG] EventManager: Added click listener for view dashboard
+
+      at Object.log [as debug] (js/utils/logger.js:53:25)
+
+    console.log
+      [DEBUG] EventManager: Added submit listener for view dashboard
+
+      at Object.log [as debug] (js/utils/logger.js:53:25)
+
+    console.log
+      [DEBUG] EventManager: Cleaned up 4 listeners for view dashboard
+
+      at Object.log [as debug] (js/utils/logger.js:53:25)
+
+    console.log
+      [DEBUG] Cleaned up listeners for view: dashboard
+
+      at Object.log [as debug] (js/utils/logger.js:53:25)
+
+    console.log
+      [DEBUG] EventManager: Added change listener for view progress
+
+      at Object.log [as debug] (js/utils/logger.js:53:25)
+
+    console.log
+      [DEBUG] EventManager: Added change listener for view progress
+
+      at Object.log [as debug] (js/utils/logger.js:53:25)
+
+    console.log
+      [DEBUG] EventManager: Added change listener for view progress
+
+      at Object.log [as debug] (js/utils/logger.js:53:25)
+
+    console.log
+      [INFO] User logged out
+
+      at Object.log [as info] (js/utils/logger.js:63:25)
+
+    console.log
+      [DEBUG] EventManager: Cleaned up 3 listeners for view progress
+
+      at Object.log [as debug] (js/utils/logger.js:53:25)
+
+    console.log
+      [DEBUG] Cleaned up listeners for view: progress
+
+      at Object.log [as debug] (js/utils/logger.js:53:25)
+
+    console.log
+      [INFO] App is now online
+
+      at Object.log [as info] (js/utils/logger.js:63:25)
+
+    console.log
+      [INFO] Processing 1 pending operations
+
+      at Object.log [as info] (js/utils/logger.js:63:25)
+
+PASS tests/integration/app-workflow.test.js
+PASS tests/unit/firestore-serialization.test.js
+PASS tests/unit/scroll-to-top.test.js
+PASS tests/unit/theme-manager-actual.test.js
+PASS tests/integration/app-auth-navigation.test.js
+PASS tests/unit/owned-browser-process.test.js
+PASS tests/unit/browser-sandbox-permissions.test.js
+PASS tests/unit/browser-smoke-runtime.test.js
+PASS tests/unit/data-models.test.js
+PASS tests/unit/offline-owner-queue.test.js
+PASS tests/integration/app-numeric-inputs.test.js
+PASS tests/unit/durable-outbox.test.js
+PASS tests/unit/routine-import.test.js
+PASS tests/integration/app-sync-completeness.test.js
+PASS tests/unit/session-variant-overrides.test.js
+PASS tests/unit/service-worker-release.test.js
+PASS tests/unit/ui-session-inputs.test.js
+PASS tests/unit/production-cache-delivery.test.js
+PASS tests/unit/github-pages-deployment.test.js
+PASS tests/integration/rejected-session-barriers.test.js
+PASS tests/unit/numeric-input.test.js
+PASS tests/unit/logger.test.js
+PASS tests/unit/weekly-conflict-resolution.test.js
+PASS tests/unit/app-session.test.js
+PASS tests/integration/app-language-switch.test.js
+PASS tests/unit/eslint-config.test.js
+PASS tests/unit/storage-manager.test.js
+PASS tests/unit/release-updater.test.js
+PASS tests/unit/i18n.test.js
+PASS tests/unit/labeler-prs.test.js
+PASS tests/unit/execution-mode.test.js
+PASS tests/unit/coverage-gate.test.js
+PASS tests/unit/load-type.test.js
+PASS tests/unit/secure-id.test.js
+PASS tests/unit/firebase-usage-tracker.test.js
+PASS tests/unit/calendar-clock.test.js
+PASS tests/unit/bodyweight.test.js
+PASS tests/unit/release-integrity.test.js
+PASS tests/integration/settings-weekly-cancel-race.test.js
+PASS tests/unit/weekly-observed-resolution.test.js
+PASS tests/unit/session-cancel-race.test.js
+PASS tests/unit/weekly-cancel-race.test.js
+PASS tests/unit/weekly-preferences.test.js
+-------------------------------|---------|----------|---------|---------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+File                           | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s
+-------------------------------|---------|----------|---------|---------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+All files                      |   82.63 |    73.54 |    88.9 |   85.27 |
+ js                            |   76.07 |    63.26 |   78.62 |   78.05 |
+  app.js                       |   77.21 |    62.65 |    79.2 |   80.27 | 98-104,221-222,237,243,255-256,266-267,272-275,293,296-297,379,407-459,469,472-474,481,490,499-502,507,635-636,775-779,803,859,890-892,911,916,922,949,955,961,966,970,979,993,1010,1020-1024,1029-1032,1043,1066,1070,1082,1088,1136-1137,1190-1203,1224-1225,1236-1246,1255-1256,1273-1274,1288-1289,1312,1328,1349,1371-1372,1376,1382-1383,1403-1407,1414,1419-1475,1493-1494,1500-1501,1535-1536,1560-1563,1587-1588,1601-1604,1655,1700,1716,1724,1734,1753-1755,1768,1775,1781-1786,1801-1802,1809-1810,1834,1843,1852,1872-1873
+  auth.js                      |   63.09 |    32.55 |   57.14 |   62.19 | 27-38,48-49,52-53,63-67,83-84,94-98,114-115,122,128
+  exercise-cache.js            |   59.51 |     54.9 |   72.97 |    63.6 | 69,105,153,156,194,286-317,345-379,411,494,518-523,542-637
+  i18n.js                      |   83.69 |    68.91 |   95.23 |    87.5 | 949,959-960,969,975,1000-1007,1043,1088
+  progress.js                  |   89.79 |    73.27 |   94.66 |    92.2 | 58,94-95,142-158,242-243,247-248,274,284,325-328,358-359,402-403,565-566,610-613,622,635-638,735-737,939-940
+  storage-manager.js           |   60.52 |    61.11 |     100 |   60.52 | 30-39,60-61,71,77-78,88-89,106
+  theme-manager.js             |   36.36 |    29.03 |   34.61 |   36.36 | 53-54,68-70,79-219,265-270,280
+  timer.js                     |   37.23 |       30 |   47.05 |    38.2 | 19-26,79-174,185-201,210-213
+  ui.js                        |   88.62 |    75.64 |    92.3 |   89.23 | 57-70,85,239,254,282-284,313-314,336,347-350,359,392-393,410-415,432,469,639-644,664-665,701-702,729,780-782,823-824,920-921,951-952,983,1031-1034,1068,1087-1090,1111-1112,1161-1182,1211-1213,1282-1283,1404-1406,1416-1418,1473-1483
+  version-manager.js           |    57.2 |    52.35 |   58.62 |   60.47 | 34,46,63,103,111-173,187-200,207-209,216-219,224-225,233-247,286,291-292,299-311,333,343
+ js/modules                    |   84.55 |     75.5 |      95 |   88.18 |
+  calendar.js                  |   83.94 |    78.07 |   96.77 |   87.83 | 85,155-156,217-219,230-232,248-249,267-269,310,358-373,391-395,497-498,533-534,579-584,635-636,667-672
+  history-manager.js           |   74.74 |    63.49 |   83.33 |   79.47 | 108-109,120-122,138-140,160,168,176-197,211-213
+  pagination.js                |    87.5 |    68.75 |     100 |   87.34 | 112,120,148-152,206,232,242-243
+  scroll-to-top.js             |   91.17 |    71.42 |     100 |   93.75 | 16,38
+  session-manager.js           |   84.36 |    78.54 |      96 |   88.22 | 46,51,77,86,91,137-140,151,170,205,221,270,298,321,324,326,340,344,418,436,483,514,519,629-630,645-647,715-717,720-721,734,763,775-776,798-799,804-805,810-811,866-867,967-968,975-976,980,1003-1004,1011
+  settings.js                  |   97.81 |    70.96 |     100 |   97.79 | 45,187,247
+ js/utils                      |   89.93 |    82.34 |   94.93 |   93.67 |
+  account-scope.js             |     100 |      100 |     100 |     100 |
+  auth-state.js                |     100 |      100 |     100 |     100 |
+  bodyweight.js                |   88.46 |    88.88 |     100 |   88.46 | 30,37,43
+  cache-mutation-lock.js       |   91.66 |       90 |     100 |     100 | 11
+  calendar-clock.js            |    87.5 |    85.71 |     100 |     100 | 11
+  debounce.js                  |   95.74 |    85.18 |     100 |   95.65 | 110,131-133
+  durable-outbox.js            |   90.21 |     87.3 |     100 |    98.3 | 73,79
+  event-manager.js             |   96.96 |      100 |     100 |   96.96 | 53
+  execution-mode.js            |     100 |    81.81 |     100 |     100 | 18,36
+  firebase-usage-tracker.js    |   83.05 |    48.88 |     100 |   87.03 | 22-26,37,45,59
+  firestore-serialization.js   |   93.42 |    79.62 |     100 |   93.24 | 9,13,21,64,79
+  input-validation.js          |   92.15 |    67.64 |     100 |   92.15 | 48,88-90
+  load-type.js                 |     100 |    81.81 |     100 |     100 | 15,30
+  local-first-cache.js         |    79.9 |    77.31 |    82.6 |   86.77 | 25-26,36-37,84-104,132,149-150,209-210,218,266-267,311-326,339-340
+  logger.js                    |   95.45 |    77.27 |     100 |      95 | 15
+  notifications.js             |     100 |    83.87 |     100 |     100 | 169-171,180,228-238
+  numeric-input.js             |   93.33 |       84 |     100 |   93.22 | 64,164,224,233
+  offline-manager.js           |   90.76 |     86.7 |      95 |   92.77 | 128,137-142,177,180,342-343,393,417,501,516,527,550,574-575,582,598,606,616-628,733-734,787,795,866
+  outbox-journal-storage.js    |   86.66 |    78.12 |     100 |   97.56 | 38
+  outbox-order.js              |    97.8 |    93.18 |     100 |    98.3 | 26
+  owned-transaction.js         |   95.95 |    91.86 |     100 |   97.33 | 36-37
+  quick-log.js                 |   91.22 |    76.06 |   91.11 |   93.95 | 39-40,178,195,206-211,223-225,350-351,405,409,416
+  release-updater.js           |   81.25 |    58.92 |    87.5 |   96.77 | 59,101
+  routine-import.js            |      95 |    94.23 |     100 |     100 | 28,112-118
+  secure-id.js                 |     100 |      100 |     100 |     100 |
+  session-mutations.js         |    82.6 |       40 |     100 |   94.11 | 42
+  session-store.js             |   92.98 |     91.8 |     100 |   97.72 | 71
+  session-variant-overrides.js |    87.5 |    73.68 |     100 |    87.5 | 23,34,69,89,96,118,130
+  sync-protocol-contract.js    |     100 |      100 |     100 |     100 |
+  sync-protocol.js             |    91.3 |    95.23 |     100 |   95.23 | 40
+  validation.js                |   91.37 |    82.85 |     100 |   91.37 | 113,172,198-200
+  weekly-preferences.js        |   93.44 |    86.04 |     100 |   98.14 | 126,176
+-------------------------------|---------|----------|---------|---------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+Summary of all failing tests
+FAIL tests/unit/outbox-journal-v3.test.js
+  ● journal authority and commit boundaries › reports a permanent RPC failure only after safe durable cancellation, retaining the ID if cancellation aborts
+
+    expect(received).toHaveLength(expected)
+
+    Expected length: 0
+    Received length: 1
+    Received array:  [{"description": "save", "descriptor": {"payload": {"baseOperationId": null, "operationId": "op-A", "updatedAtIso": "2026-11-27T12:01:02.123Z", "userId": "A", "weekKey": "2026-11-23"}, "type": "preferences.saveWeeklyTarget"}, "id": "offline-f4ef1676-c2a7-4207-a0d5-213654715efe", "ownerId": "A", "predecessorIds": [], "semanticDependencyIds": [], "timestamp": 1795894803208}]
+
+      197 |         expect((await manager.outbox.read()).entries).toHaveLength(1);
+      198 |         failCancel = false; await manager.processPendingOperations();
+    > 199 |         expect(denied).toHaveBeenCalledTimes(1); expect((await manager.outbox.read()).entries).toHaveLength(0);
+          |                                                                                                ^
+      200 |         await expect(manager.executeWithOfflineHandling(denied, 'save', true, descriptor('op-B'))).rejects.toMatchObject({ code: 'permission-denied' });
+      201 |         expect((await manager.outbox.read()).entries).toHaveLength(0);
+      202 |     });
+
+      at Object.<anonymous> (tests/unit/outbox-journal-v3.test.js:199:96)
+
+FAIL tests/integration/app-sync-accounts.test.js
+  ● actual app account/read/write generations › restores the acknowledged value when a permanent server error rejects the optimistic target
+
+    App UI condition did not become true
+
+      4 |     const start = Date.now();
+      5 |     while (!predicate()) {
+    > 6 |         if (Date.now() - start > timeout) throw new Error('App UI condition did not become true');
+        |                                                 ^
+      7 |         await waitForUi(10);
+      8 |     }
+      9 | }
+
+      at until (tests/utils/app-harness.js:6:49)
+      at Object.<anonymous> (tests/integration/app-sync-accounts.test.js:106:9)
+
+
+Test Suites: 2 failed, 87 passed, 89 total
+Tests:       2 failed, 1339 passed, 1341 total
+Snapshots:   0 total
+Time:        120.138 s
+Ran all test suites.

@@ -1,0 +1,135 @@
+{
+  "base": "8ef3dcd060fcbfb123c6d8409a729277f6820c4b",
+  "scope": "Local source correction and SDK-fixture verification; not live acceptance or objective closure",
+  "checks": [
+    {
+      "command": "npm ci --no-audit --no-fund",
+      "exit": 0,
+      "observation": "dependency-install-observation.json"
+    },
+    {
+      "command": "npm test -- --runInBand tests/unit/weekly-cancel-race.test.js tests/integration/settings-weekly-cancel-race.test.js (immutable base)",
+      "exit": 1,
+      "status": "expected baseline failure",
+      "testsFailed": 3,
+      "suites": 2,
+      "log": "baseline-with-state.txt"
+    },
+    {
+      "command": "node native-weekly-race.mjs --baseline",
+      "exit": 1,
+      "status": "expected immutable-base cancellation failure",
+      "log": "baseline-native-static.txt",
+      "result": "native-baseline/result.json"
+    },
+    {
+      "command": "npm test -- --runInBand tests/unit/weekly-cancel-race.test.js tests/integration/settings-weekly-cancel-race.test.js tests/unit/weekly-observed-resolution.test.js tests/unit/weekly-preferences.test.js tests/unit/session-cancel-race.test.js tests/unit/outbox-journal-v3.test.js tests/integration/app-sync-accounts.test.js",
+      "exit": 0,
+      "tests": 77,
+      "suites": 7,
+      "seconds": 4.021,
+      "log": "focused-final.txt"
+    },
+    {
+      "command": "npm run test:coverage:gate (first)",
+      "exit": 1,
+      "status": "old cancellation expectations failed; retained",
+      "testsPassed": 1339,
+      "testsFailed": 2,
+      "log": "coverage-first.txt"
+    },
+    {
+      "command": "npm run test:coverage:gate (final)",
+      "exit": 0,
+      "tests": 1341,
+      "suites": 89,
+      "statementsPct": 82.59,
+      "seconds": 119.83,
+      "log": "coverage-final.txt",
+      "summary": "coverage-summary.json",
+      "junit": "full-junit.xml",
+      "scope": "Coverage completed before browser gates; no parallel browser work in this checkout"
+    },
+    {
+      "command": "npm run lint:ratchet",
+      "exit": 0,
+      "log": "lint-closed.txt"
+    },
+    {
+      "command": "npm run test:no-skips",
+      "exit": 0,
+      "log": "no-skips-closed.txt"
+    },
+    {
+      "command": "npm run test:app",
+      "exit": 0,
+      "tests": 6,
+      "suites": 6,
+      "seconds": 28.099,
+      "log": "app.txt"
+    },
+    {
+      "command": "npm run test:app:offline",
+      "exit": 0,
+      "tests": 2,
+      "suites": 2,
+      "seconds": 12.779,
+      "log": "offline.txt",
+      "note": "Started only after test:app completed"
+    },
+    {
+      "command": "npm run release:write",
+      "exit": 0,
+      "version": "2.8.6",
+      "assets": 75,
+      "log": "release-write.txt",
+      "scope": "Local unreleased metadata, no version bump"
+    },
+    {
+      "command": "npm run release:check",
+      "exit": 0,
+      "log": "release-check.txt"
+    },
+    {
+      "command": "node \"Validation Evidence/2026-11-28-weekly-cancel-race/native-weekly-race.mjs\"",
+      "exit": 0,
+      "result": "native-candidate/result.json",
+      "log": "native-candidate.txt",
+      "browser": "Chrome/158.0.8127.36"
+    },
+    {
+      "command": "node \"Validation Evidence/2026-11-28-weekly-cancel-race/verify-native-negative.mjs\"",
+      "exit": 0,
+      "expectedChildExit": 1,
+      "result": "negative-verification.json",
+      "log": "native-negative.txt",
+      "browser": "Chrome/158.0.8127.36"
+    },
+    {
+      "command": "npm run test:e2e:outbox",
+      "exit": 0,
+      "cases": 26,
+      "seconds": 22.227,
+      "result": "outbox-positive/result.json",
+      "log": "outbox-positive.txt",
+      "browser": "Chrome/158.0.8127.36"
+    },
+    {
+      "command": "npm run test:e2e:outbox:negative",
+      "exit": 0,
+      "expectedChildExit": 1,
+      "cases": 26,
+      "seconds": 23.532,
+      "result": "outbox-negative/negative-verification.json",
+      "log": "outbox-negative.txt",
+      "browser": "Chrome/158.0.8127.36"
+    },
+    {
+      "command": "npm run test:e2e:upgrade",
+      "exit": 0,
+      "result": "upgrade/evidence.json",
+      "log": "upgrade.txt",
+      "browser": "Chrome/158.0.8127.36"
+    }
+  ]
+}

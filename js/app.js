@@ -310,7 +310,7 @@ async function saveWeeklyTargetPreference(targetDaysValue, options = {}) {
     const weekKey = getCurrentWeekKey(now);
     const target = normalizeWeeklyTargetSessions(targetDaysValue, WEEKLY_TARGET_DEFAULT);
     const triggerButton = options.triggerButton || null;
-    let queueId = null; let intentCommitted = false; let accepted = false; let cancelled = false;
+    let queueId = null; let intentCommitted = false; let accepted = false;
     showLoading(triggerButton, t('common.saving'));
     try {
         // The journal is authoritative for local intent; the preferences cache
@@ -348,14 +348,10 @@ async function saveWeeklyTargetPreference(targetDaysValue, options = {}) {
                 if (isCurrent()) await refreshDailyHub(user, { forceRefresh: true });
                 return { ok: false, reason: 'conflict' };
             }
-            if (!offlineManager.isPermanentError(error)) return { ok: true, queued: true };
-            try { await offlineManager.cancelOperation(queueId); cancelled = true; }
-            catch (storageError) { logger.warn('Weekly target cancellation deferred:', storageError); return { ok: true, queued: true }; }
-            if (isCurrent()) {
-                await fetchWeeklyTargetPreference(user, { forceRefresh: true });
-                await refreshDailyHub(user, { forceRefresh: true, skipOutcomeFinalization: true });
-            }
-            throw error;
+            // A rejection belongs to this dispatch. Another client may already
+            // have applied the same operation; retain it for receipt replay and
+            // atomic acknowledgement of its observed conflicts.
+            return { ok: true, queued: true };
         }
         if (isCurrent()) {
             await refreshDailyHub(user, { forceRefresh: true });
@@ -363,7 +359,7 @@ async function saveWeeklyTargetPreference(targetDaysValue, options = {}) {
         }
         return { ok: true, queued: false };
     } catch (error) {
-        if (accepted || (!cancelled && queueId && (intentCommitted || offlineManager.unknownIds.has(queueId)))) {
+        if (accepted || (queueId && (intentCommitted || offlineManager.unknownIds.has(queueId)))) {
             if (isCurrent()) logger.warn('Weekly target retained; presentation/acknowledgement deferred:', error);
             return { ok: true, queued: !accepted };
         }

@@ -1,0 +1,16 @@
+[
+  {
+    "method": "WeeklyRace.stage",
+    "params": {
+      "runId": "6aeed653-a659-4108-a991-478e99115da8",
+      "stage": "cleanup-owner"
+    }
+  },
+  {
+    "method": "WeeklyRace.stage",
+    "params": {
+      "runId": "6aeed653-a659-4108-a991-478e99115da8",
+      "stage": "cleanup-server"
+    }
+  }
+]

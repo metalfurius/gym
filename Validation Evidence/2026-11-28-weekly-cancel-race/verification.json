@@ -1,0 +1,13 @@
+{
+  "status": "passed",
+  "base": "8ef3dcd060fcbfb123c6d8409a729277f6820c4b",
+  "sourceFiles": 98,
+  "artifactFiles": 90,
+  "runtimeFilesChanged": 2,
+  "protectedUnchanged": 19,
+  "appOnlyWeeklySaveHelperChanged": true,
+  "releaseVersion": "2.8.6",
+  "cachedAssets": 75,
+  "releaseMismatches": 0,
+  "nativeSourceMismatches": 0
+}
