@@ -1,0 +1,7 @@
+{
+  "observedAt": "2026-11-28T22:28:34.419Z",
+  "scope": "Root offline evidence verifier only; no source/backend change",
+  "incorrectAssumption": "Expected top-level CodeQL alert state fixed for PR-only alerts. API returns null top-level state when alert exists only on a PR.",
+  "correction": "Verify PR instances are fixed without dismissal, current source-pinned analysis has no error, required CodeQL passes and current PR open set is the unchanged baseline5.",
+  "productFailure": false
+}

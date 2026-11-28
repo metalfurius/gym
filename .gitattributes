@@ -155,3 +155,5 @@ firestore.rules text eol=lf
 
 "Validation Evidence/**/*.png" -text
 "Validation Evidence/**/*.zip" -text
+
+"Validation Evidence/2026-11-29-published-v7-installed/raw/**" binary

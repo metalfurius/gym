@@ -1,0 +1,12 @@
+{
+  "sourceSha": "1fb4f899158040d4426321be655eedf8b54340ad",
+  "mergeSha": "9418aa158487737bc499c0e2876f496f405ae760",
+  "workflow": 46195962672,
+  "failedJob": 141137098284,
+  "artifact": 15283558236,
+  "artifactBytes": 3565,
+  "artifactSha256": "0d6e27f8c893d5947251e194a0977fcf96f70a956ae5edb75b4ff2ad300582db",
+  "observation": "Firefox160.0.1 verified browser could not create owned browsing context; browser stderr reports Windows socket/tab child launch invalid-argument errors before loading app. Same head other7browser checks passed; predecessor ec0 same case passed.",
+  "decision": "One bounded rerun of failed job only; original logs, job metadata and artifact retained. No source/deadline/sandbox/check weakening.",
+  "recordedAt": "2026-11-28T22:20:14.409Z"
+}

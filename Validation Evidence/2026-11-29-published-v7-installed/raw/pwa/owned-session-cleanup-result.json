@@ -1,0 +1,1387 @@
+{
+  "startedAt": "2026-11-28T23:23:06.373Z",
+  "profile": "C:/tmp/gym-pwa-retained-v6-920e146d-ec37-4fe5-a821-636239236594",
+  "existingInstalledProfile": true,
+  "installedInThisRun": false,
+  "reinstalled": false,
+  "storageCleared": false,
+  "oldDeniedProfileTouched": false,
+  "cleanupErrors": [],
+  "onlineTargetsPaused": false,
+  "transportIsolation": "Normal online browser",
+  "browser": "Chrome/158.0.8127.37",
+  "osState": {
+    "badgeCount": 0,
+    "fileHandlers": []
+  },
+  "launch": {
+    "method": "Direct Chrome registered app-id with original profile",
+    "appId": "dgjlhemogemnplibeoejhhdaphmflnka",
+    "manifestId": "https://codeoverdose.es/gym/index.html"
+  },
+  "instrumentation": {
+    "autoAttach": false,
+    "pauseOnStart": false,
+    "networkEmulation": false,
+    "serviceWorkerDomain": false
+  },
+  "launchTargets": [
+    {
+      "id": "179DDEA173C20C4A78275314D2096B06",
+      "type": "service_worker",
+      "subtype": null,
+      "url": "https://codeoverdose.es/gym/sw.js"
+    },
+    {
+      "id": "9A571A39F9821A2FE2BE5345A6DF1280",
+      "type": "page",
+      "subtype": null,
+      "url": "https://codeoverdose.es/gym/index.html"
+    }
+  ],
+  "foregroundSchedulingControl": {
+    "flags": [
+      "--disable-features=CalculateNativeWinOcclusion",
+      "--disable-backgrounding-occluded-windows",
+      "--disable-renderer-backgrounding",
+      "--disable-background-timer-throttling"
+    ],
+    "purpose": "Diagnostic only: prevent hidden automation from being throttled; no product/security/storage change"
+  },
+  "pageTargetId": "9A571A39F9821A2FE2BE5345A6DF1280",
+  "targets": [
+    {
+      "id": "9A571A39F9821A2FE2BE5345A6DF1280",
+      "type": "page",
+      "url": "https://codeoverdose.es/gym/index.html"
+    }
+  ],
+  "responses": [
+    {
+      "at": "2026-11-28T23:23:06.733Z",
+      "url": "https://codeoverdose.es/gym/js/app.js",
+      "status": 200,
+      "fromServiceWorker": true,
+      "fromDiskCache": true,
+      "whileOffline": false,
+      "clearSiteData": null
+    },
+    {
+      "at": "2026-11-28T23:23:06.734Z",
+      "url": "https://codeoverdose.es/cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js",
+      "status": 200,
+      "fromServiceWorker": false,
+      "fromDiskCache": true,
+      "whileOffline": false,
+      "clearSiteData": null
+    },
+    {
+      "at": "2026-11-28T23:23:06.735Z",
+      "url": "https://codeoverdose.es/cdn-cgi/scripts/7d0fa10a/cloudflare-static/rocket-loader.min.js",
+      "status": 200,
+      "fromServiceWorker": false,
+      "fromDiskCache": true,
+      "whileOffline": false,
+      "clearSiteData": null
+    },
+    {
+      "at": "2026-11-28T23:23:06.836Z",
+      "url": "https://codeoverdose.es/cdn-cgi/speculation",
+      "status": 200,
+      "fromServiceWorker": false,
+      "fromDiskCache": false,
+      "whileOffline": false,
+      "clearSiteData": null
+    },
+    {
+      "at": "2026-11-28T23:23:06.837Z",
+      "url": "https://codeoverdose.es/gym/js/app.js",
+      "status": 200,
+      "fromServiceWorker": true,
+      "fromDiskCache": true,
+      "whileOffline": false,
+      "clearSiteData": null
+    },
+    {
+      "at": "2026-11-28T23:23:06.848Z",
+      "url": "https://codeoverdose.es/cf-fonts/v/inter/5.2.8/latin/wght/normal.woff2",
+      "status": 200,
+      "fromServiceWorker": false,
+      "fromDiskCache": true,
+      "whileOffline": false,
+      "clearSiteData": null
+    },
+    {
+      "at": "2026-11-28T23:23:06.859Z",
+      "url": "https://codeoverdose.es/gym/js/firebase-config.js",
+      "status": 200,
+      "fromServiceWorker": true,
+      "fromDiskCache": true,
+      "whileOffline": false,
+      "clearSiteData": null
+    },
+    {
+      "at": "2026-11-28T23:23:06.859Z",
+      "url": "https://codeoverdose.es/gym/js/auth.js",
+      "status": 200,
+      "fromServiceWorker": true,
+      "fromDiskCache": true,
+      "whileOffline": false,
+      "clearSiteData": null
+    },
+    {
+      "at": "2026-11-28T23:23:06.862Z",
+      "url": "https://codeoverdose.es/gym/js/storage-manager.js",
+      "status": 200,
+      "fromServiceWorker": true,
+      "fromDiskCache": true,
+      "whileOffline": false,
+      "clearSiteData": null
+    },
+    {
+      "at": "2026-11-28T23:23:06.868Z",
+      "url": "https://codeoverdose.es/gym/js/version-manager.js",
+      "status": 200,
+      "fromServiceWorker": true,
+      "fromDiskCache": true,
+      "whileOffline": false,
+      "clearSiteData": null
+    },
+    {
+      "at": "2026-11-28T23:23:06.868Z",
+      "url": "https://codeoverdose.es/gym/js/theme-manager.js",
+      "status": 200,
+      "fromServiceWorker": true,
+      "fromDiskCache": true,
+      "whileOffline": false,
+      "clearSiteData": null
+    },
+    {
+      "at": "2026-11-28T23:23:06.868Z",
+      "url": "https://codeoverdose.es/gym/js/ui.js",
+      "status": 200,
+      "fromServiceWorker": true,
+      "fromDiskCache": true,
+      "whileOffline": false,
+      "clearSiteData": null
+    },
+    {
+      "at": "2026-11-28T23:23:06.868Z",
+      "url": "https://codeoverdose.es/gym/js/progress.js",
+      "status": 200,
+      "fromServiceWorker": true,
+      "fromDiskCache": true,
+      "whileOffline": false,
+      "clearSiteData": null
+    },
+    {
+      "at": "2026-11-28T23:23:06.870Z",
+      "url": "https://codeoverdose.es/gym/js/exercise-cache.js",
+      "status": 200,
+      "fromServiceWorker": true,
+      "fromDiskCache": true,
+      "whileOffline": false,
+      "clearSiteData": null
+    },
+    {
+      "at": "2026-11-28T23:23:06.870Z",
+      "url": "https://codeoverdose.es/gym/js/i18n.js",
+      "status": 200,
+      "fromServiceWorker": true,
+      "fromDiskCache": true,
+      "whileOffline": false,
+      "clearSiteData": null
+    },
+    {
+      "at": "2026-11-28T23:23:06.870Z",
+      "url": "https://codeoverdose.es/gym/js/utils/logger.js",
+      "status": 200,
+      "fromServiceWorker": true,
+      "fromDiskCache": true,
+      "whileOffline": false,
+      "clearSiteData": null
+    },
+    {
+      "at": "2026-11-28T23:23:06.871Z",
+      "url": "https://codeoverdose.es/gym/js/utils/account-scope.js",
+      "status": 200,
+      "fromServiceWorker": true,
+      "fromDiskCache": true,
+      "whileOffline": false,
+      "clearSiteData": null
+    },
+    {
+      "at": "2026-11-28T23:23:06.871Z",
+      "url": "https://codeoverdose.es/gym/js/utils/calendar-clock.js",
+      "status": 200,
+      "fromServiceWorker": true,
+      "fromDiskCache": true,
+      "whileOffline": false,
+      "clearSiteData": null
+    },
+    {
+      "at": "2026-11-28T23:23:06.871Z",
+      "url": "https://codeoverdose.es/gym/js/utils/session-store.js",
+      "status": 200,
+      "fromServiceWorker": true,
+      "fromDiskCache": true,
+      "whileOffline": false,
+      "clearSiteData": null
+    },
+    {
+      "at": "2026-11-28T23:23:06.872Z",
+      "url": "https://codeoverdose.es/gym/js/utils/session-mutations.js",
+      "status": 200,
+      "fromServiceWorker": true,
+      "fromDiskCache": true,
+      "whileOffline": false,
+      "clearSiteData": null
+    },
+    {
+      "at": "2026-11-28T23:23:06.872Z",
+      "url": "https://codeoverdose.es/gym/js/utils/notifications.js",
+      "status": 200,
+      "fromServiceWorker": true,
+      "fromDiskCache": true,
+      "whileOffline": false,
+      "clearSiteData": null
+    },
+    {
+      "at": "2026-11-28T23:23:06.872Z",
+      "url": "https://codeoverdose.es/gym/js/utils/daily-hub-snapshot.js",
+      "status": 200,
+      "fromServiceWorker": true,
+      "fromDiskCache": true,
+      "whileOffline": false,
+      "clearSiteData": null
+    },
+    {
+      "at": "2026-11-28T23:23:06.872Z",
+      "url": "https://codeoverdose.es/gym/js/utils/weekly-preferences.js",
+      "status": 200,
+      "fromServiceWorker": true,
+      "fromDiskCache": true,
+      "whileOffline": false,
+      "clearSiteData": null
+    },
+    {
+      "at": "2026-11-28T23:23:06.873Z",
+      "url": "https://codeoverdose.es/gym/js/utils/event-manager.js",
+      "status": 200,
+      "fromServiceWorker": true,
+      "fromDiskCache": true,
+      "whileOffline": false,
+      "clearSiteData": null
+    },
+    {
+      "at": "2026-11-28T23:23:06.873Z",
+      "url": "https://codeoverdose.es/gym/js/utils/load-type.js",
+      "status": 200,
+      "fromServiceWorker": true,
+      "fromDiskCache": true,
+      "whileOffline": false,
+      "clearSiteData": null
+    },
+    {
+      "at": "2026-11-28T23:23:06.873Z",
+      "url": "https://codeoverdose.es/gym/js/utils/offline-manager.js",
+      "status": 200,
+      "fromServiceWorker": true,
+      "fromDiskCache": true,
+      "whileOffline": false,
+      "clearSiteData": null
+    },
+    {
+      "at": "2026-11-28T23:23:06.873Z",
+      "url": "https://codeoverdose.es/gym/js/utils/execution-mode.js",
+      "status": 200,
+      "fromServiceWorker": true,
+      "fromDiskCache": true,
+      "whileOffline": false,
+      "clearSiteData": null
+    },
+    {
+      "at": "2026-11-28T23:23:06.874Z",
+      "url": "https://codeoverdose.es/gym/js/utils/firestore-serialization.js",
+      "status": 200,
+      "fromServiceWorker": true,
+      "fromDiskCache": true,
+      "whileOffline": false,
+      "clearSiteData": null
+    },
+    {
+      "at": "2026-11-28T23:23:06.874Z",
+      "url": "https://codeoverdose.es/gym/js/utils/firebase-usage-tracker.js",
+      "status": 200,
+      "fromServiceWorker": true,
+      "fromDiskCache": true,
+      "whileOffline": false,
+      "clearSiteData": null
+    },
+    {
+      "at": "2026-11-28T23:23:06.874Z",
+      "url": "https://codeoverdose.es/gym/js/utils/routine-import.js",
+      "status": 200,
+      "fromServiceWorker": true,
+      "fromDiskCache": true,
+      "whileOffline": false,
+      "clearSiteData": null
+    },
+    {
+      "at": "2026-11-28T23:23:06.874Z",
+      "url": "https://codeoverdose.es/gym/js/utils/sync-protocol.js",
+      "status": 200,
+      "fromServiceWorker": true,
+      "fromDiskCache": true,
+      "whileOffline": false,
+      "clearSiteData": null
+    },
+    {
+      "at": "2026-11-28T23:23:06.874Z",
+      "url": "https://codeoverdose.es/gym/js/utils/quick-log.js",
+      "status": 200,
+      "fromServiceWorker": true,
+      "fromDiskCache": true,
+      "whileOffline": false,
+      "clearSiteData": null
+    },
+    {
+      "at": "2026-11-28T23:23:06.874Z",
+      "url": "https://codeoverdose.es/gym/js/modules/scroll-to-top.js",
+      "status": 200,
+      "fromServiceWorker": true,
+      "fromDiskCache": true,
+      "whileOffline": false,
+      "clearSiteData": null
+    },
+    {
+      "at": "2026-11-28T23:23:06.874Z",
+      "url": "https://codeoverdose.es/gym/js/utils/local-first-cache.js",
+      "status": 200,
+      "fromServiceWorker": true,
+      "fromDiskCache": true,
+      "whileOffline": false,
+      "clearSiteData": null
+    },
+    {
+      "at": "2026-11-28T23:23:06.874Z",
+      "url": "https://codeoverdose.es/gym/js/modules/settings.js",
+      "status": 200,
+      "fromServiceWorker": true,
+      "fromDiskCache": true,
+      "whileOffline": false,
+      "clearSiteData": null
+    },
+    {
+      "at": "2026-11-28T23:23:06.876Z",
+      "url": "https://codeoverdose.es/gym/js/modules/calendar.js",
+      "status": 200,
+      "fromServiceWorker": true,
+      "fromDiskCache": true,
+      "whileOffline": false,
+      "clearSiteData": null
+    },
+    {
+      "at": "2026-11-28T23:23:06.879Z",
+      "url": "https://codeoverdose.es/gym/js/modules/history-manager.js",
+      "status": 200,
+      "fromServiceWorker": true,
+      "fromDiskCache": true,
+      "whileOffline": false,
+      "clearSiteData": null
+    },
+    {
+      "at": "2026-11-28T23:23:06.879Z",
+      "url": "https://codeoverdose.es/gym/js/modules/session-manager.js",
+      "status": 200,
+      "fromServiceWorker": true,
+      "fromDiskCache": true,
+      "whileOffline": false,
+      "clearSiteData": null
+    },
+    {
+      "at": "2026-11-28T23:23:06.881Z",
+      "url": "https://codeoverdose.es/gym/js/utils/bodyweight.js",
+      "status": 200,
+      "fromServiceWorker": true,
+      "fromDiskCache": true,
+      "whileOffline": false,
+      "clearSiteData": null
+    },
+    {
+      "at": "2026-11-28T23:23:06.881Z",
+      "url": "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js",
+      "status": 200,
+      "fromServiceWorker": true,
+      "fromDiskCache": true,
+      "whileOffline": false,
+      "clearSiteData": null
+    },
+    {
+      "at": "2026-11-28T23:23:06.881Z",
+      "url": "https://codeoverdose.es/gym/js/utils/release-updater.js",
+      "status": 200,
+      "fromServiceWorker": true,
+      "fromDiskCache": true,
+      "whileOffline": false,
+      "clearSiteData": null
+    },
+    {
+      "at": "2026-11-28T23:23:06.882Z",
+      "url": "https://codeoverdose.es/gym/js/utils/input-validation.js",
+      "status": 200,
+      "fromServiceWorker": true,
+      "fromDiskCache": true,
+      "whileOffline": false,
+      "clearSiteData": null
+    },
+    {
+      "at": "2026-11-28T23:23:06.882Z",
+      "url": "https://codeoverdose.es/gym/js/utils/validation.js",
+      "status": 200,
+      "fromServiceWorker": true,
+      "fromDiskCache": true,
+      "whileOffline": false,
+      "clearSiteData": null
+    },
+    {
+      "at": "2026-11-28T23:23:06.882Z",
+      "url": "https://codeoverdose.es/gym/js/timer.js",
+      "status": 200,
+      "fromServiceWorker": true,
+      "fromDiskCache": true,
+      "whileOffline": false,
+      "clearSiteData": null
+    },
+    {
+      "at": "2026-11-28T23:23:06.883Z",
+      "url": "https://codeoverdose.es/gym/js/utils/auth-state.js",
+      "status": 200,
+      "fromServiceWorker": true,
+      "fromDiskCache": true,
+      "whileOffline": false,
+      "clearSiteData": null
+    },
+    {
+      "at": "2026-11-28T23:23:06.883Z",
+      "url": "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js",
+      "status": 200,
+      "fromServiceWorker": true,
+      "fromDiskCache": true,
+      "whileOffline": false,
+      "clearSiteData": null
+    },
+    {
+      "at": "2026-11-28T23:23:06.883Z",
+      "url": "https://codeoverdose.es/gym/js/utils/session-variant-overrides.js",
+      "status": 200,
+      "fromServiceWorker": true,
+      "fromDiskCache": true,
+      "whileOffline": false,
+      "clearSiteData": null
+    },
+    {
+      "at": "2026-11-28T23:23:06.884Z",
+      "url": "https://codeoverdose.es/gym/js/utils/numeric-input.js",
+      "status": 200,
+      "fromServiceWorker": true,
+      "fromDiskCache": true,
+      "whileOffline": false,
+      "clearSiteData": null
+    },
+    {
+      "at": "2026-11-28T23:23:06.884Z",
+      "url": "https://codeoverdose.es/gym/js/utils/owned-transaction.js",
+      "status": 200,
+      "fromServiceWorker": true,
+      "fromDiskCache": true,
+      "whileOffline": false,
+      "clearSiteData": null
+    },
+    {
+      "at": "2026-11-28T23:23:06.884Z",
+      "url": "https://codeoverdose.es/gym/js/utils/secure-id.js",
+      "status": 200,
+      "fromServiceWorker": true,
+      "fromDiskCache": true,
+      "whileOffline": false,
+      "clearSiteData": null
+    },
+    {
+      "at": "2026-11-28T23:23:06.884Z",
+      "url": "https://codeoverdose.es/gym/js/utils/cache-mutation-lock.js",
+      "status": 200,
+      "fromServiceWorker": true,
+      "fromDiskCache": true,
+      "whileOffline": false,
+      "clearSiteData": null
+    },
+    {
+      "at": "2026-11-28T23:23:06.884Z",
+      "url": "https://codeoverdose.es/gym/js/utils/durable-outbox.js",
+      "status": 200,
+      "fromServiceWorker": true,
+      "fromDiskCache": true,
+      "whileOffline": false,
+      "clearSiteData": null
+    },
+    {
+      "at": "2026-11-28T23:23:06.885Z",
+      "url": "https://codeoverdose.es/gym/js/utils/outbox-order.js",
+      "status": 200,
+      "fromServiceWorker": true,
+      "fromDiskCache": true,
+      "whileOffline": false,
+      "clearSiteData": null
+    },
+    {
+      "at": "2026-11-28T23:23:06.885Z",
+      "url": "https://codeoverdose.es/gym/js/utils/sync-protocol-contract.js",
+      "status": 200,
+      "fromServiceWorker": true,
+      "fromDiskCache": true,
+      "whileOffline": false,
+      "clearSiteData": null
+    },
+    {
+      "at": "2026-11-28T23:23:06.885Z",
+      "url": "https://codeoverdose.es/gym/js/utils/debounce.js",
+      "status": 200,
+      "fromServiceWorker": true,
+      "fromDiskCache": true,
+      "whileOffline": false,
+      "clearSiteData": null
+    },
+    {
+      "at": "2026-11-28T23:23:06.885Z",
+      "url": "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js",
+      "status": 200,
+      "fromServiceWorker": true,
+      "fromDiskCache": true,
+      "whileOffline": false,
+      "clearSiteData": null
+    },
+    {
+      "at": "2026-11-28T23:23:06.888Z",
+      "url": "https://codeoverdose.es/gym/js/utils/outbox-journal-storage.js",
+      "status": 200,
+      "fromServiceWorker": true,
+      "fromDiskCache": true,
+      "whileOffline": false,
+      "clearSiteData": null
+    },
+    {
+      "at": "2026-11-28T23:23:06.915Z",
+      "url": "https://codeoverdose.es/cdn-cgi/challenge-platform/h/g/scripts/jsd/b9d4778be3d9/main.js",
+      "status": 200,
+      "fromServiceWorker": false,
+      "fromDiskCache": false,
+      "whileOffline": false,
+      "clearSiteData": null
+    },
+    {
+      "at": "2026-11-28T23:23:06.991Z",
+      "url": "https://codeoverdose.es/gym/manifest.json",
+      "status": 200,
+      "fromServiceWorker": true,
+      "fromDiskCache": false,
+      "whileOffline": false,
+      "clearSiteData": null
+    },
+    {
+      "at": "2026-11-28T23:23:06.998Z",
+      "url": "https://codeoverdose.es/gym/assets/icons/icon-192x192.png",
+      "status": 200,
+      "fromServiceWorker": true,
+      "fromDiskCache": true,
+      "whileOffline": false,
+      "clearSiteData": null
+    },
+    {
+      "at": "2026-11-28T23:23:06.999Z",
+      "url": "https://codeoverdose.es/cdn-cgi/challenge-platform/h/g/jsd/oneshot/b9d4778be3d9/0.8597309469142144:1795905019:Q22MhxdyveCQPpsi3vR9Ab8L4HvSQkPnlht72obQI0Y/a61d0f812f5cc581",
+      "status": 200,
+      "fromServiceWorker": false,
+      "fromDiskCache": false,
+      "whileOffline": false,
+      "clearSiteData": null
+    },
+    {
+      "at": "2026-11-28T23:23:07.021Z",
+      "url": "https://codeoverdose.es/cdn-cgi/challenge-platform/h/g/jsd/oneshot/b9d4778be3d9/0.8597309469142144:1795905019:Q22MhxdyveCQPpsi3vR9Ab8L4HvSQkPnlht72obQI0Y/a61d0f812f5cc581",
+      "status": 200,
+      "fromServiceWorker": false,
+      "fromDiskCache": false,
+      "whileOffline": false,
+      "clearSiteData": null
+    },
+    {
+      "at": "2026-11-28T23:23:07.040Z",
+      "url": "https://codeoverdose.es/cdn-cgi/challenge-platform/h/g/scripts/jsd/b9d4778be3d9/main.js",
+      "status": 200,
+      "fromServiceWorker": false,
+      "fromDiskCache": false,
+      "whileOffline": false,
+      "clearSiteData": null
+    },
+    {
+      "at": "2026-11-28T23:23:07.107Z",
+      "url": "https://codeoverdose.es/gym/release.json",
+      "status": 200,
+      "fromServiceWorker": true,
+      "fromDiskCache": false,
+      "whileOffline": false,
+      "clearSiteData": null,
+      "bodySha256": "8508ba65c68b1988c8cd44bd37348f23e89abdeddc4b89dc9ae62a1eb32ecc81",
+      "publicRelease": {
+        "revision": "v2.8.7",
+        "version": "2.8.7",
+        "cacheName": "gym-tracker-v2.8.7",
+        "assetCount": 76
+      }
+    },
+    {
+      "at": "2026-11-28T23:23:07.215Z",
+      "url": "https://identitytoolkit.googleapis.com/v1/accounts:lookup",
+      "status": 200,
+      "fromServiceWorker": false,
+      "fromDiskCache": false,
+      "whileOffline": false,
+      "clearSiteData": null
+    },
+    {
+      "at": "2026-11-28T23:23:07.438Z",
+      "url": "https://identitytoolkit.googleapis.com/v1/accounts:lookup",
+      "status": 200,
+      "fromServiceWorker": false,
+      "fromDiskCache": false,
+      "whileOffline": false,
+      "clearSiteData": null
+    },
+    {
+      "at": "2026-11-28T23:23:07.660Z",
+      "url": "https://firestore.googleapis.com/google.firestore.v1.Firestore/Listen/channel",
+      "status": 200,
+      "fromServiceWorker": false,
+      "fromDiskCache": false,
+      "whileOffline": false,
+      "clearSiteData": null
+    },
+    {
+      "at": "2026-11-28T23:23:07.702Z",
+      "url": "https://firestore.googleapis.com/google.firestore.v1.Firestore/Listen/channel",
+      "status": 200,
+      "fromServiceWorker": false,
+      "fromDiskCache": false,
+      "whileOffline": false,
+      "clearSiteData": null
+    },
+    {
+      "at": "2026-11-28T23:23:07.702Z",
+      "url": "https://firestore.googleapis.com/google.firestore.v1.Firestore/Listen/channel",
+      "status": 200,
+      "fromServiceWorker": false,
+      "fromDiskCache": false,
+      "whileOffline": false,
+      "clearSiteData": null
+    },
+    {
+      "at": "2026-11-28T23:23:07.797Z",
+      "url": "https://firestore.googleapis.com/google.firestore.v1.Firestore/Listen/channel",
+      "status": 200,
+      "fromServiceWorker": false,
+      "fromDiskCache": false,
+      "whileOffline": false,
+      "clearSiteData": null
+    },
+    {
+      "at": "2026-11-28T23:23:07.849Z",
+      "url": "https://firestore.googleapis.com/google.firestore.v1.Firestore/Listen/channel",
+      "status": 200,
+      "fromServiceWorker": false,
+      "fromDiskCache": false,
+      "whileOffline": false,
+      "clearSiteData": null
+    },
+    {
+      "at": "2026-11-28T23:23:08.007Z",
+      "url": "https://firestore.googleapis.com/google.firestore.v1.Firestore/Listen/channel",
+      "status": 200,
+      "fromServiceWorker": false,
+      "fromDiskCache": false,
+      "whileOffline": false,
+      "clearSiteData": null
+    },
+    {
+      "at": "2026-11-28T23:23:08.042Z",
+      "url": "https://firestore.googleapis.com/google.firestore.v1.Firestore/Listen/channel",
+      "status": 200,
+      "fromServiceWorker": false,
+      "fromDiskCache": false,
+      "whileOffline": false,
+      "clearSiteData": null
+    },
+    {
+      "at": "2026-11-28T23:23:08.055Z",
+      "url": "https://firestore.googleapis.com/v1/projects/gymm-178fb/databases/(default)/documents:batchGet",
+      "status": 200,
+      "fromServiceWorker": false,
+      "fromDiskCache": false,
+      "whileOffline": false,
+      "clearSiteData": null
+    },
+    {
+      "at": "2026-11-28T23:23:08.115Z",
+      "url": "https://firestore.googleapis.com/google.firestore.v1.Firestore/Listen/channel",
+      "status": 200,
+      "fromServiceWorker": false,
+      "fromDiskCache": false,
+      "whileOffline": false,
+      "clearSiteData": null
+    },
+    {
+      "at": "2026-11-28T23:23:08.131Z",
+      "url": "https://firestore.googleapis.com/v1/projects/gymm-178fb/databases/(default)/documents:batchGet",
+      "status": 200,
+      "fromServiceWorker": false,
+      "fromDiskCache": false,
+      "whileOffline": false,
+      "clearSiteData": null
+    },
+    {
+      "at": "2026-11-28T23:23:08.135Z",
+      "url": "https://firestore.googleapis.com/v1/projects/gymm-178fb/databases/(default)/documents:batchGet",
+      "status": 200,
+      "fromServiceWorker": false,
+      "fromDiskCache": false,
+      "whileOffline": false,
+      "clearSiteData": null
+    },
+    {
+      "at": "2026-11-28T23:23:08.155Z",
+      "url": "https://firestore.googleapis.com/google.firestore.v1.Firestore/Listen/channel",
+      "status": 200,
+      "fromServiceWorker": false,
+      "fromDiskCache": false,
+      "whileOffline": false,
+      "clearSiteData": null
+    },
+    {
+      "at": "2026-11-28T23:23:08.237Z",
+      "url": "https://firestore.googleapis.com/v1/projects/gymm-178fb/databases/(default)/documents:batchGet",
+      "status": 200,
+      "fromServiceWorker": false,
+      "fromDiskCache": false,
+      "whileOffline": false,
+      "clearSiteData": null
+    },
+    {
+      "at": "2026-11-28T23:23:08.274Z",
+      "url": "https://firestore.googleapis.com/google.firestore.v1.Firestore/Listen/channel",
+      "status": 200,
+      "fromServiceWorker": false,
+      "fromDiskCache": false,
+      "whileOffline": false,
+      "clearSiteData": null
+    },
+    {
+      "at": "2026-11-28T23:23:08.294Z",
+      "url": "https://firestore.googleapis.com/v1/projects/gymm-178fb/databases/(default)/documents:batchGet",
+      "status": 200,
+      "fromServiceWorker": false,
+      "fromDiskCache": false,
+      "whileOffline": false,
+      "clearSiteData": null
+    },
+    {
+      "at": "2026-11-28T23:23:08.305Z",
+      "url": "https://firestore.googleapis.com/v1/projects/gymm-178fb/databases/(default)/documents:batchGet",
+      "status": 200,
+      "fromServiceWorker": false,
+      "fromDiskCache": false,
+      "whileOffline": false,
+      "clearSiteData": null
+    },
+    {
+      "at": "2026-11-28T23:23:08.323Z",
+      "url": "https://firestore.googleapis.com/google.firestore.v1.Firestore/Listen/channel",
+      "status": 200,
+      "fromServiceWorker": false,
+      "fromDiskCache": false,
+      "whileOffline": false,
+      "clearSiteData": null
+    },
+    {
+      "at": "2026-11-28T23:23:08.346Z",
+      "url": "https://firestore.googleapis.com/v1/projects/gymm-178fb/databases/(default)/documents:commit",
+      "status": 200,
+      "fromServiceWorker": false,
+      "fromDiskCache": false,
+      "whileOffline": false,
+      "clearSiteData": null
+    },
+    {
+      "at": "2026-11-28T23:23:08.420Z",
+      "url": "https://firestore.googleapis.com/v1/projects/gymm-178fb/databases/(default)/documents:commit",
+      "status": 200,
+      "fromServiceWorker": false,
+      "fromDiskCache": false,
+      "whileOffline": false,
+      "clearSiteData": null
+    },
+    {
+      "at": "2026-11-28T23:23:08.478Z",
+      "url": "https://firestore.googleapis.com/google.firestore.v1.Firestore/Listen/channel",
+      "status": 200,
+      "fromServiceWorker": false,
+      "fromDiskCache": false,
+      "whileOffline": false,
+      "clearSiteData": null
+    },
+    {
+      "at": "2026-11-28T23:23:08.538Z",
+      "url": "https://firestore.googleapis.com/google.firestore.v1.Firestore/Listen/channel",
+      "status": 200,
+      "fromServiceWorker": false,
+      "fromDiskCache": false,
+      "whileOffline": false,
+      "clearSiteData": null
+    },
+    {
+      "at": "2026-11-28T23:23:08.760Z",
+      "url": "https://firestore.googleapis.com/google.firestore.v1.Firestore/Listen/channel",
+      "status": 200,
+      "fromServiceWorker": false,
+      "fromDiskCache": false,
+      "whileOffline": false,
+      "clearSiteData": null
+    },
+    {
+      "at": "2026-11-28T23:23:08.837Z",
+      "url": "https://firestore.googleapis.com/google.firestore.v1.Firestore/Listen/channel",
+      "status": 200,
+      "fromServiceWorker": false,
+      "fromDiskCache": false,
+      "whileOffline": false,
+      "clearSiteData": null
+    },
+    {
+      "at": "2026-11-28T23:23:08.853Z",
+      "url": "https://firestore.googleapis.com/v1/projects/gymm-178fb/databases/(default)/documents:batchGet",
+      "status": 200,
+      "fromServiceWorker": false,
+      "fromDiskCache": false,
+      "whileOffline": false,
+      "clearSiteData": null
+    },
+    {
+      "at": "2026-11-28T23:23:08.866Z",
+      "url": "https://firestore.googleapis.com/v1/projects/gymm-178fb/databases/(default)/documents:batchGet",
+      "status": 200,
+      "fromServiceWorker": false,
+      "fromDiskCache": false,
+      "whileOffline": false,
+      "clearSiteData": null
+    },
+    {
+      "at": "2026-11-28T23:23:08.888Z",
+      "url": "https://firestore.googleapis.com/google.firestore.v1.Firestore/Listen/channel",
+      "status": 200,
+      "fromServiceWorker": false,
+      "fromDiskCache": false,
+      "whileOffline": false,
+      "clearSiteData": null
+    },
+    {
+      "at": "2026-11-28T23:23:08.903Z",
+      "url": "https://firestore.googleapis.com/v1/projects/gymm-178fb/databases/(default)/documents:batchGet",
+      "status": 200,
+      "fromServiceWorker": false,
+      "fromDiskCache": false,
+      "whileOffline": false,
+      "clearSiteData": null
+    },
+    {
+      "at": "2026-11-28T23:23:08.907Z",
+      "url": "https://firestore.googleapis.com/v1/projects/gymm-178fb/databases/(default)/documents:batchGet",
+      "status": 200,
+      "fromServiceWorker": false,
+      "fromDiskCache": false,
+      "whileOffline": false,
+      "clearSiteData": null
+    },
+    {
+      "at": "2026-11-28T23:23:09.055Z",
+      "url": "https://firestore.googleapis.com/v1/projects/gymm-178fb/databases/(default)/documents:commit",
+      "status": 200,
+      "fromServiceWorker": false,
+      "fromDiskCache": false,
+      "whileOffline": false,
+      "clearSiteData": null
+    },
+    {
+      "at": "2026-11-28T23:23:09.118Z",
+      "url": "https://firestore.googleapis.com/google.firestore.v1.Firestore/Listen/channel",
+      "status": 200,
+      "fromServiceWorker": false,
+      "fromDiskCache": false,
+      "whileOffline": false,
+      "clearSiteData": null
+    },
+    {
+      "at": "2026-11-28T23:23:09.160Z",
+      "url": "https://firestore.googleapis.com/google.firestore.v1.Firestore/Listen/channel",
+      "status": 200,
+      "fromServiceWorker": false,
+      "fromDiskCache": false,
+      "whileOffline": false,
+      "clearSiteData": null
+    },
+    {
+      "at": "2026-11-28T23:23:09.206Z",
+      "url": "https://firestore.googleapis.com/google.firestore.v1.Firestore/Listen/channel",
+      "status": 200,
+      "fromServiceWorker": false,
+      "fromDiskCache": false,
+      "whileOffline": false,
+      "clearSiteData": null
+    },
+    {
+      "at": "2026-11-28T23:23:09.244Z",
+      "url": "https://firestore.googleapis.com/google.firestore.v1.Firestore/Listen/channel",
+      "status": 200,
+      "fromServiceWorker": false,
+      "fromDiskCache": false,
+      "whileOffline": false,
+      "clearSiteData": null
+    },
+    {
+      "at": "2026-11-28T23:23:09.282Z",
+      "url": "https://firestore.googleapis.com/google.firestore.v1.Firestore/Write/channel",
+      "status": 200,
+      "fromServiceWorker": false,
+      "fromDiskCache": false,
+      "whileOffline": false,
+      "clearSiteData": null
+    },
+    {
+      "at": "2026-11-28T23:23:09.282Z",
+      "url": "https://firestore.googleapis.com/google.firestore.v1.Firestore/Listen/channel",
+      "status": 200,
+      "fromServiceWorker": false,
+      "fromDiskCache": false,
+      "whileOffline": false,
+      "clearSiteData": null
+    },
+    {
+      "at": "2026-11-28T23:23:09.320Z",
+      "url": "https://firestore.googleapis.com/google.firestore.v1.Firestore/Write/channel",
+      "status": 200,
+      "fromServiceWorker": false,
+      "fromDiskCache": false,
+      "whileOffline": false,
+      "clearSiteData": null
+    },
+    {
+      "at": "2026-11-28T23:23:09.365Z",
+      "url": "https://firestore.googleapis.com/google.firestore.v1.Firestore/Write/channel",
+      "status": 200,
+      "fromServiceWorker": false,
+      "fromDiskCache": false,
+      "whileOffline": false,
+      "clearSiteData": null
+    },
+    {
+      "at": "2026-11-28T23:23:09.374Z",
+      "url": "https://firestore.googleapis.com/google.firestore.v1.Firestore/Listen/channel",
+      "status": 200,
+      "fromServiceWorker": false,
+      "fromDiskCache": false,
+      "whileOffline": false,
+      "clearSiteData": null
+    },
+    {
+      "at": "2026-11-28T23:23:09.379Z",
+      "url": "https://firestore.googleapis.com/v1/projects/gymm-178fb/databases/(default)/documents:batchGet",
+      "status": 200,
+      "fromServiceWorker": false,
+      "fromDiskCache": false,
+      "whileOffline": false,
+      "clearSiteData": null
+    },
+    {
+      "at": "2026-11-28T23:23:09.548Z",
+      "url": "https://firestore.googleapis.com/v1/projects/gymm-178fb/databases/(default)/documents:batchGet",
+      "status": 200,
+      "fromServiceWorker": false,
+      "fromDiskCache": false,
+      "whileOffline": false,
+      "clearSiteData": null
+    },
+    {
+      "at": "2026-11-28T23:23:09.549Z",
+      "url": "https://firestore.googleapis.com/v1/projects/gymm-178fb/databases/(default)/documents:batchGet",
+      "status": 200,
+      "fromServiceWorker": false,
+      "fromDiskCache": false,
+      "whileOffline": false,
+      "clearSiteData": null
+    },
+    {
+      "at": "2026-11-28T23:23:09.549Z",
+      "url": "https://firestore.googleapis.com/v1/projects/gymm-178fb/databases/(default)/documents:batchGet",
+      "status": 200,
+      "fromServiceWorker": false,
+      "fromDiskCache": false,
+      "whileOffline": false,
+      "clearSiteData": null
+    },
+    {
+      "at": "2026-11-28T23:23:09.549Z",
+      "url": "https://firestore.googleapis.com/v1/projects/gymm-178fb/databases/(default)/documents:batchGet",
+      "status": 200,
+      "fromServiceWorker": false,
+      "fromDiskCache": false,
+      "whileOffline": false,
+      "clearSiteData": null
+    },
+    {
+      "at": "2026-11-28T23:23:09.549Z",
+      "url": "https://firestore.googleapis.com/v1/projects/gymm-178fb/databases/(default)/documents:batchGet",
+      "status": 200,
+      "fromServiceWorker": false,
+      "fromDiskCache": false,
+      "whileOffline": false,
+      "clearSiteData": null
+    },
+    {
+      "at": "2026-11-28T23:23:09.623Z",
+      "url": "https://firestore.googleapis.com/google.firestore.v1.Firestore/Listen/channel",
+      "status": 200,
+      "fromServiceWorker": false,
+      "fromDiskCache": false,
+      "whileOffline": false,
+      "clearSiteData": null
+    },
+    {
+      "at": "2026-11-28T23:23:09.738Z",
+      "url": "https://firestore.googleapis.com/v1/projects/gymm-178fb/databases/(default)/documents:commit",
+      "status": 200,
+      "fromServiceWorker": false,
+      "fromDiskCache": false,
+      "whileOffline": false,
+      "clearSiteData": null
+    },
+    {
+      "at": "2026-11-28T23:23:09.877Z",
+      "url": "https://firestore.googleapis.com/v1/projects/gymm-178fb/databases/(default)/documents:commit",
+      "status": 200,
+      "fromServiceWorker": false,
+      "fromDiskCache": false,
+      "whileOffline": false,
+      "clearSiteData": null
+    },
+    {
+      "at": "2026-11-28T23:23:09.950Z",
+      "url": "https://firestore.googleapis.com/google.firestore.v1.Firestore/Listen/channel",
+      "status": 200,
+      "fromServiceWorker": false,
+      "fromDiskCache": false,
+      "whileOffline": false,
+      "clearSiteData": null
+    },
+    {
+      "at": "2026-11-28T23:23:10.030Z",
+      "url": "https://firestore.googleapis.com/google.firestore.v1.Firestore/Listen/channel",
+      "status": 200,
+      "fromServiceWorker": false,
+      "fromDiskCache": false,
+      "whileOffline": false,
+      "clearSiteData": null
+    },
+    {
+      "at": "2026-11-28T23:23:10.103Z",
+      "url": "https://firestore.googleapis.com/google.firestore.v1.Firestore/Listen/channel",
+      "status": 200,
+      "fromServiceWorker": false,
+      "fromDiskCache": false,
+      "whileOffline": false,
+      "clearSiteData": null
+    },
+    {
+      "at": "2026-11-28T23:23:10.148Z",
+      "url": "https://firestore.googleapis.com/google.firestore.v1.Firestore/Listen/channel",
+      "status": 200,
+      "fromServiceWorker": false,
+      "fromDiskCache": false,
+      "whileOffline": false,
+      "clearSiteData": null
+    },
+    {
+      "at": "2026-11-28T23:23:10.189Z",
+      "url": "https://firestore.googleapis.com/google.firestore.v1.Firestore/Listen/channel",
+      "status": 200,
+      "fromServiceWorker": false,
+      "fromDiskCache": false,
+      "whileOffline": false,
+      "clearSiteData": null
+    },
+    {
+      "at": "2026-11-28T23:23:10.241Z",
+      "url": "https://firestore.googleapis.com/google.firestore.v1.Firestore/Listen/channel",
+      "status": 200,
+      "fromServiceWorker": false,
+      "fromDiskCache": false,
+      "whileOffline": false,
+      "clearSiteData": null
+    },
+    {
+      "at": "2026-11-28T23:23:10.284Z",
+      "url": "https://firestore.googleapis.com/google.firestore.v1.Firestore/Listen/channel",
+      "status": 200,
+      "fromServiceWorker": false,
+      "fromDiskCache": false,
+      "whileOffline": false,
+      "clearSiteData": null
+    },
+    {
+      "at": "2026-11-28T23:23:10.352Z",
+      "url": "https://firestore.googleapis.com/google.firestore.v1.Firestore/Listen/channel",
+      "status": 200,
+      "fromServiceWorker": false,
+      "fromDiskCache": false,
+      "whileOffline": false,
+      "clearSiteData": null
+    },
+    {
+      "at": "2026-11-28T23:23:10.392Z",
+      "url": "https://firestore.googleapis.com/google.firestore.v1.Firestore/Listen/channel",
+      "status": 200,
+      "fromServiceWorker": false,
+      "fromDiskCache": false,
+      "whileOffline": false,
+      "clearSiteData": null
+    },
+    {
+      "at": "2026-11-28T23:23:10.499Z",
+      "url": "https://firestore.googleapis.com/google.firestore.v1.Firestore/Listen/channel",
+      "status": 200,
+      "fromServiceWorker": false,
+      "fromDiskCache": false,
+      "whileOffline": false,
+      "clearSiteData": null
+    },
+    {
+      "at": "2026-11-28T23:23:10.499Z",
+      "url": "https://firestore.googleapis.com/google.firestore.v1.Firestore/Write/channel",
+      "status": 200,
+      "fromServiceWorker": false,
+      "fromDiskCache": false,
+      "whileOffline": false,
+      "clearSiteData": null
+    },
+    {
+      "at": "2026-11-28T23:23:10.536Z",
+      "url": "https://firestore.googleapis.com/google.firestore.v1.Firestore/Listen/channel",
+      "status": 200,
+      "fromServiceWorker": false,
+      "fromDiskCache": false,
+      "whileOffline": false,
+      "clearSiteData": null
+    },
+    {
+      "at": "2026-11-28T23:23:10.573Z",
+      "url": "https://firestore.googleapis.com/google.firestore.v1.Firestore/Listen/channel",
+      "status": 200,
+      "fromServiceWorker": false,
+      "fromDiskCache": false,
+      "whileOffline": false,
+      "clearSiteData": null
+    },
+    {
+      "at": "2026-11-28T23:23:10.610Z",
+      "url": "https://firestore.googleapis.com/google.firestore.v1.Firestore/Listen/channel",
+      "status": 200,
+      "fromServiceWorker": false,
+      "fromDiskCache": false,
+      "whileOffline": false,
+      "clearSiteData": null
+    },
+    {
+      "at": "2026-11-28T23:23:10.670Z",
+      "url": "https://firestore.googleapis.com/google.firestore.v1.Firestore/Listen/channel",
+      "status": 200,
+      "fromServiceWorker": false,
+      "fromDiskCache": false,
+      "whileOffline": false,
+      "clearSiteData": null
+    },
+    {
+      "at": "2026-11-28T23:23:10.708Z",
+      "url": "https://firestore.googleapis.com/google.firestore.v1.Firestore/Listen/channel",
+      "status": 200,
+      "fromServiceWorker": false,
+      "fromDiskCache": false,
+      "whileOffline": false,
+      "clearSiteData": null
+    },
+    {
+      "at": "2026-11-28T23:23:10.769Z",
+      "url": "https://firestore.googleapis.com/google.firestore.v1.Firestore/Listen/channel",
+      "status": 200,
+      "fromServiceWorker": false,
+      "fromDiskCache": false,
+      "whileOffline": false,
+      "clearSiteData": null
+    },
+    {
+      "at": "2026-11-28T23:23:10.805Z",
+      "url": "https://firestore.googleapis.com/google.firestore.v1.Firestore/Listen/channel",
+      "status": 200,
+      "fromServiceWorker": false,
+      "fromDiskCache": false,
+      "whileOffline": false,
+      "clearSiteData": null
+    }
+  ],
+  "storageEvents": [
+    {
+      "kind": "observer-installed",
+      "at": 1795908186739,
+      "readyState": "loading",
+      "url": "https://codeoverdose.es/gym/index.html"
+    },
+    {
+      "kind": "observer-installed",
+      "at": 1795908186739,
+      "readyState": "complete",
+      "url": "nullblank"
+    },
+    {
+      "kind": "observer-installed",
+      "at": 1795908186924,
+      "readyState": "loading",
+      "url": "nullblank"
+    },
+    {
+      "kind": "observer-installed",
+      "at": 1795908186965,
+      "readyState": "loading",
+      "url": "nullblank"
+    }
+  ],
+  "registrationEvents": [
+    {
+      "kind": "sw-update-start",
+      "id": 1,
+      "at": 1795908186915,
+      "scope": "https://codeoverdose.es/gym/",
+      "active": "https://codeoverdose.es/gym/sw.js"
+    },
+    {
+      "kind": "sw-update-fulfilled",
+      "id": 1,
+      "at": 1795908189863,
+      "scope": "https://codeoverdose.es/gym/"
+    }
+  ],
+  "scope": "Delete only original synthetic session via public History UI; retain routine, counters, immutable receipts and profile",
+  "sessionId": "session-b00957b9-3670-498e-acde-22621ff5e30f",
+  "noDirectBackendWrite": true,
+  "noCounterReset": true,
+  "noReceiptRemoval": true,
+  "deleteClicks": 1,
+  "before": {
+    "sessionIds": [
+      "session-b00957b9-3670-498e-acde-22621ff5e30f"
+    ],
+    "fromCache": false,
+    "revision": {
+      "revision": 1,
+      "lastSessionId": "session-b00957b9-3670-498e-acde-22621ff5e30f"
+    },
+    "revisionFromCache": false,
+    "create": {
+      "kind": "create",
+      "sessionId": "session-b00957b9-3670-498e-acde-22621ff5e30f",
+      "changed": true,
+      "revision": 1
+    },
+    "createFromCache": false,
+    "delete": null,
+    "deleteFromCache": false
+  },
+  "dialogs": [
+    {
+      "at": "2026-11-28T23:23:08.739Z",
+      "type": "confirm",
+      "url": "https://codeoverdose.es/gym/index.html",
+      "label": "owned synthetic session cleanup",
+      "messageLength": 124,
+      "matchedExpected": true,
+      "accepted": true
+    }
+  ],
+  "after": {
+    "sessionIds": [],
+    "fromCache": false,
+    "revision": {
+      "revision": 2,
+      "lastSessionId": "session-b00957b9-3670-498e-acde-22621ff5e30f"
+    },
+    "revisionFromCache": false,
+    "create": {
+      "kind": "create",
+      "sessionId": "session-b00957b9-3670-498e-acde-22621ff5e30f",
+      "changed": true,
+      "revision": 1
+    },
+    "createFromCache": false,
+    "delete": {
+      "kind": "delete",
+      "sessionId": "session-b00957b9-3670-498e-acde-22621ff5e30f",
+      "revision": 2,
+      "changed": true
+    },
+    "deleteFromCache": false
+  },
+  "final": {
+    "url": "https://codeoverdose.es/gym/index.html",
+    "online": true,
+    "standalone": true,
+    "revision": "v2.8.7",
+    "footer": "v2.8.7",
+    "ready": "complete",
+    "controller": "https://codeoverdose.es/gym/sw.js?gym_update=6c3bcb99-52a8-4771-9739-dae6d71eb461&gym_revision=v2.8.7",
+    "controllerIsActive": true,
+    "activeState": "activated",
+    "installing": false,
+    "waiting": false,
+    "cacheNames": [
+      "gym-tracker-v2.8.7"
+    ],
+    "ownedDraft": null,
+    "legacyDraft": null,
+    "backup": null,
+    "sessionVisible": false,
+    "updateStatus": null,
+    "updateButtonClass": null,
+    "updateButtonDisabled": false,
+    "prerendering": false,
+    "visibility": "visible",
+    "hasFocus": true,
+    "windowGeometry": {
+      "x": -32000,
+      "y": -32000,
+      "width": 1000,
+      "height": 800
+    }
+  },
+  "status": "passed",
+  "processExit": {
+    "at": "2026-11-28T23:23:10.945Z",
+    "code": 0,
+    "signal": null
+  },
+  "completedAt": "2026-11-28T23:23:10.945Z"
+}

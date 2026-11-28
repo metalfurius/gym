@@ -1,0 +1,21 @@
+import fs from 'node:fs/promises';
+import assert from 'node:assert/strict';
+import {withOwnedPwa,uid,log} from './owned-pwa-v8-background-control.mjs';
+const directory="C:/tmp/gym-pwa-retained-v6-920e146d-ec37-4fe5-a821-636239236594-qa";
+const retry=JSON.parse(await fs.readFile(directory+'/reconnect-v7-cold-retry-result.json','utf8'));
+const saved=JSON.parse(await fs.readFile(directory+'/offline-save-v7-result.json','utf8'));
+assert.equal(retry.status,'passed');assert.equal(retry.exactlyOneSession,true);const id=retry.captureId;
+await withOwnedPwa(directory+'/owned-session-cleanup-result.json',async ctx=>{
+ const {record}=ctx;Object.assign(record,{scope:'Delete only original synthetic session via public History UI; retain routine, counters, immutable receipts and profile',sessionId:id,noDirectBackendWrite:true,noCounterReset:true,noReceiptRemoval:true,deleteClicks:0});
+ await ctx.wait(`(async()=>{const {getCurrentUser}=await import('./js/auth.js');return getCurrentUser()?.uid||null})()`,x=>x===uid,'same-owner');
+ const read=`(async()=>{const {db}=await import('./js/firebase-config.js');const {collection,doc,getDocsFromServer,getDocFromServer}=await import('https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js');const sessions=await getDocsFromServer(collection(db,'users',${JSON.stringify(uid)},'sesiones_entrenamiento'));const rev=await getDocFromServer(doc(db,'users',${JSON.stringify(uid)},'app_data','session_revision'));const cr=await getDocFromServer(doc(db,'users',${JSON.stringify(uid)},'session_mutations',${JSON.stringify(id)},'receipts','create'));const dr=await getDocFromServer(doc(db,'users',${JSON.stringify(uid)},'session_mutations',${JSON.stringify(id)},'receipts','delete'));return {sessionIds:sessions.docs.map(d=>d.id),fromCache:sessions.metadata.fromCache,revision:rev.data(),revisionFromCache:rev.metadata.fromCache,create:cr.data(),createFromCache:cr.metadata.fromCache,delete:dr.exists()?dr.data():null,deleteFromCache:dr.metadata.fromCache}})()`;
+ record.before=await ctx.evaluate(read);assert.deepEqual(record.before.sessionIds,[id]);assert.deepEqual(record.before.revision,{revision:1,lastSessionId:id});assert.deepEqual(record.before.create,retry.server.receipt);assert.equal(record.before.delete,null);assert.equal(record.before.fromCache,false);
+ await ctx.click('#nav-history');
+ const selector='button[data-action="delete-session"][data-session-id="'+id+'"]';
+ await ctx.wait('!!document.querySelector('+JSON.stringify(selector)+')',Boolean,'own-history-session-only');
+ const message=await ctx.evaluate(`(async()=>{const {t}=await import('./js/i18n.js');return t('history.delete_confirm',{name:${JSON.stringify(saved.payload.sessionData.nombreEntrenamiento)}})})()`);
+ await ctx.confirmClick(selector,message,'owned synthetic session cleanup');record.deleteClicks++;
+ await ctx.wait('!document.querySelector('+JSON.stringify(selector)+')',Boolean,'public-delete-reflected');
+ record.after=await ctx.evaluate(read);assert.deepEqual(record.after.sessionIds,[]);assert.deepEqual(record.after.revision,{revision:2,lastSessionId:id});assert.deepEqual(record.after.create,retry.server.receipt);assert.deepEqual(record.after.delete,{sessionId:id,kind:'delete',changed:true,revision:2});for(const key of ['fromCache','revisionFromCache','createFromCache','deleteFromCache'])assert.equal(record.after[key],false);
+ record.final=await ctx.snapshot();log('only-owned-session-deleted-through-history-counter2-receipts-retained');
+},{initialOffline:false,install:false});

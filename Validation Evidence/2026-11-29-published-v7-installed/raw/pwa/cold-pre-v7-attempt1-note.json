@@ -1,0 +1,7 @@
+{
+  "at": "2026-11-28T21:53:08.027Z",
+  "attempt1": "failed",
+  "cause": "Oracle compared uncommitted text 61.25/58.75 against already validated persisted baseline 61.3/58.8. Original stored payload, capture ID and timestamp were preserved exactly. No product source changed.",
+  "cleanup": "Original helper waited child close rather than exit; owned Chrome PID 24968 was subsequently absent. New helper records actual exit and closes owned pipes after process exit.",
+  "next": "Separate attempt compares original immutable persisted weights; no reseeding or UI edits."
+}

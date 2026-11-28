@@ -1,0 +1,86 @@
+{
+  "sourceSha": "1fb4f899158040d4426321be655eedf8b54340ad",
+  "startedAt": "2026-11-28T22:18:13.0649763Z",
+  "status": "passed",
+  "gates": [
+    {
+      "name": "npm-ci",
+      "exitCode": 0,
+      "startedAt": "2026-11-28T22:18:13.2140536Z",
+      "completedAt": "2026-11-28T22:18:29.2131333Z"
+    },
+    {
+      "name": "lint",
+      "exitCode": 0,
+      "startedAt": "2026-11-28T22:18:29.2653890Z",
+      "completedAt": "2026-11-28T22:18:39.7910268Z"
+    },
+    {
+      "name": "no-skips",
+      "exitCode": 0,
+      "startedAt": "2026-11-28T22:18:39.7994058Z",
+      "completedAt": "2026-11-28T22:18:41.6247231Z"
+    },
+    {
+      "name": "app",
+      "exitCode": 0,
+      "startedAt": "2026-11-28T22:18:41.6296111Z",
+      "completedAt": "2026-11-28T22:19:33.5953300Z"
+    },
+    {
+      "name": "offline",
+      "exitCode": 0,
+      "startedAt": "2026-11-28T22:19:33.5991644Z",
+      "completedAt": "2026-11-28T22:19:51.8965532Z"
+    },
+    {
+      "name": "coverage",
+      "exitCode": 0,
+      "startedAt": "2026-11-28T22:19:51.9004567Z",
+      "completedAt": "2026-11-28T22:24:18.0387273Z"
+    },
+    {
+      "name": "hub-positive",
+      "exitCode": 0,
+      "startedAt": "2026-11-28T22:24:18.0461624Z",
+      "completedAt": "2026-11-28T22:24:27.0863746Z"
+    },
+    {
+      "name": "hub-negative",
+      "exitCode": 0,
+      "startedAt": "2026-11-28T22:24:27.0928116Z",
+      "completedAt": "2026-11-28T22:24:37.0092884Z"
+    },
+    {
+      "name": "outbox-positive",
+      "exitCode": 0,
+      "startedAt": "2026-11-28T22:24:37.0133016Z",
+      "completedAt": "2026-11-28T22:25:14.2834202Z"
+    },
+    {
+      "name": "outbox-negative",
+      "exitCode": 0,
+      "startedAt": "2026-11-28T22:25:14.2880718Z",
+      "completedAt": "2026-11-28T22:25:50.6852710Z"
+    },
+    {
+      "name": "upgrade",
+      "exitCode": 0,
+      "startedAt": "2026-11-28T22:25:50.6881834Z",
+      "completedAt": "2026-11-28T22:26:02.9614220Z"
+    },
+    {
+      "name": "upgrade-delayed",
+      "exitCode": 0,
+      "startedAt": "2026-11-28T22:26:02.9779282Z",
+      "completedAt": "2026-11-28T22:26:20.1408608Z"
+    },
+    {
+      "name": "release",
+      "exitCode": 0,
+      "startedAt": "2026-11-28T22:26:20.1761399Z",
+      "completedAt": "2026-11-28T22:26:22.0446687Z"
+    }
+  ],
+  "completedAt": "2026-11-28T22:26:22.3252701Z"
+}

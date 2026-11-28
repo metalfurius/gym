@@ -1,0 +1,8 @@
+{
+  "status": "failed preparation, not upgrade evidence",
+  "installApiSucceeded": true,
+  "firstLaunchStandalone": false,
+  "noLoginOrDraftWasCreated": true,
+  "correction": "Explicitly configure this new installed app to open standalone, then continue its preparation without reinstalling or clearing the profile.",
+  "oldFailedV5ProfileTouched": false
+}

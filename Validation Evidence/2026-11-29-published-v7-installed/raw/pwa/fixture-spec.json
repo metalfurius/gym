@@ -1,0 +1,52 @@
+{
+  "id": "920e146d-ec37-4fe5-a821-636239236594",
+  "profile": "C:/tmp/gym-pwa-retained-v6-920e146d-ec37-4fe5-a821-636239236594",
+  "baseSource": "affa033a845b38fffd2c153e2203dc0c06124bea",
+  "baseRevision": "v2.8.6",
+  "ownerId": "pYgi8HRcyGTKYbugkGKI60YN6Zw1",
+  "routineId": "yavKsO4s4BqNAkQhtKSF",
+  "values": [
+    {
+      "name": "user-weight",
+      "value": "76.2"
+    },
+    {
+      "name": "session-execution-mode",
+      "value": "pulley"
+    },
+    {
+      "name": "session-load-type",
+      "value": "external"
+    },
+    {
+      "name": "weight-0-0",
+      "value": "64.5"
+    },
+    {
+      "name": "reps-0-0",
+      "value": "8"
+    },
+    {
+      "name": "weight-0-1",
+      "value": "61.25"
+    },
+    {
+      "name": "reps-0-1",
+      "value": "9"
+    },
+    {
+      "name": "weight-0-2",
+      "value": "58.75"
+    },
+    {
+      "name": "reps-0-2",
+      "value": "10"
+    },
+    {
+      "name": "notes-0",
+      "value": "QA PWA v6 a siguiente version 920e146d-ec37-4fe5-a821-636239236594: conservar esta nueva captura."
+    }
+  ],
+  "purpose": "New genuine installed-v6 baseline before a future reviewed v7 release; never a restoration or PASS of the failed v5 fixture",
+  "failedV5ProfilePreserved": "C:/tmp/gym-pwa-installed-v5-2ee6eb71-00a6-4a94-8cce-d8ea111cbbb2"
+}

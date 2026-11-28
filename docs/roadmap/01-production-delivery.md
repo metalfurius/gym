@@ -1,18 +1,17 @@
 # 1. Reliable production cache delivery
 
-Status: partial; prerequisite [PR #103](https://github.com/metalfurius/gym/pull/103) merged and v2.8.4 deployed.
-Token/policy repair, real purge and two full canonical sweeps passed. The installed old-client journey and
-two-judge closure review remain open. [Original evidence](../production-cache-evidence-2026-11-20.md).
-The subsequent v2.8.5 publication passed the same exact-deployment/purge/two-sweep workflow on November 27;
-[latest evidence](../maintenance-evidence-2026-11-27.md) preserves the installed-client limitation.
-The starting-point observations below describe the original v2.8.3 / `d4c6d0d` baseline.
-Follow the [shared review protocol](README.md#two-judge-merge-protocol).
+Status: real operational evidence complete, November 29, 2026; two final same-SHA reviews of the closure
+record are required before its merge. [v7 publication and retained installed-client journey](../publication-v7-installed-2026-11-29.md).
 
-November 28: v2.8.6 delivery also passed the exact Pages-bound 78-URL purge and two complete canonical
-sweeps. The actual installed-v5-to-v6 preservation attempt failed; its original profile/evidence stays retained.
-A distinct public-v6 installation and new capture passed cold pre-update retention and are held for a future
-normal v7 update. Both judges agreed this fits the generic previous-release criterion; neither has approved
-closure. [Current publication record and limitations](../sync-publication-2026-11-28.md).
+The actual workflow verified the owner/token/effective rule, exact successful v7 deployment, four purge
+batches/79 URLs and two complete canonical sweeps. The original installed public-v6 profile/capture then
+advanced normally to v7, preserved every original value and timestamp through DNS-denied cold offline restart,
+and produced one exact session after one offline public Save and natural reconnect/reopen (revision0→1→1).
+Four automation scheduling flags used for the observed update and later online replay are documented; the
+offline cold restart used no such flags. Earlier update FAILs and the separate v5 loss remain failed/retained.
+No storage reset, reseed, reinstall, unregister, fresh-profile substitution or emergency page supplied this proof.
+
+The original v2.8.3 / `d4c6d0d` starting-point observations below are historical. [Shared review protocol](README.md#two-judge-merge-protocol).
 
 ## Starting point and preserved behavior
 

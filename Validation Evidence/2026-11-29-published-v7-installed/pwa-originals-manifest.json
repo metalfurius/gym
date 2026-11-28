@@ -1,0 +1,356 @@
+[
+  {
+    "originalPath": "C:/tmp/gym-pwa-retained-v6-920e146d-ec37-4fe5-a821-636239236594-qa/cold-after-v7-result.json",
+    "path": "raw/pwa/cold-after-v7-result.json",
+    "bytes": 32615,
+    "sha256": "f562fef1aadee6067ae37ac5e5c9f414f474306c28087b2d42b0f43dfeee539b"
+  },
+  {
+    "originalPath": "C:/tmp/gym-pwa-retained-v6-920e146d-ec37-4fe5-a821-636239236594-qa/cold-after-v7.mjs",
+    "path": "raw/pwa/cold-after-v7.mjs.txt",
+    "bytes": 3233,
+    "sha256": "6c81d51161418fd0f415005eef79bb2e15faa3e3408dc9d2a14cc86a4beade8a"
+  },
+  {
+    "originalPath": "C:/tmp/gym-pwa-retained-v6-920e146d-ec37-4fe5-a821-636239236594-qa/cold-pre-v7-attempt1-note.json",
+    "path": "raw/pwa/cold-pre-v7-attempt1-note.json",
+    "bytes": 573,
+    "sha256": "831cb7bb41f9c5c3f18add89a888bb67b19866ea9ed4decb51f153d67b084549"
+  },
+  {
+    "originalPath": "C:/tmp/gym-pwa-retained-v6-920e146d-ec37-4fe5-a821-636239236594-qa/cold-pre-v7-attempt2-result.json",
+    "path": "raw/pwa/cold-pre-v7-attempt2-result.json",
+    "bytes": 31814,
+    "sha256": "6391a84a57d027f2174da4a27caa5a6ddd690674f79bff84e3b1847d4aeb15a5"
+  },
+  {
+    "originalPath": "C:/tmp/gym-pwa-retained-v6-920e146d-ec37-4fe5-a821-636239236594-qa/cold-pre-v7-attempt2.mjs",
+    "path": "raw/pwa/cold-pre-v7-attempt2.mjs.txt",
+    "bytes": 2777,
+    "sha256": "a45b8c528dd483d89c17658863a076fbf150ed9d1b52529649d386d191343f34"
+  },
+  {
+    "originalPath": "C:/tmp/gym-pwa-retained-v6-920e146d-ec37-4fe5-a821-636239236594-qa/cold-pre-v7-result.json",
+    "path": "raw/pwa/cold-pre-v7-result.json",
+    "bytes": 31330,
+    "sha256": "4e170c97052e4f4c6c3e73631dc2658bf537b7d6080cfe83b7fb4af2cc337151"
+  },
+  {
+    "originalPath": "C:/tmp/gym-pwa-retained-v6-920e146d-ec37-4fe5-a821-636239236594-qa/cold-pre-v7.mjs",
+    "path": "raw/pwa/cold-pre-v7.mjs.txt",
+    "bytes": 2385,
+    "sha256": "c5918df49988a0e684d3ceb122e0ec87d7aa7f98e3a88ece1950f76554480d94"
+  },
+  {
+    "originalPath": "C:/tmp/gym-pwa-retained-v6-920e146d-ec37-4fe5-a821-636239236594-qa/fixture-spec.json",
+    "path": "raw/pwa/fixture-spec.json",
+    "bytes": 1293,
+    "sha256": "95e38954739d14b62b2c8e4d7c202f00672f6c95ff4d9c6bd10565a3e7b31881"
+  },
+  {
+    "originalPath": "C:/tmp/gym-pwa-retained-v6-920e146d-ec37-4fe5-a821-636239236594-qa/installed-v6-new-workout.png",
+    "path": "raw/pwa/installed-v6-new-workout.png",
+    "bytes": 66788,
+    "sha256": "c04d9ee23592c725b7be1fde65f05b6ad4c576efbe2b1d3965e076cf8c9b3ddb"
+  },
+  {
+    "originalPath": "C:/tmp/gym-pwa-retained-v6-920e146d-ec37-4fe5-a821-636239236594-qa/normal-update-v7-attempt1-note.json",
+    "path": "raw/pwa/normal-update-v7-attempt1-note.json",
+    "bytes": 788,
+    "sha256": "38a980ab4efbaed4b6e8f8f24e566e66852a7e850ba97f58a04f5264c603140d"
+  },
+  {
+    "originalPath": "C:/tmp/gym-pwa-retained-v6-920e146d-ec37-4fe5-a821-636239236594-qa/normal-update-v7-attempt2-result.json",
+    "path": "raw/pwa/normal-update-v7-attempt2-result.json",
+    "bytes": 51250,
+    "sha256": "c1f28d536d4e1df0dc58910e5ad22b41f280898abe0dbd0849f73d1afef3377d"
+  },
+  {
+    "originalPath": "C:/tmp/gym-pwa-retained-v6-920e146d-ec37-4fe5-a821-636239236594-qa/normal-update-v7-attempt2.mjs",
+    "path": "raw/pwa/normal-update-v7-attempt2.mjs.txt",
+    "bytes": 7342,
+    "sha256": "b86eced911dce91e466efd9c7a13f2c4a2bca88c89a7b81e2383853d13734b31"
+  },
+  {
+    "originalPath": "C:/tmp/gym-pwa-retained-v6-920e146d-ec37-4fe5-a821-636239236594-qa/normal-update-v7-attempt3-result.json",
+    "path": "raw/pwa/normal-update-v7-attempt3-result.json",
+    "bytes": 53689,
+    "sha256": "f1c030bfb68a02980ca298a1e4140b12334df8de48279ce5c4e0d1745d215920"
+  },
+  {
+    "originalPath": "C:/tmp/gym-pwa-retained-v6-920e146d-ec37-4fe5-a821-636239236594-qa/normal-update-v7-attempt3.mjs",
+    "path": "raw/pwa/normal-update-v7-attempt3.mjs.txt",
+    "bytes": 7622,
+    "sha256": "a74bdefb233aa9a238241f150d89f089d5107ebb035e15d77e2ef89f1a67cbc6"
+  },
+  {
+    "originalPath": "C:/tmp/gym-pwa-retained-v6-920e146d-ec37-4fe5-a821-636239236594-qa/normal-update-v7-attempt4-result.json",
+    "path": "raw/pwa/normal-update-v7-attempt4-result.json",
+    "bytes": 52957,
+    "sha256": "b8b262112f52729affd8ec1b736363bef7d3ce2f81f9f652d0de78ea8e426b67"
+  },
+  {
+    "originalPath": "C:/tmp/gym-pwa-retained-v6-920e146d-ec37-4fe5-a821-636239236594-qa/normal-update-v7-attempt4.mjs",
+    "path": "raw/pwa/normal-update-v7-attempt4.mjs.txt",
+    "bytes": 7845,
+    "sha256": "30a69134d338ee1945c47d698edeaebeded9d6b14d8085927c853f7cc9c1478d"
+  },
+  {
+    "originalPath": "C:/tmp/gym-pwa-retained-v6-920e146d-ec37-4fe5-a821-636239236594-qa/normal-update-v7-attempt5-result.json",
+    "path": "raw/pwa/normal-update-v7-attempt5-result.json",
+    "bytes": 44445,
+    "sha256": "422050a4423955d6056eade5054b1a878c57d3714ae0a0d96d3c295f17c5a2d2"
+  },
+  {
+    "originalPath": "C:/tmp/gym-pwa-retained-v6-920e146d-ec37-4fe5-a821-636239236594-qa/normal-update-v7-attempt5-workout.png",
+    "path": "raw/pwa/normal-update-v7-attempt5-workout.png",
+    "bytes": 66509,
+    "sha256": "50db8ae314f878e6218b65543d15eee5f4a995298c3860f2de1ccfd64b147d25"
+  },
+  {
+    "originalPath": "C:/tmp/gym-pwa-retained-v6-920e146d-ec37-4fe5-a821-636239236594-qa/normal-update-v7-attempt5.mjs",
+    "path": "raw/pwa/normal-update-v7-attempt5.mjs.txt",
+    "bytes": 8933,
+    "sha256": "8f55835dc65d2818305f2c18e01e72b27b07aaf96735eb818f81f66e3ff92156"
+  },
+  {
+    "originalPath": "C:/tmp/gym-pwa-retained-v6-920e146d-ec37-4fe5-a821-636239236594-qa/normal-update-v7-result.json",
+    "path": "raw/pwa/normal-update-v7-result.json",
+    "bytes": 43495,
+    "sha256": "ccf7bc5b41fc5f032f081301e16d9bc6e08a7f149cb7b7a9a8a96a35ea74484e"
+  },
+  {
+    "originalPath": "C:/tmp/gym-pwa-retained-v6-920e146d-ec37-4fe5-a821-636239236594-qa/normal-update-v7.mjs",
+    "path": "raw/pwa/normal-update-v7.mjs.txt",
+    "bytes": 6830,
+    "sha256": "239491941e104e52c669ea31b23eb33e49841d4749e4ae3bf417c45fb66c28fb"
+  },
+  {
+    "originalPath": "C:/tmp/gym-pwa-retained-v6-920e146d-ec37-4fe5-a821-636239236594-qa/offline-save-v7-result.json",
+    "path": "raw/pwa/offline-save-v7-result.json",
+    "bytes": 49101,
+    "sha256": "a8f1a0010d0e38fe79ffa7d6228aaf56c1fca5e0bb26e22029fee18dbdf435ed"
+  },
+  {
+    "originalPath": "C:/tmp/gym-pwa-retained-v6-920e146d-ec37-4fe5-a821-636239236594-qa/offline-save-v7.mjs",
+    "path": "raw/pwa/offline-save-v7.mjs.txt",
+    "bytes": 5470,
+    "sha256": "36ff0aafe8033f470a6ef0461d9111ba1de5023707455f5379c57dccc4c63830"
+  },
+  {
+    "originalPath": "C:/tmp/gym-pwa-retained-v6-920e146d-ec37-4fe5-a821-636239236594-qa/os-registration.json",
+    "path": "raw/pwa/os-registration.json",
+    "bytes": 610,
+    "sha256": "32c1d84ed7e592169a38b461236e1bdbab6aa269b9a751bf18e80a1c65dd73d0"
+  },
+  {
+    "originalPath": "C:/tmp/gym-pwa-retained-v6-920e146d-ec37-4fe5-a821-636239236594-qa/owned-pwa-attempt1.mjs",
+    "path": "raw/pwa/owned-pwa-attempt1.mjs.txt",
+    "bytes": 13015,
+    "sha256": "499ce9ba4585f7b6ab1bba0a0377eabdbb952404b1bf8e6dff844c8a21c3c149"
+  },
+  {
+    "originalPath": "C:/tmp/gym-pwa-retained-v6-920e146d-ec37-4fe5-a821-636239236594-qa/owned-pwa-attempt2.mjs",
+    "path": "raw/pwa/owned-pwa-attempt2.mjs.txt",
+    "bytes": 13212,
+    "sha256": "29a2c2916402fef704f3924e40c8e31cb8efe24af82f91ba93c523a4329049ff"
+  },
+  {
+    "originalPath": "C:/tmp/gym-pwa-retained-v6-920e146d-ec37-4fe5-a821-636239236594-qa/owned-pwa-v2.mjs",
+    "path": "raw/pwa/owned-pwa-v2.mjs.txt",
+    "bytes": 13262,
+    "sha256": "3fa320aeb7291c9163465c4ae5caf7faa05a90096c79666cc0bdbd263e4fa550"
+  },
+  {
+    "originalPath": "C:/tmp/gym-pwa-retained-v6-920e146d-ec37-4fe5-a821-636239236594-qa/owned-pwa-v3.mjs",
+    "path": "raw/pwa/owned-pwa-v3.mjs.txt",
+    "bytes": 14841,
+    "sha256": "c672dd1ee67c84068bbda8b47e1f27f906c19ef01dfb1063b98d52fb271fc127"
+  },
+  {
+    "originalPath": "C:/tmp/gym-pwa-retained-v6-920e146d-ec37-4fe5-a821-636239236594-qa/owned-pwa-v4.mjs",
+    "path": "raw/pwa/owned-pwa-v4.mjs.txt",
+    "bytes": 17206,
+    "sha256": "09a0932389f02390fc0b82b97963f56946de0a6b5a953f2ff6d67a60b55449e3"
+  },
+  {
+    "originalPath": "C:/tmp/gym-pwa-retained-v6-920e146d-ec37-4fe5-a821-636239236594-qa/owned-pwa-v5.mjs",
+    "path": "raw/pwa/owned-pwa-v5.mjs.txt",
+    "bytes": 17433,
+    "sha256": "02d6eab43891e392c31617b872f77367cbd61629cb7361f69ac6e33d802dec55"
+  },
+  {
+    "originalPath": "C:/tmp/gym-pwa-retained-v6-920e146d-ec37-4fe5-a821-636239236594-qa/owned-pwa-v6-direct.mjs",
+    "path": "raw/pwa/owned-pwa-v6-direct.mjs.txt",
+    "bytes": 16304,
+    "sha256": "988ed94e718e8f6cb8ae3e92ea33296ae3ef82fd6f1d5ed38c92f1c989f83c6a"
+  },
+  {
+    "originalPath": "C:/tmp/gym-pwa-retained-v6-920e146d-ec37-4fe5-a821-636239236594-qa/owned-pwa-v7-observe.mjs",
+    "path": "raw/pwa/owned-pwa-v7-observe.mjs.txt",
+    "bytes": 16612,
+    "sha256": "30c130bf61b845346fc05a7ef77f1ccc266a3c06988d067d9d558de1905a5fad"
+  },
+  {
+    "originalPath": "C:/tmp/gym-pwa-retained-v6-920e146d-ec37-4fe5-a821-636239236594-qa/owned-pwa-v8-background-control.mjs",
+    "path": "raw/pwa/owned-pwa-v8-background-control.mjs.txt",
+    "bytes": 17344,
+    "sha256": "fa8c1dd83031b4a1f2c26fc4849fe284a3b81722e51d1cf5e2a2214574032f82"
+  },
+  {
+    "originalPath": "C:/tmp/gym-pwa-retained-v6-920e146d-ec37-4fe5-a821-636239236594-qa/owned-pwa.mjs",
+    "path": "raw/pwa/owned-pwa.mjs.txt",
+    "bytes": 13065,
+    "sha256": "1e3fac7d804d01c6e7a462c27e09ecfe9c550010c46ecb89b7e9be031969bf7c"
+  },
+  {
+    "originalPath": "C:/tmp/gym-pwa-retained-v6-920e146d-ec37-4fe5-a821-636239236594-qa/public-update-diagnostic-result.json",
+    "path": "raw/pwa/public-update-diagnostic-result.json",
+    "bytes": 55876,
+    "sha256": "d0aee879b770352b5055719e4d8e20583fd5808583a36bc0ff170c4bab5ee54d"
+  },
+  {
+    "originalPath": "C:/tmp/gym-pwa-retained-v6-920e146d-ec37-4fe5-a821-636239236594-qa/public-update-diagnostic.mjs",
+    "path": "raw/pwa/public-update-diagnostic.mjs.txt",
+    "bytes": 1014,
+    "sha256": "1e81a2ab3c36bbae4e35e5f415bad66ffbe4ee917b7d4b8dee29ea55b35dd848"
+  },
+  {
+    "originalPath": "C:/tmp/gym-pwa-retained-v6-920e146d-ec37-4fe5-a821-636239236594-qa/reconnect-v7-cold-retry-result.json",
+    "path": "raw/pwa/reconnect-v7-cold-retry-result.json",
+    "bytes": 33265,
+    "sha256": "32bb3a3a2e43528fd923d3abd00ddca99783dafe095a5911b89557b1b9fdf075"
+  },
+  {
+    "originalPath": "C:/tmp/gym-pwa-retained-v6-920e146d-ec37-4fe5-a821-636239236594-qa/reconnect-v7-result.json",
+    "path": "raw/pwa/reconnect-v7-result.json",
+    "bytes": 46148,
+    "sha256": "ff4f295e83e8b86543f46019c949c05e219eb94557c116c70694edc221367564"
+  },
+  {
+    "originalPath": "C:/tmp/gym-pwa-retained-v6-920e146d-ec37-4fe5-a821-636239236594-qa/reconnect-v7.mjs",
+    "path": "raw/pwa/reconnect-v7.mjs.txt",
+    "bytes": 4055,
+    "sha256": "895519e80582465ad7a90baae173541f8425850534c7d790095cedb8bbf0f2d3"
+  },
+  {
+    "originalPath": "C:/tmp/gym-pwa-retained-v6-920e146d-ec37-4fe5-a821-636239236594-qa/registration-background-control-result.json",
+    "path": "raw/pwa/registration-background-control-result.json",
+    "bytes": 98278,
+    "sha256": "dc6a51f913010895c62600ec11eea8025d3ad896deecb37bb9ec0eec50ea471f"
+  },
+  {
+    "originalPath": "C:/tmp/gym-pwa-retained-v6-920e146d-ec37-4fe5-a821-636239236594-qa/registration-background-control.mjs",
+    "path": "raw/pwa/registration-background-control.mjs.txt",
+    "bytes": 1023,
+    "sha256": "309e3e68ad38f63d7739f089b7b8244f466785d9a756e43a3195cd6e10e056d8"
+  },
+  {
+    "originalPath": "C:/tmp/gym-pwa-retained-v6-920e146d-ec37-4fe5-a821-636239236594-qa/registration-window-diagnostic-result.json",
+    "path": "raw/pwa/registration-window-diagnostic-result.json",
+    "bytes": 67786,
+    "sha256": "88e12fe1ed2b467dcbc4b8f277111fba991b058a2e6330f6a490c943346d22d4"
+  },
+  {
+    "originalPath": "C:/tmp/gym-pwa-retained-v6-920e146d-ec37-4fe5-a821-636239236594-qa/registration-window-diagnostic.mjs",
+    "path": "raw/pwa/registration-window-diagnostic.mjs.txt",
+    "bytes": 1011,
+    "sha256": "a2af174439ee164fadd2d235bc1ce0f1ebfbb077bbd300c40afbdf452da21549"
+  },
+  {
+    "originalPath": "C:/tmp/gym-pwa-retained-v6-920e146d-ec37-4fe5-a821-636239236594-qa/scope-agreement.json",
+    "path": "raw/pwa/scope-agreement.json",
+    "bytes": 934,
+    "sha256": "2f3e88af03eb4d619e5c11f1564438e55b9fda3df3e2bd8a0f0a924c207613a4"
+  },
+  {
+    "originalPath": "C:/tmp/gym-pwa-retained-v6-920e146d-ec37-4fe5-a821-636239236594-qa/setup-attempt1-note.json",
+    "path": "raw/pwa/setup-attempt1-note.json",
+    "bytes": 357,
+    "sha256": "384b83e9e2e5286aebbe182f9da3d4324cdc7a41391ccc4ab79b77fd5fa1682a"
+  },
+  {
+    "originalPath": "C:/tmp/gym-pwa-retained-v6-920e146d-ec37-4fe5-a821-636239236594-qa/setup-attempt1.mjs",
+    "path": "raw/pwa/setup-attempt1.mjs.txt",
+    "bytes": 6630,
+    "sha256": "357dd1a3b8c7c8b07d89f433ac08c4e40eed4382b3cafabbc35963d7627458ea"
+  },
+  {
+    "originalPath": "C:/tmp/gym-pwa-retained-v6-920e146d-ec37-4fe5-a821-636239236594-qa/setup-attempt2-note.json",
+    "path": "raw/pwa/setup-attempt2-note.json",
+    "bytes": 469,
+    "sha256": "e8f981d4729e720a1f0413887bc84fc274c61071658db889c2dbd6ccc0f13b53"
+  },
+  {
+    "originalPath": "C:/tmp/gym-pwa-retained-v6-920e146d-ec37-4fe5-a821-636239236594-qa/setup-attempt2-result.json",
+    "path": "raw/pwa/setup-attempt2-result.json",
+    "bytes": 24739,
+    "sha256": "8f59c079e19a49be22d4e1b654d21253f6632eb794a80c126abad67c581c5ddc"
+  },
+  {
+    "originalPath": "C:/tmp/gym-pwa-retained-v6-920e146d-ec37-4fe5-a821-636239236594-qa/setup-attempt2.mjs",
+    "path": "raw/pwa/setup-attempt2.mjs.txt",
+    "bytes": 6667,
+    "sha256": "22bc536f73f6532b871bc92b055dc04c13bd68c129f724af9487c11998df5a0f"
+  },
+  {
+    "originalPath": "C:/tmp/gym-pwa-retained-v6-920e146d-ec37-4fe5-a821-636239236594-qa/setup-attempt3-result.json",
+    "path": "raw/pwa/setup-attempt3-result.json",
+    "bytes": 65188,
+    "sha256": "6a10ba3a12fae058633f10f430100f54d60eb4ea6b649ef939c9417200e1323f"
+  },
+  {
+    "originalPath": "C:/tmp/gym-pwa-retained-v6-920e146d-ec37-4fe5-a821-636239236594-qa/setup-continue.mjs",
+    "path": "raw/pwa/setup-continue.mjs.txt",
+    "bytes": 6667,
+    "sha256": "22bc536f73f6532b871bc92b055dc04c13bd68c129f724af9487c11998df5a0f"
+  },
+  {
+    "originalPath": "C:/tmp/gym-pwa-retained-v6-920e146d-ec37-4fe5-a821-636239236594-qa/setup-continue3.mjs",
+    "path": "raw/pwa/setup-continue3.mjs.txt",
+    "bytes": 7163,
+    "sha256": "0e53675fa908cacb1c0c8012cc76dfa80a8b6ccaadf3eb7909143fe838f3dc17"
+  },
+  {
+    "originalPath": "C:/tmp/gym-pwa-retained-v6-920e146d-ec37-4fe5-a821-636239236594-qa/setup-result.json",
+    "path": "raw/pwa/setup-result.json",
+    "bytes": 55280,
+    "sha256": "35d3cff93c42ac73c629ff466557bb47b4071d2ad8efb508899c87b6926c66c6"
+  },
+  {
+    "originalPath": "C:/tmp/gym-pwa-retained-v6-920e146d-ec37-4fe5-a821-636239236594-qa/setup.mjs",
+    "path": "raw/pwa/setup.mjs.txt",
+    "bytes": 6630,
+    "sha256": "357dd1a3b8c7c8b07d89f433ac08c4e40eed4382b3cafabbc35963d7627458ea"
+  },
+  {
+    "originalPath": "C:/tmp/gym-pwa-retained-v6-920e146d-ec37-4fe5-a821-636239236594-qa/storage-observer.js",
+    "path": "raw/pwa/storage-observer.js.txt",
+    "bytes": 1490,
+    "sha256": "a9d395a5ae3e1eea792539bbb9de95451a4ef226dcfd0ecae838d60ef56d61ca"
+  },
+  {
+    "originalPath": "C:/tmp/gym-pwa-retained-v6-920e146d-ec37-4fe5-a821-636239236594-qa/storage-register-observer-v5.js",
+    "path": "raw/pwa/storage-register-observer-v5.js.txt",
+    "bytes": 2954,
+    "sha256": "be8e1d37cf0e616908c9d77d5dff076f66e82bedfebb506837188fcec814b674"
+  },
+  {
+    "originalPath": "C:/tmp/gym-pwa-retained-v6-920e146d-ec37-4fe5-a821-636239236594-qa/storage-register-update-observer-v6.js",
+    "path": "raw/pwa/storage-register-update-observer-v6.js.txt",
+    "bytes": 3988,
+    "sha256": "26ddea47530f7f5590e082a4063072f9ea2efce1245ce62df74d87c6b97acb2c"
+  },
+  {
+    "originalPath": "C:/tmp/gym-pwa-retained-v6-920e146d-ec37-4fe5-a821-636239236594-qa/owned-session-cleanup.mjs",
+    "path": "raw/pwa/owned-session-cleanup.mjs.txt",
+    "bytes": 3522,
+    "sha256": "34cf88372ea7fb4c9c216cfe13e4b1646a4f11e5cea74d19af45fef1f0b32ba3"
+  },
+  {
+    "originalPath": "C:/tmp/gym-pwa-retained-v6-920e146d-ec37-4fe5-a821-636239236594-qa/owned-session-cleanup-result.json",
+    "path": "raw/pwa/owned-session-cleanup-result.json",
+    "bytes": 42482,
+    "sha256": "25e52db289fb25d17356a730d83d339e11dc6977d5b703893dbe660574d5d5e2"
+  }
+]

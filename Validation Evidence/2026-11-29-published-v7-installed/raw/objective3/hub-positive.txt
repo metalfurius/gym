@@ -1,0 +1,5 @@
+
+> my-workout-tracker@1.0.2 test:e2e:daily-hub
+> node scripts/browser-daily-hub-snapshot-smoke.mjs
+
+[daily-hub-snapshot] passed; artifacts C:\tmp\gym-root-objective3-final-1fb4f89\hub-positive

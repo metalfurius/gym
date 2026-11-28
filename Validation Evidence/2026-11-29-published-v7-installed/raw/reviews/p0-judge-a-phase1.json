@@ -1,0 +1,659 @@
+{
+  "schemaVersion": 1,
+  "createdAt": "2026-11-28T23:22:34.224Z",
+  "reviewer": {
+    "agent": "acceptance_judge_a",
+    "model": "GPT-6.1-Sol",
+    "reasoningEffort": "xhigh",
+    "independent": true,
+    "author": false,
+    "otherCurrentJudgeConclusionRead": false
+  },
+  "status": "P0_PHASE1_EVIDENCE_READY",
+  "formalApproval": false,
+  "closureApproved": false,
+  "purpose": "Independent phase1 evidence review against the ORIGINAL P0-01..06 plan. No new product source; final acceptance requires a future frozen docs/evidence SHA and both independent formal verdicts.",
+  "source": [
+    {
+      "head": "1fb4f899158040d4426321be655eedf8b54340ad",
+      "path": "docs/roadmap/01-production-delivery.md",
+      "bytes": 9163,
+      "sha256": "224378cfc5e63964ba335e2ada3b488bba767ef5c7aa4f55bb5d4d9fa6a2adc2"
+    },
+    {
+      "head": "1fb4f899158040d4426321be655eedf8b54340ad",
+      "path": "docs/roadmap/README.md",
+      "bytes": 12501,
+      "sha256": "e721e47301c46999959f7a72079e890711019f4e7d5168024efc2e16f57a6234"
+    },
+    {
+      "head": "1fb4f899158040d4426321be655eedf8b54340ad",
+      "path": "js/utils/release-updater.js",
+      "bytes": 4583,
+      "sha256": "893f863b974e3676da3626fdf5024404c2b54d49a18bf2fb905b61f4ba528bc0"
+    },
+    {
+      "head": "1fb4f899158040d4426321be655eedf8b54340ad",
+      "path": "js/version-manager.js",
+      "bytes": 15696,
+      "sha256": "f652c0c690e820fa7e7631381f866e196d97cecc4fb18617ab344a5b0a0715ab"
+    },
+    {
+      "head": "1fb4f899158040d4426321be655eedf8b54340ad",
+      "path": "sw.js",
+      "bytes": 10993,
+      "sha256": "1dcd56df6358f05225c6f16a232e723ffe112e704a91c8f71fd6efa1762d5ce7"
+    },
+    {
+      "head": "1fb4f899158040d4426321be655eedf8b54340ad",
+      "path": "js/app.js",
+      "bytes": 87098,
+      "sha256": "acfb607a185a1d5f6d14aaf3e0928b7b73fa6bf8403a569db5411d8a70d93e14"
+    },
+    {
+      "head": "1fb4f899158040d4426321be655eedf8b54340ad",
+      "path": "js/utils/durable-outbox.js",
+      "bytes": 12859,
+      "sha256": "d6ff0541b49facf80683d5cb3c179e2c8172845694a88929b604693cb4927e11"
+    },
+    {
+      "head": "1fb4f899158040d4426321be655eedf8b54340ad",
+      "path": "js/utils/outbox-journal-storage.js",
+      "bytes": 4126,
+      "sha256": "da20eebdc4d924ba888c416d9f34750d571fa54d300d345a5932b8b5a2107690"
+    },
+    {
+      "head": "1fb4f899158040d4426321be655eedf8b54340ad",
+      "path": "scripts/cloudflare-cache-control.mjs",
+      "bytes": 16543,
+      "sha256": "dc8b514bdd216bec58b9382af821377b185b1a93d15641883a1fa047e84db288"
+    },
+    {
+      "head": "1fb4f899158040d4426321be655eedf8b54340ad",
+      "path": "scripts/production-cache-delivery.mjs",
+      "bytes": 4850,
+      "sha256": "24bfddab54ef94b8c6ad11b51ca3cf47bd8cd40dfd030119399fd4bf1b6c2a02"
+    },
+    {
+      "head": "1fb4f899158040d4426321be655eedf8b54340ad",
+      "path": "scripts/production-release-smoke.mjs",
+      "bytes": 47366,
+      "sha256": "e76d65c3fb86c8f69afd632b44ca53d740bc564b3e0a6630085f18209092cf60"
+    },
+    {
+      "head": "1fb4f899158040d4426321be655eedf8b54340ad",
+      "path": "scripts/github-pages-deployment.mjs",
+      "bytes": 5082,
+      "sha256": "c2ed9f57c374f62c7ecf5567148c296c1b687ec6d71bbf5e74829af18663fa88"
+    }
+  ],
+  "criteria": [
+    {
+      "id": "P0-01",
+      "phase1Result": "PASS_EVIDENCE",
+      "basis": "Real publication run46197611742 succeeded on exact deployed407. Its immutable artifact records active account-owned token verification, fixed Gym policy verified at index2, four scoped purge batches/79 URLs, no token value. Repaired access and policy foundations are inherited; own focused tests also cover real403/9109 fail-closed behavior and account mismatch."
+    },
+    {
+      "id": "P0-02",
+      "phase1Result": "PASS_EVIDENCE",
+      "basis": "Independent GitHub connector/CLI readback confirms matching workflow head/tree, artifact digest and Pages deployment8136669126/status23399433941 success at22:38:11Z. Eight artifact readiness checks bind same deployment+SHA before purge batches, sweeps and final success. Own readiness, supersession and portfolio tests pass."
+    },
+    {
+      "id": "P0-03",
+      "phase1Result": "PASS_EVIDENCE",
+      "basis": "Artifact ZIP SHA75601db3295a13284d578b8eab7df05e45752e6199981ee92362ea45ce86d023 matches GitHub artifact15284406782. Sole ZIP member is exact164424byte smoke JSON SHA3bc06d84447f6f55bc547bc14bdbe05f675d727dc746e1cfc4ff45ad7addada1. Two complete canonical/no-query/no-fragment sweeps each79URL, interval5766ms, expectedv2.8.7, all passed. Independently compared all77non-HTML response hashes per sweep against exact Git buffers with producer CRLF normalization and BOM retained. HTML normalized-shell equality is recorded by the unchanged audited smoke validator, with revision/hash/time/header evidence."
+    },
+    {
+      "id": "P0-04",
+      "phase1Result": "PASS_OBSERVED_SCOPED_WINDOWS_JOURNEY",
+      "basis": "Same genuinely OS-installed publicv6 profile and new UI-created validated draft: observed6→7 via normal automatic startup, no button/manual reload/worker API/storage reseed. Eight ownedDraft deep equal snapshots; then exact form/model/captureID/original draft timestamp, server still0. A true new cold process with DNS denied+no proxy+QUICdisabled+pageoffline and WITHOUT the four scheduling flags restores owner/routine/form. Public Save exactly1 creates original capture ID and complete payload in actual durable journal while offline. New online processes naturally replay, then cold retry: accepted durable ACK, no pending/staged/unknown/executing/pendingACK, actual server exactly1sameID/fullqueuedpayload/submissiondate, revision0→1, create receipt changedtrue/revision1. Specific conditions and limits below are required disclosures."
+    },
+    {
+      "id": "P0-05",
+      "phase1Result": "PASS_SOURCE_AND_REGRESSION",
+      "basis": "No product/worker/staging/cache-integrity source changed for this journey. Own7suites56testsPASS: cloudflare-cache-control, service-worker-release, release-integrity, release-updater, production-release-smoke, production-cache-delivery, github-pages-deployment. Includes stale/mixed metadata/assets/shell, account mismatch, 403 preservation, supersession, repeated Gym and portfolio sweeps. Prior exact-source13gates/16required and automated Chromium upgrade evidence remain valid as separately scoped prerelease fixture evidence, not replacement for the actual installed-client journey."
+    },
+    {
+      "id": "P0-06",
+      "phase1Result": "PENDING_FROZEN_CLOSURE_DOCS_AND_FINAL_REVIEW",
+      "basis": "Current source documentation correctly still leaves P0 open. Future closure SHA must accurately link the production artifact, observed retained-client activation and complete offline/save/reconnect/cold retry, disclose scheduling conditions and normalization, retain all failed attempts and generic v6→7 scope, and receive both formal same-SHA verdicts. No final docs head or cleanup record has yet been supplied."
+    }
+  ],
+  "blockingFindings": [],
+  "acceptabilityReasoning": {
+    "normalActivation": "The decisive artifact was initially called diagnosticOnly, but it records an actual transition of the original retained installed v6 client to released v7 using only the application normal startup update path. Its helper does not call register/update/skipWaiting/reload manually, modify app code, replace state, relax integrity or increase the original application deadline. Its purpose label does not invalidate the real observed event; final docs must identify exactly which artifact contains activation and which later artifact only verifies resulting forms.",
+    "scheduling": "Four explicitly recorded Chrome tooling controls keep the offscreen automation from being treated as background/occluded. They change scheduling, not application data/asset verification/backend semantics, so they are acceptable declared test-environment conditions for the generic installed-client criterion. They do NOT prove default unflagged hidden-window behavior or a unique cause. The successful cold-offline preservation leg does not use these flags.",
+    "oldReleaseScope": "The original criterion names a previous published release, not specificallyv5. Both judges earlier agreed a distinct genuine publicv6 install/newdraft retained beforev7 rollout is within scope. This evidence meets that generic6→7 journey; it does not repair/reclassify the actual failed5→6 fixture.",
+    "modelAndDates": "The initial setup screenshot/text has61.25/58.75, while the original validated persisted v6 model was already61.3/58.8; pre-v7 cold restore exhibits those persisted values. Upgrade comparisons must be claimed against that unchanged validated model and the pre-update restored fields, not unchanged raw initial text. Draft timestamp1795902306849 remains exact until Save. Session fecha2026-11-28T23:14:41.431Z is the actual Save submission timestamp and remains exact through replay/cold retry; these are distinct timestamps.",
+    "retry": "A second normal cold process proves durable accepted ACK and no duplicate server document/counter bump. It does not reproduce forced loss of a real ACK or request resubmission after server acceptance; do not claim such a scenario."
+  },
+  "requiredFinalRecord": [
+    "Freeze exact docs/evidence head/base/tree and preserve raw SHA256 provenance, scripts as inert evidence where necessary, earlier failures, observer/helper recipes and screenshots.",
+    "Name registration-background-control-result.json as actual automatic6→7 activation. normal-update-v7-attempt5 begins on resulting7 and is the postactivation field/server-baseline check.",
+    "Retain attempts1..4 as FAILED and the old5→6 loss as FAILED with causal limits; no cause attributed to one individual scheduling flag.",
+    "Declare actual Chrome158.0.8127.37, Windows installed app mode, four online scheduling flags/offscreenvisiblecondition, DNS/page isolation for offline leg, one public Save, natural startup replay and same-ID server result.",
+    "After both phase1 reviews, any synthetic-session cleanup must use the authorized public UI, retain create/delete receipts, avoid counter reset and preserve before/after server IDs/revision evidence. Core journey already has exactly one before cleanup; final operational cleanup record is still pending.",
+    "P0 closure remains separate from physical iOS/HomeScreen/Safari QA and from broader guarantees about hidden/background scheduling or real forcedACKloss."
+  ],
+  "ownChecks": {
+    "offlineVerifier": {
+      "createdAt": "2026-11-28T23:21:08.178Z",
+      "status": "passed",
+      "checks": [
+        {
+          "name": "Same retained original profile, six successful closed browser runs",
+          "status": "passed"
+        },
+        {
+          "name": "New genuine public-v6 baseline predates v7 publication, persisted normalized model exact before update",
+          "status": "passed"
+        },
+        {
+          "name": "Actual retained-v6 to v7 normal automatic startup transition, eight exact captures",
+          "status": "passed"
+        },
+        {
+          "name": "Only foreground scheduling controls; observed wrappers return original promises and no direct worker action",
+          "status": "passed"
+        },
+        {
+          "name": "Post-activation fields, capture identity and original draft timestamp exact; server still zero",
+          "status": "passed"
+        },
+        {
+          "name": "True cold offline v7 uses unchanged model, owner/routine, form values and transport-isolated helper",
+          "status": "passed"
+        },
+        {
+          "name": "One public offline Save durably queues stable full capture with actual submission time",
+          "status": "passed"
+        },
+        {
+          "name": "Normal startup and cold retry preserve durable accepted ACK and server exactly one full original queued payload",
+          "status": "passed"
+        },
+        {
+          "name": "Earlier recorded failures and baseline raw inputs remain unchanged",
+          "status": "passed"
+        },
+        {
+          "name": "Public artifact ZIP digest, exact workflow SHA/tree and real Pages deployment match",
+          "status": "passed"
+        },
+        {
+          "name": "Actual account-owned active token, fixed-policy verification and four-batch scoped purge",
+          "status": "passed"
+        },
+        {
+          "name": "Two complete canonical 79-URL sweeps and all 77 non-HTML hashes agree with reviewed Git",
+          "status": "passed"
+        },
+        {
+          "name": "Seven focused suites cover token/policy, portfolio, readiness/supersession, canonical/stale and release/worker guards",
+          "status": "passed"
+        }
+      ],
+      "summary": {
+        "groups": 13,
+        "focusedSuites": 7,
+        "focusedTests": 56,
+        "captureId": "session-b00957b9-3670-498e-acde-22621ff5e30f",
+        "originalDraftTimestamp": 1795902306849,
+        "submissionDate": "2026-11-28T23:14:41.431Z",
+        "actualAutomaticTransition": true,
+        "exactServerSessions": 1,
+        "serverRevision": 1,
+        "receipt": "create/changedtrue/revision1",
+        "coldRetryAcceptedDurable": true,
+        "p0FormalClosure": false
+      }
+    },
+    "focused": {
+      "suites": 7,
+      "tests": 56,
+      "passed": true,
+      "skips": 0,
+      "firstGroupSeconds": 3.688,
+      "deliveryGroupSeconds": 0.797
+    },
+    "productionApiReadOnly": true,
+    "zipMemberAndServerDigestVerified": true,
+    "nonHtmlHashesVerifiedPerSweep": 77,
+    "canonicalResponsesPerSweep": 79,
+    "imagesViewed": [
+      "installed-v6-new-workout.png",
+      "normal-update-v7-attempt5-workout.png"
+    ],
+    "originalProtectedInputsUnchanged": 14,
+    "qaFilesHashed": 58,
+    "newChromeProcesses": 0,
+    "realProfileOpened": false,
+    "authStoreOrSecretsRead": false,
+    "realBackendWritesOrReadsByJudge": false,
+    "productMutations": false
+  },
+  "verificationAttempts": [
+    {
+      "status": "FAILED_INSPECTOR_ASSUMPTION",
+      "script": "C:/tmp/gym-acceptance-a-1fb4f89/scripts/acceptance-a-p0-journey-phase1-verify.mjs",
+      "log": "C:/tmp/gym-p0-journey-judge-a-phase1-checks.txt",
+      "cause": "Inspector incorrectly stripped BOM from Git app.js before comparing producer hash. Original app.js BOM is retained by canonical producer; no product/evidence mismatch. Original verifier/log retained."
+    },
+    {
+      "status": "PASS",
+      "script": "C:/tmp/gym-acceptance-a-1fb4f89/scripts/acceptance-a-p0-journey-phase1-verify-attempt2.mjs",
+      "log": "C:/tmp/gym-p0-journey-judge-a-phase1-checks-attempt2.txt",
+      "change": "Corrected inspector to producer CR/CRLF normalization without removing BOM; all13groups pass. Original evidence and product unchanged."
+    }
+  ],
+  "limits": [
+    "Phase1 readiness only; no APPROVE verdict for an unfrozen closure commit and no current objective closure.",
+    "Judge inspected supplied raw artifacts, helpers, source and public GitHub API; no real browser/profile/backend operations executed.",
+    "The full successful trajectory is distributed over consecutive retained-profile runs; hashes/profile/capture/payload/server links are verified. It is not one continuous browser process.",
+    "Active online scheduling controls are a material reproducibility condition. No individually causal flag, default-background guarantee or fixed client regression is established.",
+    "Captured HTTP flags independently show no successful non-cache page responses offline; DNS-deny launch also isolates worker network. This is not a physical network-adapter disconnection.",
+    "HTML bodies are not retained in canonical artifact, so independent offline re-normalization of original edge-transformed shells is unavailable; immutable audited producer validation and per-URL revision/hash verdicts are retained.",
+    "No complete physical iOS/Safari/HomeScreen or real forcedACKloss claim. Synthetic account/session cleanup pending coordinator action after both phase1 reviews."
+  ],
+  "references": [
+    {
+      "title": "GoogleChrome official tooling flags: Task throttling",
+      "url": "https://github.com/GoogleChrome/chrome-launcher/blob/main/docs/chrome-flags-for-tools.md",
+      "supports": "The four names and intended renderer/timer/occlusion scheduling effects; not proof of unique actual-run cause."
+    },
+    {
+      "title": "Chromium switch source",
+      "url": "https://chromium.googlesource.com/chromium/src/+/HEAD/content/public/common/content_switches.cc",
+      "supports": "Occluded-window test flag, background timers and renderer background priority switches."
+    },
+    {
+      "title": "Actual successful canonical cache workflow",
+      "url": "https://github.com/metalfurius/gym/actions/runs/46197611742",
+      "supports": "Exact407 production run; separate local API raw records retained."
+    }
+  ],
+  "qaManifest": [
+    {
+      "path": "C:/tmp/gym-pwa-retained-v6-920e146d-ec37-4fe5-a821-636239236594-qa/cold-after-v7-result.json",
+      "bytes": 32615,
+      "sha256": "f562fef1aadee6067ae37ac5e5c9f414f474306c28087b2d42b0f43dfeee539b"
+    },
+    {
+      "path": "C:/tmp/gym-pwa-retained-v6-920e146d-ec37-4fe5-a821-636239236594-qa/cold-after-v7.mjs",
+      "bytes": 3233,
+      "sha256": "6c81d51161418fd0f415005eef79bb2e15faa3e3408dc9d2a14cc86a4beade8a"
+    },
+    {
+      "path": "C:/tmp/gym-pwa-retained-v6-920e146d-ec37-4fe5-a821-636239236594-qa/cold-pre-v7-attempt1-note.json",
+      "bytes": 573,
+      "sha256": "831cb7bb41f9c5c3f18add89a888bb67b19866ea9ed4decb51f153d67b084549"
+    },
+    {
+      "path": "C:/tmp/gym-pwa-retained-v6-920e146d-ec37-4fe5-a821-636239236594-qa/cold-pre-v7-attempt2-result.json",
+      "bytes": 31814,
+      "sha256": "6391a84a57d027f2174da4a27caa5a6ddd690674f79bff84e3b1847d4aeb15a5"
+    },
+    {
+      "path": "C:/tmp/gym-pwa-retained-v6-920e146d-ec37-4fe5-a821-636239236594-qa/cold-pre-v7-attempt2.mjs",
+      "bytes": 2777,
+      "sha256": "a45b8c528dd483d89c17658863a076fbf150ed9d1b52529649d386d191343f34"
+    },
+    {
+      "path": "C:/tmp/gym-pwa-retained-v6-920e146d-ec37-4fe5-a821-636239236594-qa/cold-pre-v7-result.json",
+      "bytes": 31330,
+      "sha256": "4e170c97052e4f4c6c3e73631dc2658bf537b7d6080cfe83b7fb4af2cc337151"
+    },
+    {
+      "path": "C:/tmp/gym-pwa-retained-v6-920e146d-ec37-4fe5-a821-636239236594-qa/cold-pre-v7.mjs",
+      "bytes": 2385,
+      "sha256": "c5918df49988a0e684d3ceb122e0ec87d7aa7f98e3a88ece1950f76554480d94"
+    },
+    {
+      "path": "C:/tmp/gym-pwa-retained-v6-920e146d-ec37-4fe5-a821-636239236594-qa/fixture-spec.json",
+      "bytes": 1293,
+      "sha256": "95e38954739d14b62b2c8e4d7c202f00672f6c95ff4d9c6bd10565a3e7b31881"
+    },
+    {
+      "path": "C:/tmp/gym-pwa-retained-v6-920e146d-ec37-4fe5-a821-636239236594-qa/installed-v6-new-workout.png",
+      "bytes": 66788,
+      "sha256": "c04d9ee23592c725b7be1fde65f05b6ad4c576efbe2b1d3965e076cf8c9b3ddb"
+    },
+    {
+      "path": "C:/tmp/gym-pwa-retained-v6-920e146d-ec37-4fe5-a821-636239236594-qa/normal-update-v7-attempt1-note.json",
+      "bytes": 788,
+      "sha256": "38a980ab4efbaed4b6e8f8f24e566e66852a7e850ba97f58a04f5264c603140d"
+    },
+    {
+      "path": "C:/tmp/gym-pwa-retained-v6-920e146d-ec37-4fe5-a821-636239236594-qa/normal-update-v7-attempt2-result.json",
+      "bytes": 51250,
+      "sha256": "c1f28d536d4e1df0dc58910e5ad22b41f280898abe0dbd0849f73d1afef3377d"
+    },
+    {
+      "path": "C:/tmp/gym-pwa-retained-v6-920e146d-ec37-4fe5-a821-636239236594-qa/normal-update-v7-attempt2.mjs",
+      "bytes": 7342,
+      "sha256": "b86eced911dce91e466efd9c7a13f2c4a2bca88c89a7b81e2383853d13734b31"
+    },
+    {
+      "path": "C:/tmp/gym-pwa-retained-v6-920e146d-ec37-4fe5-a821-636239236594-qa/normal-update-v7-attempt3-result.json",
+      "bytes": 53689,
+      "sha256": "f1c030bfb68a02980ca298a1e4140b12334df8de48279ce5c4e0d1745d215920"
+    },
+    {
+      "path": "C:/tmp/gym-pwa-retained-v6-920e146d-ec37-4fe5-a821-636239236594-qa/normal-update-v7-attempt3.mjs",
+      "bytes": 7622,
+      "sha256": "a74bdefb233aa9a238241f150d89f089d5107ebb035e15d77e2ef89f1a67cbc6"
+    },
+    {
+      "path": "C:/tmp/gym-pwa-retained-v6-920e146d-ec37-4fe5-a821-636239236594-qa/normal-update-v7-attempt4-result.json",
+      "bytes": 52957,
+      "sha256": "b8b262112f52729affd8ec1b736363bef7d3ce2f81f9f652d0de78ea8e426b67"
+    },
+    {
+      "path": "C:/tmp/gym-pwa-retained-v6-920e146d-ec37-4fe5-a821-636239236594-qa/normal-update-v7-attempt4.mjs",
+      "bytes": 7845,
+      "sha256": "30a69134d338ee1945c47d698edeaebeded9d6b14d8085927c853f7cc9c1478d"
+    },
+    {
+      "path": "C:/tmp/gym-pwa-retained-v6-920e146d-ec37-4fe5-a821-636239236594-qa/normal-update-v7-attempt5-result.json",
+      "bytes": 44445,
+      "sha256": "422050a4423955d6056eade5054b1a878c57d3714ae0a0d96d3c295f17c5a2d2"
+    },
+    {
+      "path": "C:/tmp/gym-pwa-retained-v6-920e146d-ec37-4fe5-a821-636239236594-qa/normal-update-v7-attempt5-workout.png",
+      "bytes": 66509,
+      "sha256": "50db8ae314f878e6218b65543d15eee5f4a995298c3860f2de1ccfd64b147d25"
+    },
+    {
+      "path": "C:/tmp/gym-pwa-retained-v6-920e146d-ec37-4fe5-a821-636239236594-qa/normal-update-v7-attempt5.mjs",
+      "bytes": 8933,
+      "sha256": "8f55835dc65d2818305f2c18e01e72b27b07aaf96735eb818f81f66e3ff92156"
+    },
+    {
+      "path": "C:/tmp/gym-pwa-retained-v6-920e146d-ec37-4fe5-a821-636239236594-qa/normal-update-v7-result.json",
+      "bytes": 43495,
+      "sha256": "ccf7bc5b41fc5f032f081301e16d9bc6e08a7f149cb7b7a9a8a96a35ea74484e"
+    },
+    {
+      "path": "C:/tmp/gym-pwa-retained-v6-920e146d-ec37-4fe5-a821-636239236594-qa/normal-update-v7.mjs",
+      "bytes": 6830,
+      "sha256": "239491941e104e52c669ea31b23eb33e49841d4749e4ae3bf417c45fb66c28fb"
+    },
+    {
+      "path": "C:/tmp/gym-pwa-retained-v6-920e146d-ec37-4fe5-a821-636239236594-qa/offline-save-v7-result.json",
+      "bytes": 49101,
+      "sha256": "a8f1a0010d0e38fe79ffa7d6228aaf56c1fca5e0bb26e22029fee18dbdf435ed"
+    },
+    {
+      "path": "C:/tmp/gym-pwa-retained-v6-920e146d-ec37-4fe5-a821-636239236594-qa/offline-save-v7.mjs",
+      "bytes": 5470,
+      "sha256": "36ff0aafe8033f470a6ef0461d9111ba1de5023707455f5379c57dccc4c63830"
+    },
+    {
+      "path": "C:/tmp/gym-pwa-retained-v6-920e146d-ec37-4fe5-a821-636239236594-qa/os-registration.json",
+      "bytes": 610,
+      "sha256": "32c1d84ed7e592169a38b461236e1bdbab6aa269b9a751bf18e80a1c65dd73d0"
+    },
+    {
+      "path": "C:/tmp/gym-pwa-retained-v6-920e146d-ec37-4fe5-a821-636239236594-qa/owned-pwa-attempt1.mjs",
+      "bytes": 13015,
+      "sha256": "499ce9ba4585f7b6ab1bba0a0377eabdbb952404b1bf8e6dff844c8a21c3c149"
+    },
+    {
+      "path": "C:/tmp/gym-pwa-retained-v6-920e146d-ec37-4fe5-a821-636239236594-qa/owned-pwa-attempt2.mjs",
+      "bytes": 13212,
+      "sha256": "29a2c2916402fef704f3924e40c8e31cb8efe24af82f91ba93c523a4329049ff"
+    },
+    {
+      "path": "C:/tmp/gym-pwa-retained-v6-920e146d-ec37-4fe5-a821-636239236594-qa/owned-pwa-v2.mjs",
+      "bytes": 13262,
+      "sha256": "3fa320aeb7291c9163465c4ae5caf7faa05a90096c79666cc0bdbd263e4fa550"
+    },
+    {
+      "path": "C:/tmp/gym-pwa-retained-v6-920e146d-ec37-4fe5-a821-636239236594-qa/owned-pwa-v3.mjs",
+      "bytes": 14841,
+      "sha256": "c672dd1ee67c84068bbda8b47e1f27f906c19ef01dfb1063b98d52fb271fc127"
+    },
+    {
+      "path": "C:/tmp/gym-pwa-retained-v6-920e146d-ec37-4fe5-a821-636239236594-qa/owned-pwa-v4.mjs",
+      "bytes": 17206,
+      "sha256": "09a0932389f02390fc0b82b97963f56946de0a6b5a953f2ff6d67a60b55449e3"
+    },
+    {
+      "path": "C:/tmp/gym-pwa-retained-v6-920e146d-ec37-4fe5-a821-636239236594-qa/owned-pwa-v5.mjs",
+      "bytes": 17433,
+      "sha256": "02d6eab43891e392c31617b872f77367cbd61629cb7361f69ac6e33d802dec55"
+    },
+    {
+      "path": "C:/tmp/gym-pwa-retained-v6-920e146d-ec37-4fe5-a821-636239236594-qa/owned-pwa-v6-direct.mjs",
+      "bytes": 16304,
+      "sha256": "988ed94e718e8f6cb8ae3e92ea33296ae3ef82fd6f1d5ed38c92f1c989f83c6a"
+    },
+    {
+      "path": "C:/tmp/gym-pwa-retained-v6-920e146d-ec37-4fe5-a821-636239236594-qa/owned-pwa-v7-observe.mjs",
+      "bytes": 16612,
+      "sha256": "30c130bf61b845346fc05a7ef77f1ccc266a3c06988d067d9d558de1905a5fad"
+    },
+    {
+      "path": "C:/tmp/gym-pwa-retained-v6-920e146d-ec37-4fe5-a821-636239236594-qa/owned-pwa-v8-background-control.mjs",
+      "bytes": 17344,
+      "sha256": "fa8c1dd83031b4a1f2c26fc4849fe284a3b81722e51d1cf5e2a2214574032f82"
+    },
+    {
+      "path": "C:/tmp/gym-pwa-retained-v6-920e146d-ec37-4fe5-a821-636239236594-qa/owned-pwa.mjs",
+      "bytes": 13065,
+      "sha256": "1e3fac7d804d01c6e7a462c27e09ecfe9c550010c46ecb89b7e9be031969bf7c"
+    },
+    {
+      "path": "C:/tmp/gym-pwa-retained-v6-920e146d-ec37-4fe5-a821-636239236594-qa/owned-session-cleanup.mjs",
+      "bytes": 3522,
+      "sha256": "34cf88372ea7fb4c9c216cfe13e4b1646a4f11e5cea74d19af45fef1f0b32ba3"
+    },
+    {
+      "path": "C:/tmp/gym-pwa-retained-v6-920e146d-ec37-4fe5-a821-636239236594-qa/public-update-diagnostic-result.json",
+      "bytes": 55876,
+      "sha256": "d0aee879b770352b5055719e4d8e20583fd5808583a36bc0ff170c4bab5ee54d"
+    },
+    {
+      "path": "C:/tmp/gym-pwa-retained-v6-920e146d-ec37-4fe5-a821-636239236594-qa/public-update-diagnostic.mjs",
+      "bytes": 1014,
+      "sha256": "1e81a2ab3c36bbae4e35e5f415bad66ffbe4ee917b7d4b8dee29ea55b35dd848"
+    },
+    {
+      "path": "C:/tmp/gym-pwa-retained-v6-920e146d-ec37-4fe5-a821-636239236594-qa/reconnect-v7-cold-retry-result.json",
+      "bytes": 33265,
+      "sha256": "32bb3a3a2e43528fd923d3abd00ddca99783dafe095a5911b89557b1b9fdf075"
+    },
+    {
+      "path": "C:/tmp/gym-pwa-retained-v6-920e146d-ec37-4fe5-a821-636239236594-qa/reconnect-v7-result.json",
+      "bytes": 46148,
+      "sha256": "ff4f295e83e8b86543f46019c949c05e219eb94557c116c70694edc221367564"
+    },
+    {
+      "path": "C:/tmp/gym-pwa-retained-v6-920e146d-ec37-4fe5-a821-636239236594-qa/reconnect-v7.mjs",
+      "bytes": 4055,
+      "sha256": "895519e80582465ad7a90baae173541f8425850534c7d790095cedb8bbf0f2d3"
+    },
+    {
+      "path": "C:/tmp/gym-pwa-retained-v6-920e146d-ec37-4fe5-a821-636239236594-qa/registration-background-control-result.json",
+      "bytes": 98278,
+      "sha256": "dc6a51f913010895c62600ec11eea8025d3ad896deecb37bb9ec0eec50ea471f"
+    },
+    {
+      "path": "C:/tmp/gym-pwa-retained-v6-920e146d-ec37-4fe5-a821-636239236594-qa/registration-background-control.mjs",
+      "bytes": 1023,
+      "sha256": "309e3e68ad38f63d7739f089b7b8244f466785d9a756e43a3195cd6e10e056d8"
+    },
+    {
+      "path": "C:/tmp/gym-pwa-retained-v6-920e146d-ec37-4fe5-a821-636239236594-qa/registration-window-diagnostic-result.json",
+      "bytes": 67786,
+      "sha256": "88e12fe1ed2b467dcbc4b8f277111fba991b058a2e6330f6a490c943346d22d4"
+    },
+    {
+      "path": "C:/tmp/gym-pwa-retained-v6-920e146d-ec37-4fe5-a821-636239236594-qa/registration-window-diagnostic.mjs",
+      "bytes": 1011,
+      "sha256": "a2af174439ee164fadd2d235bc1ce0f1ebfbb077bbd300c40afbdf452da21549"
+    },
+    {
+      "path": "C:/tmp/gym-pwa-retained-v6-920e146d-ec37-4fe5-a821-636239236594-qa/scope-agreement.json",
+      "bytes": 934,
+      "sha256": "2f3e88af03eb4d619e5c11f1564438e55b9fda3df3e2bd8a0f0a924c207613a4"
+    },
+    {
+      "path": "C:/tmp/gym-pwa-retained-v6-920e146d-ec37-4fe5-a821-636239236594-qa/setup-attempt1-note.json",
+      "bytes": 357,
+      "sha256": "384b83e9e2e5286aebbe182f9da3d4324cdc7a41391ccc4ab79b77fd5fa1682a"
+    },
+    {
+      "path": "C:/tmp/gym-pwa-retained-v6-920e146d-ec37-4fe5-a821-636239236594-qa/setup-attempt1.mjs",
+      "bytes": 6630,
+      "sha256": "357dd1a3b8c7c8b07d89f433ac08c4e40eed4382b3cafabbc35963d7627458ea"
+    },
+    {
+      "path": "C:/tmp/gym-pwa-retained-v6-920e146d-ec37-4fe5-a821-636239236594-qa/setup-attempt2-note.json",
+      "bytes": 469,
+      "sha256": "e8f981d4729e720a1f0413887bc84fc274c61071658db889c2dbd6ccc0f13b53"
+    },
+    {
+      "path": "C:/tmp/gym-pwa-retained-v6-920e146d-ec37-4fe5-a821-636239236594-qa/setup-attempt2-result.json",
+      "bytes": 24739,
+      "sha256": "8f59c079e19a49be22d4e1b654d21253f6632eb794a80c126abad67c581c5ddc"
+    },
+    {
+      "path": "C:/tmp/gym-pwa-retained-v6-920e146d-ec37-4fe5-a821-636239236594-qa/setup-attempt2.mjs",
+      "bytes": 6667,
+      "sha256": "22bc536f73f6532b871bc92b055dc04c13bd68c129f724af9487c11998df5a0f"
+    },
+    {
+      "path": "C:/tmp/gym-pwa-retained-v6-920e146d-ec37-4fe5-a821-636239236594-qa/setup-attempt3-result.json",
+      "bytes": 65188,
+      "sha256": "6a10ba3a12fae058633f10f430100f54d60eb4ea6b649ef939c9417200e1323f"
+    },
+    {
+      "path": "C:/tmp/gym-pwa-retained-v6-920e146d-ec37-4fe5-a821-636239236594-qa/setup-continue.mjs",
+      "bytes": 6667,
+      "sha256": "22bc536f73f6532b871bc92b055dc04c13bd68c129f724af9487c11998df5a0f"
+    },
+    {
+      "path": "C:/tmp/gym-pwa-retained-v6-920e146d-ec37-4fe5-a821-636239236594-qa/setup-continue3.mjs",
+      "bytes": 7163,
+      "sha256": "0e53675fa908cacb1c0c8012cc76dfa80a8b6ccaadf3eb7909143fe838f3dc17"
+    },
+    {
+      "path": "C:/tmp/gym-pwa-retained-v6-920e146d-ec37-4fe5-a821-636239236594-qa/setup-result.json",
+      "bytes": 55280,
+      "sha256": "35d3cff93c42ac73c629ff466557bb47b4071d2ad8efb508899c87b6926c66c6"
+    },
+    {
+      "path": "C:/tmp/gym-pwa-retained-v6-920e146d-ec37-4fe5-a821-636239236594-qa/setup.mjs",
+      "bytes": 6630,
+      "sha256": "357dd1a3b8c7c8b07d89f433ac08c4e40eed4382b3cafabbc35963d7627458ea"
+    },
+    {
+      "path": "C:/tmp/gym-pwa-retained-v6-920e146d-ec37-4fe5-a821-636239236594-qa/storage-observer.js",
+      "bytes": 1490,
+      "sha256": "a9d395a5ae3e1eea792539bbb9de95451a4ef226dcfd0ecae838d60ef56d61ca"
+    },
+    {
+      "path": "C:/tmp/gym-pwa-retained-v6-920e146d-ec37-4fe5-a821-636239236594-qa/storage-register-observer-v5.js",
+      "bytes": 2954,
+      "sha256": "be8e1d37cf0e616908c9d77d5dff076f66e82bedfebb506837188fcec814b674"
+    },
+    {
+      "path": "C:/tmp/gym-pwa-retained-v6-920e146d-ec37-4fe5-a821-636239236594-qa/storage-register-update-observer-v6.js",
+      "bytes": 3988,
+      "sha256": "26ddea47530f7f5590e082a4063072f9ea2efce1245ce62df74d87c6b97acb2c"
+    }
+  ],
+  "supplemental": [
+    {
+      "path": "C:/tmp/gym-sync-production-407beb6-2026-11-28/artifact-metadata.json",
+      "bytes": 847,
+      "sha256": "7ddcce0d58912bf5ad93173f7761caca8915d740a45ee8c808e03ee0e701f67b"
+    },
+    {
+      "path": "C:/tmp/gym-sync-production-407beb6-2026-11-28/artifact.zip",
+      "bytes": 16478,
+      "sha256": "75601db3295a13284d578b8eab7df05e45752e6199981ee92362ea45ce86d023"
+    },
+    {
+      "path": "C:/tmp/gym-sync-production-407beb6-2026-11-28/root-verification.json",
+      "bytes": 926,
+      "sha256": "f7f223ec050dff2323de80576b9745bd8b530593774268f2e24addac3d644e43"
+    },
+    {
+      "path": "C:/tmp/gym-sync-production-407beb6-2026-11-28/evidence/production-release-smoke.json",
+      "bytes": 164424,
+      "sha256": "3bc06d84447f6f55bc547bc14bdbe05f675d727dc746e1cfc4ff45ad7addada1"
+    },
+    {
+      "path": "C:/tmp/gym-p0-journey-judge-a-workflow-api.json",
+      "bytes": 13377,
+      "sha256": "b5e16d6946fb6b3e6765f578dd55e4fd6a4c14259e3239fe5a68d87f32db4cc8"
+    },
+    {
+      "path": "C:/tmp/gym-p0-journey-judge-a-artifact-api.json",
+      "bytes": 764,
+      "sha256": "2a7360460755a8ec9a2ec0b627865c75976d6f25f15ecb3338bb60d83a5242f6"
+    },
+    {
+      "path": "C:/tmp/gym-p0-journey-judge-a-deployment-api.json",
+      "bytes": 3017,
+      "sha256": "c0563259dc52f7f6405c5bf4cb0436dd498ac6abe428fc6849ac29458dd583ff"
+    },
+    {
+      "path": "C:/tmp/gym-p0-journey-judge-a-deployment-statuses-api.json",
+      "bytes": 8310,
+      "sha256": "5b23be151a09bb9c63dc817dc9d4bdf6c522de7fe705184788a1d6e02cf1b977"
+    },
+    {
+      "path": "C:/tmp/gym-p0-journey-judge-a-focused.json",
+      "bytes": 11592,
+      "sha256": "49fff9cbecbb0af036cbc9c8f5f6bdcabb884ac530b27520cc20f079951885c9"
+    },
+    {
+      "path": "C:/tmp/gym-p0-journey-judge-a-focused.txt",
+      "bytes": 738,
+      "sha256": "3738b9bcff1abe4b5807ebdcc7146eebba4063b7431353b64ab767061b51b227"
+    },
+    {
+      "path": "C:/tmp/gym-p0-journey-judge-a-delivery.json",
+      "bytes": 16625,
+      "sha256": "2b317eb7d3253ebe174bff0fed6447341967c3c3bca69d206213959adb6a991d"
+    },
+    {
+      "path": "C:/tmp/gym-p0-journey-judge-a-delivery.txt",
+      "bytes": 678,
+      "sha256": "38f130edc155590c07f5133fe3fa92a4d5118568746c4f02f445a1db46cea5db"
+    },
+    {
+      "path": "C:/tmp/gym-p0-journey-judge-a-phase1-checks.txt",
+      "bytes": 1131,
+      "sha256": "5b8097c1518c3ce01928d3476718e519af120ecce96b4afc0277450fd1738792"
+    },
+    {
+      "path": "C:/tmp/gym-p0-journey-judge-a-phase1-checks-attempt2.json",
+      "bytes": 2456,
+      "sha256": "155b4485b31246e6d3ffeae3aa28783535ab14da66c4b330ebf3cd0a80085c52"
+    },
+    {
+      "path": "C:/tmp/gym-p0-journey-judge-a-phase1-checks-attempt2.txt",
+      "bytes": 366,
+      "sha256": "5ec41129172149465efd2f7a4a4fc1ed9680eab41db95df4b582f457373b0a14"
+    },
+    {
+      "path": "C:/tmp/gym-acceptance-a-1fb4f89/scripts/acceptance-a-p0-journey-phase1-verify.mjs",
+      "bytes": 13073,
+      "sha256": "71328d26d60894e5ce1656e0233762bda45f9d9941834c3a1246a7257e8af9de"
+    },
+    {
+      "path": "C:/tmp/gym-acceptance-a-1fb4f89/scripts/acceptance-a-p0-journey-phase1-verify-attempt2.mjs",
+      "bytes": 13061,
+      "sha256": "cf7d7edb53b3435ff9adff42f5ef7e37b40eb4f6b80e1135957d1e47ed5d87c1"
+    },
+    {
+      "path": "C:/tmp/gym-acceptance-a-1fb4f89-final.json",
+      "bytes": 10210,
+      "sha256": "8416621361915d71965b1d52edf6b6774d9d283be970095283b7f9865fbbc8e8"
+    }
+  ]
+}

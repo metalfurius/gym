@@ -1,0 +1,56 @@
+import fs from 'node:fs/promises';
+import crypto from 'node:crypto';
+import assert from 'node:assert/strict';
+import {execFileSync} from 'node:child_process';
+import {withOwnedPwa,uid,log} from './owned-pwa-v2.mjs';
+const directory="C:/tmp/gym-pwa-retained-v6-920e146d-ec37-4fe5-a821-636239236594-qa";
+const source='1fb4f899158040d4426321be655eedf8b54340ad';
+const tree='b08942db992eabd10900f745ddbfafb38e95f6ef';
+const deployed=process.argv[2],publicationPath=process.argv[3];
+assert(/^[a-f0-9]{40}$/.test(deployed||''),'Exact deployed merge required');
+assert(typeof publicationPath==='string'&&publicationPath.startsWith('C:/tmp/gym-'),'Owned canonical publication record required');
+const digest=bytes=>crypto.createHash('sha256').update(bytes).digest('hex');
+const git=args=>execFileSync('git',args,{cwd:'C:/tmp/gym-roadmap-03-current',encoding:'utf8'}).trim();
+assert.equal(git(['rev-parse',deployed+'^{tree}']),tree);
+const certificate=JSON.parse(await fs.readFile('C:/tmp/gym-root-objective3-final-1fb4f89/two-final-approvals.json','utf8'));
+assert.equal(certificate.head,source);assert.equal(certificate.tree,tree);assert.equal(certificate.allApproved,true);assert.equal(certificate.approvals.length,2);
+assert.equal(new Set(certificate.approvals.map(x=>x.judge)).size,2);
+for(const approval of certificate.approvals){assert.equal(approval.verdict,'APPROVE');assert.equal(approval.head,source);assert.equal(approval.model,'GPT-6.1-Sol');assert.equal(approval.reasoningEffort,'xhigh');assert.equal(digest(await fs.readFile(approval.reportPath)),approval.reportSha256);}
+const expectedRelease=JSON.parse(git(['show',source+':release.json']));
+const publicationBytes=await fs.readFile(publicationPath),publication=JSON.parse(publicationBytes);
+assert.equal(publication.status,'passed');assert.equal(publication.targetSha,deployed);assert.equal(publication.controlSha,deployed);
+assert.equal(publication.canonical.requiredConsecutiveSweeps,2);assert.equal(publication.canonical.sweeps.at(-1).consecutiveSuccesses,2);
+assert(publication.canonical.sweeps.slice(-2).every(x=>x.status==='passed'));assert.deepEqual(publication.canonical.releaseMetadata,expectedRelease);
+const baselineBytes=await fs.readFile(directory+'/setup-attempt3-result.json');const baseline=JSON.parse(baselineBytes);
+const coldBytes=await fs.readFile(directory+'/cold-pre-v7-attempt2-result.json');const cold=JSON.parse(coldBytes);
+const spec=JSON.parse(await fs.readFile(directory+'/fixture-spec.json','utf8'));
+assert.equal(baseline.status,'passed');assert.equal(cold.status,'passed');assert.deepEqual(cold.afterResume.ownedDraft,baseline.baselineDraft);
+const expected=spec.values.map(item=>{const match=/^weight-0-(\d+)$/.exec(item.name);return {...item,value:match?String(baseline.baselineDraft.data.ejercicios[0].sets[Number(match[1])].peso):item.value};});
+const ownerExpression=`(async()=>{const {getCurrentUser}=await import('./js/auth.js');return getCurrentUser()?.uid||null})()`;
+async function assertCapture(ctx){
+ await ctx.wait(ownerExpression,value=>value===uid,'retained-authenticated-owner');
+ const state=await ctx.snapshot();assert.deepEqual(state.ownedDraft,baseline.baselineDraft);
+ if(!state.sessionVisible)await ctx.click('#resume-session-btn');
+ await ctx.wait(`!document.getElementById('session-view').classList.contains('hidden')&&!!document.querySelector('input[name="weight-0-2"]')`,Boolean,'retained-capture-visible');
+ const values=await ctx.formValues();assert.deepEqual(values,expected);return values;
+}
+await withOwnedPwa(directory+'/normal-update-v7-result.json',async ctx=>{
+ const {record}=ctx;
+ Object.assign(record,{sourceSha:source,deploymentSha:deployed,expectedRevision:'v2.8.7',fixtureId:spec.id,
+  publicationProof:{path:publicationPath,sha256:digest(publicationBytes)},baselineProof:{path:directory+'/setup-attempt3-result.json',sha256:digest(baselineBytes)},coldBeforeUpdateProof:{path:directory+'/cold-pre-v7-attempt2-result.json',sha256:digest(coldBytes)},noSaveAction:true});
+ record.initial=await ctx.snapshot();assert.equal(record.initial.standalone,true);assert.equal(record.initial.online,true);
+ assert(['v2.8.6','v2.8.7'].includes(record.initial.revision));assert.deepEqual(record.initial.ownedDraft,baseline.baselineDraft);
+ record.valuesBeforeActivation=await assertCapture(ctx);
+ if((await ctx.snapshot()).revision==='v2.8.6'){record.activation='Normal public in-app update button';await ctx.click('#force-update-btn');}
+ else record.activation='Normal online startup activated v7 before explicit update-button action';
+ log('waiting-for-reviewed-v7-normal-activation');
+ record.activated=await ctx.wait(ctx.snapshotExpression,state=>state.revision==='v2.8.7'&&state.footer==='v2.8.7'&&state.ready==='complete'&&state.controllerIsActive&&state.activeState==='activated'&&!state.installing&&!state.waiting&&state.cacheNames.includes('gym-tracker-v2.8.7')&&!state.cacheNames.includes('gym-tracker-v2.8.6'),'reviewed-v7-active-controller');
+ record.valuesAfterActivation=await assertCapture(ctx);record.final=await ctx.snapshot();assert.deepEqual(record.final.ownedDraft,baseline.baselineDraft);
+ record.captureId=baseline.captureId;record.contentsAndOriginalTimestampExact=true;
+ record.serverBeforeSave=await ctx.evaluate(`(async()=>{const {getCurrentUser}=await import('./js/auth.js');if(getCurrentUser()?.uid!==${JSON.stringify(uid)})throw Error('Unexpected owner');const {db}=await import('./js/firebase-config.js');const {collection,doc,getDocsFromServer,getDocFromServer}=await import('https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js');const sessions=await getDocsFromServer(collection(db,'users',${JSON.stringify(uid)},'sesiones_entrenamiento'));const revision=await getDocFromServer(doc(db,'users',${JSON.stringify(uid)},'app_data','session_revision'));return {sessionIds:sessions.docs.map(d=>d.id),sessionsFromCache:sessions.metadata.fromCache,sessionRevision:revision.exists()?revision.data():null,revisionFromCache:revision.metadata.fromCache};})()`);
+ assert.deepEqual(record.serverBeforeSave.sessionIds,baseline.serverBefore.sessionIds);assert.equal(record.serverBeforeSave.sessionsFromCache,false);assert.equal(record.serverBeforeSave.revisionFromCache,false);assert.deepEqual(record.serverBeforeSave.sessionRevision,baseline.serverBefore.sessionRevision);
+ const clip=await ctx.evaluate(`(()=>{const r=document.getElementById('session-view').getBoundingClientRect();return {x:r.x+scrollX,y:r.y+scrollY,width:r.width,height:r.height,scale:1}})()`);
+ const png=await ctx.call('Page.captureScreenshot',{format:'png',captureBeyondViewport:true,clip});
+ await fs.writeFile(directory+'/normal-update-v7-workout.png',Buffer.from(png.data,'base64'),{flag:'wx'});
+ log('same-installed-profile-v6-to-v7-workout-preserved-without-save');
+},{initialOffline:false,install:false});
