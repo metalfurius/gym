@@ -193,6 +193,44 @@ expected to pass it. No product fix is embedded in this QA tooling.
     a nonempty pre-existing baseline is preserved, not forced to an empty account. Receipts and the control document remain as evidence; preference changes
     are not blindly rolled back.
 
+## Offline session payload oracle
+
+Before reconnecting the queued strength/Quick Log pair, a read-only journal observation copies the complete
+owned payload into a typed tree and freezes an independent Node copy. The queue ID, session ID, owner, original
+enqueue timestamp, payload hash and expected-document hash bind this copy to the durable metadata. The same
+hashes must survive the existing cold offline restart before replay. The expected document is derived from that
+original copy, never from a server response or the product encoder.
+
+The only document transformation is removal of serialized `sessionData.fechaIso` and addition of Firestore
+`fecha`. The supported public serializer emits a canonical ISO string with three millisecond digits and `Z`;
+other source date formats fail closed rather than silently reproducing `Date` truncation. Every other key and
+leaf remains, including an existing `id`, user/session IDs, nulls, unknown variants, nested maps/arrays, cardio
+goals and measured durations. The oracle requires the owner/session IDs already present in the source; it does
+not invent fields or ignore unexpected document fields.
+
+The QA codec uses explicit types, signed 64-bit integer strings and IEEE double bits, preserving integer versus
+double, signed zero, NaN/infinities, null versus missing and array order. A map containing literal `$integer` or
+`$timestamp` keys stays a map. RFC3339 REST timestamps are compared as exact epoch seconds and nanoseconds;
+fractional digits never pass through `Date.parse`. Unsupported serialized source objects/values fail closed.
+These rules follow the [Firestore REST value types](https://firebase.google.com/docs/firestore/reference/rest/v1/Value)
+and pinned SDK [numeric serialization](https://raw.githubusercontent.com/firebase/firebase-js-sdk/firebase@11.6.1/packages/firestore/src/remote/number_serializer.ts)
+and [safe-integer rule](https://raw.githubusercontent.com/firebase/firebase-js-sdk/firebase@11.6.1/packages/firestore/src/util/types.ts).
+
+Replay compares the complete raw REST document against that expectation before accepting a learned surface
+digest, and repeats the comparison after reload. The exact document path and server-allocated create/update
+times are verified separately. Original create receipts, order, revision increments and unchanged receipt hashes
+remain mandatory. Both clients' later online surface checks retain the original expected-document hash.
+
+Full typed originals live only in the existing private, redacted `result.json` under
+`originalOfflineIntentProofs`. Coordination receives bounded IDs/hashes, not document bodies. The unchanged
+final writer/redactor and retained private descriptors are exercised by an authoring test that reparses and
+reseals the copies with the same hashes. This does not bypass redaction or add another artifact path.
+
+The exact Judge-B `cc389` false-positive probe/results and its local failing reproduction are preserved in
+`Validation Evidence/2026-11-28-live-qa-full-payload/`. Its payload regression and separate Progress findings are
+historical failures, not a successful app/live run. The new synthetic adversarial tests exercise the real replay
+helper; they do not establish service or browser acceptance. The 60 phases and original 47 phases are unchanged.
+
 ## Online race measurement and limits
 
 The online case sets genuine CDP network latency to 15,000 ms on each owned page, with `offline: false` and

@@ -1,0 +1,4 @@
+$ node scripts/no-skipped-tests.mjs
+[no-skipped-tests] OK: no skipped tests found.
+
+Observed exit: 0

@@ -12,6 +12,8 @@ import { QaBrowser, verifyOfflineSessionPair } from '../../scripts/live-sync-qa-
 import { liveSyncPhases } from '../../scripts/live-sync-qa-scenarios.mjs';
 import { calendarFixture, captureFixtures, canonical, digest, target, encode, documentData,
     assertFrozenPreserved, verifyCaptureRecords, ownsSession, PRIMARY_UID } from '../../scripts/live-sync-qa-protocol.mjs';
+import { verifySessionDocument, verifySessionIntentReference, inspectSessionDocument } from '../../scripts/live-sync-qa-session-proof.mjs';
+import { sessionPayloadFixture } from '../fixtures/live-session-payload-proof.mjs';
 
 const source = await fs.readFile(new URL('../../scripts/live-sync-qa.mjs', import.meta.url), 'utf8');
 const ast = espree.parse(source, { ecmaVersion: 'latest', sourceType: 'module', range: true });
@@ -33,6 +35,7 @@ function productionFunction(name, context) {
         return Reflect.get(object, key);
     } });
     return vm.runInNewContext(`(${source.slice(...found.range)})`, { assert: vmAssert, canonical, digest,
+        verifySessionDocument, verifySessionIntentReference, inspectSessionDocument, PRIMARY_UID, PROJECT: 'gymm-178fb',
         PREFERENCES: 'app_data/user_preferences', ...context });
 }
 const options = { ...calendarFixture('2026-12-04T12:00:00.000Z'), runId: 'cf48819b-2ba4-4bf3-aad3-9ab04ece07cc', role: 'A' };
@@ -41,6 +44,7 @@ const pair = () => ['session.save', 'quicklog.save'].map((type, index) => ({
     id: `queue-${index}`, type, owner: 'primary', status: 'pending', timestamp: 1234 + index,
     sessionId: `session-${index}`, sessionFechaIso: index ? '2026-12-11T12:04:00.000Z' : fixtures[0].calendarIso,
     sessionPayloadHash: (index ? 'b' : 'a').repeat(64),
+    sessionExpectedHash: 'c'.repeat(64),
 }));
 
 describe('additional real-QA scenario contract (synthetic authoring only)', () => {
@@ -85,6 +89,7 @@ describe('additional real-QA scenario contract (synthetic authoring only)', () =
                 expect(predicate(state)).toBe(true); return state;
             },
             client: { evaluate: async () => pair()[1].sessionFechaIso },
+            captureSessionIntents: async () => Object.freeze(pair().map(row => Object.freeze({ queueId: row.id }))),
         };
         const proof = await QaBrowser.prototype.queueOfflineSessions.call(browser, { fixtureId: 'own-fixture', capture: fixtures[0], ...options });
         expect(proof.queued).toEqual(pair());
@@ -201,21 +206,21 @@ describe('actual runner assertions with injected synthetic read-only boundaries'
         await expect(productionFunction('resolveMixedOffline', resolutionContext(fault).context)()).rejects.toThrow();
     });
     function replayContext(fault = null) {
-        const intents = pair(); const local = { offlineSessionRevision: 7, offlineSessionPair: { queued: intents } };
-        const rows = intents.map((intent, index) => ({ id: intent.sessionId, data: { userId: PRIMARY_UID,
-            nombreEntrenamiento: index ? `QA ${options.runId} 4` : `Codex QA ${options.runId}`,
-            ...(index ? { quickLog: { source: 'quick_log' } } : { routineId: `codex-live-qa-${options.runId}` }),
-            fecha: { $timestamp: intent.sessionFechaIso }, ejercicios: index ? [{ notasEjercicio: `codexLiveQaRun:${options.runId}:4` }]
-                : [{ sets: [{ peso: 50.5, reps: 8 }] }] } }));
+        const complete = [0, 1].map(index => sessionPayloadFixture(index, options));
+        const intents = complete.map(item => item.metadata);
+        const local = { offlineSessionRevision: 7, offlineSessionPair: { queued: intents, intentProofs: Object.freeze(complete.map(item => item.proof)) } };
+        const rows = complete.map(item => item.row);
         const receipts = intents.map((intent, index) => ({ data: { sessionId: intent.sessionId, kind: 'create', changed: true, revision: 8 + index } }));
         if (fault === 'duplicate') rows.push({ ...rows[0], id: 'unexplained-duplicate' });
-        if (fault === 'date') rows[0].data.fecha.$timestamp = options.baseCalendarIso;
-        if (fault === 'weight') rows[0].data.ejercicios[0].sets[0].peso = 51.5;
+        if (fault === 'date') { rows[0].data.fecha.$timestamp = options.baseCalendarIso; complete[0].raw.fields.fecha.timestampValue = options.baseCalendarIso; }
+        if (fault === 'weight') { rows[0].data.ejercicios[0].sets[0].peso = 51.5; complete[0].raw.fields.ejercicios.arrayValue.values[0].mapValue.fields.sets.arrayValue.values[0].mapValue.fields.peso.doubleValue = 51.5; }
         if (fault === 'receipt') receipts[0].data.revision++;
         const context = { options, local, captureFixtures, ownsSession, signal: AbortSignal.timeout(1000),
             until: async predicate => { const value = await predicate(); assert(value); return value; },
             browser: { network: async offline => assert.equal(offline, false), stableEmpty: async () => {}, reload: async () => {} },
-            verifyOwnedSet: async () => ({ all: rows, own: rows }), api: { read: async suffix => suffix === 'app_data/session_revision'
+            verifyOwnedSet: async () => ({ all: rows, own: rows }), api: { request: async (method, suffix) => {
+                assert.equal(method, 'GET'); return complete.find(item => suffix.endsWith('/' + item.row.id)).raw;
+            }, read: async suffix => suffix === 'app_data/session_revision'
                 ? { data: { revision: fault === 'counter' ? 10 : 9 } } : receipts[Number(suffix.split('/')[1].at(-1))] } };
         return context;
     }

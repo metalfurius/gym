@@ -1,0 +1,174 @@
+{
+  "schemaVersion": 1,
+  "status": "authoring-only-live-NOT-RUN",
+  "base": "cc389d42320ecf6bf11949203505cca06ceb08b0",
+  "branch": "codex/live-qa-full-payload",
+  "worktree": "C:/tmp/gym-live-qa-full-payload",
+  "canonicalization": "SHA-256 of staged Git blob bytes; normal text LF; two exact historical originals -text with CRLF retained",
+  "sourceHashScope": "Manifest excludes its own bytes and post-commit checks to avoid self-reference",
+  "sources": {
+    ".gitattributes": {
+      "sha256": "b9611775c15bf4978fd69939b464066356218a21cec099cd1a11634041e2cdf1",
+      "bytes": 5139
+    },
+    "docs/live-sync-qa.md": {
+      "sha256": "1c75d3771e6b20f24c95d99d3fcc2f4ea5f0b3e9a665b513d33aa1481e4235e8",
+      "bytes": 26911
+    },
+    "scripts/live-sync-qa-browser.mjs": {
+      "sha256": "0c7ba979438fd9b7ac4fa5f8f5c855a8ff12dd30aac804ff1c64766c3bf280c8",
+      "bytes": 42539
+    },
+    "scripts/live-sync-qa-session-proof.mjs": {
+      "sha256": "e89f7bef8e2957a827b2a5ae0fc651b45419bc06e2b48c0101b31e8ee31b309c",
+      "bytes": 13455
+    },
+    "scripts/live-sync-qa.mjs": {
+      "sha256": "472742c19faf0f3edcc49d1cfb39b1cb20af294a8e6c3532de2942ecfdffbcff",
+      "bytes": 74442
+    },
+    "tests/fixtures/live-session-payload-proof.mjs": {
+      "sha256": "e4faefbc98346164f5872aa3b436ce371f1270c42a1bc1d1244fff875fb84756",
+      "bytes": 4359
+    },
+    "tests/unit/live-sync-qa-offline.test.js": {
+      "sha256": "2fa874a375f1e72f4aefbddc30722988d4148d345c37caf87bd678ea518097ea",
+      "bytes": 25829
+    },
+    "tests/unit/live-sync-qa-session-proof.test.js": {
+      "sha256": "4cc2275c47548faacecbe1af9bd5207d8f05e0b400b743d240b0e1a5054d9891",
+      "bytes": 20288
+    }
+  },
+  "artifacts": {
+    "Validation Evidence/2026-11-28-live-qa-full-payload/README.md": {
+      "sha256": "1f5d4bad053d49a549c082f3721733a3a168236ae4477da0122ed4eec2eef37a",
+      "bytes": 5752
+    },
+    "Validation Evidence/2026-11-28-live-qa-full-payload/authoring-checks.json": {
+      "sha256": "ce4dc9d3dd2571014e2cce3ce88ae6475c1f16e8cbbb9e85f689b615949e9646",
+      "bytes": 3239
+    },
+    "Validation Evidence/2026-11-28-live-qa-full-payload/baseline-payload-reproduction.json": {
+      "sha256": "87b6fdb58db15adfad454083d806da63b5c08e0e5b5ddb25664c840f46b2f348",
+      "bytes": 7760
+    },
+    "Validation Evidence/2026-11-28-live-qa-full-payload/baseline-payload-reproduction.txt": {
+      "sha256": "00025c46b290c4a3478ddbc8bfb50c85b78e1c2b3c4af76bbbf1f171a5200dcd",
+      "bytes": 2561
+    },
+    "Validation Evidence/2026-11-28-live-qa-full-payload/baseline-probe-exact.js.txt": {
+      "sha256": "6b3afd77f56d23bf4974aaf99c663fce2455f7db40a78ea342c0e56b9ce44f00",
+      "bytes": 4623
+    },
+    "Validation Evidence/2026-11-28-live-qa-full-payload/focused-results.json": {
+      "sha256": "67ac004cf40d398b2a9992ecae2351c7b0593bd0e156a6343137fa1e20e2f913",
+      "bytes": 99878
+    },
+    "Validation Evidence/2026-11-28-live-qa-full-payload/focused.txt": {
+      "sha256": "bfa58d2ceca25d8bdbf5d6c242180e2dbe16b517916f8fdb8d3cf62ef6d182ab",
+      "bytes": 1791
+    },
+    "Validation Evidence/2026-11-28-live-qa-full-payload/judge-b-original-probe-results.json": {
+      "sha256": "52da02a320d75ec576aaf539ecb4f8df574812969e344fc6924f97c92d5bfadd",
+      "bytes": 11248
+    },
+    "Validation Evidence/2026-11-28-live-qa-full-payload/lint.txt": {
+      "sha256": "5883754197965dbafc4aba0af4c25d95796cb3e70879cf4f15df2bbdc4939a49",
+      "bytes": 78
+    },
+    "Validation Evidence/2026-11-28-live-qa-full-payload/negative-argument.txt": {
+      "sha256": "660104b07d85010293120d92977c63e1ea2960cc569c1935c1742dabce0b8ff9",
+      "bytes": 143
+    },
+    "Validation Evidence/2026-11-28-live-qa-full-payload/negative-missing-mode.txt": {
+      "sha256": "59cd2013738f033f299e7d1c866fe45bcde64d1cde6ca71b70bd55bd9515fb22",
+      "bytes": 251
+    },
+    "Validation Evidence/2026-11-28-live-qa-full-payload/no-skips.txt": {
+      "sha256": "7851ae52a5e4892bd12f1049bf625b89d8ed8c04136e1f28bba44de08d5dfe4c",
+      "bytes": 101
+    },
+    "Validation Evidence/2026-11-28-live-qa-full-payload/release.txt": {
+      "sha256": "c7bf1825c340352e6df47a51fdfe14bce98b87053dd8cb16daed4be094e1d909",
+      "bytes": 186
+    }
+  },
+  "historicalRawSha256": {
+    "Validation Evidence/2026-11-28-live-qa-full-payload/baseline-probe-exact.js.txt": "6b3afd77f56d23bf4974aaf99c663fce2455f7db40a78ea342c0e56b9ce44f00",
+    "Validation Evidence/2026-11-28-live-qa-full-payload/judge-b-original-probe-results.json": "52da02a320d75ec576aaf539ecb4f8df574812969e344fc6924f97c92d5bfadd"
+  },
+  "unchanged": {
+    "scripts/live-sync-qa-protocol.mjs": "768272f3151f26d3ea5a9545877fb92143f1bb128b165135ae57cb25c2d0c785",
+    "scripts/live-sync-qa-scenarios.mjs": "56be850454040bc394eed2c89c251b18425e9fa9c41dd12df19d007ed1f93437",
+    "scripts/live-sync-qa-observations.mjs": "c9bd5e646a7c7095fce3221665d2677ed75a333fdb603f5258555d5bec82c5d2",
+    "scripts/live-sync-qa-artifacts.mjs": "b7e4fec5c8a7314e4eff38ea62dea37f4ad080227a56d70743f5a6a30d3a53e6",
+    "scripts/owned-browser-process.mjs": "8f0d142e33d12f902bda3e8746ec812f2defd7fcc40c9de0216e23245c760076",
+    "scripts/browser-cdp-target.mjs": "237853e664813c3dc440f3ddadd627369f2c5a8b39d929d6114f3f1255edd79f",
+    ".github/workflows/browser-gates.yml": "93669c8f3c758f6f79d481ce2c7bdc52bb2f995063296d70c312265eb562a007",
+    "tests/fixtures/live-sync-qa-phases-949c791.json": "6639b73c75572b5a19c2270d7bfea639f7d48f515a95a8f442b57784f68cdb7f",
+    "package.json": "6eb39010e82fd6313307ad76b0a4ebea72d1690a4b04ccbed29e49feb7fa70fc",
+    "package-lock.json": "4708814f70ffb2a98f999f54c42e7f016edadda6fc2faac40e21d47960ebcadd",
+    "index.html": "58a9cf61da3625d9d992235f7ae32fcd69636f1e9c160e39a5e5bb4c841c01b9",
+    "manifest.json": "faa705b62ceeafa627d09d4c805fa4b7871a2d199ba548b2cce05a4ae7d8094a",
+    "release.json": "f6385db5ba2e3548d23f1a1e2fe5b1ab1327819ba238c3ef6f4dff4f5b16d976",
+    "sw.js": "8632f04188be0aef5577e8a45e8dfaaa1376eda19c4386e4b01327cd5e2c3927",
+    "firestore.rules": "b177634716de15d1d320ffe07f28f2581a6198a57ec7aef8d90ecc9977805504",
+    "firebase.json": "87a5ae2b815c313c7a4926baff5e7ae64cf9e0f57fb58792ceef12e6a9adbd0f"
+  },
+  "preservedSlices": {
+    "scripts/live-sync-qa.mjs:runLiveSync": "851475a8fce098e98eb372e1b62711305c59ad6faf4e33aeb930a312372250fe",
+    "scripts/live-sync-qa.mjs:finalizeQa": "d5377f595501cd9b6f1ca2b827101f8930648a88a75543072806d60455224fea",
+    "scripts/live-sync-qa.mjs:main": "b1dfe7aa51adfb6905c1ee4a1d240b95d2affbffb77917bc15e4f8fe919af7d8",
+    "scripts/live-sync-qa-browser.mjs:start": "ee2792388de8cd55e1730c6d367f2df2f2975f4f53dfda5bd84963e41ad2fa20",
+    "scripts/live-sync-qa-browser.mjs:stop": "5270ee1027c37f29abcef88c2435067aea06f4e4b03b6a395075b0cf25df84f2",
+    "scripts/live-sync-qa-browser.mjs:removeProfile": "be73f162f782963a1a62c8f480ae0f04c078a12f8581e2e981a84b0f330294ec",
+    "scripts/live-sync-qa-browser.mjs:coldOffline": "152171429e6a9aa4d653e3a85b59233f7bc9f0803b871984fd19399a04af4f7b",
+    "scripts/live-sync-qa.mjs:all-cleanup-final-writes-main": "f68161761341eb00d2950895d1ab6d524a31863d7d1164fb4eaf369025b2e8c2",
+    "scripts/live-sync-qa.mjs:auth-preflight-loop-cleanup-writes-main": "93d7d905bb32b0cf838189d913b7dbe135209b69e9929ca53847e01273a81604"
+  },
+  "productSourceAndCacheGraphsUnchanged": true,
+  "originalPhasesPreserved": 47,
+  "totalPhases": 60,
+  "gates": {
+    "suites": 9,
+    "tests": 189,
+    "originalTests": 147,
+    "newTests": 42,
+    "failed": 0,
+    "skipped": 0,
+    "lint10": "PASS zero warnings",
+    "noSkips": "PASS",
+    "syntax": "PASS six modules",
+    "release": "PASS v2.8.6, 75 cached assets, temporary two-build",
+    "negativeCli": "PASS expected exit 1, no services",
+    "stagedWhitespace": "PASS; historical raw CR at EOL declared explicitly"
+  },
+  "historicalFailure": {
+    "originalJudgeBFailedAssertions": 3,
+    "payloadReproductionFailedAssertions": 1,
+    "payloadFalsePositiveReproducedBeforeChange": true,
+    "progressFindingsOutsideScope": 2,
+    "originalResultRetainedWithoutRelabeling": true
+  },
+  "contract": {
+    "independentExpectedEncoder": true,
+    "wholePayloadCopiedAndFrozenBeforeReplay": true,
+    "onlyDocumentTransformation": "sessionData.fechaIso canonical UI milliseconds -> Firestore fecha; every other field/leaf preserved",
+    "unsupportedSerializedSourceValues": "fail closed, never truncate or invent fields",
+    "rawTimestampComparison": "exact epoch seconds plus nine-digit nanos, no Date.parse fraction conversion",
+    "equality": "deepStrictEqual typed trees; typed hashes, never raw JSON stringify numeric equivalence",
+    "verifiesAfterColdAndReplayAndReload": true,
+    "metadataAndImmutableReceiptsVerifiedSeparately": true,
+    "completeOriginalsOnlyInPrivateResultArtifact": true,
+    "unchangedActualWriterRedactorPrivateFdRoundtripTest": true,
+    "boundedCoordinatorProjectionTest": "only IDs/hashes/queue metadata, <4096 bytes"
+  },
+  "live": {
+    "executed": false,
+    "accountsOrServicesOrCredentialsUsed": false,
+    "twoNewExactCandidateReviewsRequired": true,
+    "paired60PhaseWindowsUbuntuExecutionRequired": true,
+    "suppliesPhoneIosInstalledPwaAcceptance": false
+  }
+}

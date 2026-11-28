@@ -1,0 +1,4 @@
+$ node scripts/live-sync-qa.mjs --bogus
+{"status":"failed","phase":"guard-or-final-artifact","error":"QA_INVALID_ARGUMENTS"}
+
+Observed exit: 1

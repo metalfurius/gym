@@ -1,0 +1,5 @@
+$ node scripts/release-integrity.mjs --two-build
+[release-integrity] two-build check passed: v2.8.6 -> v2.8.7
+[release-integrity] verified v2.8.6 with 75 cached assets
+
+Observed exit: 0

@@ -75,3 +75,7 @@ firestore.rules text eol=lf
 "Validation Evidence/2026-11-28-weekly-offline-resolution/**/*.mjs" text eol=lf
 "Validation Evidence/2026-11-28-weekly-offline-resolution/**/*.png" -text
 "Validation Evidence/2026-11-28-objective2-integration/**/*.json" text eol=lf
+"Validation Evidence/2026-11-28-live-qa-full-payload/**" text eol=lf
+# Preserve the original rejected-candidate probe/result bytes, including CRLF.
+"Validation Evidence/2026-11-28-live-qa-full-payload/baseline-probe-exact.js.txt" -text whitespace=cr-at-eol
+"Validation Evidence/2026-11-28-live-qa-full-payload/judge-b-original-probe-results.json" -text whitespace=cr-at-eol

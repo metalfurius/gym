@@ -1,0 +1,30 @@
+(node:11720) ExperimentalWarning: VM Modules is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+FAIL tests/unit/acceptance-b-payload-proof.baseline.test.js
+  acceptance B original offline payload integrity
+    × rejects a server payload whose bodyweight differs from the durable queued payload (40 ms)
+
+  ● acceptance B original offline payload integrity › rejects a server payload whose bodyweight differs from the durable queued payload
+
+    expect(received).rejects.toThrow()
+
+    Received promise resolved instead of rejected
+    Resolved to value: {"exactlyOnceAfterReconnectAndReload": true, "receipts": [{"originalEnqueueTimestamp": 1234, "originalFechaIso": "2026-12-11T12:00:01.000Z", "queueId": "queue-0", "receiptHash": "329882ea6c76bdcdbbe2f4e12c9680b3f06c30579daeeec5dc2cdaea91a72546", "receiptRevision": 8, "sessionId": "session-0"}, {"originalEnqueueTimestamp": 1235, "originalFechaIso": "2026-12-11T12:04:00.000Z", "queueId": "queue-1", "receiptHash": "abd1d2015518e9cb90def9944017348f1dcfdfdd9d8bc1518bc8002ac04b0b13", "receiptRevision": 9, "sessionId": "session-1"}], "records": [{"calendarIso": "2026-12-11T12:00:01.000Z", "dataHash": "03450e0928abc11d472d9248efa304ed99e982d3213ad0fbcb5369b789acbf19", "id": "session-0", "index": 0, "label": "Codex QA cf48819b-2ba4-4bf3-aad3-9ab04ece07cc", "reps": 8, "weight": 50.5}, {"calendarIso": "2026-12-11T12:04:00.000Z", "dataHash": "2d093f06cf015c52db52ffe9d90c4d858433540cc954a6cc7f61abbccd69242c", "id": "session-1", "label": "QA cf48819b-2ba4-4bf3-aad3-9ab04ece07cc 4", "noteMarker": "codexLiveQaRun:cf48819b-2ba4-4bf3-aad3-9ab04ece07cc:4"}]}
+
+      66 |             verifyOwnedSet:async()=>({all:rows,own:rows}),api:{read:async suffix=>suffix==='app_data/session_revision'
+      67 |                 ?{data:{revision:9}}:receipts[Number(suffix.split('/')[1].at(-1))]}};
+    > 68 |         await expect(productionFunction('replayOfflineSessionPair',context)()).rejects.toThrow();
+         |               ^
+      69 |     });
+      70 | });
+      71 |
+
+      at expect (node_modules/expect/build/index.js:2116:15)
+      at Object.<anonymous> (tests/unit/acceptance-b-payload-proof.baseline.test.js:68:15)
+
+Test Suites: 1 failed, 1 total
+Tests:       1 failed, 1 total
+Snapshots:   0 total
+Time:        0.435 s
+Ran all test suites within paths "tests/unit/acceptance-b-payload-proof.baseline.test.js".
+Test results written to: Validation Evidence\2026-11-28-live-qa-full-payload\baseline-payload-reproduction.json

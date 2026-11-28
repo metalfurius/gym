@@ -9,6 +9,7 @@ import { spawnOwnedBrowser } from './owned-browser-process.mjs';
 import { connectOwnedChromium } from './browser-cdp-target.mjs';
 import { PRIMARY_UID, OTHER_UID, PROJECT, CLOCK_INITIAL, digest, until, canonical } from './live-sync-qa-protocol.mjs';
 import { CommitObservation } from './live-sync-qa-observations.mjs';
+import { sessionProofCodec, sealSessionIntent } from './live-sync-qa-session-proof.mjs';
 
 const mime = {
     '.html': 'text/html; charset=utf-8',
@@ -45,6 +46,7 @@ export function verifyOfflineSessionPair(rows, captureIso, quickLogIso) {
         assert(typeof row.sessionId === 'string' && /^[\w-]+$/.test(row.sessionId), 'QA_OFFLINE_SESSION_ID_REQUIRED');
         assert.equal(row.sessionFechaIso, index ? quickLogIso : captureIso, 'QA_OFFLINE_SESSION_DATE_CHANGED');
         assert(/^[a-f\d]{64}$/.test(row.sessionPayloadHash || ''), 'QA_OFFLINE_SESSION_PAYLOAD_PROOF_REQUIRED');
+        assert(/^[a-f\d]{64}$/.test(row.sessionExpectedHash || ''), 'QA_OFFLINE_SESSION_EXPECTED_PROOF_REQUIRED');
         assert(Number.isFinite(row.timestamp), 'QA_OFFLINE_SESSION_ENQUEUE_TIMESTAMP_REQUIRED');
     }
     return rows;
@@ -384,6 +386,19 @@ export class QaBrowser {
             const state=await q.outbox.read();return ${JSON.stringify(ids)}.map(id=>({id,
                 outcome:state.acknowledgements.get(id)||null,pending:state.entries.some(entry=>entry.id===id)}));})()`);
     }
+    async captureSessionIntents(ids) {
+        assert(ids.length === 2 && new Set(ids).size === 2 && ids.every(id => /^[\w-]+$/.test(id)), 'QA_SESSION_CAPTURE_IDS');
+        const captured = await this.client.evaluate(`(async()=>{const {offlineManager:q}=await import('./js/utils/offline-manager.js');
+            const state=await q.outbox.read();const codec=(${sessionProofCodec.toString()})();
+            return ${JSON.stringify(ids)}.map(id=>codec.capture(state.intents.get(id),${JSON.stringify(PRIMARY_UID)}));})()`);
+        const state = await this.snapshot();
+        assert(state.verified && !state.staged && !state.unknown && !state.pendingAcks && !state.online, 'QA_SESSION_CAPTURE_DURABLE_OFFLINE');
+        return Object.freeze(captured.map(copy => {
+            const metadata = state.queue.find(entry => entry.id === copy.queueId);
+            assert(metadata, 'QA_SESSION_CAPTURE_METADATA');
+            return sealSessionIntent(copy, metadata, PRIMARY_UID);
+        }));
+    }
     async clockAt(value) {
         assert(Number.isFinite(Date.parse(value)), 'QA_INVALID_CALENDAR_CLOCK');
         this.clock = value;
@@ -488,16 +503,17 @@ export class QaBrowser {
             const idbRows=await localFirstCache.getAllFromIndexedDb('offline:journal:v3:batch:');
             const idbJournalHash=[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(JSON.stringify(idbRows))))].map(b=>b.toString(16).padStart(2,'0')).join('');
             const owner=uid===${JSON.stringify(PRIMARY_UID)}?'primary':uid===${JSON.stringify(OTHER_UID)}?'other':uid?'unexpected':null;
-            const sorted=value=>value&&typeof value==='object'&&!Array.isArray(value)?Object.fromEntries(Object.keys(value).sort().map(k=>[k,sorted(value[k])])):Array.isArray(value)?value.map(sorted):value;
-            const queue=await Promise.all(q.pendingOperations.map(async e=>({id:e.id,type:e.descriptor?.type,owner:e.descriptor?.payload?.userId===${JSON.stringify(PRIMARY_UID)}?'primary':'other',
+            const proofCodec=(${sessionProofCodec.toString()})();
+            const proofHash=async tree=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(JSON.stringify(tree))))].map(b=>b.toString(16).padStart(2,'0')).join('');
+            const queue=await Promise.all(q.pendingOperations.map(async e=>{const proof=['session.save','quicklog.save'].includes(e.descriptor?.type)&&e.descriptor?.payload?.userId===${JSON.stringify(PRIMARY_UID)}?proofCodec.capture(e,${JSON.stringify(PRIMARY_UID)}):null;return {id:e.id,type:e.descriptor?.type,owner:e.descriptor?.payload?.userId===${JSON.stringify(PRIMARY_UID)}?'primary':'other',
                 status:e.status||'pending',timestamp:e.timestamp,operationId:e.descriptor?.payload?.operationId||null,weekKey:e.descriptor?.payload?.weekKey||null,
                 updatedAtIso:e.descriptor?.payload?.updatedAtIso||null,target:e.descriptor?.payload?.weekRecord?.targetSessions??null,
                 baseRevision:e.descriptor?.payload?.baseRevision??null,baseOperationId:e.descriptor?.payload?.baseOperationId||null,
                 sessionId:e.descriptor?.payload?.sessionId||null,
                 observedWeeklyConflictIds:e.descriptor?.observedWeeklyConflictIds||[],
                 sessionFechaIso:e.descriptor?.payload?.sessionData?.fechaIso||null,
-                sessionPayloadHash:['session.save','quicklog.save'].includes(e.descriptor?.type)?[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(JSON.stringify(sorted(e.descriptor.payload)))))].map(b=>b.toString(16).padStart(2,'0')).join(''):null,
-                predecessorIds:e.predecessorIds||[],semanticDependencyIds:e.semanticDependencyIds||[]})));
+                sessionPayloadHash:proof?await proofHash(proof.payload):null,sessionExpectedHash:proof?await proofHash(proof.expectedServer):null,
+                predecessorIds:e.predecessorIds||[],semanticDependencyIds:e.semanticDependencyIds||[]};}));
             return {owner,project:auth.app.options.projectId,online:navigator.onLine,clock:globalThis.__GYM_WEEKLY_TARGET_NOW_ISO,
                 revision:document.querySelector('meta[name="gym-release-revision"]').content,controller:!!navigator.serviceWorker.controller,
                 target:Number(document.getElementById('weekly-target-days-select').value),visiblePending:q.getPendingCount(),conflicts:q.getConflictCount(),
@@ -611,7 +627,8 @@ export class QaBrowser {
             && !value.staged && !value.unknown && !value.pendingAcks, 'offline-strength-and-quicklog-durable');
         await this.waitPage('!document.getElementById("quick-log-save-btn").disabled', 'offline-quicklog-terminal-ui');
         verifyOfflineSessionPair(state.queue, capture.calendarIso, quickLogIso);
-        return { queued: state.queue, captureIso: capture.calendarIso, quickLogIso };
+        const intentProofs = await this.captureSessionIntents(state.queue.map(entry => entry.id));
+        return { queued: state.queue, captureIso: capture.calendarIso, quickLogIso, intentProofs };
     }
     async historyIds({ allowEmpty = false } = {}) {
         await this.closeSettings();

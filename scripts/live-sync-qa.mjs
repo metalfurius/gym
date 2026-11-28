@@ -28,6 +28,7 @@ import {
 import { liveSyncPhases } from './live-sync-qa-scenarios.mjs';
 import { coordinateOnlineOverlap } from './live-sync-qa-observations.mjs';
 import { createQaArtifacts } from './live-sync-qa-artifacts.mjs';
+import { verifySessionDocument, verifySessionIntentReference, inspectSessionDocument } from './live-sync-qa-session-proof.mjs';
 
 const ROOT = fileURLToPath(new URL('../', import.meta.url));
 const PREFERENCES = 'app_data/user_preferences';
@@ -301,6 +302,11 @@ async function runWithArtifacts(options, credentials, candidate, artifacts) {
         for (const entry of own) {
             const original = manifest.records.find(item => item.id === entry.id);
             assert(original && digest(entry.data) === original.dataHash, 'QA_CREATED_SESSION_CHANGED');
+            if (original.expectedServerHash && !offline) {
+                const raw = await api.request('GET', `users/${PRIMARY_UID}/sesiones_entrenamiento/${entry.id}`);
+                const proof = inspectSessionDocument(raw, entry.id, { project: PROJECT, ownerId: PRIMARY_UID });
+                assert.equal(proof.dataHash, original.expectedServerHash, 'QA_SESSION_SURFACE_ORIGINAL_PAYLOAD_CHANGED');
+            }
             if (manifest.captures.some(item => item.id === entry.id) || entry.id === manifest.sentinelId
                 || manifest.offlineQueuedIds?.includes(entry.id)) {
                 details.push(await browser.detail(original));
@@ -496,16 +502,26 @@ async function runWithArtifacts(options, credentials, candidate, artifacts) {
             capture: captureFixtures(options)[0], runId: options.runId,
             currentCalendarIso: options.currentCalendarIso, currentDateKey: options.currentDateKey });
         local.offlineSessionPair = pair;
+        // Full immutable expectation stays in the existing private local result
+        // artifact, never in the remotely coordinated phase/action document.
+        record.originalOfflineIntentProofs = pair.intentProofs;
         const ids = pair.queued.map(entry => entry.sessionId);
         assert.equal(new Set(ids).size, 2);
         createdSessions.push(...ids);
         assert.equal(digest(await api.sessions()), digest(before), 'QA_OFFLINE_SAVE_REACHED_SERVER');
         for (const id of ids) assert.equal(await api.read(`sesiones_entrenamiento/${id}`, true), null, 'QA_OFFLINE_SESSION_ALREADY_ON_SERVER');
-        return { ...pair, noServerSessionCreatedOffline: true };
+        return { queued: pair.queued, captureIso: pair.captureIso, quickLogIso: pair.quickLogIso,
+            originalIntentProofs: pair.intentProofs.map(proof => ({ queueId: proof.queueId, sessionId: proof.sessionId,
+                payloadHash: proof.payloadHash, expectedServerHash: proof.expectedServerHash })),
+            noServerSessionCreatedOffline: true };
     }
     async function replayOfflineSessionPair() {
         const pair = local.offlineSessionPair;
         assert(pair?.queued?.length === 2, 'QA_OFFLINE_PAIR_NOT_STAGED');
+        assert(Array.isArray(pair.intentProofs) && Object.isFrozen(pair.intentProofs) && pair.intentProofs.length === 2, 'QA_SESSION_ORIGINAL_PROOFS_REQUIRED');
+        for (const intent of pair.queued) {
+            verifySessionIntentReference(pair.intentProofs.find(proof => proof.queueId === intent.id), intent, PRIMARY_UID);
+        }
         await browser.network(false);
         const rows = await until(async () => {
             const { all, own } = await verifyOwnedSet();
@@ -517,12 +533,15 @@ async function runWithArtifacts(options, credentials, candidate, artifacts) {
         for (const [index, intent] of pair.queued.entries()) {
             const saved = rows.find(entry => entry.id === intent.sessionId);
             assert(saved && ownsSession(saved.data, options.runId), 'QA_OFFLINE_REPLAY_OWNER_OR_ID');
-            assert.equal(Date.parse(saved.data.fecha.$timestamp), Date.parse(intent.sessionFechaIso), 'QA_OFFLINE_REPLAY_ORIGINAL_DATE');
+            const originalProof = pair.intentProofs.find(proof => proof.queueId === intent.id);
+            const raw = await api.request('GET', `users/${PRIMARY_UID}/sesiones_entrenamiento/${intent.sessionId}`);
+            const verified = verifySessionDocument(originalProof, raw, { project: PROJECT, ownerId: PRIMARY_UID });
             const receipt = await api.read(`session_mutations/${intent.sessionId}/receipts/create`);
             assert.deepEqual(receipt.data, { sessionId: intent.sessionId, kind: 'create', changed: true,
                 revision: local.offlineSessionRevision + index + 1 }, 'QA_OFFLINE_CREATE_RECEIPT_OR_ORDER');
             const original = { id: saved.id, label: saved.data.nombreEntrenamiento,
-                calendarIso: saved.data.fecha.$timestamp, dataHash: digest(saved.data) };
+                calendarIso: intent.sessionFechaIso, dataHash: digest(saved.data),
+                queuedPayloadHash: originalProof.payloadHash, expectedServerHash: originalProof.expectedServerHash };
             if (index === 0) {
                 const fixture = captureFixtures(options)[0];
                 assert.equal(original.label, `Codex QA ${options.runId}`);
@@ -536,13 +555,22 @@ async function runWithArtifacts(options, credentials, candidate, artifacts) {
             }
             records.push(original);
             proof.push({ sessionId: intent.sessionId, queueId: intent.id, originalFechaIso: intent.sessionFechaIso,
-                originalEnqueueTimestamp: intent.timestamp, receiptHash: digest(receipt), receiptRevision: receipt.data.revision });
+                originalEnqueueTimestamp: intent.timestamp, receiptHash: digest(receipt), receiptRevision: receipt.data.revision,
+                originalPayloadHash: originalProof.payloadHash, expectedServerHash: originalProof.expectedServerHash,
+                verifiedServerHash: verified.dataHash, serverMetadataHash: verified.metadataHash });
         }
         assert.equal((await api.read('app_data/session_revision')).data.revision, local.offlineSessionRevision + 2, 'QA_OFFLINE_REPLAY_COUNTER_NOT_EXACTLY_TWO');
-        pair.records = records; pair.captures = [records[0]]; pair.replayed = true; pair.receipts = proof;
+        pair.records = records; pair.captures = [records[0]]; pair.receipts = proof;
         await browser.reload(); await browser.stableEmpty();
         assert.equal((await verifyOwnedSet()).own.length, 2, 'QA_OFFLINE_RELOAD_DUPLICATED_SESSION');
-        for (const receipt of proof) assert.equal(digest(await api.read(`session_mutations/${receipt.sessionId}/receipts/create`)), receipt.receiptHash, 'QA_OFFLINE_REPLAY_RECEIPT_CHANGED');
+        for (const receipt of proof) {
+            assert.equal(digest(await api.read(`session_mutations/${receipt.sessionId}/receipts/create`)), receipt.receiptHash, 'QA_OFFLINE_REPLAY_RECEIPT_CHANGED');
+            const raw = await api.request('GET', `users/${PRIMARY_UID}/sesiones_entrenamiento/${receipt.sessionId}`);
+            const verified = verifySessionDocument(pair.intentProofs.find(item => item.sessionId === receipt.sessionId), raw,
+                { project: PROJECT, ownerId: PRIMARY_UID });
+            assert.equal(verified.metadataHash, receipt.serverMetadataHash, 'QA_SESSION_SERVER_METADATA_CHANGED');
+        }
+        pair.replayed = true;
         return { records, receipts: proof, exactlyOnceAfterReconnectAndReload: true };
     }
     async function mixedEvidence() {

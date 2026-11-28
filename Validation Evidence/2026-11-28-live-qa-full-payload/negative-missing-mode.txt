@@ -1,0 +1,4 @@
+$ node scripts/live-sync-qa.mjs --role A --run-id cf48819b-2ba4-4bf3-aad3-9ab04ece07cc --expected-sha cc389d42320ecf6bf11949203505cca06ceb08b0
+{"status":"failed","phase":"guard-or-final-artifact","error":"QA_EXPLICIT_MODE_REQUIRED"}
+
+Observed exit: 1
