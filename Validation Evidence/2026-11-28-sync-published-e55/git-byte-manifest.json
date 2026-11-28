@@ -1,0 +1,253 @@
+{
+  "basis": "Git index buffers before this manifest, no self-reference; historical scripts have an additional .txt suffix with exact bytes retained",
+  "files": [
+    {
+      "path": "README.md",
+      "bytes": 1595,
+      "gitSha256": "f1951da984b10e9f1f1bb19e39515ea8d8e88fe475d87a8f718766c4eba07129",
+      "originalRawSha256": null,
+      "originalFileName": null,
+      "conversion": "generated repository record"
+    },
+    {
+      "path": "checks/codeql-source.json",
+      "bytes": 760,
+      "gitSha256": "7283a3ca3f48f71e7cfe5c932002acbbb868a7635b821d37a0e0082fe528d97b",
+      "originalRawSha256": "5ab858f71630d4a1fe3adf6e56f9bc6883d1782251b557d38a4e4e3b0c5fa2f2",
+      "originalFileName": null,
+      "conversion": "Git text CRLF to LF; BOM retained"
+    },
+    {
+      "path": "checks/required16.json",
+      "bytes": 2282,
+      "gitSha256": "d183e065f7ef6da78f547be5aec9df20be9230152906dffb52370dc5decf11d2",
+      "originalRawSha256": "960048f3eaec23e383dd01d4d47029d912e9da6506972e43878bd68f25311b9d",
+      "originalFileName": null,
+      "conversion": "Git text CRLF to LF; BOM retained"
+    },
+    {
+      "path": "checks/root-gate-state.json",
+      "bytes": 1997,
+      "gitSha256": "7e5b89b11676e20842da5ee0df90965c878364c1cce52e71ceb51027fd5e806d",
+      "originalRawSha256": "c5261d8fcf33199b57c87c1390b0f126271bd9a0a1d77e27c0c151ffe07c6cd3",
+      "originalFileName": null,
+      "conversion": "Git text CRLF to LF; BOM retained"
+    },
+    {
+      "path": "original-byte-manifest.json",
+      "bytes": 5589,
+      "gitSha256": "768083e9d70c4dfd013c93f4e0049749fd54be6d66a83a7f918ac3f0549b93ff",
+      "originalRawSha256": null,
+      "originalFileName": null,
+      "conversion": "generated repository record"
+    },
+    {
+      "path": "production/artifact-metadata.json",
+      "bytes": 765,
+      "gitSha256": "4f6fec1340e2b1da87c14c92aac6d4ec7c9b800c8e8ae00a07f758a3256b65f7",
+      "originalRawSha256": "b9dbf7dc89544ec02ab36de455019e16a3b68ca3fa534dc68be70b3b782529db",
+      "originalFileName": null,
+      "conversion": "Git text CRLF to LF; BOM retained"
+    },
+    {
+      "path": "production/artifact.zip",
+      "bytes": 16384,
+      "gitSha256": "87eef463883d56a2f1f985fed531ad0f7a1a21c325602ad81ea635bdb37570a5",
+      "originalRawSha256": "87eef463883d56a2f1f985fed531ad0f7a1a21c325602ad81ea635bdb37570a5",
+      "originalFileName": null,
+      "conversion": "exact original bytes"
+    },
+    {
+      "path": "production/evidence/production-release-smoke.json",
+      "bytes": 162416,
+      "gitSha256": "ac6d05bd467b953e6f41f6bdd8a21df0e440becaa10f82c6c40490bae1425d5f",
+      "originalRawSha256": "ac6d05bd467b953e6f41f6bdd8a21df0e440becaa10f82c6c40490bae1425d5f",
+      "originalFileName": null,
+      "conversion": "exact original bytes"
+    },
+    {
+      "path": "production/root-verification.json",
+      "bytes": 1126,
+      "gitSha256": "bc51711443350d66241033ce9fb590ac28892176b735a25116ee8a6182389525",
+      "originalRawSha256": "bc51711443350d66241033ce9fb590ac28892176b735a25116ee8a6182389525",
+      "originalFileName": null,
+      "conversion": "exact original bytes"
+    },
+    {
+      "path": "real60/A/result.json",
+      "bytes": 359645,
+      "gitSha256": "b03740d54ac10f6391f599795986712111d905bd5e9e22946408a10067220372",
+      "originalRawSha256": "b03740d54ac10f6391f599795986712111d905bd5e9e22946408a10067220372",
+      "originalFileName": null,
+      "conversion": "exact original bytes"
+    },
+    {
+      "path": "real60/A/trace.json",
+      "bytes": 5717490,
+      "gitSha256": "9fe1c6efde5f9f83d4f71e3b102e379b0a0e5fe656956399a2e031d92fee4b38",
+      "originalRawSha256": "9fe1c6efde5f9f83d4f71e3b102e379b0a0e5fe656956399a2e031d92fee4b38",
+      "originalFileName": null,
+      "conversion": "exact original bytes"
+    },
+    {
+      "path": "real60/B-artifact-metadata.json",
+      "bytes": 776,
+      "gitSha256": "8ad70c2d125059cf20a461fce169b8cd77a98f4aea3d1e9d82fe3fabcfaa6515",
+      "originalRawSha256": "8c951499050fbab14d5724d4d3c3138dd5c1823b1bd3277a81021e6a1d6588e3",
+      "originalFileName": null,
+      "conversion": "Git text CRLF to LF; BOM retained"
+    },
+    {
+      "path": "real60/B-artifact.zip",
+      "bytes": 185552,
+      "gitSha256": "41ba8e70db6b7066b4b40017777a2301abb82ea8d82673a270f9bc9f6deeafa1",
+      "originalRawSha256": "41ba8e70db6b7066b4b40017777a2301abb82ea8d82673a270f9bc9f6deeafa1",
+      "originalFileName": null,
+      "conversion": "exact original bytes"
+    },
+    {
+      "path": "real60/B-remote/browser-install.json",
+      "bytes": 596,
+      "gitSha256": "88dfebe370eb9ddb72b69e247e323c6f3a9b8170ea68285b2f846d0518c52b70",
+      "originalRawSha256": "88dfebe370eb9ddb72b69e247e323c6f3a9b8170ea68285b2f846d0518c52b70",
+      "originalFileName": null,
+      "conversion": "exact original bytes"
+    },
+    {
+      "path": "real60/B-remote/role-B/result.json",
+      "bytes": 277325,
+      "gitSha256": "74dc8fe8f54aed22a3955f90cfce9a1a636bdf9cd9d3be9f6216d18b44ce5422",
+      "originalRawSha256": "74dc8fe8f54aed22a3955f90cfce9a1a636bdf9cd9d3be9f6216d18b44ce5422",
+      "originalFileName": null,
+      "conversion": "exact original bytes"
+    },
+    {
+      "path": "real60/B-remote/role-B/trace.json",
+      "bytes": 4943767,
+      "gitSha256": "412abd418b1d325b0b46649c556f4e27dd70a04db519c0cd8b65427b83be9c9b",
+      "originalRawSha256": "412abd418b1d325b0b46649c556f4e27dd70a04db519c0cd8b65427b83be9c9b",
+      "originalFileName": null,
+      "conversion": "exact original bytes"
+    },
+    {
+      "path": "real60/B-remote/sandbox-helper.json",
+      "bytes": 1086,
+      "gitSha256": "272d063951dc433da296cebb4a47f5a4ea5ff679c577f76e10775eb1cc7276b6",
+      "originalRawSha256": "272d063951dc433da296cebb4a47f5a4ea5ff679c577f76e10775eb1cc7276b6",
+      "originalFileName": null,
+      "conversion": "exact original bytes"
+    },
+    {
+      "path": "real60/acceptance-packet.json",
+      "bytes": 3351,
+      "gitSha256": "c8db491544132b96080186e60bc70fbcf60b5dc5c530da708100dcdb10ab555d",
+      "originalRawSha256": "c8db491544132b96080186e60bc70fbcf60b5dc5c530da708100dcdb10ab555d",
+      "originalFileName": null,
+      "conversion": "exact original bytes"
+    },
+    {
+      "path": "real60/github-final-run.json",
+      "bytes": 22069,
+      "gitSha256": "0a975cd768874631ec3f3548087cc4cfc3e2afbd3140c675104cf757d174ea41",
+      "originalRawSha256": "bd5d68851aa79cd96a3a4b1937a9b39a7e3f10a07f0557458febdfb09e430e19",
+      "originalFileName": null,
+      "conversion": "Git text CRLF to LF; BOM retained"
+    },
+    {
+      "path": "real60/paired-summary.json",
+      "bytes": 6797,
+      "gitSha256": "46bb32d1933cb964c2d9fcbe2ee5ad88a9f384c0fd5f1996d614e4cdff16a243",
+      "originalRawSha256": "46bb32d1933cb964c2d9fcbe2ee5ad88a9f384c0fd5f1996d614e4cdff16a243",
+      "originalFileName": null,
+      "conversion": "exact original bytes"
+    },
+    {
+      "path": "real60/post-run-server-readback.json",
+      "bytes": 1695,
+      "gitSha256": "97c4fa8eb8917f4694f77bf23108a0ff19dbd12ba09d30e900a8cc88731569fd",
+      "originalRawSha256": "97c4fa8eb8917f4694f77bf23108a0ff19dbd12ba09d30e900a8cc88731569fd",
+      "originalFileName": null,
+      "conversion": "exact original bytes"
+    },
+    {
+      "path": "real60/preflight-server-readback.json",
+      "bytes": 1759,
+      "gitSha256": "48d5b599d39ef8c90e0936afd1482fd0688a766ecaa113ccce7de17a2fd356ef",
+      "originalRawSha256": "48d5b599d39ef8c90e0936afd1482fd0688a766ecaa113ccce7de17a2fd356ef",
+      "originalFileName": null,
+      "conversion": "exact original bytes"
+    },
+    {
+      "path": "real60/root-verification-attempt1.txt",
+      "bytes": 505,
+      "gitSha256": "c7cce5c7e5a8ae6ffc5423de6ccd706064bdde536cf138854b402f2c9d985648",
+      "originalRawSha256": "c0524c5126c1612ac221e0bb3229cc9657249435cf7292ec60f3b5bf2268ed06",
+      "originalFileName": null,
+      "conversion": "Git text CRLF to LF; BOM retained"
+    },
+    {
+      "path": "real60/root-verification-correction.json",
+      "bytes": 456,
+      "gitSha256": "6c5655b759f66665fd8f16caf6922c40376b308bbddc6ece7a42d6c0f9baf953",
+      "originalRawSha256": "6c5655b759f66665fd8f16caf6922c40376b308bbddc6ece7a42d6c0f9baf953",
+      "originalFileName": null,
+      "conversion": "exact original bytes"
+    },
+    {
+      "path": "real60/verify-paired-attempt1.mjs.txt",
+      "bytes": 7055,
+      "gitSha256": "42e1f9e8960e0b3138f47407e2162b7dee812667b9e9bbc8b6210220a25d8ddd",
+      "originalRawSha256": "42e1f9e8960e0b3138f47407e2162b7dee812667b9e9bbc8b6210220a25d8ddd",
+      "originalFileName": "real60/verify-paired-attempt1.mjs",
+      "conversion": "exact original bytes"
+    },
+    {
+      "path": "real60/verify-paired.mjs.txt",
+      "bytes": 7142,
+      "gitSha256": "b2b827a3b58f4162c5767fc4d1b5a349e8d1559b319bec7e7b36158dde3156bd",
+      "originalRawSha256": "b2b827a3b58f4162c5767fc4d1b5a349e8d1559b319bec7e7b36158dde3156bd",
+      "originalFileName": "real60/verify-paired.mjs",
+      "conversion": "exact original bytes"
+    },
+    {
+      "path": "reviews/a-final.json",
+      "bytes": 9438,
+      "gitSha256": "a57e2601f7c25a2d3bae4a7522a92ac4a8a8f794fe3fd5f71a16cf80ffb8bde5",
+      "originalRawSha256": "a57e2601f7c25a2d3bae4a7522a92ac4a8a8f794fe3fd5f71a16cf80ffb8bde5",
+      "originalFileName": null,
+      "conversion": "exact original bytes"
+    },
+    {
+      "path": "reviews/a-phase1.json",
+      "bytes": 7245,
+      "gitSha256": "a60e0fed1893322a0f6a5ce8457fdff56df704f5cbc25a3cea367b1336b76758",
+      "originalRawSha256": "a60e0fed1893322a0f6a5ce8457fdff56df704f5cbc25a3cea367b1336b76758",
+      "originalFileName": null,
+      "conversion": "exact original bytes"
+    },
+    {
+      "path": "reviews/b-final.json",
+      "bytes": 7405,
+      "gitSha256": "ae638ac70ff8eb77ec10bd484aab02c1fd8432ce08592b2ad25676c26b7765f8",
+      "originalRawSha256": "aaebf93e9c4e345534736f3bc47463c5c15cb6e30264f39d11ee7b7dda425da4",
+      "originalFileName": null,
+      "conversion": "Git text CRLF to LF; BOM retained"
+    },
+    {
+      "path": "reviews/b-phase1.json",
+      "bytes": 8155,
+      "gitSha256": "1c90b8371516c7b2605185e36c5350a53288b0329d370223fe579d472b87aeda",
+      "originalRawSha256": "528b9193715e670ceca98ca2597a0ce167d4a33f2d2057141ab5748ee6a07462",
+      "originalFileName": null,
+      "conversion": "Git text CRLF to LF; BOM retained"
+    },
+    {
+      "path": "reviews/two-final-approvals.json",
+      "bytes": 899,
+      "gitSha256": "922a79b9960eee18c696427dec0a73fd83f840216d412df99f1da738992de9fc",
+      "originalRawSha256": "922a79b9960eee18c696427dec0a73fd83f840216d412df99f1da738992de9fc",
+      "originalFileName": null,
+      "conversion": "exact original bytes"
+    }
+  ]
+}

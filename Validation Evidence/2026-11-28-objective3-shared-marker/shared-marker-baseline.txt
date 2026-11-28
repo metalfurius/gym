@@ -1,0 +1,13 @@
+FAIL tests/unit/daily-hub-shared-marker.test.js
+  ● Test suite failed to run
+
+    ENOENT: no such file or directory, open 'C:\tmp\gym-hub-shared-generation\tests\unit\daily-hub-shared-marker.test.js'
+
+      at runTestInternal (node_modules/jest-runner/build/index.js:129:27)
+
+Test Suites: 1 failed, 1 total
+Tests:       0 total
+Snapshots:   0 total
+Time:        0.063 s
+Ran all test suites within paths "tests/unit/daily-hub-shared-marker.test.js".
+Test results written to: ..\gym-root-objective3-port-2026-11-28\shared-marker-baseline.json

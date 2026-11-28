@@ -1,0 +1,173 @@
+{
+  "status": "local-checks-passed-objective-open",
+  "measurementBase": "353d569152a7aa20b1df06ec566d0da34e6d5755",
+  "measuredParentHead": "19be874b23965e883f0fce93ed521d13de8f7a10",
+  "node": "v24.12.0",
+  "platform": "win32",
+  "versions": {
+    "eslint": "10.15.0",
+    "jest": "30.5.2",
+    "jest-environment-jsdom": "30.5.2"
+  },
+  "version": "2.8.6",
+  "cachedAssets": 76,
+  "commands": [
+    {
+      "command": "npm ci",
+      "exit": 0
+    },
+    {
+      "command": "npm run lint:ratchet",
+      "exit": 0
+    },
+    {
+      "command": "npm run test:no-skips",
+      "exit": 0
+    },
+    {
+      "command": "focused Hub/cache/V3 Jest suites",
+      "exit": 0,
+      "suites": 5,
+      "tests": 118
+    },
+    {
+      "command": "node tests/fixtures/daily-hub-multiple-pending-probe.mjs",
+      "exit": 0,
+      "observed": {
+        "renderedSessions": 1,
+        "durable": false,
+        "canFinalize": false,
+        "persisted": false,
+        "readError": "cache/persistence-unavailable"
+      }
+    },
+    {
+      "command": "measure-daily-hub --baseline 353d569...",
+      "exit": 0
+    },
+    {
+      "command": "measure-daily-hub candidate",
+      "exit": 0
+    },
+    {
+      "command": "compare-daily-hub-measurements",
+      "exit": 0
+    },
+    {
+      "command": "npm run test:coverage:gate",
+      "exit": 0,
+      "suites": 76,
+      "tests": 1134,
+      "coverage": {
+        "lines": {
+          "total": 6389,
+          "covered": 5340,
+          "skipped": 0,
+          "pct": 83.58
+        },
+        "statements": {
+          "total": 7389,
+          "covered": 5991,
+          "skipped": 0,
+          "pct": 81.07
+        },
+        "functions": {
+          "total": 1096,
+          "covered": 962,
+          "skipped": 0,
+          "pct": 87.77
+        },
+        "branches": {
+          "total": 5454,
+          "covered": 3906,
+          "skipped": 0,
+          "pct": 71.61
+        },
+        "branchesTrue": {
+          "total": 0,
+          "covered": 0,
+          "skipped": 0,
+          "pct": 100
+        }
+      }
+    },
+    {
+      "command": "npm run test:app",
+      "exit": 0,
+      "suites": 6,
+      "tests": 6
+    },
+    {
+      "command": "npm run test:app:offline",
+      "exit": 0,
+      "suites": 2,
+      "tests": 2
+    },
+    {
+      "command": "npm run test:e2e:daily-hub",
+      "exit": 0,
+      "status": "passed"
+    },
+    {
+      "command": "npm run test:e2e:daily-hub:negative",
+      "exit": 0,
+      "verification": {
+        "status": "passed",
+        "runId": "67ea171f-8c3a-4f57-8f90-c66c66adccad",
+        "mode": "real Chromium child; cleanup exception injected after actual owned-browser close",
+        "childExitCode": 1,
+        "evidenceStatus": "failed",
+        "traceEntries": 4,
+        "cleanupErrors": [
+          {
+            "step": "browser",
+            "message": "Injected Daily Hub cleanup failure"
+          }
+        ]
+      }
+    },
+    {
+      "command": "npm run test:e2e:outbox",
+      "exit": 0,
+      "status": "passed"
+    },
+    {
+      "command": "npm run test:e2e:outbox:negative",
+      "exit": 0,
+      "verification": {
+        "status": "passed",
+        "mode": "real Chromium child; injected owner-close exception after actual owner cleanup",
+        "childExitCode": 1,
+        "evidenceStatus": "failed",
+        "traceExists": true,
+        "cleanupErrors": [
+          "cleanup-owner"
+        ]
+      }
+    },
+    {
+      "command": "npm run test:e2e:upgrade",
+      "exit": 0,
+      "status": "passed"
+    },
+    {
+      "command": "npm run release:write",
+      "exit": 0
+    },
+    {
+      "command": "npm run release:check",
+      "exit": 0
+    },
+    {
+      "command": "git diff --check",
+      "exit": 0
+    }
+  ],
+  "limitations": [
+    "No live backend/client acceptance executed by this implementer",
+    "Parent reported deployed rules/global policy; not attributed to this candidate",
+    "Parent-owned objective-2 normal-capture queued-form retry finding remains open",
+    "Final integration, hosted CI/CodeQL, two independent exact-SHA reviews and publication remain open",
+    "Synthetic minimum reads are not a live Firebase bill; no physical-device claim"
+  ]
+}

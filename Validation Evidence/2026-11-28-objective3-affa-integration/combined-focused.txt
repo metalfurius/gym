@@ -1,0 +1,1382 @@
+
+> my-workout-tracker@1.0.2 test
+> node --experimental-vm-modules node_modules/jest/bin/jest.js --runInBand tests/unit/daily-hub-snapshot.test.js tests/integration/app-daily-hub-snapshot.test.js tests/integration/daily-hub-read-measurement.test.js tests/integration/rejected-session-barriers.test.js tests/integration/app-routine-selection-refresh.test.js tests/integration/hub-connectivity.test.js tests/integration/app-sync-completeness.test.js --json --outputFile=C:/tmp/gym-root-objective3-port-2026-11-28/combined-focused.json
+
+(node:14440) ExperimentalWarning: VM Modules is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+FAIL tests/integration/hub-connectivity.test.js
+  ● Console
+
+    console.log
+      [INFO] User logged out
+
+      at Object.info (js/utils/logger.js:63:25)
+
+    console.log
+      [DEBUG] EventManager: Cleaned up 5 listeners for view dashboard
+
+      at Object.debug (js/utils/logger.js:53:25)
+
+    console.log
+      [DEBUG] Cleaned up listeners for view: dashboard
+
+      at Object.debug (js/utils/logger.js:53:25)
+
+    console.log
+      [INFO] App is now online
+
+      at Object.info (js/utils/logger.js:63:25)
+
+    console.log
+      [INFO] User logged in: hub-offline-en-selection@example.test
+
+      at Object.info (js/utils/logger.js:63:25)
+
+    console.log
+      [INFO] Queued operation: No se pueden cargar las rutinas sin conexión. Se reintentará cuando vuelvas a estar en línea.
+
+      at Object.info (js/utils/logger.js:63:25)
+
+    console.log
+      [INFO] 🧹 Exercise cache cleared - will rebuild on next use
+
+      at Object.info (js/utils/logger.js:63:25)
+
+    console.log
+      [INFO] Progress view initialized
+
+      at Object.info (js/utils/logger.js:63:25)
+
+    console.log
+      [DEBUG] Cleaned up listeners for view: auth
+
+      at Object.debug (js/utils/logger.js:53:25)
+
+    console.log
+      [DEBUG] EventManager: Added click listener for view dashboard
+
+      at Object.debug (js/utils/logger.js:53:25)
+
+    console.log
+      [DEBUG] Calendar DOM references refreshed
+
+      at Object.debug (js/utils/logger.js:53:25)
+
+    console.log
+      [DEBUG] EventManager: Added change listener for view dashboard
+
+      at Object.debug (js/utils/logger.js:53:25)
+
+    console.log
+      [DEBUG] EventManager: Added click listener for view dashboard
+
+      at Object.debug (js/utils/logger.js:53:25)
+
+    console.log
+      [DEBUG] EventManager: Added click listener for view dashboard
+
+      at Object.debug (js/utils/logger.js:53:25)
+
+    console.log
+      [DEBUG] EventManager: Added submit listener for view dashboard
+
+      at Object.debug (js/utils/logger.js:53:25)
+
+    console.log
+      [DEBUG] EventManager: Cleaned up 5 listeners for view dashboard
+
+      at Object.debug (js/utils/logger.js:53:25)
+
+    console.log
+      [DEBUG] EventManager: Added click listener for view dashboard
+
+      at Object.debug (js/utils/logger.js:53:25)
+
+    console.log
+      [DEBUG] Calendar DOM references refreshed
+
+      at Object.debug (js/utils/logger.js:53:25)
+
+    console.log
+      [DEBUG] EventManager: Added change listener for view dashboard
+
+      at Object.debug (js/utils/logger.js:53:25)
+
+    console.log
+      [DEBUG] EventManager: Added click listener for view dashboard
+
+      at Object.debug (js/utils/logger.js:53:25)
+
+    console.log
+      [DEBUG] EventManager: Added click listener for view dashboard
+
+      at Object.debug (js/utils/logger.js:53:25)
+
+    console.log
+      [DEBUG] EventManager: Added submit listener for view dashboard
+
+      at Object.debug (js/utils/logger.js:53:25)
+
+    console.warn
+      [WARN] App is now offline
+
+      71 |         warn: (...args) => {
+      72 |             if (getLevel() <= LOG_LEVELS.WARN) {
+    > 73 |                 console.warn('[WARN]', ...args);
+         |                         ^
+      74 |             }
+      75 |         },
+      76 |
+
+      at Object.warn (js/utils/logger.js:73:25)
+      at OfflineManager.handleOffline (js/utils/offline-manager.js:497:16)
+      at offlineHandler (js/utils/offline-manager.js:121:42)
+      at callTheUserObjectsOperation (node_modules/jsdom/lib/jsdom/living/generated/EventListener.js:26:30)
+      at innerInvokeEventListeners (node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:350:25)
+      at invokeEventListeners (node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:286:3)
+      at EventTargetImpl._dispatch (node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:233:9)
+      at EventTargetImpl.dispatchEvent (node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:104:17)
+      at dispatchEvent (node_modules/jsdom/lib/jsdom/living/generated/EventTarget.js:241:34)
+      at setOnline (tests/integration/hub-connectivity.test.js:17:26)
+      at tests/integration/hub-connectivity.test.js:108:13
+
+    console.log
+      [INFO] User logged out
+
+      at Object.info (js/utils/logger.js:63:25)
+
+    console.log
+      [DEBUG] EventManager: Cleaned up 5 listeners for view dashboard
+
+      at Object.debug (js/utils/logger.js:53:25)
+
+    console.log
+      [DEBUG] Cleaned up listeners for view: dashboard
+
+      at Object.debug (js/utils/logger.js:53:25)
+
+    console.log
+      [INFO] App is now online
+
+      at Object.info (js/utils/logger.js:63:25)
+
+    console.log
+      [INFO] User logged in: hub-offline-es-navigation@example.test
+
+      at Object.info (js/utils/logger.js:63:25)
+
+    console.log
+      [INFO] Queued operation: No se pueden cargar las rutinas sin conexión. Se reintentará cuando vuelvas a estar en línea.
+
+      at Object.info (js/utils/logger.js:63:25)
+
+    console.log
+      [INFO] 🧹 Exercise cache cleared - will rebuild on next use
+
+      at Object.info (js/utils/logger.js:63:25)
+
+    console.log
+      [INFO] Progress view initialized
+
+      at Object.info (js/utils/logger.js:63:25)
+
+    console.log
+      [DEBUG] Cleaned up listeners for view: auth
+
+      at Object.debug (js/utils/logger.js:53:25)
+
+    console.log
+      [DEBUG] EventManager: Added click listener for view dashboard
+
+      at Object.debug (js/utils/logger.js:53:25)
+
+    console.log
+      [DEBUG] Calendar DOM references refreshed
+
+      at Object.debug (js/utils/logger.js:53:25)
+
+    console.log
+      [DEBUG] EventManager: Added change listener for view dashboard
+
+      at Object.debug (js/utils/logger.js:53:25)
+
+    console.log
+      [DEBUG] EventManager: Added click listener for view dashboard
+
+      at Object.debug (js/utils/logger.js:53:25)
+
+    console.log
+      [DEBUG] EventManager: Added click listener for view dashboard
+
+      at Object.debug (js/utils/logger.js:53:25)
+
+    console.log
+      [DEBUG] EventManager: Added submit listener for view dashboard
+
+      at Object.debug (js/utils/logger.js:53:25)
+
+    console.log
+      [DEBUG] EventManager: Cleaned up 5 listeners for view dashboard
+
+      at Object.debug (js/utils/logger.js:53:25)
+
+    console.log
+      [DEBUG] EventManager: Added click listener for view dashboard
+
+      at Object.debug (js/utils/logger.js:53:25)
+
+    console.log
+      [DEBUG] Calendar DOM references refreshed
+
+      at Object.debug (js/utils/logger.js:53:25)
+
+    console.log
+      [DEBUG] EventManager: Added change listener for view dashboard
+
+      at Object.debug (js/utils/logger.js:53:25)
+
+    console.log
+      [DEBUG] EventManager: Added click listener for view dashboard
+
+      at Object.debug (js/utils/logger.js:53:25)
+
+    console.log
+      [DEBUG] EventManager: Added click listener for view dashboard
+
+      at Object.debug (js/utils/logger.js:53:25)
+
+    console.log
+      [DEBUG] EventManager: Added submit listener for view dashboard
+
+      at Object.debug (js/utils/logger.js:53:25)
+
+    console.warn
+      [WARN] App is now offline
+
+      71 |         warn: (...args) => {
+      72 |             if (getLevel() <= LOG_LEVELS.WARN) {
+    > 73 |                 console.warn('[WARN]', ...args);
+         |                         ^
+      74 |             }
+      75 |         },
+      76 |
+
+      at Object.warn (js/utils/logger.js:73:25)
+      at OfflineManager.handleOffline (js/utils/offline-manager.js:497:16)
+      at offlineHandler (js/utils/offline-manager.js:121:42)
+      at callTheUserObjectsOperation (node_modules/jsdom/lib/jsdom/living/generated/EventListener.js:26:30)
+      at innerInvokeEventListeners (node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:350:25)
+      at invokeEventListeners (node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:286:3)
+      at EventTargetImpl._dispatch (node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:233:9)
+      at EventTargetImpl.dispatchEvent (node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:104:17)
+      at dispatchEvent (node_modules/jsdom/lib/jsdom/living/generated/EventTarget.js:241:34)
+      at setOnline (tests/integration/hub-connectivity.test.js:17:26)
+      at tests/integration/hub-connectivity.test.js:108:13
+
+    console.log
+      [DEBUG] EventManager: Cleaned up 5 listeners for view dashboard
+
+      at Object.debug (js/utils/logger.js:53:25)
+
+    console.log
+      [DEBUG] Cleaned up listeners for view: dashboard
+
+      at Object.debug (js/utils/logger.js:53:25)
+
+    console.log
+      [DEBUG] EventManager: Added click listener for view manageRoutines
+
+      at Object.debug (js/utils/logger.js:53:25)
+
+    console.log
+      [DEBUG] EventManager: Added click listener for view manageRoutines
+
+      at Object.debug (js/utils/logger.js:53:25)
+
+    console.log
+      [DEBUG] EventManager: Added submit listener for view manageRoutines
+
+      at Object.debug (js/utils/logger.js:53:25)
+
+    console.log
+      [DEBUG] EventManager: Added click listener for view manageRoutines
+
+      at Object.debug (js/utils/logger.js:53:25)
+
+    console.log
+      [DEBUG] EventManager: Added click listener for view manageRoutines
+
+      at Object.debug (js/utils/logger.js:53:25)
+
+    console.log
+      [DEBUG] EventManager: Added keydown listener for view manageRoutines
+
+      at Object.debug (js/utils/logger.js:53:25)
+
+    console.log
+      [DEBUG] EventManager: Added input listener for view manageRoutines
+
+      at Object.debug (js/utils/logger.js:53:25)
+
+    console.log
+      [DEBUG] EventManager: Added click listener for view manageRoutines
+
+      at Object.debug (js/utils/logger.js:53:25)
+
+    console.log
+      [DEBUG] EventManager: Added click listener for view manageRoutines
+
+      at Object.debug (js/utils/logger.js:53:25)
+
+    console.log
+      [DEBUG] Cleaned up listeners for view: dashboard
+
+      at Object.debug (js/utils/logger.js:53:25)
+
+    console.log
+      [DEBUG] EventManager: Cleaned up 9 listeners for view manageRoutines
+
+      at Object.debug (js/utils/logger.js:53:25)
+
+    console.log
+      [DEBUG] EventManager: Added click listener for view manageRoutines
+
+      at Object.debug (js/utils/logger.js:53:25)
+
+    console.log
+      [DEBUG] EventManager: Added click listener for view manageRoutines
+
+      at Object.debug (js/utils/logger.js:53:25)
+
+    console.log
+      [DEBUG] EventManager: Added submit listener for view manageRoutines
+
+      at Object.debug (js/utils/logger.js:53:25)
+
+    console.log
+      [DEBUG] EventManager: Added click listener for view manageRoutines
+
+      at Object.debug (js/utils/logger.js:53:25)
+
+    console.log
+      [DEBUG] EventManager: Added click listener for view manageRoutines
+
+      at Object.debug (js/utils/logger.js:53:25)
+
+    console.log
+      [DEBUG] EventManager: Added keydown listener for view manageRoutines
+
+      at Object.debug (js/utils/logger.js:53:25)
+
+    console.log
+      [DEBUG] EventManager: Added input listener for view manageRoutines
+
+      at Object.debug (js/utils/logger.js:53:25)
+
+    console.log
+      [DEBUG] EventManager: Added click listener for view manageRoutines
+
+      at Object.debug (js/utils/logger.js:53:25)
+
+    console.log
+      [DEBUG] EventManager: Added click listener for view manageRoutines
+
+      at Object.debug (js/utils/logger.js:53:25)
+
+    console.log
+      [DEBUG] EventManager: Added click listener for view dashboard
+
+      at Object.debug (js/utils/logger.js:53:25)
+
+    console.log
+      [DEBUG] Calendar DOM references refreshed
+
+      at Object.debug (js/utils/logger.js:53:25)
+
+    console.log
+      [DEBUG] EventManager: Added change listener for view dashboard
+
+      at Object.debug (js/utils/logger.js:53:25)
+
+    console.log
+      [DEBUG] EventManager: Added click listener for view dashboard
+
+      at Object.debug (js/utils/logger.js:53:25)
+
+    console.log
+      [DEBUG] EventManager: Added click listener for view dashboard
+
+      at Object.debug (js/utils/logger.js:53:25)
+
+    console.log
+      [DEBUG] EventManager: Added submit listener for view dashboard
+
+      at Object.debug (js/utils/logger.js:53:25)
+
+    console.log
+      [INFO] User logged out
+
+      at Object.info (js/utils/logger.js:63:25)
+
+    console.log
+      [DEBUG] EventManager: Cleaned up 5 listeners for view dashboard
+
+      at Object.debug (js/utils/logger.js:53:25)
+
+    console.log
+      [DEBUG] Cleaned up listeners for view: dashboard
+
+      at Object.debug (js/utils/logger.js:53:25)
+
+    console.log
+      [INFO] App is now online
+
+      at Object.info (js/utils/logger.js:63:25)
+
+    console.log
+      [INFO] User logged in: hub-offline-en-navigation@example.test
+
+      at Object.info (js/utils/logger.js:63:25)
+
+    console.log
+      [INFO] Queued operation: No se pueden cargar las rutinas sin conexión. Se reintentará cuando vuelvas a estar en línea.
+
+      at Object.info (js/utils/logger.js:63:25)
+
+    console.log
+      [INFO] 🧹 Exercise cache cleared - will rebuild on next use
+
+      at Object.info (js/utils/logger.js:63:25)
+
+    console.log
+      [INFO] Progress view initialized
+
+      at Object.info (js/utils/logger.js:63:25)
+
+    console.log
+      [DEBUG] Cleaned up listeners for view: auth
+
+      at Object.debug (js/utils/logger.js:53:25)
+
+    console.log
+      [DEBUG] EventManager: Added click listener for view dashboard
+
+      at Object.debug (js/utils/logger.js:53:25)
+
+    console.log
+      [DEBUG] Calendar DOM references refreshed
+
+      at Object.debug (js/utils/logger.js:53:25)
+
+    console.log
+      [DEBUG] EventManager: Added change listener for view dashboard
+
+      at Object.debug (js/utils/logger.js:53:25)
+
+    console.log
+      [DEBUG] EventManager: Added click listener for view dashboard
+
+      at Object.debug (js/utils/logger.js:53:25)
+
+    console.log
+      [DEBUG] EventManager: Added click listener for view dashboard
+
+      at Object.debug (js/utils/logger.js:53:25)
+
+    console.log
+      [DEBUG] EventManager: Added submit listener for view dashboard
+
+      at Object.debug (js/utils/logger.js:53:25)
+
+    console.log
+      [DEBUG] EventManager: Cleaned up 5 listeners for view dashboard
+
+      at Object.debug (js/utils/logger.js:53:25)
+
+    console.log
+      [DEBUG] EventManager: Added click listener for view dashboard
+
+      at Object.debug (js/utils/logger.js:53:25)
+
+    console.log
+      [DEBUG] Calendar DOM references refreshed
+
+      at Object.debug (js/utils/logger.js:53:25)
+
+    console.log
+      [DEBUG] EventManager: Added change listener for view dashboard
+
+      at Object.debug (js/utils/logger.js:53:25)
+
+    console.log
+      [DEBUG] EventManager: Added click listener for view dashboard
+
+      at Object.debug (js/utils/logger.js:53:25)
+
+    console.log
+      [DEBUG] EventManager: Added click listener for view dashboard
+
+      at Object.debug (js/utils/logger.js:53:25)
+
+    console.log
+      [DEBUG] EventManager: Added submit listener for view dashboard
+
+      at Object.debug (js/utils/logger.js:53:25)
+
+    console.warn
+      [WARN] App is now offline
+
+      71 |         warn: (...args) => {
+      72 |             if (getLevel() <= LOG_LEVELS.WARN) {
+    > 73 |                 console.warn('[WARN]', ...args);
+         |                         ^
+      74 |             }
+      75 |         },
+      76 |
+
+      at Object.warn (js/utils/logger.js:73:25)
+      at OfflineManager.handleOffline (js/utils/offline-manager.js:497:16)
+      at offlineHandler (js/utils/offline-manager.js:121:42)
+      at callTheUserObjectsOperation (node_modules/jsdom/lib/jsdom/living/generated/EventListener.js:26:30)
+      at innerInvokeEventListeners (node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:350:25)
+      at invokeEventListeners (node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:286:3)
+      at EventTargetImpl._dispatch (node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:233:9)
+      at EventTargetImpl.dispatchEvent (node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:104:17)
+      at dispatchEvent (node_modules/jsdom/lib/jsdom/living/generated/EventTarget.js:241:34)
+      at setOnline (tests/integration/hub-connectivity.test.js:17:26)
+      at tests/integration/hub-connectivity.test.js:108:13
+
+    console.log
+      [DEBUG] EventManager: Cleaned up 5 listeners for view dashboard
+
+      at Object.debug (js/utils/logger.js:53:25)
+
+    console.log
+      [DEBUG] Cleaned up listeners for view: dashboard
+
+      at Object.debug (js/utils/logger.js:53:25)
+
+    console.log
+      [DEBUG] EventManager: Cleaned up 9 listeners for view manageRoutines
+
+      at Object.debug (js/utils/logger.js:53:25)
+
+    console.log
+      [DEBUG] EventManager: Added click listener for view manageRoutines
+
+      at Object.debug (js/utils/logger.js:53:25)
+
+    console.log
+      [DEBUG] EventManager: Added click listener for view manageRoutines
+
+      at Object.debug (js/utils/logger.js:53:25)
+
+    console.log
+      [DEBUG] EventManager: Added submit listener for view manageRoutines
+
+      at Object.debug (js/utils/logger.js:53:25)
+
+    console.log
+      [DEBUG] EventManager: Added click listener for view manageRoutines
+
+      at Object.debug (js/utils/logger.js:53:25)
+
+    console.log
+      [DEBUG] EventManager: Added click listener for view manageRoutines
+
+      at Object.debug (js/utils/logger.js:53:25)
+
+    console.log
+      [DEBUG] EventManager: Added keydown listener for view manageRoutines
+
+      at Object.debug (js/utils/logger.js:53:25)
+
+    console.log
+      [DEBUG] EventManager: Added input listener for view manageRoutines
+
+      at Object.debug (js/utils/logger.js:53:25)
+
+    console.log
+      [DEBUG] EventManager: Added click listener for view manageRoutines
+
+      at Object.debug (js/utils/logger.js:53:25)
+
+    console.log
+      [DEBUG] EventManager: Added click listener for view manageRoutines
+
+      at Object.debug (js/utils/logger.js:53:25)
+
+    console.log
+      [DEBUG] Cleaned up listeners for view: dashboard
+
+      at Object.debug (js/utils/logger.js:53:25)
+
+    console.log
+      [DEBUG] EventManager: Cleaned up 9 listeners for view manageRoutines
+
+      at Object.debug (js/utils/logger.js:53:25)
+
+    console.log
+      [DEBUG] EventManager: Added click listener for view manageRoutines
+
+      at Object.debug (js/utils/logger.js:53:25)
+
+    console.log
+      [DEBUG] EventManager: Added click listener for view manageRoutines
+
+      at Object.debug (js/utils/logger.js:53:25)
+
+    console.log
+      [DEBUG] EventManager: Added submit listener for view manageRoutines
+
+      at Object.debug (js/utils/logger.js:53:25)
+
+    console.log
+      [DEBUG] EventManager: Added click listener for view manageRoutines
+
+      at Object.debug (js/utils/logger.js:53:25)
+
+    console.log
+      [DEBUG] EventManager: Added click listener for view manageRoutines
+
+      at Object.debug (js/utils/logger.js:53:25)
+
+    console.log
+      [DEBUG] EventManager: Added keydown listener for view manageRoutines
+
+      at Object.debug (js/utils/logger.js:53:25)
+
+    console.log
+      [DEBUG] EventManager: Added input listener for view manageRoutines
+
+      at Object.debug (js/utils/logger.js:53:25)
+
+    console.log
+      [DEBUG] EventManager: Added click listener for view manageRoutines
+
+      at Object.debug (js/utils/logger.js:53:25)
+
+    console.log
+      [DEBUG] EventManager: Added click listener for view manageRoutines
+
+      at Object.debug (js/utils/logger.js:53:25)
+
+    console.log
+      [DEBUG] EventManager: Added click listener for view dashboard
+
+      at Object.debug (js/utils/logger.js:53:25)
+
+    console.log
+      [DEBUG] Calendar DOM references refreshed
+
+      at Object.debug (js/utils/logger.js:53:25)
+
+    console.log
+      [DEBUG] EventManager: Added change listener for view dashboard
+
+      at Object.debug (js/utils/logger.js:53:25)
+
+    console.log
+      [DEBUG] EventManager: Added click listener for view dashboard
+
+      at Object.debug (js/utils/logger.js:53:25)
+
+    console.log
+      [DEBUG] EventManager: Added click listener for view dashboard
+
+      at Object.debug (js/utils/logger.js:53:25)
+
+    console.log
+      [DEBUG] EventManager: Added submit listener for view dashboard
+
+      at Object.debug (js/utils/logger.js:53:25)
+
+    console.log
+      [INFO] User logged out
+
+      at Object.info (js/utils/logger.js:63:25)
+
+    console.log
+      [DEBUG] EventManager: Cleaned up 5 listeners for view dashboard
+
+      at Object.debug (js/utils/logger.js:53:25)
+
+    console.log
+      [DEBUG] Cleaned up listeners for view: dashboard
+
+      at Object.debug (js/utils/logger.js:53:25)
+
+    console.log
+      [INFO] App is now online
+
+      at Object.info (js/utils/logger.js:63:25)
+
+    console.log
+      [INFO] User logged in: hub-offline-before-event@example.test
+
+      at Object.info (js/utils/logger.js:63:25)
+
+    console.log
+      [INFO] Queued operation: No se pueden cargar las rutinas sin conexión. Se reintentará cuando vuelvas a estar en línea.
+
+      at Object.info (js/utils/logger.js:63:25)
+
+    console.log
+      [INFO] 🧹 Exercise cache cleared - will rebuild on next use
+
+      at Object.info (js/utils/logger.js:63:25)
+
+    console.log
+      [INFO] Progress view initialized
+
+      at Object.info (js/utils/logger.js:63:25)
+
+    console.log
+      [DEBUG] Cleaned up listeners for view: auth
+
+      at Object.debug (js/utils/logger.js:53:25)
+
+    console.log
+      [DEBUG] EventManager: Added click listener for view dashboard
+
+      at Object.debug (js/utils/logger.js:53:25)
+
+    console.log
+      [DEBUG] Calendar DOM references refreshed
+
+      at Object.debug (js/utils/logger.js:53:25)
+
+    console.log
+      [DEBUG] EventManager: Added change listener for view dashboard
+
+      at Object.debug (js/utils/logger.js:53:25)
+
+    console.log
+      [DEBUG] EventManager: Added click listener for view dashboard
+
+      at Object.debug (js/utils/logger.js:53:25)
+
+    console.log
+      [DEBUG] EventManager: Added click listener for view dashboard
+
+      at Object.debug (js/utils/logger.js:53:25)
+
+    console.log
+      [DEBUG] EventManager: Added submit listener for view dashboard
+
+      at Object.debug (js/utils/logger.js:53:25)
+
+    console.log
+      [DEBUG] EventManager: Cleaned up 5 listeners for view dashboard
+
+      at Object.debug (js/utils/logger.js:53:25)
+
+    console.log
+      [DEBUG] EventManager: Added click listener for view dashboard
+
+      at Object.debug (js/utils/logger.js:53:25)
+
+    console.log
+      [DEBUG] Calendar DOM references refreshed
+
+      at Object.debug (js/utils/logger.js:53:25)
+
+    console.log
+      [DEBUG] EventManager: Added change listener for view dashboard
+
+      at Object.debug (js/utils/logger.js:53:25)
+
+    console.log
+      [DEBUG] EventManager: Added click listener for view dashboard
+
+      at Object.debug (js/utils/logger.js:53:25)
+
+    console.log
+      [DEBUG] EventManager: Added click listener for view dashboard
+
+      at Object.debug (js/utils/logger.js:53:25)
+
+    console.log
+      [DEBUG] EventManager: Added submit listener for view dashboard
+
+      at Object.debug (js/utils/logger.js:53:25)
+
+    console.log
+      [INFO] User logged out
+
+      at Object.info (js/utils/logger.js:63:25)
+
+    console.log
+      [DEBUG] EventManager: Cleaned up 5 listeners for view dashboard
+
+      at Object.debug (js/utils/logger.js:53:25)
+
+    console.log
+      [DEBUG] Cleaned up listeners for view: dashboard
+
+      at Object.debug (js/utils/logger.js:53:25)
+
+    console.log
+      [INFO] App is now online
+
+      at Object.info (js/utils/logger.js:63:25)
+
+    console.log
+      [INFO] User logged in: hub-refresh-invalidation@example.test
+
+      at Object.info (js/utils/logger.js:63:25)
+
+    console.log
+      [INFO] Queued operation: No se pueden cargar las rutinas sin conexión. Se reintentará cuando vuelvas a estar en línea.
+
+      at Object.info (js/utils/logger.js:63:25)
+
+    console.log
+      [INFO] 🧹 Exercise cache cleared - will rebuild on next use
+
+      at Object.info (js/utils/logger.js:63:25)
+
+    console.log
+      [INFO] Progress view initialized
+
+      at Object.info (js/utils/logger.js:63:25)
+
+    console.log
+      [DEBUG] Cleaned up listeners for view: auth
+
+      at Object.debug (js/utils/logger.js:53:25)
+
+    console.log
+      [DEBUG] EventManager: Added click listener for view dashboard
+
+      at Object.debug (js/utils/logger.js:53:25)
+
+    console.log
+      [DEBUG] Calendar DOM references refreshed
+
+      at Object.debug (js/utils/logger.js:53:25)
+
+    console.log
+      [DEBUG] EventManager: Added change listener for view dashboard
+
+      at Object.debug (js/utils/logger.js:53:25)
+
+    console.log
+      [DEBUG] EventManager: Added click listener for view dashboard
+
+      at Object.debug (js/utils/logger.js:53:25)
+
+    console.log
+      [DEBUG] EventManager: Added click listener for view dashboard
+
+      at Object.debug (js/utils/logger.js:53:25)
+
+    console.log
+      [DEBUG] EventManager: Added submit listener for view dashboard
+
+      at Object.debug (js/utils/logger.js:53:25)
+
+    console.log
+      [DEBUG] EventManager: Cleaned up 5 listeners for view dashboard
+
+      at Object.debug (js/utils/logger.js:53:25)
+
+    console.log
+      [DEBUG] EventManager: Added click listener for view dashboard
+
+      at Object.debug (js/utils/logger.js:53:25)
+
+    console.log
+      [DEBUG] Calendar DOM references refreshed
+
+      at Object.debug (js/utils/logger.js:53:25)
+
+    console.log
+      [DEBUG] EventManager: Added change listener for view dashboard
+
+      at Object.debug (js/utils/logger.js:53:25)
+
+    console.log
+      [DEBUG] EventManager: Added click listener for view dashboard
+
+      at Object.debug (js/utils/logger.js:53:25)
+
+    console.log
+      [DEBUG] EventManager: Added click listener for view dashboard
+
+      at Object.debug (js/utils/logger.js:53:25)
+
+    console.log
+      [DEBUG] EventManager: Added submit listener for view dashboard
+
+      at Object.debug (js/utils/logger.js:53:25)
+
+    console.log
+      [INFO] User logged out
+
+      at Object.info (js/utils/logger.js:63:25)
+
+    console.log
+      [DEBUG] EventManager: Cleaned up 5 listeners for view dashboard
+
+      at Object.debug (js/utils/logger.js:53:25)
+
+    console.log
+      [DEBUG] Cleaned up listeners for view: dashboard
+
+      at Object.debug (js/utils/logger.js:53:25)
+
+    console.log
+      [INFO] App is now online
+
+      at Object.info (js/utils/logger.js:63:25)
+
+    console.log
+      [INFO] User logged in: hub-refresh-reconnect@example.test
+
+      at Object.info (js/utils/logger.js:63:25)
+
+    console.log
+      [INFO] Queued operation: No se pueden cargar las rutinas sin conexión. Se reintentará cuando vuelvas a estar en línea.
+
+      at Object.info (js/utils/logger.js:63:25)
+
+    console.log
+      [INFO] 🧹 Exercise cache cleared - will rebuild on next use
+
+      at Object.info (js/utils/logger.js:63:25)
+
+    console.log
+      [INFO] Progress view initialized
+
+      at Object.info (js/utils/logger.js:63:25)
+
+    console.log
+      [DEBUG] Cleaned up listeners for view: auth
+
+      at Object.debug (js/utils/logger.js:53:25)
+
+    console.log
+      [DEBUG] EventManager: Added click listener for view dashboard
+
+      at Object.debug (js/utils/logger.js:53:25)
+
+    console.log
+      [DEBUG] Calendar DOM references refreshed
+
+      at Object.debug (js/utils/logger.js:53:25)
+
+    console.log
+      [DEBUG] EventManager: Added change listener for view dashboard
+
+      at Object.debug (js/utils/logger.js:53:25)
+
+    console.log
+      [DEBUG] EventManager: Added click listener for view dashboard
+
+      at Object.debug (js/utils/logger.js:53:25)
+
+    console.log
+      [DEBUG] EventManager: Added click listener for view dashboard
+
+      at Object.debug (js/utils/logger.js:53:25)
+
+    console.log
+      [DEBUG] EventManager: Added submit listener for view dashboard
+
+      at Object.debug (js/utils/logger.js:53:25)
+
+    console.log
+      [DEBUG] EventManager: Cleaned up 5 listeners for view dashboard
+
+      at Object.debug (js/utils/logger.js:53:25)
+
+    console.log
+      [DEBUG] EventManager: Added click listener for view dashboard
+
+      at Object.debug (js/utils/logger.js:53:25)
+
+    console.log
+      [DEBUG] Calendar DOM references refreshed
+
+      at Object.debug (js/utils/logger.js:53:25)
+
+    console.log
+      [DEBUG] EventManager: Added change listener for view dashboard
+
+      at Object.debug (js/utils/logger.js:53:25)
+
+    console.log
+      [DEBUG] EventManager: Added click listener for view dashboard
+
+      at Object.debug (js/utils/logger.js:53:25)
+
+    console.log
+      [DEBUG] EventManager: Added click listener for view dashboard
+
+      at Object.debug (js/utils/logger.js:53:25)
+
+    console.log
+      [DEBUG] EventManager: Added submit listener for view dashboard
+
+      at Object.debug (js/utils/logger.js:53:25)
+
+    console.warn
+      [WARN] App is now offline
+
+      71 |         warn: (...args) => {
+      72 |             if (getLevel() <= LOG_LEVELS.WARN) {
+    > 73 |                 console.warn('[WARN]', ...args);
+         |                         ^
+      74 |             }
+      75 |         },
+      76 |
+
+      at Object.warn (js/utils/logger.js:73:25)
+      at OfflineManager.handleOffline (js/utils/offline-manager.js:497:16)
+      at offlineHandler (js/utils/offline-manager.js:121:42)
+      at callTheUserObjectsOperation (node_modules/jsdom/lib/jsdom/living/generated/EventListener.js:26:30)
+      at innerInvokeEventListeners (node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:350:25)
+      at invokeEventListeners (node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:286:3)
+      at EventTargetImpl._dispatch (node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:233:9)
+      at EventTargetImpl.dispatchEvent (node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:104:17)
+      at dispatchEvent (node_modules/jsdom/lib/jsdom/living/generated/EventTarget.js:241:34)
+      at setOnline (tests/integration/hub-connectivity.test.js:17:26)
+      at tests/integration/hub-connectivity.test.js:147:14
+
+    console.log
+      [INFO] App is now online
+
+      at Object.info (js/utils/logger.js:63:25)
+
+    console.log
+      [INFO] 🧹 Exercise cache cleared - will rebuild on next use
+
+      at Object.info (js/utils/logger.js:63:25)
+          at async Promise.allSettled (index 0)
+
+    console.log
+      [INFO] User logged out
+
+      at Object.info (js/utils/logger.js:63:25)
+
+    console.log
+      [DEBUG] EventManager: Cleaned up 5 listeners for view dashboard
+
+      at Object.debug (js/utils/logger.js:53:25)
+
+    console.log
+      [DEBUG] Cleaned up listeners for view: dashboard
+
+      at Object.debug (js/utils/logger.js:53:25)
+
+    console.log
+      [INFO] App is now online
+
+      at Object.info (js/utils/logger.js:63:25)
+
+    console.log
+      [INFO] User logged in: hub-offline-owner-A@example.test
+
+      at Object.info (js/utils/logger.js:63:25)
+
+    console.log
+      [INFO] Queued operation: No se pueden cargar las rutinas sin conexión. Se reintentará cuando vuelvas a estar en línea.
+
+      at Object.info (js/utils/logger.js:63:25)
+
+    console.log
+      [INFO] 🧹 Exercise cache cleared - will rebuild on next use
+
+      at Object.info (js/utils/logger.js:63:25)
+
+    console.log
+      [INFO] Progress view initialized
+
+      at Object.info (js/utils/logger.js:63:25)
+
+    console.log
+      [DEBUG] Cleaned up listeners for view: auth
+
+      at Object.debug (js/utils/logger.js:53:25)
+
+    console.log
+      [DEBUG] EventManager: Added click listener for view dashboard
+
+      at Object.debug (js/utils/logger.js:53:25)
+
+    console.log
+      [DEBUG] Calendar DOM references refreshed
+
+      at Object.debug (js/utils/logger.js:53:25)
+
+    console.log
+      [DEBUG] EventManager: Added change listener for view dashboard
+
+      at Object.debug (js/utils/logger.js:53:25)
+
+    console.log
+      [DEBUG] EventManager: Added click listener for view dashboard
+
+      at Object.debug (js/utils/logger.js:53:25)
+
+    console.log
+      [DEBUG] EventManager: Added click listener for view dashboard
+
+      at Object.debug (js/utils/logger.js:53:25)
+
+    console.log
+      [DEBUG] EventManager: Added submit listener for view dashboard
+
+      at Object.debug (js/utils/logger.js:53:25)
+
+    console.log
+      [DEBUG] EventManager: Cleaned up 5 listeners for view dashboard
+
+      at Object.debug (js/utils/logger.js:53:25)
+
+    console.log
+      [DEBUG] EventManager: Added click listener for view dashboard
+
+      at Object.debug (js/utils/logger.js:53:25)
+
+    console.log
+      [DEBUG] Calendar DOM references refreshed
+
+      at Object.debug (js/utils/logger.js:53:25)
+
+    console.log
+      [DEBUG] EventManager: Added change listener for view dashboard
+
+      at Object.debug (js/utils/logger.js:53:25)
+
+    console.log
+      [DEBUG] EventManager: Added click listener for view dashboard
+
+      at Object.debug (js/utils/logger.js:53:25)
+
+    console.log
+      [DEBUG] EventManager: Added click listener for view dashboard
+
+      at Object.debug (js/utils/logger.js:53:25)
+
+    console.log
+      [DEBUG] EventManager: Added submit listener for view dashboard
+
+      at Object.debug (js/utils/logger.js:53:25)
+
+    console.warn
+      [WARN] App is now offline
+
+      71 |         warn: (...args) => {
+      72 |             if (getLevel() <= LOG_LEVELS.WARN) {
+    > 73 |                 console.warn('[WARN]', ...args);
+         |                         ^
+      74 |             }
+      75 |         },
+      76 |
+
+      at Object.warn (js/utils/logger.js:73:25)
+      at OfflineManager.handleOffline (js/utils/offline-manager.js:497:16)
+      at offlineHandler (js/utils/offline-manager.js:121:42)
+      at callTheUserObjectsOperation (node_modules/jsdom/lib/jsdom/living/generated/EventListener.js:26:30)
+      at innerInvokeEventListeners (node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:350:25)
+      at invokeEventListeners (node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:286:3)
+      at EventTargetImpl._dispatch (node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:233:9)
+      at EventTargetImpl.dispatchEvent (node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:104:17)
+      at dispatchEvent (node_modules/jsdom/lib/jsdom/living/generated/EventTarget.js:241:34)
+      at setOnline (tests/integration/hub-connectivity.test.js:17:26)
+      at Object.<anonymous> (tests/integration/hub-connectivity.test.js:166:9)
+
+    console.log
+      [INFO] User logged in: hub-offline-owner-B@example.test
+
+      at Object.info (js/utils/logger.js:63:25)
+
+    console.log
+      [INFO] Queued operation: No se pueden cargar las rutinas sin conexión. Se reintentará cuando vuelvas a estar en línea.
+
+      at Object.info (js/utils/logger.js:63:25)
+
+    console.error
+      [ERROR] Error fetching user routines: Error: Offline: No se pueden cargar las rutinas sin conexión. Se reintentará cuando vuelvas a estar en línea.
+          at OfflineManager.queuedError (C:\tmp\gym-roadmap-03-current\js\utils\offline-manager.js:633:30)
+          at OfflineManager.executeWithOfflineHandling (C:\tmp\gym-roadmap-03-current\js\utils\offline-manager.js:568:32)
+          at fetchUserRoutines (C:\tmp\gym-roadmap-03-current\js\app.js:950:9)
+          at initializeAppAfterAuth (C:\tmp\gym-roadmap-03-current\js\app.js:802:9)
+          at C:\tmp\gym-roadmap-03-current\js\auth.js:139:9
+          at notifyAuthListeners (C:\tmp\gym-roadmap-03-current\tests\mocks\firebase-state.js:96:9)
+          at authenticate (C:\tmp\gym-roadmap-03-current\tests\integration\hub-connectivity.test.js:35:5)
+          at Object.<anonymous> (C:\tmp\gym-roadmap-03-current\tests\integration\hub-connectivity.test.js:168:9) {
+        code: 'sync/queued',
+        queueId: 'offline-43792c9a-552b-4166-b5b1-9f54020bc409'
+      }
+
+      80 |          */
+      81 |         error: (...args) => {
+    > 82 |             console.error('[ERROR]', ...args);
+         |                     ^
+      83 |         },
+      84 |
+      85 |         /**
+
+      at Object.error (js/utils/logger.js:82:21)
+      at fetchUserRoutines (js/app.js:963:16)
+      at initializeAppAfterAuth (js/app.js:802:9)
+      at js/auth.js:139:9
+      at notifyAuthListeners (tests/mocks/firebase-state.js:96:9)
+      at authenticate (tests/integration/hub-connectivity.test.js:35:5)
+      at Object.<anonymous> (tests/integration/hub-connectivity.test.js:168:9)
+
+    console.log
+      [INFO] Progress view initialized
+
+      at Object.info (js/utils/logger.js:63:25)
+
+    console.log
+      [DEBUG] EventManager: Cleaned up 5 listeners for view dashboard
+
+      at Object.debug (js/utils/logger.js:53:25)
+
+    console.log
+      [DEBUG] EventManager: Added click listener for view dashboard
+
+      at Object.debug (js/utils/logger.js:53:25)
+
+    console.log
+      [DEBUG] Calendar DOM references refreshed
+
+      at Object.debug (js/utils/logger.js:53:25)
+
+    console.log
+      [DEBUG] EventManager: Added change listener for view dashboard
+
+      at Object.debug (js/utils/logger.js:53:25)
+
+    console.log
+      [DEBUG] EventManager: Added click listener for view dashboard
+
+      at Object.debug (js/utils/logger.js:53:25)
+
+    console.log
+      [DEBUG] EventManager: Added click listener for view dashboard
+
+      at Object.debug (js/utils/logger.js:53:25)
+
+    console.log
+      [DEBUG] EventManager: Added submit listener for view dashboard
+
+      at Object.debug (js/utils/logger.js:53:25)
+
+    console.log
+      [DEBUG] EventManager: Cleaned up 5 listeners for view dashboard
+
+      at Object.debug (js/utils/logger.js:53:25)
+
+    console.log
+      [DEBUG] EventManager: Added click listener for view dashboard
+
+      at Object.debug (js/utils/logger.js:53:25)
+
+    console.log
+      [DEBUG] Calendar DOM references refreshed
+
+      at Object.debug (js/utils/logger.js:53:25)
+
+    console.log
+      [DEBUG] EventManager: Added change listener for view dashboard
+
+      at Object.debug (js/utils/logger.js:53:25)
+
+    console.log
+      [DEBUG] EventManager: Added click listener for view dashboard
+
+      at Object.debug (js/utils/logger.js:53:25)
+
+    console.log
+      [DEBUG] EventManager: Added click listener for view dashboard
+
+      at Object.debug (js/utils/logger.js:53:25)
+
+    console.log
+      [DEBUG] EventManager: Added submit listener for view dashboard
+
+      at Object.debug (js/utils/logger.js:53:25)
+
+    console.log
+      [INFO] Queued operation: No se pueden cargar las rutinas sin conexión. Se reintentará cuando vuelvas a estar en línea.
+
+      at Object.info (js/utils/logger.js:63:25)
+
+    console.log
+      [INFO] User logged out
+
+      at Object.info (js/utils/logger.js:63:25)
+
+    console.log
+      [DEBUG] EventManager: Cleaned up 5 listeners for view dashboard
+
+      at Object.debug (js/utils/logger.js:53:25)
+
+    console.log
+      [DEBUG] Cleaned up listeners for view: dashboard
+
+      at Object.debug (js/utils/logger.js:53:25)
+
+    console.log
+      [INFO] App is now online
+
+      at Object.info (js/utils/logger.js:63:25)
+
+    console.log
+      [INFO] Processing 2 pending operations
+
+      at Object.info (js/utils/logger.js:63:25)
+
+  ● Daily Hub connectivity and invalidation through public application controls › waits for a verified refreshed snapshot after invalidation
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: false
+    Received: true
+
+      151 |             else setOnline(true);
+      152 |             await until(() => gate.held() > 0);
+    > 153 |             expect(notice().classList.contains('hidden')).toBe(false);
+          |                                                           ^
+      154 |             expect(count()).toBe('3');
+      155 |             gate.release();
+      156 |             await until(() => count() === '4' && notice().classList.contains('hidden'));
+
+      at tests/integration/hub-connectivity.test.js:153:59
+
+PASS tests/integration/app-sync-completeness.test.js
+PASS tests/integration/daily-hub-read-measurement.test.js (22.37 s)
+PASS tests/integration/app-daily-hub-snapshot.test.js
+PASS tests/integration/app-routine-selection-refresh.test.js
+  ● Console
+
+    console.log
+      [INFO] User logged out
+
+      at Object.info (js/utils/logger.js:63:25)
+
+    console.log
+      [DEBUG] EventManager: Cleaned up 2 listeners for view session
+
+      at Object.debug (js/utils/logger.js:53:25)
+
+    console.log
+      [DEBUG] Cleaned up listeners for view: session
+
+      at Object.debug (js/utils/logger.js:53:25)
+
+PASS tests/integration/rejected-session-barriers.test.js
+PASS tests/unit/daily-hub-snapshot.test.js
+
+Test Suites: 1 failed, 6 passed, 7 total
+Tests:       1 failed, 82 passed, 83 total
+Snapshots:   0 total
+Time:        34.657 s
+Ran all test suites matching tests/unit/daily-hub-snapshot.test.js|tests/integration/app-daily-hub-snapshot.test.js|tests/integration/daily-hub-read-measurement.test.js|tests/integration/rejected-session-barriers.test.js|tests/integration/app-routine-selection-refresh.test.js|tests/integration/hub-connectivity.test.js|tests/integration/app-sync-completeness.test.js.
+Test results written to: ..\gym-root-objective3-port-2026-11-28\combined-focused.json

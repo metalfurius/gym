@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#2c3e50" />
-    <meta name="gym-release-revision" content="v2.8.6">
+    <meta name="gym-release-revision" content="v2.8.7">
     
     <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -124,7 +124,10 @@
             </div>
 
             <div class="daily-hub-section dashboard-panel">
-                <h3 class="dashboard-panel-title" data-i18n="dashboard.daily_hub_title">Resumen del Dia</h3>
+                <div class="daily-hub-heading">
+                    <h3 class="dashboard-panel-title" data-i18n="dashboard.daily_hub_title">Resumen del Dia</h3>
+                    <button id="daily-hub-refresh-btn" type="button" class="btn-secondary" data-i18n="dashboard.refresh_summary">Actualizar resumen</button>
+                </div>
                 <div class="daily-hub-grid">
                     <article class="daily-hub-card">
                         <p class="daily-hub-label" data-i18n="dashboard.daily_hub_month_count">Sesiones del mes</p>
@@ -156,6 +159,7 @@
                     </article>
                 </div>
                 <p id="daily-hub-data-status" class="hidden" role="status"></p>
+                <p id="daily-hub-snapshot-status" class="daily-hub-snapshot-status hidden" role="status"></p>
                 <p id="daily-hub-empty-state" class="daily-hub-empty hidden" data-i18n="dashboard.daily_hub_empty">Aun no tienes sesiones guardadas este mes.</p>
             </div>
 

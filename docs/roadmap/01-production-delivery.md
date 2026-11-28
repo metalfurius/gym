@@ -8,6 +8,12 @@ The subsequent v2.8.5 publication passed the same exact-deployment/purge/two-swe
 The starting-point observations below describe the original v2.8.3 / `d4c6d0d` baseline.
 Follow the [shared review protocol](README.md#two-judge-merge-protocol).
 
+November 28: v2.8.6 delivery also passed the exact Pages-bound 78-URL purge and two complete canonical
+sweeps. The actual installed-v5-to-v6 preservation attempt failed; its original profile/evidence stays retained.
+A distinct public-v6 installation and new capture passed cold pre-update retention and are held for a future
+normal v7 update. Both judges agreed this fits the generic previous-release criterion; neither has approved
+closure. [Current publication record and limitations](../sync-publication-2026-11-28.md).
+
 ## Starting point and preserved behavior
 
 `scripts/cloudflare-cache-control.mjs` resolves `codeoverdose.es`, checks the configured account, verifies an

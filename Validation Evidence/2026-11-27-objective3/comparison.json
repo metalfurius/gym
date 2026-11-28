@@ -1,0 +1,5920 @@
+{
+  "status": "compared-mock",
+  "billingClaim": false,
+  "baselineSource": {
+    "kind": "immutable-git-archive",
+    "commit": "660aaeb534a051c89d809f4903780e4cd197bc74",
+    "appSha256Lf": "33979e614b51b64fffbceea78199cb0941d65fa67ae820d116d8c97f77f2aa98",
+    "snapshotHelperSha256Lf": null,
+    "measurementHarnessSha256Lf": "aa2e01b39e859a1e4ed1e79ab230be7480f90894f04eaf0d1baed25ab5d2fdb1",
+    "mockFirestoreSha256Lf": "26c1429e499a169e1794fd7e2df7e29d767d2398be9f60aaaad4b6cb6dfc580c",
+    "mockStateSha256Lf": "63602bd8b510906afb13788413507196c4b23c5841b99ba70ea18933e12cda5d"
+  },
+  "candidateSource": {
+    "kind": "worktree",
+    "parentHead": "b466f8b37158f553319af66dbf9a8e39d0ad0c5d",
+    "appSha256Lf": "e92e2350c27bb6fb3170e851b443cad7dc970952b7e5e3b7ee0f252e4fe3111d",
+    "snapshotHelperSha256Lf": "a1050dc448459c584bc1d7ba2f29a67cd672f9493c0543e18f0ee28e5e508fcb",
+    "measurementHarnessSha256Lf": "aa2e01b39e859a1e4ed1e79ab230be7480f90894f04eaf0d1baed25ab5d2fdb1",
+    "mockFirestoreSha256Lf": "26c1429e499a169e1794fd7e2df7e29d767d2398be9f60aaaad4b6cb6dfc580c",
+    "mockStateSha256Lf": "63602bd8b510906afb13788413507196c4b23c5841b99ba70ea18933e12cda5d"
+  },
+  "clockIso": "2026-11-20T12:00:00.000Z",
+  "artifactSha256": {
+    "baseline": "55063321b13a0206a91bbc2cd3f0ddedecc3a0a0dad5ea27ede9f4ae96a19e2c",
+    "candidate": "83d53b5051bcc80da3f391503a7cf8568a27dcdfac4b765192fe5279f0d728b8"
+  },
+  "notes": [
+    "Minimum read units count a zero-document request as one; they are a synthetic lower-bound counter, not a Firebase bill.",
+    "Raw session queries, returned documents, metadata probes and telemetry are reported separately.",
+    "The corrected 660 baseline already has zero normal fresh-navigation Hub queries; no savings are claimed for those phases.",
+    "660 baseline undercounts discarded Hub responses in telemetry; raw API counters are the comparison authority."
+  ],
+  "scenarios": [
+    {
+      "fixture": {
+        "name": "nonempty",
+        "count": 3,
+        "old": false
+      },
+      "labels": {
+        "calendar.minimumBound": {
+          "baseline": {
+            "requests": 1,
+            "returnedDocuments": 3,
+            "minimumDocumentReads": 3,
+            "telemetryReadUnits": 3
+          },
+          "candidate": {
+            "requests": 1,
+            "returnedDocuments": 3,
+            "minimumDocumentReads": 3,
+            "telemetryReadUnits": 3
+          },
+          "delta": {
+            "requests": 0,
+            "returnedDocuments": 0,
+            "minimumDocumentReads": 0,
+            "telemetryReadUnits": 0
+          }
+        },
+        "calendar.monthlyActivity": {
+          "baseline": {
+            "requests": 1,
+            "returnedDocuments": 3,
+            "minimumDocumentReads": 3,
+            "telemetryReadUnits": 3
+          },
+          "candidate": {
+            "requests": 1,
+            "returnedDocuments": 3,
+            "minimumDocumentReads": 3,
+            "telemetryReadUnits": 3
+          },
+          "delta": {
+            "requests": 0,
+            "returnedDocuments": 0,
+            "minimumDocumentReads": 0,
+            "telemetryReadUnits": 0
+          }
+        },
+        "dashboard.dailyHub": {
+          "baseline": {
+            "requests": 5,
+            "returnedDocuments": 15,
+            "minimumDocumentReads": 15,
+            "telemetryReadUnits": 9
+          },
+          "candidate": {
+            "requests": 2,
+            "returnedDocuments": 6,
+            "minimumDocumentReads": 6,
+            "telemetryReadUnits": 6
+          },
+          "delta": {
+            "requests": -3,
+            "returnedDocuments": -9,
+            "minimumDocumentReads": -9,
+            "telemetryReadUnits": -3
+          }
+        },
+        "dashboard.dailyHubRevision": {
+          "baseline": {
+            "requests": 0,
+            "returnedDocuments": 0,
+            "minimumDocumentReads": 0,
+            "telemetryReadUnits": 6
+          },
+          "candidate": {
+            "requests": 0,
+            "returnedDocuments": 0,
+            "minimumDocumentReads": 0,
+            "telemetryReadUnits": 4
+          },
+          "delta": {
+            "requests": 0,
+            "returnedDocuments": 0,
+            "minimumDocumentReads": 0,
+            "telemetryReadUnits": -2
+          }
+        },
+        "exerciseCache.buildFromHistory": {
+          "baseline": {
+            "requests": 0,
+            "returnedDocuments": 0,
+            "minimumDocumentReads": 0,
+            "telemetryReadUnits": 3
+          },
+          "candidate": {
+            "requests": 0,
+            "returnedDocuments": 0,
+            "minimumDocumentReads": 0,
+            "telemetryReadUnits": 3
+          },
+          "delta": {
+            "requests": 0,
+            "returnedDocuments": 0,
+            "minimumDocumentReads": 0,
+            "telemetryReadUnits": 0
+          }
+        },
+        "history.pageFetch": {
+          "baseline": {
+            "requests": 0,
+            "returnedDocuments": 0,
+            "minimumDocumentReads": 0,
+            "telemetryReadUnits": 3
+          },
+          "candidate": {
+            "requests": 0,
+            "returnedDocuments": 0,
+            "minimumDocumentReads": 0,
+            "telemetryReadUnits": 3
+          },
+          "delta": {
+            "requests": 0,
+            "returnedDocuments": 0,
+            "minimumDocumentReads": 0,
+            "telemetryReadUnits": 0
+          }
+        },
+        "metadata.globalProtocol": {
+          "baseline": {
+            "requests": 33,
+            "returnedDocuments": 33,
+            "minimumDocumentReads": 33,
+            "telemetryReadUnits": 0
+          },
+          "candidate": {
+            "requests": 5,
+            "returnedDocuments": 5,
+            "minimumDocumentReads": 5,
+            "telemetryReadUnits": 0
+          },
+          "delta": {
+            "requests": -28,
+            "returnedDocuments": -28,
+            "minimumDocumentReads": -28,
+            "telemetryReadUnits": 0
+          }
+        },
+        "metadata.sessionRevision": {
+          "baseline": {
+            "requests": 25,
+            "returnedDocuments": 25,
+            "minimumDocumentReads": 25,
+            "telemetryReadUnits": 0
+          },
+          "candidate": {
+            "requests": 7,
+            "returnedDocuments": 7,
+            "minimumDocumentReads": 7,
+            "telemetryReadUnits": 0
+          },
+          "delta": {
+            "requests": -18,
+            "returnedDocuments": -18,
+            "minimumDocumentReads": -18,
+            "telemetryReadUnits": 0
+          }
+        },
+        "metadata.uidProtocol": {
+          "baseline": {
+            "requests": 17,
+            "returnedDocuments": 17,
+            "minimumDocumentReads": 17,
+            "telemetryReadUnits": 0
+          },
+          "candidate": {
+            "requests": 3,
+            "returnedDocuments": 3,
+            "minimumDocumentReads": 3,
+            "telemetryReadUnits": 0
+          },
+          "delta": {
+            "requests": -14,
+            "returnedDocuments": -14,
+            "minimumDocumentReads": -14,
+            "telemetryReadUnits": 0
+          }
+        },
+        "preferences.weeklyOutcomes.read": {
+          "baseline": {
+            "requests": 0,
+            "returnedDocuments": 0,
+            "minimumDocumentReads": 0,
+            "telemetryReadUnits": 4
+          },
+          "candidate": {
+            "requests": 0,
+            "returnedDocuments": 0,
+            "minimumDocumentReads": 0,
+            "telemetryReadUnits": 4
+          },
+          "delta": {
+            "requests": 0,
+            "returnedDocuments": 0,
+            "minimumDocumentReads": 0,
+            "telemetryReadUnits": 0
+          }
+        },
+        "preferences.weeklyTarget.read": {
+          "baseline": {
+            "requests": 2,
+            "returnedDocuments": 2,
+            "minimumDocumentReads": 2,
+            "telemetryReadUnits": 1
+          },
+          "candidate": {
+            "requests": 2,
+            "returnedDocuments": 2,
+            "minimumDocumentReads": 2,
+            "telemetryReadUnits": 1
+          },
+          "delta": {
+            "requests": 0,
+            "returnedDocuments": 0,
+            "minimumDocumentReads": 0,
+            "telemetryReadUnits": 0
+          }
+        },
+        "routines.fetch": {
+          "baseline": {
+            "requests": 1,
+            "returnedDocuments": 1,
+            "minimumDocumentReads": 1,
+            "telemetryReadUnits": 1
+          },
+          "candidate": {
+            "requests": 1,
+            "returnedDocuments": 1,
+            "minimumDocumentReads": 1,
+            "telemetryReadUnits": 1
+          },
+          "delta": {
+            "requests": 0,
+            "returnedDocuments": 0,
+            "minimumDocumentReads": 0,
+            "telemetryReadUnits": 0
+          }
+        },
+        "sessions.other.limit11": {
+          "baseline": {
+            "requests": 1,
+            "returnedDocuments": 3,
+            "minimumDocumentReads": 3,
+            "telemetryReadUnits": 0
+          },
+          "candidate": {
+            "requests": 1,
+            "returnedDocuments": 3,
+            "minimumDocumentReads": 3,
+            "telemetryReadUnits": 0
+          },
+          "delta": {
+            "requests": 0,
+            "returnedDocuments": 0,
+            "minimumDocumentReads": 0,
+            "telemetryReadUnits": 0
+          }
+        },
+        "sessions.other.limit200": {
+          "baseline": {
+            "requests": 1,
+            "returnedDocuments": 3,
+            "minimumDocumentReads": 3,
+            "telemetryReadUnits": 0
+          },
+          "candidate": {
+            "requests": 1,
+            "returnedDocuments": 3,
+            "minimumDocumentReads": 3,
+            "telemetryReadUnits": 0
+          },
+          "delta": {
+            "requests": 0,
+            "returnedDocuments": 0,
+            "minimumDocumentReads": 0,
+            "telemetryReadUnits": 0
+          }
+        },
+        "sync.protocol.read": {
+          "baseline": {
+            "requests": 0,
+            "returnedDocuments": 0,
+            "minimumDocumentReads": 0,
+            "telemetryReadUnits": 48
+          },
+          "candidate": {
+            "requests": 0,
+            "returnedDocuments": 0,
+            "minimumDocumentReads": 0,
+            "telemetryReadUnits": 6
+          },
+          "delta": {
+            "requests": 0,
+            "returnedDocuments": 0,
+            "minimumDocumentReads": 0,
+            "telemetryReadUnits": -42
+          }
+        },
+        "sync.protocol.serverProof": {
+          "baseline": {
+            "requests": 0,
+            "returnedDocuments": 0,
+            "minimumDocumentReads": 0,
+            "telemetryReadUnits": 16
+          },
+          "candidate": {
+            "requests": 0,
+            "returnedDocuments": 0,
+            "minimumDocumentReads": 0,
+            "telemetryReadUnits": 2
+          },
+          "delta": {
+            "requests": 0,
+            "returnedDocuments": 0,
+            "minimumDocumentReads": 0,
+            "telemetryReadUnits": -14
+          }
+        }
+      },
+      "phases": [
+        {
+          "name": "login-dashboard",
+          "labels": {
+            "calendar.minimumBound": {
+              "baseline": {
+                "requests": 1,
+                "returnedDocuments": 3,
+                "minimumDocumentReads": 3,
+                "telemetryReadUnits": 3
+              },
+              "candidate": {
+                "requests": 1,
+                "returnedDocuments": 3,
+                "minimumDocumentReads": 3,
+                "telemetryReadUnits": 3
+              },
+              "delta": {
+                "requests": 0,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": 0,
+                "telemetryReadUnits": 0
+              }
+            },
+            "calendar.monthlyActivity": {
+              "baseline": {
+                "requests": 1,
+                "returnedDocuments": 3,
+                "minimumDocumentReads": 3,
+                "telemetryReadUnits": 3
+              },
+              "candidate": {
+                "requests": 1,
+                "returnedDocuments": 3,
+                "minimumDocumentReads": 3,
+                "telemetryReadUnits": 3
+              },
+              "delta": {
+                "requests": 0,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": 0,
+                "telemetryReadUnits": 0
+              }
+            },
+            "dashboard.dailyHub": {
+              "baseline": {
+                "requests": 2,
+                "returnedDocuments": 6,
+                "minimumDocumentReads": 6,
+                "telemetryReadUnits": 6
+              },
+              "candidate": {
+                "requests": 1,
+                "returnedDocuments": 3,
+                "minimumDocumentReads": 3,
+                "telemetryReadUnits": 3
+              },
+              "delta": {
+                "requests": -1,
+                "returnedDocuments": -3,
+                "minimumDocumentReads": -3,
+                "telemetryReadUnits": -3
+              }
+            },
+            "dashboard.dailyHubRevision": {
+              "baseline": {
+                "requests": 0,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": 0,
+                "telemetryReadUnits": 4
+              },
+              "candidate": {
+                "requests": 0,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": 0,
+                "telemetryReadUnits": 2
+              },
+              "delta": {
+                "requests": 0,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": 0,
+                "telemetryReadUnits": -2
+              }
+            },
+            "exerciseCache.buildFromHistory": {
+              "baseline": {
+                "requests": 0,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": 0,
+                "telemetryReadUnits": 3
+              },
+              "candidate": {
+                "requests": 0,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": 0,
+                "telemetryReadUnits": 3
+              },
+              "delta": {
+                "requests": 0,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": 0,
+                "telemetryReadUnits": 0
+              }
+            },
+            "metadata.globalProtocol": {
+              "baseline": {
+                "requests": 5,
+                "returnedDocuments": 5,
+                "minimumDocumentReads": 5,
+                "telemetryReadUnits": 0
+              },
+              "candidate": {
+                "requests": 3,
+                "returnedDocuments": 3,
+                "minimumDocumentReads": 3,
+                "telemetryReadUnits": 0
+              },
+              "delta": {
+                "requests": -2,
+                "returnedDocuments": -2,
+                "minimumDocumentReads": -2,
+                "telemetryReadUnits": 0
+              }
+            },
+            "metadata.sessionRevision": {
+              "baseline": {
+                "requests": 7,
+                "returnedDocuments": 7,
+                "minimumDocumentReads": 7,
+                "telemetryReadUnits": 0
+              },
+              "candidate": {
+                "requests": 4,
+                "returnedDocuments": 4,
+                "minimumDocumentReads": 4,
+                "telemetryReadUnits": 0
+              },
+              "delta": {
+                "requests": -3,
+                "returnedDocuments": -3,
+                "minimumDocumentReads": -3,
+                "telemetryReadUnits": 0
+              }
+            },
+            "metadata.uidProtocol": {
+              "baseline": {
+                "requests": 3,
+                "returnedDocuments": 3,
+                "minimumDocumentReads": 3,
+                "telemetryReadUnits": 0
+              },
+              "candidate": {
+                "requests": 2,
+                "returnedDocuments": 2,
+                "minimumDocumentReads": 2,
+                "telemetryReadUnits": 0
+              },
+              "delta": {
+                "requests": -1,
+                "returnedDocuments": -1,
+                "minimumDocumentReads": -1,
+                "telemetryReadUnits": 0
+              }
+            },
+            "preferences.weeklyOutcomes.read": {
+              "baseline": {
+                "requests": 0,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": 0,
+                "telemetryReadUnits": 4
+              },
+              "candidate": {
+                "requests": 0,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": 0,
+                "telemetryReadUnits": 4
+              },
+              "delta": {
+                "requests": 0,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": 0,
+                "telemetryReadUnits": 0
+              }
+            },
+            "preferences.weeklyTarget.read": {
+              "baseline": {
+                "requests": 2,
+                "returnedDocuments": 2,
+                "minimumDocumentReads": 2,
+                "telemetryReadUnits": 1
+              },
+              "candidate": {
+                "requests": 2,
+                "returnedDocuments": 2,
+                "minimumDocumentReads": 2,
+                "telemetryReadUnits": 1
+              },
+              "delta": {
+                "requests": 0,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": 0,
+                "telemetryReadUnits": 0
+              }
+            },
+            "routines.fetch": {
+              "baseline": {
+                "requests": 1,
+                "returnedDocuments": 1,
+                "minimumDocumentReads": 1,
+                "telemetryReadUnits": 1
+              },
+              "candidate": {
+                "requests": 1,
+                "returnedDocuments": 1,
+                "minimumDocumentReads": 1,
+                "telemetryReadUnits": 1
+              },
+              "delta": {
+                "requests": 0,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": 0,
+                "telemetryReadUnits": 0
+              }
+            },
+            "sessions.other.limit200": {
+              "baseline": {
+                "requests": 1,
+                "returnedDocuments": 3,
+                "minimumDocumentReads": 3,
+                "telemetryReadUnits": 0
+              },
+              "candidate": {
+                "requests": 1,
+                "returnedDocuments": 3,
+                "minimumDocumentReads": 3,
+                "telemetryReadUnits": 0
+              },
+              "delta": {
+                "requests": 0,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": 0,
+                "telemetryReadUnits": 0
+              }
+            },
+            "sync.protocol.read": {
+              "baseline": {
+                "requests": 0,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": 0,
+                "telemetryReadUnits": 6
+              },
+              "candidate": {
+                "requests": 0,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": 0,
+                "telemetryReadUnits": 3
+              },
+              "delta": {
+                "requests": 0,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": 0,
+                "telemetryReadUnits": -3
+              }
+            },
+            "sync.protocol.serverProof": {
+              "baseline": {
+                "requests": 0,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": 0,
+                "telemetryReadUnits": 2
+              },
+              "candidate": {
+                "requests": 0,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": 0,
+                "telemetryReadUnits": 1
+              },
+              "delta": {
+                "requests": 0,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": 0,
+                "telemetryReadUnits": -1
+              }
+            }
+          }
+        },
+        {
+          "name": "history",
+          "labels": {
+            "history.pageFetch": {
+              "baseline": {
+                "requests": 0,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": 0,
+                "telemetryReadUnits": 3
+              },
+              "candidate": {
+                "requests": 0,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": 0,
+                "telemetryReadUnits": 3
+              },
+              "delta": {
+                "requests": 0,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": 0,
+                "telemetryReadUnits": 0
+              }
+            },
+            "sessions.other.limit11": {
+              "baseline": {
+                "requests": 1,
+                "returnedDocuments": 3,
+                "minimumDocumentReads": 3,
+                "telemetryReadUnits": 0
+              },
+              "candidate": {
+                "requests": 1,
+                "returnedDocuments": 3,
+                "minimumDocumentReads": 3,
+                "telemetryReadUnits": 0
+              },
+              "delta": {
+                "requests": 0,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": 0,
+                "telemetryReadUnits": 0
+              }
+            }
+          }
+        },
+        {
+          "name": "dashboard-from-history",
+          "labels": {
+            "metadata.globalProtocol": {
+              "baseline": {
+                "requests": 2,
+                "returnedDocuments": 2,
+                "minimumDocumentReads": 2,
+                "telemetryReadUnits": 0
+              },
+              "candidate": {
+                "requests": 0,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": 0,
+                "telemetryReadUnits": 0
+              },
+              "delta": {
+                "requests": -2,
+                "returnedDocuments": -2,
+                "minimumDocumentReads": -2,
+                "telemetryReadUnits": 0
+              }
+            },
+            "metadata.sessionRevision": {
+              "baseline": {
+                "requests": 1,
+                "returnedDocuments": 1,
+                "minimumDocumentReads": 1,
+                "telemetryReadUnits": 0
+              },
+              "candidate": {
+                "requests": 0,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": 0,
+                "telemetryReadUnits": 0
+              },
+              "delta": {
+                "requests": -1,
+                "returnedDocuments": -1,
+                "minimumDocumentReads": -1,
+                "telemetryReadUnits": 0
+              }
+            },
+            "metadata.uidProtocol": {
+              "baseline": {
+                "requests": 1,
+                "returnedDocuments": 1,
+                "minimumDocumentReads": 1,
+                "telemetryReadUnits": 0
+              },
+              "candidate": {
+                "requests": 0,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": 0,
+                "telemetryReadUnits": 0
+              },
+              "delta": {
+                "requests": -1,
+                "returnedDocuments": -1,
+                "minimumDocumentReads": -1,
+                "telemetryReadUnits": 0
+              }
+            },
+            "sync.protocol.read": {
+              "baseline": {
+                "requests": 0,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": 0,
+                "telemetryReadUnits": 3
+              },
+              "candidate": {
+                "requests": 0,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": 0,
+                "telemetryReadUnits": 0
+              },
+              "delta": {
+                "requests": 0,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": 0,
+                "telemetryReadUnits": -3
+              }
+            },
+            "sync.protocol.serverProof": {
+              "baseline": {
+                "requests": 0,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": 0,
+                "telemetryReadUnits": 1
+              },
+              "candidate": {
+                "requests": 0,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": 0,
+                "telemetryReadUnits": 0
+              },
+              "delta": {
+                "requests": 0,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": 0,
+                "telemetryReadUnits": -1
+              }
+            }
+          }
+        },
+        {
+          "name": "routines",
+          "labels": {}
+        },
+        {
+          "name": "dashboard-from-routines",
+          "labels": {
+            "metadata.globalProtocol": {
+              "baseline": {
+                "requests": 2,
+                "returnedDocuments": 2,
+                "minimumDocumentReads": 2,
+                "telemetryReadUnits": 0
+              },
+              "candidate": {
+                "requests": 0,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": 0,
+                "telemetryReadUnits": 0
+              },
+              "delta": {
+                "requests": -2,
+                "returnedDocuments": -2,
+                "minimumDocumentReads": -2,
+                "telemetryReadUnits": 0
+              }
+            },
+            "metadata.sessionRevision": {
+              "baseline": {
+                "requests": 1,
+                "returnedDocuments": 1,
+                "minimumDocumentReads": 1,
+                "telemetryReadUnits": 0
+              },
+              "candidate": {
+                "requests": 0,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": 0,
+                "telemetryReadUnits": 0
+              },
+              "delta": {
+                "requests": -1,
+                "returnedDocuments": -1,
+                "minimumDocumentReads": -1,
+                "telemetryReadUnits": 0
+              }
+            },
+            "metadata.uidProtocol": {
+              "baseline": {
+                "requests": 1,
+                "returnedDocuments": 1,
+                "minimumDocumentReads": 1,
+                "telemetryReadUnits": 0
+              },
+              "candidate": {
+                "requests": 0,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": 0,
+                "telemetryReadUnits": 0
+              },
+              "delta": {
+                "requests": -1,
+                "returnedDocuments": -1,
+                "minimumDocumentReads": -1,
+                "telemetryReadUnits": 0
+              }
+            },
+            "sync.protocol.read": {
+              "baseline": {
+                "requests": 0,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": 0,
+                "telemetryReadUnits": 3
+              },
+              "candidate": {
+                "requests": 0,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": 0,
+                "telemetryReadUnits": 0
+              },
+              "delta": {
+                "requests": 0,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": 0,
+                "telemetryReadUnits": -3
+              }
+            },
+            "sync.protocol.serverProof": {
+              "baseline": {
+                "requests": 0,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": 0,
+                "telemetryReadUnits": 1
+              },
+              "candidate": {
+                "requests": 0,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": 0,
+                "telemetryReadUnits": 0
+              },
+              "delta": {
+                "requests": 0,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": 0,
+                "telemetryReadUnits": -1
+              }
+            }
+          }
+        },
+        {
+          "name": "language-and-routine-selection",
+          "labels": {}
+        },
+        {
+          "name": "three-overlapping-dashboard-refreshes",
+          "labels": {
+            "metadata.globalProtocol": {
+              "baseline": {
+                "requests": 6,
+                "returnedDocuments": 6,
+                "minimumDocumentReads": 6,
+                "telemetryReadUnits": 0
+              },
+              "candidate": {
+                "requests": 0,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": 0,
+                "telemetryReadUnits": 0
+              },
+              "delta": {
+                "requests": -6,
+                "returnedDocuments": -6,
+                "minimumDocumentReads": -6,
+                "telemetryReadUnits": 0
+              }
+            },
+            "metadata.sessionRevision": {
+              "baseline": {
+                "requests": 3,
+                "returnedDocuments": 3,
+                "minimumDocumentReads": 3,
+                "telemetryReadUnits": 0
+              },
+              "candidate": {
+                "requests": 0,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": 0,
+                "telemetryReadUnits": 0
+              },
+              "delta": {
+                "requests": -3,
+                "returnedDocuments": -3,
+                "minimumDocumentReads": -3,
+                "telemetryReadUnits": 0
+              }
+            },
+            "metadata.uidProtocol": {
+              "baseline": {
+                "requests": 3,
+                "returnedDocuments": 3,
+                "minimumDocumentReads": 3,
+                "telemetryReadUnits": 0
+              },
+              "candidate": {
+                "requests": 0,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": 0,
+                "telemetryReadUnits": 0
+              },
+              "delta": {
+                "requests": -3,
+                "returnedDocuments": -3,
+                "minimumDocumentReads": -3,
+                "telemetryReadUnits": 0
+              }
+            },
+            "sync.protocol.read": {
+              "baseline": {
+                "requests": 0,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": 0,
+                "telemetryReadUnits": 9
+              },
+              "candidate": {
+                "requests": 0,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": 0,
+                "telemetryReadUnits": 0
+              },
+              "delta": {
+                "requests": 0,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": 0,
+                "telemetryReadUnits": -9
+              }
+            },
+            "sync.protocol.serverProof": {
+              "baseline": {
+                "requests": 0,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": 0,
+                "telemetryReadUnits": 3
+              },
+              "candidate": {
+                "requests": 0,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": 0,
+                "telemetryReadUnits": 0
+              },
+              "delta": {
+                "requests": 0,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": 0,
+                "telemetryReadUnits": -3
+              }
+            }
+          }
+        },
+        {
+          "name": "expired-overlap",
+          "labels": {
+            "dashboard.dailyHub": {
+              "baseline": {
+                "requests": 3,
+                "returnedDocuments": 9,
+                "minimumDocumentReads": 9,
+                "telemetryReadUnits": 3
+              },
+              "candidate": {
+                "requests": 1,
+                "returnedDocuments": 3,
+                "minimumDocumentReads": 3,
+                "telemetryReadUnits": 3
+              },
+              "delta": {
+                "requests": -2,
+                "returnedDocuments": -6,
+                "minimumDocumentReads": -6,
+                "telemetryReadUnits": 0
+              }
+            },
+            "dashboard.dailyHubRevision": {
+              "baseline": {
+                "requests": 0,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": 0,
+                "telemetryReadUnits": 2
+              },
+              "candidate": {
+                "requests": 0,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": 0,
+                "telemetryReadUnits": 2
+              },
+              "delta": {
+                "requests": 0,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": 0,
+                "telemetryReadUnits": 0
+              }
+            },
+            "metadata.globalProtocol": {
+              "baseline": {
+                "requests": 18,
+                "returnedDocuments": 18,
+                "minimumDocumentReads": 18,
+                "telemetryReadUnits": 0
+              },
+              "candidate": {
+                "requests": 2,
+                "returnedDocuments": 2,
+                "minimumDocumentReads": 2,
+                "telemetryReadUnits": 0
+              },
+              "delta": {
+                "requests": -16,
+                "returnedDocuments": -16,
+                "minimumDocumentReads": -16,
+                "telemetryReadUnits": 0
+              }
+            },
+            "metadata.sessionRevision": {
+              "baseline": {
+                "requests": 13,
+                "returnedDocuments": 13,
+                "minimumDocumentReads": 13,
+                "telemetryReadUnits": 0
+              },
+              "candidate": {
+                "requests": 3,
+                "returnedDocuments": 3,
+                "minimumDocumentReads": 3,
+                "telemetryReadUnits": 0
+              },
+              "delta": {
+                "requests": -10,
+                "returnedDocuments": -10,
+                "minimumDocumentReads": -10,
+                "telemetryReadUnits": 0
+              }
+            },
+            "metadata.uidProtocol": {
+              "baseline": {
+                "requests": 9,
+                "returnedDocuments": 9,
+                "minimumDocumentReads": 9,
+                "telemetryReadUnits": 0
+              },
+              "candidate": {
+                "requests": 1,
+                "returnedDocuments": 1,
+                "minimumDocumentReads": 1,
+                "telemetryReadUnits": 0
+              },
+              "delta": {
+                "requests": -8,
+                "returnedDocuments": -8,
+                "minimumDocumentReads": -8,
+                "telemetryReadUnits": 0
+              }
+            },
+            "sync.protocol.read": {
+              "baseline": {
+                "requests": 0,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": 0,
+                "telemetryReadUnits": 27
+              },
+              "candidate": {
+                "requests": 0,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": 0,
+                "telemetryReadUnits": 3
+              },
+              "delta": {
+                "requests": 0,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": 0,
+                "telemetryReadUnits": -24
+              }
+            },
+            "sync.protocol.serverProof": {
+              "baseline": {
+                "requests": 0,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": 0,
+                "telemetryReadUnits": 9
+              },
+              "candidate": {
+                "requests": 0,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": 0,
+                "telemetryReadUnits": 1
+              },
+              "delta": {
+                "requests": 0,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": 0,
+                "telemetryReadUnits": -8
+              }
+            }
+          }
+        }
+      ],
+      "telemetryReconciliation": {
+        "baseline": {
+          "dashboard.dailyHub": {
+            "rawMinimumUnits": 15,
+            "telemetryReadUnits": 9,
+            "matches": false
+          },
+          "calendar.monthlyActivity": {
+            "rawMinimumUnits": 3,
+            "telemetryReadUnits": 3,
+            "matches": true
+          },
+          "calendar.minimumBound": {
+            "rawMinimumUnits": 3,
+            "telemetryReadUnits": 3,
+            "matches": true
+          }
+        },
+        "candidate": {
+          "dashboard.dailyHub": {
+            "rawMinimumUnits": 6,
+            "telemetryReadUnits": 6,
+            "matches": true
+          },
+          "calendar.monthlyActivity": {
+            "rawMinimumUnits": 3,
+            "telemetryReadUnits": 3,
+            "matches": true
+          },
+          "calendar.minimumBound": {
+            "rawMinimumUnits": 3,
+            "telemetryReadUnits": 3,
+            "matches": true
+          }
+        }
+      }
+    },
+    {
+      "fixture": {
+        "name": "empty",
+        "count": 0,
+        "old": false
+      },
+      "labels": {
+        "calendar.minimumBound": {
+          "baseline": {
+            "requests": 1,
+            "returnedDocuments": 0,
+            "minimumDocumentReads": 1,
+            "telemetryReadUnits": 1
+          },
+          "candidate": {
+            "requests": 1,
+            "returnedDocuments": 0,
+            "minimumDocumentReads": 1,
+            "telemetryReadUnits": 1
+          },
+          "delta": {
+            "requests": 0,
+            "returnedDocuments": 0,
+            "minimumDocumentReads": 0,
+            "telemetryReadUnits": 0
+          }
+        },
+        "calendar.monthlyActivity": {
+          "baseline": {
+            "requests": 1,
+            "returnedDocuments": 0,
+            "minimumDocumentReads": 1,
+            "telemetryReadUnits": 1
+          },
+          "candidate": {
+            "requests": 1,
+            "returnedDocuments": 0,
+            "minimumDocumentReads": 1,
+            "telemetryReadUnits": 1
+          },
+          "delta": {
+            "requests": 0,
+            "returnedDocuments": 0,
+            "minimumDocumentReads": 0,
+            "telemetryReadUnits": 0
+          }
+        },
+        "dashboard.dailyHub": {
+          "baseline": {
+            "requests": 5,
+            "returnedDocuments": 0,
+            "minimumDocumentReads": 5,
+            "telemetryReadUnits": 3
+          },
+          "candidate": {
+            "requests": 2,
+            "returnedDocuments": 0,
+            "minimumDocumentReads": 2,
+            "telemetryReadUnits": 2
+          },
+          "delta": {
+            "requests": -3,
+            "returnedDocuments": 0,
+            "minimumDocumentReads": -3,
+            "telemetryReadUnits": -1
+          }
+        },
+        "dashboard.dailyHubLatestWorkout": {
+          "baseline": {
+            "requests": 3,
+            "returnedDocuments": 0,
+            "minimumDocumentReads": 3,
+            "telemetryReadUnits": 3
+          },
+          "candidate": {
+            "requests": 2,
+            "returnedDocuments": 0,
+            "minimumDocumentReads": 2,
+            "telemetryReadUnits": 2
+          },
+          "delta": {
+            "requests": -1,
+            "returnedDocuments": 0,
+            "minimumDocumentReads": -1,
+            "telemetryReadUnits": -1
+          }
+        },
+        "dashboard.dailyHubRevision": {
+          "baseline": {
+            "requests": 0,
+            "returnedDocuments": 0,
+            "minimumDocumentReads": 0,
+            "telemetryReadUnits": 6
+          },
+          "candidate": {
+            "requests": 0,
+            "returnedDocuments": 0,
+            "minimumDocumentReads": 0,
+            "telemetryReadUnits": 4
+          },
+          "delta": {
+            "requests": 0,
+            "returnedDocuments": 0,
+            "minimumDocumentReads": 0,
+            "telemetryReadUnits": -2
+          }
+        },
+        "exerciseCache.buildFromHistory": {
+          "baseline": {
+            "requests": 0,
+            "returnedDocuments": 0,
+            "minimumDocumentReads": 0,
+            "telemetryReadUnits": 1
+          },
+          "candidate": {
+            "requests": 0,
+            "returnedDocuments": 0,
+            "minimumDocumentReads": 0,
+            "telemetryReadUnits": 1
+          },
+          "delta": {
+            "requests": 0,
+            "returnedDocuments": 0,
+            "minimumDocumentReads": 0,
+            "telemetryReadUnits": 0
+          }
+        },
+        "history.pageFetch": {
+          "baseline": {
+            "requests": 0,
+            "returnedDocuments": 0,
+            "minimumDocumentReads": 0,
+            "telemetryReadUnits": 1
+          },
+          "candidate": {
+            "requests": 0,
+            "returnedDocuments": 0,
+            "minimumDocumentReads": 0,
+            "telemetryReadUnits": 1
+          },
+          "delta": {
+            "requests": 0,
+            "returnedDocuments": 0,
+            "minimumDocumentReads": 0,
+            "telemetryReadUnits": 0
+          }
+        },
+        "metadata.globalProtocol": {
+          "baseline": {
+            "requests": 32,
+            "returnedDocuments": 32,
+            "minimumDocumentReads": 32,
+            "telemetryReadUnits": 0
+          },
+          "candidate": {
+            "requests": 4,
+            "returnedDocuments": 4,
+            "minimumDocumentReads": 4,
+            "telemetryReadUnits": 0
+          },
+          "delta": {
+            "requests": -28,
+            "returnedDocuments": -28,
+            "minimumDocumentReads": -28,
+            "telemetryReadUnits": 0
+          }
+        },
+        "metadata.sessionRevision": {
+          "baseline": {
+            "requests": 24,
+            "returnedDocuments": 24,
+            "minimumDocumentReads": 24,
+            "telemetryReadUnits": 0
+          },
+          "candidate": {
+            "requests": 6,
+            "returnedDocuments": 6,
+            "minimumDocumentReads": 6,
+            "telemetryReadUnits": 0
+          },
+          "delta": {
+            "requests": -18,
+            "returnedDocuments": -18,
+            "minimumDocumentReads": -18,
+            "telemetryReadUnits": 0
+          }
+        },
+        "metadata.uidProtocol": {
+          "baseline": {
+            "requests": 16,
+            "returnedDocuments": 16,
+            "minimumDocumentReads": 16,
+            "telemetryReadUnits": 0
+          },
+          "candidate": {
+            "requests": 2,
+            "returnedDocuments": 2,
+            "minimumDocumentReads": 2,
+            "telemetryReadUnits": 0
+          },
+          "delta": {
+            "requests": -14,
+            "returnedDocuments": -14,
+            "minimumDocumentReads": -14,
+            "telemetryReadUnits": 0
+          }
+        },
+        "preferences.weeklyTarget.read": {
+          "baseline": {
+            "requests": 1,
+            "returnedDocuments": 1,
+            "minimumDocumentReads": 1,
+            "telemetryReadUnits": 1
+          },
+          "candidate": {
+            "requests": 1,
+            "returnedDocuments": 1,
+            "minimumDocumentReads": 1,
+            "telemetryReadUnits": 1
+          },
+          "delta": {
+            "requests": 0,
+            "returnedDocuments": 0,
+            "minimumDocumentReads": 0,
+            "telemetryReadUnits": 0
+          }
+        },
+        "routines.fetch": {
+          "baseline": {
+            "requests": 1,
+            "returnedDocuments": 1,
+            "minimumDocumentReads": 1,
+            "telemetryReadUnits": 1
+          },
+          "candidate": {
+            "requests": 1,
+            "returnedDocuments": 1,
+            "minimumDocumentReads": 1,
+            "telemetryReadUnits": 1
+          },
+          "delta": {
+            "requests": 0,
+            "returnedDocuments": 0,
+            "minimumDocumentReads": 0,
+            "telemetryReadUnits": 0
+          }
+        },
+        "sessions.other.limit11": {
+          "baseline": {
+            "requests": 1,
+            "returnedDocuments": 0,
+            "minimumDocumentReads": 1,
+            "telemetryReadUnits": 0
+          },
+          "candidate": {
+            "requests": 1,
+            "returnedDocuments": 0,
+            "minimumDocumentReads": 1,
+            "telemetryReadUnits": 0
+          },
+          "delta": {
+            "requests": 0,
+            "returnedDocuments": 0,
+            "minimumDocumentReads": 0,
+            "telemetryReadUnits": 0
+          }
+        },
+        "sessions.other.limit200": {
+          "baseline": {
+            "requests": 1,
+            "returnedDocuments": 0,
+            "minimumDocumentReads": 1,
+            "telemetryReadUnits": 0
+          },
+          "candidate": {
+            "requests": 1,
+            "returnedDocuments": 0,
+            "minimumDocumentReads": 1,
+            "telemetryReadUnits": 0
+          },
+          "delta": {
+            "requests": 0,
+            "returnedDocuments": 0,
+            "minimumDocumentReads": 0,
+            "telemetryReadUnits": 0
+          }
+        },
+        "sync.protocol.read": {
+          "baseline": {
+            "requests": 0,
+            "returnedDocuments": 0,
+            "minimumDocumentReads": 0,
+            "telemetryReadUnits": 48
+          },
+          "candidate": {
+            "requests": 0,
+            "returnedDocuments": 0,
+            "minimumDocumentReads": 0,
+            "telemetryReadUnits": 6
+          },
+          "delta": {
+            "requests": 0,
+            "returnedDocuments": 0,
+            "minimumDocumentReads": 0,
+            "telemetryReadUnits": -42
+          }
+        },
+        "sync.protocol.serverProof": {
+          "baseline": {
+            "requests": 0,
+            "returnedDocuments": 0,
+            "minimumDocumentReads": 0,
+            "telemetryReadUnits": 16
+          },
+          "candidate": {
+            "requests": 0,
+            "returnedDocuments": 0,
+            "minimumDocumentReads": 0,
+            "telemetryReadUnits": 2
+          },
+          "delta": {
+            "requests": 0,
+            "returnedDocuments": 0,
+            "minimumDocumentReads": 0,
+            "telemetryReadUnits": -14
+          }
+        }
+      },
+      "phases": [
+        {
+          "name": "login-dashboard",
+          "labels": {
+            "calendar.minimumBound": {
+              "baseline": {
+                "requests": 1,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": 1,
+                "telemetryReadUnits": 1
+              },
+              "candidate": {
+                "requests": 1,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": 1,
+                "telemetryReadUnits": 1
+              },
+              "delta": {
+                "requests": 0,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": 0,
+                "telemetryReadUnits": 0
+              }
+            },
+            "calendar.monthlyActivity": {
+              "baseline": {
+                "requests": 1,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": 1,
+                "telemetryReadUnits": 1
+              },
+              "candidate": {
+                "requests": 1,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": 1,
+                "telemetryReadUnits": 1
+              },
+              "delta": {
+                "requests": 0,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": 0,
+                "telemetryReadUnits": 0
+              }
+            },
+            "dashboard.dailyHub": {
+              "baseline": {
+                "requests": 2,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": 2,
+                "telemetryReadUnits": 2
+              },
+              "candidate": {
+                "requests": 1,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": 1,
+                "telemetryReadUnits": 1
+              },
+              "delta": {
+                "requests": -1,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": -1,
+                "telemetryReadUnits": -1
+              }
+            },
+            "dashboard.dailyHubLatestWorkout": {
+              "baseline": {
+                "requests": 2,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": 2,
+                "telemetryReadUnits": 2
+              },
+              "candidate": {
+                "requests": 1,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": 1,
+                "telemetryReadUnits": 1
+              },
+              "delta": {
+                "requests": -1,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": -1,
+                "telemetryReadUnits": -1
+              }
+            },
+            "dashboard.dailyHubRevision": {
+              "baseline": {
+                "requests": 0,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": 0,
+                "telemetryReadUnits": 4
+              },
+              "candidate": {
+                "requests": 0,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": 0,
+                "telemetryReadUnits": 2
+              },
+              "delta": {
+                "requests": 0,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": 0,
+                "telemetryReadUnits": -2
+              }
+            },
+            "exerciseCache.buildFromHistory": {
+              "baseline": {
+                "requests": 0,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": 0,
+                "telemetryReadUnits": 1
+              },
+              "candidate": {
+                "requests": 0,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": 0,
+                "telemetryReadUnits": 1
+              },
+              "delta": {
+                "requests": 0,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": 0,
+                "telemetryReadUnits": 0
+              }
+            },
+            "metadata.globalProtocol": {
+              "baseline": {
+                "requests": 4,
+                "returnedDocuments": 4,
+                "minimumDocumentReads": 4,
+                "telemetryReadUnits": 0
+              },
+              "candidate": {
+                "requests": 2,
+                "returnedDocuments": 2,
+                "minimumDocumentReads": 2,
+                "telemetryReadUnits": 0
+              },
+              "delta": {
+                "requests": -2,
+                "returnedDocuments": -2,
+                "minimumDocumentReads": -2,
+                "telemetryReadUnits": 0
+              }
+            },
+            "metadata.sessionRevision": {
+              "baseline": {
+                "requests": 6,
+                "returnedDocuments": 6,
+                "minimumDocumentReads": 6,
+                "telemetryReadUnits": 0
+              },
+              "candidate": {
+                "requests": 3,
+                "returnedDocuments": 3,
+                "minimumDocumentReads": 3,
+                "telemetryReadUnits": 0
+              },
+              "delta": {
+                "requests": -3,
+                "returnedDocuments": -3,
+                "minimumDocumentReads": -3,
+                "telemetryReadUnits": 0
+              }
+            },
+            "metadata.uidProtocol": {
+              "baseline": {
+                "requests": 2,
+                "returnedDocuments": 2,
+                "minimumDocumentReads": 2,
+                "telemetryReadUnits": 0
+              },
+              "candidate": {
+                "requests": 1,
+                "returnedDocuments": 1,
+                "minimumDocumentReads": 1,
+                "telemetryReadUnits": 0
+              },
+              "delta": {
+                "requests": -1,
+                "returnedDocuments": -1,
+                "minimumDocumentReads": -1,
+                "telemetryReadUnits": 0
+              }
+            },
+            "preferences.weeklyTarget.read": {
+              "baseline": {
+                "requests": 1,
+                "returnedDocuments": 1,
+                "minimumDocumentReads": 1,
+                "telemetryReadUnits": 1
+              },
+              "candidate": {
+                "requests": 1,
+                "returnedDocuments": 1,
+                "minimumDocumentReads": 1,
+                "telemetryReadUnits": 1
+              },
+              "delta": {
+                "requests": 0,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": 0,
+                "telemetryReadUnits": 0
+              }
+            },
+            "routines.fetch": {
+              "baseline": {
+                "requests": 1,
+                "returnedDocuments": 1,
+                "minimumDocumentReads": 1,
+                "telemetryReadUnits": 1
+              },
+              "candidate": {
+                "requests": 1,
+                "returnedDocuments": 1,
+                "minimumDocumentReads": 1,
+                "telemetryReadUnits": 1
+              },
+              "delta": {
+                "requests": 0,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": 0,
+                "telemetryReadUnits": 0
+              }
+            },
+            "sessions.other.limit200": {
+              "baseline": {
+                "requests": 1,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": 1,
+                "telemetryReadUnits": 0
+              },
+              "candidate": {
+                "requests": 1,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": 1,
+                "telemetryReadUnits": 0
+              },
+              "delta": {
+                "requests": 0,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": 0,
+                "telemetryReadUnits": 0
+              }
+            },
+            "sync.protocol.read": {
+              "baseline": {
+                "requests": 0,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": 0,
+                "telemetryReadUnits": 6
+              },
+              "candidate": {
+                "requests": 0,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": 0,
+                "telemetryReadUnits": 3
+              },
+              "delta": {
+                "requests": 0,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": 0,
+                "telemetryReadUnits": -3
+              }
+            },
+            "sync.protocol.serverProof": {
+              "baseline": {
+                "requests": 0,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": 0,
+                "telemetryReadUnits": 2
+              },
+              "candidate": {
+                "requests": 0,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": 0,
+                "telemetryReadUnits": 1
+              },
+              "delta": {
+                "requests": 0,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": 0,
+                "telemetryReadUnits": -1
+              }
+            }
+          }
+        },
+        {
+          "name": "history",
+          "labels": {
+            "history.pageFetch": {
+              "baseline": {
+                "requests": 0,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": 0,
+                "telemetryReadUnits": 1
+              },
+              "candidate": {
+                "requests": 0,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": 0,
+                "telemetryReadUnits": 1
+              },
+              "delta": {
+                "requests": 0,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": 0,
+                "telemetryReadUnits": 0
+              }
+            },
+            "sessions.other.limit11": {
+              "baseline": {
+                "requests": 1,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": 1,
+                "telemetryReadUnits": 0
+              },
+              "candidate": {
+                "requests": 1,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": 1,
+                "telemetryReadUnits": 0
+              },
+              "delta": {
+                "requests": 0,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": 0,
+                "telemetryReadUnits": 0
+              }
+            }
+          }
+        },
+        {
+          "name": "dashboard-from-history",
+          "labels": {
+            "metadata.globalProtocol": {
+              "baseline": {
+                "requests": 2,
+                "returnedDocuments": 2,
+                "minimumDocumentReads": 2,
+                "telemetryReadUnits": 0
+              },
+              "candidate": {
+                "requests": 0,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": 0,
+                "telemetryReadUnits": 0
+              },
+              "delta": {
+                "requests": -2,
+                "returnedDocuments": -2,
+                "minimumDocumentReads": -2,
+                "telemetryReadUnits": 0
+              }
+            },
+            "metadata.sessionRevision": {
+              "baseline": {
+                "requests": 1,
+                "returnedDocuments": 1,
+                "minimumDocumentReads": 1,
+                "telemetryReadUnits": 0
+              },
+              "candidate": {
+                "requests": 0,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": 0,
+                "telemetryReadUnits": 0
+              },
+              "delta": {
+                "requests": -1,
+                "returnedDocuments": -1,
+                "minimumDocumentReads": -1,
+                "telemetryReadUnits": 0
+              }
+            },
+            "metadata.uidProtocol": {
+              "baseline": {
+                "requests": 1,
+                "returnedDocuments": 1,
+                "minimumDocumentReads": 1,
+                "telemetryReadUnits": 0
+              },
+              "candidate": {
+                "requests": 0,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": 0,
+                "telemetryReadUnits": 0
+              },
+              "delta": {
+                "requests": -1,
+                "returnedDocuments": -1,
+                "minimumDocumentReads": -1,
+                "telemetryReadUnits": 0
+              }
+            },
+            "sync.protocol.read": {
+              "baseline": {
+                "requests": 0,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": 0,
+                "telemetryReadUnits": 3
+              },
+              "candidate": {
+                "requests": 0,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": 0,
+                "telemetryReadUnits": 0
+              },
+              "delta": {
+                "requests": 0,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": 0,
+                "telemetryReadUnits": -3
+              }
+            },
+            "sync.protocol.serverProof": {
+              "baseline": {
+                "requests": 0,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": 0,
+                "telemetryReadUnits": 1
+              },
+              "candidate": {
+                "requests": 0,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": 0,
+                "telemetryReadUnits": 0
+              },
+              "delta": {
+                "requests": 0,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": 0,
+                "telemetryReadUnits": -1
+              }
+            }
+          }
+        },
+        {
+          "name": "routines",
+          "labels": {}
+        },
+        {
+          "name": "dashboard-from-routines",
+          "labels": {
+            "metadata.globalProtocol": {
+              "baseline": {
+                "requests": 2,
+                "returnedDocuments": 2,
+                "minimumDocumentReads": 2,
+                "telemetryReadUnits": 0
+              },
+              "candidate": {
+                "requests": 0,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": 0,
+                "telemetryReadUnits": 0
+              },
+              "delta": {
+                "requests": -2,
+                "returnedDocuments": -2,
+                "minimumDocumentReads": -2,
+                "telemetryReadUnits": 0
+              }
+            },
+            "metadata.sessionRevision": {
+              "baseline": {
+                "requests": 1,
+                "returnedDocuments": 1,
+                "minimumDocumentReads": 1,
+                "telemetryReadUnits": 0
+              },
+              "candidate": {
+                "requests": 0,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": 0,
+                "telemetryReadUnits": 0
+              },
+              "delta": {
+                "requests": -1,
+                "returnedDocuments": -1,
+                "minimumDocumentReads": -1,
+                "telemetryReadUnits": 0
+              }
+            },
+            "metadata.uidProtocol": {
+              "baseline": {
+                "requests": 1,
+                "returnedDocuments": 1,
+                "minimumDocumentReads": 1,
+                "telemetryReadUnits": 0
+              },
+              "candidate": {
+                "requests": 0,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": 0,
+                "telemetryReadUnits": 0
+              },
+              "delta": {
+                "requests": -1,
+                "returnedDocuments": -1,
+                "minimumDocumentReads": -1,
+                "telemetryReadUnits": 0
+              }
+            },
+            "sync.protocol.read": {
+              "baseline": {
+                "requests": 0,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": 0,
+                "telemetryReadUnits": 3
+              },
+              "candidate": {
+                "requests": 0,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": 0,
+                "telemetryReadUnits": 0
+              },
+              "delta": {
+                "requests": 0,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": 0,
+                "telemetryReadUnits": -3
+              }
+            },
+            "sync.protocol.serverProof": {
+              "baseline": {
+                "requests": 0,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": 0,
+                "telemetryReadUnits": 1
+              },
+              "candidate": {
+                "requests": 0,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": 0,
+                "telemetryReadUnits": 0
+              },
+              "delta": {
+                "requests": 0,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": 0,
+                "telemetryReadUnits": -1
+              }
+            }
+          }
+        },
+        {
+          "name": "language-and-routine-selection",
+          "labels": {}
+        },
+        {
+          "name": "three-overlapping-dashboard-refreshes",
+          "labels": {
+            "metadata.globalProtocol": {
+              "baseline": {
+                "requests": 6,
+                "returnedDocuments": 6,
+                "minimumDocumentReads": 6,
+                "telemetryReadUnits": 0
+              },
+              "candidate": {
+                "requests": 0,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": 0,
+                "telemetryReadUnits": 0
+              },
+              "delta": {
+                "requests": -6,
+                "returnedDocuments": -6,
+                "minimumDocumentReads": -6,
+                "telemetryReadUnits": 0
+              }
+            },
+            "metadata.sessionRevision": {
+              "baseline": {
+                "requests": 3,
+                "returnedDocuments": 3,
+                "minimumDocumentReads": 3,
+                "telemetryReadUnits": 0
+              },
+              "candidate": {
+                "requests": 0,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": 0,
+                "telemetryReadUnits": 0
+              },
+              "delta": {
+                "requests": -3,
+                "returnedDocuments": -3,
+                "minimumDocumentReads": -3,
+                "telemetryReadUnits": 0
+              }
+            },
+            "metadata.uidProtocol": {
+              "baseline": {
+                "requests": 3,
+                "returnedDocuments": 3,
+                "minimumDocumentReads": 3,
+                "telemetryReadUnits": 0
+              },
+              "candidate": {
+                "requests": 0,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": 0,
+                "telemetryReadUnits": 0
+              },
+              "delta": {
+                "requests": -3,
+                "returnedDocuments": -3,
+                "minimumDocumentReads": -3,
+                "telemetryReadUnits": 0
+              }
+            },
+            "sync.protocol.read": {
+              "baseline": {
+                "requests": 0,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": 0,
+                "telemetryReadUnits": 9
+              },
+              "candidate": {
+                "requests": 0,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": 0,
+                "telemetryReadUnits": 0
+              },
+              "delta": {
+                "requests": 0,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": 0,
+                "telemetryReadUnits": -9
+              }
+            },
+            "sync.protocol.serverProof": {
+              "baseline": {
+                "requests": 0,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": 0,
+                "telemetryReadUnits": 3
+              },
+              "candidate": {
+                "requests": 0,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": 0,
+                "telemetryReadUnits": 0
+              },
+              "delta": {
+                "requests": 0,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": 0,
+                "telemetryReadUnits": -3
+              }
+            }
+          }
+        },
+        {
+          "name": "expired-overlap",
+          "labels": {
+            "dashboard.dailyHub": {
+              "baseline": {
+                "requests": 3,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": 3,
+                "telemetryReadUnits": 1
+              },
+              "candidate": {
+                "requests": 1,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": 1,
+                "telemetryReadUnits": 1
+              },
+              "delta": {
+                "requests": -2,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": -2,
+                "telemetryReadUnits": 0
+              }
+            },
+            "dashboard.dailyHubLatestWorkout": {
+              "baseline": {
+                "requests": 1,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": 1,
+                "telemetryReadUnits": 1
+              },
+              "candidate": {
+                "requests": 1,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": 1,
+                "telemetryReadUnits": 1
+              },
+              "delta": {
+                "requests": 0,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": 0,
+                "telemetryReadUnits": 0
+              }
+            },
+            "dashboard.dailyHubRevision": {
+              "baseline": {
+                "requests": 0,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": 0,
+                "telemetryReadUnits": 2
+              },
+              "candidate": {
+                "requests": 0,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": 0,
+                "telemetryReadUnits": 2
+              },
+              "delta": {
+                "requests": 0,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": 0,
+                "telemetryReadUnits": 0
+              }
+            },
+            "metadata.globalProtocol": {
+              "baseline": {
+                "requests": 18,
+                "returnedDocuments": 18,
+                "minimumDocumentReads": 18,
+                "telemetryReadUnits": 0
+              },
+              "candidate": {
+                "requests": 2,
+                "returnedDocuments": 2,
+                "minimumDocumentReads": 2,
+                "telemetryReadUnits": 0
+              },
+              "delta": {
+                "requests": -16,
+                "returnedDocuments": -16,
+                "minimumDocumentReads": -16,
+                "telemetryReadUnits": 0
+              }
+            },
+            "metadata.sessionRevision": {
+              "baseline": {
+                "requests": 13,
+                "returnedDocuments": 13,
+                "minimumDocumentReads": 13,
+                "telemetryReadUnits": 0
+              },
+              "candidate": {
+                "requests": 3,
+                "returnedDocuments": 3,
+                "minimumDocumentReads": 3,
+                "telemetryReadUnits": 0
+              },
+              "delta": {
+                "requests": -10,
+                "returnedDocuments": -10,
+                "minimumDocumentReads": -10,
+                "telemetryReadUnits": 0
+              }
+            },
+            "metadata.uidProtocol": {
+              "baseline": {
+                "requests": 9,
+                "returnedDocuments": 9,
+                "minimumDocumentReads": 9,
+                "telemetryReadUnits": 0
+              },
+              "candidate": {
+                "requests": 1,
+                "returnedDocuments": 1,
+                "minimumDocumentReads": 1,
+                "telemetryReadUnits": 0
+              },
+              "delta": {
+                "requests": -8,
+                "returnedDocuments": -8,
+                "minimumDocumentReads": -8,
+                "telemetryReadUnits": 0
+              }
+            },
+            "sync.protocol.read": {
+              "baseline": {
+                "requests": 0,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": 0,
+                "telemetryReadUnits": 27
+              },
+              "candidate": {
+                "requests": 0,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": 0,
+                "telemetryReadUnits": 3
+              },
+              "delta": {
+                "requests": 0,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": 0,
+                "telemetryReadUnits": -24
+              }
+            },
+            "sync.protocol.serverProof": {
+              "baseline": {
+                "requests": 0,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": 0,
+                "telemetryReadUnits": 9
+              },
+              "candidate": {
+                "requests": 0,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": 0,
+                "telemetryReadUnits": 1
+              },
+              "delta": {
+                "requests": 0,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": 0,
+                "telemetryReadUnits": -8
+              }
+            }
+          }
+        }
+      ],
+      "telemetryReconciliation": {
+        "baseline": {
+          "dashboard.dailyHub": {
+            "rawMinimumUnits": 5,
+            "telemetryReadUnits": 3,
+            "matches": false
+          },
+          "dashboard.dailyHubLatestWorkout": {
+            "rawMinimumUnits": 3,
+            "telemetryReadUnits": 3,
+            "matches": true
+          },
+          "calendar.monthlyActivity": {
+            "rawMinimumUnits": 1,
+            "telemetryReadUnits": 1,
+            "matches": true
+          },
+          "calendar.minimumBound": {
+            "rawMinimumUnits": 1,
+            "telemetryReadUnits": 1,
+            "matches": true
+          }
+        },
+        "candidate": {
+          "dashboard.dailyHub": {
+            "rawMinimumUnits": 2,
+            "telemetryReadUnits": 2,
+            "matches": true
+          },
+          "dashboard.dailyHubLatestWorkout": {
+            "rawMinimumUnits": 2,
+            "telemetryReadUnits": 2,
+            "matches": true
+          },
+          "calendar.monthlyActivity": {
+            "rawMinimumUnits": 1,
+            "telemetryReadUnits": 1,
+            "matches": true
+          },
+          "calendar.minimumBound": {
+            "rawMinimumUnits": 1,
+            "telemetryReadUnits": 1,
+            "matches": true
+          }
+        }
+      }
+    },
+    {
+      "fixture": {
+        "name": "old-history-only",
+        "count": 3,
+        "old": true
+      },
+      "labels": {
+        "calendar.minimumBound": {
+          "baseline": {
+            "requests": 1,
+            "returnedDocuments": 3,
+            "minimumDocumentReads": 3,
+            "telemetryReadUnits": 3
+          },
+          "candidate": {
+            "requests": 1,
+            "returnedDocuments": 3,
+            "minimumDocumentReads": 3,
+            "telemetryReadUnits": 3
+          },
+          "delta": {
+            "requests": 0,
+            "returnedDocuments": 0,
+            "minimumDocumentReads": 0,
+            "telemetryReadUnits": 0
+          }
+        },
+        "calendar.monthlyActivity": {
+          "baseline": {
+            "requests": 1,
+            "returnedDocuments": 0,
+            "minimumDocumentReads": 1,
+            "telemetryReadUnits": 1
+          },
+          "candidate": {
+            "requests": 1,
+            "returnedDocuments": 0,
+            "minimumDocumentReads": 1,
+            "telemetryReadUnits": 1
+          },
+          "delta": {
+            "requests": 0,
+            "returnedDocuments": 0,
+            "minimumDocumentReads": 0,
+            "telemetryReadUnits": 0
+          }
+        },
+        "dashboard.dailyHub": {
+          "baseline": {
+            "requests": 5,
+            "returnedDocuments": 0,
+            "minimumDocumentReads": 5,
+            "telemetryReadUnits": 3
+          },
+          "candidate": {
+            "requests": 2,
+            "returnedDocuments": 0,
+            "minimumDocumentReads": 2,
+            "telemetryReadUnits": 2
+          },
+          "delta": {
+            "requests": -3,
+            "returnedDocuments": 0,
+            "minimumDocumentReads": -3,
+            "telemetryReadUnits": -1
+          }
+        },
+        "dashboard.dailyHubLatestWorkout": {
+          "baseline": {
+            "requests": 3,
+            "returnedDocuments": 3,
+            "minimumDocumentReads": 3,
+            "telemetryReadUnits": 3
+          },
+          "candidate": {
+            "requests": 2,
+            "returnedDocuments": 2,
+            "minimumDocumentReads": 2,
+            "telemetryReadUnits": 2
+          },
+          "delta": {
+            "requests": -1,
+            "returnedDocuments": -1,
+            "minimumDocumentReads": -1,
+            "telemetryReadUnits": -1
+          }
+        },
+        "dashboard.dailyHubRevision": {
+          "baseline": {
+            "requests": 0,
+            "returnedDocuments": 0,
+            "minimumDocumentReads": 0,
+            "telemetryReadUnits": 6
+          },
+          "candidate": {
+            "requests": 0,
+            "returnedDocuments": 0,
+            "minimumDocumentReads": 0,
+            "telemetryReadUnits": 4
+          },
+          "delta": {
+            "requests": 0,
+            "returnedDocuments": 0,
+            "minimumDocumentReads": 0,
+            "telemetryReadUnits": -2
+          }
+        },
+        "exerciseCache.buildFromHistory": {
+          "baseline": {
+            "requests": 0,
+            "returnedDocuments": 0,
+            "minimumDocumentReads": 0,
+            "telemetryReadUnits": 3
+          },
+          "candidate": {
+            "requests": 0,
+            "returnedDocuments": 0,
+            "minimumDocumentReads": 0,
+            "telemetryReadUnits": 3
+          },
+          "delta": {
+            "requests": 0,
+            "returnedDocuments": 0,
+            "minimumDocumentReads": 0,
+            "telemetryReadUnits": 0
+          }
+        },
+        "history.pageFetch": {
+          "baseline": {
+            "requests": 0,
+            "returnedDocuments": 0,
+            "minimumDocumentReads": 0,
+            "telemetryReadUnits": 3
+          },
+          "candidate": {
+            "requests": 0,
+            "returnedDocuments": 0,
+            "minimumDocumentReads": 0,
+            "telemetryReadUnits": 3
+          },
+          "delta": {
+            "requests": 0,
+            "returnedDocuments": 0,
+            "minimumDocumentReads": 0,
+            "telemetryReadUnits": 0
+          }
+        },
+        "metadata.globalProtocol": {
+          "baseline": {
+            "requests": 33,
+            "returnedDocuments": 33,
+            "minimumDocumentReads": 33,
+            "telemetryReadUnits": 0
+          },
+          "candidate": {
+            "requests": 5,
+            "returnedDocuments": 5,
+            "minimumDocumentReads": 5,
+            "telemetryReadUnits": 0
+          },
+          "delta": {
+            "requests": -28,
+            "returnedDocuments": -28,
+            "minimumDocumentReads": -28,
+            "telemetryReadUnits": 0
+          }
+        },
+        "metadata.sessionRevision": {
+          "baseline": {
+            "requests": 25,
+            "returnedDocuments": 25,
+            "minimumDocumentReads": 25,
+            "telemetryReadUnits": 0
+          },
+          "candidate": {
+            "requests": 7,
+            "returnedDocuments": 7,
+            "minimumDocumentReads": 7,
+            "telemetryReadUnits": 0
+          },
+          "delta": {
+            "requests": -18,
+            "returnedDocuments": -18,
+            "minimumDocumentReads": -18,
+            "telemetryReadUnits": 0
+          }
+        },
+        "metadata.uidProtocol": {
+          "baseline": {
+            "requests": 17,
+            "returnedDocuments": 17,
+            "minimumDocumentReads": 17,
+            "telemetryReadUnits": 0
+          },
+          "candidate": {
+            "requests": 3,
+            "returnedDocuments": 3,
+            "minimumDocumentReads": 3,
+            "telemetryReadUnits": 0
+          },
+          "delta": {
+            "requests": -14,
+            "returnedDocuments": -14,
+            "minimumDocumentReads": -14,
+            "telemetryReadUnits": 0
+          }
+        },
+        "preferences.weeklyOutcomes.read": {
+          "baseline": {
+            "requests": 0,
+            "returnedDocuments": 0,
+            "minimumDocumentReads": 0,
+            "telemetryReadUnits": 4
+          },
+          "candidate": {
+            "requests": 0,
+            "returnedDocuments": 0,
+            "minimumDocumentReads": 0,
+            "telemetryReadUnits": 4
+          },
+          "delta": {
+            "requests": 0,
+            "returnedDocuments": 0,
+            "minimumDocumentReads": 0,
+            "telemetryReadUnits": 0
+          }
+        },
+        "preferences.weeklyTarget.read": {
+          "baseline": {
+            "requests": 2,
+            "returnedDocuments": 2,
+            "minimumDocumentReads": 2,
+            "telemetryReadUnits": 1
+          },
+          "candidate": {
+            "requests": 2,
+            "returnedDocuments": 2,
+            "minimumDocumentReads": 2,
+            "telemetryReadUnits": 1
+          },
+          "delta": {
+            "requests": 0,
+            "returnedDocuments": 0,
+            "minimumDocumentReads": 0,
+            "telemetryReadUnits": 0
+          }
+        },
+        "routines.fetch": {
+          "baseline": {
+            "requests": 1,
+            "returnedDocuments": 1,
+            "minimumDocumentReads": 1,
+            "telemetryReadUnits": 1
+          },
+          "candidate": {
+            "requests": 1,
+            "returnedDocuments": 1,
+            "minimumDocumentReads": 1,
+            "telemetryReadUnits": 1
+          },
+          "delta": {
+            "requests": 0,
+            "returnedDocuments": 0,
+            "minimumDocumentReads": 0,
+            "telemetryReadUnits": 0
+          }
+        },
+        "sessions.other.limit11": {
+          "baseline": {
+            "requests": 1,
+            "returnedDocuments": 3,
+            "minimumDocumentReads": 3,
+            "telemetryReadUnits": 0
+          },
+          "candidate": {
+            "requests": 1,
+            "returnedDocuments": 3,
+            "minimumDocumentReads": 3,
+            "telemetryReadUnits": 0
+          },
+          "delta": {
+            "requests": 0,
+            "returnedDocuments": 0,
+            "minimumDocumentReads": 0,
+            "telemetryReadUnits": 0
+          }
+        },
+        "sessions.other.limit200": {
+          "baseline": {
+            "requests": 1,
+            "returnedDocuments": 3,
+            "minimumDocumentReads": 3,
+            "telemetryReadUnits": 0
+          },
+          "candidate": {
+            "requests": 1,
+            "returnedDocuments": 3,
+            "minimumDocumentReads": 3,
+            "telemetryReadUnits": 0
+          },
+          "delta": {
+            "requests": 0,
+            "returnedDocuments": 0,
+            "minimumDocumentReads": 0,
+            "telemetryReadUnits": 0
+          }
+        },
+        "sync.protocol.read": {
+          "baseline": {
+            "requests": 0,
+            "returnedDocuments": 0,
+            "minimumDocumentReads": 0,
+            "telemetryReadUnits": 48
+          },
+          "candidate": {
+            "requests": 0,
+            "returnedDocuments": 0,
+            "minimumDocumentReads": 0,
+            "telemetryReadUnits": 6
+          },
+          "delta": {
+            "requests": 0,
+            "returnedDocuments": 0,
+            "minimumDocumentReads": 0,
+            "telemetryReadUnits": -42
+          }
+        },
+        "sync.protocol.serverProof": {
+          "baseline": {
+            "requests": 0,
+            "returnedDocuments": 0,
+            "minimumDocumentReads": 0,
+            "telemetryReadUnits": 16
+          },
+          "candidate": {
+            "requests": 0,
+            "returnedDocuments": 0,
+            "minimumDocumentReads": 0,
+            "telemetryReadUnits": 2
+          },
+          "delta": {
+            "requests": 0,
+            "returnedDocuments": 0,
+            "minimumDocumentReads": 0,
+            "telemetryReadUnits": -14
+          }
+        }
+      },
+      "phases": [
+        {
+          "name": "login-dashboard",
+          "labels": {
+            "calendar.minimumBound": {
+              "baseline": {
+                "requests": 1,
+                "returnedDocuments": 3,
+                "minimumDocumentReads": 3,
+                "telemetryReadUnits": 3
+              },
+              "candidate": {
+                "requests": 1,
+                "returnedDocuments": 3,
+                "minimumDocumentReads": 3,
+                "telemetryReadUnits": 3
+              },
+              "delta": {
+                "requests": 0,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": 0,
+                "telemetryReadUnits": 0
+              }
+            },
+            "calendar.monthlyActivity": {
+              "baseline": {
+                "requests": 1,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": 1,
+                "telemetryReadUnits": 1
+              },
+              "candidate": {
+                "requests": 1,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": 1,
+                "telemetryReadUnits": 1
+              },
+              "delta": {
+                "requests": 0,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": 0,
+                "telemetryReadUnits": 0
+              }
+            },
+            "dashboard.dailyHub": {
+              "baseline": {
+                "requests": 2,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": 2,
+                "telemetryReadUnits": 2
+              },
+              "candidate": {
+                "requests": 1,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": 1,
+                "telemetryReadUnits": 1
+              },
+              "delta": {
+                "requests": -1,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": -1,
+                "telemetryReadUnits": -1
+              }
+            },
+            "dashboard.dailyHubLatestWorkout": {
+              "baseline": {
+                "requests": 2,
+                "returnedDocuments": 2,
+                "minimumDocumentReads": 2,
+                "telemetryReadUnits": 2
+              },
+              "candidate": {
+                "requests": 1,
+                "returnedDocuments": 1,
+                "minimumDocumentReads": 1,
+                "telemetryReadUnits": 1
+              },
+              "delta": {
+                "requests": -1,
+                "returnedDocuments": -1,
+                "minimumDocumentReads": -1,
+                "telemetryReadUnits": -1
+              }
+            },
+            "dashboard.dailyHubRevision": {
+              "baseline": {
+                "requests": 0,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": 0,
+                "telemetryReadUnits": 4
+              },
+              "candidate": {
+                "requests": 0,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": 0,
+                "telemetryReadUnits": 2
+              },
+              "delta": {
+                "requests": 0,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": 0,
+                "telemetryReadUnits": -2
+              }
+            },
+            "exerciseCache.buildFromHistory": {
+              "baseline": {
+                "requests": 0,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": 0,
+                "telemetryReadUnits": 3
+              },
+              "candidate": {
+                "requests": 0,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": 0,
+                "telemetryReadUnits": 3
+              },
+              "delta": {
+                "requests": 0,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": 0,
+                "telemetryReadUnits": 0
+              }
+            },
+            "metadata.globalProtocol": {
+              "baseline": {
+                "requests": 5,
+                "returnedDocuments": 5,
+                "minimumDocumentReads": 5,
+                "telemetryReadUnits": 0
+              },
+              "candidate": {
+                "requests": 3,
+                "returnedDocuments": 3,
+                "minimumDocumentReads": 3,
+                "telemetryReadUnits": 0
+              },
+              "delta": {
+                "requests": -2,
+                "returnedDocuments": -2,
+                "minimumDocumentReads": -2,
+                "telemetryReadUnits": 0
+              }
+            },
+            "metadata.sessionRevision": {
+              "baseline": {
+                "requests": 7,
+                "returnedDocuments": 7,
+                "minimumDocumentReads": 7,
+                "telemetryReadUnits": 0
+              },
+              "candidate": {
+                "requests": 4,
+                "returnedDocuments": 4,
+                "minimumDocumentReads": 4,
+                "telemetryReadUnits": 0
+              },
+              "delta": {
+                "requests": -3,
+                "returnedDocuments": -3,
+                "minimumDocumentReads": -3,
+                "telemetryReadUnits": 0
+              }
+            },
+            "metadata.uidProtocol": {
+              "baseline": {
+                "requests": 3,
+                "returnedDocuments": 3,
+                "minimumDocumentReads": 3,
+                "telemetryReadUnits": 0
+              },
+              "candidate": {
+                "requests": 2,
+                "returnedDocuments": 2,
+                "minimumDocumentReads": 2,
+                "telemetryReadUnits": 0
+              },
+              "delta": {
+                "requests": -1,
+                "returnedDocuments": -1,
+                "minimumDocumentReads": -1,
+                "telemetryReadUnits": 0
+              }
+            },
+            "preferences.weeklyOutcomes.read": {
+              "baseline": {
+                "requests": 0,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": 0,
+                "telemetryReadUnits": 4
+              },
+              "candidate": {
+                "requests": 0,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": 0,
+                "telemetryReadUnits": 4
+              },
+              "delta": {
+                "requests": 0,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": 0,
+                "telemetryReadUnits": 0
+              }
+            },
+            "preferences.weeklyTarget.read": {
+              "baseline": {
+                "requests": 2,
+                "returnedDocuments": 2,
+                "minimumDocumentReads": 2,
+                "telemetryReadUnits": 1
+              },
+              "candidate": {
+                "requests": 2,
+                "returnedDocuments": 2,
+                "minimumDocumentReads": 2,
+                "telemetryReadUnits": 1
+              },
+              "delta": {
+                "requests": 0,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": 0,
+                "telemetryReadUnits": 0
+              }
+            },
+            "routines.fetch": {
+              "baseline": {
+                "requests": 1,
+                "returnedDocuments": 1,
+                "minimumDocumentReads": 1,
+                "telemetryReadUnits": 1
+              },
+              "candidate": {
+                "requests": 1,
+                "returnedDocuments": 1,
+                "minimumDocumentReads": 1,
+                "telemetryReadUnits": 1
+              },
+              "delta": {
+                "requests": 0,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": 0,
+                "telemetryReadUnits": 0
+              }
+            },
+            "sessions.other.limit200": {
+              "baseline": {
+                "requests": 1,
+                "returnedDocuments": 3,
+                "minimumDocumentReads": 3,
+                "telemetryReadUnits": 0
+              },
+              "candidate": {
+                "requests": 1,
+                "returnedDocuments": 3,
+                "minimumDocumentReads": 3,
+                "telemetryReadUnits": 0
+              },
+              "delta": {
+                "requests": 0,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": 0,
+                "telemetryReadUnits": 0
+              }
+            },
+            "sync.protocol.read": {
+              "baseline": {
+                "requests": 0,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": 0,
+                "telemetryReadUnits": 6
+              },
+              "candidate": {
+                "requests": 0,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": 0,
+                "telemetryReadUnits": 3
+              },
+              "delta": {
+                "requests": 0,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": 0,
+                "telemetryReadUnits": -3
+              }
+            },
+            "sync.protocol.serverProof": {
+              "baseline": {
+                "requests": 0,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": 0,
+                "telemetryReadUnits": 2
+              },
+              "candidate": {
+                "requests": 0,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": 0,
+                "telemetryReadUnits": 1
+              },
+              "delta": {
+                "requests": 0,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": 0,
+                "telemetryReadUnits": -1
+              }
+            }
+          }
+        },
+        {
+          "name": "history",
+          "labels": {
+            "history.pageFetch": {
+              "baseline": {
+                "requests": 0,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": 0,
+                "telemetryReadUnits": 3
+              },
+              "candidate": {
+                "requests": 0,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": 0,
+                "telemetryReadUnits": 3
+              },
+              "delta": {
+                "requests": 0,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": 0,
+                "telemetryReadUnits": 0
+              }
+            },
+            "sessions.other.limit11": {
+              "baseline": {
+                "requests": 1,
+                "returnedDocuments": 3,
+                "minimumDocumentReads": 3,
+                "telemetryReadUnits": 0
+              },
+              "candidate": {
+                "requests": 1,
+                "returnedDocuments": 3,
+                "minimumDocumentReads": 3,
+                "telemetryReadUnits": 0
+              },
+              "delta": {
+                "requests": 0,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": 0,
+                "telemetryReadUnits": 0
+              }
+            }
+          }
+        },
+        {
+          "name": "dashboard-from-history",
+          "labels": {
+            "metadata.globalProtocol": {
+              "baseline": {
+                "requests": 2,
+                "returnedDocuments": 2,
+                "minimumDocumentReads": 2,
+                "telemetryReadUnits": 0
+              },
+              "candidate": {
+                "requests": 0,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": 0,
+                "telemetryReadUnits": 0
+              },
+              "delta": {
+                "requests": -2,
+                "returnedDocuments": -2,
+                "minimumDocumentReads": -2,
+                "telemetryReadUnits": 0
+              }
+            },
+            "metadata.sessionRevision": {
+              "baseline": {
+                "requests": 1,
+                "returnedDocuments": 1,
+                "minimumDocumentReads": 1,
+                "telemetryReadUnits": 0
+              },
+              "candidate": {
+                "requests": 0,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": 0,
+                "telemetryReadUnits": 0
+              },
+              "delta": {
+                "requests": -1,
+                "returnedDocuments": -1,
+                "minimumDocumentReads": -1,
+                "telemetryReadUnits": 0
+              }
+            },
+            "metadata.uidProtocol": {
+              "baseline": {
+                "requests": 1,
+                "returnedDocuments": 1,
+                "minimumDocumentReads": 1,
+                "telemetryReadUnits": 0
+              },
+              "candidate": {
+                "requests": 0,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": 0,
+                "telemetryReadUnits": 0
+              },
+              "delta": {
+                "requests": -1,
+                "returnedDocuments": -1,
+                "minimumDocumentReads": -1,
+                "telemetryReadUnits": 0
+              }
+            },
+            "sync.protocol.read": {
+              "baseline": {
+                "requests": 0,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": 0,
+                "telemetryReadUnits": 3
+              },
+              "candidate": {
+                "requests": 0,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": 0,
+                "telemetryReadUnits": 0
+              },
+              "delta": {
+                "requests": 0,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": 0,
+                "telemetryReadUnits": -3
+              }
+            },
+            "sync.protocol.serverProof": {
+              "baseline": {
+                "requests": 0,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": 0,
+                "telemetryReadUnits": 1
+              },
+              "candidate": {
+                "requests": 0,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": 0,
+                "telemetryReadUnits": 0
+              },
+              "delta": {
+                "requests": 0,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": 0,
+                "telemetryReadUnits": -1
+              }
+            }
+          }
+        },
+        {
+          "name": "routines",
+          "labels": {}
+        },
+        {
+          "name": "dashboard-from-routines",
+          "labels": {
+            "metadata.globalProtocol": {
+              "baseline": {
+                "requests": 2,
+                "returnedDocuments": 2,
+                "minimumDocumentReads": 2,
+                "telemetryReadUnits": 0
+              },
+              "candidate": {
+                "requests": 0,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": 0,
+                "telemetryReadUnits": 0
+              },
+              "delta": {
+                "requests": -2,
+                "returnedDocuments": -2,
+                "minimumDocumentReads": -2,
+                "telemetryReadUnits": 0
+              }
+            },
+            "metadata.sessionRevision": {
+              "baseline": {
+                "requests": 1,
+                "returnedDocuments": 1,
+                "minimumDocumentReads": 1,
+                "telemetryReadUnits": 0
+              },
+              "candidate": {
+                "requests": 0,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": 0,
+                "telemetryReadUnits": 0
+              },
+              "delta": {
+                "requests": -1,
+                "returnedDocuments": -1,
+                "minimumDocumentReads": -1,
+                "telemetryReadUnits": 0
+              }
+            },
+            "metadata.uidProtocol": {
+              "baseline": {
+                "requests": 1,
+                "returnedDocuments": 1,
+                "minimumDocumentReads": 1,
+                "telemetryReadUnits": 0
+              },
+              "candidate": {
+                "requests": 0,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": 0,
+                "telemetryReadUnits": 0
+              },
+              "delta": {
+                "requests": -1,
+                "returnedDocuments": -1,
+                "minimumDocumentReads": -1,
+                "telemetryReadUnits": 0
+              }
+            },
+            "sync.protocol.read": {
+              "baseline": {
+                "requests": 0,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": 0,
+                "telemetryReadUnits": 3
+              },
+              "candidate": {
+                "requests": 0,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": 0,
+                "telemetryReadUnits": 0
+              },
+              "delta": {
+                "requests": 0,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": 0,
+                "telemetryReadUnits": -3
+              }
+            },
+            "sync.protocol.serverProof": {
+              "baseline": {
+                "requests": 0,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": 0,
+                "telemetryReadUnits": 1
+              },
+              "candidate": {
+                "requests": 0,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": 0,
+                "telemetryReadUnits": 0
+              },
+              "delta": {
+                "requests": 0,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": 0,
+                "telemetryReadUnits": -1
+              }
+            }
+          }
+        },
+        {
+          "name": "language-and-routine-selection",
+          "labels": {}
+        },
+        {
+          "name": "three-overlapping-dashboard-refreshes",
+          "labels": {
+            "metadata.globalProtocol": {
+              "baseline": {
+                "requests": 6,
+                "returnedDocuments": 6,
+                "minimumDocumentReads": 6,
+                "telemetryReadUnits": 0
+              },
+              "candidate": {
+                "requests": 0,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": 0,
+                "telemetryReadUnits": 0
+              },
+              "delta": {
+                "requests": -6,
+                "returnedDocuments": -6,
+                "minimumDocumentReads": -6,
+                "telemetryReadUnits": 0
+              }
+            },
+            "metadata.sessionRevision": {
+              "baseline": {
+                "requests": 3,
+                "returnedDocuments": 3,
+                "minimumDocumentReads": 3,
+                "telemetryReadUnits": 0
+              },
+              "candidate": {
+                "requests": 0,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": 0,
+                "telemetryReadUnits": 0
+              },
+              "delta": {
+                "requests": -3,
+                "returnedDocuments": -3,
+                "minimumDocumentReads": -3,
+                "telemetryReadUnits": 0
+              }
+            },
+            "metadata.uidProtocol": {
+              "baseline": {
+                "requests": 3,
+                "returnedDocuments": 3,
+                "minimumDocumentReads": 3,
+                "telemetryReadUnits": 0
+              },
+              "candidate": {
+                "requests": 0,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": 0,
+                "telemetryReadUnits": 0
+              },
+              "delta": {
+                "requests": -3,
+                "returnedDocuments": -3,
+                "minimumDocumentReads": -3,
+                "telemetryReadUnits": 0
+              }
+            },
+            "sync.protocol.read": {
+              "baseline": {
+                "requests": 0,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": 0,
+                "telemetryReadUnits": 9
+              },
+              "candidate": {
+                "requests": 0,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": 0,
+                "telemetryReadUnits": 0
+              },
+              "delta": {
+                "requests": 0,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": 0,
+                "telemetryReadUnits": -9
+              }
+            },
+            "sync.protocol.serverProof": {
+              "baseline": {
+                "requests": 0,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": 0,
+                "telemetryReadUnits": 3
+              },
+              "candidate": {
+                "requests": 0,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": 0,
+                "telemetryReadUnits": 0
+              },
+              "delta": {
+                "requests": 0,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": 0,
+                "telemetryReadUnits": -3
+              }
+            }
+          }
+        },
+        {
+          "name": "expired-overlap",
+          "labels": {
+            "dashboard.dailyHub": {
+              "baseline": {
+                "requests": 3,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": 3,
+                "telemetryReadUnits": 1
+              },
+              "candidate": {
+                "requests": 1,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": 1,
+                "telemetryReadUnits": 1
+              },
+              "delta": {
+                "requests": -2,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": -2,
+                "telemetryReadUnits": 0
+              }
+            },
+            "dashboard.dailyHubLatestWorkout": {
+              "baseline": {
+                "requests": 1,
+                "returnedDocuments": 1,
+                "minimumDocumentReads": 1,
+                "telemetryReadUnits": 1
+              },
+              "candidate": {
+                "requests": 1,
+                "returnedDocuments": 1,
+                "minimumDocumentReads": 1,
+                "telemetryReadUnits": 1
+              },
+              "delta": {
+                "requests": 0,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": 0,
+                "telemetryReadUnits": 0
+              }
+            },
+            "dashboard.dailyHubRevision": {
+              "baseline": {
+                "requests": 0,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": 0,
+                "telemetryReadUnits": 2
+              },
+              "candidate": {
+                "requests": 0,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": 0,
+                "telemetryReadUnits": 2
+              },
+              "delta": {
+                "requests": 0,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": 0,
+                "telemetryReadUnits": 0
+              }
+            },
+            "metadata.globalProtocol": {
+              "baseline": {
+                "requests": 18,
+                "returnedDocuments": 18,
+                "minimumDocumentReads": 18,
+                "telemetryReadUnits": 0
+              },
+              "candidate": {
+                "requests": 2,
+                "returnedDocuments": 2,
+                "minimumDocumentReads": 2,
+                "telemetryReadUnits": 0
+              },
+              "delta": {
+                "requests": -16,
+                "returnedDocuments": -16,
+                "minimumDocumentReads": -16,
+                "telemetryReadUnits": 0
+              }
+            },
+            "metadata.sessionRevision": {
+              "baseline": {
+                "requests": 13,
+                "returnedDocuments": 13,
+                "minimumDocumentReads": 13,
+                "telemetryReadUnits": 0
+              },
+              "candidate": {
+                "requests": 3,
+                "returnedDocuments": 3,
+                "minimumDocumentReads": 3,
+                "telemetryReadUnits": 0
+              },
+              "delta": {
+                "requests": -10,
+                "returnedDocuments": -10,
+                "minimumDocumentReads": -10,
+                "telemetryReadUnits": 0
+              }
+            },
+            "metadata.uidProtocol": {
+              "baseline": {
+                "requests": 9,
+                "returnedDocuments": 9,
+                "minimumDocumentReads": 9,
+                "telemetryReadUnits": 0
+              },
+              "candidate": {
+                "requests": 1,
+                "returnedDocuments": 1,
+                "minimumDocumentReads": 1,
+                "telemetryReadUnits": 0
+              },
+              "delta": {
+                "requests": -8,
+                "returnedDocuments": -8,
+                "minimumDocumentReads": -8,
+                "telemetryReadUnits": 0
+              }
+            },
+            "sync.protocol.read": {
+              "baseline": {
+                "requests": 0,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": 0,
+                "telemetryReadUnits": 27
+              },
+              "candidate": {
+                "requests": 0,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": 0,
+                "telemetryReadUnits": 3
+              },
+              "delta": {
+                "requests": 0,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": 0,
+                "telemetryReadUnits": -24
+              }
+            },
+            "sync.protocol.serverProof": {
+              "baseline": {
+                "requests": 0,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": 0,
+                "telemetryReadUnits": 9
+              },
+              "candidate": {
+                "requests": 0,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": 0,
+                "telemetryReadUnits": 1
+              },
+              "delta": {
+                "requests": 0,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": 0,
+                "telemetryReadUnits": -8
+              }
+            }
+          }
+        }
+      ],
+      "telemetryReconciliation": {
+        "baseline": {
+          "dashboard.dailyHub": {
+            "rawMinimumUnits": 5,
+            "telemetryReadUnits": 3,
+            "matches": false
+          },
+          "dashboard.dailyHubLatestWorkout": {
+            "rawMinimumUnits": 3,
+            "telemetryReadUnits": 3,
+            "matches": true
+          },
+          "calendar.monthlyActivity": {
+            "rawMinimumUnits": 1,
+            "telemetryReadUnits": 1,
+            "matches": true
+          },
+          "calendar.minimumBound": {
+            "rawMinimumUnits": 3,
+            "telemetryReadUnits": 3,
+            "matches": true
+          }
+        },
+        "candidate": {
+          "dashboard.dailyHub": {
+            "rawMinimumUnits": 2,
+            "telemetryReadUnits": 2,
+            "matches": true
+          },
+          "dashboard.dailyHubLatestWorkout": {
+            "rawMinimumUnits": 2,
+            "telemetryReadUnits": 2,
+            "matches": true
+          },
+          "calendar.monthlyActivity": {
+            "rawMinimumUnits": 1,
+            "telemetryReadUnits": 1,
+            "matches": true
+          },
+          "calendar.minimumBound": {
+            "rawMinimumUnits": 3,
+            "telemetryReadUnits": 3,
+            "matches": true
+          }
+        }
+      }
+    },
+    {
+      "fixture": {
+        "name": "exact-1500",
+        "count": 1500,
+        "old": false
+      },
+      "labels": {
+        "calendar.minimumBound": {
+          "baseline": {
+            "requests": 1,
+            "returnedDocuments": 10,
+            "minimumDocumentReads": 10,
+            "telemetryReadUnits": 10
+          },
+          "candidate": {
+            "requests": 1,
+            "returnedDocuments": 10,
+            "minimumDocumentReads": 10,
+            "telemetryReadUnits": 10
+          },
+          "delta": {
+            "requests": 0,
+            "returnedDocuments": 0,
+            "minimumDocumentReads": 0,
+            "telemetryReadUnits": 0
+          }
+        },
+        "calendar.monthlyActivity": {
+          "baseline": {
+            "requests": 1,
+            "returnedDocuments": 1500,
+            "minimumDocumentReads": 1500,
+            "telemetryReadUnits": 1500
+          },
+          "candidate": {
+            "requests": 1,
+            "returnedDocuments": 1500,
+            "minimumDocumentReads": 1500,
+            "telemetryReadUnits": 1500
+          },
+          "delta": {
+            "requests": 0,
+            "returnedDocuments": 0,
+            "minimumDocumentReads": 0,
+            "telemetryReadUnits": 0
+          }
+        },
+        "dashboard.dailyHub": {
+          "baseline": {
+            "requests": 5,
+            "returnedDocuments": 7500,
+            "minimumDocumentReads": 7500,
+            "telemetryReadUnits": 4500
+          },
+          "candidate": {
+            "requests": 2,
+            "returnedDocuments": 3000,
+            "minimumDocumentReads": 3000,
+            "telemetryReadUnits": 3000
+          },
+          "delta": {
+            "requests": -3,
+            "returnedDocuments": -4500,
+            "minimumDocumentReads": -4500,
+            "telemetryReadUnits": -1500
+          }
+        },
+        "dashboard.dailyHubRevision": {
+          "baseline": {
+            "requests": 0,
+            "returnedDocuments": 0,
+            "minimumDocumentReads": 0,
+            "telemetryReadUnits": 6
+          },
+          "candidate": {
+            "requests": 0,
+            "returnedDocuments": 0,
+            "minimumDocumentReads": 0,
+            "telemetryReadUnits": 4
+          },
+          "delta": {
+            "requests": 0,
+            "returnedDocuments": 0,
+            "minimumDocumentReads": 0,
+            "telemetryReadUnits": -2
+          }
+        },
+        "exerciseCache.buildFromHistory": {
+          "baseline": {
+            "requests": 0,
+            "returnedDocuments": 0,
+            "minimumDocumentReads": 0,
+            "telemetryReadUnits": 200
+          },
+          "candidate": {
+            "requests": 0,
+            "returnedDocuments": 0,
+            "minimumDocumentReads": 0,
+            "telemetryReadUnits": 200
+          },
+          "delta": {
+            "requests": 0,
+            "returnedDocuments": 0,
+            "minimumDocumentReads": 0,
+            "telemetryReadUnits": 0
+          }
+        },
+        "history.pageFetch": {
+          "baseline": {
+            "requests": 0,
+            "returnedDocuments": 0,
+            "minimumDocumentReads": 0,
+            "telemetryReadUnits": 11
+          },
+          "candidate": {
+            "requests": 0,
+            "returnedDocuments": 0,
+            "minimumDocumentReads": 0,
+            "telemetryReadUnits": 11
+          },
+          "delta": {
+            "requests": 0,
+            "returnedDocuments": 0,
+            "minimumDocumentReads": 0,
+            "telemetryReadUnits": 0
+          }
+        },
+        "metadata.globalProtocol": {
+          "baseline": {
+            "requests": 33,
+            "returnedDocuments": 33,
+            "minimumDocumentReads": 33,
+            "telemetryReadUnits": 0
+          },
+          "candidate": {
+            "requests": 5,
+            "returnedDocuments": 5,
+            "minimumDocumentReads": 5,
+            "telemetryReadUnits": 0
+          },
+          "delta": {
+            "requests": -28,
+            "returnedDocuments": -28,
+            "minimumDocumentReads": -28,
+            "telemetryReadUnits": 0
+          }
+        },
+        "metadata.sessionRevision": {
+          "baseline": {
+            "requests": 25,
+            "returnedDocuments": 25,
+            "minimumDocumentReads": 25,
+            "telemetryReadUnits": 0
+          },
+          "candidate": {
+            "requests": 7,
+            "returnedDocuments": 7,
+            "minimumDocumentReads": 7,
+            "telemetryReadUnits": 0
+          },
+          "delta": {
+            "requests": -18,
+            "returnedDocuments": -18,
+            "minimumDocumentReads": -18,
+            "telemetryReadUnits": 0
+          }
+        },
+        "metadata.uidProtocol": {
+          "baseline": {
+            "requests": 17,
+            "returnedDocuments": 17,
+            "minimumDocumentReads": 17,
+            "telemetryReadUnits": 0
+          },
+          "candidate": {
+            "requests": 3,
+            "returnedDocuments": 3,
+            "minimumDocumentReads": 3,
+            "telemetryReadUnits": 0
+          },
+          "delta": {
+            "requests": -14,
+            "returnedDocuments": -14,
+            "minimumDocumentReads": -14,
+            "telemetryReadUnits": 0
+          }
+        },
+        "preferences.weeklyOutcomes.read": {
+          "baseline": {
+            "requests": 0,
+            "returnedDocuments": 0,
+            "minimumDocumentReads": 0,
+            "telemetryReadUnits": 4
+          },
+          "candidate": {
+            "requests": 0,
+            "returnedDocuments": 0,
+            "minimumDocumentReads": 0,
+            "telemetryReadUnits": 4
+          },
+          "delta": {
+            "requests": 0,
+            "returnedDocuments": 0,
+            "minimumDocumentReads": 0,
+            "telemetryReadUnits": 0
+          }
+        },
+        "preferences.weeklyTarget.read": {
+          "baseline": {
+            "requests": 2,
+            "returnedDocuments": 2,
+            "minimumDocumentReads": 2,
+            "telemetryReadUnits": 1
+          },
+          "candidate": {
+            "requests": 2,
+            "returnedDocuments": 2,
+            "minimumDocumentReads": 2,
+            "telemetryReadUnits": 1
+          },
+          "delta": {
+            "requests": 0,
+            "returnedDocuments": 0,
+            "minimumDocumentReads": 0,
+            "telemetryReadUnits": 0
+          }
+        },
+        "routines.fetch": {
+          "baseline": {
+            "requests": 1,
+            "returnedDocuments": 1,
+            "minimumDocumentReads": 1,
+            "telemetryReadUnits": 1
+          },
+          "candidate": {
+            "requests": 1,
+            "returnedDocuments": 1,
+            "minimumDocumentReads": 1,
+            "telemetryReadUnits": 1
+          },
+          "delta": {
+            "requests": 0,
+            "returnedDocuments": 0,
+            "minimumDocumentReads": 0,
+            "telemetryReadUnits": 0
+          }
+        },
+        "sessions.other.limit11": {
+          "baseline": {
+            "requests": 1,
+            "returnedDocuments": 11,
+            "minimumDocumentReads": 11,
+            "telemetryReadUnits": 0
+          },
+          "candidate": {
+            "requests": 1,
+            "returnedDocuments": 11,
+            "minimumDocumentReads": 11,
+            "telemetryReadUnits": 0
+          },
+          "delta": {
+            "requests": 0,
+            "returnedDocuments": 0,
+            "minimumDocumentReads": 0,
+            "telemetryReadUnits": 0
+          }
+        },
+        "sessions.other.limit200": {
+          "baseline": {
+            "requests": 1,
+            "returnedDocuments": 200,
+            "minimumDocumentReads": 200,
+            "telemetryReadUnits": 0
+          },
+          "candidate": {
+            "requests": 1,
+            "returnedDocuments": 200,
+            "minimumDocumentReads": 200,
+            "telemetryReadUnits": 0
+          },
+          "delta": {
+            "requests": 0,
+            "returnedDocuments": 0,
+            "minimumDocumentReads": 0,
+            "telemetryReadUnits": 0
+          }
+        },
+        "sync.protocol.read": {
+          "baseline": {
+            "requests": 0,
+            "returnedDocuments": 0,
+            "minimumDocumentReads": 0,
+            "telemetryReadUnits": 48
+          },
+          "candidate": {
+            "requests": 0,
+            "returnedDocuments": 0,
+            "minimumDocumentReads": 0,
+            "telemetryReadUnits": 6
+          },
+          "delta": {
+            "requests": 0,
+            "returnedDocuments": 0,
+            "minimumDocumentReads": 0,
+            "telemetryReadUnits": -42
+          }
+        },
+        "sync.protocol.serverProof": {
+          "baseline": {
+            "requests": 0,
+            "returnedDocuments": 0,
+            "minimumDocumentReads": 0,
+            "telemetryReadUnits": 16
+          },
+          "candidate": {
+            "requests": 0,
+            "returnedDocuments": 0,
+            "minimumDocumentReads": 0,
+            "telemetryReadUnits": 2
+          },
+          "delta": {
+            "requests": 0,
+            "returnedDocuments": 0,
+            "minimumDocumentReads": 0,
+            "telemetryReadUnits": -14
+          }
+        }
+      },
+      "phases": [
+        {
+          "name": "login-dashboard",
+          "labels": {
+            "calendar.minimumBound": {
+              "baseline": {
+                "requests": 1,
+                "returnedDocuments": 10,
+                "minimumDocumentReads": 10,
+                "telemetryReadUnits": 10
+              },
+              "candidate": {
+                "requests": 1,
+                "returnedDocuments": 10,
+                "minimumDocumentReads": 10,
+                "telemetryReadUnits": 10
+              },
+              "delta": {
+                "requests": 0,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": 0,
+                "telemetryReadUnits": 0
+              }
+            },
+            "calendar.monthlyActivity": {
+              "baseline": {
+                "requests": 1,
+                "returnedDocuments": 1500,
+                "minimumDocumentReads": 1500,
+                "telemetryReadUnits": 1500
+              },
+              "candidate": {
+                "requests": 1,
+                "returnedDocuments": 1500,
+                "minimumDocumentReads": 1500,
+                "telemetryReadUnits": 1500
+              },
+              "delta": {
+                "requests": 0,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": 0,
+                "telemetryReadUnits": 0
+              }
+            },
+            "dashboard.dailyHub": {
+              "baseline": {
+                "requests": 2,
+                "returnedDocuments": 3000,
+                "minimumDocumentReads": 3000,
+                "telemetryReadUnits": 3000
+              },
+              "candidate": {
+                "requests": 1,
+                "returnedDocuments": 1500,
+                "minimumDocumentReads": 1500,
+                "telemetryReadUnits": 1500
+              },
+              "delta": {
+                "requests": -1,
+                "returnedDocuments": -1500,
+                "minimumDocumentReads": -1500,
+                "telemetryReadUnits": -1500
+              }
+            },
+            "dashboard.dailyHubRevision": {
+              "baseline": {
+                "requests": 0,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": 0,
+                "telemetryReadUnits": 4
+              },
+              "candidate": {
+                "requests": 0,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": 0,
+                "telemetryReadUnits": 2
+              },
+              "delta": {
+                "requests": 0,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": 0,
+                "telemetryReadUnits": -2
+              }
+            },
+            "exerciseCache.buildFromHistory": {
+              "baseline": {
+                "requests": 0,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": 0,
+                "telemetryReadUnits": 200
+              },
+              "candidate": {
+                "requests": 0,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": 0,
+                "telemetryReadUnits": 200
+              },
+              "delta": {
+                "requests": 0,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": 0,
+                "telemetryReadUnits": 0
+              }
+            },
+            "metadata.globalProtocol": {
+              "baseline": {
+                "requests": 5,
+                "returnedDocuments": 5,
+                "minimumDocumentReads": 5,
+                "telemetryReadUnits": 0
+              },
+              "candidate": {
+                "requests": 3,
+                "returnedDocuments": 3,
+                "minimumDocumentReads": 3,
+                "telemetryReadUnits": 0
+              },
+              "delta": {
+                "requests": -2,
+                "returnedDocuments": -2,
+                "minimumDocumentReads": -2,
+                "telemetryReadUnits": 0
+              }
+            },
+            "metadata.sessionRevision": {
+              "baseline": {
+                "requests": 7,
+                "returnedDocuments": 7,
+                "minimumDocumentReads": 7,
+                "telemetryReadUnits": 0
+              },
+              "candidate": {
+                "requests": 4,
+                "returnedDocuments": 4,
+                "minimumDocumentReads": 4,
+                "telemetryReadUnits": 0
+              },
+              "delta": {
+                "requests": -3,
+                "returnedDocuments": -3,
+                "minimumDocumentReads": -3,
+                "telemetryReadUnits": 0
+              }
+            },
+            "metadata.uidProtocol": {
+              "baseline": {
+                "requests": 3,
+                "returnedDocuments": 3,
+                "minimumDocumentReads": 3,
+                "telemetryReadUnits": 0
+              },
+              "candidate": {
+                "requests": 2,
+                "returnedDocuments": 2,
+                "minimumDocumentReads": 2,
+                "telemetryReadUnits": 0
+              },
+              "delta": {
+                "requests": -1,
+                "returnedDocuments": -1,
+                "minimumDocumentReads": -1,
+                "telemetryReadUnits": 0
+              }
+            },
+            "preferences.weeklyOutcomes.read": {
+              "baseline": {
+                "requests": 0,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": 0,
+                "telemetryReadUnits": 4
+              },
+              "candidate": {
+                "requests": 0,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": 0,
+                "telemetryReadUnits": 4
+              },
+              "delta": {
+                "requests": 0,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": 0,
+                "telemetryReadUnits": 0
+              }
+            },
+            "preferences.weeklyTarget.read": {
+              "baseline": {
+                "requests": 2,
+                "returnedDocuments": 2,
+                "minimumDocumentReads": 2,
+                "telemetryReadUnits": 1
+              },
+              "candidate": {
+                "requests": 2,
+                "returnedDocuments": 2,
+                "minimumDocumentReads": 2,
+                "telemetryReadUnits": 1
+              },
+              "delta": {
+                "requests": 0,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": 0,
+                "telemetryReadUnits": 0
+              }
+            },
+            "routines.fetch": {
+              "baseline": {
+                "requests": 1,
+                "returnedDocuments": 1,
+                "minimumDocumentReads": 1,
+                "telemetryReadUnits": 1
+              },
+              "candidate": {
+                "requests": 1,
+                "returnedDocuments": 1,
+                "minimumDocumentReads": 1,
+                "telemetryReadUnits": 1
+              },
+              "delta": {
+                "requests": 0,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": 0,
+                "telemetryReadUnits": 0
+              }
+            },
+            "sessions.other.limit200": {
+              "baseline": {
+                "requests": 1,
+                "returnedDocuments": 200,
+                "minimumDocumentReads": 200,
+                "telemetryReadUnits": 0
+              },
+              "candidate": {
+                "requests": 1,
+                "returnedDocuments": 200,
+                "minimumDocumentReads": 200,
+                "telemetryReadUnits": 0
+              },
+              "delta": {
+                "requests": 0,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": 0,
+                "telemetryReadUnits": 0
+              }
+            },
+            "sync.protocol.read": {
+              "baseline": {
+                "requests": 0,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": 0,
+                "telemetryReadUnits": 6
+              },
+              "candidate": {
+                "requests": 0,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": 0,
+                "telemetryReadUnits": 3
+              },
+              "delta": {
+                "requests": 0,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": 0,
+                "telemetryReadUnits": -3
+              }
+            },
+            "sync.protocol.serverProof": {
+              "baseline": {
+                "requests": 0,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": 0,
+                "telemetryReadUnits": 2
+              },
+              "candidate": {
+                "requests": 0,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": 0,
+                "telemetryReadUnits": 1
+              },
+              "delta": {
+                "requests": 0,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": 0,
+                "telemetryReadUnits": -1
+              }
+            }
+          }
+        },
+        {
+          "name": "history",
+          "labels": {
+            "history.pageFetch": {
+              "baseline": {
+                "requests": 0,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": 0,
+                "telemetryReadUnits": 11
+              },
+              "candidate": {
+                "requests": 0,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": 0,
+                "telemetryReadUnits": 11
+              },
+              "delta": {
+                "requests": 0,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": 0,
+                "telemetryReadUnits": 0
+              }
+            },
+            "sessions.other.limit11": {
+              "baseline": {
+                "requests": 1,
+                "returnedDocuments": 11,
+                "minimumDocumentReads": 11,
+                "telemetryReadUnits": 0
+              },
+              "candidate": {
+                "requests": 1,
+                "returnedDocuments": 11,
+                "minimumDocumentReads": 11,
+                "telemetryReadUnits": 0
+              },
+              "delta": {
+                "requests": 0,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": 0,
+                "telemetryReadUnits": 0
+              }
+            }
+          }
+        },
+        {
+          "name": "dashboard-from-history",
+          "labels": {
+            "metadata.globalProtocol": {
+              "baseline": {
+                "requests": 2,
+                "returnedDocuments": 2,
+                "minimumDocumentReads": 2,
+                "telemetryReadUnits": 0
+              },
+              "candidate": {
+                "requests": 0,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": 0,
+                "telemetryReadUnits": 0
+              },
+              "delta": {
+                "requests": -2,
+                "returnedDocuments": -2,
+                "minimumDocumentReads": -2,
+                "telemetryReadUnits": 0
+              }
+            },
+            "metadata.sessionRevision": {
+              "baseline": {
+                "requests": 1,
+                "returnedDocuments": 1,
+                "minimumDocumentReads": 1,
+                "telemetryReadUnits": 0
+              },
+              "candidate": {
+                "requests": 0,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": 0,
+                "telemetryReadUnits": 0
+              },
+              "delta": {
+                "requests": -1,
+                "returnedDocuments": -1,
+                "minimumDocumentReads": -1,
+                "telemetryReadUnits": 0
+              }
+            },
+            "metadata.uidProtocol": {
+              "baseline": {
+                "requests": 1,
+                "returnedDocuments": 1,
+                "minimumDocumentReads": 1,
+                "telemetryReadUnits": 0
+              },
+              "candidate": {
+                "requests": 0,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": 0,
+                "telemetryReadUnits": 0
+              },
+              "delta": {
+                "requests": -1,
+                "returnedDocuments": -1,
+                "minimumDocumentReads": -1,
+                "telemetryReadUnits": 0
+              }
+            },
+            "sync.protocol.read": {
+              "baseline": {
+                "requests": 0,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": 0,
+                "telemetryReadUnits": 3
+              },
+              "candidate": {
+                "requests": 0,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": 0,
+                "telemetryReadUnits": 0
+              },
+              "delta": {
+                "requests": 0,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": 0,
+                "telemetryReadUnits": -3
+              }
+            },
+            "sync.protocol.serverProof": {
+              "baseline": {
+                "requests": 0,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": 0,
+                "telemetryReadUnits": 1
+              },
+              "candidate": {
+                "requests": 0,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": 0,
+                "telemetryReadUnits": 0
+              },
+              "delta": {
+                "requests": 0,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": 0,
+                "telemetryReadUnits": -1
+              }
+            }
+          }
+        },
+        {
+          "name": "routines",
+          "labels": {}
+        },
+        {
+          "name": "dashboard-from-routines",
+          "labels": {
+            "metadata.globalProtocol": {
+              "baseline": {
+                "requests": 2,
+                "returnedDocuments": 2,
+                "minimumDocumentReads": 2,
+                "telemetryReadUnits": 0
+              },
+              "candidate": {
+                "requests": 0,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": 0,
+                "telemetryReadUnits": 0
+              },
+              "delta": {
+                "requests": -2,
+                "returnedDocuments": -2,
+                "minimumDocumentReads": -2,
+                "telemetryReadUnits": 0
+              }
+            },
+            "metadata.sessionRevision": {
+              "baseline": {
+                "requests": 1,
+                "returnedDocuments": 1,
+                "minimumDocumentReads": 1,
+                "telemetryReadUnits": 0
+              },
+              "candidate": {
+                "requests": 0,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": 0,
+                "telemetryReadUnits": 0
+              },
+              "delta": {
+                "requests": -1,
+                "returnedDocuments": -1,
+                "minimumDocumentReads": -1,
+                "telemetryReadUnits": 0
+              }
+            },
+            "metadata.uidProtocol": {
+              "baseline": {
+                "requests": 1,
+                "returnedDocuments": 1,
+                "minimumDocumentReads": 1,
+                "telemetryReadUnits": 0
+              },
+              "candidate": {
+                "requests": 0,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": 0,
+                "telemetryReadUnits": 0
+              },
+              "delta": {
+                "requests": -1,
+                "returnedDocuments": -1,
+                "minimumDocumentReads": -1,
+                "telemetryReadUnits": 0
+              }
+            },
+            "sync.protocol.read": {
+              "baseline": {
+                "requests": 0,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": 0,
+                "telemetryReadUnits": 3
+              },
+              "candidate": {
+                "requests": 0,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": 0,
+                "telemetryReadUnits": 0
+              },
+              "delta": {
+                "requests": 0,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": 0,
+                "telemetryReadUnits": -3
+              }
+            },
+            "sync.protocol.serverProof": {
+              "baseline": {
+                "requests": 0,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": 0,
+                "telemetryReadUnits": 1
+              },
+              "candidate": {
+                "requests": 0,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": 0,
+                "telemetryReadUnits": 0
+              },
+              "delta": {
+                "requests": 0,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": 0,
+                "telemetryReadUnits": -1
+              }
+            }
+          }
+        },
+        {
+          "name": "language-and-routine-selection",
+          "labels": {}
+        },
+        {
+          "name": "three-overlapping-dashboard-refreshes",
+          "labels": {
+            "metadata.globalProtocol": {
+              "baseline": {
+                "requests": 6,
+                "returnedDocuments": 6,
+                "minimumDocumentReads": 6,
+                "telemetryReadUnits": 0
+              },
+              "candidate": {
+                "requests": 0,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": 0,
+                "telemetryReadUnits": 0
+              },
+              "delta": {
+                "requests": -6,
+                "returnedDocuments": -6,
+                "minimumDocumentReads": -6,
+                "telemetryReadUnits": 0
+              }
+            },
+            "metadata.sessionRevision": {
+              "baseline": {
+                "requests": 3,
+                "returnedDocuments": 3,
+                "minimumDocumentReads": 3,
+                "telemetryReadUnits": 0
+              },
+              "candidate": {
+                "requests": 0,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": 0,
+                "telemetryReadUnits": 0
+              },
+              "delta": {
+                "requests": -3,
+                "returnedDocuments": -3,
+                "minimumDocumentReads": -3,
+                "telemetryReadUnits": 0
+              }
+            },
+            "metadata.uidProtocol": {
+              "baseline": {
+                "requests": 3,
+                "returnedDocuments": 3,
+                "minimumDocumentReads": 3,
+                "telemetryReadUnits": 0
+              },
+              "candidate": {
+                "requests": 0,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": 0,
+                "telemetryReadUnits": 0
+              },
+              "delta": {
+                "requests": -3,
+                "returnedDocuments": -3,
+                "minimumDocumentReads": -3,
+                "telemetryReadUnits": 0
+              }
+            },
+            "sync.protocol.read": {
+              "baseline": {
+                "requests": 0,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": 0,
+                "telemetryReadUnits": 9
+              },
+              "candidate": {
+                "requests": 0,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": 0,
+                "telemetryReadUnits": 0
+              },
+              "delta": {
+                "requests": 0,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": 0,
+                "telemetryReadUnits": -9
+              }
+            },
+            "sync.protocol.serverProof": {
+              "baseline": {
+                "requests": 0,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": 0,
+                "telemetryReadUnits": 3
+              },
+              "candidate": {
+                "requests": 0,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": 0,
+                "telemetryReadUnits": 0
+              },
+              "delta": {
+                "requests": 0,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": 0,
+                "telemetryReadUnits": -3
+              }
+            }
+          }
+        },
+        {
+          "name": "expired-overlap",
+          "labels": {
+            "dashboard.dailyHub": {
+              "baseline": {
+                "requests": 3,
+                "returnedDocuments": 4500,
+                "minimumDocumentReads": 4500,
+                "telemetryReadUnits": 1500
+              },
+              "candidate": {
+                "requests": 1,
+                "returnedDocuments": 1500,
+                "minimumDocumentReads": 1500,
+                "telemetryReadUnits": 1500
+              },
+              "delta": {
+                "requests": -2,
+                "returnedDocuments": -3000,
+                "minimumDocumentReads": -3000,
+                "telemetryReadUnits": 0
+              }
+            },
+            "dashboard.dailyHubRevision": {
+              "baseline": {
+                "requests": 0,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": 0,
+                "telemetryReadUnits": 2
+              },
+              "candidate": {
+                "requests": 0,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": 0,
+                "telemetryReadUnits": 2
+              },
+              "delta": {
+                "requests": 0,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": 0,
+                "telemetryReadUnits": 0
+              }
+            },
+            "metadata.globalProtocol": {
+              "baseline": {
+                "requests": 18,
+                "returnedDocuments": 18,
+                "minimumDocumentReads": 18,
+                "telemetryReadUnits": 0
+              },
+              "candidate": {
+                "requests": 2,
+                "returnedDocuments": 2,
+                "minimumDocumentReads": 2,
+                "telemetryReadUnits": 0
+              },
+              "delta": {
+                "requests": -16,
+                "returnedDocuments": -16,
+                "minimumDocumentReads": -16,
+                "telemetryReadUnits": 0
+              }
+            },
+            "metadata.sessionRevision": {
+              "baseline": {
+                "requests": 13,
+                "returnedDocuments": 13,
+                "minimumDocumentReads": 13,
+                "telemetryReadUnits": 0
+              },
+              "candidate": {
+                "requests": 3,
+                "returnedDocuments": 3,
+                "minimumDocumentReads": 3,
+                "telemetryReadUnits": 0
+              },
+              "delta": {
+                "requests": -10,
+                "returnedDocuments": -10,
+                "minimumDocumentReads": -10,
+                "telemetryReadUnits": 0
+              }
+            },
+            "metadata.uidProtocol": {
+              "baseline": {
+                "requests": 9,
+                "returnedDocuments": 9,
+                "minimumDocumentReads": 9,
+                "telemetryReadUnits": 0
+              },
+              "candidate": {
+                "requests": 1,
+                "returnedDocuments": 1,
+                "minimumDocumentReads": 1,
+                "telemetryReadUnits": 0
+              },
+              "delta": {
+                "requests": -8,
+                "returnedDocuments": -8,
+                "minimumDocumentReads": -8,
+                "telemetryReadUnits": 0
+              }
+            },
+            "sync.protocol.read": {
+              "baseline": {
+                "requests": 0,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": 0,
+                "telemetryReadUnits": 27
+              },
+              "candidate": {
+                "requests": 0,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": 0,
+                "telemetryReadUnits": 3
+              },
+              "delta": {
+                "requests": 0,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": 0,
+                "telemetryReadUnits": -24
+              }
+            },
+            "sync.protocol.serverProof": {
+              "baseline": {
+                "requests": 0,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": 0,
+                "telemetryReadUnits": 9
+              },
+              "candidate": {
+                "requests": 0,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": 0,
+                "telemetryReadUnits": 1
+              },
+              "delta": {
+                "requests": 0,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": 0,
+                "telemetryReadUnits": -8
+              }
+            }
+          }
+        }
+      ],
+      "telemetryReconciliation": {
+        "baseline": {
+          "dashboard.dailyHub": {
+            "rawMinimumUnits": 7500,
+            "telemetryReadUnits": 4500,
+            "matches": false
+          },
+          "calendar.monthlyActivity": {
+            "rawMinimumUnits": 1500,
+            "telemetryReadUnits": 1500,
+            "matches": true
+          },
+          "calendar.minimumBound": {
+            "rawMinimumUnits": 10,
+            "telemetryReadUnits": 10,
+            "matches": true
+          }
+        },
+        "candidate": {
+          "dashboard.dailyHub": {
+            "rawMinimumUnits": 3000,
+            "telemetryReadUnits": 3000,
+            "matches": true
+          },
+          "calendar.monthlyActivity": {
+            "rawMinimumUnits": 1500,
+            "telemetryReadUnits": 1500,
+            "matches": true
+          },
+          "calendar.minimumBound": {
+            "rawMinimumUnits": 10,
+            "telemetryReadUnits": 10,
+            "matches": true
+          }
+        }
+      }
+    },
+    {
+      "fixture": {
+        "name": "over-1500",
+        "count": 1501,
+        "old": false
+      },
+      "labels": {
+        "calendar.minimumBound": {
+          "baseline": {
+            "requests": 1,
+            "returnedDocuments": 10,
+            "minimumDocumentReads": 10,
+            "telemetryReadUnits": 10
+          },
+          "candidate": {
+            "requests": 1,
+            "returnedDocuments": 10,
+            "minimumDocumentReads": 10,
+            "telemetryReadUnits": 10
+          },
+          "delta": {
+            "requests": 0,
+            "returnedDocuments": 0,
+            "minimumDocumentReads": 0,
+            "telemetryReadUnits": 0
+          }
+        },
+        "calendar.monthlyActivity": {
+          "baseline": {
+            "requests": 1,
+            "returnedDocuments": 1501,
+            "minimumDocumentReads": 1501,
+            "telemetryReadUnits": 1501
+          },
+          "candidate": {
+            "requests": 1,
+            "returnedDocuments": 1501,
+            "minimumDocumentReads": 1501,
+            "telemetryReadUnits": 1501
+          },
+          "delta": {
+            "requests": 0,
+            "returnedDocuments": 0,
+            "minimumDocumentReads": 0,
+            "telemetryReadUnits": 0
+          }
+        },
+        "dashboard.dailyHub": {
+          "baseline": {
+            "requests": 5,
+            "returnedDocuments": 7505,
+            "minimumDocumentReads": 7505,
+            "telemetryReadUnits": 4503
+          },
+          "candidate": {
+            "requests": 2,
+            "returnedDocuments": 3002,
+            "minimumDocumentReads": 3002,
+            "telemetryReadUnits": 3002
+          },
+          "delta": {
+            "requests": -3,
+            "returnedDocuments": -4503,
+            "minimumDocumentReads": -4503,
+            "telemetryReadUnits": -1501
+          }
+        },
+        "dashboard.dailyHubRevision": {
+          "baseline": {
+            "requests": 0,
+            "returnedDocuments": 0,
+            "minimumDocumentReads": 0,
+            "telemetryReadUnits": 6
+          },
+          "candidate": {
+            "requests": 0,
+            "returnedDocuments": 0,
+            "minimumDocumentReads": 0,
+            "telemetryReadUnits": 4
+          },
+          "delta": {
+            "requests": 0,
+            "returnedDocuments": 0,
+            "minimumDocumentReads": 0,
+            "telemetryReadUnits": -2
+          }
+        },
+        "exerciseCache.buildFromHistory": {
+          "baseline": {
+            "requests": 0,
+            "returnedDocuments": 0,
+            "minimumDocumentReads": 0,
+            "telemetryReadUnits": 200
+          },
+          "candidate": {
+            "requests": 0,
+            "returnedDocuments": 0,
+            "minimumDocumentReads": 0,
+            "telemetryReadUnits": 200
+          },
+          "delta": {
+            "requests": 0,
+            "returnedDocuments": 0,
+            "minimumDocumentReads": 0,
+            "telemetryReadUnits": 0
+          }
+        },
+        "history.pageFetch": {
+          "baseline": {
+            "requests": 0,
+            "returnedDocuments": 0,
+            "minimumDocumentReads": 0,
+            "telemetryReadUnits": 11
+          },
+          "candidate": {
+            "requests": 0,
+            "returnedDocuments": 0,
+            "minimumDocumentReads": 0,
+            "telemetryReadUnits": 11
+          },
+          "delta": {
+            "requests": 0,
+            "returnedDocuments": 0,
+            "minimumDocumentReads": 0,
+            "telemetryReadUnits": 0
+          }
+        },
+        "metadata.globalProtocol": {
+          "baseline": {
+            "requests": 32,
+            "returnedDocuments": 32,
+            "minimumDocumentReads": 32,
+            "telemetryReadUnits": 0
+          },
+          "candidate": {
+            "requests": 4,
+            "returnedDocuments": 4,
+            "minimumDocumentReads": 4,
+            "telemetryReadUnits": 0
+          },
+          "delta": {
+            "requests": -28,
+            "returnedDocuments": -28,
+            "minimumDocumentReads": -28,
+            "telemetryReadUnits": 0
+          }
+        },
+        "metadata.sessionRevision": {
+          "baseline": {
+            "requests": 24,
+            "returnedDocuments": 24,
+            "minimumDocumentReads": 24,
+            "telemetryReadUnits": 0
+          },
+          "candidate": {
+            "requests": 6,
+            "returnedDocuments": 6,
+            "minimumDocumentReads": 6,
+            "telemetryReadUnits": 0
+          },
+          "delta": {
+            "requests": -18,
+            "returnedDocuments": -18,
+            "minimumDocumentReads": -18,
+            "telemetryReadUnits": 0
+          }
+        },
+        "metadata.uidProtocol": {
+          "baseline": {
+            "requests": 16,
+            "returnedDocuments": 16,
+            "minimumDocumentReads": 16,
+            "telemetryReadUnits": 0
+          },
+          "candidate": {
+            "requests": 2,
+            "returnedDocuments": 2,
+            "minimumDocumentReads": 2,
+            "telemetryReadUnits": 0
+          },
+          "delta": {
+            "requests": -14,
+            "returnedDocuments": -14,
+            "minimumDocumentReads": -14,
+            "telemetryReadUnits": 0
+          }
+        },
+        "preferences.weeklyTarget.read": {
+          "baseline": {
+            "requests": 1,
+            "returnedDocuments": 1,
+            "minimumDocumentReads": 1,
+            "telemetryReadUnits": 1
+          },
+          "candidate": {
+            "requests": 1,
+            "returnedDocuments": 1,
+            "minimumDocumentReads": 1,
+            "telemetryReadUnits": 1
+          },
+          "delta": {
+            "requests": 0,
+            "returnedDocuments": 0,
+            "minimumDocumentReads": 0,
+            "telemetryReadUnits": 0
+          }
+        },
+        "routines.fetch": {
+          "baseline": {
+            "requests": 1,
+            "returnedDocuments": 1,
+            "minimumDocumentReads": 1,
+            "telemetryReadUnits": 1
+          },
+          "candidate": {
+            "requests": 1,
+            "returnedDocuments": 1,
+            "minimumDocumentReads": 1,
+            "telemetryReadUnits": 1
+          },
+          "delta": {
+            "requests": 0,
+            "returnedDocuments": 0,
+            "minimumDocumentReads": 0,
+            "telemetryReadUnits": 0
+          }
+        },
+        "sessions.other.limit11": {
+          "baseline": {
+            "requests": 1,
+            "returnedDocuments": 11,
+            "minimumDocumentReads": 11,
+            "telemetryReadUnits": 0
+          },
+          "candidate": {
+            "requests": 1,
+            "returnedDocuments": 11,
+            "minimumDocumentReads": 11,
+            "telemetryReadUnits": 0
+          },
+          "delta": {
+            "requests": 0,
+            "returnedDocuments": 0,
+            "minimumDocumentReads": 0,
+            "telemetryReadUnits": 0
+          }
+        },
+        "sessions.other.limit200": {
+          "baseline": {
+            "requests": 1,
+            "returnedDocuments": 200,
+            "minimumDocumentReads": 200,
+            "telemetryReadUnits": 0
+          },
+          "candidate": {
+            "requests": 1,
+            "returnedDocuments": 200,
+            "minimumDocumentReads": 200,
+            "telemetryReadUnits": 0
+          },
+          "delta": {
+            "requests": 0,
+            "returnedDocuments": 0,
+            "minimumDocumentReads": 0,
+            "telemetryReadUnits": 0
+          }
+        },
+        "sync.protocol.read": {
+          "baseline": {
+            "requests": 0,
+            "returnedDocuments": 0,
+            "minimumDocumentReads": 0,
+            "telemetryReadUnits": 48
+          },
+          "candidate": {
+            "requests": 0,
+            "returnedDocuments": 0,
+            "minimumDocumentReads": 0,
+            "telemetryReadUnits": 6
+          },
+          "delta": {
+            "requests": 0,
+            "returnedDocuments": 0,
+            "minimumDocumentReads": 0,
+            "telemetryReadUnits": -42
+          }
+        },
+        "sync.protocol.serverProof": {
+          "baseline": {
+            "requests": 0,
+            "returnedDocuments": 0,
+            "minimumDocumentReads": 0,
+            "telemetryReadUnits": 16
+          },
+          "candidate": {
+            "requests": 0,
+            "returnedDocuments": 0,
+            "minimumDocumentReads": 0,
+            "telemetryReadUnits": 2
+          },
+          "delta": {
+            "requests": 0,
+            "returnedDocuments": 0,
+            "minimumDocumentReads": 0,
+            "telemetryReadUnits": -14
+          }
+        }
+      },
+      "phases": [
+        {
+          "name": "login-dashboard",
+          "labels": {
+            "calendar.minimumBound": {
+              "baseline": {
+                "requests": 1,
+                "returnedDocuments": 10,
+                "minimumDocumentReads": 10,
+                "telemetryReadUnits": 10
+              },
+              "candidate": {
+                "requests": 1,
+                "returnedDocuments": 10,
+                "minimumDocumentReads": 10,
+                "telemetryReadUnits": 10
+              },
+              "delta": {
+                "requests": 0,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": 0,
+                "telemetryReadUnits": 0
+              }
+            },
+            "calendar.monthlyActivity": {
+              "baseline": {
+                "requests": 1,
+                "returnedDocuments": 1501,
+                "minimumDocumentReads": 1501,
+                "telemetryReadUnits": 1501
+              },
+              "candidate": {
+                "requests": 1,
+                "returnedDocuments": 1501,
+                "minimumDocumentReads": 1501,
+                "telemetryReadUnits": 1501
+              },
+              "delta": {
+                "requests": 0,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": 0,
+                "telemetryReadUnits": 0
+              }
+            },
+            "dashboard.dailyHub": {
+              "baseline": {
+                "requests": 2,
+                "returnedDocuments": 3002,
+                "minimumDocumentReads": 3002,
+                "telemetryReadUnits": 3002
+              },
+              "candidate": {
+                "requests": 1,
+                "returnedDocuments": 1501,
+                "minimumDocumentReads": 1501,
+                "telemetryReadUnits": 1501
+              },
+              "delta": {
+                "requests": -1,
+                "returnedDocuments": -1501,
+                "minimumDocumentReads": -1501,
+                "telemetryReadUnits": -1501
+              }
+            },
+            "dashboard.dailyHubRevision": {
+              "baseline": {
+                "requests": 0,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": 0,
+                "telemetryReadUnits": 4
+              },
+              "candidate": {
+                "requests": 0,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": 0,
+                "telemetryReadUnits": 2
+              },
+              "delta": {
+                "requests": 0,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": 0,
+                "telemetryReadUnits": -2
+              }
+            },
+            "exerciseCache.buildFromHistory": {
+              "baseline": {
+                "requests": 0,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": 0,
+                "telemetryReadUnits": 200
+              },
+              "candidate": {
+                "requests": 0,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": 0,
+                "telemetryReadUnits": 200
+              },
+              "delta": {
+                "requests": 0,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": 0,
+                "telemetryReadUnits": 0
+              }
+            },
+            "metadata.globalProtocol": {
+              "baseline": {
+                "requests": 4,
+                "returnedDocuments": 4,
+                "minimumDocumentReads": 4,
+                "telemetryReadUnits": 0
+              },
+              "candidate": {
+                "requests": 2,
+                "returnedDocuments": 2,
+                "minimumDocumentReads": 2,
+                "telemetryReadUnits": 0
+              },
+              "delta": {
+                "requests": -2,
+                "returnedDocuments": -2,
+                "minimumDocumentReads": -2,
+                "telemetryReadUnits": 0
+              }
+            },
+            "metadata.sessionRevision": {
+              "baseline": {
+                "requests": 6,
+                "returnedDocuments": 6,
+                "minimumDocumentReads": 6,
+                "telemetryReadUnits": 0
+              },
+              "candidate": {
+                "requests": 3,
+                "returnedDocuments": 3,
+                "minimumDocumentReads": 3,
+                "telemetryReadUnits": 0
+              },
+              "delta": {
+                "requests": -3,
+                "returnedDocuments": -3,
+                "minimumDocumentReads": -3,
+                "telemetryReadUnits": 0
+              }
+            },
+            "metadata.uidProtocol": {
+              "baseline": {
+                "requests": 2,
+                "returnedDocuments": 2,
+                "minimumDocumentReads": 2,
+                "telemetryReadUnits": 0
+              },
+              "candidate": {
+                "requests": 1,
+                "returnedDocuments": 1,
+                "minimumDocumentReads": 1,
+                "telemetryReadUnits": 0
+              },
+              "delta": {
+                "requests": -1,
+                "returnedDocuments": -1,
+                "minimumDocumentReads": -1,
+                "telemetryReadUnits": 0
+              }
+            },
+            "preferences.weeklyTarget.read": {
+              "baseline": {
+                "requests": 1,
+                "returnedDocuments": 1,
+                "minimumDocumentReads": 1,
+                "telemetryReadUnits": 1
+              },
+              "candidate": {
+                "requests": 1,
+                "returnedDocuments": 1,
+                "minimumDocumentReads": 1,
+                "telemetryReadUnits": 1
+              },
+              "delta": {
+                "requests": 0,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": 0,
+                "telemetryReadUnits": 0
+              }
+            },
+            "routines.fetch": {
+              "baseline": {
+                "requests": 1,
+                "returnedDocuments": 1,
+                "minimumDocumentReads": 1,
+                "telemetryReadUnits": 1
+              },
+              "candidate": {
+                "requests": 1,
+                "returnedDocuments": 1,
+                "minimumDocumentReads": 1,
+                "telemetryReadUnits": 1
+              },
+              "delta": {
+                "requests": 0,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": 0,
+                "telemetryReadUnits": 0
+              }
+            },
+            "sessions.other.limit200": {
+              "baseline": {
+                "requests": 1,
+                "returnedDocuments": 200,
+                "minimumDocumentReads": 200,
+                "telemetryReadUnits": 0
+              },
+              "candidate": {
+                "requests": 1,
+                "returnedDocuments": 200,
+                "minimumDocumentReads": 200,
+                "telemetryReadUnits": 0
+              },
+              "delta": {
+                "requests": 0,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": 0,
+                "telemetryReadUnits": 0
+              }
+            },
+            "sync.protocol.read": {
+              "baseline": {
+                "requests": 0,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": 0,
+                "telemetryReadUnits": 6
+              },
+              "candidate": {
+                "requests": 0,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": 0,
+                "telemetryReadUnits": 3
+              },
+              "delta": {
+                "requests": 0,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": 0,
+                "telemetryReadUnits": -3
+              }
+            },
+            "sync.protocol.serverProof": {
+              "baseline": {
+                "requests": 0,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": 0,
+                "telemetryReadUnits": 2
+              },
+              "candidate": {
+                "requests": 0,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": 0,
+                "telemetryReadUnits": 1
+              },
+              "delta": {
+                "requests": 0,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": 0,
+                "telemetryReadUnits": -1
+              }
+            }
+          }
+        },
+        {
+          "name": "history",
+          "labels": {
+            "history.pageFetch": {
+              "baseline": {
+                "requests": 0,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": 0,
+                "telemetryReadUnits": 11
+              },
+              "candidate": {
+                "requests": 0,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": 0,
+                "telemetryReadUnits": 11
+              },
+              "delta": {
+                "requests": 0,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": 0,
+                "telemetryReadUnits": 0
+              }
+            },
+            "sessions.other.limit11": {
+              "baseline": {
+                "requests": 1,
+                "returnedDocuments": 11,
+                "minimumDocumentReads": 11,
+                "telemetryReadUnits": 0
+              },
+              "candidate": {
+                "requests": 1,
+                "returnedDocuments": 11,
+                "minimumDocumentReads": 11,
+                "telemetryReadUnits": 0
+              },
+              "delta": {
+                "requests": 0,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": 0,
+                "telemetryReadUnits": 0
+              }
+            }
+          }
+        },
+        {
+          "name": "dashboard-from-history",
+          "labels": {
+            "metadata.globalProtocol": {
+              "baseline": {
+                "requests": 2,
+                "returnedDocuments": 2,
+                "minimumDocumentReads": 2,
+                "telemetryReadUnits": 0
+              },
+              "candidate": {
+                "requests": 0,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": 0,
+                "telemetryReadUnits": 0
+              },
+              "delta": {
+                "requests": -2,
+                "returnedDocuments": -2,
+                "minimumDocumentReads": -2,
+                "telemetryReadUnits": 0
+              }
+            },
+            "metadata.sessionRevision": {
+              "baseline": {
+                "requests": 1,
+                "returnedDocuments": 1,
+                "minimumDocumentReads": 1,
+                "telemetryReadUnits": 0
+              },
+              "candidate": {
+                "requests": 0,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": 0,
+                "telemetryReadUnits": 0
+              },
+              "delta": {
+                "requests": -1,
+                "returnedDocuments": -1,
+                "minimumDocumentReads": -1,
+                "telemetryReadUnits": 0
+              }
+            },
+            "metadata.uidProtocol": {
+              "baseline": {
+                "requests": 1,
+                "returnedDocuments": 1,
+                "minimumDocumentReads": 1,
+                "telemetryReadUnits": 0
+              },
+              "candidate": {
+                "requests": 0,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": 0,
+                "telemetryReadUnits": 0
+              },
+              "delta": {
+                "requests": -1,
+                "returnedDocuments": -1,
+                "minimumDocumentReads": -1,
+                "telemetryReadUnits": 0
+              }
+            },
+            "sync.protocol.read": {
+              "baseline": {
+                "requests": 0,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": 0,
+                "telemetryReadUnits": 3
+              },
+              "candidate": {
+                "requests": 0,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": 0,
+                "telemetryReadUnits": 0
+              },
+              "delta": {
+                "requests": 0,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": 0,
+                "telemetryReadUnits": -3
+              }
+            },
+            "sync.protocol.serverProof": {
+              "baseline": {
+                "requests": 0,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": 0,
+                "telemetryReadUnits": 1
+              },
+              "candidate": {
+                "requests": 0,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": 0,
+                "telemetryReadUnits": 0
+              },
+              "delta": {
+                "requests": 0,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": 0,
+                "telemetryReadUnits": -1
+              }
+            }
+          }
+        },
+        {
+          "name": "routines",
+          "labels": {}
+        },
+        {
+          "name": "dashboard-from-routines",
+          "labels": {
+            "metadata.globalProtocol": {
+              "baseline": {
+                "requests": 2,
+                "returnedDocuments": 2,
+                "minimumDocumentReads": 2,
+                "telemetryReadUnits": 0
+              },
+              "candidate": {
+                "requests": 0,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": 0,
+                "telemetryReadUnits": 0
+              },
+              "delta": {
+                "requests": -2,
+                "returnedDocuments": -2,
+                "minimumDocumentReads": -2,
+                "telemetryReadUnits": 0
+              }
+            },
+            "metadata.sessionRevision": {
+              "baseline": {
+                "requests": 1,
+                "returnedDocuments": 1,
+                "minimumDocumentReads": 1,
+                "telemetryReadUnits": 0
+              },
+              "candidate": {
+                "requests": 0,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": 0,
+                "telemetryReadUnits": 0
+              },
+              "delta": {
+                "requests": -1,
+                "returnedDocuments": -1,
+                "minimumDocumentReads": -1,
+                "telemetryReadUnits": 0
+              }
+            },
+            "metadata.uidProtocol": {
+              "baseline": {
+                "requests": 1,
+                "returnedDocuments": 1,
+                "minimumDocumentReads": 1,
+                "telemetryReadUnits": 0
+              },
+              "candidate": {
+                "requests": 0,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": 0,
+                "telemetryReadUnits": 0
+              },
+              "delta": {
+                "requests": -1,
+                "returnedDocuments": -1,
+                "minimumDocumentReads": -1,
+                "telemetryReadUnits": 0
+              }
+            },
+            "sync.protocol.read": {
+              "baseline": {
+                "requests": 0,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": 0,
+                "telemetryReadUnits": 3
+              },
+              "candidate": {
+                "requests": 0,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": 0,
+                "telemetryReadUnits": 0
+              },
+              "delta": {
+                "requests": 0,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": 0,
+                "telemetryReadUnits": -3
+              }
+            },
+            "sync.protocol.serverProof": {
+              "baseline": {
+                "requests": 0,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": 0,
+                "telemetryReadUnits": 1
+              },
+              "candidate": {
+                "requests": 0,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": 0,
+                "telemetryReadUnits": 0
+              },
+              "delta": {
+                "requests": 0,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": 0,
+                "telemetryReadUnits": -1
+              }
+            }
+          }
+        },
+        {
+          "name": "language-and-routine-selection",
+          "labels": {}
+        },
+        {
+          "name": "three-overlapping-dashboard-refreshes",
+          "labels": {
+            "metadata.globalProtocol": {
+              "baseline": {
+                "requests": 6,
+                "returnedDocuments": 6,
+                "minimumDocumentReads": 6,
+                "telemetryReadUnits": 0
+              },
+              "candidate": {
+                "requests": 0,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": 0,
+                "telemetryReadUnits": 0
+              },
+              "delta": {
+                "requests": -6,
+                "returnedDocuments": -6,
+                "minimumDocumentReads": -6,
+                "telemetryReadUnits": 0
+              }
+            },
+            "metadata.sessionRevision": {
+              "baseline": {
+                "requests": 3,
+                "returnedDocuments": 3,
+                "minimumDocumentReads": 3,
+                "telemetryReadUnits": 0
+              },
+              "candidate": {
+                "requests": 0,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": 0,
+                "telemetryReadUnits": 0
+              },
+              "delta": {
+                "requests": -3,
+                "returnedDocuments": -3,
+                "minimumDocumentReads": -3,
+                "telemetryReadUnits": 0
+              }
+            },
+            "metadata.uidProtocol": {
+              "baseline": {
+                "requests": 3,
+                "returnedDocuments": 3,
+                "minimumDocumentReads": 3,
+                "telemetryReadUnits": 0
+              },
+              "candidate": {
+                "requests": 0,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": 0,
+                "telemetryReadUnits": 0
+              },
+              "delta": {
+                "requests": -3,
+                "returnedDocuments": -3,
+                "minimumDocumentReads": -3,
+                "telemetryReadUnits": 0
+              }
+            },
+            "sync.protocol.read": {
+              "baseline": {
+                "requests": 0,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": 0,
+                "telemetryReadUnits": 9
+              },
+              "candidate": {
+                "requests": 0,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": 0,
+                "telemetryReadUnits": 0
+              },
+              "delta": {
+                "requests": 0,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": 0,
+                "telemetryReadUnits": -9
+              }
+            },
+            "sync.protocol.serverProof": {
+              "baseline": {
+                "requests": 0,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": 0,
+                "telemetryReadUnits": 3
+              },
+              "candidate": {
+                "requests": 0,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": 0,
+                "telemetryReadUnits": 0
+              },
+              "delta": {
+                "requests": 0,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": 0,
+                "telemetryReadUnits": -3
+              }
+            }
+          }
+        },
+        {
+          "name": "expired-overlap",
+          "labels": {
+            "dashboard.dailyHub": {
+              "baseline": {
+                "requests": 3,
+                "returnedDocuments": 4503,
+                "minimumDocumentReads": 4503,
+                "telemetryReadUnits": 1501
+              },
+              "candidate": {
+                "requests": 1,
+                "returnedDocuments": 1501,
+                "minimumDocumentReads": 1501,
+                "telemetryReadUnits": 1501
+              },
+              "delta": {
+                "requests": -2,
+                "returnedDocuments": -3002,
+                "minimumDocumentReads": -3002,
+                "telemetryReadUnits": 0
+              }
+            },
+            "dashboard.dailyHubRevision": {
+              "baseline": {
+                "requests": 0,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": 0,
+                "telemetryReadUnits": 2
+              },
+              "candidate": {
+                "requests": 0,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": 0,
+                "telemetryReadUnits": 2
+              },
+              "delta": {
+                "requests": 0,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": 0,
+                "telemetryReadUnits": 0
+              }
+            },
+            "metadata.globalProtocol": {
+              "baseline": {
+                "requests": 18,
+                "returnedDocuments": 18,
+                "minimumDocumentReads": 18,
+                "telemetryReadUnits": 0
+              },
+              "candidate": {
+                "requests": 2,
+                "returnedDocuments": 2,
+                "minimumDocumentReads": 2,
+                "telemetryReadUnits": 0
+              },
+              "delta": {
+                "requests": -16,
+                "returnedDocuments": -16,
+                "minimumDocumentReads": -16,
+                "telemetryReadUnits": 0
+              }
+            },
+            "metadata.sessionRevision": {
+              "baseline": {
+                "requests": 13,
+                "returnedDocuments": 13,
+                "minimumDocumentReads": 13,
+                "telemetryReadUnits": 0
+              },
+              "candidate": {
+                "requests": 3,
+                "returnedDocuments": 3,
+                "minimumDocumentReads": 3,
+                "telemetryReadUnits": 0
+              },
+              "delta": {
+                "requests": -10,
+                "returnedDocuments": -10,
+                "minimumDocumentReads": -10,
+                "telemetryReadUnits": 0
+              }
+            },
+            "metadata.uidProtocol": {
+              "baseline": {
+                "requests": 9,
+                "returnedDocuments": 9,
+                "minimumDocumentReads": 9,
+                "telemetryReadUnits": 0
+              },
+              "candidate": {
+                "requests": 1,
+                "returnedDocuments": 1,
+                "minimumDocumentReads": 1,
+                "telemetryReadUnits": 0
+              },
+              "delta": {
+                "requests": -8,
+                "returnedDocuments": -8,
+                "minimumDocumentReads": -8,
+                "telemetryReadUnits": 0
+              }
+            },
+            "sync.protocol.read": {
+              "baseline": {
+                "requests": 0,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": 0,
+                "telemetryReadUnits": 27
+              },
+              "candidate": {
+                "requests": 0,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": 0,
+                "telemetryReadUnits": 3
+              },
+              "delta": {
+                "requests": 0,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": 0,
+                "telemetryReadUnits": -24
+              }
+            },
+            "sync.protocol.serverProof": {
+              "baseline": {
+                "requests": 0,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": 0,
+                "telemetryReadUnits": 9
+              },
+              "candidate": {
+                "requests": 0,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": 0,
+                "telemetryReadUnits": 1
+              },
+              "delta": {
+                "requests": 0,
+                "returnedDocuments": 0,
+                "minimumDocumentReads": 0,
+                "telemetryReadUnits": -8
+              }
+            }
+          }
+        }
+      ],
+      "telemetryReconciliation": {
+        "baseline": {
+          "dashboard.dailyHub": {
+            "rawMinimumUnits": 7505,
+            "telemetryReadUnits": 4503,
+            "matches": false
+          },
+          "calendar.monthlyActivity": {
+            "rawMinimumUnits": 1501,
+            "telemetryReadUnits": 1501,
+            "matches": true
+          },
+          "calendar.minimumBound": {
+            "rawMinimumUnits": 10,
+            "telemetryReadUnits": 10,
+            "matches": true
+          }
+        },
+        "candidate": {
+          "dashboard.dailyHub": {
+            "rawMinimumUnits": 3002,
+            "telemetryReadUnits": 3002,
+            "matches": true
+          },
+          "calendar.monthlyActivity": {
+            "rawMinimumUnits": 1501,
+            "telemetryReadUnits": 1501,
+            "matches": true
+          },
+          "calendar.minimumBound": {
+            "rawMinimumUnits": 10,
+            "telemetryReadUnits": 10,
+            "matches": true
+          }
+        }
+      }
+    }
+  ]
+}

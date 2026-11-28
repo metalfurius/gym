@@ -8,7 +8,7 @@ describe('shared calendar reference and timezone matrix', () => {
     it.each(['UTC', 'Europe/Paris', 'America/Los_Angeles'])('keeps local weeks/months and DST arithmetic consistent in %s', zone => {
         const fixture = fileURLToPath(new URL('../fixtures/calendar-clock-matrix.mjs', import.meta.url));
         const output = execFileSync(process.execPath, [fixture], { env: { ...process.env, TZ: zone }, encoding: 'utf8' });
-        expect(JSON.parse(output)).toMatchObject({ zone, fixtures: 8, weekCount: 2 });
+        expect(JSON.parse(output)).toMatchObject({ zone, fixtures: 8, snapshotWindows: 8, weekCount: 2 });
     });
 
     it('uses the injected calendar instant without changing elapsed cache age', async () => {

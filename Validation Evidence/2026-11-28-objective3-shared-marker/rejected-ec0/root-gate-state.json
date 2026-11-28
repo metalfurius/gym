@@ -1,0 +1,51 @@
+{
+  "sourceSha": "ec0db603273014cb09ac748ab9833c88b4c7e97c",
+  "startedAt": "2026-11-28T22:03:03.9094800Z",
+  "status": "failed",
+  "gates": [
+    {
+      "name": "npm-ci",
+      "exitCode": 0,
+      "startedAt": "2026-11-28T22:03:04.0394504Z",
+      "completedAt": "2026-11-28T22:03:25.3325074Z"
+    },
+    {
+      "name": "lint",
+      "exitCode": 0,
+      "startedAt": "2026-11-28T22:03:25.3871973Z",
+      "completedAt": "2026-11-28T22:03:35.2777395Z"
+    },
+    {
+      "name": "no-skips",
+      "exitCode": 0,
+      "startedAt": "2026-11-28T22:03:35.2844236Z",
+      "completedAt": "2026-11-28T22:03:36.4867042Z"
+    },
+    {
+      "name": "app",
+      "exitCode": 0,
+      "startedAt": "2026-11-28T22:03:36.4916791Z",
+      "completedAt": "2026-11-28T22:04:19.1972901Z"
+    },
+    {
+      "name": "offline",
+      "exitCode": 0,
+      "startedAt": "2026-11-28T22:04:19.2015599Z",
+      "completedAt": "2026-11-28T22:04:37.9026472Z"
+    },
+    {
+      "name": "coverage",
+      "exitCode": 0,
+      "startedAt": "2026-11-28T22:04:37.9060502Z",
+      "completedAt": "2026-11-28T22:08:25.8450185Z"
+    },
+    {
+      "name": "hub-positive",
+      "exitCode": 1,
+      "startedAt": "2026-11-28T22:08:25.8642832Z",
+      "completedAt": "2026-11-28T22:08:50.2602996Z"
+    }
+  ],
+  "error": "Gate failed: hub-positive",
+  "completedAt": "2026-11-28T22:08:50.3236156Z"
+}

@@ -1,0 +1,42 @@
+[
+  {
+    "method": "BrowserTarget.ready",
+    "params": {
+      "targetId": "90F0DDADB3C492BA173D790BFCE266A0",
+      "sessionId": "1DD6D647680622399CAD93C9EB33830B",
+      "requestedUrl": "about:blank",
+      "actualUrl": "about:blank",
+      "loaderId": "CE1B26386CE33E0E9CD2EC49480F16D5"
+    }
+  },
+  {
+    "method": "BrowserTarget.ready",
+    "params": {
+      "targetId": "41AE75BCA79C8E945CE16DE29091FD12",
+      "sessionId": "7A56CCE1DB21C9DB7C40BB1AE5DAA14E",
+      "requestedUrl": "about:blank",
+      "actualUrl": "about:blank",
+      "loaderId": "7003924B993B136013BA840FD1400036"
+    }
+  },
+  {
+    "method": "BrowserTarget.ready",
+    "params": {
+      "targetId": "91ED049F4AC28A102BE11D3916856D30",
+      "sessionId": "3C24A7F03E065084189CFE2827652FB3",
+      "requestedUrl": "about:blank",
+      "actualUrl": "about:blank",
+      "loaderId": "B3CC290659435B5C4302180CF99D436B"
+    }
+  },
+  {
+    "method": "BrowserTarget.ready",
+    "params": {
+      "targetId": "8F066E0305D2DBEF2AB715814B00F61A",
+      "sessionId": "132710FE0FFE3819974183393C4FDFC2",
+      "requestedUrl": "about:blank",
+      "actualUrl": "about:blank",
+      "loaderId": "C2209A5B62D08F1532BF8E825305F650"
+    }
+  }
+]

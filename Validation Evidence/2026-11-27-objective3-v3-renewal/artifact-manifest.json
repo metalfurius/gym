@@ -1,0 +1,288 @@
+{
+  "schemaVersion": 1,
+  "recordedAt": "2026-11-27T15:51:11.945Z",
+  "artifactScope": "Only tracked index artifacts in this new evidence directory; manifest excludes itself",
+  "normalization": "Text is staged LF; logs have trailing padding/blank lines removed; PNG -text",
+  "files": {
+    "README.md": {
+      "bytes": 12355,
+      "sha256": "959608d7639679e4dd716021b497fafb9273d6ed77bfdfe93275c74ba81f1b48",
+      "basis": "Git index"
+    },
+    "app.txt": {
+      "bytes": 1444,
+      "sha256": "0d90362a9e0d7e1f0bc5f7b2064bc71c29209f3c8a61d3d7a27ac79376352950",
+      "basis": "Git index"
+    },
+    "baseline-353d569.json": {
+      "bytes": 201479,
+      "sha256": "5815002aeede6ab727b0dd3263e72f05f6257f87adaa4809c8e3570127865619",
+      "basis": "Git index"
+    },
+    "baseline-measurement.txt": {
+      "bytes": 1178,
+      "sha256": "c898948a7ee15439563318815d95ddea425323c8b9f5cd7b131f743f0c6531f5",
+      "basis": "Git index"
+    },
+    "browser-cleanup-negative.txt": {
+      "bytes": 410,
+      "sha256": "901c6f8befa6ebd6b3a0866f5703603833b10ee27079acdd58093dab3e019bad",
+      "basis": "Git index"
+    },
+    "browser-cleanup-negative/empty-offline-restart.png": {
+      "bytes": 188732,
+      "sha256": "a4d6481d23b1626ceed2ca70bf37c6c5aee08031556388c44f22682a1cee4f84",
+      "basis": "Git index"
+    },
+    "browser-cleanup-negative/evidence.json": {
+      "bytes": 111752,
+      "sha256": "2059b6b27d3715a092ce1978800609f83698ff8c92ed0d565ea16715f73b0359",
+      "basis": "Git index"
+    },
+    "browser-cleanup-negative/fresh-mobile-390.png": {
+      "bytes": 106886,
+      "sha256": "591a87ef514ba3856ef129122871e420227a3a01a1309bab2f705166c55096a2",
+      "basis": "Git index"
+    },
+    "browser-cleanup-negative/fresh-online.png": {
+      "bytes": 143625,
+      "sha256": "cd0359976c152078be91108e8e0498af5467f7c5583a72b5d73f4cd88044e23b",
+      "basis": "Git index"
+    },
+    "browser-cleanup-negative/negative-verification.json": {
+      "bytes": 360,
+      "sha256": "c30f5d1a81c2876e44f9ca0a0a5b90c3f849c65c801f8025ac3d02c309a36bc8",
+      "basis": "Git index"
+    },
+    "browser-cleanup-negative/stale-offline-restart.png": {
+      "bytes": 187730,
+      "sha256": "c0c6da622b6763a1f1e6db87ff5b27a7e34f3ed2607a5082aff7248f203b507f",
+      "basis": "Git index"
+    },
+    "browser-cleanup-negative/stderr.txt": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "basis": "Git index"
+    },
+    "browser-cleanup-negative/stdout.txt": {
+      "bytes": 139,
+      "sha256": "ec625dcdb8af1c3f4981fd0017eae3d1afb955aed65bd6d123c788243e9930b8",
+      "basis": "Git index"
+    },
+    "browser-cleanup-negative/trace.json": {
+      "bytes": 1207,
+      "sha256": "81594cb9021424ede9a56f6ccf9889da81f718be13b2ec84aba69e8c22776a40",
+      "basis": "Git index"
+    },
+    "browser-positive.txt": {
+      "bytes": 231,
+      "sha256": "d2fe999e140b1f76d276b35f9c8b0bb44424b3b44e930a7771fc789f5554396d",
+      "basis": "Git index"
+    },
+    "browser-positive/empty-offline-restart.png": {
+      "bytes": 188631,
+      "sha256": "270c95f204b774e189f2fb265d6d7d72fc81d3ef4346cdc162e8b6e797ba3e5f",
+      "basis": "Git index"
+    },
+    "browser-positive/evidence.json": {
+      "bytes": 111658,
+      "sha256": "bca4821b49414115fe949e5185a1e32e3576a1c226aae5b21d77233eba2e5cfe",
+      "basis": "Git index"
+    },
+    "browser-positive/fresh-mobile-390.png": {
+      "bytes": 121391,
+      "sha256": "492d1b9174457588fc8f3d36c350055f256d8babb877cf5bb367743becae5be4",
+      "basis": "Git index"
+    },
+    "browser-positive/fresh-online.png": {
+      "bytes": 144018,
+      "sha256": "91392b190613b839971eb56bc05285c7c7170eaa0c1bda41398eac94d1ae680e",
+      "basis": "Git index"
+    },
+    "browser-positive/stale-offline-restart.png": {
+      "bytes": 195389,
+      "sha256": "8bec127eb16695553f150eefb4a080923bf3cfd5dc690b50346b2d324b9bb427",
+      "basis": "Git index"
+    },
+    "browser-positive/trace.json": {
+      "bytes": 1207,
+      "sha256": "e9975834fa723f737e7433e78f5917e8284e27a06a4a0620a54f9560700373dc",
+      "basis": "Git index"
+    },
+    "candidate-measurement.txt": {
+      "bytes": 1149,
+      "sha256": "29cf1c74527cdb0c2c39494c4d295d599637a14aa77ac7ed8c8e2f2f71b7ecee",
+      "basis": "Git index"
+    },
+    "candidate.json": {
+      "bytes": 85361,
+      "sha256": "64d15e0a5825f9ff8a9b47f0d9683541e7037097ab73b8e9d48accf6a9f67fc9",
+      "basis": "Git index"
+    },
+    "comparison.json": {
+      "bytes": 183402,
+      "sha256": "32f67e96c98a979858968af2a6651ae711c7e5d1f912e4446490ff4b20894110",
+      "basis": "Git index"
+    },
+    "comparison.txt": {
+      "bytes": 509,
+      "sha256": "0e764f190e9ba5d07e1277f3d6c152468d855c5b1b0b7c30cb4151c0373b6147",
+      "basis": "Git index"
+    },
+    "coverage-summary.json": {
+      "bytes": 14987,
+      "sha256": "48639fdd44cc38d7279c69b35478f55db36b3d069700d197b72a3b4604a9549b",
+      "basis": "Git index"
+    },
+    "coverage.txt": {
+      "bytes": 11846,
+      "sha256": "9f1f59060db0871cb3717fbdc4e108d6301cd0fd936906bad82d7653c4c12600",
+      "basis": "Git index"
+    },
+    "focused-before-queue-presentation-fix.txt": {
+      "bytes": 1936,
+      "sha256": "9b3b666ed62e4296e03dcc23de72e9e03863393069a8a1a8ddc8f70415572f3d",
+      "basis": "Git index"
+    },
+    "focused.txt": {
+      "bytes": 843,
+      "sha256": "18e521324c4cc89eb37a2f7b21b8db3095b7a626c4871d5b94cafd506126efd6",
+      "basis": "Git index"
+    },
+    "gate-results.json": {
+      "bytes": 4192,
+      "sha256": "5d3fa1014db77b7172b7c945da1575017bdd96c0456fe64790f26f2ae31cd258",
+      "basis": "Git index"
+    },
+    "junit.xml": {
+      "bytes": 291423,
+      "sha256": "5a6da494619d45be862337c1802c88f4f750eb7765419161b69eebdc07962860",
+      "basis": "Git index"
+    },
+    "lint-before-migration-fix.txt": {
+      "bytes": 456,
+      "sha256": "ae7130a0740b1b1925a2b722a7fde65e0ff54200ec456cd9f8056f4af2945d31",
+      "basis": "Git index"
+    },
+    "lint.txt": {
+      "bytes": 69,
+      "sha256": "c6b3446a873ec29d25179c417bf533683d776b14fa87ff68b770bcfa3112a94b",
+      "basis": "Git index"
+    },
+    "no-skips.txt": {
+      "bytes": 126,
+      "sha256": "ad3610f3461b3abebdd85bd73539540a508f4d493db8a966eb9391445d8c897b",
+      "basis": "Git index"
+    },
+    "npm-ci.txt": {
+      "bytes": 739,
+      "sha256": "9cf57e8349fbe6a9307060872ca036eba2141b6778283c7d3943f895488db186",
+      "basis": "Git index"
+    },
+    "offline.txt": {
+      "bytes": 733,
+      "sha256": "5261b8f9e29452e3f1e0167c777803cb6943abb8d19b9db01f1cd4d576cc7928",
+      "basis": "Git index"
+    },
+    "outbox-cleanup-negative.txt": {
+      "bytes": 307,
+      "sha256": "c7b25d05fa5250634abb9ff673aaf92ad117ab80a19a47eae1dbb4823828e4b5",
+      "basis": "Git index"
+    },
+    "outbox-cleanup-negative/negative-verification.json": {
+      "bytes": 238,
+      "sha256": "fa7c1ab5e57e88697116e7f38182718dae09336c00cf20f5ac67ec784ff1c525",
+      "basis": "Git index"
+    },
+    "outbox-cleanup-negative/result.json": {
+      "bytes": 10203,
+      "sha256": "a75727547d8d088ec8acbcfa82c9f69e57c47e46f6b04572800a1349afac6a24",
+      "basis": "Git index"
+    },
+    "outbox-cleanup-negative/stderr.txt": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "basis": "Git index"
+    },
+    "outbox-cleanup-negative/stdout.txt": {
+      "bytes": 169,
+      "sha256": "a4f74e6bac066f110b65d56db34c5cdf4a720f3a9778156cf2159327db2b63df",
+      "basis": "Git index"
+    },
+    "outbox-cleanup-negative/trace.json": {
+      "bytes": 1026748,
+      "sha256": "9625cf97605b075f2aa9453dfe655f7589b80ac847acdabadd518416705d572d",
+      "basis": "Git index"
+    },
+    "outbox-positive.txt": {
+      "bytes": 231,
+      "sha256": "b750559ad570eeb596b7910bf683a62089055699ac91dd93eb22e417f35abc99",
+      "basis": "Git index"
+    },
+    "outbox-positive/result.json": {
+      "bytes": 9804,
+      "sha256": "2aee21f0fb576fd33979179117745ec03abd92eecfd8cf9d0dcda33fb9645381",
+      "basis": "Git index"
+    },
+    "outbox-positive/trace.json": {
+      "bytes": 1120184,
+      "sha256": "50f127be39212bddf082a35ea2237276b134762937728dc155118221683a1297",
+      "basis": "Git index"
+    },
+    "pending-probe.json": {
+      "bytes": 1061,
+      "sha256": "b93743689f98ddc265365e6b28c654d986c69c5306565e46bc7dcc48fef72759",
+      "basis": "Git index"
+    },
+    "pending-probe.txt": {
+      "bytes": 1061,
+      "sha256": "b93743689f98ddc265365e6b28c654d986c69c5306565e46bc7dcc48fef72759",
+      "basis": "Git index"
+    },
+    "release-write.txt": {
+      "bytes": 143,
+      "sha256": "a83ef5eea3a079d32bfae1680df3388612514b6f8fdf5f307323c22963790432",
+      "basis": "Git index"
+    },
+    "release.txt": {
+      "bytes": 211,
+      "sha256": "fd7eec472da907ef68c629c3ac78c042e1a2a04a7bd2a503489c819c651a9d26",
+      "basis": "Git index"
+    },
+    "source-manifest.json": {
+      "bytes": 15469,
+      "sha256": "324c6a8deebf124441b00ebd1d73444bd9bfbcfd7ca53dff52a0c1611abb1e0c",
+      "basis": "Git index"
+    },
+    "upgrade.txt": {
+      "bytes": 742,
+      "sha256": "0f1ed9608585e66c62154c2b2faf20efe1edd8864ef2cf8a745e4fca1851a229",
+      "basis": "Git index"
+    },
+    "upgrade/desktop.png": {
+      "bytes": 18063,
+      "sha256": "7cc7dcfe025e3af48a6ce8c9ea2646093f771cd99224f801cdbcbb576163aa2c",
+      "basis": "Git index"
+    },
+    "upgrade/evidence.json": {
+      "bytes": 94568,
+      "sha256": "7a975af6828d8b1f246992c64a65e9b9e3d61a83502d637e9fc74bc02828c01b",
+      "basis": "Git index"
+    },
+    "upgrade/mobile.png": {
+      "bytes": 14259,
+      "sha256": "93257e41308b94ef7665002815af3ca9f96c396da424409192ec74f32dcdb575",
+      "basis": "Git index"
+    },
+    "upgrade/trace.json": {
+      "bytes": 137726,
+      "sha256": "d9be69f49d10df450caade121f5f3abab4e8a266abd0adf79a83b8d4b9105f6d",
+      "basis": "Git index"
+    },
+    "upgrade/update-available.png": {
+      "bytes": 20477,
+      "sha256": "7b99e67e45b0c48baee069314662f699150df7170aa6be4637e4c56c86ff3876",
+      "basis": "Git index"
+    }
+  }
+}

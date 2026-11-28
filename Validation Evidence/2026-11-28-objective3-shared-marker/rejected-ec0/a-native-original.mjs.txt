@@ -1,0 +1,34 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs/promises';
+import path from 'node:path';
+import os from 'node:os';
+import {createServer} from 'node:http';
+import {execFileSync} from 'node:child_process';
+import {openSmokeBrowser,waitForSmoke} from './browser-smoke-driver.mjs';
+import {connectOwnedChromium} from './browser-cdp-target.mjs';
+const root=process.cwd(),H='ec0db603273014cb09ac748ab9833c88b4c7e97c',uid='native-marker-owner';
+assert.equal(execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim(),H);
+const signal=AbortSignal.timeout(90000),trace=[],connections=[],cleanupErrors=[];
+const html=`<!doctype html><title>Own marker diagnostic</title><script type="module">
+import {LocalFirstCache} from '/js/utils/local-first-cache.js';
+import {DailyHubSnapshotCache,dailyHubGenerationKey,dailyHubSnapshotKey} from '/js/utils/daily-hub-snapshot.js';
+const uid=${JSON.stringify(uid)};window.cache=new LocalFirstCache();window.helper=new DailyHubSnapshotCache({cache,getOwnerId:()=>uid,captureScope:()=>({userId:uid,generation:1,revision:0}),isScopeCurrent:()=>true,clock:()=>new Date('2026-11-20T12:00:00Z')});
+window.begin=()=>{const original=cache.getEntry.bind(cache);let held=false,release;const gate=new Promise(r=>release=r);window.releaseRead=release;cache.getEntry=async(...args)=>{const value=await original(...args);if(args[0]===dailyHubGenerationKey(uid)&&!held){held=true;window.missingMarker=value===null;window.readHeld=true;await gate;}return value;};let releaseServer;const server=new Promise(r=>releaseServer=r);window.releaseServer=releaseServer;window.flight=helper.load({userId:uid,fetcher:async({window:w})=>{window.fetchStarted=true;await server;return{sessions:[{id:'existing-session',userId:uid,fecha:new Date('2026-11-19T10:00:00Z')}],latestWorkout:null,source:'server',complete:true,canFinalize:true,sessionRevision:0,weeklyWindowTruncated:false,windowStartIso:w.windowStartIso};}});};
+window.cold=async()=>{const r=await helper.load({userId:uid,online:false});const g=dailyHubGenerationKey(uid),s=dailyHubSnapshotKey(uid);const gl=cache.readFromLocalStorage(g),sl=cache.readFromLocalStorage(s),gd=await cache.readFromIndexedDb(g),sd=await cache.readFromIndexedDb(s);return{state:r.cacheState,reason:r.reason,sessions:r.sessions.length,indexedDbEnabled:cache.indexedDbEnabled,webLocks:typeof navigator.locks?.request==='function',localMarker:gl?.value.token,diskMarker:gd?.value.token,localSnapshotMarker:sl?.value.generationToken,diskSnapshotMarker:sd?.value.generationToken};};window.ready=true;
+</script>`;
+const server=createServer(async(req,res)=>{try{const n=new URL(req.url,'http://localhost').pathname;if(n==='/blank'||n==='/fixture'){res.writeHead(200,{'Content-Type':'text/html'});res.end(n==='/blank'?'<title>Owned</title>':html);return;}const p=path.resolve(root,'.'+n);assert(p.startsWith(root+path.sep));const body=await fs.readFile(p);res.writeHead(200,{'Content-Type':'application/javascript'});res.end(body);}catch{res.writeHead(404);res.end();}});
+await new Promise(r=>server.listen(0,'127.0.0.1',r));const origin='http://127.0.0.1:'+server.address().port;
+const profile=await fs.mkdtemp(path.join(os.tmpdir(),'gym-smoke-acceptance-a-marker-'));let browser;
+const result={head:H,status:'running',scope:'Two owned Chromium realms with actual native IndexedDB/localStorage/WebLocks; real product helper/cache. Only first empty marker reads and synthetic server responses scheduled. No SDK/auth/services.'};
+try{
+ browser=await openSmokeBrowser('chromium',origin+'/blank',profile,e=>trace.push(e),signal);connections.push(browser);result.browser=browser.version;
+ const create=async()=>{const p=await connectOwnedChromium(browser.owner,profile,origin+'/fixture',e=>trace.push(e),signal);connections.push(p);await waitForSmoke(p.client,'window.ready===true',signal);return p;};
+ const a=await create(),b=await create();await a.client.evaluate('begin();true');await waitForSmoke(a.client,'window.readHeld===true',signal);await b.client.evaluate('begin();true');await waitForSmoke(b.client,'window.readHeld===true',signal);
+ assert.equal(await a.client.evaluate('missingMarker'),true);assert.equal(await b.client.evaluate('missingMarker'),true);
+ await a.client.evaluate('releaseRead()');await waitForSmoke(a.client,'window.fetchStarted===true',signal);await b.client.evaluate('releaseRead()');await waitForSmoke(b.client,'window.fetchStarted===true',signal);
+ const finish=p=>p.client.evaluate('(async()=>{releaseServer();const r=await flight;return{durable:r.durable,canFinalize:r.canFinalize,source:r.source,sessions:r.sessions.length};})()');
+ result.b=await finish(b);result.a=await finish(a);assert.equal(result.a.durable,true);assert.equal(result.b.durable,true);
+ const c=await create();result.cold=await c.client.evaluate('cold()');assert.equal(result.cold.indexedDbEnabled,true);assert.equal(result.cold.webLocks,true);assert.equal(result.cold.localMarker,result.cold.diskMarker);assert.equal(result.cold.localSnapshotMarker,result.cold.diskSnapshotMarker);assert.notEqual(result.cold.localMarker,result.cold.localSnapshotMarker);assert.equal(result.cold.state,'invalid');assert.equal(result.cold.reason,'generation');assert.equal(result.cold.sessions,0);result.reproduced=true;
+}catch(e){result.primaryError=e.stack||e.message;}
+finally{const clean=async(stage,f)=>{try{await f();}catch(e){cleanupErrors.push({stage,error:e.message});}};await clean('browser',async()=>{if(browser)await browser.owner.close();});for(const p of connections)await clean('connection',()=>p.client.close());await clean('server',async()=>{server.closeAllConnections();await new Promise(r=>server.close(r));});result.cleanupErrors=cleanupErrors;result.status=result.reproduced&&!result.primaryError&&!cleanupErrors.length?'reproduced-clean':'failed';await fs.writeFile('C:/tmp/gym-acceptance-a-ec0db60-marker-native.json',JSON.stringify(result,null,2));await fs.writeFile('C:/tmp/gym-acceptance-a-ec0db60-marker-native-trace.json',JSON.stringify(trace,null,2));}
+console.log(JSON.stringify(result));if(result.status!=='reproduced-clean')process.exitCode=1;

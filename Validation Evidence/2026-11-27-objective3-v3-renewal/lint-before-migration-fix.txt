@@ -1,0 +1,13 @@
+
+> my-workout-tracker@1.0.2 lint:ratchet
+> eslint . --max-warnings 0
+
+
+C:\tmp\gym-roadmap-03\scripts\measure-daily-hub.mjs
+  50:80  error  Unsafe usage of ThrowStatement  no-unsafe-finally
+
+C:\tmp\gym-roadmap-03\tests\integration\daily-hub-read-measurement.test.js
+  202:1  warning  Expected indentation of 12 spaces but found 16  @stylistic/indent
+
+✖ 2 problems (1 error, 1 warning)
+  0 errors and 1 warning potentially fixable with the `--fix` option.

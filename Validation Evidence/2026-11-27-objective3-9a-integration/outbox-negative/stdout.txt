@@ -1,0 +1,1 @@
+{"status":"failed","primaryError":"Error: Weekly UI did not settle\n    at Object.weekly (http://127.0.0.1:52860/tests/browser/outbox-app-bootstrap.js:132:83)","cleanupErrors":["cleanup-owner"],"output":"C:\\tmp\\gym-roadmap-03\\Validation Evidence\\2026-11-27-objective3-9a-integration\\outbox-negative"}

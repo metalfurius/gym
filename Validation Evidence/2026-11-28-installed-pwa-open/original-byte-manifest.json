@@ -1,0 +1,128 @@
+{
+  "scope": "Failed old installed v5-to-v6 plus distinct new public v6 pre-update preparation. P0 remains OPEN. No iOS claim.",
+  "files": [
+    {
+      "path": "old-v5-failed/update-result.json",
+      "bytes": 3459,
+      "rawSha256": "6b5b7a502aea80db799261521c7da85a9090e985dbddf348e4af14198a6f1ddc"
+    },
+    {
+      "path": "old-v5-failed/diagnostic-result.json",
+      "bytes": 1505,
+      "rawSha256": "7465e28f9238008004c6f55bc8a5e3ea9c82989c5fdda7d6d6632ece53821518"
+    },
+    {
+      "path": "old-v5-failed/owned-pwa.mjs.txt",
+      "bytes": 8973,
+      "rawSha256": "654fc11890765d8c0d38505f1408ee00df2bc965a0678b1b5e268bdc4d577cbb",
+      "originalFileName": "old-v5-failed/owned-pwa.mjs",
+      "archivalRepresentation": "Unchanged original script bytes stored as text, not a repository executable"
+    },
+    {
+      "path": "old-v5-failed/update.mjs.txt",
+      "bytes": 5226,
+      "rawSha256": "113f835b3372e076254b1e9a143140c5b33510ee20675fbd0110eda6c118ac8a",
+      "originalFileName": "old-v5-failed/update.mjs",
+      "archivalRepresentation": "Unchanged original script bytes stored as text, not a repository executable"
+    },
+    {
+      "path": "old-v5-failed/diagnostic.mjs.txt",
+      "bytes": 1693,
+      "rawSha256": "a719497befffde5655b301b15cc7c3eee387611e5d79b6be03c2494d2827d52f",
+      "originalFileName": "old-v5-failed/diagnostic.mjs",
+      "archivalRepresentation": "Unchanged original script bytes stored as text, not a repository executable"
+    },
+    {
+      "path": "diagnoses/a.json",
+      "bytes": 8165,
+      "rawSha256": "a811933f855c81a90f92de8994bfdac3e151759f7fd7bc4fdd3678eb07015a62"
+    },
+    {
+      "path": "diagnoses/b.json",
+      "bytes": 9016,
+      "rawSha256": "c9342db5670c9fe8a0edaf3333eec78787fd442a2d8e95809b7116ad3b1a194c"
+    },
+    {
+      "path": "new-v6-baseline/scope-agreement.json",
+      "bytes": 934,
+      "rawSha256": "2f3e88af03eb4d619e5c11f1564438e55b9fda3df3e2bd8a0f0a924c207613a4"
+    },
+    {
+      "path": "new-v6-baseline/fixture-spec.json",
+      "bytes": 1293,
+      "rawSha256": "95e38954739d14b62b2c8e4d7c202f00672f6c95ff4d9c6bd10565a3e7b31881"
+    },
+    {
+      "path": "new-v6-baseline/os-registration.json",
+      "bytes": 610,
+      "rawSha256": "32c1d84ed7e592169a38b461236e1bdbab6aa269b9a751bf18e80a1c65dd73d0"
+    },
+    {
+      "path": "new-v6-baseline/setup-attempt3-result.json",
+      "bytes": 65188,
+      "rawSha256": "6a10ba3a12fae058633f10f430100f54d60eb4ea6b649ef939c9417200e1323f"
+    },
+    {
+      "path": "new-v6-baseline/setup-continue3.mjs.txt",
+      "bytes": 7163,
+      "rawSha256": "0e53675fa908cacb1c0c8012cc76dfa80a8b6ccaadf3eb7909143fe838f3dc17",
+      "originalFileName": "new-v6-baseline/setup-continue3.mjs",
+      "archivalRepresentation": "Unchanged original script bytes stored as text, not a repository executable"
+    },
+    {
+      "path": "new-v6-baseline/owned-pwa.mjs.txt",
+      "bytes": 13065,
+      "rawSha256": "1e3fac7d804d01c6e7a462c27e09ecfe9c550010c46ecb89b7e9be031969bf7c",
+      "originalFileName": "new-v6-baseline/owned-pwa.mjs",
+      "archivalRepresentation": "Unchanged original script bytes stored as text, not a repository executable"
+    },
+    {
+      "path": "new-v6-baseline/storage-observer.js.txt",
+      "bytes": 1490,
+      "rawSha256": "a9d395a5ae3e1eea792539bbb9de95451a4ef226dcfd0ecae838d60ef56d61ca",
+      "originalFileName": "new-v6-baseline/storage-observer.js",
+      "archivalRepresentation": "Unchanged original script bytes stored as text, not a repository executable"
+    },
+    {
+      "path": "new-v6-baseline/cold-pre-v7-result.json",
+      "bytes": 31330,
+      "rawSha256": "4e170c97052e4f4c6c3e73631dc2658bf537b7d6080cfe83b7fb4af2cc337151"
+    },
+    {
+      "path": "new-v6-baseline/cold-pre-v7.mjs.txt",
+      "bytes": 2385,
+      "rawSha256": "c5918df49988a0e684d3ceb122e0ec87d7aa7f98e3a88ece1950f76554480d94",
+      "originalFileName": "new-v6-baseline/cold-pre-v7.mjs",
+      "archivalRepresentation": "Unchanged original script bytes stored as text, not a repository executable"
+    },
+    {
+      "path": "new-v6-baseline/cold-pre-v7-attempt1-note.json",
+      "bytes": 573,
+      "rawSha256": "831cb7bb41f9c5c3f18add89a888bb67b19866ea9ed4decb51f153d67b084549"
+    },
+    {
+      "path": "new-v6-baseline/owned-pwa-v2.mjs.txt",
+      "bytes": 13262,
+      "rawSha256": "3fa320aeb7291c9163465c4ae5caf7faa05a90096c79666cc0bdbd263e4fa550",
+      "originalFileName": "new-v6-baseline/owned-pwa-v2.mjs",
+      "archivalRepresentation": "Unchanged original script bytes stored as text, not a repository executable"
+    },
+    {
+      "path": "new-v6-baseline/cold-pre-v7-attempt2.mjs.txt",
+      "bytes": 2777,
+      "rawSha256": "a45b8c528dd483d89c17658863a076fbf150ed9d1b52529649d386d191343f34",
+      "originalFileName": "new-v6-baseline/cold-pre-v7-attempt2.mjs",
+      "archivalRepresentation": "Unchanged original script bytes stored as text, not a repository executable"
+    },
+    {
+      "path": "new-v6-baseline/cold-pre-v7-attempt2-result.json",
+      "bytes": 31814,
+      "rawSha256": "6391a84a57d027f2174da4a27caa5a6ddd690674f79bff84e3b1847d4aeb15a5"
+    },
+    {
+      "path": "new-v6-baseline/installed-v6-new-workout.png",
+      "bytes": 66788,
+      "rawSha256": "c04d9ee23592c725b7be1fde65f05b6ad4c576efbe2b1d3965e076cf8c9b3ddb"
+    }
+  ]
+}

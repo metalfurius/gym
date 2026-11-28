@@ -144,3 +144,19 @@ do not change a personal profile's ACL or turn off the sandbox. Fresh hosted CI 
 `npm run test:e2e:outbox` uses independent Chromium pages in one fresh owned profile, the actual app/queue/cache modules and real localStorage/IndexedDB. It checks cross-tab intents, acknowledgement tombstones, cold restoration and storage/commit faults. Firebase transport is synthetic; this does not establish real-backend or two-device acceptance. Set `OUTBOX_SMOKE_EVIDENCE_DIR` for evidence and `CHROME_PATH` for an explicit browser. CI runs the positive smoke and uploads its JSON/trace with upgrade evidence.
 
 `npm run test:e2e:outbox:negative` runs a real Chromium child with an injected owner-cleanup exception after actual browser cleanup. Its verifier requires child exit 1, failed result JSON, the matching trace and subsequent server cleanup. CI requires this negative check and uploads its evidence alongside the positive smoke.
+
+## Daily Hub read and persistence checks
+
+Use `scripts/measure-daily-hub.mjs --baseline FULL_SHA --output NEW_PATH` to load immutable baseline app modules,
+and the same runner without `--baseline` to measure the actual current checkout. The renewed baseline is
+`353d569152a7aa20b1df06ec566d0da34e6d5755`; the older 660/902 artifacts remain historical. Both sources use
+`tests/integration/daily-hub-read-measurement.test.js` with identical mock SDK/clock fixtures: nonempty, empty,
+old-history-only, exactly 1,500 and 1,501 recent sessions. Navigation and fresh overlap must add zero Hub session
+queries; expired overlap must coalesce one cycle. Requests, returned documents, minimum read units, metadata
+probes and telemetry are separate counters, not a live bill. See the [renewed integration record](../docs/daily-hub-snapshot-integration.md).
+
+`npm run test:e2e:daily-hub` runs actual app/helper modules with native Chromium storage and full owned-process
+offline restarts, using the synthetic SDK. `npm run test:e2e:daily-hub:negative` starts a real child, injects a
+cleanup failure after browser close, and requires child exit 1, failed JSON, the same run ID and a retained trace.
+Both are CI gates alongside both positive/negative outbox gates. Use new `DAILY_HUB_BROWSER_EVIDENCE_DIR`
+directories to preserve historical artifacts. These local fixtures do not prove a deployed backend or device acceptance.

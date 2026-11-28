@@ -1,8 +1,13 @@
 # 2. History, progress and sync correctness
 
-Status: planned verification and fixes. Baseline: v2.8.3 / `d4c6d0d`. Requires independent clients on a designated
-real test account for final sync evidence. Establish the mutation/account contract consumed by objectives 3, 5 and 6.
+Status: **accepted and published in v2.8.6**, November 28. Both independent GPT-6.1-Sol xhigh judges
+approved final head e55e111066cc9614201a880833390ac370d518a0 and SYNC-01 through SYNC-07 after the actual
+Windows/Ubuntu 60/60 paired run. Published affa033 has the identical reviewed tree.
+[Final evidence, reviews and publication](../sync-publication-2026-11-28.md). The original planning baseline
+was v2.8.3 / d4c6d0d. Its contracts remain prerequisites of objectives 3, 5, 6 and 7.
 Use the [shared checks and two-judge protocol](README.md).
+
+Historical execution updates below describe their then-open checkpoints; final acceptance is recorded above.
 
 Execution update, November 27: a [real 47-phase Windows/Ubuntu run](../real-sync-47-2026-11-27.md) passed on
 unpublished `949c791`. Backend activation is verified. Two review findings still require correction, and both

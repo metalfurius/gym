@@ -1,0 +1,123 @@
+{
+  "verdict": "REQUEST_CHANGES",
+  "phase": "Preliminary defensive review; no final approval",
+  "judge": "B independent",
+  "model": "GPT-6.1-Sol",
+  "reasoningEffort": "xhigh",
+  "head": "ec0db603273014cb09ac748ab9833c88b4c7e97c",
+  "base": "affa033a845b38fffd2c153e2203dc0c06124bea",
+  "tree": "0eeda68ad75f207a3834ddc8f2e57eb79d7b6903",
+  "createdAtUtc": "2026-11-28T22:10:51.532995+00:00",
+  "criteria": {
+    "READ-01": {
+      "status": "BLOCKED",
+      "reason": "Ledger y procedencia AFFA/candidato verificados con cinco fixtures idénticos. La gestión insegura de resultados debe corregirse y repetirse sobre el nuevo SHA; no se declara completada una comparación propia antes/después."
+    },
+    "READ-02": {
+      "status": "PASS_PRELIMINARY",
+      "reason": "Pruebas actuales verifican cero consultas/documentos de sesión incrementales durante navegación fresca, incluidas cuentas vacías y cambios de idioma/preferencia."
+    },
+    "READ-03": {
+      "status": "PASS_PRELIMINARY",
+      "reason": "Dedupe de refrescos simultáneos, expirados y forzados; generación nueva protegida frente a respuestas antiguas; fallo seguido de retry cubierto."
+    },
+    "READ-04": {
+      "status": "FAIL",
+      "reason": "Tras un fallo de escritura del marcador, una carga anuncia durable:true pero la instancia fría offline rechaza el snapshot por generación y queda vacía."
+    },
+    "READ-05": {
+      "status": "FAIL",
+      "reason": "La ruta invalidate(durable:true) pierde la condición de marcador no persistido. El publisher normal usa durable:false y no se ha demostrado afectado por este contraejemplo."
+    },
+    "READ-06": {
+      "status": "PASS_PRELIMINARY",
+      "reason": "Pruebas actuales conservan límites1500/1501, truncación y prohibición de finalización para caché/offline/barreras desconocidas. Sin congelación incorrecta reproducida."
+    },
+    "READ-07": {
+      "status": "FAIL",
+      "reason": "Carrera confirmada en la gestión del archivo de resultados. Los13gates y checks hosted finales no se han evaluado completos; no hay aprobación final."
+    }
+  },
+  "findings": [
+    {
+      "id": "B-READ-01",
+      "priority": "P2",
+      "title": "Conservar la falta de durabilidad del marcador tras invalidación fallida",
+      "locations": [
+        {
+          "path": "js/utils/daily-hub-snapshot.js",
+          "start": 106,
+          "end": 118
+        },
+        {
+          "path": "js/utils/daily-hub-snapshot.js",
+          "start": 142,
+          "end": 157
+        }
+      ],
+      "behavior": "LocalFirstCache puede conservar en RAM el marcador cuya escritura durable falló. Una carga posterior, después de terminar la cadena fallida, lo considera durable. El snapshot se anuncia persistido, pero un arranque frío offline no puede restaurarlo por discordancia de generación.",
+      "evidence": "Regresión propia con LocalFirstCache real: la expectativa de conservar [S] tras cold restore recibe[]. Resultado/log conservados en own-marker-results.json y own-marker.log.",
+      "requiredCorrection": "Registrar y conservar explícitamente el estado no durable de los marcadores escritos por invalidate, y recuperarlo sólo después de verificar persistencia. Añadir regresión de fallo de almacenamiento, recuperación y arranque frío. Preservar las barreras ajenas/unknown y el publisher aceptado.",
+      "limit": "Confirmado en el contrato público invalidate con persistencia. No se ha probado impacto por el publisher normal de la app, que llama durable:false."
+    },
+    {
+      "id": "B-READ-02",
+      "priority": "P2",
+      "title": "Vincular las lecturas y actualizaciones del resultado a un archivo poseído y verificado",
+      "locations": [
+        {
+          "path": "scripts/measure-daily-hub.mjs",
+          "start": 45,
+          "end": 49
+        },
+        {
+          "path": "scripts/measure-daily-hub.mjs",
+          "start": 63,
+          "end": 66
+        }
+      ],
+      "behavior": "La comprobación de existencia y las lecturas/escrituras posteriores usan separadamente una ruta modificable. La comprobación defensiva local confirmó que pueden operar sobre un archivo distinto del resultado originalmente generado.",
+      "impact": "La evidencia no queda vinculada de forma segura a su artefacto y puede alterarse un archivo ajeno al resultado previsto, tanto en salida normal como en error.",
+      "requiredCorrection": "Usar asignación privada/exclusiva, identidad estable y descriptores retenidos/verificados para todas las lecturas y actualizaciones, incluida la ruta de fallo. Fallar de forma cerrada ante cambios de identidad y comprobar CodeQL actual, sin dismiss ni relajar gates.",
+      "limit": "Comprobación local aislada sin archivos externos ni secretos. El hijo de medición fue sustituido sólo para aislar la gestión del archivo; su salida no cuenta como medición READ01."
+    }
+  ],
+  "ownChecks": {
+    "npmCi": "PASS",
+    "focused": {
+      "suites": 18,
+      "tests": 207,
+      "failures": 0
+    },
+    "ownColdRecoveryRegression": "FAIL: cold[] after load reported durable:true",
+    "sources": 111,
+    "protectedSourceEntries": 86,
+    "gitArtifactEntries": 78,
+    "integrityMismatches": [],
+    "baselineOwnRun": {
+      "status": "measured-mock",
+      "scenarios": 5,
+      "source": {
+        "kind": "immutable-git-archive",
+        "commit": "affa033a845b38fffd2c153e2203dc0c06124bea",
+        "appSha256Lf": "483138edfb82755d9d8ec218d5a3fd103c307aa3eef317326200677de017aaa1",
+        "snapshotHelperSha256Lf": null,
+        "measurementHarnessSha256Lf": "ee19338c157ca4dcf11aec9c384d895faad340b343a493740fb695449c188957",
+        "mockFirestoreSha256Lf": "295dc71007c54a5c11720b4b7e04b87e91297c6d32d3f5941ecf1bca539e93c3",
+        "mockStateSha256Lf": "3d790c7e7b023471999a1e89465157a59db82d39e328d7ebe0bc42d6e1da2150"
+      }
+    },
+    "ownCompleteBeforeAfterComparison": "Not run; not claimed",
+    "nativeBrowser": "Not run; root native gates active",
+    "trackedSourceClean": true
+  },
+  "limits": [
+    "13root gates and final hosted checks on H remain pending/unverified in this preliminary report.",
+    "New source SHA requires renewed review and checks. No merge or approval of ec0 is supported.",
+    "No current findings/verdict from the other judge were consulted.",
+    "No actual browser profile, auth store, credentials, backend write, source fix, gate relaxation, alert change or original workspace modification.",
+    "Existing diagnostic files are preserved. Judge-created tests were archived as inert text; tracked source is clean.",
+    "An initial report-generation encoding error occurred before writing this report; it did not change test results or source."
+  ],
+  "evidenceDirectory": "C:\\tmp\\gym-acceptance-b-ec0db60\\tmp\\acceptance-b-ec0db60"
+}

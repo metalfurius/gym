@@ -1,0 +1,5 @@
+
+> my-workout-tracker@1.0.2 test:e2e:daily-hub:negative
+> node scripts/verify-daily-hub-smoke-negative.mjs
+
+{"status":"passed","runId":"e2ad8013-a4f1-4035-a690-d032cb2c778b","mode":"real Chromium child; cleanup exception injected after actual owned-browser close","childExitCode":1,"evidenceStatus":"failed","traceEntries":4,"cleanupErrors":[{"step":"browser","message":"Injected Daily Hub cleanup failure"}]}

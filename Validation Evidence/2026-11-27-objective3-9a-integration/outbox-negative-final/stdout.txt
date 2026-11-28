@@ -1,0 +1,1 @@
+{"status":"failed","cleanupErrors":["cleanup-owner"],"output":"C:\\tmp\\gym-roadmap-03\\Validation Evidence\\2026-11-27-objective3-9a-integration\\outbox-negative-final"}

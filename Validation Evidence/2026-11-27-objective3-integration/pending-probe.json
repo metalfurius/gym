@@ -1,0 +1,24 @@
+{
+  "status": "passed",
+  "checkoutSha": "7822c812426b7ab18639e1d74310487c39969132",
+  "backend": false,
+  "storage": "deterministic localStorage adapter; real LocalFirstCache and DailyHubSnapshotCache modules",
+  "prerequisite": "Objective 2 independent pending tickets (parent checkpoint 62b71bdf8831b1d5140c2f6103aceca370ad4d7e); rerun after integrating that foundation",
+  "sequence": [
+    "S1 preflight persisted, RPC acknowledgement unknown",
+    "S2 preflight, independent RPC accepted, own barrier settled",
+    "Hub online server response renders; persistence and finalization must remain blocked for unknown S1"
+  ],
+  "firstError": "S1 RPC acknowledgement unknown",
+  "observed": {
+    "renderedSessions": 1,
+    "durable": false,
+    "canFinalize": false,
+    "persisted": false,
+    "readError": "cache/persistence-unavailable"
+  },
+  "sourceSha256Lf": {
+    "local-first-cache": "b1971aa84d685b4ed073c9629ac56eddec3758edcdf63465b415dbe14653e034",
+    "daily-hub-snapshot": "a1050dc448459c584bc1d7ba2f29a67cd672f9493c0543e18f0ee28e5e508fcb"
+  }
+}

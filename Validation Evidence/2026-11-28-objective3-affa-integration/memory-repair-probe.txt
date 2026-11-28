@@ -1,0 +1,56 @@
+
+> my-workout-tracker@1.0.2 test
+> node --experimental-vm-modules node_modules/jest/bin/jest.js --runInBand tests/integration/rejected-session-barriers.test.js tests/unit/daily-hub-snapshot.test.js --json --outputFile=C:/tmp/gym-root-objective3-port-2026-11-28/memory-repair-probe.json
+
+(node:7144) ExperimentalWarning: VM Modules is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+FAIL tests/integration/rejected-session-barriers.test.js
+  ● recovers durable snapshots after a certified single-attempt rejection without committing or losing the retained workout
+
+    TypeError: expect(received).toHaveLength(expected)
+
+    Matcher error: received value must have a length property whose value must be a number
+
+    Received has value: undefined
+
+      52 |     const cold = new LocalFirstCache();
+      53 |     expect((await cold.invalidationRows()).filter(row => row.value?.pending)).toHaveLength(0);
+    > 54 |     expect((await cold.getEntry(key))?.value.sessions).toHaveLength(1);
+         |                                                        ^
+      55 |     expect(offlineManager.getPendingCount()).toBe(1);
+      56 |     Object.defineProperty(navigator, 'onLine', { configurable: true, value: false });
+      57 |     localFirstCache.memoryCache.clear(); await authenticate();
+
+      at Object.<anonymous> (tests/integration/rejected-session-barriers.test.js:54:56)
+
+FAIL tests/unit/daily-hub-snapshot.test.js
+  ● durable owned Daily Hub snapshots › reports unavailable persistence, keeps only a memory result, and recovers durable storage on refresh
+
+    expect(received).toMatchObject(expected)
+
+    - Expected  - 1
+    + Received  + 1
+
+      Object {
+        "canFinalize": false,
+    -   "source": "memory",
+    +   "source": "server",
+        "storageUnavailable": true,
+      }
+
+      197 |             const fetched = await f.load();
+      198 |             expect(fetched).toMatchObject({ durable: false, storageUnavailable: true, cacheState: 'fresh' });
+    > 199 |             expect((await f.load())).toMatchObject({ source: 'memory', storageUnavailable: true, canFinalize: false });
+          |                                      ^
+      200 |             expect(f.fetcher).toHaveBeenCalledTimes(1);
+      201 |             f.helper.resetRuntime(); f.switchOwner('B');
+      202 |             expect(await f.load({ online: false })).toMatchObject({ sessions: [], cacheState: 'absent' });
+
+      at Object.<anonymous> (tests/unit/daily-hub-snapshot.test.js:199:38)
+
+Test Suites: 2 failed, 2 total
+Tests:       2 failed, 42 passed, 44 total
+Snapshots:   0 total
+Time:        2.322 s
+Ran all test suites matching tests/integration/rejected-session-barriers.test.js|tests/unit/daily-hub-snapshot.test.js.
+Test results written to: ..\gym-root-objective3-port-2026-11-28\memory-repair-probe.json

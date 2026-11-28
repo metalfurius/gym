@@ -1,0 +1,47 @@
+{
+  "base": "ac5f08e4f75e741e77abbb6aced8a4758121425b",
+  "backup": "codex/backup-roadmap-03-before-ac5-20261127-b458",
+  "comparisons": {
+    "foundation": {
+      "ref": "ac5f08e4f75e741e77abbb6aced8a4758121425b",
+      "files": {
+        "js/utils/durable-outbox.js": {
+          "identical": true,
+          "sha256Index": "361518d1e7b250ead27f42726c49fa749634e082e9c1d4fd738b8094b28a3a65",
+          "bytes": 10757
+        },
+        "js/utils/outbox-order.js": {
+          "identical": true,
+          "sha256Index": "8a3cebbe7d6e95e8eb7544c8efd2113b26d8503bf774c5ddd5104a1640cfa29c",
+          "bytes": 3567
+        },
+        "js/utils/outbox-journal-storage.js": {
+          "identical": true,
+          "sha256Index": "da20eebdc4d924ba888c416d9f34750d571fa54d300d345a5932b8b5a2107690",
+          "bytes": 4126
+        },
+        "js/modules/session-manager.js": {
+          "identical": true,
+          "sha256Index": "b6127a826ef19ac58229413a6ea69388933a9bbd3a4b06b29c5c9c767920fd6c",
+          "bytes": 45900
+        },
+        "js/utils/offline-manager.js": {
+          "identical": true,
+          "sha256Index": "cb5c6c5f19dff5c2b7841b2df37531dd2be51737512915106079096993b105f7",
+          "bytes": 35667
+        }
+      }
+    },
+    "hub": {
+      "ref": "b458deec0b0ada8c549c6b80e3daa5d19c6b9434",
+      "files": {
+        "js/utils/daily-hub-snapshot.js": {
+          "identical": true,
+          "sha256Index": "a1050dc448459c584bc1d7ba2f29a67cd672f9493c0543e18f0ee28e5e508fcb",
+          "bytes": 17394
+        }
+      }
+    }
+  },
+  "rules": null
+}

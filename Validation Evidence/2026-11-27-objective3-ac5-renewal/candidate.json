@@ -1,0 +1,2628 @@
+{
+  "status": "measured-mock",
+  "source": {
+    "kind": "worktree",
+    "parentHead": "66d35c44d61ee1c9dc3a01082ddf3cf5014a8717",
+    "appSha256Lf": "8fc4bd10335f50ddbd40462e513cccbb674deb57d025f5e8515c82217550da16",
+    "snapshotHelperSha256Lf": "a1050dc448459c584bc1d7ba2f29a67cd672f9493c0543e18f0ee28e5e508fcb",
+    "measurementHarnessSha256Lf": "ee19338c157ca4dcf11aec9c384d895faad340b343a493740fb695449c188957",
+    "mockFirestoreSha256Lf": "bb42d1a0ceeb1d62f223edd99c0d17d42ae967a500fe1716dd1c791b3f590376",
+    "mockStateSha256Lf": "3d790c7e7b023471999a1e89465157a59db82d39e328d7ebe0bc42d6e1da2150"
+  },
+  "clockIso": "2026-11-20T12:00:00.000Z",
+  "transport": "mock-firestore-in-actual-app",
+  "notes": [
+    "Returned documents and minimum read units are separate; these are not live billed reads.",
+    "Telemetry excludes zero-count operations; raw request counters retain missing-document reads.",
+    "Other limit-10 session queries are grouped in raw counters; history/exercise telemetry labels remain separate."
+  ],
+  "scenarios": [
+    {
+      "fixture": {
+        "name": "nonempty",
+        "count": 3,
+        "old": false
+      },
+      "phases": [
+        {
+          "name": "login-dashboard",
+          "clockIso": "2026-11-20T12:00:01.050Z",
+          "labels": {
+            "preferences.weeklyTarget.read": {
+              "requests": 2,
+              "returnedDocuments": 2,
+              "minimumDocumentReads": 2,
+              "telemetryReadUnits": 1
+            },
+            "metadata.globalProtocol": {
+              "requests": 3,
+              "returnedDocuments": 3,
+              "minimumDocumentReads": 3,
+              "telemetryReadUnits": 0
+            },
+            "metadata.uidProtocol": {
+              "requests": 2,
+              "returnedDocuments": 2,
+              "minimumDocumentReads": 2,
+              "telemetryReadUnits": 0
+            },
+            "metadata.sessionRevision": {
+              "requests": 4,
+              "returnedDocuments": 4,
+              "minimumDocumentReads": 4,
+              "telemetryReadUnits": 0
+            },
+            "dashboard.dailyHub": {
+              "requests": 1,
+              "returnedDocuments": 3,
+              "minimumDocumentReads": 3,
+              "telemetryReadUnits": 3
+            },
+            "routines.fetch": {
+              "requests": 1,
+              "returnedDocuments": 1,
+              "minimumDocumentReads": 1,
+              "telemetryReadUnits": 1
+            },
+            "sessions.other.limit200": {
+              "requests": 1,
+              "returnedDocuments": 3,
+              "minimumDocumentReads": 3,
+              "telemetryReadUnits": 0
+            },
+            "calendar.minimumBound": {
+              "requests": 1,
+              "returnedDocuments": 3,
+              "minimumDocumentReads": 3,
+              "telemetryReadUnits": 3
+            },
+            "calendar.monthlyActivity": {
+              "requests": 1,
+              "returnedDocuments": 3,
+              "minimumDocumentReads": 3,
+              "telemetryReadUnits": 3
+            },
+            "sync.protocol.serverProof": {
+              "requests": 0,
+              "returnedDocuments": 0,
+              "minimumDocumentReads": 0,
+              "telemetryReadUnits": 1
+            },
+            "sync.protocol.read": {
+              "requests": 0,
+              "returnedDocuments": 0,
+              "minimumDocumentReads": 0,
+              "telemetryReadUnits": 3
+            },
+            "dashboard.dailyHubRevision": {
+              "requests": 0,
+              "returnedDocuments": 0,
+              "minimumDocumentReads": 0,
+              "telemetryReadUnits": 2
+            },
+            "preferences.weeklyOutcomes.read": {
+              "requests": 0,
+              "returnedDocuments": 0,
+              "minimumDocumentReads": 0,
+              "telemetryReadUnits": 4
+            },
+            "exerciseCache.buildFromHistory": {
+              "requests": 0,
+              "returnedDocuments": 0,
+              "minimumDocumentReads": 0,
+              "telemetryReadUnits": 3
+            }
+          }
+        },
+        {
+          "name": "history",
+          "clockIso": "2026-11-20T12:00:01.400Z",
+          "labels": {
+            "sessions.other.limit11": {
+              "requests": 1,
+              "returnedDocuments": 3,
+              "minimumDocumentReads": 3,
+              "telemetryReadUnits": 0
+            },
+            "history.pageFetch": {
+              "requests": 0,
+              "returnedDocuments": 0,
+              "minimumDocumentReads": 0,
+              "telemetryReadUnits": 3
+            }
+          }
+        },
+        {
+          "name": "dashboard-from-history",
+          "clockIso": "2026-11-20T12:00:01.750Z",
+          "labels": {}
+        },
+        {
+          "name": "routines",
+          "clockIso": "2026-11-20T12:00:02.100Z",
+          "labels": {}
+        },
+        {
+          "name": "dashboard-from-routines",
+          "clockIso": "2026-11-20T12:00:02.450Z",
+          "labels": {}
+        },
+        {
+          "name": "language-and-routine-selection",
+          "clockIso": "2026-11-20T12:00:02.800Z",
+          "labels": {}
+        },
+        {
+          "name": "three-overlapping-dashboard-refreshes",
+          "clockIso": "2026-11-20T12:00:03.150Z",
+          "labels": {}
+        },
+        {
+          "name": "expired-overlap",
+          "clockIso": "2026-11-20T12:00:33.501Z",
+          "labels": {
+            "metadata.globalProtocol": {
+              "requests": 2,
+              "returnedDocuments": 2,
+              "minimumDocumentReads": 2,
+              "telemetryReadUnits": 0
+            },
+            "metadata.uidProtocol": {
+              "requests": 1,
+              "returnedDocuments": 1,
+              "minimumDocumentReads": 1,
+              "telemetryReadUnits": 0
+            },
+            "metadata.sessionRevision": {
+              "requests": 3,
+              "returnedDocuments": 3,
+              "minimumDocumentReads": 3,
+              "telemetryReadUnits": 0
+            },
+            "dashboard.dailyHub": {
+              "requests": 1,
+              "returnedDocuments": 3,
+              "minimumDocumentReads": 3,
+              "telemetryReadUnits": 3
+            },
+            "sync.protocol.serverProof": {
+              "requests": 0,
+              "returnedDocuments": 0,
+              "minimumDocumentReads": 0,
+              "telemetryReadUnits": 1
+            },
+            "sync.protocol.read": {
+              "requests": 0,
+              "returnedDocuments": 0,
+              "minimumDocumentReads": 0,
+              "telemetryReadUnits": 3
+            },
+            "dashboard.dailyHubRevision": {
+              "requests": 0,
+              "returnedDocuments": 0,
+              "minimumDocumentReads": 0,
+              "telemetryReadUnits": 2
+            }
+          }
+        }
+      ],
+      "labels": {
+        "preferences.weeklyTarget.read": {
+          "requests": 2,
+          "returnedDocuments": 2,
+          "minimumDocumentReads": 2,
+          "telemetryReadUnits": 1
+        },
+        "metadata.globalProtocol": {
+          "requests": 5,
+          "returnedDocuments": 5,
+          "minimumDocumentReads": 5,
+          "telemetryReadUnits": 0
+        },
+        "metadata.uidProtocol": {
+          "requests": 3,
+          "returnedDocuments": 3,
+          "minimumDocumentReads": 3,
+          "telemetryReadUnits": 0
+        },
+        "metadata.sessionRevision": {
+          "requests": 7,
+          "returnedDocuments": 7,
+          "minimumDocumentReads": 7,
+          "telemetryReadUnits": 0
+        },
+        "dashboard.dailyHub": {
+          "requests": 2,
+          "returnedDocuments": 6,
+          "minimumDocumentReads": 6,
+          "telemetryReadUnits": 6
+        },
+        "routines.fetch": {
+          "requests": 1,
+          "returnedDocuments": 1,
+          "minimumDocumentReads": 1,
+          "telemetryReadUnits": 1
+        },
+        "sessions.other.limit200": {
+          "requests": 1,
+          "returnedDocuments": 3,
+          "minimumDocumentReads": 3,
+          "telemetryReadUnits": 0
+        },
+        "calendar.minimumBound": {
+          "requests": 1,
+          "returnedDocuments": 3,
+          "minimumDocumentReads": 3,
+          "telemetryReadUnits": 3
+        },
+        "calendar.monthlyActivity": {
+          "requests": 1,
+          "returnedDocuments": 3,
+          "minimumDocumentReads": 3,
+          "telemetryReadUnits": 3
+        },
+        "sessions.other.limit11": {
+          "requests": 1,
+          "returnedDocuments": 3,
+          "minimumDocumentReads": 3,
+          "telemetryReadUnits": 0
+        },
+        "sync.protocol.serverProof": {
+          "requests": 0,
+          "returnedDocuments": 0,
+          "minimumDocumentReads": 0,
+          "telemetryReadUnits": 2
+        },
+        "sync.protocol.read": {
+          "requests": 0,
+          "returnedDocuments": 0,
+          "minimumDocumentReads": 0,
+          "telemetryReadUnits": 6
+        },
+        "dashboard.dailyHubRevision": {
+          "requests": 0,
+          "returnedDocuments": 0,
+          "minimumDocumentReads": 0,
+          "telemetryReadUnits": 4
+        },
+        "preferences.weeklyOutcomes.read": {
+          "requests": 0,
+          "returnedDocuments": 0,
+          "minimumDocumentReads": 0,
+          "telemetryReadUnits": 4
+        },
+        "exerciseCache.buildFromHistory": {
+          "requests": 0,
+          "returnedDocuments": 0,
+          "minimumDocumentReads": 0,
+          "telemetryReadUnits": 3
+        },
+        "history.pageFetch": {
+          "requests": 0,
+          "returnedDocuments": 0,
+          "minimumDocumentReads": 0,
+          "telemetryReadUnits": 3
+        }
+      },
+      "telemetryReconciliation": {
+        "dashboard.dailyHub": {
+          "rawMinimumUnits": 6,
+          "telemetryReadUnits": 6,
+          "matches": true
+        },
+        "calendar.monthlyActivity": {
+          "rawMinimumUnits": 3,
+          "telemetryReadUnits": 3,
+          "matches": true
+        },
+        "calendar.minimumBound": {
+          "rawMinimumUnits": 3,
+          "telemetryReadUnits": 3,
+          "matches": true
+        }
+      },
+      "requests": [
+        {
+          "label": "preferences.weeklyTarget.read",
+          "kind": "document",
+          "path": "users/read-measurement-nonempty/app_data/user_preferences",
+          "returnedDocuments": 1,
+          "minimumDocumentReads": 1,
+          "limit": null,
+          "timestamp": "2026-11-20T12:00:00.700Z"
+        },
+        {
+          "label": "metadata.globalProtocol",
+          "kind": "server-document",
+          "path": "runtime_config/sync_protocol",
+          "returnedDocuments": 1,
+          "minimumDocumentReads": 1,
+          "limit": null,
+          "timestamp": "2026-11-20T12:00:00.700Z"
+        },
+        {
+          "label": "metadata.globalProtocol",
+          "kind": "transaction-document",
+          "path": "runtime_config/sync_protocol",
+          "returnedDocuments": 1,
+          "minimumDocumentReads": 1,
+          "limit": null,
+          "timestamp": "2026-11-20T12:00:00.700Z"
+        },
+        {
+          "label": "metadata.uidProtocol",
+          "kind": "transaction-document",
+          "path": "users/read-measurement-nonempty/app_data/sync_protocol",
+          "returnedDocuments": 1,
+          "minimumDocumentReads": 1,
+          "limit": null,
+          "timestamp": "2026-11-20T12:00:00.700Z"
+        },
+        {
+          "label": "metadata.sessionRevision",
+          "kind": "transaction-document",
+          "path": "users/read-measurement-nonempty/app_data/session_revision",
+          "returnedDocuments": 1,
+          "minimumDocumentReads": 1,
+          "limit": null,
+          "timestamp": "2026-11-20T12:00:00.700Z"
+        },
+        {
+          "label": "metadata.sessionRevision",
+          "kind": "document",
+          "path": "users/read-measurement-nonempty/app_data/session_revision",
+          "returnedDocuments": 1,
+          "minimumDocumentReads": 1,
+          "limit": null,
+          "timestamp": "2026-11-20T12:00:00.700Z"
+        },
+        {
+          "label": "dashboard.dailyHub",
+          "kind": "query",
+          "path": "users/read-measurement-nonempty/sesiones_entrenamiento",
+          "returnedDocuments": 3,
+          "minimumDocumentReads": 3,
+          "limit": 1501,
+          "timestamp": "2026-11-20T12:00:00.700Z"
+        },
+        {
+          "label": "metadata.sessionRevision",
+          "kind": "document",
+          "path": "users/read-measurement-nonempty/app_data/session_revision",
+          "returnedDocuments": 1,
+          "minimumDocumentReads": 1,
+          "limit": null,
+          "timestamp": "2026-11-20T12:00:00.700Z"
+        },
+        {
+          "label": "preferences.weeklyTarget.read",
+          "kind": "transaction-document",
+          "path": "users/read-measurement-nonempty/app_data/user_preferences",
+          "returnedDocuments": 1,
+          "minimumDocumentReads": 1,
+          "limit": null,
+          "timestamp": "2026-11-20T12:00:00.700Z"
+        },
+        {
+          "label": "metadata.sessionRevision",
+          "kind": "transaction-document",
+          "path": "users/read-measurement-nonempty/app_data/session_revision",
+          "returnedDocuments": 1,
+          "minimumDocumentReads": 1,
+          "limit": null,
+          "timestamp": "2026-11-20T12:00:00.700Z"
+        },
+        {
+          "label": "metadata.uidProtocol",
+          "kind": "transaction-document",
+          "path": "users/read-measurement-nonempty/app_data/sync_protocol",
+          "returnedDocuments": 1,
+          "minimumDocumentReads": 1,
+          "limit": null,
+          "timestamp": "2026-11-20T12:00:00.700Z"
+        },
+        {
+          "label": "metadata.globalProtocol",
+          "kind": "transaction-document",
+          "path": "runtime_config/sync_protocol",
+          "returnedDocuments": 1,
+          "minimumDocumentReads": 1,
+          "limit": null,
+          "timestamp": "2026-11-20T12:00:00.700Z"
+        },
+        {
+          "label": "routines.fetch",
+          "kind": "query",
+          "path": "users/read-measurement-nonempty/routines",
+          "returnedDocuments": 1,
+          "minimumDocumentReads": 1,
+          "limit": null,
+          "timestamp": "2026-11-20T12:00:00.700Z"
+        },
+        {
+          "label": "sessions.other.limit200",
+          "kind": "query",
+          "path": "users/read-measurement-nonempty/sesiones_entrenamiento",
+          "returnedDocuments": 3,
+          "minimumDocumentReads": 3,
+          "limit": 200,
+          "timestamp": "2026-11-20T12:00:00.700Z"
+        },
+        {
+          "label": "calendar.minimumBound",
+          "kind": "query",
+          "path": "users/read-measurement-nonempty/sesiones_entrenamiento",
+          "returnedDocuments": 3,
+          "minimumDocumentReads": 3,
+          "limit": 10,
+          "timestamp": "2026-11-20T12:00:01.050Z"
+        },
+        {
+          "label": "calendar.monthlyActivity",
+          "kind": "query",
+          "path": "users/read-measurement-nonempty/sesiones_entrenamiento",
+          "returnedDocuments": 3,
+          "minimumDocumentReads": 3,
+          "limit": 1501,
+          "timestamp": "2026-11-20T12:00:01.050Z"
+        },
+        {
+          "label": "sessions.other.limit11",
+          "kind": "query",
+          "path": "users/read-measurement-nonempty/sesiones_entrenamiento",
+          "returnedDocuments": 3,
+          "minimumDocumentReads": 3,
+          "limit": 11,
+          "timestamp": "2026-11-20T12:00:01.050Z"
+        },
+        {
+          "label": "metadata.globalProtocol",
+          "kind": "server-document",
+          "path": "runtime_config/sync_protocol",
+          "returnedDocuments": 1,
+          "minimumDocumentReads": 1,
+          "limit": null,
+          "timestamp": "2026-11-20T12:00:33.151Z"
+        },
+        {
+          "label": "metadata.globalProtocol",
+          "kind": "transaction-document",
+          "path": "runtime_config/sync_protocol",
+          "returnedDocuments": 1,
+          "minimumDocumentReads": 1,
+          "limit": null,
+          "timestamp": "2026-11-20T12:00:33.151Z"
+        },
+        {
+          "label": "metadata.uidProtocol",
+          "kind": "transaction-document",
+          "path": "users/read-measurement-nonempty/app_data/sync_protocol",
+          "returnedDocuments": 1,
+          "minimumDocumentReads": 1,
+          "limit": null,
+          "timestamp": "2026-11-20T12:00:33.151Z"
+        },
+        {
+          "label": "metadata.sessionRevision",
+          "kind": "transaction-document",
+          "path": "users/read-measurement-nonempty/app_data/session_revision",
+          "returnedDocuments": 1,
+          "minimumDocumentReads": 1,
+          "limit": null,
+          "timestamp": "2026-11-20T12:00:33.151Z"
+        },
+        {
+          "label": "metadata.sessionRevision",
+          "kind": "document",
+          "path": "users/read-measurement-nonempty/app_data/session_revision",
+          "returnedDocuments": 1,
+          "minimumDocumentReads": 1,
+          "limit": null,
+          "timestamp": "2026-11-20T12:00:33.151Z"
+        },
+        {
+          "label": "dashboard.dailyHub",
+          "kind": "query",
+          "path": "users/read-measurement-nonempty/sesiones_entrenamiento",
+          "returnedDocuments": 3,
+          "minimumDocumentReads": 3,
+          "limit": 1501,
+          "timestamp": "2026-11-20T12:00:33.151Z"
+        },
+        {
+          "label": "metadata.sessionRevision",
+          "kind": "document",
+          "path": "users/read-measurement-nonempty/app_data/session_revision",
+          "returnedDocuments": 1,
+          "minimumDocumentReads": 1,
+          "limit": null,
+          "timestamp": "2026-11-20T12:00:33.151Z"
+        }
+      ]
+    },
+    {
+      "fixture": {
+        "name": "empty",
+        "count": 0,
+        "old": false
+      },
+      "phases": [
+        {
+          "name": "login-dashboard",
+          "clockIso": "2026-11-20T12:00:34.201Z",
+          "labels": {
+            "preferences.weeklyTarget.read": {
+              "requests": 1,
+              "returnedDocuments": 1,
+              "minimumDocumentReads": 1,
+              "telemetryReadUnits": 1
+            },
+            "metadata.globalProtocol": {
+              "requests": 2,
+              "returnedDocuments": 2,
+              "minimumDocumentReads": 2,
+              "telemetryReadUnits": 0
+            },
+            "metadata.uidProtocol": {
+              "requests": 1,
+              "returnedDocuments": 1,
+              "minimumDocumentReads": 1,
+              "telemetryReadUnits": 0
+            },
+            "metadata.sessionRevision": {
+              "requests": 3,
+              "returnedDocuments": 3,
+              "minimumDocumentReads": 3,
+              "telemetryReadUnits": 0
+            },
+            "dashboard.dailyHub": {
+              "requests": 1,
+              "returnedDocuments": 0,
+              "minimumDocumentReads": 1,
+              "telemetryReadUnits": 1
+            },
+            "dashboard.dailyHubLatestWorkout": {
+              "requests": 1,
+              "returnedDocuments": 0,
+              "minimumDocumentReads": 1,
+              "telemetryReadUnits": 1
+            },
+            "routines.fetch": {
+              "requests": 1,
+              "returnedDocuments": 1,
+              "minimumDocumentReads": 1,
+              "telemetryReadUnits": 1
+            },
+            "sessions.other.limit200": {
+              "requests": 1,
+              "returnedDocuments": 0,
+              "minimumDocumentReads": 1,
+              "telemetryReadUnits": 0
+            },
+            "calendar.minimumBound": {
+              "requests": 1,
+              "returnedDocuments": 0,
+              "minimumDocumentReads": 1,
+              "telemetryReadUnits": 1
+            },
+            "calendar.monthlyActivity": {
+              "requests": 1,
+              "returnedDocuments": 0,
+              "minimumDocumentReads": 1,
+              "telemetryReadUnits": 1
+            },
+            "sync.protocol.serverProof": {
+              "requests": 0,
+              "returnedDocuments": 0,
+              "minimumDocumentReads": 0,
+              "telemetryReadUnits": 1
+            },
+            "sync.protocol.read": {
+              "requests": 0,
+              "returnedDocuments": 0,
+              "minimumDocumentReads": 0,
+              "telemetryReadUnits": 3
+            },
+            "dashboard.dailyHubRevision": {
+              "requests": 0,
+              "returnedDocuments": 0,
+              "minimumDocumentReads": 0,
+              "telemetryReadUnits": 2
+            },
+            "exerciseCache.buildFromHistory": {
+              "requests": 0,
+              "returnedDocuments": 0,
+              "minimumDocumentReads": 0,
+              "telemetryReadUnits": 1
+            }
+          }
+        },
+        {
+          "name": "history",
+          "clockIso": "2026-11-20T12:00:34.551Z",
+          "labels": {
+            "sessions.other.limit11": {
+              "requests": 1,
+              "returnedDocuments": 0,
+              "minimumDocumentReads": 1,
+              "telemetryReadUnits": 0
+            },
+            "history.pageFetch": {
+              "requests": 0,
+              "returnedDocuments": 0,
+              "minimumDocumentReads": 0,
+              "telemetryReadUnits": 1
+            }
+          }
+        },
+        {
+          "name": "dashboard-from-history",
+          "clockIso": "2026-11-20T12:00:34.901Z",
+          "labels": {}
+        },
+        {
+          "name": "routines",
+          "clockIso": "2026-11-20T12:00:35.251Z",
+          "labels": {}
+        },
+        {
+          "name": "dashboard-from-routines",
+          "clockIso": "2026-11-20T12:00:35.601Z",
+          "labels": {}
+        },
+        {
+          "name": "language-and-routine-selection",
+          "clockIso": "2026-11-20T12:00:35.951Z",
+          "labels": {}
+        },
+        {
+          "name": "three-overlapping-dashboard-refreshes",
+          "clockIso": "2026-11-20T12:00:36.301Z",
+          "labels": {}
+        },
+        {
+          "name": "expired-overlap",
+          "clockIso": "2026-11-20T12:01:06.652Z",
+          "labels": {
+            "metadata.globalProtocol": {
+              "requests": 2,
+              "returnedDocuments": 2,
+              "minimumDocumentReads": 2,
+              "telemetryReadUnits": 0
+            },
+            "metadata.uidProtocol": {
+              "requests": 1,
+              "returnedDocuments": 1,
+              "minimumDocumentReads": 1,
+              "telemetryReadUnits": 0
+            },
+            "metadata.sessionRevision": {
+              "requests": 3,
+              "returnedDocuments": 3,
+              "minimumDocumentReads": 3,
+              "telemetryReadUnits": 0
+            },
+            "dashboard.dailyHub": {
+              "requests": 1,
+              "returnedDocuments": 0,
+              "minimumDocumentReads": 1,
+              "telemetryReadUnits": 1
+            },
+            "dashboard.dailyHubLatestWorkout": {
+              "requests": 1,
+              "returnedDocuments": 0,
+              "minimumDocumentReads": 1,
+              "telemetryReadUnits": 1
+            },
+            "sync.protocol.serverProof": {
+              "requests": 0,
+              "returnedDocuments": 0,
+              "minimumDocumentReads": 0,
+              "telemetryReadUnits": 1
+            },
+            "sync.protocol.read": {
+              "requests": 0,
+              "returnedDocuments": 0,
+              "minimumDocumentReads": 0,
+              "telemetryReadUnits": 3
+            },
+            "dashboard.dailyHubRevision": {
+              "requests": 0,
+              "returnedDocuments": 0,
+              "minimumDocumentReads": 0,
+              "telemetryReadUnits": 2
+            }
+          }
+        }
+      ],
+      "labels": {
+        "preferences.weeklyTarget.read": {
+          "requests": 1,
+          "returnedDocuments": 1,
+          "minimumDocumentReads": 1,
+          "telemetryReadUnits": 1
+        },
+        "metadata.globalProtocol": {
+          "requests": 4,
+          "returnedDocuments": 4,
+          "minimumDocumentReads": 4,
+          "telemetryReadUnits": 0
+        },
+        "metadata.uidProtocol": {
+          "requests": 2,
+          "returnedDocuments": 2,
+          "minimumDocumentReads": 2,
+          "telemetryReadUnits": 0
+        },
+        "metadata.sessionRevision": {
+          "requests": 6,
+          "returnedDocuments": 6,
+          "minimumDocumentReads": 6,
+          "telemetryReadUnits": 0
+        },
+        "dashboard.dailyHub": {
+          "requests": 2,
+          "returnedDocuments": 0,
+          "minimumDocumentReads": 2,
+          "telemetryReadUnits": 2
+        },
+        "dashboard.dailyHubLatestWorkout": {
+          "requests": 2,
+          "returnedDocuments": 0,
+          "minimumDocumentReads": 2,
+          "telemetryReadUnits": 2
+        },
+        "routines.fetch": {
+          "requests": 1,
+          "returnedDocuments": 1,
+          "minimumDocumentReads": 1,
+          "telemetryReadUnits": 1
+        },
+        "sessions.other.limit200": {
+          "requests": 1,
+          "returnedDocuments": 0,
+          "minimumDocumentReads": 1,
+          "telemetryReadUnits": 0
+        },
+        "calendar.minimumBound": {
+          "requests": 1,
+          "returnedDocuments": 0,
+          "minimumDocumentReads": 1,
+          "telemetryReadUnits": 1
+        },
+        "calendar.monthlyActivity": {
+          "requests": 1,
+          "returnedDocuments": 0,
+          "minimumDocumentReads": 1,
+          "telemetryReadUnits": 1
+        },
+        "sessions.other.limit11": {
+          "requests": 1,
+          "returnedDocuments": 0,
+          "minimumDocumentReads": 1,
+          "telemetryReadUnits": 0
+        },
+        "sync.protocol.serverProof": {
+          "requests": 0,
+          "returnedDocuments": 0,
+          "minimumDocumentReads": 0,
+          "telemetryReadUnits": 2
+        },
+        "sync.protocol.read": {
+          "requests": 0,
+          "returnedDocuments": 0,
+          "minimumDocumentReads": 0,
+          "telemetryReadUnits": 6
+        },
+        "dashboard.dailyHubRevision": {
+          "requests": 0,
+          "returnedDocuments": 0,
+          "minimumDocumentReads": 0,
+          "telemetryReadUnits": 4
+        },
+        "exerciseCache.buildFromHistory": {
+          "requests": 0,
+          "returnedDocuments": 0,
+          "minimumDocumentReads": 0,
+          "telemetryReadUnits": 1
+        },
+        "history.pageFetch": {
+          "requests": 0,
+          "returnedDocuments": 0,
+          "minimumDocumentReads": 0,
+          "telemetryReadUnits": 1
+        }
+      },
+      "telemetryReconciliation": {
+        "dashboard.dailyHub": {
+          "rawMinimumUnits": 2,
+          "telemetryReadUnits": 2,
+          "matches": true
+        },
+        "dashboard.dailyHubLatestWorkout": {
+          "rawMinimumUnits": 2,
+          "telemetryReadUnits": 2,
+          "matches": true
+        },
+        "calendar.monthlyActivity": {
+          "rawMinimumUnits": 1,
+          "telemetryReadUnits": 1,
+          "matches": true
+        },
+        "calendar.minimumBound": {
+          "rawMinimumUnits": 1,
+          "telemetryReadUnits": 1,
+          "matches": true
+        }
+      },
+      "requests": [
+        {
+          "label": "preferences.weeklyTarget.read",
+          "kind": "document",
+          "path": "users/read-measurement-empty/app_data/user_preferences",
+          "returnedDocuments": 1,
+          "minimumDocumentReads": 1,
+          "limit": null,
+          "timestamp": "2026-11-20T12:00:33.851Z"
+        },
+        {
+          "label": "metadata.globalProtocol",
+          "kind": "server-document",
+          "path": "runtime_config/sync_protocol",
+          "returnedDocuments": 1,
+          "minimumDocumentReads": 1,
+          "limit": null,
+          "timestamp": "2026-11-20T12:00:33.851Z"
+        },
+        {
+          "label": "metadata.globalProtocol",
+          "kind": "transaction-document",
+          "path": "runtime_config/sync_protocol",
+          "returnedDocuments": 1,
+          "minimumDocumentReads": 1,
+          "limit": null,
+          "timestamp": "2026-11-20T12:00:33.851Z"
+        },
+        {
+          "label": "metadata.uidProtocol",
+          "kind": "transaction-document",
+          "path": "users/read-measurement-empty/app_data/sync_protocol",
+          "returnedDocuments": 1,
+          "minimumDocumentReads": 1,
+          "limit": null,
+          "timestamp": "2026-11-20T12:00:33.851Z"
+        },
+        {
+          "label": "metadata.sessionRevision",
+          "kind": "transaction-document",
+          "path": "users/read-measurement-empty/app_data/session_revision",
+          "returnedDocuments": 1,
+          "minimumDocumentReads": 1,
+          "limit": null,
+          "timestamp": "2026-11-20T12:00:33.851Z"
+        },
+        {
+          "label": "metadata.sessionRevision",
+          "kind": "document",
+          "path": "users/read-measurement-empty/app_data/session_revision",
+          "returnedDocuments": 1,
+          "minimumDocumentReads": 1,
+          "limit": null,
+          "timestamp": "2026-11-20T12:00:33.851Z"
+        },
+        {
+          "label": "dashboard.dailyHub",
+          "kind": "query",
+          "path": "users/read-measurement-empty/sesiones_entrenamiento",
+          "returnedDocuments": 0,
+          "minimumDocumentReads": 1,
+          "limit": 1501,
+          "timestamp": "2026-11-20T12:00:33.851Z"
+        },
+        {
+          "label": "dashboard.dailyHubLatestWorkout",
+          "kind": "query",
+          "path": "users/read-measurement-empty/sesiones_entrenamiento",
+          "returnedDocuments": 0,
+          "minimumDocumentReads": 1,
+          "limit": 1,
+          "timestamp": "2026-11-20T12:00:33.851Z"
+        },
+        {
+          "label": "metadata.sessionRevision",
+          "kind": "document",
+          "path": "users/read-measurement-empty/app_data/session_revision",
+          "returnedDocuments": 1,
+          "minimumDocumentReads": 1,
+          "limit": null,
+          "timestamp": "2026-11-20T12:00:33.851Z"
+        },
+        {
+          "label": "routines.fetch",
+          "kind": "query",
+          "path": "users/read-measurement-empty/routines",
+          "returnedDocuments": 1,
+          "minimumDocumentReads": 1,
+          "limit": null,
+          "timestamp": "2026-11-20T12:00:33.851Z"
+        },
+        {
+          "label": "sessions.other.limit200",
+          "kind": "query",
+          "path": "users/read-measurement-empty/sesiones_entrenamiento",
+          "returnedDocuments": 0,
+          "minimumDocumentReads": 1,
+          "limit": 200,
+          "timestamp": "2026-11-20T12:00:33.851Z"
+        },
+        {
+          "label": "calendar.minimumBound",
+          "kind": "query",
+          "path": "users/read-measurement-empty/sesiones_entrenamiento",
+          "returnedDocuments": 0,
+          "minimumDocumentReads": 1,
+          "limit": 10,
+          "timestamp": "2026-11-20T12:00:34.201Z"
+        },
+        {
+          "label": "calendar.monthlyActivity",
+          "kind": "query",
+          "path": "users/read-measurement-empty/sesiones_entrenamiento",
+          "returnedDocuments": 0,
+          "minimumDocumentReads": 1,
+          "limit": 1501,
+          "timestamp": "2026-11-20T12:00:34.201Z"
+        },
+        {
+          "label": "sessions.other.limit11",
+          "kind": "query",
+          "path": "users/read-measurement-empty/sesiones_entrenamiento",
+          "returnedDocuments": 0,
+          "minimumDocumentReads": 1,
+          "limit": 11,
+          "timestamp": "2026-11-20T12:00:34.201Z"
+        },
+        {
+          "label": "metadata.globalProtocol",
+          "kind": "server-document",
+          "path": "runtime_config/sync_protocol",
+          "returnedDocuments": 1,
+          "minimumDocumentReads": 1,
+          "limit": null,
+          "timestamp": "2026-11-20T12:01:06.302Z"
+        },
+        {
+          "label": "metadata.globalProtocol",
+          "kind": "transaction-document",
+          "path": "runtime_config/sync_protocol",
+          "returnedDocuments": 1,
+          "minimumDocumentReads": 1,
+          "limit": null,
+          "timestamp": "2026-11-20T12:01:06.302Z"
+        },
+        {
+          "label": "metadata.uidProtocol",
+          "kind": "transaction-document",
+          "path": "users/read-measurement-empty/app_data/sync_protocol",
+          "returnedDocuments": 1,
+          "minimumDocumentReads": 1,
+          "limit": null,
+          "timestamp": "2026-11-20T12:01:06.302Z"
+        },
+        {
+          "label": "metadata.sessionRevision",
+          "kind": "transaction-document",
+          "path": "users/read-measurement-empty/app_data/session_revision",
+          "returnedDocuments": 1,
+          "minimumDocumentReads": 1,
+          "limit": null,
+          "timestamp": "2026-11-20T12:01:06.302Z"
+        },
+        {
+          "label": "metadata.sessionRevision",
+          "kind": "document",
+          "path": "users/read-measurement-empty/app_data/session_revision",
+          "returnedDocuments": 1,
+          "minimumDocumentReads": 1,
+          "limit": null,
+          "timestamp": "2026-11-20T12:01:06.302Z"
+        },
+        {
+          "label": "dashboard.dailyHub",
+          "kind": "query",
+          "path": "users/read-measurement-empty/sesiones_entrenamiento",
+          "returnedDocuments": 0,
+          "minimumDocumentReads": 1,
+          "limit": 1501,
+          "timestamp": "2026-11-20T12:01:06.302Z"
+        },
+        {
+          "label": "dashboard.dailyHubLatestWorkout",
+          "kind": "query",
+          "path": "users/read-measurement-empty/sesiones_entrenamiento",
+          "returnedDocuments": 0,
+          "minimumDocumentReads": 1,
+          "limit": 1,
+          "timestamp": "2026-11-20T12:01:06.302Z"
+        },
+        {
+          "label": "metadata.sessionRevision",
+          "kind": "document",
+          "path": "users/read-measurement-empty/app_data/session_revision",
+          "returnedDocuments": 1,
+          "minimumDocumentReads": 1,
+          "limit": null,
+          "timestamp": "2026-11-20T12:01:06.302Z"
+        }
+      ]
+    },
+    {
+      "fixture": {
+        "name": "old-history-only",
+        "count": 3,
+        "old": true
+      },
+      "phases": [
+        {
+          "name": "login-dashboard",
+          "clockIso": "2026-11-20T12:01:07.352Z",
+          "labels": {
+            "preferences.weeklyTarget.read": {
+              "requests": 2,
+              "returnedDocuments": 2,
+              "minimumDocumentReads": 2,
+              "telemetryReadUnits": 1
+            },
+            "metadata.globalProtocol": {
+              "requests": 3,
+              "returnedDocuments": 3,
+              "minimumDocumentReads": 3,
+              "telemetryReadUnits": 0
+            },
+            "metadata.uidProtocol": {
+              "requests": 2,
+              "returnedDocuments": 2,
+              "minimumDocumentReads": 2,
+              "telemetryReadUnits": 0
+            },
+            "metadata.sessionRevision": {
+              "requests": 4,
+              "returnedDocuments": 4,
+              "minimumDocumentReads": 4,
+              "telemetryReadUnits": 0
+            },
+            "dashboard.dailyHub": {
+              "requests": 1,
+              "returnedDocuments": 0,
+              "minimumDocumentReads": 1,
+              "telemetryReadUnits": 1
+            },
+            "dashboard.dailyHubLatestWorkout": {
+              "requests": 1,
+              "returnedDocuments": 1,
+              "minimumDocumentReads": 1,
+              "telemetryReadUnits": 1
+            },
+            "routines.fetch": {
+              "requests": 1,
+              "returnedDocuments": 1,
+              "minimumDocumentReads": 1,
+              "telemetryReadUnits": 1
+            },
+            "sessions.other.limit200": {
+              "requests": 1,
+              "returnedDocuments": 3,
+              "minimumDocumentReads": 3,
+              "telemetryReadUnits": 0
+            },
+            "calendar.minimumBound": {
+              "requests": 1,
+              "returnedDocuments": 3,
+              "minimumDocumentReads": 3,
+              "telemetryReadUnits": 3
+            },
+            "calendar.monthlyActivity": {
+              "requests": 1,
+              "returnedDocuments": 0,
+              "minimumDocumentReads": 1,
+              "telemetryReadUnits": 1
+            },
+            "sync.protocol.serverProof": {
+              "requests": 0,
+              "returnedDocuments": 0,
+              "minimumDocumentReads": 0,
+              "telemetryReadUnits": 1
+            },
+            "sync.protocol.read": {
+              "requests": 0,
+              "returnedDocuments": 0,
+              "minimumDocumentReads": 0,
+              "telemetryReadUnits": 3
+            },
+            "dashboard.dailyHubRevision": {
+              "requests": 0,
+              "returnedDocuments": 0,
+              "minimumDocumentReads": 0,
+              "telemetryReadUnits": 2
+            },
+            "preferences.weeklyOutcomes.read": {
+              "requests": 0,
+              "returnedDocuments": 0,
+              "minimumDocumentReads": 0,
+              "telemetryReadUnits": 4
+            },
+            "exerciseCache.buildFromHistory": {
+              "requests": 0,
+              "returnedDocuments": 0,
+              "minimumDocumentReads": 0,
+              "telemetryReadUnits": 3
+            }
+          }
+        },
+        {
+          "name": "history",
+          "clockIso": "2026-11-20T12:01:07.702Z",
+          "labels": {
+            "sessions.other.limit11": {
+              "requests": 1,
+              "returnedDocuments": 3,
+              "minimumDocumentReads": 3,
+              "telemetryReadUnits": 0
+            },
+            "history.pageFetch": {
+              "requests": 0,
+              "returnedDocuments": 0,
+              "minimumDocumentReads": 0,
+              "telemetryReadUnits": 3
+            }
+          }
+        },
+        {
+          "name": "dashboard-from-history",
+          "clockIso": "2026-11-20T12:01:08.052Z",
+          "labels": {}
+        },
+        {
+          "name": "routines",
+          "clockIso": "2026-11-20T12:01:08.402Z",
+          "labels": {}
+        },
+        {
+          "name": "dashboard-from-routines",
+          "clockIso": "2026-11-20T12:01:08.752Z",
+          "labels": {}
+        },
+        {
+          "name": "language-and-routine-selection",
+          "clockIso": "2026-11-20T12:01:09.102Z",
+          "labels": {}
+        },
+        {
+          "name": "three-overlapping-dashboard-refreshes",
+          "clockIso": "2026-11-20T12:01:09.452Z",
+          "labels": {}
+        },
+        {
+          "name": "expired-overlap",
+          "clockIso": "2026-11-20T12:01:39.803Z",
+          "labels": {
+            "metadata.globalProtocol": {
+              "requests": 2,
+              "returnedDocuments": 2,
+              "minimumDocumentReads": 2,
+              "telemetryReadUnits": 0
+            },
+            "metadata.uidProtocol": {
+              "requests": 1,
+              "returnedDocuments": 1,
+              "minimumDocumentReads": 1,
+              "telemetryReadUnits": 0
+            },
+            "metadata.sessionRevision": {
+              "requests": 3,
+              "returnedDocuments": 3,
+              "minimumDocumentReads": 3,
+              "telemetryReadUnits": 0
+            },
+            "dashboard.dailyHub": {
+              "requests": 1,
+              "returnedDocuments": 0,
+              "minimumDocumentReads": 1,
+              "telemetryReadUnits": 1
+            },
+            "dashboard.dailyHubLatestWorkout": {
+              "requests": 1,
+              "returnedDocuments": 1,
+              "minimumDocumentReads": 1,
+              "telemetryReadUnits": 1
+            },
+            "sync.protocol.serverProof": {
+              "requests": 0,
+              "returnedDocuments": 0,
+              "minimumDocumentReads": 0,
+              "telemetryReadUnits": 1
+            },
+            "sync.protocol.read": {
+              "requests": 0,
+              "returnedDocuments": 0,
+              "minimumDocumentReads": 0,
+              "telemetryReadUnits": 3
+            },
+            "dashboard.dailyHubRevision": {
+              "requests": 0,
+              "returnedDocuments": 0,
+              "minimumDocumentReads": 0,
+              "telemetryReadUnits": 2
+            }
+          }
+        }
+      ],
+      "labels": {
+        "preferences.weeklyTarget.read": {
+          "requests": 2,
+          "returnedDocuments": 2,
+          "minimumDocumentReads": 2,
+          "telemetryReadUnits": 1
+        },
+        "metadata.globalProtocol": {
+          "requests": 5,
+          "returnedDocuments": 5,
+          "minimumDocumentReads": 5,
+          "telemetryReadUnits": 0
+        },
+        "metadata.uidProtocol": {
+          "requests": 3,
+          "returnedDocuments": 3,
+          "minimumDocumentReads": 3,
+          "telemetryReadUnits": 0
+        },
+        "metadata.sessionRevision": {
+          "requests": 7,
+          "returnedDocuments": 7,
+          "minimumDocumentReads": 7,
+          "telemetryReadUnits": 0
+        },
+        "dashboard.dailyHub": {
+          "requests": 2,
+          "returnedDocuments": 0,
+          "minimumDocumentReads": 2,
+          "telemetryReadUnits": 2
+        },
+        "dashboard.dailyHubLatestWorkout": {
+          "requests": 2,
+          "returnedDocuments": 2,
+          "minimumDocumentReads": 2,
+          "telemetryReadUnits": 2
+        },
+        "routines.fetch": {
+          "requests": 1,
+          "returnedDocuments": 1,
+          "minimumDocumentReads": 1,
+          "telemetryReadUnits": 1
+        },
+        "sessions.other.limit200": {
+          "requests": 1,
+          "returnedDocuments": 3,
+          "minimumDocumentReads": 3,
+          "telemetryReadUnits": 0
+        },
+        "calendar.minimumBound": {
+          "requests": 1,
+          "returnedDocuments": 3,
+          "minimumDocumentReads": 3,
+          "telemetryReadUnits": 3
+        },
+        "calendar.monthlyActivity": {
+          "requests": 1,
+          "returnedDocuments": 0,
+          "minimumDocumentReads": 1,
+          "telemetryReadUnits": 1
+        },
+        "sessions.other.limit11": {
+          "requests": 1,
+          "returnedDocuments": 3,
+          "minimumDocumentReads": 3,
+          "telemetryReadUnits": 0
+        },
+        "sync.protocol.serverProof": {
+          "requests": 0,
+          "returnedDocuments": 0,
+          "minimumDocumentReads": 0,
+          "telemetryReadUnits": 2
+        },
+        "sync.protocol.read": {
+          "requests": 0,
+          "returnedDocuments": 0,
+          "minimumDocumentReads": 0,
+          "telemetryReadUnits": 6
+        },
+        "dashboard.dailyHubRevision": {
+          "requests": 0,
+          "returnedDocuments": 0,
+          "minimumDocumentReads": 0,
+          "telemetryReadUnits": 4
+        },
+        "preferences.weeklyOutcomes.read": {
+          "requests": 0,
+          "returnedDocuments": 0,
+          "minimumDocumentReads": 0,
+          "telemetryReadUnits": 4
+        },
+        "exerciseCache.buildFromHistory": {
+          "requests": 0,
+          "returnedDocuments": 0,
+          "minimumDocumentReads": 0,
+          "telemetryReadUnits": 3
+        },
+        "history.pageFetch": {
+          "requests": 0,
+          "returnedDocuments": 0,
+          "minimumDocumentReads": 0,
+          "telemetryReadUnits": 3
+        }
+      },
+      "telemetryReconciliation": {
+        "dashboard.dailyHub": {
+          "rawMinimumUnits": 2,
+          "telemetryReadUnits": 2,
+          "matches": true
+        },
+        "dashboard.dailyHubLatestWorkout": {
+          "rawMinimumUnits": 2,
+          "telemetryReadUnits": 2,
+          "matches": true
+        },
+        "calendar.monthlyActivity": {
+          "rawMinimumUnits": 1,
+          "telemetryReadUnits": 1,
+          "matches": true
+        },
+        "calendar.minimumBound": {
+          "rawMinimumUnits": 3,
+          "telemetryReadUnits": 3,
+          "matches": true
+        }
+      },
+      "requests": [
+        {
+          "label": "preferences.weeklyTarget.read",
+          "kind": "document",
+          "path": "users/read-measurement-old-history-only/app_data/user_preferences",
+          "returnedDocuments": 1,
+          "minimumDocumentReads": 1,
+          "limit": null,
+          "timestamp": "2026-11-20T12:01:07.002Z"
+        },
+        {
+          "label": "metadata.globalProtocol",
+          "kind": "server-document",
+          "path": "runtime_config/sync_protocol",
+          "returnedDocuments": 1,
+          "minimumDocumentReads": 1,
+          "limit": null,
+          "timestamp": "2026-11-20T12:01:07.002Z"
+        },
+        {
+          "label": "metadata.globalProtocol",
+          "kind": "transaction-document",
+          "path": "runtime_config/sync_protocol",
+          "returnedDocuments": 1,
+          "minimumDocumentReads": 1,
+          "limit": null,
+          "timestamp": "2026-11-20T12:01:07.002Z"
+        },
+        {
+          "label": "metadata.uidProtocol",
+          "kind": "transaction-document",
+          "path": "users/read-measurement-old-history-only/app_data/sync_protocol",
+          "returnedDocuments": 1,
+          "minimumDocumentReads": 1,
+          "limit": null,
+          "timestamp": "2026-11-20T12:01:07.002Z"
+        },
+        {
+          "label": "metadata.sessionRevision",
+          "kind": "transaction-document",
+          "path": "users/read-measurement-old-history-only/app_data/session_revision",
+          "returnedDocuments": 1,
+          "minimumDocumentReads": 1,
+          "limit": null,
+          "timestamp": "2026-11-20T12:01:07.002Z"
+        },
+        {
+          "label": "metadata.sessionRevision",
+          "kind": "document",
+          "path": "users/read-measurement-old-history-only/app_data/session_revision",
+          "returnedDocuments": 1,
+          "minimumDocumentReads": 1,
+          "limit": null,
+          "timestamp": "2026-11-20T12:01:07.002Z"
+        },
+        {
+          "label": "dashboard.dailyHub",
+          "kind": "query",
+          "path": "users/read-measurement-old-history-only/sesiones_entrenamiento",
+          "returnedDocuments": 0,
+          "minimumDocumentReads": 1,
+          "limit": 1501,
+          "timestamp": "2026-11-20T12:01:07.002Z"
+        },
+        {
+          "label": "dashboard.dailyHubLatestWorkout",
+          "kind": "query",
+          "path": "users/read-measurement-old-history-only/sesiones_entrenamiento",
+          "returnedDocuments": 1,
+          "minimumDocumentReads": 1,
+          "limit": 1,
+          "timestamp": "2026-11-20T12:01:07.002Z"
+        },
+        {
+          "label": "metadata.sessionRevision",
+          "kind": "document",
+          "path": "users/read-measurement-old-history-only/app_data/session_revision",
+          "returnedDocuments": 1,
+          "minimumDocumentReads": 1,
+          "limit": null,
+          "timestamp": "2026-11-20T12:01:07.002Z"
+        },
+        {
+          "label": "preferences.weeklyTarget.read",
+          "kind": "transaction-document",
+          "path": "users/read-measurement-old-history-only/app_data/user_preferences",
+          "returnedDocuments": 1,
+          "minimumDocumentReads": 1,
+          "limit": null,
+          "timestamp": "2026-11-20T12:01:07.002Z"
+        },
+        {
+          "label": "metadata.sessionRevision",
+          "kind": "transaction-document",
+          "path": "users/read-measurement-old-history-only/app_data/session_revision",
+          "returnedDocuments": 1,
+          "minimumDocumentReads": 1,
+          "limit": null,
+          "timestamp": "2026-11-20T12:01:07.002Z"
+        },
+        {
+          "label": "metadata.uidProtocol",
+          "kind": "transaction-document",
+          "path": "users/read-measurement-old-history-only/app_data/sync_protocol",
+          "returnedDocuments": 1,
+          "minimumDocumentReads": 1,
+          "limit": null,
+          "timestamp": "2026-11-20T12:01:07.002Z"
+        },
+        {
+          "label": "metadata.globalProtocol",
+          "kind": "transaction-document",
+          "path": "runtime_config/sync_protocol",
+          "returnedDocuments": 1,
+          "minimumDocumentReads": 1,
+          "limit": null,
+          "timestamp": "2026-11-20T12:01:07.002Z"
+        },
+        {
+          "label": "routines.fetch",
+          "kind": "query",
+          "path": "users/read-measurement-old-history-only/routines",
+          "returnedDocuments": 1,
+          "minimumDocumentReads": 1,
+          "limit": null,
+          "timestamp": "2026-11-20T12:01:07.002Z"
+        },
+        {
+          "label": "sessions.other.limit200",
+          "kind": "query",
+          "path": "users/read-measurement-old-history-only/sesiones_entrenamiento",
+          "returnedDocuments": 3,
+          "minimumDocumentReads": 3,
+          "limit": 200,
+          "timestamp": "2026-11-20T12:01:07.002Z"
+        },
+        {
+          "label": "calendar.minimumBound",
+          "kind": "query",
+          "path": "users/read-measurement-old-history-only/sesiones_entrenamiento",
+          "returnedDocuments": 3,
+          "minimumDocumentReads": 3,
+          "limit": 10,
+          "timestamp": "2026-11-20T12:01:07.352Z"
+        },
+        {
+          "label": "calendar.monthlyActivity",
+          "kind": "query",
+          "path": "users/read-measurement-old-history-only/sesiones_entrenamiento",
+          "returnedDocuments": 0,
+          "minimumDocumentReads": 1,
+          "limit": 1501,
+          "timestamp": "2026-11-20T12:01:07.352Z"
+        },
+        {
+          "label": "sessions.other.limit11",
+          "kind": "query",
+          "path": "users/read-measurement-old-history-only/sesiones_entrenamiento",
+          "returnedDocuments": 3,
+          "minimumDocumentReads": 3,
+          "limit": 11,
+          "timestamp": "2026-11-20T12:01:07.352Z"
+        },
+        {
+          "label": "metadata.globalProtocol",
+          "kind": "server-document",
+          "path": "runtime_config/sync_protocol",
+          "returnedDocuments": 1,
+          "minimumDocumentReads": 1,
+          "limit": null,
+          "timestamp": "2026-11-20T12:01:39.453Z"
+        },
+        {
+          "label": "metadata.globalProtocol",
+          "kind": "transaction-document",
+          "path": "runtime_config/sync_protocol",
+          "returnedDocuments": 1,
+          "minimumDocumentReads": 1,
+          "limit": null,
+          "timestamp": "2026-11-20T12:01:39.453Z"
+        },
+        {
+          "label": "metadata.uidProtocol",
+          "kind": "transaction-document",
+          "path": "users/read-measurement-old-history-only/app_data/sync_protocol",
+          "returnedDocuments": 1,
+          "minimumDocumentReads": 1,
+          "limit": null,
+          "timestamp": "2026-11-20T12:01:39.453Z"
+        },
+        {
+          "label": "metadata.sessionRevision",
+          "kind": "transaction-document",
+          "path": "users/read-measurement-old-history-only/app_data/session_revision",
+          "returnedDocuments": 1,
+          "minimumDocumentReads": 1,
+          "limit": null,
+          "timestamp": "2026-11-20T12:01:39.453Z"
+        },
+        {
+          "label": "metadata.sessionRevision",
+          "kind": "document",
+          "path": "users/read-measurement-old-history-only/app_data/session_revision",
+          "returnedDocuments": 1,
+          "minimumDocumentReads": 1,
+          "limit": null,
+          "timestamp": "2026-11-20T12:01:39.453Z"
+        },
+        {
+          "label": "dashboard.dailyHub",
+          "kind": "query",
+          "path": "users/read-measurement-old-history-only/sesiones_entrenamiento",
+          "returnedDocuments": 0,
+          "minimumDocumentReads": 1,
+          "limit": 1501,
+          "timestamp": "2026-11-20T12:01:39.453Z"
+        },
+        {
+          "label": "dashboard.dailyHubLatestWorkout",
+          "kind": "query",
+          "path": "users/read-measurement-old-history-only/sesiones_entrenamiento",
+          "returnedDocuments": 1,
+          "minimumDocumentReads": 1,
+          "limit": 1,
+          "timestamp": "2026-11-20T12:01:39.453Z"
+        },
+        {
+          "label": "metadata.sessionRevision",
+          "kind": "document",
+          "path": "users/read-measurement-old-history-only/app_data/session_revision",
+          "returnedDocuments": 1,
+          "minimumDocumentReads": 1,
+          "limit": null,
+          "timestamp": "2026-11-20T12:01:39.453Z"
+        }
+      ]
+    },
+    {
+      "fixture": {
+        "name": "exact-1500",
+        "count": 1500,
+        "old": false
+      },
+      "phases": [
+        {
+          "name": "login-dashboard",
+          "clockIso": "2026-11-20T12:01:40.503Z",
+          "labels": {
+            "preferences.weeklyTarget.read": {
+              "requests": 2,
+              "returnedDocuments": 2,
+              "minimumDocumentReads": 2,
+              "telemetryReadUnits": 1
+            },
+            "metadata.globalProtocol": {
+              "requests": 3,
+              "returnedDocuments": 3,
+              "minimumDocumentReads": 3,
+              "telemetryReadUnits": 0
+            },
+            "metadata.uidProtocol": {
+              "requests": 2,
+              "returnedDocuments": 2,
+              "minimumDocumentReads": 2,
+              "telemetryReadUnits": 0
+            },
+            "metadata.sessionRevision": {
+              "requests": 4,
+              "returnedDocuments": 4,
+              "minimumDocumentReads": 4,
+              "telemetryReadUnits": 0
+            },
+            "dashboard.dailyHub": {
+              "requests": 1,
+              "returnedDocuments": 1500,
+              "minimumDocumentReads": 1500,
+              "telemetryReadUnits": 1500
+            },
+            "routines.fetch": {
+              "requests": 1,
+              "returnedDocuments": 1,
+              "minimumDocumentReads": 1,
+              "telemetryReadUnits": 1
+            },
+            "sessions.other.limit200": {
+              "requests": 1,
+              "returnedDocuments": 200,
+              "minimumDocumentReads": 200,
+              "telemetryReadUnits": 0
+            },
+            "calendar.minimumBound": {
+              "requests": 1,
+              "returnedDocuments": 10,
+              "minimumDocumentReads": 10,
+              "telemetryReadUnits": 10
+            },
+            "calendar.monthlyActivity": {
+              "requests": 1,
+              "returnedDocuments": 1500,
+              "minimumDocumentReads": 1500,
+              "telemetryReadUnits": 1500
+            },
+            "sync.protocol.serverProof": {
+              "requests": 0,
+              "returnedDocuments": 0,
+              "minimumDocumentReads": 0,
+              "telemetryReadUnits": 1
+            },
+            "sync.protocol.read": {
+              "requests": 0,
+              "returnedDocuments": 0,
+              "minimumDocumentReads": 0,
+              "telemetryReadUnits": 3
+            },
+            "dashboard.dailyHubRevision": {
+              "requests": 0,
+              "returnedDocuments": 0,
+              "minimumDocumentReads": 0,
+              "telemetryReadUnits": 2
+            },
+            "preferences.weeklyOutcomes.read": {
+              "requests": 0,
+              "returnedDocuments": 0,
+              "minimumDocumentReads": 0,
+              "telemetryReadUnits": 4
+            },
+            "exerciseCache.buildFromHistory": {
+              "requests": 0,
+              "returnedDocuments": 0,
+              "minimumDocumentReads": 0,
+              "telemetryReadUnits": 200
+            }
+          }
+        },
+        {
+          "name": "history",
+          "clockIso": "2026-11-20T12:01:40.853Z",
+          "labels": {
+            "sessions.other.limit11": {
+              "requests": 1,
+              "returnedDocuments": 11,
+              "minimumDocumentReads": 11,
+              "telemetryReadUnits": 0
+            },
+            "history.pageFetch": {
+              "requests": 0,
+              "returnedDocuments": 0,
+              "minimumDocumentReads": 0,
+              "telemetryReadUnits": 11
+            }
+          }
+        },
+        {
+          "name": "dashboard-from-history",
+          "clockIso": "2026-11-20T12:01:41.203Z",
+          "labels": {}
+        },
+        {
+          "name": "routines",
+          "clockIso": "2026-11-20T12:01:41.553Z",
+          "labels": {}
+        },
+        {
+          "name": "dashboard-from-routines",
+          "clockIso": "2026-11-20T12:01:41.903Z",
+          "labels": {}
+        },
+        {
+          "name": "language-and-routine-selection",
+          "clockIso": "2026-11-20T12:01:42.253Z",
+          "labels": {}
+        },
+        {
+          "name": "three-overlapping-dashboard-refreshes",
+          "clockIso": "2026-11-20T12:01:42.603Z",
+          "labels": {}
+        },
+        {
+          "name": "expired-overlap",
+          "clockIso": "2026-11-20T12:02:12.954Z",
+          "labels": {
+            "metadata.globalProtocol": {
+              "requests": 2,
+              "returnedDocuments": 2,
+              "minimumDocumentReads": 2,
+              "telemetryReadUnits": 0
+            },
+            "metadata.uidProtocol": {
+              "requests": 1,
+              "returnedDocuments": 1,
+              "minimumDocumentReads": 1,
+              "telemetryReadUnits": 0
+            },
+            "metadata.sessionRevision": {
+              "requests": 3,
+              "returnedDocuments": 3,
+              "minimumDocumentReads": 3,
+              "telemetryReadUnits": 0
+            },
+            "dashboard.dailyHub": {
+              "requests": 1,
+              "returnedDocuments": 1500,
+              "minimumDocumentReads": 1500,
+              "telemetryReadUnits": 1500
+            },
+            "sync.protocol.serverProof": {
+              "requests": 0,
+              "returnedDocuments": 0,
+              "minimumDocumentReads": 0,
+              "telemetryReadUnits": 1
+            },
+            "sync.protocol.read": {
+              "requests": 0,
+              "returnedDocuments": 0,
+              "minimumDocumentReads": 0,
+              "telemetryReadUnits": 3
+            },
+            "dashboard.dailyHubRevision": {
+              "requests": 0,
+              "returnedDocuments": 0,
+              "minimumDocumentReads": 0,
+              "telemetryReadUnits": 2
+            }
+          }
+        }
+      ],
+      "labels": {
+        "preferences.weeklyTarget.read": {
+          "requests": 2,
+          "returnedDocuments": 2,
+          "minimumDocumentReads": 2,
+          "telemetryReadUnits": 1
+        },
+        "metadata.globalProtocol": {
+          "requests": 5,
+          "returnedDocuments": 5,
+          "minimumDocumentReads": 5,
+          "telemetryReadUnits": 0
+        },
+        "metadata.uidProtocol": {
+          "requests": 3,
+          "returnedDocuments": 3,
+          "minimumDocumentReads": 3,
+          "telemetryReadUnits": 0
+        },
+        "metadata.sessionRevision": {
+          "requests": 7,
+          "returnedDocuments": 7,
+          "minimumDocumentReads": 7,
+          "telemetryReadUnits": 0
+        },
+        "dashboard.dailyHub": {
+          "requests": 2,
+          "returnedDocuments": 3000,
+          "minimumDocumentReads": 3000,
+          "telemetryReadUnits": 3000
+        },
+        "routines.fetch": {
+          "requests": 1,
+          "returnedDocuments": 1,
+          "minimumDocumentReads": 1,
+          "telemetryReadUnits": 1
+        },
+        "sessions.other.limit200": {
+          "requests": 1,
+          "returnedDocuments": 200,
+          "minimumDocumentReads": 200,
+          "telemetryReadUnits": 0
+        },
+        "calendar.minimumBound": {
+          "requests": 1,
+          "returnedDocuments": 10,
+          "minimumDocumentReads": 10,
+          "telemetryReadUnits": 10
+        },
+        "calendar.monthlyActivity": {
+          "requests": 1,
+          "returnedDocuments": 1500,
+          "minimumDocumentReads": 1500,
+          "telemetryReadUnits": 1500
+        },
+        "sessions.other.limit11": {
+          "requests": 1,
+          "returnedDocuments": 11,
+          "minimumDocumentReads": 11,
+          "telemetryReadUnits": 0
+        },
+        "sync.protocol.serverProof": {
+          "requests": 0,
+          "returnedDocuments": 0,
+          "minimumDocumentReads": 0,
+          "telemetryReadUnits": 2
+        },
+        "sync.protocol.read": {
+          "requests": 0,
+          "returnedDocuments": 0,
+          "minimumDocumentReads": 0,
+          "telemetryReadUnits": 6
+        },
+        "dashboard.dailyHubRevision": {
+          "requests": 0,
+          "returnedDocuments": 0,
+          "minimumDocumentReads": 0,
+          "telemetryReadUnits": 4
+        },
+        "preferences.weeklyOutcomes.read": {
+          "requests": 0,
+          "returnedDocuments": 0,
+          "minimumDocumentReads": 0,
+          "telemetryReadUnits": 4
+        },
+        "exerciseCache.buildFromHistory": {
+          "requests": 0,
+          "returnedDocuments": 0,
+          "minimumDocumentReads": 0,
+          "telemetryReadUnits": 200
+        },
+        "history.pageFetch": {
+          "requests": 0,
+          "returnedDocuments": 0,
+          "minimumDocumentReads": 0,
+          "telemetryReadUnits": 11
+        }
+      },
+      "telemetryReconciliation": {
+        "dashboard.dailyHub": {
+          "rawMinimumUnits": 3000,
+          "telemetryReadUnits": 3000,
+          "matches": true
+        },
+        "calendar.monthlyActivity": {
+          "rawMinimumUnits": 1500,
+          "telemetryReadUnits": 1500,
+          "matches": true
+        },
+        "calendar.minimumBound": {
+          "rawMinimumUnits": 10,
+          "telemetryReadUnits": 10,
+          "matches": true
+        }
+      },
+      "requests": [
+        {
+          "label": "preferences.weeklyTarget.read",
+          "kind": "document",
+          "path": "users/read-measurement-exact-1500/app_data/user_preferences",
+          "returnedDocuments": 1,
+          "minimumDocumentReads": 1,
+          "limit": null,
+          "timestamp": "2026-11-20T12:01:40.153Z"
+        },
+        {
+          "label": "metadata.globalProtocol",
+          "kind": "server-document",
+          "path": "runtime_config/sync_protocol",
+          "returnedDocuments": 1,
+          "minimumDocumentReads": 1,
+          "limit": null,
+          "timestamp": "2026-11-20T12:01:40.153Z"
+        },
+        {
+          "label": "metadata.globalProtocol",
+          "kind": "transaction-document",
+          "path": "runtime_config/sync_protocol",
+          "returnedDocuments": 1,
+          "minimumDocumentReads": 1,
+          "limit": null,
+          "timestamp": "2026-11-20T12:01:40.153Z"
+        },
+        {
+          "label": "metadata.uidProtocol",
+          "kind": "transaction-document",
+          "path": "users/read-measurement-exact-1500/app_data/sync_protocol",
+          "returnedDocuments": 1,
+          "minimumDocumentReads": 1,
+          "limit": null,
+          "timestamp": "2026-11-20T12:01:40.153Z"
+        },
+        {
+          "label": "metadata.sessionRevision",
+          "kind": "transaction-document",
+          "path": "users/read-measurement-exact-1500/app_data/session_revision",
+          "returnedDocuments": 1,
+          "minimumDocumentReads": 1,
+          "limit": null,
+          "timestamp": "2026-11-20T12:01:40.153Z"
+        },
+        {
+          "label": "metadata.sessionRevision",
+          "kind": "document",
+          "path": "users/read-measurement-exact-1500/app_data/session_revision",
+          "returnedDocuments": 1,
+          "minimumDocumentReads": 1,
+          "limit": null,
+          "timestamp": "2026-11-20T12:01:40.153Z"
+        },
+        {
+          "label": "dashboard.dailyHub",
+          "kind": "query",
+          "path": "users/read-measurement-exact-1500/sesiones_entrenamiento",
+          "returnedDocuments": 1500,
+          "minimumDocumentReads": 1500,
+          "limit": 1501,
+          "timestamp": "2026-11-20T12:01:40.153Z"
+        },
+        {
+          "label": "metadata.sessionRevision",
+          "kind": "document",
+          "path": "users/read-measurement-exact-1500/app_data/session_revision",
+          "returnedDocuments": 1,
+          "minimumDocumentReads": 1,
+          "limit": null,
+          "timestamp": "2026-11-20T12:01:40.153Z"
+        },
+        {
+          "label": "preferences.weeklyTarget.read",
+          "kind": "transaction-document",
+          "path": "users/read-measurement-exact-1500/app_data/user_preferences",
+          "returnedDocuments": 1,
+          "minimumDocumentReads": 1,
+          "limit": null,
+          "timestamp": "2026-11-20T12:01:40.153Z"
+        },
+        {
+          "label": "metadata.sessionRevision",
+          "kind": "transaction-document",
+          "path": "users/read-measurement-exact-1500/app_data/session_revision",
+          "returnedDocuments": 1,
+          "minimumDocumentReads": 1,
+          "limit": null,
+          "timestamp": "2026-11-20T12:01:40.153Z"
+        },
+        {
+          "label": "metadata.uidProtocol",
+          "kind": "transaction-document",
+          "path": "users/read-measurement-exact-1500/app_data/sync_protocol",
+          "returnedDocuments": 1,
+          "minimumDocumentReads": 1,
+          "limit": null,
+          "timestamp": "2026-11-20T12:01:40.153Z"
+        },
+        {
+          "label": "metadata.globalProtocol",
+          "kind": "transaction-document",
+          "path": "runtime_config/sync_protocol",
+          "returnedDocuments": 1,
+          "minimumDocumentReads": 1,
+          "limit": null,
+          "timestamp": "2026-11-20T12:01:40.153Z"
+        },
+        {
+          "label": "routines.fetch",
+          "kind": "query",
+          "path": "users/read-measurement-exact-1500/routines",
+          "returnedDocuments": 1,
+          "minimumDocumentReads": 1,
+          "limit": null,
+          "timestamp": "2026-11-20T12:01:40.153Z"
+        },
+        {
+          "label": "sessions.other.limit200",
+          "kind": "query",
+          "path": "users/read-measurement-exact-1500/sesiones_entrenamiento",
+          "returnedDocuments": 200,
+          "minimumDocumentReads": 200,
+          "limit": 200,
+          "timestamp": "2026-11-20T12:01:40.153Z"
+        },
+        {
+          "label": "calendar.minimumBound",
+          "kind": "query",
+          "path": "users/read-measurement-exact-1500/sesiones_entrenamiento",
+          "returnedDocuments": 10,
+          "minimumDocumentReads": 10,
+          "limit": 10,
+          "timestamp": "2026-11-20T12:01:40.503Z"
+        },
+        {
+          "label": "calendar.monthlyActivity",
+          "kind": "query",
+          "path": "users/read-measurement-exact-1500/sesiones_entrenamiento",
+          "returnedDocuments": 1500,
+          "minimumDocumentReads": 1500,
+          "limit": 1501,
+          "timestamp": "2026-11-20T12:01:40.503Z"
+        },
+        {
+          "label": "sessions.other.limit11",
+          "kind": "query",
+          "path": "users/read-measurement-exact-1500/sesiones_entrenamiento",
+          "returnedDocuments": 11,
+          "minimumDocumentReads": 11,
+          "limit": 11,
+          "timestamp": "2026-11-20T12:01:40.503Z"
+        },
+        {
+          "label": "metadata.globalProtocol",
+          "kind": "server-document",
+          "path": "runtime_config/sync_protocol",
+          "returnedDocuments": 1,
+          "minimumDocumentReads": 1,
+          "limit": null,
+          "timestamp": "2026-11-20T12:02:12.604Z"
+        },
+        {
+          "label": "metadata.globalProtocol",
+          "kind": "transaction-document",
+          "path": "runtime_config/sync_protocol",
+          "returnedDocuments": 1,
+          "minimumDocumentReads": 1,
+          "limit": null,
+          "timestamp": "2026-11-20T12:02:12.604Z"
+        },
+        {
+          "label": "metadata.uidProtocol",
+          "kind": "transaction-document",
+          "path": "users/read-measurement-exact-1500/app_data/sync_protocol",
+          "returnedDocuments": 1,
+          "minimumDocumentReads": 1,
+          "limit": null,
+          "timestamp": "2026-11-20T12:02:12.604Z"
+        },
+        {
+          "label": "metadata.sessionRevision",
+          "kind": "transaction-document",
+          "path": "users/read-measurement-exact-1500/app_data/session_revision",
+          "returnedDocuments": 1,
+          "minimumDocumentReads": 1,
+          "limit": null,
+          "timestamp": "2026-11-20T12:02:12.604Z"
+        },
+        {
+          "label": "metadata.sessionRevision",
+          "kind": "document",
+          "path": "users/read-measurement-exact-1500/app_data/session_revision",
+          "returnedDocuments": 1,
+          "minimumDocumentReads": 1,
+          "limit": null,
+          "timestamp": "2026-11-20T12:02:12.604Z"
+        },
+        {
+          "label": "dashboard.dailyHub",
+          "kind": "query",
+          "path": "users/read-measurement-exact-1500/sesiones_entrenamiento",
+          "returnedDocuments": 1500,
+          "minimumDocumentReads": 1500,
+          "limit": 1501,
+          "timestamp": "2026-11-20T12:02:12.604Z"
+        },
+        {
+          "label": "metadata.sessionRevision",
+          "kind": "document",
+          "path": "users/read-measurement-exact-1500/app_data/session_revision",
+          "returnedDocuments": 1,
+          "minimumDocumentReads": 1,
+          "limit": null,
+          "timestamp": "2026-11-20T12:02:12.604Z"
+        }
+      ]
+    },
+    {
+      "fixture": {
+        "name": "over-1500",
+        "count": 1501,
+        "old": false
+      },
+      "phases": [
+        {
+          "name": "login-dashboard",
+          "clockIso": "2026-11-20T12:02:13.654Z",
+          "labels": {
+            "preferences.weeklyTarget.read": {
+              "requests": 1,
+              "returnedDocuments": 1,
+              "minimumDocumentReads": 1,
+              "telemetryReadUnits": 1
+            },
+            "metadata.globalProtocol": {
+              "requests": 2,
+              "returnedDocuments": 2,
+              "minimumDocumentReads": 2,
+              "telemetryReadUnits": 0
+            },
+            "metadata.uidProtocol": {
+              "requests": 1,
+              "returnedDocuments": 1,
+              "minimumDocumentReads": 1,
+              "telemetryReadUnits": 0
+            },
+            "metadata.sessionRevision": {
+              "requests": 3,
+              "returnedDocuments": 3,
+              "minimumDocumentReads": 3,
+              "telemetryReadUnits": 0
+            },
+            "dashboard.dailyHub": {
+              "requests": 1,
+              "returnedDocuments": 1501,
+              "minimumDocumentReads": 1501,
+              "telemetryReadUnits": 1501
+            },
+            "routines.fetch": {
+              "requests": 1,
+              "returnedDocuments": 1,
+              "minimumDocumentReads": 1,
+              "telemetryReadUnits": 1
+            },
+            "sessions.other.limit200": {
+              "requests": 1,
+              "returnedDocuments": 200,
+              "minimumDocumentReads": 200,
+              "telemetryReadUnits": 0
+            },
+            "calendar.minimumBound": {
+              "requests": 1,
+              "returnedDocuments": 10,
+              "minimumDocumentReads": 10,
+              "telemetryReadUnits": 10
+            },
+            "calendar.monthlyActivity": {
+              "requests": 1,
+              "returnedDocuments": 1501,
+              "minimumDocumentReads": 1501,
+              "telemetryReadUnits": 1501
+            },
+            "sync.protocol.serverProof": {
+              "requests": 0,
+              "returnedDocuments": 0,
+              "minimumDocumentReads": 0,
+              "telemetryReadUnits": 1
+            },
+            "sync.protocol.read": {
+              "requests": 0,
+              "returnedDocuments": 0,
+              "minimumDocumentReads": 0,
+              "telemetryReadUnits": 3
+            },
+            "dashboard.dailyHubRevision": {
+              "requests": 0,
+              "returnedDocuments": 0,
+              "minimumDocumentReads": 0,
+              "telemetryReadUnits": 2
+            },
+            "exerciseCache.buildFromHistory": {
+              "requests": 0,
+              "returnedDocuments": 0,
+              "minimumDocumentReads": 0,
+              "telemetryReadUnits": 200
+            }
+          }
+        },
+        {
+          "name": "history",
+          "clockIso": "2026-11-20T12:02:14.004Z",
+          "labels": {
+            "sessions.other.limit11": {
+              "requests": 1,
+              "returnedDocuments": 11,
+              "minimumDocumentReads": 11,
+              "telemetryReadUnits": 0
+            },
+            "history.pageFetch": {
+              "requests": 0,
+              "returnedDocuments": 0,
+              "minimumDocumentReads": 0,
+              "telemetryReadUnits": 11
+            }
+          }
+        },
+        {
+          "name": "dashboard-from-history",
+          "clockIso": "2026-11-20T12:02:14.354Z",
+          "labels": {}
+        },
+        {
+          "name": "routines",
+          "clockIso": "2026-11-20T12:02:14.704Z",
+          "labels": {}
+        },
+        {
+          "name": "dashboard-from-routines",
+          "clockIso": "2026-11-20T12:02:15.054Z",
+          "labels": {}
+        },
+        {
+          "name": "language-and-routine-selection",
+          "clockIso": "2026-11-20T12:02:15.404Z",
+          "labels": {}
+        },
+        {
+          "name": "three-overlapping-dashboard-refreshes",
+          "clockIso": "2026-11-20T12:02:15.754Z",
+          "labels": {}
+        },
+        {
+          "name": "expired-overlap",
+          "clockIso": "2026-11-20T12:02:46.105Z",
+          "labels": {
+            "metadata.globalProtocol": {
+              "requests": 2,
+              "returnedDocuments": 2,
+              "minimumDocumentReads": 2,
+              "telemetryReadUnits": 0
+            },
+            "metadata.uidProtocol": {
+              "requests": 1,
+              "returnedDocuments": 1,
+              "minimumDocumentReads": 1,
+              "telemetryReadUnits": 0
+            },
+            "metadata.sessionRevision": {
+              "requests": 3,
+              "returnedDocuments": 3,
+              "minimumDocumentReads": 3,
+              "telemetryReadUnits": 0
+            },
+            "dashboard.dailyHub": {
+              "requests": 1,
+              "returnedDocuments": 1501,
+              "minimumDocumentReads": 1501,
+              "telemetryReadUnits": 1501
+            },
+            "sync.protocol.serverProof": {
+              "requests": 0,
+              "returnedDocuments": 0,
+              "minimumDocumentReads": 0,
+              "telemetryReadUnits": 1
+            },
+            "sync.protocol.read": {
+              "requests": 0,
+              "returnedDocuments": 0,
+              "minimumDocumentReads": 0,
+              "telemetryReadUnits": 3
+            },
+            "dashboard.dailyHubRevision": {
+              "requests": 0,
+              "returnedDocuments": 0,
+              "minimumDocumentReads": 0,
+              "telemetryReadUnits": 2
+            }
+          }
+        }
+      ],
+      "labels": {
+        "preferences.weeklyTarget.read": {
+          "requests": 1,
+          "returnedDocuments": 1,
+          "minimumDocumentReads": 1,
+          "telemetryReadUnits": 1
+        },
+        "metadata.globalProtocol": {
+          "requests": 4,
+          "returnedDocuments": 4,
+          "minimumDocumentReads": 4,
+          "telemetryReadUnits": 0
+        },
+        "metadata.uidProtocol": {
+          "requests": 2,
+          "returnedDocuments": 2,
+          "minimumDocumentReads": 2,
+          "telemetryReadUnits": 0
+        },
+        "metadata.sessionRevision": {
+          "requests": 6,
+          "returnedDocuments": 6,
+          "minimumDocumentReads": 6,
+          "telemetryReadUnits": 0
+        },
+        "dashboard.dailyHub": {
+          "requests": 2,
+          "returnedDocuments": 3002,
+          "minimumDocumentReads": 3002,
+          "telemetryReadUnits": 3002
+        },
+        "routines.fetch": {
+          "requests": 1,
+          "returnedDocuments": 1,
+          "minimumDocumentReads": 1,
+          "telemetryReadUnits": 1
+        },
+        "sessions.other.limit200": {
+          "requests": 1,
+          "returnedDocuments": 200,
+          "minimumDocumentReads": 200,
+          "telemetryReadUnits": 0
+        },
+        "calendar.minimumBound": {
+          "requests": 1,
+          "returnedDocuments": 10,
+          "minimumDocumentReads": 10,
+          "telemetryReadUnits": 10
+        },
+        "calendar.monthlyActivity": {
+          "requests": 1,
+          "returnedDocuments": 1501,
+          "minimumDocumentReads": 1501,
+          "telemetryReadUnits": 1501
+        },
+        "sessions.other.limit11": {
+          "requests": 1,
+          "returnedDocuments": 11,
+          "minimumDocumentReads": 11,
+          "telemetryReadUnits": 0
+        },
+        "sync.protocol.serverProof": {
+          "requests": 0,
+          "returnedDocuments": 0,
+          "minimumDocumentReads": 0,
+          "telemetryReadUnits": 2
+        },
+        "sync.protocol.read": {
+          "requests": 0,
+          "returnedDocuments": 0,
+          "minimumDocumentReads": 0,
+          "telemetryReadUnits": 6
+        },
+        "dashboard.dailyHubRevision": {
+          "requests": 0,
+          "returnedDocuments": 0,
+          "minimumDocumentReads": 0,
+          "telemetryReadUnits": 4
+        },
+        "exerciseCache.buildFromHistory": {
+          "requests": 0,
+          "returnedDocuments": 0,
+          "minimumDocumentReads": 0,
+          "telemetryReadUnits": 200
+        },
+        "history.pageFetch": {
+          "requests": 0,
+          "returnedDocuments": 0,
+          "minimumDocumentReads": 0,
+          "telemetryReadUnits": 11
+        }
+      },
+      "telemetryReconciliation": {
+        "dashboard.dailyHub": {
+          "rawMinimumUnits": 3002,
+          "telemetryReadUnits": 3002,
+          "matches": true
+        },
+        "calendar.monthlyActivity": {
+          "rawMinimumUnits": 1501,
+          "telemetryReadUnits": 1501,
+          "matches": true
+        },
+        "calendar.minimumBound": {
+          "rawMinimumUnits": 10,
+          "telemetryReadUnits": 10,
+          "matches": true
+        }
+      },
+      "requests": [
+        {
+          "label": "preferences.weeklyTarget.read",
+          "kind": "document",
+          "path": "users/read-measurement-over-1500/app_data/user_preferences",
+          "returnedDocuments": 1,
+          "minimumDocumentReads": 1,
+          "limit": null,
+          "timestamp": "2026-11-20T12:02:13.304Z"
+        },
+        {
+          "label": "metadata.globalProtocol",
+          "kind": "server-document",
+          "path": "runtime_config/sync_protocol",
+          "returnedDocuments": 1,
+          "minimumDocumentReads": 1,
+          "limit": null,
+          "timestamp": "2026-11-20T12:02:13.304Z"
+        },
+        {
+          "label": "metadata.globalProtocol",
+          "kind": "transaction-document",
+          "path": "runtime_config/sync_protocol",
+          "returnedDocuments": 1,
+          "minimumDocumentReads": 1,
+          "limit": null,
+          "timestamp": "2026-11-20T12:02:13.304Z"
+        },
+        {
+          "label": "metadata.uidProtocol",
+          "kind": "transaction-document",
+          "path": "users/read-measurement-over-1500/app_data/sync_protocol",
+          "returnedDocuments": 1,
+          "minimumDocumentReads": 1,
+          "limit": null,
+          "timestamp": "2026-11-20T12:02:13.304Z"
+        },
+        {
+          "label": "metadata.sessionRevision",
+          "kind": "transaction-document",
+          "path": "users/read-measurement-over-1500/app_data/session_revision",
+          "returnedDocuments": 1,
+          "minimumDocumentReads": 1,
+          "limit": null,
+          "timestamp": "2026-11-20T12:02:13.304Z"
+        },
+        {
+          "label": "metadata.sessionRevision",
+          "kind": "document",
+          "path": "users/read-measurement-over-1500/app_data/session_revision",
+          "returnedDocuments": 1,
+          "minimumDocumentReads": 1,
+          "limit": null,
+          "timestamp": "2026-11-20T12:02:13.304Z"
+        },
+        {
+          "label": "dashboard.dailyHub",
+          "kind": "query",
+          "path": "users/read-measurement-over-1500/sesiones_entrenamiento",
+          "returnedDocuments": 1501,
+          "minimumDocumentReads": 1501,
+          "limit": 1501,
+          "timestamp": "2026-11-20T12:02:13.304Z"
+        },
+        {
+          "label": "metadata.sessionRevision",
+          "kind": "document",
+          "path": "users/read-measurement-over-1500/app_data/session_revision",
+          "returnedDocuments": 1,
+          "minimumDocumentReads": 1,
+          "limit": null,
+          "timestamp": "2026-11-20T12:02:13.304Z"
+        },
+        {
+          "label": "routines.fetch",
+          "kind": "query",
+          "path": "users/read-measurement-over-1500/routines",
+          "returnedDocuments": 1,
+          "minimumDocumentReads": 1,
+          "limit": null,
+          "timestamp": "2026-11-20T12:02:13.304Z"
+        },
+        {
+          "label": "sessions.other.limit200",
+          "kind": "query",
+          "path": "users/read-measurement-over-1500/sesiones_entrenamiento",
+          "returnedDocuments": 200,
+          "minimumDocumentReads": 200,
+          "limit": 200,
+          "timestamp": "2026-11-20T12:02:13.304Z"
+        },
+        {
+          "label": "calendar.minimumBound",
+          "kind": "query",
+          "path": "users/read-measurement-over-1500/sesiones_entrenamiento",
+          "returnedDocuments": 10,
+          "minimumDocumentReads": 10,
+          "limit": 10,
+          "timestamp": "2026-11-20T12:02:13.654Z"
+        },
+        {
+          "label": "calendar.monthlyActivity",
+          "kind": "query",
+          "path": "users/read-measurement-over-1500/sesiones_entrenamiento",
+          "returnedDocuments": 1501,
+          "minimumDocumentReads": 1501,
+          "limit": 1501,
+          "timestamp": "2026-11-20T12:02:13.654Z"
+        },
+        {
+          "label": "sessions.other.limit11",
+          "kind": "query",
+          "path": "users/read-measurement-over-1500/sesiones_entrenamiento",
+          "returnedDocuments": 11,
+          "minimumDocumentReads": 11,
+          "limit": 11,
+          "timestamp": "2026-11-20T12:02:13.654Z"
+        },
+        {
+          "label": "metadata.globalProtocol",
+          "kind": "server-document",
+          "path": "runtime_config/sync_protocol",
+          "returnedDocuments": 1,
+          "minimumDocumentReads": 1,
+          "limit": null,
+          "timestamp": "2026-11-20T12:02:45.755Z"
+        },
+        {
+          "label": "metadata.globalProtocol",
+          "kind": "transaction-document",
+          "path": "runtime_config/sync_protocol",
+          "returnedDocuments": 1,
+          "minimumDocumentReads": 1,
+          "limit": null,
+          "timestamp": "2026-11-20T12:02:45.755Z"
+        },
+        {
+          "label": "metadata.uidProtocol",
+          "kind": "transaction-document",
+          "path": "users/read-measurement-over-1500/app_data/sync_protocol",
+          "returnedDocuments": 1,
+          "minimumDocumentReads": 1,
+          "limit": null,
+          "timestamp": "2026-11-20T12:02:45.755Z"
+        },
+        {
+          "label": "metadata.sessionRevision",
+          "kind": "transaction-document",
+          "path": "users/read-measurement-over-1500/app_data/session_revision",
+          "returnedDocuments": 1,
+          "minimumDocumentReads": 1,
+          "limit": null,
+          "timestamp": "2026-11-20T12:02:45.755Z"
+        },
+        {
+          "label": "metadata.sessionRevision",
+          "kind": "document",
+          "path": "users/read-measurement-over-1500/app_data/session_revision",
+          "returnedDocuments": 1,
+          "minimumDocumentReads": 1,
+          "limit": null,
+          "timestamp": "2026-11-20T12:02:45.755Z"
+        },
+        {
+          "label": "dashboard.dailyHub",
+          "kind": "query",
+          "path": "users/read-measurement-over-1500/sesiones_entrenamiento",
+          "returnedDocuments": 1501,
+          "minimumDocumentReads": 1501,
+          "limit": 1501,
+          "timestamp": "2026-11-20T12:02:45.755Z"
+        },
+        {
+          "label": "metadata.sessionRevision",
+          "kind": "document",
+          "path": "users/read-measurement-over-1500/app_data/session_revision",
+          "returnedDocuments": 1,
+          "minimumDocumentReads": 1,
+          "limit": null,
+          "timestamp": "2026-11-20T12:02:45.755Z"
+        }
+      ]
+    }
+  ],
+  "runnerExit": 0,
+  "runtime": {
+    "node": "v24.12.0",
+    "platform": "win32",
+    "release": "10.0.26200"
+  }
+}

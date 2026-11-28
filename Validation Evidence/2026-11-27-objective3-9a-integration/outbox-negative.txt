@@ -1,0 +1,40 @@
+
+> my-workout-tracker@1.0.2 test:e2e:outbox:negative
+> node scripts/verify-outbox-smoke-negative.mjs
+
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
++ actual - expected
+
++ {
++   message: 'Error: Weekly UI did not settle\n' +
++     '    at Object.weekly (http://127.0.0.1:52860/tests/browser/outbox-app-bootstrap.js:132:83)',
++   stack: 'Error: Error: Weekly UI did not settle\n' +
++     '    at Object.weekly (http://127.0.0.1:52860/tests/browser/outbox-app-bootstrap.js:132:83)\n' +
++     '    at Object.evaluate (file:///C:/tmp/gym-roadmap-03/scripts/browser-cdp-target.mjs:57:19)\n' +
++     '    at async run (file:///C:/tmp/gym-roadmap-03/scripts/browser-outbox-smoke.mjs:302:5)\n' +
++     '    at async file:///C:/tmp/gym-roadmap-03/scripts/browser-outbox-smoke.mjs:321:5'
++ }
+- undefined
+
+    at file:///C:/tmp/gym-roadmap-03/scripts/verify-outbox-smoke-negative.mjs:21:76 {
+  generatedMessage: true,
+  code: 'ERR_ASSERTION',
+  actual: {
+    message: 'Error: Weekly UI did not settle\n' +
+      '    at Object.weekly (http://127.0.0.1:52860/tests/browser/outbox-app-bootstrap.js:132:83)',
+    stack: 'Error: Error: Weekly UI did not settle\n' +
+      '    at Object.weekly (http://127.0.0.1:52860/tests/browser/outbox-app-bootstrap.js:132:83)\n' +
+      '    at Object.evaluate (file:///C:/tmp/gym-roadmap-03/scripts/browser-cdp-target.mjs:57:19)\n' +
+      '    at async run (file:///C:/tmp/gym-roadmap-03/scripts/browser-outbox-smoke.mjs:302:5)\n' +
+      '    at async file:///C:/tmp/gym-roadmap-03/scripts/browser-outbox-smoke.mjs:321:5'
+  },
+  expected: undefined,
+  operator: 'strictEqual',
+  diff: 'simple'
+}
+
+Node.js v24.12.0

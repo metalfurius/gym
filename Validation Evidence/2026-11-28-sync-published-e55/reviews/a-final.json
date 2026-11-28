@@ -1,0 +1,93 @@
+{
+  "judge": "A",
+  "model": "GPT-6.1-Sol",
+  "reasoningEffort": "xhigh",
+  "phase": "2: final independent acceptance of objective02",
+  "verdict": "APPROVE",
+  "head": "e55e111066cc9614201a880833390ac370d518a0",
+  "base": "3cf38202e5974acf97d0b2926ca365acf7019eba",
+  "tree": "2d9d47f3322c0eb70c3ae522ae28d064599c3560",
+  "runId": "bb730af5-c41d-4146-8dc4-9eb18487082f",
+  "blockers": [],
+  "independence": "I completed this phase without receiving or inspecting judge B phase2 findings/verdict. Phase1 code audit remains valid on the unchanged H. No product/source/gate/backend/receipt/policy/counter/alert changes, service writes, resets or browser work were performed during phase2.",
+  "criteria": {
+    "SYNC-01": {
+      "verdict": "PASS",
+      "basis": "Phase1 full owner/request/auth-ABA audit plus renewed public deferred-selection regressions and native Chromium probe proved the DBDB selection race corrected at app.js:885/908/941. Original e55 real60 now completes the final fresh-capture inspection on both devices, with no stale suggestion after all owned sessions are deleted. No new current blocker was found."
+    },
+    "SYNC-02": {
+      "verdict": "PASS",
+      "basis": "UID-partitioned cache/outbox and latest-owner guards passed phase1 focused/native checks. Current real60 primary->other->primary demonstrates primary intent does not replay for the alternate account, alternate state is unchanged, and only primary replay applies after return. Cold restart preserves two exact queue IDs, session IDs, typed full payload hashes, original times and identical native IDB journal hash while server/cached response counts remain zero."
+    },
+    "SYNC-03": {
+      "verdict": "PASS",
+      "basis": "Current real Firebase/public-UI strength capture+QuickLog offline/cold/replay preserve complete original typed payload expectations. Independently derived every expected server field from the sealed pre-replay payload and checked actual-run verified raw-REST hashes, original dates/enqueue times, receipt metadata hashes and unique revisions45/46. Both devices independently observe five cross-view points: server/history11->10->9, progress4->3 and latest suggestion53.5->52.5; month/week/day10->10->9. Cold offline deletion snapshots and online reconcile agree. The two targeted deletes plus nine cleanup deletes exactly equal the eleven created IDs; both final UIs show baseline0 with no owned progress/suggestion."
+    },
+    "SYNC-04": {
+      "verdict": "PASS",
+      "basis": "Current real60 covers independent weeks, stale same-week CAS, multiple immutable offline intents, full cold restart, both reconnect orders, explicit replacements and online overlapping HTTP windows. Mixed X conflicts while independent Y applies; both roles see identical immutable receipt hashes and original per-week timestamps. Offline public replacement captures only observed X, then X-resolved and replacement-accepted ACKs are recorded; Y remains5. Both reloaded clients converge after every case. Rollback timestamps still apply in causal revision order. One online receipt is applied and the other conflict at base+1; both converge after explicit resolution. Phase1 atomic journal/observed-scope/abort/unknown/multitab controls remain valid."
+    },
+    "SYNC-05": {
+      "verdict": "PASS",
+      "basis": "Phase1 deterministic timezone/DST/calendar/weekly suites remain exact H. Current real60 uses declared Dec11->Dec18 calendar, returns to base clock during mixed-week replay, retains original per-week edit timestamps and original capture dates despite Nov28 enqueue wall times, and proves rollback timestamps do not reorder causality. Original session payload date-to-REST timestamp derivation independently verified with seconds+nanos."
+    },
+    "SYNC-06": {
+      "verdict": "PASS",
+      "basis": "Phase1 completeness tests cover empty/exact-limit/lookahead/high-volume/offline/legacy/pending histories, bounded queries and no finalization from incomplete data. Public Hub/Progress offline warning and valid durable-cache checks pass. Current real60 independently preserves previous frozen outcomes at each runner phase, removes the single owned last-page record, retains correct cross-view counts after cold offline deletion and reconciles without resurrecting deleted IDs. The real sample is small; high-volume bounds remain established by focused and full gates, not inferred from the real fixture."
+    },
+    "SYNC-07": {
+      "verdict": "PASS",
+      "basis": "Own phase1 npm ci,354 focused+1 independent Jest tests,26 native outbox scenarios, native selection and release two-build75-resource check pass. Exact-H root eleven gates pass including91suites/1355tests/82.83%, positive/negative native cleanup and normal/delayed upgrade. Fresh independent GitHub API read confirms all sixteen required checks SUCCESS. CodeQL2269403376 analyzes merge44816fce3f6025a361284163f075439ec95e8c40 with parents B/H and exact tree2d9d47f; only baseline alerts17/18/19/22/23 remain. No CI success or publication claim is inherited from a rejected SHA."
+    }
+  },
+  "ownPhase1": {
+    "report": "C:/tmp/gym-acceptance-a-e55-phase1.json",
+    "sha256": "a60e0fed1893322a0f6a5ce8457fdff56df704f5cbc25a3cea367b1336b76758",
+    "sourceIntegrity": "97 source Git buffers,94 protected parent sources,27 provenance artifacts verified without mismatch",
+    "tests": "26 suites354 + own public regression1 PASS; own native selection1 + outbox26 PASS; release75 PASS"
+  },
+  "ownPhase2": {
+    "script": "C:/tmp/gym-acceptance-a-e55/scripts/acceptance-a-e55-phase2-check.mjs",
+    "report": "C:/tmp/gym-acceptance-a-e55-phase2-check.json",
+    "log": "C:/tmp/gym-acceptance-a-e55-phase2-check.txt",
+    "status": "PASS",
+    "checkGroups":17,
+    "originalFiles":8,
+    "supplementFiles":8,
+    "typedOriginalPayloads":2,
+    "crossViewPoints":10,
+    "createdIds":11,
+    "deletedIds":11,
+    "traceEvents": {"A":58470,"B":50437},
+    "zipDigest": "41ba8e70db6b7066b4b40017777a2301abb82ea8d82673a270f9bc9f6deeafa1",
+    "zipContents": "All four extracted originals byte-identical to ZIP entries",
+    "liveResults": "Windows A60/60 PASS exit0; Ubuntu B60/60 PASS; both primaryError null, cleanupErrors[], ownedProfile.removed true",
+    "prePostReadback": "Sessions0->0, owned routine absent, session_revision44->66=22 for11 creates+11 deletes; read-only post-GET2026-11-28T21:01:31.688Z"
+  },
+  "github": {
+    "workflow":46188306149,
+    "job":141113101573,
+    "artifact":15280228604,
+    "status":"SUCCESS exact H verified independently by API",
+    "requiredChecks":16,
+    "codeqlAnalysis":2269403376,
+    "codeqlMerge":"44816fce3f6025a361284163f075439ec95e8c40",
+    "codeqlRequiredCheck":141110866200,
+    "pr":106,
+    "prState":"open draft at H, base B"
+  },
+  "preservedVerifierCorrections": [
+    "Root's initial verifier assumed a plain enqueueTime; actual codec stores typed integer. Its source/error/correction remain in the original packet; all sixteen original/supplement hashes verified.",
+    "My attempt1 incorrectly compared phase coordination hash references to full private payload proof objects. Retained original script/log; corrected to compare all four reference fields and separately validate the full typed payload and expected derivation.",
+    "My attempt2 incorrectly equated device-local conflict-retained state across A and B. The original receipts/hashes agree; the conflict belongs to A queue, so B correctly reports false. Retained script/log; corrected to compare shared receipts exactly and assert A retention independently. Owner snapshot literal is 'other'. No original artifact or product source changed."
+  ],
+  "limits": [
+    "Approval is for objective02 on this exact H/tree, not a blanket production-release or merge authorization by a single judge. The second independent identical-SHA final approval remains the coordinator's separate gate.",
+    "The two clients are Windows/Ubuntu Chromium158.0.8127.36 with real Firebase SDK and designated fixed test accounts. Physical iOS, installed PWA after an OS update and published production P0 validation are separate outstanding gates.",
+    "The real runner does not inject forced Commit-response/ACK loss and does not prove simultaneous server execution. It establishes causally overlapping online HTTP windows. Native/focused adversarial tests separately cover ambiguous ACK/journal/multitab cases.",
+    "Recorded full raw-REST comparison hashes and receipt metadata come from the reviewed live reader; after deletion these records cannot be re-fetched offline. The original sealed typed expectations, current source assertions, immutable artifact hashes and both cross-view records were verified independently.",
+    "The rejected DBDB real60 remains failed historical evidence. Its specific timeout's unique cause is still not proven. Approval here relies on the complete new exact-H run, never promotion of the failed run.",
+    "The deployed rules prerequisite is the separately reviewed96c0/12878 component; differing repository firestore.rules remains explicit. No new frontend publication, backend deployment, alert dismissal or counter/receipt reset is inferred."
+  ],
+  "cleanup": "Phase2 used offline readers and read-only GitHub API only; no Chrome/profile/server process was launched. Phase1 own processes/servers/profiles were already closed and verified. Diagnostic attempts, logs and source remain in own paths."
+}

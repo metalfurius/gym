@@ -27,6 +27,7 @@ import {
     initI18n,
     setLanguage,
     getLanguage,
+    getLocale,
     onLanguageChange,
     t
 } from './i18n.js';
@@ -34,11 +35,12 @@ import {
 // Import new modules
 import { exerciseCache } from './exercise-cache.js';
 import { logger } from './utils/logger.js';
-import { beginAccountSession, captureAccountScope, isAccountScopeCurrent } from './utils/account-scope.js';
+import { beginAccountSession, captureAccountScope, isAccountScopeCurrent, getAccountOwnerId } from './utils/account-scope.js';
 import { calendarNow } from './utils/calendar-clock.js';
 import { sessionRevisionRef, recoverSessionInvalidations } from './utils/session-store.js';
 import { registerSessionMutationInvalidator } from './utils/session-mutations.js';
 import { verifyAccountSyncProtocol } from './utils/sync-protocol.js';
+import { DailyHubSnapshotCache, DAILY_HUB_SESSION_LIMIT } from './utils/daily-hub-snapshot.js';
 import {
     normalizeWeeklyTargets as normalizeWeeklyTargetsByWeekState,
     normalizeWeeklyState, createWeeklyTargetOperation, applyOptimisticWeeklyTarget,
@@ -51,7 +53,7 @@ import { localFirstCache } from './utils/local-first-cache.js';
 import { firebaseUsageTracker } from './utils/firebase-usage-tracker.js';
 import { normalizeExecutionMode } from './utils/execution-mode.js';
 import { normalizeLoadType } from './utils/load-type.js';
-import { serializeRoutinesForCache, deserializeRoutinesFromCache, serializeSessionsForCache, deserializeSessionsFromCache } from './utils/firestore-serialization.js';
+import { serializeRoutinesForCache, deserializeRoutinesFromCache } from './utils/firestore-serialization.js';
 import {
     RoutineImportError,
     parseRoutineImport,
@@ -63,7 +65,6 @@ import {
     buildWeeklyConsistencyTimeline,
     computeDailyHubState,
     getWeekKeyForDate,
-    getWeeklyConsistencyWindowStartDate,
     normalizeWeeklyTargetDays,
     normalizeWeeklyTargetSessions,
     WEEKLY_STREAK_LOOKBACK_WEEKS,
@@ -121,12 +122,9 @@ const routineImportUi = {
     statusKind: '',
 };
 const ROUTINES_CACHE_TTL_MS = 10 * 60 * 1000;
-const DAILY_HUB_CACHE_TTL_MS = 30 * 1000;
-const DAILY_HUB_WEEKLY_WINDOW_QUERY_LIMIT = 1500;
 const USER_PREFERENCES_CACHE_TTL_MS = 10 * 60 * 1000;
-let dailyHubSessionsCache = [];
-let dailyHubLastFetchTimestamp = 0;
-let dailyHubCacheUserId = null;
+const dailyHubSnapshotCache = new DailyHubSnapshotCache({ getOwnerId: getAccountOwnerId,
+    captureScope: captureAccountScope, isScopeCurrent: isAccountScopeCurrent, clock: calendarNow });
 let weeklyTargetDays = WEEKLY_TARGET_DEFAULT;
 let weeklyTargetsByWeek = {};
 let weeklyOutcomesByWeek = {};
@@ -135,12 +133,10 @@ let weeklyTargetLastFetchTimestamp = 0;
 let weeklyPreferenceState = {};
 let weeklyPreferenceRequestId = 0;
 let dailyHubRequestId = 0;
-let dailyHubCompleteness = { complete: false };
 
 registerSessionMutationInvalidator(({ userId }) => {
-    if (dailyHubCacheUserId !== userId) return;
-    ++dailyHubRequestId;
-    dailyHubSessionsCache = []; dailyHubLastFetchTimestamp = 0; dailyHubCompleteness = { complete: false };
+    dailyHubSnapshotCache.invalidate(userId, { durable: false });
+    if (getCurrentUser()?.uid === userId) ++dailyHubRequestId;
 });
 
 function getWeeklyTargetSelectElement() {
@@ -332,7 +328,7 @@ async function saveWeeklyTargetPreference(targetDaysValue, options = {}) {
         applyWeeklyTargetState(next); weeklyTargetCacheUserId = user.uid;
         await cacheWeeklyTargetState(user.uid, next, payload.updatedAtIso, isCurrent);
         if (!offlineManager.checkOnline() || !offlineManager.canExecuteOperation(queueId)) {
-            await refreshDailyHub(user, { forceRefresh: true });
+            await refreshDailyHub(user);
             if (isCurrent()) toast.info(t('settings.weekly_goal_saved_queued'));
             return { ok: true, queued: true };
         }
@@ -345,7 +341,7 @@ async function saveWeeklyTargetPreference(targetDaysValue, options = {}) {
             if (error.code === 'sync/conflict') {
                 await offlineManager.markConflict?.(queueId, error);
                 updateWeeklyConflictNotice();
-                if (isCurrent()) await refreshDailyHub(user, { forceRefresh: true });
+                if (isCurrent()) await refreshDailyHub(user);
                 return { ok: false, reason: 'conflict' };
             }
             // A rejection belongs to this dispatch. Another client may already
@@ -354,7 +350,7 @@ async function saveWeeklyTargetPreference(targetDaysValue, options = {}) {
             return { ok: true, queued: true };
         }
         if (isCurrent()) {
-            await refreshDailyHub(user, { forceRefresh: true });
+            await refreshDailyHub(user);
             if (isCurrent()) toast.success(t('settings.weekly_goal_saved'));
         }
         return { ok: true, queued: false };
@@ -522,6 +518,13 @@ function getQuickLogFormPayload() {
     };
 }
 
+function applyDailyHubSyncState(state) {
+    if (!dashboardElements.dailyHubSyncStatus) return;
+    dashboardElements.dailyHubSyncStatus.textContent = state.syncStatus;
+    dashboardElements.dailyHubSyncStatus.classList.remove('sync-online', 'sync-offline', 'sync-queued');
+    dashboardElements.dailyHubSyncStatus.classList.add(state.syncClass || 'sync-online');
+}
+
 function applyDailyHubState(state) {
     if (dashboardElements.dailyHubMonthCount) {
         const monthCount = Number.isFinite(state.logsMonthCount)
@@ -538,13 +541,7 @@ function applyDailyHubState(state) {
         dashboardElements.dailyHubRoutineShortcut.textContent = state.routineShortcut;
     }
 
-    if (dashboardElements.dailyHubSyncStatus) {
-        dashboardElements.dailyHubSyncStatus.textContent = state.syncStatus;
-        const syncClass = state.syncClass || 'sync-online';
-
-        dashboardElements.dailyHubSyncStatus.classList.remove('sync-online', 'sync-offline', 'sync-queued');
-        dashboardElements.dailyHubSyncStatus.classList.add(syncClass);
-    }
+    applyDailyHubSyncState(state);
 
     if (dashboardElements.dailyHubWeeklyProgress) {
         dashboardElements.dailyHubWeeklyProgress.textContent = t('dashboard.weekly_progress_value', {
@@ -569,7 +566,6 @@ function applyDailyHubState(state) {
 
 function applyDailyHubCompleteness(complete, user = getCurrentUser()) {
     const verifiedComplete = !user || (offlineManager.checkOnline() && complete === true);
-    if (user && !verifiedComplete) dailyHubCompleteness = { ...dailyHubCompleteness, complete: false };
     const status = document.getElementById('daily-hub-data-status');
     if (status) {
         status.textContent = verifiedComplete ? '' : t('dashboard.limited_data');
@@ -578,89 +574,66 @@ function applyDailyHubCompleteness(complete, user = getCurrentUser()) {
 }
 
 async function fetchRecentSessionsForDailyHub(user, options = {}) {
-    const incomplete = sessions => ({ sessions: Array.isArray(sessions) ? sessions : [], complete: false, source: 'local', weeklyWindowTruncated: true });
-    if (!user) return incomplete([]);
-    const scope = options.scope || captureAccountScope(user.uid);
-    const isCurrent = options.isCurrent || (() => isAccountScopeCurrent(scope, getCurrentUser()?.uid));
-    if (!isCurrent()) return incomplete([]);
-    const referenceNow = options.now || calendarNow();
-    const windowStart = getWeeklyConsistencyWindowStartDate(referenceNow, WEEKLY_STREAK_LOOKBACK_WEEKS);
-    const cacheKey = `daily-hub:${user.uid}:weekly`;
-    if (dailyHubCacheUserId !== user.uid) {
-        dailyHubCacheUserId = user.uid; dailyHubSessionsCache = []; dailyHubLastFetchTimestamp = 0;
-        dailyHubCompleteness = { complete: false };
-    }
-    if (!offlineManager.checkOnline()) dailyHubCompleteness = { ...dailyHubCompleteness, complete: false };
-    const hasFreshCache = dailyHubLastFetchTimestamp > 0 && Date.now() - dailyHubLastFetchTimestamp <= DAILY_HUB_CACHE_TTL_MS
-        && dailyHubCompleteness.windowStartIso === windowStart.toISOString();
-    if (!options.forceRefresh && hasFreshCache) {
-        let persisted = null;
-        if (offlineManager.checkOnline()) {
-            try { persisted = await localFirstCache.getEntry(cacheKey); }
-            catch (error) { logger.warn('Could not verify the daily hub memory snapshot:', error); }
-        }
-        if (!isCurrent()) return incomplete([]);
-        const online = offlineManager.checkOnline();
-        const matchesPersisted = persisted?.value?.ownerId === user.uid && Array.isArray(persisted.value.sessions)
-            && persisted.value.windowStartIso === dailyHubCompleteness.windowStartIso
-            && persisted.value.sessionRevision === dailyHubCompleteness.sessionRevision
-            && localFirstCache.isFresh(persisted, DAILY_HUB_CACHE_TTL_MS);
-        if (!online || matchesPersisted) {
-            dailyHubCompleteness = { ...dailyHubCompleteness, complete: online && dailyHubCompleteness.complete === true };
-            return { sessions: dailyHubSessionsCache, ...dailyHubCompleteness, source: 'memory', canFinalize: false };
-        }
-        applyDailyHubCompleteness(false, user);
-    }
-    const fallback = async () => {
-        const cached = await localFirstCache.getEntry(cacheKey);
-        if (!isCurrent()) return incomplete([]);
-        if (cached?.value?.ownerId === user.uid && Array.isArray(cached.value.sessions)) {
-            return incomplete(deserializeSessionsFromCache(cached.value.sessions));
-        }
-        const sessions = dailyHubSessionsCache.length ? dailyHubSessionsCache : getSessionsCache();
-        return incomplete(sessions);
+    const scope = options.scope || captureAccountScope(user?.uid);
+    const history = () => isAccountScopeCurrent(scope, getCurrentUser()?.uid) ? getSessionsCache() : [];
+    const incomplete = () => {
+        const sessions = history();
+        return { sessions, latestWorkout: null, complete: false, limited: true, canFinalize: false,
+            source: sessions.length ? 'available-history' : 'none', cacheState: 'absent', weeklyWindowTruncated: true };
     };
-    if (!offlineManager.checkOnline()) return fallback();
+    if (!user) return incomplete();
     try {
-        const protocolProof = await verifyAccountSyncProtocol(db, user.uid);
-        if (!isCurrent()) return incomplete([]);
-        const revisionBefore = await getDoc(sessionRevisionRef(db, user.uid));
-        if (!isCurrent()) return incomplete([]);
-        const sessionsRef = collection(db, 'users', user.uid, 'sesiones_entrenamiento');
-        const snapshot = await getDocs(query(sessionsRef,
-            where('fecha', '>=', Timestamp.fromDate(windowStart)), orderBy('fecha', 'desc'),
-            limit(DAILY_HUB_WEEKLY_WINDOW_QUERY_LIMIT + 1)));
-        if (!isCurrent()) return incomplete([]);
-        firebaseUsageTracker.trackRead(snapshot.docs.length || 1, 'dashboard.dailyHub');
-        const truncated = snapshot.docs.length > DAILY_HUB_WEEKLY_WINDOW_QUERY_LIMIT;
-        let sessions = snapshot.docs.slice(0, DAILY_HUB_WEEKLY_WINDOW_QUERY_LIMIT).map(item => ({ ...item.data(), id: item.id }));
-        let latestAuthoritative = true;
-        if (!sessions.length) {
-            const latest = await getDocs(query(sessionsRef, orderBy('fecha', 'desc'), limit(1)));
-            if (!isCurrent()) return incomplete([]);
-            firebaseUsageTracker.trackRead(latest.docs.length || 1, 'dashboard.dailyHubLatestWorkout');
-            latestAuthoritative = latest.metadata?.fromCache !== true && latest.metadata?.hasPendingWrites !== true;
-            sessions = latest.docs.map(item => ({ ...item.data(), id: item.id }));
+        const result = await dailyHubSnapshotCache.load({ userId: user.uid, forceRefresh: options.forceRefresh === true,
+            now: options.now || calendarNow(), online: offlineManager.checkOnline(), fetcher: fetchDailyHubSessionsFromServer });
+        if (['absent', 'invalid'].includes(result.cacheState) && !result.sessions.length && !result.latestWorkout) {
+            const sessions = history();
+            return { ...result, sessions, source: sessions.length ? 'available-history' : result.source };
         }
-        const revisionAfter = await getDoc(sessionRevisionRef(db, user.uid));
-        if (!isCurrent()) return incomplete([]);
-        firebaseUsageTracker.trackRead(2, 'dashboard.dailyHubRevision');
-        const revision = revisionAfter.data()?.revision || 0;
-        const complete = offlineManager.checkOnline() && !!protocolProof && !truncated && latestAuthoritative && revision === (revisionBefore.data()?.revision || 0)
-            && snapshot.metadata?.fromCache !== true && snapshot.metadata?.hasPendingWrites !== true
-            && revisionBefore.metadata?.fromCache !== true && revisionAfter.metadata?.fromCache !== true
-            && revisionBefore.metadata?.hasPendingWrites !== true && revisionAfter.metadata?.hasPendingWrites !== true;
-        const metadata = { complete, weeklyWindowTruncated: truncated, sessionRevision: revision, windowStartIso: windowStart.toISOString() };
-        await localFirstCache.set(cacheKey, { ownerId: user.uid, sessions: serializeSessionsForCache(sessions), ...metadata },
-            { metadata: { ownerId: user.uid, ...metadata }, ifCurrent: isCurrent });
-        if (!isCurrent()) return incomplete([]);
-        dailyHubSessionsCache = sessions; dailyHubLastFetchTimestamp = Date.now();
-        dailyHubCompleteness = metadata;
-        return { sessions, ...metadata, source: 'server', protocolProof, canFinalize: complete && !!protocolProof };
+        return { ...result, sessions: result.sessions.length ? result.sessions : result.latestWorkout ? [result.latestWorkout] : [] };
     } catch (error) {
-        if (isCurrent()) logger.warn('Could not refresh daily hub sessions:', error);
-        return fallback();
+        if (isAccountScopeCurrent(scope, getCurrentUser()?.uid)) logger.warn('Could not refresh daily hub sessions:', error);
+        return incomplete();
     }
+}
+
+async function fetchDailyHubSessionsFromServer({ userId, window, isCurrent }) {
+    const stale = () => ({ sessions: [], latestWorkout: null, complete: false, source: 'superseded' });
+    const authoritative = snapshot => snapshot.metadata?.fromCache !== true && snapshot.metadata?.hasPendingWrites !== true;
+    if (!isCurrent()) return stale();
+    applyDailyHubCompleteness(false, getCurrentUser());
+    const protocolProof = await verifyAccountSyncProtocol(db, userId);
+    if (!isCurrent()) return stale();
+    const revisionBefore = await getDoc(sessionRevisionRef(db, userId));
+    firebaseUsageTracker.trackRead(1, 'dashboard.dailyHubRevision');
+    if (!isCurrent()) return stale();
+    const sessionsRef = collection(db, 'users', userId, 'sesiones_entrenamiento');
+    const snapshot = await getDocs(query(sessionsRef,
+        where('fecha', '>=', Timestamp.fromDate(new Date(window.windowStartIso))), orderBy('fecha', 'desc'), limit(DAILY_HUB_SESSION_LIMIT + 1)));
+    // A delivered response incurred reads even if its subscriber was superseded.
+    firebaseUsageTracker.trackRead(snapshot.docs.length || 1, 'dashboard.dailyHub');
+    if (!isCurrent()) return stale();
+    const truncated = snapshot.docs.length > DAILY_HUB_SESSION_LIMIT;
+    const sessions = snapshot.docs.slice(0, DAILY_HUB_SESSION_LIMIT).map(item => ({ ...item.data(), id: item.id }));
+    let latestWorkout = null; let latestAuthoritative = true;
+    if (!sessions.length) {
+        const latest = await getDocs(query(sessionsRef, orderBy('fecha', 'desc'), limit(1)));
+        firebaseUsageTracker.trackRead(latest.docs.length || 1, 'dashboard.dailyHubLatestWorkout');
+        if (!isCurrent()) return stale();
+        latestAuthoritative = authoritative(latest);
+        latestWorkout = latest.docs[0] ? { ...latest.docs[0].data(), id: latest.docs[0].id } : null;
+    }
+    const revisionAfter = await getDoc(sessionRevisionRef(db, userId));
+    firebaseUsageTracker.trackRead(1, 'dashboard.dailyHubRevision');
+    if (!isCurrent()) return stale();
+    const revision = revisionAfter.data()?.revision;
+    const complete = !!protocolProof && !truncated && latestAuthoritative && Number.isSafeInteger(revision) && revision >= 0
+        && revisionBefore.exists() && revision === revisionBefore.data()?.revision && authoritative(snapshot)
+        && authoritative(revisionBefore) && authoritative(revisionAfter);
+    const server = authoritative(snapshot) && latestAuthoritative && authoritative(revisionBefore) && authoritative(revisionAfter);
+    return { sessions, latestWorkout, complete, weeklyWindowTruncated: truncated,
+        sessionRevision: Number.isSafeInteger(revision) && revision >= 0 ? revision : 0,
+        windowStartIso: window.windowStartIso, source: server ? 'server' : 'firestore-cache', protocolProof,
+        canFinalize: complete && offlineManager.checkOnline() };
 }
 
 async function finalizePastWeeklyOutcomes(user, fetchResult, now, isCurrent) {
@@ -687,7 +660,7 @@ async function finalizePastWeeklyOutcomes(user, fetchResult, now, isCurrent) {
     if (isCurrent()) applyWeeklyTargetState(next);
 }
 
-async function refreshDailyHub(user, options = {}) {
+export async function refreshDailyHub(user, options = {}) {
     const request = ++dailyHubRequestId;
     const scope = user ? captureAccountScope(user.uid) : null;
     const isCurrent = () => request === dailyHubRequestId && (user
@@ -724,7 +697,19 @@ async function refreshDailyHub(user, options = {}) {
         weeklyTargetSessions: weeklyTargetDays, weeklyTargetDays, weeklyTargetsByWeek, weeklyOutcomesByWeek,
         isOnline: offlineManager.checkOnline(), pendingCount: offlineManager.getPendingCount() });
     applyDailyHubState(state);
-    applyDailyHubCompleteness(fetchResult.complete, user);
+    applyDailyHubCompleteness(fetchResult.complete === true && fetchResult.limited !== true, user);
+    const snapshotStatus = document.getElementById('daily-hub-snapshot-status');
+    if (snapshotStatus) {
+        const date = fetchResult.fetchedAtIso ? new Date(fetchResult.fetchedAtIso).toLocaleString(getLocale()) : '';
+        const key = fetchResult.storageUnavailable ? 'dashboard.snapshot_memory_only'
+            : fetchResult.source === 'available-history' ? 'dashboard.snapshot_history'
+                : !date ? 'dashboard.snapshot_unavailable' : !offlineManager.checkOnline() ? 'dashboard.snapshot_offline'
+                    : fetchResult.cacheState === 'stale' ? 'dashboard.snapshot_stale' : 'dashboard.snapshot_saved';
+        snapshotStatus.textContent = user ? t(key, { date }) : '';
+        snapshotStatus.classList.toggle('hidden', !user);
+        snapshotStatus.dataset.fetchedAt = fetchResult.fetchedAtIso || '';
+        snapshotStatus.dataset.cacheState = fetchResult.cacheState || '';
+    }
 }
 
 async function refreshPersistedSessionSurfaces({ userId } = {}) {
@@ -759,7 +744,11 @@ export async function initializeAppAfterAuth(user) {
     invalidateHistoryCache(); resetProgressView(); invalidateCalendar({ resetMonth: true });
     exerciseCache.setUser(user?.uid);
     currentUserRoutines = [];
-    dailyHubCacheUserId = null; dailyHubSessionsCache = []; dailyHubLastFetchTimestamp = 0;
+    dailyHubSnapshotCache.resetRuntime();
+    for (const id of ['daily-hub-data-status', 'daily-hub-snapshot-status']) {
+        const status = document.getElementById(id);
+        if (status) { status.textContent = ''; status.classList.add('hidden'); }
+    }
     weeklyPreferenceState = {}; weeklyTargetCacheUserId = null; weeklyTargetLastFetchTimestamp = 0;
     weeklyTargetsByWeek = {}; weeklyOutcomesByWeek = {}; weeklyTargetDays = WEEKLY_TARGET_DEFAULT;
     setCurrentRoutineForSession(null);
@@ -767,6 +756,7 @@ export async function initializeAppAfterAuth(user) {
     sessionElements.exerciseList.replaceChildren();
     dashboardElements.quickLogForm?.reset();
     hideLoading(sessionElements.saveBtn); hideLoading(dashboardElements.quickLogSaveBtn); hideLoading(getWeeklyTargetSaveButtonElement());
+    hideLoading(document.getElementById('daily-hub-refresh-btn'));
     populateDaySelector([]);
     hideSessionDetail(); hideCalendar();
     historyElements.list.innerHTML = `<li>${t('common.loading')}</li>`;
@@ -807,10 +797,14 @@ export async function initializeAppAfterAuth(user) {
         // Load the saved target first so that refresh cannot overwrite it with defaults.
         await fetchWeeklyTargetPreference(user, { forceRefresh: true });
         if (!isCurrent()) return;
+        // One authoritative auth refresh observes another client's mutations.
+        // Routine/presentation initialization then reuses that same snapshot.
+        await refreshDailyHub(user, { forceRefresh: offlineManager.checkOnline() });
+        if (!isCurrent()) return;
         await fetchUserRoutines(user);
         if (!isCurrent()) return;
         setQuickLogDateTimeToNow();
-        await refreshDailyHub(user, { forceRefresh: true });
+        await refreshDailyHub(user);
         if (!isCurrent()) return;
 
         // Initialize exercise cache
@@ -841,9 +835,6 @@ export async function initializeAppAfterAuth(user) {
         if (historyElements.paginationControls) historyElements.paginationControls.classList.add('hidden');
         manageRoutinesElements.list.innerHTML = `<li id="routines-loading">${t('routines.loading', { default: t('common.loading') })}</li>`;
         hideCalendar();
-        dailyHubCacheUserId = null;
-        dailyHubSessionsCache = [];
-        dailyHubLastFetchTimestamp = 0;
 
         weeklyTargetDays = WEEKLY_TARGET_DEFAULT;
         weeklyTargetsByWeek = {};
@@ -1019,7 +1010,7 @@ offlineManager.registerOperationHandler('preferences.saveWeeklyTarget', async pa
         weekRecord: { targetDays: payload.weeklyTargetDays, savesUsed: 1, updatedAtIso: payload.updatedAtIso },
     };
     await persistWeeklyTargetPreference(payload.userId, normalized);
-    if (getCurrentUser()?.uid === payload.userId) await refreshDailyHub(getCurrentUser(), { forceRefresh: true });
+    if (getCurrentUser()?.uid === payload.userId) await refreshDailyHub(getCurrentUser());
 });
 
 offlineManager.registerOperationHandler('preferences.syncWeeklyState', async payload => {
@@ -1037,6 +1028,28 @@ offlineManager.registerOperationHandler('preferences.syncWeeklyState', async pay
 
 function setupDashboardViewListeners() {
     cleanupViewListeners('dashboard');
+
+    const refreshButton = document.getElementById('daily-hub-refresh-btn');
+    if (refreshButton) {
+        addViewListener('dashboard', refreshButton, 'click', async () => {
+            const user = getCurrentUser();
+            if (!user) return;
+            const scope = captureAccountScope(user.uid, { mutations: false });
+            showLoading(refreshButton, t('common.loading'));
+            try { await refreshDailyHub(user, { forceRefresh: true }); }
+            catch (error) {
+                if (isAccountScopeCurrent(scope, getCurrentUser()?.uid)) {
+                    logger.warn('Could not refresh daily hub explicitly:', error);
+                    toast.error(t('dashboard.refresh_error'));
+                }
+            }
+            finally {
+                if (isAccountScopeCurrent(scope, getCurrentUser()?.uid)) {
+                    hideLoading(refreshButton); refreshButton.textContent = t('dashboard.refresh_summary');
+                }
+            }
+        });
+    }
 
     // Ensure calendar navigation handlers are attached for this view
     initCalendar();
@@ -1093,7 +1106,7 @@ function setupDashboardViewListeners() {
             }
 
             if (result.queued) {
-                await refreshDailyHub(getCurrentUser(), { forceRefresh: true });
+                await refreshDailyHub(getCurrentUser());
             }
         });
     } else {
@@ -1685,7 +1698,7 @@ navButtons.dashboard.addEventListener('click', () => {
     fetchUserRoutines(currentUser);
     checkAndOfferResumeSession(currentUserRoutines);
     updateCalendarView();
-    refreshDailyHub(currentUser, { forceRefresh: true }).catch((error) => {
+    refreshDailyHub(currentUser).catch((error) => {
         logger.warn('Could not refresh daily hub on dashboard navigation:', error);
     });
 });
@@ -1730,15 +1743,42 @@ offlineManager.addListener(async isOnline => {
         if (!isAccountScopeCurrent(scope, getCurrentUser()?.uid)) return;
         if (!views.progress.classList.contains('hidden')) { await loadExerciseList(); await updateChart(); }
     }
+    if (user && !isAccountScopeCurrent(scope, getCurrentUser()?.uid)) return;
     updateWeeklyConflictNotice();
-    await refreshDailyHub(getCurrentUser(), { forceRefresh: true }).catch((error) => {
+    await refreshDailyHub(user, { forceRefresh: true }).catch((error) => {
         logger.warn('Could not refresh daily hub after connectivity change:', error);
     });
 });
 
-offlineManager.addQueueListener?.(() => {
+offlineManager.addQueueListener?.(async () => {
     updateWeeklyConflictNotice();
-    return refreshDailyHub(getCurrentUser(), { skipOutcomeFinalization: true });
+    // An ACK can precede the session publisher. It changes queue presentation,
+    // not the session generation. Accepted mutations refresh through their shared
+    // publisher; an idle rejected attempt may need the targeted repair below.
+    // Preference producers already recompute their own state.
+    applyDailyHubSyncState(computeDailyHubState({ sessions: [], now: calendarNow(),
+        isOnline: offlineManager.checkOnline(), pendingCount: offlineManager.getPendingCount() }));
+    const user = getCurrentUser();
+    if (!user) return;
+    const scope = captureAccountScope(user.uid);
+    const canRepair = () => isAccountScopeCurrent(scope, getCurrentUser()?.uid) && offlineManager.checkOnline()
+        && offlineManager.queueViewVerified && !offlineManager.isProcessing && !offlineManager.executingIds.size
+        && !offlineManager.stagedIds.size && !offlineManager.unknownIds.size && !offlineManager.pendingAcknowledgements.size
+        && offlineManager.pendingOperations.some(entry => entry.descriptor?.payload?.userId === user.uid
+            && ['session.save', 'quicklog.save', 'session.delete'].includes(entry.descriptor.type));
+    if (!canRepair()) return;
+    try {
+        const key = `daily-hub:${user.uid}:weekly`;
+        // A rejected attempt can evict a snapshot without publishing a mutation.
+        // Verify its fences and repair only an absent durable snapshot after the
+        // dispatcher becomes idle; an acceptance ACK must not duplicate reads.
+        await localFirstCache.getEntry(key, { requireVerified: true });
+        const persisted = await localFirstCache.getPersistedEntries(key);
+        if (!canRepair() || persisted.some(entry => entry.key === key)) return;
+        await refreshDailyHub(user, { forceRefresh: true, skipOutcomeFinalization: true });
+    } catch (error) {
+        logger.warn('Retained write snapshot recovery deferred:', error);
+    }
 });
 
 // Set up auto-save for session form

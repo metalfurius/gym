@@ -90,7 +90,11 @@ export function spawnOwnedBrowser(command, args, {
             // taskkill is restricted to the still-live launcher PID and its descendants.
             await execFileAsync('taskkill', ['/PID', String(child.pid), '/T', '/F'], {
                 windowsHide: true, timeout: terminationTimeoutMs,
-            }).catch(error => {
+            }).catch(async error => {
+                // Windows can finish the owned tree while taskkill reports its
+                // disappearance, before Node dispatches the close event. Only
+                // a proven closed launcher/pipes may settle that race.
+                if (await waitUntilStopped(25)) return;
                 if (child.exitCode === null && child.signalCode === null) throw error;
             });
         }

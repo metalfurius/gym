@@ -1,0 +1,33 @@
+{
+  "head": "b466f8b37158f553319af66dbf9a8e39d0ad0c5d",
+  "branch": "codex/roadmap-03-daily-hub",
+  "hashNormalization": "UTF-8, CRLF/CR to LF, BOM preserved",
+  "sourceState": "uncommitted local handoff",
+  "files": {
+    ".gitattributes": "9d47c1049c88de1c96ebe26e6258c93abd5ed3745ee4f0f28f0109bef5adfe01",
+    "css/components/daily-hub.css": "ef8b60bb2f5536e2da9b208d2735fc00cb3d429b670423ab1b4d92cded7ba025",
+    "docs/daily-hub-snapshot-integration.md": "8484be2eb9189c8674d0503f7951b36c6a53ecb1250416c63f187c937a03c327",
+    "docs/daily-hub-snapshot-preparation.md": "7e05a361e159c900a42a3fea12a75f4755465539844ea04d212d74b6d404c79f",
+    "docs/read-optimized-weekly-consistency-plan.md": "a0e45a42d2912f02f1ba3e055cf5d688c97223591d7eed2ccc54bb9f6ce0006d",
+    "docs/roadmap/03-read-optimized-daily-hub.md": "dc7fbabb45f7be3d50adf7a404c68787913ff738a24c2d898391448648cb69f1",
+    "index.html": "4cd10c3f2eba4646e3fcb31aa9ae155fc4ed34ef0946eb1c2ae30c97519478e2",
+    "js/app.js": "e92e2350c27bb6fb3170e851b443cad7dc970952b7e5e3b7ee0f252e4fe3111d",
+    "js/i18n.js": "e6f3fd904eee94a43cae1f35ba92c6ef09209d57784be888e583be4bcb19eccb",
+    "js/utils/daily-hub-snapshot.js": "a1050dc448459c584bc1d7ba2f29a67cd672f9493c0543e18f0ee28e5e508fcb",
+    "package.json": "005725827cb613a0909ddb999278f99ef83aebaaeee9c2c07a3847e136bd8b05",
+    "release.json": "dfdeb38188ba99292bba9ae21f1a7533bdc243d916c75bf05017642b70b35792",
+    "scripts/browser-daily-hub-snapshot-smoke.mjs": "c34a4ae110ba7ca232797ef0ebe334f57168d4de38c416f9974bc5be0c8f44b5",
+    "scripts/compare-daily-hub-measurements.mjs": "5b8b2fe5d766ee2b6ddaeeeceb9a644b9cfb9d25b925ed2a422f78712617c33a",
+    "scripts/measure-daily-hub.mjs": "5cd74c78eddea3b6bdc85ed5ca7a42efc134edbafccd9dabfb6dd996768be993",
+    "sw.js": "0760a6fff32f1a45ccbb730ccc313e9f1cb3d916fb67b2cd55620cdfbac8a42d",
+    "tests/browser/daily-hub-bootstrap.js": "8d521cc5e74565aea354fed04145507329224b3e58055147d2b70221c2c38bee",
+    "tests/browser/daily-hub-environment.js": "dba394bdc0b6f6ef8e13b249b0463f9f19baf83339e19271972e9b03d153825c",
+    "tests/browser/daily-hub-firestore.js": "d1d44b8ddcb434584380470ed5285583865024f1a8b1a579183bbadbfbc17996",
+    "tests/fixtures/calendar-clock-matrix.mjs": "eb478d007893671697937a436979a57a78f409a0d802b0238f4321cd4349a703",
+    "tests/fixtures/daily-hub-multiple-pending-probe.mjs": "b143a310558e3538ef9f6c9710a69415b5551a7206e6cd8e372bede16abcbc82",
+    "tests/integration/app-daily-hub-snapshot.test.js": "9eb30c30dc0ae5abb3571e997e9cf5a4a75c6d96f93e09268a9f502e1ac2ccf7",
+    "tests/integration/daily-hub-read-measurement.test.js": "aa2e01b39e859a1e4ed1e79ab230be7480f90894f04eaf0d1baed25ab5d2fdb1",
+    "tests/unit/calendar-clock.test.js": "13f84f37f23229102bf51256ab707b18d2656ecae5e56e0a47fc50d1670fbbda",
+    "tests/unit/daily-hub-snapshot.test.js": "02fd5d11e1588342bf298fc53504fd0a106ab9031572ec158c00887bd1e3c600"
+  }
+}

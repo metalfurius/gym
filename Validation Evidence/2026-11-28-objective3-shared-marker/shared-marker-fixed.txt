@@ -1,0 +1,39 @@
+(node:6940) ExperimentalWarning: VM Modules is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+PASS tests/unit/daily-hub-shared-marker.test.js
+  ● Console
+
+    console.warn
+      [WARN] LocalFirstCache: localStorage write failed Error: Generation persistence unavailable
+          at Proxy.<anonymous> (C:\tmp\gym-hub-shared-generation\tests\unit\daily-hub-shared-marker.test.js:54:90)
+          at C:\tmp\gym-hub-shared-generation\node_modules\jest-mock\build\index.js:370:39
+          at Proxy.<anonymous> (C:\tmp\gym-hub-shared-generation\node_modules\jest-mock\build\index.js:377:13)
+          at Proxy.mockConstructor (C:\tmp\gym-hub-shared-generation\node_modules\jest-mock\build\index.js:116:19)
+          at LocalFirstCache.writeToLocalStorage (C:\tmp\gym-hub-shared-generation\js\utils\local-first-cache.js:206:26)
+          at LocalFirstCache.set (C:\tmp\gym-hub-shared-generation\js\utils\local-first-cache.js:356:35)
+          at C:\tmp\gym-hub-shared-generation\js\utils\daily-hub-snapshot.js:120:13
+
+      71 |         warn: (...args) => {
+      72 |             if (getLevel() <= LOG_LEVELS.WARN) {
+    > 73 |                 console.warn('[WARN]', ...args);
+         |                         ^
+      74 |             }
+      75 |         },
+      76 |
+
+      at Object.warn (js/utils/logger.js:73:25)
+      at LocalFirstCache.writeToLocalStorage (js/utils/local-first-cache.js:209:20)
+      at LocalFirstCache.set (js/utils/local-first-cache.js:356:35)
+      at js/utils/daily-hub-snapshot.js:120:13
+
+PASS tests/unit/daily-hub-snapshot.test.js
+PASS tests/integration/app-daily-hub-snapshot.test.js
+PASS tests/unit/owned-browser-process.test.js
+PASS tests/integration/rejected-session-barriers.test.js
+
+Test Suites: 5 passed, 5 total
+Tests:       66 passed, 66 total
+Snapshots:   0 total
+Time:        13.004 s
+Ran all test suites within paths "tests/unit/daily-hub-shared-marker.test.js", "tests/unit/daily-hub-snapshot.test.js", "tests/unit/owned-browser-process.test.js", "tests/integration/rejected-session-barriers.test.js", "tests/integration/app-daily-hub-snapshot.test.js".
+Test results written to: ..\gym-root-objective3-port-2026-11-28\shared-marker-fixed.json

@@ -1,0 +1,65 @@
+{
+  "startedAt": "2026-11-28T21:17:55.988Z",
+  "profile": "C:/tmp/gym-pwa-installed-v5-2ee6eb71-00a6-4a94-8cce-d8ea111cbbb2",
+  "existingInstalledProfile": true,
+  "reinstalled": false,
+  "storageCleared": false,
+  "oldDeniedProfileTouched": false,
+  "cleanupErrors": [],
+  "browser": "Chrome/158.0.8127.37",
+  "osState": {
+    "badgeCount": 0,
+    "fileHandlers": []
+  },
+  "targets": [
+    {
+      "id": "8CC87E3D4DE127A528079FB1B7EB343B",
+      "type": "page",
+      "url": "https://codeoverdose.es/gym/index.html"
+    }
+  ],
+  "launch": {
+    "targetId": "00533FAC844D23EC023B6CE95770CD93"
+  },
+  "snapshot": {
+    "url": "https://codeoverdose.es/gym/index.html",
+    "online": false,
+    "standalone": true,
+    "revision": "v2.8.6",
+    "footer": "v2.8.6",
+    "ready": "complete",
+    "controller": "https://codeoverdose.es/gym/sw.js",
+    "controllerIsActive": true,
+    "activeState": "activated",
+    "installing": false,
+    "waiting": false,
+    "cacheNames": [
+      "gym-tracker-v2.8.6"
+    ],
+    "ownedDraft": null,
+    "legacyDraft": null,
+    "backup": null,
+    "sessionVisible": false
+  },
+  "application": {
+    "ownerId": null,
+    "visibleViews": [
+      "auth-view"
+    ],
+    "resume": {
+      "exists": true,
+      "hidden": true,
+      "disabled": false,
+      "rects": 0
+    },
+    "routineIds": [
+      ""
+    ],
+    "draftSlots": [],
+    "journalEntries": [],
+    "pendingCount": 0
+  },
+  "readOnly": true,
+  "status": "passed",
+  "completedAt": "2026-11-28T21:17:56.889Z"
+}

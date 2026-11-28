@@ -1,0 +1,197 @@
+{
+  "basis": "Git index buffers before this manifest, no self-reference; historical scripts have an additional .txt suffix with exact bytes retained",
+  "files": [
+    {
+      "path": "README.md",
+      "bytes": 4742,
+      "gitSha256": "fbdb6f3afef145187065bd2f644e335c0d6da3b3a649200fcdc1fade9be05fa6",
+      "originalRawSha256": null,
+      "originalFileName": null,
+      "conversion": "generated repository record"
+    },
+    {
+      "path": "baseline-affa.json",
+      "bytes": 201479,
+      "gitSha256": "f680e0f5c5f294d1d8ccdea0cc0f497cdf24ee35d53b44e64bfd7c3af485bb5d",
+      "originalRawSha256": "f680e0f5c5f294d1d8ccdea0cc0f497cdf24ee35d53b44e64bfd7c3af485bb5d",
+      "originalFileName": null,
+      "conversion": "exact original bytes"
+    },
+    {
+      "path": "baseline-affa.txt",
+      "bytes": 1142,
+      "gitSha256": "1a5c098b88b45c218aa8570692f0d381ec98e9e92c1579166171265f3c722743",
+      "originalRawSha256": "f2730cb16ef8d7d4375a59ed95696aea4e6b6d87a339250b5f684a1b47d4413f",
+      "originalFileName": null,
+      "conversion": "Git text CRLF to LF; BOM retained"
+    },
+    {
+      "path": "candidate-v7.json",
+      "bytes": 85361,
+      "gitSha256": "25c32c084f332b7880928d5d04b7be9f6f97cf1130822edfeb055043528b1b07",
+      "originalRawSha256": "25c32c084f332b7880928d5d04b7be9f6f97cf1130822edfeb055043528b1b07",
+      "originalFileName": null,
+      "conversion": "exact original bytes"
+    },
+    {
+      "path": "candidate-v7.txt",
+      "bytes": 1136,
+      "gitSha256": "38d04d6ed49104ad091f14c227ccd5646fdff15ee127f4cbe7381f02d568f771",
+      "originalRawSha256": "80dd19a11866d3e1d9b908c7ba911b2f3a2d411faa3712ab7780694a062944ec",
+      "originalFileName": null,
+      "conversion": "Git text CRLF to LF; BOM retained"
+    },
+    {
+      "path": "combined-focused.json",
+      "bytes": 44507,
+      "gitSha256": "e9ef1aac512239b53f7ced9e9354dbf135fd824fe7cf15cebb5e900c001fc789",
+      "originalRawSha256": "e9ef1aac512239b53f7ced9e9354dbf135fd824fe7cf15cebb5e900c001fc789",
+      "originalFileName": null,
+      "conversion": "exact original bytes"
+    },
+    {
+      "path": "combined-focused.txt",
+      "bytes": 41836,
+      "gitSha256": "8cd94131a9993ef3569a54ba01f867b10593c5d208b33bbe739a4547fd7c51e1",
+      "originalRawSha256": "4ae778d5333f65903272e5a93752767b24c5f89a36513c9ee9b6d264e1678add",
+      "originalFileName": null,
+      "conversion": "Git text CRLF to LF; BOM retained"
+    },
+    {
+      "path": "comparison-affa-v7.json",
+      "bytes": 183402,
+      "gitSha256": "d798b7090796ad2f43dd63580ee9d272f833262570ed98d0b89ebdd1c8497c41",
+      "originalRawSha256": "d798b7090796ad2f43dd63580ee9d272f833262570ed98d0b89ebdd1c8497c41",
+      "originalFileName": null,
+      "conversion": "exact original bytes"
+    },
+    {
+      "path": "comparison-affa-v7.txt",
+      "bytes": 509,
+      "gitSha256": "0e764f190e9ba5d07e1277f3d6c152468d855c5b1b0b7c30cb4151c0373b6147",
+      "originalRawSha256": "52efc5c56edd3916541c831035f5164a2f4d4bdbf3b5dd46f627c8782355db77",
+      "originalFileName": null,
+      "conversion": "Git text CRLF to LF; BOM retained"
+    },
+    {
+      "path": "composition-preparation.json",
+      "bytes": 541,
+      "gitSha256": "9690bb54ef812b40f1150c65ffb2f603c0fca2ece27ddef006a6511cb424f27b",
+      "originalRawSha256": "9690bb54ef812b40f1150c65ffb2f603c0fca2ece27ddef006a6511cb424f27b",
+      "originalFileName": null,
+      "conversion": "exact original bytes"
+    },
+    {
+      "path": "first-focused.json",
+      "bytes": 36986,
+      "gitSha256": "50dd74e8c92bf84ef4a08d46421fee9e1e6d5e1c77ae065111cf684c3f5f223a",
+      "originalRawSha256": "50dd74e8c92bf84ef4a08d46421fee9e1e6d5e1c77ae065111cf684c3f5f223a",
+      "originalFileName": null,
+      "conversion": "exact original bytes"
+    },
+    {
+      "path": "first-focused.txt",
+      "bytes": 2803,
+      "gitSha256": "b2e77fb1672503ae6e448eac27ec6e08c225b94259714518b7e5b5645c784c36",
+      "originalRawSha256": "67b980650063c67aeebe96acd7677816e4b763a187647d10c1ff2d0f68fb2f56",
+      "originalFileName": null,
+      "conversion": "Git text CRLF to LF; BOM retained"
+    },
+    {
+      "path": "first-full-0900-gate-state.json",
+      "bytes": 549,
+      "gitSha256": "9a1fb5f411319a05e7e1c25922d9a3a10e95f719d7a77d3b2d9c6b87bcfbbcbc",
+      "originalRawSha256": "147fe6d1f8f3a5510ea3f5e886a617eb820e126162974c357a86a9e46b8cd5a7",
+      "originalFileName": null,
+      "conversion": "Git text CRLF to LF; BOM retained"
+    },
+    {
+      "path": "first-full-0900-lint-failed.txt",
+      "bytes": 13050,
+      "gitSha256": "18d8741c82db738a45db1b783cacc8219419d86bb28386d3f95ae4432bd25948",
+      "originalRawSha256": "36bccca25383e4e119d0ba82364381fd8d196ce6b803dbee89e90a35f3cd80de",
+      "originalFileName": null,
+      "conversion": "Git text CRLF to LF, trailing blank EOF removed in canonical copy; original raw retained"
+    },
+    {
+      "path": "freshness-notice-focused.json",
+      "bytes": 40250,
+      "gitSha256": "0ccc2fcd53522c856492da673232b12ed2bb40fc00d872f27969021b5fae1eb6",
+      "originalRawSha256": "0ccc2fcd53522c856492da673232b12ed2bb40fc00d872f27969021b5fae1eb6",
+      "originalFileName": null,
+      "conversion": "exact original bytes"
+    },
+    {
+      "path": "freshness-notice-focused.txt",
+      "bytes": 40619,
+      "gitSha256": "93b7611d4c9180214122825c75e2630984477e3f33de3de14879a08524a6c896",
+      "originalRawSha256": "6e5f1994689a697f4dbc6828b7f9ebecffd852773b51fd8548e2c0a99cbaf7fa",
+      "originalFileName": null,
+      "conversion": "Git text CRLF to LF; BOM retained"
+    },
+    {
+      "path": "idle-retained-repair.json",
+      "bytes": 25229,
+      "gitSha256": "ea3352ab387b117a056f9ad6ef64830caaab151d4001c0fa45d7e23143bb3300",
+      "originalRawSha256": "ea3352ab387b117a056f9ad6ef64830caaab151d4001c0fa45d7e23143bb3300",
+      "originalFileName": null,
+      "conversion": "exact original bytes"
+    },
+    {
+      "path": "idle-retained-repair.txt",
+      "bytes": 1052,
+      "gitSha256": "572355de975e46b5928d145b86cceb1b9c8aa322c6b5f94c1b8614db12c285b9",
+      "originalRawSha256": "dd1ea6e0bb9bdf03c3b0c0f278193489964d5304a34fe32a0e968cf705104938",
+      "originalFileName": null,
+      "conversion": "Git text CRLF to LF; BOM retained"
+    },
+    {
+      "path": "lint-v7.txt",
+      "bytes": 69,
+      "gitSha256": "c6b3446a873ec29d25179c417bf533683d776b14fa87ff68b770bcfa3112a94b",
+      "originalRawSha256": "5781e5bca89dc89ce4b92a561b8b0927d60d96fd4835698e0ae2a9ceece520a3",
+      "originalFileName": null,
+      "conversion": "Git text CRLF to LF, trailing blank EOF removed in canonical copy; original raw retained"
+    },
+    {
+      "path": "memory-repair-probe.json",
+      "bytes": 25197,
+      "gitSha256": "31bdcd96f8b5a082d2ca2990b53f0160cce728bc83e6befd4e57b68ce1d04128",
+      "originalRawSha256": "31bdcd96f8b5a082d2ca2990b53f0160cce728bc83e6befd4e57b68ce1d04128",
+      "originalFileName": null,
+      "conversion": "exact original bytes"
+    },
+    {
+      "path": "memory-repair-probe.txt",
+      "bytes": 2901,
+      "gitSha256": "19c08b8e477b1f26cd58639d4420569946f0ee7fb8e921b85e85fc88bccabd8d",
+      "originalRawSha256": "98ee0391705d6a20db1f9199985c02896d95d308c972549aa675aa0088a27149",
+      "originalFileName": null,
+      "conversion": "Git text CRLF to LF; BOM retained"
+    },
+    {
+      "path": "original-byte-manifest.json",
+      "bytes": 3730,
+      "gitSha256": "e4ede2c782a181a8b9b723c28383b1eb4d08504544159639339ead7f490d18a2",
+      "originalRawSha256": null,
+      "originalFileName": null,
+      "conversion": "generated repository record"
+    },
+    {
+      "path": "release-write-v7.txt",
+      "bytes": 126,
+      "gitSha256": "69d45b236d9a910ec003d27db442fa75b2123f2ba1509f8b642537f009ced855",
+      "originalRawSha256": "d3792d80e52b54db8682dc5b8cf81f29016e94628d3284f144cb10ced12879cf",
+      "originalFileName": null,
+      "conversion": "Git text CRLF to LF; BOM retained"
+    },
+    {
+      "path": "source-manifest.json",
+      "bytes": 31460,
+      "gitSha256": "43275bb7004739b9f5fb3c079762196c9d2301225cdddfb213ef5d94e92563c2",
+      "originalRawSha256": null,
+      "originalFileName": null,
+      "conversion": "generated repository record"
+    }
+  ]
+}

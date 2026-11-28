@@ -1,7 +1,17 @@
 # Read-Optimized Weekly Consistency Plan
 
-Last reviewed: November 20, 2026
+Last reviewed: November 28, 2026
 Status: Partial on published `main`; additional implementation exists locally and is not merged
+
+November28: the [current-main candidate ledger](../Validation%20Evidence/2026-11-28-objective3-affa-integration/)
+compares actual published v2.8.6/affa033 modules with v2.8.7 candidate source using identical fixtures.
+It records 5-to-2 weekly query cycles and zero fresh incremental session reads. Final checks, two exact-SHA
+reviews and publication remain open. The v2.8.3 baseline references below describe original planning.
+
+Historical November 27 renewal: the [local integration record](daily-hub-snapshot-integration.md) contains the actual-app
+comparison against immutable V3/maintenance checkpoint `353d569`, native Chromium offline/restart evidence,
+and remaining integration/review gates. The older 660/902 and stabilization/preparation descriptions below
+remain historical; they are not the provenance of the renewed measurement or a claim of delivery.
 
 ## Purpose
 

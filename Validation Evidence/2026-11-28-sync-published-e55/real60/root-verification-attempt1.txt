@@ -1,0 +1,23 @@
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
++ actual - expected
+
++ 1795899223581
+- [
+-   'integer',
+-   '1795899223581'
+- ]
+
+    at file:///C:/tmp/gym-real-qa-bb730af5-c41d-4146-8dc4-9eb18487082f/verify-paired.mjs:19:438 {
+  generatedMessage: true,
+  code: 'ERR_ASSERTION',
+  actual: 1795899223581,
+  expected: [ 'integer', '1795899223581' ],
+  operator: 'strictEqual',
+  diff: 'simple'
+}
+
+Node.js v24.12.0

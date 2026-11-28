@@ -1,0 +1,28 @@
+{
+  "judge":"A",
+  "model":"GPT-6.1-Sol",
+  "reasoningEffort":"xhigh",
+  "head":"ec0db603273014cb09ac748ab9833c88b4c7e97c",
+  "tree":"0eeda68ad75f207a3834ddc8f2e57eb79d7b6903",
+  "verdict":"REQUEST_CHANGES",
+  "sealedPrimaryReport":"C:/tmp/gym-acceptance-a-ec0db60-review.json",
+  "sealedPrimaryReportSha256":"0d2221cd3c062f729704580a4160fcf15f291c67dc687d809003915ad746fb7c",
+  "purpose":"New native confirmation after root explicitly released Chrome; original immutable report is not edited",
+  "finding":"A-03-01",
+  "result":"CONFIRMED_NATIVE",
+  "browser":"Chrome/158.0.8127.36 from existing verified receipt; unchanged sandbox",
+  "details":"Two owned page/module realms use actual LocalFirstCache+DailyHubSnapshotCache, native IndexedDB/localStorage and navigator.locks.request. Only first missing-marker read completions and synthetic server-response completion order are scheduled. Both online results return durable:true/canFinalize:true/sessions1. Both native stores agree on markerB and on snapshot-tokenA, but those two tokens differ. A third new realm restores offline as invalid/generation/sessions0. This independently confirms the local two-instance finding with actual cross-realm Web Locks and native durable stores. No SDK/auth/backend or real user profile used.",
+  "script":"C:/tmp/gym-acceptance-a-ec0db60/scripts/acceptance-a-marker-race-native.mjs",
+  "evidence":"C:/tmp/gym-acceptance-a-ec0db60-marker-native.json",
+  "trace":"C:/tmp/gym-acceptance-a-ec0db60-marker-native-trace.json",
+  "successfulProbeCleanupErrors":[],
+  "preservedHarnessFailure":{
+    "source":"C:/tmp/gym-acceptance-a-ec0db60-marker-native-attempt1.mjs",
+    "log":"C:/tmp/gym-acceptance-a-ec0db60-marker-native-attempt1.txt",
+    "cause":"Own fixture server wrote200 headers before an awaited read, then attempted404 on missing favicon. Only server read/header ordering corrected; no product criteria changed.",
+    "remainingOwnProfile":"C:/Users/Fran/AppData/Local/Temp/gym-smoke-acceptance-a-marker-e6jNhG",
+    "deletion":"Automatic approval review rejected recursive cleanup with reason blocked by policy. The target is preserved; no alternate or indirect deletion attempted."
+  },
+  "cleanup":"Native attempt2 completed exit0 and cleanupErrors[]. Final process query returned zero own Chrome processes. Only attempt1 own Temp profile remains; attempt2 profile removed by normal owned lifecycle. Loopback server closed, no real service/browser/profile access. Slot released to root.",
+  "independence":"No current B findings/verdict inspected. Additional own native probe is untracked; tracked source remains clean at H. No fix implemented."
+}

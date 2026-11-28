@@ -1,0 +1,3617 @@
+{
+  "status": "passed",
+  "runId": "5c723225-d606-45ec-92b1-d383e812bd7d",
+  "syntheticDataOnly": true,
+  "liveBackend": false,
+  "physicalDevice": false,
+  "checkoutSha": "66d35c44d61ee1c9dc3a01082ddf3cf5014a8717",
+  "source": "current checkout plus explicitly recorded working-tree changes; source hashes identify measured modules",
+  "sourceChanges": [
+    " M release.json"
+  ],
+  "fixtureAdaptations": [
+    "Import map replaces only Firebase SDK with repository mocks",
+    "Chart and fonts isolated from external network",
+    "Worker URL list/release hashes include fixture SDK/bootstrap; candidate app and utility module bytes unchanged",
+    "Synthetic auth/backend seed is explicitly specified per owned process; Firebase authentication persistence is not tested"
+  ],
+  "storage": "Native Chromium IndexedDB + localStorage; full owned browser process restart with same isolated profile",
+  "nodeVersion": "v24.12.0",
+  "startedAt": "2026-11-27T17:46:33.345Z",
+  "scenarios": [
+    {
+      "name": "fresh-online-nonempty",
+      "state": {
+        "online": true,
+        "owner": "browser-snapshot-A",
+        "startupConfig": {
+          "owner": "browser-snapshot-A",
+          "count": 2
+        },
+        "storedStartupConfig": null,
+        "nextStartConfig": null,
+        "monthCount": "2",
+        "weeklyProgress": "2/3",
+        "status": "Datos del 27/11/2026, 18:46:35.",
+        "fetchedAt": "2026-11-27T17:46:35.555Z",
+        "cacheState": "fresh",
+        "limited": false,
+        "preferences": {
+          "weeklyTargetDays": 3,
+          "weeklyTargetBaselineSessions": 3,
+          "weeklyTargetsByWeek": {},
+          "weeklyOutcomesByWeek": {
+            "2025-11-24": {
+              "targetSessions": 3,
+              "targetDays": 3,
+              "sessionCount": 0,
+              "activeSessions": 0,
+              "activeDays": 0,
+              "met": false,
+              "lockedAtIso": "2026-11-20T12:00:00.000Z"
+            },
+            "2025-12-01": {
+              "targetSessions": 3,
+              "targetDays": 3,
+              "sessionCount": 0,
+              "activeSessions": 0,
+              "activeDays": 0,
+              "met": false,
+              "lockedAtIso": "2026-11-20T12:00:00.000Z"
+            },
+            "2025-12-08": {
+              "targetSessions": 3,
+              "targetDays": 3,
+              "sessionCount": 0,
+              "activeSessions": 0,
+              "activeDays": 0,
+              "met": false,
+              "lockedAtIso": "2026-11-20T12:00:00.000Z"
+            },
+            "2025-12-15": {
+              "targetSessions": 3,
+              "targetDays": 3,
+              "sessionCount": 0,
+              "activeSessions": 0,
+              "activeDays": 0,
+              "met": false,
+              "lockedAtIso": "2026-11-20T12:00:00.000Z"
+            },
+            "2025-12-22": {
+              "targetSessions": 3,
+              "targetDays": 3,
+              "sessionCount": 0,
+              "activeSessions": 0,
+              "activeDays": 0,
+              "met": false,
+              "lockedAtIso": "2026-11-20T12:00:00.000Z"
+            },
+            "2025-12-29": {
+              "targetSessions": 3,
+              "targetDays": 3,
+              "sessionCount": 0,
+              "activeSessions": 0,
+              "activeDays": 0,
+              "met": false,
+              "lockedAtIso": "2026-11-20T12:00:00.000Z"
+            },
+            "2026-01-05": {
+              "targetSessions": 3,
+              "targetDays": 3,
+              "sessionCount": 0,
+              "activeSessions": 0,
+              "activeDays": 0,
+              "met": false,
+              "lockedAtIso": "2026-11-20T12:00:00.000Z"
+            },
+            "2026-01-12": {
+              "targetSessions": 3,
+              "targetDays": 3,
+              "sessionCount": 0,
+              "activeSessions": 0,
+              "activeDays": 0,
+              "met": false,
+              "lockedAtIso": "2026-11-20T12:00:00.000Z"
+            },
+            "2026-01-19": {
+              "targetSessions": 3,
+              "targetDays": 3,
+              "sessionCount": 0,
+              "activeSessions": 0,
+              "activeDays": 0,
+              "met": false,
+              "lockedAtIso": "2026-11-20T12:00:00.000Z"
+            },
+            "2026-01-26": {
+              "targetSessions": 3,
+              "targetDays": 3,
+              "sessionCount": 0,
+              "activeSessions": 0,
+              "activeDays": 0,
+              "met": false,
+              "lockedAtIso": "2026-11-20T12:00:00.000Z"
+            },
+            "2026-02-02": {
+              "targetSessions": 3,
+              "targetDays": 3,
+              "sessionCount": 0,
+              "activeSessions": 0,
+              "activeDays": 0,
+              "met": false,
+              "lockedAtIso": "2026-11-20T12:00:00.000Z"
+            },
+            "2026-02-09": {
+              "targetSessions": 3,
+              "targetDays": 3,
+              "sessionCount": 0,
+              "activeSessions": 0,
+              "activeDays": 0,
+              "met": false,
+              "lockedAtIso": "2026-11-20T12:00:00.000Z"
+            },
+            "2026-02-16": {
+              "targetSessions": 3,
+              "targetDays": 3,
+              "sessionCount": 0,
+              "activeSessions": 0,
+              "activeDays": 0,
+              "met": false,
+              "lockedAtIso": "2026-11-20T12:00:00.000Z"
+            },
+            "2026-02-23": {
+              "targetSessions": 3,
+              "targetDays": 3,
+              "sessionCount": 0,
+              "activeSessions": 0,
+              "activeDays": 0,
+              "met": false,
+              "lockedAtIso": "2026-11-20T12:00:00.000Z"
+            },
+            "2026-03-02": {
+              "targetSessions": 3,
+              "targetDays": 3,
+              "sessionCount": 0,
+              "activeSessions": 0,
+              "activeDays": 0,
+              "met": false,
+              "lockedAtIso": "2026-11-20T12:00:00.000Z"
+            },
+            "2026-03-09": {
+              "targetSessions": 3,
+              "targetDays": 3,
+              "sessionCount": 0,
+              "activeSessions": 0,
+              "activeDays": 0,
+              "met": false,
+              "lockedAtIso": "2026-11-20T12:00:00.000Z"
+            },
+            "2026-03-16": {
+              "targetSessions": 3,
+              "targetDays": 3,
+              "sessionCount": 0,
+              "activeSessions": 0,
+              "activeDays": 0,
+              "met": false,
+              "lockedAtIso": "2026-11-20T12:00:00.000Z"
+            },
+            "2026-03-23": {
+              "targetSessions": 3,
+              "targetDays": 3,
+              "sessionCount": 0,
+              "activeSessions": 0,
+              "activeDays": 0,
+              "met": false,
+              "lockedAtIso": "2026-11-20T12:00:00.000Z"
+            },
+            "2026-03-30": {
+              "targetSessions": 3,
+              "targetDays": 3,
+              "sessionCount": 0,
+              "activeSessions": 0,
+              "activeDays": 0,
+              "met": false,
+              "lockedAtIso": "2026-11-20T12:00:00.000Z"
+            },
+            "2026-04-06": {
+              "targetSessions": 3,
+              "targetDays": 3,
+              "sessionCount": 0,
+              "activeSessions": 0,
+              "activeDays": 0,
+              "met": false,
+              "lockedAtIso": "2026-11-20T12:00:00.000Z"
+            },
+            "2026-04-13": {
+              "targetSessions": 3,
+              "targetDays": 3,
+              "sessionCount": 0,
+              "activeSessions": 0,
+              "activeDays": 0,
+              "met": false,
+              "lockedAtIso": "2026-11-20T12:00:00.000Z"
+            },
+            "2026-04-20": {
+              "targetSessions": 3,
+              "targetDays": 3,
+              "sessionCount": 0,
+              "activeSessions": 0,
+              "activeDays": 0,
+              "met": false,
+              "lockedAtIso": "2026-11-20T12:00:00.000Z"
+            },
+            "2026-04-27": {
+              "targetSessions": 3,
+              "targetDays": 3,
+              "sessionCount": 0,
+              "activeSessions": 0,
+              "activeDays": 0,
+              "met": false,
+              "lockedAtIso": "2026-11-20T12:00:00.000Z"
+            },
+            "2026-05-04": {
+              "targetSessions": 3,
+              "targetDays": 3,
+              "sessionCount": 0,
+              "activeSessions": 0,
+              "activeDays": 0,
+              "met": false,
+              "lockedAtIso": "2026-11-20T12:00:00.000Z"
+            },
+            "2026-05-11": {
+              "targetSessions": 3,
+              "targetDays": 3,
+              "sessionCount": 0,
+              "activeSessions": 0,
+              "activeDays": 0,
+              "met": false,
+              "lockedAtIso": "2026-11-20T12:00:00.000Z"
+            },
+            "2026-05-18": {
+              "targetSessions": 3,
+              "targetDays": 3,
+              "sessionCount": 0,
+              "activeSessions": 0,
+              "activeDays": 0,
+              "met": false,
+              "lockedAtIso": "2026-11-20T12:00:00.000Z"
+            },
+            "2026-05-25": {
+              "targetSessions": 3,
+              "targetDays": 3,
+              "sessionCount": 0,
+              "activeSessions": 0,
+              "activeDays": 0,
+              "met": false,
+              "lockedAtIso": "2026-11-20T12:00:00.000Z"
+            },
+            "2026-06-01": {
+              "targetSessions": 3,
+              "targetDays": 3,
+              "sessionCount": 0,
+              "activeSessions": 0,
+              "activeDays": 0,
+              "met": false,
+              "lockedAtIso": "2026-11-20T12:00:00.000Z"
+            },
+            "2026-06-08": {
+              "targetSessions": 3,
+              "targetDays": 3,
+              "sessionCount": 0,
+              "activeSessions": 0,
+              "activeDays": 0,
+              "met": false,
+              "lockedAtIso": "2026-11-20T12:00:00.000Z"
+            },
+            "2026-06-15": {
+              "targetSessions": 3,
+              "targetDays": 3,
+              "sessionCount": 0,
+              "activeSessions": 0,
+              "activeDays": 0,
+              "met": false,
+              "lockedAtIso": "2026-11-20T12:00:00.000Z"
+            },
+            "2026-06-22": {
+              "targetSessions": 3,
+              "targetDays": 3,
+              "sessionCount": 0,
+              "activeSessions": 0,
+              "activeDays": 0,
+              "met": false,
+              "lockedAtIso": "2026-11-20T12:00:00.000Z"
+            },
+            "2026-06-29": {
+              "targetSessions": 3,
+              "targetDays": 3,
+              "sessionCount": 0,
+              "activeSessions": 0,
+              "activeDays": 0,
+              "met": false,
+              "lockedAtIso": "2026-11-20T12:00:00.000Z"
+            },
+            "2026-07-06": {
+              "targetSessions": 3,
+              "targetDays": 3,
+              "sessionCount": 0,
+              "activeSessions": 0,
+              "activeDays": 0,
+              "met": false,
+              "lockedAtIso": "2026-11-20T12:00:00.000Z"
+            },
+            "2026-07-13": {
+              "targetSessions": 3,
+              "targetDays": 3,
+              "sessionCount": 0,
+              "activeSessions": 0,
+              "activeDays": 0,
+              "met": false,
+              "lockedAtIso": "2026-11-20T12:00:00.000Z"
+            },
+            "2026-07-20": {
+              "targetSessions": 3,
+              "targetDays": 3,
+              "sessionCount": 0,
+              "activeSessions": 0,
+              "activeDays": 0,
+              "met": false,
+              "lockedAtIso": "2026-11-20T12:00:00.000Z"
+            },
+            "2026-07-27": {
+              "targetSessions": 3,
+              "targetDays": 3,
+              "sessionCount": 0,
+              "activeSessions": 0,
+              "activeDays": 0,
+              "met": false,
+              "lockedAtIso": "2026-11-20T12:00:00.000Z"
+            },
+            "2026-08-03": {
+              "targetSessions": 3,
+              "targetDays": 3,
+              "sessionCount": 0,
+              "activeSessions": 0,
+              "activeDays": 0,
+              "met": false,
+              "lockedAtIso": "2026-11-20T12:00:00.000Z"
+            },
+            "2026-08-10": {
+              "targetSessions": 3,
+              "targetDays": 3,
+              "sessionCount": 0,
+              "activeSessions": 0,
+              "activeDays": 0,
+              "met": false,
+              "lockedAtIso": "2026-11-20T12:00:00.000Z"
+            },
+            "2026-08-17": {
+              "targetSessions": 3,
+              "targetDays": 3,
+              "sessionCount": 0,
+              "activeSessions": 0,
+              "activeDays": 0,
+              "met": false,
+              "lockedAtIso": "2026-11-20T12:00:00.000Z"
+            },
+            "2026-08-24": {
+              "targetSessions": 3,
+              "targetDays": 3,
+              "sessionCount": 0,
+              "activeSessions": 0,
+              "activeDays": 0,
+              "met": false,
+              "lockedAtIso": "2026-11-20T12:00:00.000Z"
+            },
+            "2026-08-31": {
+              "targetSessions": 3,
+              "targetDays": 3,
+              "sessionCount": 0,
+              "activeSessions": 0,
+              "activeDays": 0,
+              "met": false,
+              "lockedAtIso": "2026-11-20T12:00:00.000Z"
+            },
+            "2026-09-07": {
+              "targetSessions": 3,
+              "targetDays": 3,
+              "sessionCount": 0,
+              "activeSessions": 0,
+              "activeDays": 0,
+              "met": false,
+              "lockedAtIso": "2026-11-20T12:00:00.000Z"
+            },
+            "2026-09-14": {
+              "targetSessions": 3,
+              "targetDays": 3,
+              "sessionCount": 0,
+              "activeSessions": 0,
+              "activeDays": 0,
+              "met": false,
+              "lockedAtIso": "2026-11-20T12:00:00.000Z"
+            },
+            "2026-09-21": {
+              "targetSessions": 3,
+              "targetDays": 3,
+              "sessionCount": 0,
+              "activeSessions": 0,
+              "activeDays": 0,
+              "met": false,
+              "lockedAtIso": "2026-11-20T12:00:00.000Z"
+            },
+            "2026-09-28": {
+              "targetSessions": 3,
+              "targetDays": 3,
+              "sessionCount": 0,
+              "activeSessions": 0,
+              "activeDays": 0,
+              "met": false,
+              "lockedAtIso": "2026-11-20T12:00:00.000Z"
+            },
+            "2026-10-05": {
+              "targetSessions": 3,
+              "targetDays": 3,
+              "sessionCount": 0,
+              "activeSessions": 0,
+              "activeDays": 0,
+              "met": false,
+              "lockedAtIso": "2026-11-20T12:00:00.000Z"
+            },
+            "2026-10-12": {
+              "targetSessions": 3,
+              "targetDays": 3,
+              "sessionCount": 0,
+              "activeSessions": 0,
+              "activeDays": 0,
+              "met": false,
+              "lockedAtIso": "2026-11-20T12:00:00.000Z"
+            },
+            "2026-10-19": {
+              "targetSessions": 3,
+              "targetDays": 3,
+              "sessionCount": 0,
+              "activeSessions": 0,
+              "activeDays": 0,
+              "met": false,
+              "lockedAtIso": "2026-11-20T12:00:00.000Z"
+            },
+            "2026-10-26": {
+              "targetSessions": 3,
+              "targetDays": 3,
+              "sessionCount": 0,
+              "activeSessions": 0,
+              "activeDays": 0,
+              "met": false,
+              "lockedAtIso": "2026-11-20T12:00:00.000Z"
+            },
+            "2026-11-02": {
+              "targetSessions": 3,
+              "targetDays": 3,
+              "sessionCount": 0,
+              "activeSessions": 0,
+              "activeDays": 0,
+              "met": false,
+              "lockedAtIso": "2026-11-20T12:00:00.000Z"
+            },
+            "2026-11-09": {
+              "targetSessions": 3,
+              "targetDays": 3,
+              "sessionCount": 0,
+              "activeSessions": 0,
+              "activeDays": 0,
+              "met": false,
+              "lockedAtIso": "2026-11-20T12:00:00.000Z"
+            }
+          },
+          "weeklyTargetSessions": 3,
+          "preferencesRevision": 1,
+          "schemaVersion": 3
+        },
+        "reads": [
+          {
+            "kind": "document",
+            "path": "users/browser-snapshot-A/app_data/user_preferences",
+            "limit": null,
+            "online": true,
+            "weekly": false,
+            "latest": false,
+            "at": "2026-11-27T17:46:35.521Z",
+            "returnedDocuments": 1
+          },
+          {
+            "kind": "server-document",
+            "path": "runtime_config/sync_protocol",
+            "limit": null,
+            "online": true,
+            "weekly": false,
+            "latest": false,
+            "at": "2026-11-27T17:46:35.553Z",
+            "returnedDocuments": 1
+          },
+          {
+            "kind": "transaction-document",
+            "path": "runtime_config/sync_protocol",
+            "limit": null,
+            "online": true,
+            "weekly": false,
+            "latest": false,
+            "at": "2026-11-27T17:46:35.554Z",
+            "returnedDocuments": 1
+          },
+          {
+            "kind": "transaction-document",
+            "path": "users/browser-snapshot-A/app_data/sync_protocol",
+            "limit": null,
+            "online": true,
+            "weekly": false,
+            "latest": false,
+            "at": "2026-11-27T17:46:35.554Z",
+            "returnedDocuments": 1
+          },
+          {
+            "kind": "transaction-document",
+            "path": "users/browser-snapshot-A/app_data/session_revision",
+            "limit": null,
+            "online": true,
+            "weekly": false,
+            "latest": false,
+            "at": "2026-11-27T17:46:35.554Z",
+            "returnedDocuments": 1
+          },
+          {
+            "kind": "document",
+            "path": "users/browser-snapshot-A/app_data/session_revision",
+            "limit": null,
+            "online": true,
+            "weekly": false,
+            "latest": false,
+            "at": "2026-11-27T17:46:35.554Z",
+            "returnedDocuments": 1
+          },
+          {
+            "kind": "query",
+            "path": "users/browser-snapshot-A/sesiones_entrenamiento",
+            "limit": 1501,
+            "online": true,
+            "weekly": true,
+            "latest": false,
+            "at": "2026-11-27T17:46:35.554Z",
+            "returnedDocuments": 2
+          },
+          {
+            "kind": "document",
+            "path": "users/browser-snapshot-A/app_data/session_revision",
+            "limit": null,
+            "online": true,
+            "weekly": false,
+            "latest": false,
+            "at": "2026-11-27T17:46:35.555Z",
+            "returnedDocuments": 1
+          },
+          {
+            "kind": "transaction-document",
+            "path": "users/browser-snapshot-A/app_data/user_preferences",
+            "limit": null,
+            "online": true,
+            "weekly": false,
+            "latest": false,
+            "at": "2026-11-27T17:46:35.584Z",
+            "returnedDocuments": 1
+          },
+          {
+            "kind": "transaction-document",
+            "path": "users/browser-snapshot-A/app_data/session_revision",
+            "limit": null,
+            "online": true,
+            "weekly": false,
+            "latest": false,
+            "at": "2026-11-27T17:46:35.585Z",
+            "returnedDocuments": 1
+          },
+          {
+            "kind": "transaction-document",
+            "path": "users/browser-snapshot-A/app_data/sync_protocol",
+            "limit": null,
+            "online": true,
+            "weekly": false,
+            "latest": false,
+            "at": "2026-11-27T17:46:35.585Z",
+            "returnedDocuments": 1
+          },
+          {
+            "kind": "transaction-document",
+            "path": "runtime_config/sync_protocol",
+            "limit": null,
+            "online": true,
+            "weekly": false,
+            "latest": false,
+            "at": "2026-11-27T17:46:35.585Z",
+            "returnedDocuments": 1
+          },
+          {
+            "kind": "query",
+            "path": "users/browser-snapshot-A/routines",
+            "limit": null,
+            "online": true,
+            "weekly": false,
+            "latest": false,
+            "at": "2026-11-27T17:46:35.601Z",
+            "returnedDocuments": 1
+          },
+          {
+            "kind": "query",
+            "path": "users/browser-snapshot-A/sesiones_entrenamiento",
+            "limit": 200,
+            "online": true,
+            "weekly": false,
+            "latest": false,
+            "at": "2026-11-27T17:46:35.636Z",
+            "returnedDocuments": 2
+          },
+          {
+            "kind": "query",
+            "path": "users/browser-snapshot-A/sesiones_entrenamiento",
+            "limit": 10,
+            "online": true,
+            "weekly": false,
+            "latest": false,
+            "at": "2026-11-27T17:46:36.049Z",
+            "returnedDocuments": 2
+          },
+          {
+            "kind": "query",
+            "path": "users/browser-snapshot-A/sesiones_entrenamiento",
+            "limit": 1501,
+            "online": true,
+            "weekly": false,
+            "latest": false,
+            "at": "2026-11-27T17:46:36.050Z",
+            "returnedDocuments": 2
+          }
+        ],
+        "serviceWorker": "http://127.0.0.1:49391/sw.js"
+      }
+    },
+    {
+      "name": "fresh-repeated-presentation",
+      "state": {
+        "online": true,
+        "owner": "browser-snapshot-A",
+        "startupConfig": {
+          "owner": "browser-snapshot-A",
+          "count": 2
+        },
+        "storedStartupConfig": null,
+        "nextStartConfig": null,
+        "monthCount": "2",
+        "weeklyProgress": "2/3",
+        "status": "Datos del 27/11/2026, 18:46:35.",
+        "fetchedAt": "2026-11-27T17:46:35.555Z",
+        "cacheState": "fresh",
+        "limited": false,
+        "preferences": {
+          "weeklyTargetDays": 3,
+          "weeklyTargetBaselineSessions": 3,
+          "weeklyTargetsByWeek": {},
+          "weeklyOutcomesByWeek": {
+            "2025-11-24": {
+              "targetSessions": 3,
+              "targetDays": 3,
+              "sessionCount": 0,
+              "activeSessions": 0,
+              "activeDays": 0,
+              "met": false,
+              "lockedAtIso": "2026-11-20T12:00:00.000Z"
+            },
+            "2025-12-01": {
+              "targetSessions": 3,
+              "targetDays": 3,
+              "sessionCount": 0,
+              "activeSessions": 0,
+              "activeDays": 0,
+              "met": false,
+              "lockedAtIso": "2026-11-20T12:00:00.000Z"
+            },
+            "2025-12-08": {
+              "targetSessions": 3,
+              "targetDays": 3,
+              "sessionCount": 0,
+              "activeSessions": 0,
+              "activeDays": 0,
+              "met": false,
+              "lockedAtIso": "2026-11-20T12:00:00.000Z"
+            },
+            "2025-12-15": {
+              "targetSessions": 3,
+              "targetDays": 3,
+              "sessionCount": 0,
+              "activeSessions": 0,
+              "activeDays": 0,
+              "met": false,
+              "lockedAtIso": "2026-11-20T12:00:00.000Z"
+            },
+            "2025-12-22": {
+              "targetSessions": 3,
+              "targetDays": 3,
+              "sessionCount": 0,
+              "activeSessions": 0,
+              "activeDays": 0,
+              "met": false,
+              "lockedAtIso": "2026-11-20T12:00:00.000Z"
+            },
+            "2025-12-29": {
+              "targetSessions": 3,
+              "targetDays": 3,
+              "sessionCount": 0,
+              "activeSessions": 0,
+              "activeDays": 0,
+              "met": false,
+              "lockedAtIso": "2026-11-20T12:00:00.000Z"
+            },
+            "2026-01-05": {
+              "targetSessions": 3,
+              "targetDays": 3,
+              "sessionCount": 0,
+              "activeSessions": 0,
+              "activeDays": 0,
+              "met": false,
+              "lockedAtIso": "2026-11-20T12:00:00.000Z"
+            },
+            "2026-01-12": {
+              "targetSessions": 3,
+              "targetDays": 3,
+              "sessionCount": 0,
+              "activeSessions": 0,
+              "activeDays": 0,
+              "met": false,
+              "lockedAtIso": "2026-11-20T12:00:00.000Z"
+            },
+            "2026-01-19": {
+              "targetSessions": 3,
+              "targetDays": 3,
+              "sessionCount": 0,
+              "activeSessions": 0,
+              "activeDays": 0,
+              "met": false,
+              "lockedAtIso": "2026-11-20T12:00:00.000Z"
+            },
+            "2026-01-26": {
+              "targetSessions": 3,
+              "targetDays": 3,
+              "sessionCount": 0,
+              "activeSessions": 0,
+              "activeDays": 0,
+              "met": false,
+              "lockedAtIso": "2026-11-20T12:00:00.000Z"
+            },
+            "2026-02-02": {
+              "targetSessions": 3,
+              "targetDays": 3,
+              "sessionCount": 0,
+              "activeSessions": 0,
+              "activeDays": 0,
+              "met": false,
+              "lockedAtIso": "2026-11-20T12:00:00.000Z"
+            },
+            "2026-02-09": {
+              "targetSessions": 3,
+              "targetDays": 3,
+              "sessionCount": 0,
+              "activeSessions": 0,
+              "activeDays": 0,
+              "met": false,
+              "lockedAtIso": "2026-11-20T12:00:00.000Z"
+            },
+            "2026-02-16": {
+              "targetSessions": 3,
+              "targetDays": 3,
+              "sessionCount": 0,
+              "activeSessions": 0,
+              "activeDays": 0,
+              "met": false,
+              "lockedAtIso": "2026-11-20T12:00:00.000Z"
+            },
+            "2026-02-23": {
+              "targetSessions": 3,
+              "targetDays": 3,
+              "sessionCount": 0,
+              "activeSessions": 0,
+              "activeDays": 0,
+              "met": false,
+              "lockedAtIso": "2026-11-20T12:00:00.000Z"
+            },
+            "2026-03-02": {
+              "targetSessions": 3,
+              "targetDays": 3,
+              "sessionCount": 0,
+              "activeSessions": 0,
+              "activeDays": 0,
+              "met": false,
+              "lockedAtIso": "2026-11-20T12:00:00.000Z"
+            },
+            "2026-03-09": {
+              "targetSessions": 3,
+              "targetDays": 3,
+              "sessionCount": 0,
+              "activeSessions": 0,
+              "activeDays": 0,
+              "met": false,
+              "lockedAtIso": "2026-11-20T12:00:00.000Z"
+            },
+            "2026-03-16": {
+              "targetSessions": 3,
+              "targetDays": 3,
+              "sessionCount": 0,
+              "activeSessions": 0,
+              "activeDays": 0,
+              "met": false,
+              "lockedAtIso": "2026-11-20T12:00:00.000Z"
+            },
+            "2026-03-23": {
+              "targetSessions": 3,
+              "targetDays": 3,
+              "sessionCount": 0,
+              "activeSessions": 0,
+              "activeDays": 0,
+              "met": false,
+              "lockedAtIso": "2026-11-20T12:00:00.000Z"
+            },
+            "2026-03-30": {
+              "targetSessions": 3,
+              "targetDays": 3,
+              "sessionCount": 0,
+              "activeSessions": 0,
+              "activeDays": 0,
+              "met": false,
+              "lockedAtIso": "2026-11-20T12:00:00.000Z"
+            },
+            "2026-04-06": {
+              "targetSessions": 3,
+              "targetDays": 3,
+              "sessionCount": 0,
+              "activeSessions": 0,
+              "activeDays": 0,
+              "met": false,
+              "lockedAtIso": "2026-11-20T12:00:00.000Z"
+            },
+            "2026-04-13": {
+              "targetSessions": 3,
+              "targetDays": 3,
+              "sessionCount": 0,
+              "activeSessions": 0,
+              "activeDays": 0,
+              "met": false,
+              "lockedAtIso": "2026-11-20T12:00:00.000Z"
+            },
+            "2026-04-20": {
+              "targetSessions": 3,
+              "targetDays": 3,
+              "sessionCount": 0,
+              "activeSessions": 0,
+              "activeDays": 0,
+              "met": false,
+              "lockedAtIso": "2026-11-20T12:00:00.000Z"
+            },
+            "2026-04-27": {
+              "targetSessions": 3,
+              "targetDays": 3,
+              "sessionCount": 0,
+              "activeSessions": 0,
+              "activeDays": 0,
+              "met": false,
+              "lockedAtIso": "2026-11-20T12:00:00.000Z"
+            },
+            "2026-05-04": {
+              "targetSessions": 3,
+              "targetDays": 3,
+              "sessionCount": 0,
+              "activeSessions": 0,
+              "activeDays": 0,
+              "met": false,
+              "lockedAtIso": "2026-11-20T12:00:00.000Z"
+            },
+            "2026-05-11": {
+              "targetSessions": 3,
+              "targetDays": 3,
+              "sessionCount": 0,
+              "activeSessions": 0,
+              "activeDays": 0,
+              "met": false,
+              "lockedAtIso": "2026-11-20T12:00:00.000Z"
+            },
+            "2026-05-18": {
+              "targetSessions": 3,
+              "targetDays": 3,
+              "sessionCount": 0,
+              "activeSessions": 0,
+              "activeDays": 0,
+              "met": false,
+              "lockedAtIso": "2026-11-20T12:00:00.000Z"
+            },
+            "2026-05-25": {
+              "targetSessions": 3,
+              "targetDays": 3,
+              "sessionCount": 0,
+              "activeSessions": 0,
+              "activeDays": 0,
+              "met": false,
+              "lockedAtIso": "2026-11-20T12:00:00.000Z"
+            },
+            "2026-06-01": {
+              "targetSessions": 3,
+              "targetDays": 3,
+              "sessionCount": 0,
+              "activeSessions": 0,
+              "activeDays": 0,
+              "met": false,
+              "lockedAtIso": "2026-11-20T12:00:00.000Z"
+            },
+            "2026-06-08": {
+              "targetSessions": 3,
+              "targetDays": 3,
+              "sessionCount": 0,
+              "activeSessions": 0,
+              "activeDays": 0,
+              "met": false,
+              "lockedAtIso": "2026-11-20T12:00:00.000Z"
+            },
+            "2026-06-15": {
+              "targetSessions": 3,
+              "targetDays": 3,
+              "sessionCount": 0,
+              "activeSessions": 0,
+              "activeDays": 0,
+              "met": false,
+              "lockedAtIso": "2026-11-20T12:00:00.000Z"
+            },
+            "2026-06-22": {
+              "targetSessions": 3,
+              "targetDays": 3,
+              "sessionCount": 0,
+              "activeSessions": 0,
+              "activeDays": 0,
+              "met": false,
+              "lockedAtIso": "2026-11-20T12:00:00.000Z"
+            },
+            "2026-06-29": {
+              "targetSessions": 3,
+              "targetDays": 3,
+              "sessionCount": 0,
+              "activeSessions": 0,
+              "activeDays": 0,
+              "met": false,
+              "lockedAtIso": "2026-11-20T12:00:00.000Z"
+            },
+            "2026-07-06": {
+              "targetSessions": 3,
+              "targetDays": 3,
+              "sessionCount": 0,
+              "activeSessions": 0,
+              "activeDays": 0,
+              "met": false,
+              "lockedAtIso": "2026-11-20T12:00:00.000Z"
+            },
+            "2026-07-13": {
+              "targetSessions": 3,
+              "targetDays": 3,
+              "sessionCount": 0,
+              "activeSessions": 0,
+              "activeDays": 0,
+              "met": false,
+              "lockedAtIso": "2026-11-20T12:00:00.000Z"
+            },
+            "2026-07-20": {
+              "targetSessions": 3,
+              "targetDays": 3,
+              "sessionCount": 0,
+              "activeSessions": 0,
+              "activeDays": 0,
+              "met": false,
+              "lockedAtIso": "2026-11-20T12:00:00.000Z"
+            },
+            "2026-07-27": {
+              "targetSessions": 3,
+              "targetDays": 3,
+              "sessionCount": 0,
+              "activeSessions": 0,
+              "activeDays": 0,
+              "met": false,
+              "lockedAtIso": "2026-11-20T12:00:00.000Z"
+            },
+            "2026-08-03": {
+              "targetSessions": 3,
+              "targetDays": 3,
+              "sessionCount": 0,
+              "activeSessions": 0,
+              "activeDays": 0,
+              "met": false,
+              "lockedAtIso": "2026-11-20T12:00:00.000Z"
+            },
+            "2026-08-10": {
+              "targetSessions": 3,
+              "targetDays": 3,
+              "sessionCount": 0,
+              "activeSessions": 0,
+              "activeDays": 0,
+              "met": false,
+              "lockedAtIso": "2026-11-20T12:00:00.000Z"
+            },
+            "2026-08-17": {
+              "targetSessions": 3,
+              "targetDays": 3,
+              "sessionCount": 0,
+              "activeSessions": 0,
+              "activeDays": 0,
+              "met": false,
+              "lockedAtIso": "2026-11-20T12:00:00.000Z"
+            },
+            "2026-08-24": {
+              "targetSessions": 3,
+              "targetDays": 3,
+              "sessionCount": 0,
+              "activeSessions": 0,
+              "activeDays": 0,
+              "met": false,
+              "lockedAtIso": "2026-11-20T12:00:00.000Z"
+            },
+            "2026-08-31": {
+              "targetSessions": 3,
+              "targetDays": 3,
+              "sessionCount": 0,
+              "activeSessions": 0,
+              "activeDays": 0,
+              "met": false,
+              "lockedAtIso": "2026-11-20T12:00:00.000Z"
+            },
+            "2026-09-07": {
+              "targetSessions": 3,
+              "targetDays": 3,
+              "sessionCount": 0,
+              "activeSessions": 0,
+              "activeDays": 0,
+              "met": false,
+              "lockedAtIso": "2026-11-20T12:00:00.000Z"
+            },
+            "2026-09-14": {
+              "targetSessions": 3,
+              "targetDays": 3,
+              "sessionCount": 0,
+              "activeSessions": 0,
+              "activeDays": 0,
+              "met": false,
+              "lockedAtIso": "2026-11-20T12:00:00.000Z"
+            },
+            "2026-09-21": {
+              "targetSessions": 3,
+              "targetDays": 3,
+              "sessionCount": 0,
+              "activeSessions": 0,
+              "activeDays": 0,
+              "met": false,
+              "lockedAtIso": "2026-11-20T12:00:00.000Z"
+            },
+            "2026-09-28": {
+              "targetSessions": 3,
+              "targetDays": 3,
+              "sessionCount": 0,
+              "activeSessions": 0,
+              "activeDays": 0,
+              "met": false,
+              "lockedAtIso": "2026-11-20T12:00:00.000Z"
+            },
+            "2026-10-05": {
+              "targetSessions": 3,
+              "targetDays": 3,
+              "sessionCount": 0,
+              "activeSessions": 0,
+              "activeDays": 0,
+              "met": false,
+              "lockedAtIso": "2026-11-20T12:00:00.000Z"
+            },
+            "2026-10-12": {
+              "targetSessions": 3,
+              "targetDays": 3,
+              "sessionCount": 0,
+              "activeSessions": 0,
+              "activeDays": 0,
+              "met": false,
+              "lockedAtIso": "2026-11-20T12:00:00.000Z"
+            },
+            "2026-10-19": {
+              "targetSessions": 3,
+              "targetDays": 3,
+              "sessionCount": 0,
+              "activeSessions": 0,
+              "activeDays": 0,
+              "met": false,
+              "lockedAtIso": "2026-11-20T12:00:00.000Z"
+            },
+            "2026-10-26": {
+              "targetSessions": 3,
+              "targetDays": 3,
+              "sessionCount": 0,
+              "activeSessions": 0,
+              "activeDays": 0,
+              "met": false,
+              "lockedAtIso": "2026-11-20T12:00:00.000Z"
+            },
+            "2026-11-02": {
+              "targetSessions": 3,
+              "targetDays": 3,
+              "sessionCount": 0,
+              "activeSessions": 0,
+              "activeDays": 0,
+              "met": false,
+              "lockedAtIso": "2026-11-20T12:00:00.000Z"
+            },
+            "2026-11-09": {
+              "targetSessions": 3,
+              "targetDays": 3,
+              "sessionCount": 0,
+              "activeSessions": 0,
+              "activeDays": 0,
+              "met": false,
+              "lockedAtIso": "2026-11-20T12:00:00.000Z"
+            }
+          },
+          "weeklyTargetSessions": 3,
+          "preferencesRevision": 1,
+          "schemaVersion": 3
+        },
+        "reads": [
+          {
+            "kind": "document",
+            "path": "users/browser-snapshot-A/app_data/user_preferences",
+            "limit": null,
+            "online": true,
+            "weekly": false,
+            "latest": false,
+            "at": "2026-11-27T17:46:35.521Z",
+            "returnedDocuments": 1
+          },
+          {
+            "kind": "server-document",
+            "path": "runtime_config/sync_protocol",
+            "limit": null,
+            "online": true,
+            "weekly": false,
+            "latest": false,
+            "at": "2026-11-27T17:46:35.553Z",
+            "returnedDocuments": 1
+          },
+          {
+            "kind": "transaction-document",
+            "path": "runtime_config/sync_protocol",
+            "limit": null,
+            "online": true,
+            "weekly": false,
+            "latest": false,
+            "at": "2026-11-27T17:46:35.554Z",
+            "returnedDocuments": 1
+          },
+          {
+            "kind": "transaction-document",
+            "path": "users/browser-snapshot-A/app_data/sync_protocol",
+            "limit": null,
+            "online": true,
+            "weekly": false,
+            "latest": false,
+            "at": "2026-11-27T17:46:35.554Z",
+            "returnedDocuments": 1
+          },
+          {
+            "kind": "transaction-document",
+            "path": "users/browser-snapshot-A/app_data/session_revision",
+            "limit": null,
+            "online": true,
+            "weekly": false,
+            "latest": false,
+            "at": "2026-11-27T17:46:35.554Z",
+            "returnedDocuments": 1
+          },
+          {
+            "kind": "document",
+            "path": "users/browser-snapshot-A/app_data/session_revision",
+            "limit": null,
+            "online": true,
+            "weekly": false,
+            "latest": false,
+            "at": "2026-11-27T17:46:35.554Z",
+            "returnedDocuments": 1
+          },
+          {
+            "kind": "query",
+            "path": "users/browser-snapshot-A/sesiones_entrenamiento",
+            "limit": 1501,
+            "online": true,
+            "weekly": true,
+            "latest": false,
+            "at": "2026-11-27T17:46:35.554Z",
+            "returnedDocuments": 2
+          },
+          {
+            "kind": "document",
+            "path": "users/browser-snapshot-A/app_data/session_revision",
+            "limit": null,
+            "online": true,
+            "weekly": false,
+            "latest": false,
+            "at": "2026-11-27T17:46:35.555Z",
+            "returnedDocuments": 1
+          },
+          {
+            "kind": "transaction-document",
+            "path": "users/browser-snapshot-A/app_data/user_preferences",
+            "limit": null,
+            "online": true,
+            "weekly": false,
+            "latest": false,
+            "at": "2026-11-27T17:46:35.584Z",
+            "returnedDocuments": 1
+          },
+          {
+            "kind": "transaction-document",
+            "path": "users/browser-snapshot-A/app_data/session_revision",
+            "limit": null,
+            "online": true,
+            "weekly": false,
+            "latest": false,
+            "at": "2026-11-27T17:46:35.585Z",
+            "returnedDocuments": 1
+          },
+          {
+            "kind": "transaction-document",
+            "path": "users/browser-snapshot-A/app_data/sync_protocol",
+            "limit": null,
+            "online": true,
+            "weekly": false,
+            "latest": false,
+            "at": "2026-11-27T17:46:35.585Z",
+            "returnedDocuments": 1
+          },
+          {
+            "kind": "transaction-document",
+            "path": "runtime_config/sync_protocol",
+            "limit": null,
+            "online": true,
+            "weekly": false,
+            "latest": false,
+            "at": "2026-11-27T17:46:35.585Z",
+            "returnedDocuments": 1
+          },
+          {
+            "kind": "query",
+            "path": "users/browser-snapshot-A/routines",
+            "limit": null,
+            "online": true,
+            "weekly": false,
+            "latest": false,
+            "at": "2026-11-27T17:46:35.601Z",
+            "returnedDocuments": 1
+          },
+          {
+            "kind": "query",
+            "path": "users/browser-snapshot-A/sesiones_entrenamiento",
+            "limit": 200,
+            "online": true,
+            "weekly": false,
+            "latest": false,
+            "at": "2026-11-27T17:46:35.636Z",
+            "returnedDocuments": 2
+          },
+          {
+            "kind": "query",
+            "path": "users/browser-snapshot-A/sesiones_entrenamiento",
+            "limit": 10,
+            "online": true,
+            "weekly": false,
+            "latest": false,
+            "at": "2026-11-27T17:46:36.049Z",
+            "returnedDocuments": 2
+          },
+          {
+            "kind": "query",
+            "path": "users/browser-snapshot-A/sesiones_entrenamiento",
+            "limit": 1501,
+            "online": true,
+            "weekly": false,
+            "latest": false,
+            "at": "2026-11-27T17:46:36.050Z",
+            "returnedDocuments": 2
+          }
+        ],
+        "serviceWorker": "http://127.0.0.1:49391/sw.js"
+      }
+    },
+    {
+      "name": "online-reload",
+      "state": {
+        "online": true,
+        "owner": "browser-snapshot-A",
+        "startupConfig": {
+          "owner": "browser-snapshot-A",
+          "count": 2
+        },
+        "storedStartupConfig": null,
+        "nextStartConfig": null,
+        "monthCount": "2",
+        "weeklyProgress": "2/3",
+        "status": "Datos del 27/11/2026, 18:46:38.",
+        "fetchedAt": "2026-11-27T17:46:38.873Z",
+        "cacheState": "fresh",
+        "limited": false,
+        "preferences": {
+          "weeklyTargetDays": 3,
+          "weeklyTargetBaselineSessions": 3,
+          "weeklyTargetsByWeek": {},
+          "weeklyOutcomesByWeek": {
+            "2025-11-24": {
+              "targetSessions": 3,
+              "targetDays": 3,
+              "sessionCount": 0,
+              "activeSessions": 0,
+              "activeDays": 0,
+              "met": false,
+              "lockedAtIso": "2026-11-20T12:00:00.000Z"
+            },
+            "2025-12-01": {
+              "targetSessions": 3,
+              "targetDays": 3,
+              "sessionCount": 0,
+              "activeSessions": 0,
+              "activeDays": 0,
+              "met": false,
+              "lockedAtIso": "2026-11-20T12:00:00.000Z"
+            },
+            "2025-12-08": {
+              "targetSessions": 3,
+              "targetDays": 3,
+              "sessionCount": 0,
+              "activeSessions": 0,
+              "activeDays": 0,
+              "met": false,
+              "lockedAtIso": "2026-11-20T12:00:00.000Z"
+            },
+            "2025-12-15": {
+              "targetSessions": 3,
+              "targetDays": 3,
+              "sessionCount": 0,
+              "activeSessions": 0,
+              "activeDays": 0,
+              "met": false,
+              "lockedAtIso": "2026-11-20T12:00:00.000Z"
+            },
+            "2025-12-22": {
+              "targetSessions": 3,
+              "targetDays": 3,
+              "sessionCount": 0,
+              "activeSessions": 0,
+              "activeDays": 0,
+              "met": false,
+              "lockedAtIso": "2026-11-20T12:00:00.000Z"
+            },
+            "2025-12-29": {
+              "targetSessions": 3,
+              "targetDays": 3,
+              "sessionCount": 0,
+              "activeSessions": 0,
+              "activeDays": 0,
+              "met": false,
+              "lockedAtIso": "2026-11-20T12:00:00.000Z"
+            },
+            "2026-01-05": {
+              "targetSessions": 3,
+              "targetDays": 3,
+              "sessionCount": 0,
+              "activeSessions": 0,
+              "activeDays": 0,
+              "met": false,
+              "lockedAtIso": "2026-11-20T12:00:00.000Z"
+            },
+            "2026-01-12": {
+              "targetSessions": 3,
+              "targetDays": 3,
+              "sessionCount": 0,
+              "activeSessions": 0,
+              "activeDays": 0,
+              "met": false,
+              "lockedAtIso": "2026-11-20T12:00:00.000Z"
+            },
+            "2026-01-19": {
+              "targetSessions": 3,
+              "targetDays": 3,
+              "sessionCount": 0,
+              "activeSessions": 0,
+              "activeDays": 0,
+              "met": false,
+              "lockedAtIso": "2026-11-20T12:00:00.000Z"
+            },
+            "2026-01-26": {
+              "targetSessions": 3,
+              "targetDays": 3,
+              "sessionCount": 0,
+              "activeSessions": 0,
+              "activeDays": 0,
+              "met": false,
+              "lockedAtIso": "2026-11-20T12:00:00.000Z"
+            },
+            "2026-02-02": {
+              "targetSessions": 3,
+              "targetDays": 3,
+              "sessionCount": 0,
+              "activeSessions": 0,
+              "activeDays": 0,
+              "met": false,
+              "lockedAtIso": "2026-11-20T12:00:00.000Z"
+            },
+            "2026-02-09": {
+              "targetSessions": 3,
+              "targetDays": 3,
+              "sessionCount": 0,
+              "activeSessions": 0,
+              "activeDays": 0,
+              "met": false,
+              "lockedAtIso": "2026-11-20T12:00:00.000Z"
+            },
+            "2026-02-16": {
+              "targetSessions": 3,
+              "targetDays": 3,
+              "sessionCount": 0,
+              "activeSessions": 0,
+              "activeDays": 0,
+              "met": false,
+              "lockedAtIso": "2026-11-20T12:00:00.000Z"
+            },
+            "2026-02-23": {
+              "targetSessions": 3,
+              "targetDays": 3,
+              "sessionCount": 0,
+              "activeSessions": 0,
+              "activeDays": 0,
+              "met": false,
+              "lockedAtIso": "2026-11-20T12:00:00.000Z"
+            },
+            "2026-03-02": {
+              "targetSessions": 3,
+              "targetDays": 3,
+              "sessionCount": 0,
+              "activeSessions": 0,
+              "activeDays": 0,
+              "met": false,
+              "lockedAtIso": "2026-11-20T12:00:00.000Z"
+            },
+            "2026-03-09": {
+              "targetSessions": 3,
+              "targetDays": 3,
+              "sessionCount": 0,
+              "activeSessions": 0,
+              "activeDays": 0,
+              "met": false,
+              "lockedAtIso": "2026-11-20T12:00:00.000Z"
+            },
+            "2026-03-16": {
+              "targetSessions": 3,
+              "targetDays": 3,
+              "sessionCount": 0,
+              "activeSessions": 0,
+              "activeDays": 0,
+              "met": false,
+              "lockedAtIso": "2026-11-20T12:00:00.000Z"
+            },
+            "2026-03-23": {
+              "targetSessions": 3,
+              "targetDays": 3,
+              "sessionCount": 0,
+              "activeSessions": 0,
+              "activeDays": 0,
+              "met": false,
+              "lockedAtIso": "2026-11-20T12:00:00.000Z"
+            },
+            "2026-03-30": {
+              "targetSessions": 3,
+              "targetDays": 3,
+              "sessionCount": 0,
+              "activeSessions": 0,
+              "activeDays": 0,
+              "met": false,
+              "lockedAtIso": "2026-11-20T12:00:00.000Z"
+            },
+            "2026-04-06": {
+              "targetSessions": 3,
+              "targetDays": 3,
+              "sessionCount": 0,
+              "activeSessions": 0,
+              "activeDays": 0,
+              "met": false,
+              "lockedAtIso": "2026-11-20T12:00:00.000Z"
+            },
+            "2026-04-13": {
+              "targetSessions": 3,
+              "targetDays": 3,
+              "sessionCount": 0,
+              "activeSessions": 0,
+              "activeDays": 0,
+              "met": false,
+              "lockedAtIso": "2026-11-20T12:00:00.000Z"
+            },
+            "2026-04-20": {
+              "targetSessions": 3,
+              "targetDays": 3,
+              "sessionCount": 0,
+              "activeSessions": 0,
+              "activeDays": 0,
+              "met": false,
+              "lockedAtIso": "2026-11-20T12:00:00.000Z"
+            },
+            "2026-04-27": {
+              "targetSessions": 3,
+              "targetDays": 3,
+              "sessionCount": 0,
+              "activeSessions": 0,
+              "activeDays": 0,
+              "met": false,
+              "lockedAtIso": "2026-11-20T12:00:00.000Z"
+            },
+            "2026-05-04": {
+              "targetSessions": 3,
+              "targetDays": 3,
+              "sessionCount": 0,
+              "activeSessions": 0,
+              "activeDays": 0,
+              "met": false,
+              "lockedAtIso": "2026-11-20T12:00:00.000Z"
+            },
+            "2026-05-11": {
+              "targetSessions": 3,
+              "targetDays": 3,
+              "sessionCount": 0,
+              "activeSessions": 0,
+              "activeDays": 0,
+              "met": false,
+              "lockedAtIso": "2026-11-20T12:00:00.000Z"
+            },
+            "2026-05-18": {
+              "targetSessions": 3,
+              "targetDays": 3,
+              "sessionCount": 0,
+              "activeSessions": 0,
+              "activeDays": 0,
+              "met": false,
+              "lockedAtIso": "2026-11-20T12:00:00.000Z"
+            },
+            "2026-05-25": {
+              "targetSessions": 3,
+              "targetDays": 3,
+              "sessionCount": 0,
+              "activeSessions": 0,
+              "activeDays": 0,
+              "met": false,
+              "lockedAtIso": "2026-11-20T12:00:00.000Z"
+            },
+            "2026-06-01": {
+              "targetSessions": 3,
+              "targetDays": 3,
+              "sessionCount": 0,
+              "activeSessions": 0,
+              "activeDays": 0,
+              "met": false,
+              "lockedAtIso": "2026-11-20T12:00:00.000Z"
+            },
+            "2026-06-08": {
+              "targetSessions": 3,
+              "targetDays": 3,
+              "sessionCount": 0,
+              "activeSessions": 0,
+              "activeDays": 0,
+              "met": false,
+              "lockedAtIso": "2026-11-20T12:00:00.000Z"
+            },
+            "2026-06-15": {
+              "targetSessions": 3,
+              "targetDays": 3,
+              "sessionCount": 0,
+              "activeSessions": 0,
+              "activeDays": 0,
+              "met": false,
+              "lockedAtIso": "2026-11-20T12:00:00.000Z"
+            },
+            "2026-06-22": {
+              "targetSessions": 3,
+              "targetDays": 3,
+              "sessionCount": 0,
+              "activeSessions": 0,
+              "activeDays": 0,
+              "met": false,
+              "lockedAtIso": "2026-11-20T12:00:00.000Z"
+            },
+            "2026-06-29": {
+              "targetSessions": 3,
+              "targetDays": 3,
+              "sessionCount": 0,
+              "activeSessions": 0,
+              "activeDays": 0,
+              "met": false,
+              "lockedAtIso": "2026-11-20T12:00:00.000Z"
+            },
+            "2026-07-06": {
+              "targetSessions": 3,
+              "targetDays": 3,
+              "sessionCount": 0,
+              "activeSessions": 0,
+              "activeDays": 0,
+              "met": false,
+              "lockedAtIso": "2026-11-20T12:00:00.000Z"
+            },
+            "2026-07-13": {
+              "targetSessions": 3,
+              "targetDays": 3,
+              "sessionCount": 0,
+              "activeSessions": 0,
+              "activeDays": 0,
+              "met": false,
+              "lockedAtIso": "2026-11-20T12:00:00.000Z"
+            },
+            "2026-07-20": {
+              "targetSessions": 3,
+              "targetDays": 3,
+              "sessionCount": 0,
+              "activeSessions": 0,
+              "activeDays": 0,
+              "met": false,
+              "lockedAtIso": "2026-11-20T12:00:00.000Z"
+            },
+            "2026-07-27": {
+              "targetSessions": 3,
+              "targetDays": 3,
+              "sessionCount": 0,
+              "activeSessions": 0,
+              "activeDays": 0,
+              "met": false,
+              "lockedAtIso": "2026-11-20T12:00:00.000Z"
+            },
+            "2026-08-03": {
+              "targetSessions": 3,
+              "targetDays": 3,
+              "sessionCount": 0,
+              "activeSessions": 0,
+              "activeDays": 0,
+              "met": false,
+              "lockedAtIso": "2026-11-20T12:00:00.000Z"
+            },
+            "2026-08-10": {
+              "targetSessions": 3,
+              "targetDays": 3,
+              "sessionCount": 0,
+              "activeSessions": 0,
+              "activeDays": 0,
+              "met": false,
+              "lockedAtIso": "2026-11-20T12:00:00.000Z"
+            },
+            "2026-08-17": {
+              "targetSessions": 3,
+              "targetDays": 3,
+              "sessionCount": 0,
+              "activeSessions": 0,
+              "activeDays": 0,
+              "met": false,
+              "lockedAtIso": "2026-11-20T12:00:00.000Z"
+            },
+            "2026-08-24": {
+              "targetSessions": 3,
+              "targetDays": 3,
+              "sessionCount": 0,
+              "activeSessions": 0,
+              "activeDays": 0,
+              "met": false,
+              "lockedAtIso": "2026-11-20T12:00:00.000Z"
+            },
+            "2026-08-31": {
+              "targetSessions": 3,
+              "targetDays": 3,
+              "sessionCount": 0,
+              "activeSessions": 0,
+              "activeDays": 0,
+              "met": false,
+              "lockedAtIso": "2026-11-20T12:00:00.000Z"
+            },
+            "2026-09-07": {
+              "targetSessions": 3,
+              "targetDays": 3,
+              "sessionCount": 0,
+              "activeSessions": 0,
+              "activeDays": 0,
+              "met": false,
+              "lockedAtIso": "2026-11-20T12:00:00.000Z"
+            },
+            "2026-09-14": {
+              "targetSessions": 3,
+              "targetDays": 3,
+              "sessionCount": 0,
+              "activeSessions": 0,
+              "activeDays": 0,
+              "met": false,
+              "lockedAtIso": "2026-11-20T12:00:00.000Z"
+            },
+            "2026-09-21": {
+              "targetSessions": 3,
+              "targetDays": 3,
+              "sessionCount": 0,
+              "activeSessions": 0,
+              "activeDays": 0,
+              "met": false,
+              "lockedAtIso": "2026-11-20T12:00:00.000Z"
+            },
+            "2026-09-28": {
+              "targetSessions": 3,
+              "targetDays": 3,
+              "sessionCount": 0,
+              "activeSessions": 0,
+              "activeDays": 0,
+              "met": false,
+              "lockedAtIso": "2026-11-20T12:00:00.000Z"
+            },
+            "2026-10-05": {
+              "targetSessions": 3,
+              "targetDays": 3,
+              "sessionCount": 0,
+              "activeSessions": 0,
+              "activeDays": 0,
+              "met": false,
+              "lockedAtIso": "2026-11-20T12:00:00.000Z"
+            },
+            "2026-10-12": {
+              "targetSessions": 3,
+              "targetDays": 3,
+              "sessionCount": 0,
+              "activeSessions": 0,
+              "activeDays": 0,
+              "met": false,
+              "lockedAtIso": "2026-11-20T12:00:00.000Z"
+            },
+            "2026-10-19": {
+              "targetSessions": 3,
+              "targetDays": 3,
+              "sessionCount": 0,
+              "activeSessions": 0,
+              "activeDays": 0,
+              "met": false,
+              "lockedAtIso": "2026-11-20T12:00:00.000Z"
+            },
+            "2026-10-26": {
+              "targetSessions": 3,
+              "targetDays": 3,
+              "sessionCount": 0,
+              "activeSessions": 0,
+              "activeDays": 0,
+              "met": false,
+              "lockedAtIso": "2026-11-20T12:00:00.000Z"
+            },
+            "2026-11-02": {
+              "targetSessions": 3,
+              "targetDays": 3,
+              "sessionCount": 0,
+              "activeSessions": 0,
+              "activeDays": 0,
+              "met": false,
+              "lockedAtIso": "2026-11-20T12:00:00.000Z"
+            },
+            "2026-11-09": {
+              "targetSessions": 3,
+              "targetDays": 3,
+              "sessionCount": 0,
+              "activeSessions": 0,
+              "activeDays": 0,
+              "met": false,
+              "lockedAtIso": "2026-11-20T12:00:00.000Z"
+            }
+          },
+          "weeklyTargetSessions": 3,
+          "preferencesRevision": 1,
+          "schemaVersion": 3
+        },
+        "reads": [
+          {
+            "kind": "document",
+            "path": "users/browser-snapshot-A/app_data/user_preferences",
+            "limit": null,
+            "online": true,
+            "weekly": false,
+            "latest": false,
+            "at": "2026-11-27T17:46:38.864Z",
+            "returnedDocuments": 1
+          },
+          {
+            "kind": "server-document",
+            "path": "runtime_config/sync_protocol",
+            "limit": null,
+            "online": true,
+            "weekly": false,
+            "latest": false,
+            "at": "2026-11-27T17:46:38.871Z",
+            "returnedDocuments": 1
+          },
+          {
+            "kind": "transaction-document",
+            "path": "runtime_config/sync_protocol",
+            "limit": null,
+            "online": true,
+            "weekly": false,
+            "latest": false,
+            "at": "2026-11-27T17:46:38.871Z",
+            "returnedDocuments": 1
+          },
+          {
+            "kind": "transaction-document",
+            "path": "users/browser-snapshot-A/app_data/sync_protocol",
+            "limit": null,
+            "online": true,
+            "weekly": false,
+            "latest": false,
+            "at": "2026-11-27T17:46:38.871Z",
+            "returnedDocuments": 1
+          },
+          {
+            "kind": "transaction-document",
+            "path": "users/browser-snapshot-A/app_data/session_revision",
+            "limit": null,
+            "online": true,
+            "weekly": false,
+            "latest": false,
+            "at": "2026-11-27T17:46:38.871Z",
+            "returnedDocuments": 1
+          },
+          {
+            "kind": "document",
+            "path": "users/browser-snapshot-A/app_data/session_revision",
+            "limit": null,
+            "online": true,
+            "weekly": false,
+            "latest": false,
+            "at": "2026-11-27T17:46:38.872Z",
+            "returnedDocuments": 1
+          },
+          {
+            "kind": "query",
+            "path": "users/browser-snapshot-A/sesiones_entrenamiento",
+            "limit": 1501,
+            "online": true,
+            "weekly": true,
+            "latest": false,
+            "at": "2026-11-27T17:46:38.872Z",
+            "returnedDocuments": 2
+          },
+          {
+            "kind": "document",
+            "path": "users/browser-snapshot-A/app_data/session_revision",
+            "limit": null,
+            "online": true,
+            "weekly": false,
+            "latest": false,
+            "at": "2026-11-27T17:46:38.873Z",
+            "returnedDocuments": 1
+          },
+          {
+            "kind": "transaction-document",
+            "path": "users/browser-snapshot-A/app_data/user_preferences",
+            "limit": null,
+            "online": true,
+            "weekly": false,
+            "latest": false,
+            "at": "2026-11-27T17:46:38.876Z",
+            "returnedDocuments": 1
+          },
+          {
+            "kind": "transaction-document",
+            "path": "users/browser-snapshot-A/app_data/session_revision",
+            "limit": null,
+            "online": true,
+            "weekly": false,
+            "latest": false,
+            "at": "2026-11-27T17:46:38.876Z",
+            "returnedDocuments": 1
+          },
+          {
+            "kind": "transaction-document",
+            "path": "users/browser-snapshot-A/app_data/sync_protocol",
+            "limit": null,
+            "online": true,
+            "weekly": false,
+            "latest": false,
+            "at": "2026-11-27T17:46:38.876Z",
+            "returnedDocuments": 1
+          },
+          {
+            "kind": "transaction-document",
+            "path": "runtime_config/sync_protocol",
+            "limit": null,
+            "online": true,
+            "weekly": false,
+            "latest": false,
+            "at": "2026-11-27T17:46:38.876Z",
+            "returnedDocuments": 1
+          },
+          {
+            "kind": "query",
+            "path": "users/browser-snapshot-A/sesiones_entrenamiento",
+            "limit": 200,
+            "online": true,
+            "weekly": false,
+            "latest": false,
+            "at": "2026-11-27T17:46:38.885Z",
+            "returnedDocuments": 2
+          }
+        ],
+        "serviceWorker": "http://127.0.0.1:49391/sw.js"
+      }
+    },
+    {
+      "name": "stale-offline-full-process-restart",
+      "state": {
+        "online": false,
+        "owner": "browser-snapshot-A",
+        "startupConfig": {
+          "owner": "browser-snapshot-A",
+          "count": 3
+        },
+        "storedStartupConfig": {
+          "owner": "browser-snapshot-A",
+          "count": 3
+        },
+        "nextStartConfig": {
+          "owner": "browser-snapshot-A",
+          "count": 3
+        },
+        "monthCount": "2",
+        "weeklyProgress": "2/3",
+        "status": "Sin conexión. Datos guardados del 27/11/2026, 18:45:37.",
+        "fetchedAt": "2026-11-27T17:45:37.961Z",
+        "cacheState": "stale",
+        "limited": true,
+        "preferences": {
+          "weeklyTargetDays": 3
+        },
+        "reads": [],
+        "serviceWorker": "http://127.0.0.1:49391/sw.js"
+      }
+    },
+    {
+      "name": "reconnect-current-data",
+      "state": {
+        "online": true,
+        "owner": "browser-snapshot-A",
+        "startupConfig": {
+          "owner": "browser-snapshot-A",
+          "count": 3
+        },
+        "storedStartupConfig": {
+          "owner": "browser-snapshot-A",
+          "count": 3
+        },
+        "nextStartConfig": {
+          "owner": "browser-snapshot-A",
+          "count": 3
+        },
+        "monthCount": "3",
+        "weeklyProgress": "3/3",
+        "status": "Datos del 27/11/2026, 18:46:40.",
+        "fetchedAt": "2026-11-27T17:46:40.286Z",
+        "cacheState": "fresh",
+        "limited": false,
+        "preferences": {
+          "weeklyTargetDays": 3,
+          "weeklyTargetBaselineSessions": 3,
+          "weeklyTargetsByWeek": {},
+          "weeklyOutcomesByWeek": {
+            "2025-11-24": {
+              "targetSessions": 3,
+              "targetDays": 3,
+              "sessionCount": 0,
+              "activeSessions": 0,
+              "activeDays": 0,
+              "met": false,
+              "lockedAtIso": "2026-11-20T12:00:00.000Z"
+            },
+            "2025-12-01": {
+              "targetSessions": 3,
+              "targetDays": 3,
+              "sessionCount": 0,
+              "activeSessions": 0,
+              "activeDays": 0,
+              "met": false,
+              "lockedAtIso": "2026-11-20T12:00:00.000Z"
+            },
+            "2025-12-08": {
+              "targetSessions": 3,
+              "targetDays": 3,
+              "sessionCount": 0,
+              "activeSessions": 0,
+              "activeDays": 0,
+              "met": false,
+              "lockedAtIso": "2026-11-20T12:00:00.000Z"
+            },
+            "2025-12-15": {
+              "targetSessions": 3,
+              "targetDays": 3,
+              "sessionCount": 0,
+              "activeSessions": 0,
+              "activeDays": 0,
+              "met": false,
+              "lockedAtIso": "2026-11-20T12:00:00.000Z"
+            },
+            "2025-12-22": {
+              "targetSessions": 3,
+              "targetDays": 3,
+              "sessionCount": 0,
+              "activeSessions": 0,
+              "activeDays": 0,
+              "met": false,
+              "lockedAtIso": "2026-11-20T12:00:00.000Z"
+            },
+            "2025-12-29": {
+              "targetSessions": 3,
+              "targetDays": 3,
+              "sessionCount": 0,
+              "activeSessions": 0,
+              "activeDays": 0,
+              "met": false,
+              "lockedAtIso": "2026-11-20T12:00:00.000Z"
+            },
+            "2026-01-05": {
+              "targetSessions": 3,
+              "targetDays": 3,
+              "sessionCount": 0,
+              "activeSessions": 0,
+              "activeDays": 0,
+              "met": false,
+              "lockedAtIso": "2026-11-20T12:00:00.000Z"
+            },
+            "2026-01-12": {
+              "targetSessions": 3,
+              "targetDays": 3,
+              "sessionCount": 0,
+              "activeSessions": 0,
+              "activeDays": 0,
+              "met": false,
+              "lockedAtIso": "2026-11-20T12:00:00.000Z"
+            },
+            "2026-01-19": {
+              "targetSessions": 3,
+              "targetDays": 3,
+              "sessionCount": 0,
+              "activeSessions": 0,
+              "activeDays": 0,
+              "met": false,
+              "lockedAtIso": "2026-11-20T12:00:00.000Z"
+            },
+            "2026-01-26": {
+              "targetSessions": 3,
+              "targetDays": 3,
+              "sessionCount": 0,
+              "activeSessions": 0,
+              "activeDays": 0,
+              "met": false,
+              "lockedAtIso": "2026-11-20T12:00:00.000Z"
+            },
+            "2026-02-02": {
+              "targetSessions": 3,
+              "targetDays": 3,
+              "sessionCount": 0,
+              "activeSessions": 0,
+              "activeDays": 0,
+              "met": false,
+              "lockedAtIso": "2026-11-20T12:00:00.000Z"
+            },
+            "2026-02-09": {
+              "targetSessions": 3,
+              "targetDays": 3,
+              "sessionCount": 0,
+              "activeSessions": 0,
+              "activeDays": 0,
+              "met": false,
+              "lockedAtIso": "2026-11-20T12:00:00.000Z"
+            },
+            "2026-02-16": {
+              "targetSessions": 3,
+              "targetDays": 3,
+              "sessionCount": 0,
+              "activeSessions": 0,
+              "activeDays": 0,
+              "met": false,
+              "lockedAtIso": "2026-11-20T12:00:00.000Z"
+            },
+            "2026-02-23": {
+              "targetSessions": 3,
+              "targetDays": 3,
+              "sessionCount": 0,
+              "activeSessions": 0,
+              "activeDays": 0,
+              "met": false,
+              "lockedAtIso": "2026-11-20T12:00:00.000Z"
+            },
+            "2026-03-02": {
+              "targetSessions": 3,
+              "targetDays": 3,
+              "sessionCount": 0,
+              "activeSessions": 0,
+              "activeDays": 0,
+              "met": false,
+              "lockedAtIso": "2026-11-20T12:00:00.000Z"
+            },
+            "2026-03-09": {
+              "targetSessions": 3,
+              "targetDays": 3,
+              "sessionCount": 0,
+              "activeSessions": 0,
+              "activeDays": 0,
+              "met": false,
+              "lockedAtIso": "2026-11-20T12:00:00.000Z"
+            },
+            "2026-03-16": {
+              "targetSessions": 3,
+              "targetDays": 3,
+              "sessionCount": 0,
+              "activeSessions": 0,
+              "activeDays": 0,
+              "met": false,
+              "lockedAtIso": "2026-11-20T12:00:00.000Z"
+            },
+            "2026-03-23": {
+              "targetSessions": 3,
+              "targetDays": 3,
+              "sessionCount": 0,
+              "activeSessions": 0,
+              "activeDays": 0,
+              "met": false,
+              "lockedAtIso": "2026-11-20T12:00:00.000Z"
+            },
+            "2026-03-30": {
+              "targetSessions": 3,
+              "targetDays": 3,
+              "sessionCount": 0,
+              "activeSessions": 0,
+              "activeDays": 0,
+              "met": false,
+              "lockedAtIso": "2026-11-20T12:00:00.000Z"
+            },
+            "2026-04-06": {
+              "targetSessions": 3,
+              "targetDays": 3,
+              "sessionCount": 0,
+              "activeSessions": 0,
+              "activeDays": 0,
+              "met": false,
+              "lockedAtIso": "2026-11-20T12:00:00.000Z"
+            },
+            "2026-04-13": {
+              "targetSessions": 3,
+              "targetDays": 3,
+              "sessionCount": 0,
+              "activeSessions": 0,
+              "activeDays": 0,
+              "met": false,
+              "lockedAtIso": "2026-11-20T12:00:00.000Z"
+            },
+            "2026-04-20": {
+              "targetSessions": 3,
+              "targetDays": 3,
+              "sessionCount": 0,
+              "activeSessions": 0,
+              "activeDays": 0,
+              "met": false,
+              "lockedAtIso": "2026-11-20T12:00:00.000Z"
+            },
+            "2026-04-27": {
+              "targetSessions": 3,
+              "targetDays": 3,
+              "sessionCount": 0,
+              "activeSessions": 0,
+              "activeDays": 0,
+              "met": false,
+              "lockedAtIso": "2026-11-20T12:00:00.000Z"
+            },
+            "2026-05-04": {
+              "targetSessions": 3,
+              "targetDays": 3,
+              "sessionCount": 0,
+              "activeSessions": 0,
+              "activeDays": 0,
+              "met": false,
+              "lockedAtIso": "2026-11-20T12:00:00.000Z"
+            },
+            "2026-05-11": {
+              "targetSessions": 3,
+              "targetDays": 3,
+              "sessionCount": 0,
+              "activeSessions": 0,
+              "activeDays": 0,
+              "met": false,
+              "lockedAtIso": "2026-11-20T12:00:00.000Z"
+            },
+            "2026-05-18": {
+              "targetSessions": 3,
+              "targetDays": 3,
+              "sessionCount": 0,
+              "activeSessions": 0,
+              "activeDays": 0,
+              "met": false,
+              "lockedAtIso": "2026-11-20T12:00:00.000Z"
+            },
+            "2026-05-25": {
+              "targetSessions": 3,
+              "targetDays": 3,
+              "sessionCount": 0,
+              "activeSessions": 0,
+              "activeDays": 0,
+              "met": false,
+              "lockedAtIso": "2026-11-20T12:00:00.000Z"
+            },
+            "2026-06-01": {
+              "targetSessions": 3,
+              "targetDays": 3,
+              "sessionCount": 0,
+              "activeSessions": 0,
+              "activeDays": 0,
+              "met": false,
+              "lockedAtIso": "2026-11-20T12:00:00.000Z"
+            },
+            "2026-06-08": {
+              "targetSessions": 3,
+              "targetDays": 3,
+              "sessionCount": 0,
+              "activeSessions": 0,
+              "activeDays": 0,
+              "met": false,
+              "lockedAtIso": "2026-11-20T12:00:00.000Z"
+            },
+            "2026-06-15": {
+              "targetSessions": 3,
+              "targetDays": 3,
+              "sessionCount": 0,
+              "activeSessions": 0,
+              "activeDays": 0,
+              "met": false,
+              "lockedAtIso": "2026-11-20T12:00:00.000Z"
+            },
+            "2026-06-22": {
+              "targetSessions": 3,
+              "targetDays": 3,
+              "sessionCount": 0,
+              "activeSessions": 0,
+              "activeDays": 0,
+              "met": false,
+              "lockedAtIso": "2026-11-20T12:00:00.000Z"
+            },
+            "2026-06-29": {
+              "targetSessions": 3,
+              "targetDays": 3,
+              "sessionCount": 0,
+              "activeSessions": 0,
+              "activeDays": 0,
+              "met": false,
+              "lockedAtIso": "2026-11-20T12:00:00.000Z"
+            },
+            "2026-07-06": {
+              "targetSessions": 3,
+              "targetDays": 3,
+              "sessionCount": 0,
+              "activeSessions": 0,
+              "activeDays": 0,
+              "met": false,
+              "lockedAtIso": "2026-11-20T12:00:00.000Z"
+            },
+            "2026-07-13": {
+              "targetSessions": 3,
+              "targetDays": 3,
+              "sessionCount": 0,
+              "activeSessions": 0,
+              "activeDays": 0,
+              "met": false,
+              "lockedAtIso": "2026-11-20T12:00:00.000Z"
+            },
+            "2026-07-20": {
+              "targetSessions": 3,
+              "targetDays": 3,
+              "sessionCount": 0,
+              "activeSessions": 0,
+              "activeDays": 0,
+              "met": false,
+              "lockedAtIso": "2026-11-20T12:00:00.000Z"
+            },
+            "2026-07-27": {
+              "targetSessions": 3,
+              "targetDays": 3,
+              "sessionCount": 0,
+              "activeSessions": 0,
+              "activeDays": 0,
+              "met": false,
+              "lockedAtIso": "2026-11-20T12:00:00.000Z"
+            },
+            "2026-08-03": {
+              "targetSessions": 3,
+              "targetDays": 3,
+              "sessionCount": 0,
+              "activeSessions": 0,
+              "activeDays": 0,
+              "met": false,
+              "lockedAtIso": "2026-11-20T12:00:00.000Z"
+            },
+            "2026-08-10": {
+              "targetSessions": 3,
+              "targetDays": 3,
+              "sessionCount": 0,
+              "activeSessions": 0,
+              "activeDays": 0,
+              "met": false,
+              "lockedAtIso": "2026-11-20T12:00:00.000Z"
+            },
+            "2026-08-17": {
+              "targetSessions": 3,
+              "targetDays": 3,
+              "sessionCount": 0,
+              "activeSessions": 0,
+              "activeDays": 0,
+              "met": false,
+              "lockedAtIso": "2026-11-20T12:00:00.000Z"
+            },
+            "2026-08-24": {
+              "targetSessions": 3,
+              "targetDays": 3,
+              "sessionCount": 0,
+              "activeSessions": 0,
+              "activeDays": 0,
+              "met": false,
+              "lockedAtIso": "2026-11-20T12:00:00.000Z"
+            },
+            "2026-08-31": {
+              "targetSessions": 3,
+              "targetDays": 3,
+              "sessionCount": 0,
+              "activeSessions": 0,
+              "activeDays": 0,
+              "met": false,
+              "lockedAtIso": "2026-11-20T12:00:00.000Z"
+            },
+            "2026-09-07": {
+              "targetSessions": 3,
+              "targetDays": 3,
+              "sessionCount": 0,
+              "activeSessions": 0,
+              "activeDays": 0,
+              "met": false,
+              "lockedAtIso": "2026-11-20T12:00:00.000Z"
+            },
+            "2026-09-14": {
+              "targetSessions": 3,
+              "targetDays": 3,
+              "sessionCount": 0,
+              "activeSessions": 0,
+              "activeDays": 0,
+              "met": false,
+              "lockedAtIso": "2026-11-20T12:00:00.000Z"
+            },
+            "2026-09-21": {
+              "targetSessions": 3,
+              "targetDays": 3,
+              "sessionCount": 0,
+              "activeSessions": 0,
+              "activeDays": 0,
+              "met": false,
+              "lockedAtIso": "2026-11-20T12:00:00.000Z"
+            },
+            "2026-09-28": {
+              "targetSessions": 3,
+              "targetDays": 3,
+              "sessionCount": 0,
+              "activeSessions": 0,
+              "activeDays": 0,
+              "met": false,
+              "lockedAtIso": "2026-11-20T12:00:00.000Z"
+            },
+            "2026-10-05": {
+              "targetSessions": 3,
+              "targetDays": 3,
+              "sessionCount": 0,
+              "activeSessions": 0,
+              "activeDays": 0,
+              "met": false,
+              "lockedAtIso": "2026-11-20T12:00:00.000Z"
+            },
+            "2026-10-12": {
+              "targetSessions": 3,
+              "targetDays": 3,
+              "sessionCount": 0,
+              "activeSessions": 0,
+              "activeDays": 0,
+              "met": false,
+              "lockedAtIso": "2026-11-20T12:00:00.000Z"
+            },
+            "2026-10-19": {
+              "targetSessions": 3,
+              "targetDays": 3,
+              "sessionCount": 0,
+              "activeSessions": 0,
+              "activeDays": 0,
+              "met": false,
+              "lockedAtIso": "2026-11-20T12:00:00.000Z"
+            },
+            "2026-10-26": {
+              "targetSessions": 3,
+              "targetDays": 3,
+              "sessionCount": 0,
+              "activeSessions": 0,
+              "activeDays": 0,
+              "met": false,
+              "lockedAtIso": "2026-11-20T12:00:00.000Z"
+            },
+            "2026-11-02": {
+              "targetSessions": 3,
+              "targetDays": 3,
+              "sessionCount": 0,
+              "activeSessions": 0,
+              "activeDays": 0,
+              "met": false,
+              "lockedAtIso": "2026-11-20T12:00:00.000Z"
+            },
+            "2026-11-09": {
+              "targetSessions": 3,
+              "targetDays": 3,
+              "sessionCount": 0,
+              "activeSessions": 0,
+              "activeDays": 0,
+              "met": false,
+              "lockedAtIso": "2026-11-20T12:00:00.000Z"
+            }
+          },
+          "weeklyTargetSessions": 3,
+          "preferencesRevision": 1,
+          "schemaVersion": 3
+        },
+        "reads": [
+          {
+            "kind": "document",
+            "path": "users/browser-snapshot-A/app_data/user_preferences",
+            "limit": null,
+            "online": true,
+            "weekly": false,
+            "latest": false,
+            "at": "2026-11-27T17:46:40.276Z",
+            "returnedDocuments": 1
+          },
+          {
+            "kind": "query",
+            "path": "users/browser-snapshot-A/sesiones_entrenamiento",
+            "limit": 200,
+            "online": true,
+            "weekly": false,
+            "latest": false,
+            "at": "2026-11-27T17:46:40.283Z",
+            "returnedDocuments": 3
+          },
+          {
+            "kind": "server-document",
+            "path": "runtime_config/sync_protocol",
+            "limit": null,
+            "online": true,
+            "weekly": false,
+            "latest": false,
+            "at": "2026-11-27T17:46:40.285Z",
+            "returnedDocuments": 1
+          },
+          {
+            "kind": "transaction-document",
+            "path": "runtime_config/sync_protocol",
+            "limit": null,
+            "online": true,
+            "weekly": false,
+            "latest": false,
+            "at": "2026-11-27T17:46:40.285Z",
+            "returnedDocuments": 1
+          },
+          {
+            "kind": "transaction-document",
+            "path": "users/browser-snapshot-A/app_data/sync_protocol",
+            "limit": null,
+            "online": true,
+            "weekly": false,
+            "latest": false,
+            "at": "2026-11-27T17:46:40.285Z",
+            "returnedDocuments": 1
+          },
+          {
+            "kind": "transaction-document",
+            "path": "users/browser-snapshot-A/app_data/session_revision",
+            "limit": null,
+            "online": true,
+            "weekly": false,
+            "latest": false,
+            "at": "2026-11-27T17:46:40.285Z",
+            "returnedDocuments": 1
+          },
+          {
+            "kind": "document",
+            "path": "users/browser-snapshot-A/app_data/session_revision",
+            "limit": null,
+            "online": true,
+            "weekly": false,
+            "latest": false,
+            "at": "2026-11-27T17:46:40.286Z",
+            "returnedDocuments": 1
+          },
+          {
+            "kind": "query",
+            "path": "users/browser-snapshot-A/sesiones_entrenamiento",
+            "limit": 1501,
+            "online": true,
+            "weekly": true,
+            "latest": false,
+            "at": "2026-11-27T17:46:40.286Z",
+            "returnedDocuments": 3
+          },
+          {
+            "kind": "document",
+            "path": "users/browser-snapshot-A/app_data/session_revision",
+            "limit": null,
+            "online": true,
+            "weekly": false,
+            "latest": false,
+            "at": "2026-11-27T17:46:40.286Z",
+            "returnedDocuments": 1
+          },
+          {
+            "kind": "transaction-document",
+            "path": "users/browser-snapshot-A/app_data/user_preferences",
+            "limit": null,
+            "online": true,
+            "weekly": false,
+            "latest": false,
+            "at": "2026-11-27T17:46:40.288Z",
+            "returnedDocuments": 1
+          },
+          {
+            "kind": "transaction-document",
+            "path": "users/browser-snapshot-A/app_data/session_revision",
+            "limit": null,
+            "online": true,
+            "weekly": false,
+            "latest": false,
+            "at": "2026-11-27T17:46:40.288Z",
+            "returnedDocuments": 1
+          },
+          {
+            "kind": "transaction-document",
+            "path": "users/browser-snapshot-A/app_data/sync_protocol",
+            "limit": null,
+            "online": true,
+            "weekly": false,
+            "latest": false,
+            "at": "2026-11-27T17:46:40.288Z",
+            "returnedDocuments": 1
+          },
+          {
+            "kind": "transaction-document",
+            "path": "runtime_config/sync_protocol",
+            "limit": null,
+            "online": true,
+            "weekly": false,
+            "latest": false,
+            "at": "2026-11-27T17:46:40.288Z",
+            "returnedDocuments": 1
+          }
+        ],
+        "serviceWorker": "http://127.0.0.1:49391/sw.js"
+      }
+    },
+    {
+      "name": "offline-another-owner",
+      "state": {
+        "online": false,
+        "owner": "browser-snapshot-B",
+        "startupConfig": {
+          "owner": "browser-snapshot-A",
+          "count": 3
+        },
+        "storedStartupConfig": {
+          "owner": "browser-snapshot-A",
+          "count": 3
+        },
+        "nextStartConfig": {
+          "owner": "browser-snapshot-B",
+          "count": 0
+        },
+        "monthCount": "0",
+        "weeklyProgress": "0/3",
+        "status": "No hay un resumen guardado para esta cuenta. Conéctate para actualizarlo.",
+        "fetchedAt": "",
+        "cacheState": "absent",
+        "limited": true,
+        "preferences": {
+          "weeklyTargetDays": 3
+        },
+        "reads": [
+          {
+            "kind": "document",
+            "path": "users/browser-snapshot-A/app_data/user_preferences",
+            "limit": null,
+            "online": true,
+            "weekly": false,
+            "latest": false,
+            "at": "2026-11-27T17:46:40.276Z",
+            "returnedDocuments": 1
+          },
+          {
+            "kind": "query",
+            "path": "users/browser-snapshot-A/sesiones_entrenamiento",
+            "limit": 200,
+            "online": true,
+            "weekly": false,
+            "latest": false,
+            "at": "2026-11-27T17:46:40.283Z",
+            "returnedDocuments": 3
+          },
+          {
+            "kind": "server-document",
+            "path": "runtime_config/sync_protocol",
+            "limit": null,
+            "online": true,
+            "weekly": false,
+            "latest": false,
+            "at": "2026-11-27T17:46:40.285Z",
+            "returnedDocuments": 1
+          },
+          {
+            "kind": "transaction-document",
+            "path": "runtime_config/sync_protocol",
+            "limit": null,
+            "online": true,
+            "weekly": false,
+            "latest": false,
+            "at": "2026-11-27T17:46:40.285Z",
+            "returnedDocuments": 1
+          },
+          {
+            "kind": "transaction-document",
+            "path": "users/browser-snapshot-A/app_data/sync_protocol",
+            "limit": null,
+            "online": true,
+            "weekly": false,
+            "latest": false,
+            "at": "2026-11-27T17:46:40.285Z",
+            "returnedDocuments": 1
+          },
+          {
+            "kind": "transaction-document",
+            "path": "users/browser-snapshot-A/app_data/session_revision",
+            "limit": null,
+            "online": true,
+            "weekly": false,
+            "latest": false,
+            "at": "2026-11-27T17:46:40.285Z",
+            "returnedDocuments": 1
+          },
+          {
+            "kind": "document",
+            "path": "users/browser-snapshot-A/app_data/session_revision",
+            "limit": null,
+            "online": true,
+            "weekly": false,
+            "latest": false,
+            "at": "2026-11-27T17:46:40.286Z",
+            "returnedDocuments": 1
+          },
+          {
+            "kind": "query",
+            "path": "users/browser-snapshot-A/sesiones_entrenamiento",
+            "limit": 1501,
+            "online": true,
+            "weekly": true,
+            "latest": false,
+            "at": "2026-11-27T17:46:40.286Z",
+            "returnedDocuments": 3
+          },
+          {
+            "kind": "document",
+            "path": "users/browser-snapshot-A/app_data/session_revision",
+            "limit": null,
+            "online": true,
+            "weekly": false,
+            "latest": false,
+            "at": "2026-11-27T17:46:40.286Z",
+            "returnedDocuments": 1
+          },
+          {
+            "kind": "transaction-document",
+            "path": "users/browser-snapshot-A/app_data/user_preferences",
+            "limit": null,
+            "online": true,
+            "weekly": false,
+            "latest": false,
+            "at": "2026-11-27T17:46:40.288Z",
+            "returnedDocuments": 1
+          },
+          {
+            "kind": "transaction-document",
+            "path": "users/browser-snapshot-A/app_data/session_revision",
+            "limit": null,
+            "online": true,
+            "weekly": false,
+            "latest": false,
+            "at": "2026-11-27T17:46:40.288Z",
+            "returnedDocuments": 1
+          },
+          {
+            "kind": "transaction-document",
+            "path": "users/browser-snapshot-A/app_data/sync_protocol",
+            "limit": null,
+            "online": true,
+            "weekly": false,
+            "latest": false,
+            "at": "2026-11-27T17:46:40.288Z",
+            "returnedDocuments": 1
+          },
+          {
+            "kind": "transaction-document",
+            "path": "runtime_config/sync_protocol",
+            "limit": null,
+            "online": true,
+            "weekly": false,
+            "latest": false,
+            "at": "2026-11-27T17:46:40.288Z",
+            "returnedDocuments": 1
+          }
+        ],
+        "serviceWorker": "http://127.0.0.1:49391/sw.js"
+      }
+    },
+    {
+      "name": "offline-foreign-entry-rejected",
+      "state": {
+        "online": false,
+        "owner": "browser-snapshot-B",
+        "startupConfig": {
+          "owner": "browser-snapshot-A",
+          "count": 3
+        },
+        "storedStartupConfig": {
+          "owner": "browser-snapshot-A",
+          "count": 3
+        },
+        "nextStartConfig": {
+          "owner": "browser-snapshot-B",
+          "count": 0
+        },
+        "monthCount": "0",
+        "weeklyProgress": "0/3",
+        "status": "No hay un resumen guardado para esta cuenta. Conéctate para actualizarlo.",
+        "fetchedAt": "",
+        "cacheState": "invalid",
+        "limited": true,
+        "preferences": {
+          "weeklyTargetDays": 3
+        },
+        "reads": [
+          {
+            "kind": "document",
+            "path": "users/browser-snapshot-A/app_data/user_preferences",
+            "limit": null,
+            "online": true,
+            "weekly": false,
+            "latest": false,
+            "at": "2026-11-27T17:46:40.276Z",
+            "returnedDocuments": 1
+          },
+          {
+            "kind": "query",
+            "path": "users/browser-snapshot-A/sesiones_entrenamiento",
+            "limit": 200,
+            "online": true,
+            "weekly": false,
+            "latest": false,
+            "at": "2026-11-27T17:46:40.283Z",
+            "returnedDocuments": 3
+          },
+          {
+            "kind": "server-document",
+            "path": "runtime_config/sync_protocol",
+            "limit": null,
+            "online": true,
+            "weekly": false,
+            "latest": false,
+            "at": "2026-11-27T17:46:40.285Z",
+            "returnedDocuments": 1
+          },
+          {
+            "kind": "transaction-document",
+            "path": "runtime_config/sync_protocol",
+            "limit": null,
+            "online": true,
+            "weekly": false,
+            "latest": false,
+            "at": "2026-11-27T17:46:40.285Z",
+            "returnedDocuments": 1
+          },
+          {
+            "kind": "transaction-document",
+            "path": "users/browser-snapshot-A/app_data/sync_protocol",
+            "limit": null,
+            "online": true,
+            "weekly": false,
+            "latest": false,
+            "at": "2026-11-27T17:46:40.285Z",
+            "returnedDocuments": 1
+          },
+          {
+            "kind": "transaction-document",
+            "path": "users/browser-snapshot-A/app_data/session_revision",
+            "limit": null,
+            "online": true,
+            "weekly": false,
+            "latest": false,
+            "at": "2026-11-27T17:46:40.285Z",
+            "returnedDocuments": 1
+          },
+          {
+            "kind": "document",
+            "path": "users/browser-snapshot-A/app_data/session_revision",
+            "limit": null,
+            "online": true,
+            "weekly": false,
+            "latest": false,
+            "at": "2026-11-27T17:46:40.286Z",
+            "returnedDocuments": 1
+          },
+          {
+            "kind": "query",
+            "path": "users/browser-snapshot-A/sesiones_entrenamiento",
+            "limit": 1501,
+            "online": true,
+            "weekly": true,
+            "latest": false,
+            "at": "2026-11-27T17:46:40.286Z",
+            "returnedDocuments": 3
+          },
+          {
+            "kind": "document",
+            "path": "users/browser-snapshot-A/app_data/session_revision",
+            "limit": null,
+            "online": true,
+            "weekly": false,
+            "latest": false,
+            "at": "2026-11-27T17:46:40.286Z",
+            "returnedDocuments": 1
+          },
+          {
+            "kind": "transaction-document",
+            "path": "users/browser-snapshot-A/app_data/user_preferences",
+            "limit": null,
+            "online": true,
+            "weekly": false,
+            "latest": false,
+            "at": "2026-11-27T17:46:40.288Z",
+            "returnedDocuments": 1
+          },
+          {
+            "kind": "transaction-document",
+            "path": "users/browser-snapshot-A/app_data/session_revision",
+            "limit": null,
+            "online": true,
+            "weekly": false,
+            "latest": false,
+            "at": "2026-11-27T17:46:40.288Z",
+            "returnedDocuments": 1
+          },
+          {
+            "kind": "transaction-document",
+            "path": "users/browser-snapshot-A/app_data/sync_protocol",
+            "limit": null,
+            "online": true,
+            "weekly": false,
+            "latest": false,
+            "at": "2026-11-27T17:46:40.288Z",
+            "returnedDocuments": 1
+          },
+          {
+            "kind": "transaction-document",
+            "path": "runtime_config/sync_protocol",
+            "limit": null,
+            "online": true,
+            "weekly": false,
+            "latest": false,
+            "at": "2026-11-27T17:46:40.288Z",
+            "returnedDocuments": 1
+          }
+        ],
+        "serviceWorker": "http://127.0.0.1:49391/sw.js"
+      }
+    },
+    {
+      "name": "offline-corrupt-entry-rejected",
+      "state": {
+        "online": false,
+        "owner": "browser-snapshot-A",
+        "startupConfig": {
+          "owner": "browser-snapshot-A",
+          "count": 3
+        },
+        "storedStartupConfig": {
+          "owner": "browser-snapshot-A",
+          "count": 3
+        },
+        "nextStartConfig": {
+          "owner": "browser-snapshot-A",
+          "count": 3
+        },
+        "monthCount": "0",
+        "weeklyProgress": "0/3",
+        "status": "No hay un resumen guardado para esta cuenta. Conéctate para actualizarlo.",
+        "fetchedAt": "",
+        "cacheState": "invalid",
+        "limited": true,
+        "preferences": {
+          "weeklyTargetDays": 3
+        },
+        "reads": [
+          {
+            "kind": "document",
+            "path": "users/browser-snapshot-A/app_data/user_preferences",
+            "limit": null,
+            "online": true,
+            "weekly": false,
+            "latest": false,
+            "at": "2026-11-27T17:46:40.276Z",
+            "returnedDocuments": 1
+          },
+          {
+            "kind": "query",
+            "path": "users/browser-snapshot-A/sesiones_entrenamiento",
+            "limit": 200,
+            "online": true,
+            "weekly": false,
+            "latest": false,
+            "at": "2026-11-27T17:46:40.283Z",
+            "returnedDocuments": 3
+          },
+          {
+            "kind": "server-document",
+            "path": "runtime_config/sync_protocol",
+            "limit": null,
+            "online": true,
+            "weekly": false,
+            "latest": false,
+            "at": "2026-11-27T17:46:40.285Z",
+            "returnedDocuments": 1
+          },
+          {
+            "kind": "transaction-document",
+            "path": "runtime_config/sync_protocol",
+            "limit": null,
+            "online": true,
+            "weekly": false,
+            "latest": false,
+            "at": "2026-11-27T17:46:40.285Z",
+            "returnedDocuments": 1
+          },
+          {
+            "kind": "transaction-document",
+            "path": "users/browser-snapshot-A/app_data/sync_protocol",
+            "limit": null,
+            "online": true,
+            "weekly": false,
+            "latest": false,
+            "at": "2026-11-27T17:46:40.285Z",
+            "returnedDocuments": 1
+          },
+          {
+            "kind": "transaction-document",
+            "path": "users/browser-snapshot-A/app_data/session_revision",
+            "limit": null,
+            "online": true,
+            "weekly": false,
+            "latest": false,
+            "at": "2026-11-27T17:46:40.285Z",
+            "returnedDocuments": 1
+          },
+          {
+            "kind": "document",
+            "path": "users/browser-snapshot-A/app_data/session_revision",
+            "limit": null,
+            "online": true,
+            "weekly": false,
+            "latest": false,
+            "at": "2026-11-27T17:46:40.286Z",
+            "returnedDocuments": 1
+          },
+          {
+            "kind": "query",
+            "path": "users/browser-snapshot-A/sesiones_entrenamiento",
+            "limit": 1501,
+            "online": true,
+            "weekly": true,
+            "latest": false,
+            "at": "2026-11-27T17:46:40.286Z",
+            "returnedDocuments": 3
+          },
+          {
+            "kind": "document",
+            "path": "users/browser-snapshot-A/app_data/session_revision",
+            "limit": null,
+            "online": true,
+            "weekly": false,
+            "latest": false,
+            "at": "2026-11-27T17:46:40.286Z",
+            "returnedDocuments": 1
+          },
+          {
+            "kind": "transaction-document",
+            "path": "users/browser-snapshot-A/app_data/user_preferences",
+            "limit": null,
+            "online": true,
+            "weekly": false,
+            "latest": false,
+            "at": "2026-11-27T17:46:40.288Z",
+            "returnedDocuments": 1
+          },
+          {
+            "kind": "transaction-document",
+            "path": "users/browser-snapshot-A/app_data/session_revision",
+            "limit": null,
+            "online": true,
+            "weekly": false,
+            "latest": false,
+            "at": "2026-11-27T17:46:40.288Z",
+            "returnedDocuments": 1
+          },
+          {
+            "kind": "transaction-document",
+            "path": "users/browser-snapshot-A/app_data/sync_protocol",
+            "limit": null,
+            "online": true,
+            "weekly": false,
+            "latest": false,
+            "at": "2026-11-27T17:46:40.288Z",
+            "returnedDocuments": 1
+          },
+          {
+            "kind": "transaction-document",
+            "path": "runtime_config/sync_protocol",
+            "limit": null,
+            "online": true,
+            "weekly": false,
+            "latest": false,
+            "at": "2026-11-27T17:46:40.288Z",
+            "returnedDocuments": 1
+          }
+        ],
+        "serviceWorker": "http://127.0.0.1:49391/sw.js"
+      }
+    },
+    {
+      "name": "fresh-online-empty",
+      "state": {
+        "online": true,
+        "owner": "browser-snapshot-empty",
+        "startupConfig": {
+          "owner": "browser-snapshot-A",
+          "count": 3
+        },
+        "storedStartupConfig": {
+          "owner": "browser-snapshot-A",
+          "count": 3
+        },
+        "nextStartConfig": {
+          "owner": "browser-snapshot-empty",
+          "count": 0
+        },
+        "monthCount": "0",
+        "weeklyProgress": "0/3",
+        "status": "Datos del 27/11/2026, 18:46:40.",
+        "fetchedAt": "2026-11-27T17:46:40.551Z",
+        "cacheState": "fresh",
+        "limited": false,
+        "preferences": {
+          "weeklyTargetDays": 3
+        },
+        "reads": [
+          {
+            "kind": "document",
+            "path": "users/browser-snapshot-A/app_data/user_preferences",
+            "limit": null,
+            "online": true,
+            "weekly": false,
+            "latest": false,
+            "at": "2026-11-27T17:46:40.276Z",
+            "returnedDocuments": 1
+          },
+          {
+            "kind": "query",
+            "path": "users/browser-snapshot-A/sesiones_entrenamiento",
+            "limit": 200,
+            "online": true,
+            "weekly": false,
+            "latest": false,
+            "at": "2026-11-27T17:46:40.283Z",
+            "returnedDocuments": 3
+          },
+          {
+            "kind": "server-document",
+            "path": "runtime_config/sync_protocol",
+            "limit": null,
+            "online": true,
+            "weekly": false,
+            "latest": false,
+            "at": "2026-11-27T17:46:40.285Z",
+            "returnedDocuments": 1
+          },
+          {
+            "kind": "transaction-document",
+            "path": "runtime_config/sync_protocol",
+            "limit": null,
+            "online": true,
+            "weekly": false,
+            "latest": false,
+            "at": "2026-11-27T17:46:40.285Z",
+            "returnedDocuments": 1
+          },
+          {
+            "kind": "transaction-document",
+            "path": "users/browser-snapshot-A/app_data/sync_protocol",
+            "limit": null,
+            "online": true,
+            "weekly": false,
+            "latest": false,
+            "at": "2026-11-27T17:46:40.285Z",
+            "returnedDocuments": 1
+          },
+          {
+            "kind": "transaction-document",
+            "path": "users/browser-snapshot-A/app_data/session_revision",
+            "limit": null,
+            "online": true,
+            "weekly": false,
+            "latest": false,
+            "at": "2026-11-27T17:46:40.285Z",
+            "returnedDocuments": 1
+          },
+          {
+            "kind": "document",
+            "path": "users/browser-snapshot-A/app_data/session_revision",
+            "limit": null,
+            "online": true,
+            "weekly": false,
+            "latest": false,
+            "at": "2026-11-27T17:46:40.286Z",
+            "returnedDocuments": 1
+          },
+          {
+            "kind": "query",
+            "path": "users/browser-snapshot-A/sesiones_entrenamiento",
+            "limit": 1501,
+            "online": true,
+            "weekly": true,
+            "latest": false,
+            "at": "2026-11-27T17:46:40.286Z",
+            "returnedDocuments": 3
+          },
+          {
+            "kind": "document",
+            "path": "users/browser-snapshot-A/app_data/session_revision",
+            "limit": null,
+            "online": true,
+            "weekly": false,
+            "latest": false,
+            "at": "2026-11-27T17:46:40.286Z",
+            "returnedDocuments": 1
+          },
+          {
+            "kind": "transaction-document",
+            "path": "users/browser-snapshot-A/app_data/user_preferences",
+            "limit": null,
+            "online": true,
+            "weekly": false,
+            "latest": false,
+            "at": "2026-11-27T17:46:40.288Z",
+            "returnedDocuments": 1
+          },
+          {
+            "kind": "transaction-document",
+            "path": "users/browser-snapshot-A/app_data/session_revision",
+            "limit": null,
+            "online": true,
+            "weekly": false,
+            "latest": false,
+            "at": "2026-11-27T17:46:40.288Z",
+            "returnedDocuments": 1
+          },
+          {
+            "kind": "transaction-document",
+            "path": "users/browser-snapshot-A/app_data/sync_protocol",
+            "limit": null,
+            "online": true,
+            "weekly": false,
+            "latest": false,
+            "at": "2026-11-27T17:46:40.288Z",
+            "returnedDocuments": 1
+          },
+          {
+            "kind": "transaction-document",
+            "path": "runtime_config/sync_protocol",
+            "limit": null,
+            "online": true,
+            "weekly": false,
+            "latest": false,
+            "at": "2026-11-27T17:46:40.288Z",
+            "returnedDocuments": 1
+          },
+          {
+            "kind": "document",
+            "path": "users/browser-snapshot-A/app_data/user_preferences",
+            "limit": null,
+            "online": true,
+            "weekly": false,
+            "latest": false,
+            "at": "2026-11-27T17:46:40.437Z",
+            "returnedDocuments": 1
+          },
+          {
+            "kind": "query",
+            "path": "users/browser-snapshot-A/sesiones_entrenamiento",
+            "limit": 200,
+            "online": true,
+            "weekly": false,
+            "latest": false,
+            "at": "2026-11-27T17:46:40.441Z",
+            "returnedDocuments": 3
+          },
+          {
+            "kind": "server-document",
+            "path": "runtime_config/sync_protocol",
+            "limit": null,
+            "online": true,
+            "weekly": false,
+            "latest": false,
+            "at": "2026-11-27T17:46:40.442Z",
+            "returnedDocuments": 1
+          },
+          {
+            "kind": "transaction-document",
+            "path": "runtime_config/sync_protocol",
+            "limit": null,
+            "online": true,
+            "weekly": false,
+            "latest": false,
+            "at": "2026-11-27T17:46:40.442Z",
+            "returnedDocuments": 1
+          },
+          {
+            "kind": "transaction-document",
+            "path": "users/browser-snapshot-A/app_data/sync_protocol",
+            "limit": null,
+            "online": true,
+            "weekly": false,
+            "latest": false,
+            "at": "2026-11-27T17:46:40.442Z",
+            "returnedDocuments": 1
+          },
+          {
+            "kind": "transaction-document",
+            "path": "users/browser-snapshot-A/app_data/session_revision",
+            "limit": null,
+            "online": true,
+            "weekly": false,
+            "latest": false,
+            "at": "2026-11-27T17:46:40.442Z",
+            "returnedDocuments": 1
+          },
+          {
+            "kind": "document",
+            "path": "users/browser-snapshot-A/app_data/session_revision",
+            "limit": null,
+            "online": true,
+            "weekly": false,
+            "latest": false,
+            "at": "2026-11-27T17:46:40.442Z",
+            "returnedDocuments": 1
+          },
+          {
+            "kind": "query",
+            "path": "users/browser-snapshot-A/sesiones_entrenamiento",
+            "limit": 1501,
+            "online": true,
+            "weekly": true,
+            "latest": false,
+            "at": "2026-11-27T17:46:40.442Z",
+            "returnedDocuments": 3
+          },
+          {
+            "kind": "document",
+            "path": "users/browser-snapshot-A/app_data/session_revision",
+            "limit": null,
+            "online": true,
+            "weekly": false,
+            "latest": false,
+            "at": "2026-11-27T17:46:40.442Z",
+            "returnedDocuments": 1
+          },
+          {
+            "kind": "transaction-document",
+            "path": "users/browser-snapshot-A/app_data/user_preferences",
+            "limit": null,
+            "online": true,
+            "weekly": false,
+            "latest": false,
+            "at": "2026-11-27T17:46:40.444Z",
+            "returnedDocuments": 1
+          },
+          {
+            "kind": "transaction-document",
+            "path": "users/browser-snapshot-A/app_data/session_revision",
+            "limit": null,
+            "online": true,
+            "weekly": false,
+            "latest": false,
+            "at": "2026-11-27T17:46:40.444Z",
+            "returnedDocuments": 1
+          },
+          {
+            "kind": "transaction-document",
+            "path": "users/browser-snapshot-A/app_data/sync_protocol",
+            "limit": null,
+            "online": true,
+            "weekly": false,
+            "latest": false,
+            "at": "2026-11-27T17:46:40.444Z",
+            "returnedDocuments": 1
+          },
+          {
+            "kind": "transaction-document",
+            "path": "runtime_config/sync_protocol",
+            "limit": null,
+            "online": true,
+            "weekly": false,
+            "latest": false,
+            "at": "2026-11-27T17:46:40.444Z",
+            "returnedDocuments": 1
+          },
+          {
+            "kind": "document",
+            "path": "users/browser-snapshot-empty/app_data/user_preferences",
+            "limit": null,
+            "online": true,
+            "weekly": false,
+            "latest": false,
+            "at": "2026-11-27T17:46:40.545Z",
+            "returnedDocuments": 1
+          },
+          {
+            "kind": "server-document",
+            "path": "runtime_config/sync_protocol",
+            "limit": null,
+            "online": true,
+            "weekly": false,
+            "latest": false,
+            "at": "2026-11-27T17:46:40.551Z",
+            "returnedDocuments": 1
+          },
+          {
+            "kind": "transaction-document",
+            "path": "runtime_config/sync_protocol",
+            "limit": null,
+            "online": true,
+            "weekly": false,
+            "latest": false,
+            "at": "2026-11-27T17:46:40.551Z",
+            "returnedDocuments": 1
+          },
+          {
+            "kind": "transaction-document",
+            "path": "users/browser-snapshot-empty/app_data/sync_protocol",
+            "limit": null,
+            "online": true,
+            "weekly": false,
+            "latest": false,
+            "at": "2026-11-27T17:46:40.551Z",
+            "returnedDocuments": 1
+          },
+          {
+            "kind": "transaction-document",
+            "path": "users/browser-snapshot-empty/app_data/session_revision",
+            "limit": null,
+            "online": true,
+            "weekly": false,
+            "latest": false,
+            "at": "2026-11-27T17:46:40.551Z",
+            "returnedDocuments": 1
+          },
+          {
+            "kind": "document",
+            "path": "users/browser-snapshot-empty/app_data/session_revision",
+            "limit": null,
+            "online": true,
+            "weekly": false,
+            "latest": false,
+            "at": "2026-11-27T17:46:40.551Z",
+            "returnedDocuments": 1
+          },
+          {
+            "kind": "query",
+            "path": "users/browser-snapshot-empty/sesiones_entrenamiento",
+            "limit": 1501,
+            "online": true,
+            "weekly": true,
+            "latest": false,
+            "at": "2026-11-27T17:46:40.551Z",
+            "returnedDocuments": 0
+          },
+          {
+            "kind": "query",
+            "path": "users/browser-snapshot-empty/sesiones_entrenamiento",
+            "limit": 1,
+            "online": true,
+            "weekly": false,
+            "latest": true,
+            "at": "2026-11-27T17:46:40.551Z",
+            "returnedDocuments": 0
+          },
+          {
+            "kind": "document",
+            "path": "users/browser-snapshot-empty/app_data/session_revision",
+            "limit": null,
+            "online": true,
+            "weekly": false,
+            "latest": false,
+            "at": "2026-11-27T17:46:40.551Z",
+            "returnedDocuments": 1
+          },
+          {
+            "kind": "query",
+            "path": "users/browser-snapshot-empty/routines",
+            "limit": null,
+            "online": true,
+            "weekly": false,
+            "latest": false,
+            "at": "2026-11-27T17:46:40.561Z",
+            "returnedDocuments": 1
+          },
+          {
+            "kind": "query",
+            "path": "users/browser-snapshot-empty/sesiones_entrenamiento",
+            "limit": 200,
+            "online": true,
+            "weekly": false,
+            "latest": false,
+            "at": "2026-11-27T17:46:40.573Z",
+            "returnedDocuments": 0
+          }
+        ],
+        "serviceWorker": "http://127.0.0.1:49391/sw.js"
+      }
+    },
+    {
+      "name": "empty-offline-full-process-restart",
+      "state": {
+        "online": false,
+        "owner": "browser-snapshot-empty",
+        "startupConfig": {
+          "owner": "browser-snapshot-empty",
+          "count": 0
+        },
+        "storedStartupConfig": {
+          "owner": "browser-snapshot-empty",
+          "count": 0
+        },
+        "nextStartConfig": {
+          "owner": "browser-snapshot-empty",
+          "count": 0
+        },
+        "monthCount": "0",
+        "weeklyProgress": "0/3",
+        "status": "Sin conexión. Datos guardados del 27/11/2026, 18:46:40.",
+        "fetchedAt": "2026-11-27T17:46:40.551Z",
+        "cacheState": "fresh",
+        "limited": true,
+        "preferences": {
+          "weeklyTargetDays": 3
+        },
+        "reads": [],
+        "serviceWorker": "http://127.0.0.1:49391/sw.js"
+      }
+    },
+    {
+      "name": "injected-indexeddb-open-failure",
+      "state": {
+        "online": false,
+        "owner": "browser-snapshot-empty",
+        "startupConfig": {
+          "owner": "browser-snapshot-empty",
+          "count": 0
+        },
+        "storedStartupConfig": {
+          "owner": "browser-snapshot-empty",
+          "count": 0
+        },
+        "nextStartConfig": {
+          "owner": "browser-snapshot-empty",
+          "count": 0
+        },
+        "monthCount": "0",
+        "weeklyProgress": "0/3",
+        "status": "No hay un resumen guardado para esta cuenta. Conéctate para actualizarlo.",
+        "fetchedAt": "",
+        "cacheState": "absent",
+        "limited": true,
+        "preferences": {
+          "weeklyTargetDays": 3
+        },
+        "reads": [],
+        "serviceWorker": "http://127.0.0.1:49391/sw.js"
+      }
+    }
+  ],
+  "appModuleSha256": "8fc4bd10335f50ddbd40462e513cccbb674deb57d025f5e8515c82217550da16",
+  "snapshotModuleSha256": "a1050dc448459c584bc1d7ba2f29a67cd672f9493c0543e18f0ee28e5e508fcb",
+  "browserVersion": {
+    "protocolVersion": "1.3",
+    "product": "Chrome/158.0.8127.36",
+    "revision": "@14d6f648e8cd7ad750a4044200ce94d3321be260",
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+    "jsVersion": "15.8.62.31"
+  },
+  "launches": [
+    {
+      "offline": false,
+      "storageFailure": false,
+      "syntheticAuth": {
+        "owner": "browser-snapshot-A",
+        "count": 2
+      }
+    },
+    {
+      "offline": true,
+      "storageFailure": false,
+      "syntheticAuth": {
+        "owner": "browser-snapshot-A",
+        "count": 3
+      }
+    },
+    {
+      "offline": true,
+      "storageFailure": false,
+      "syntheticAuth": {
+        "owner": "browser-snapshot-empty",
+        "count": 0
+      }
+    },
+    {
+      "offline": true,
+      "storageFailure": true,
+      "syntheticAuth": {
+        "owner": "browser-snapshot-empty",
+        "count": 0
+      }
+    }
+  ],
+  "nativeDurableCopies": {
+    "owner": "browser-snapshot-A",
+    "identical": true,
+    "sessions": 2,
+    "fetchedAtIso": "2026-11-27T17:46:35.555Z"
+  },
+  "mobileLayout": {
+    "viewport": 390,
+    "documentWidth": 390,
+    "buttonLeft": 73.734375,
+    "buttonRight": 214.59375,
+    "buttonText": "Actualizar resumen",
+    "disabled": false
+  },
+  "beforeEmptyRestart": {
+    "startup": {
+      "owner": "browser-snapshot-A",
+      "count": 3
+    },
+    "next": {
+      "owner": "browser-snapshot-empty",
+      "count": 0
+    }
+  },
+  "assertionsPassed": true,
+  "cleanupErrors": [],
+  "completedAt": "2026-11-27T17:46:42.734Z"
+}

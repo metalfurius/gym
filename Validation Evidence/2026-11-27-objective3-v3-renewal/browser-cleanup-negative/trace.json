@@ -1,0 +1,42 @@
+[
+  {
+    "method": "BrowserTarget.ready",
+    "params": {
+      "targetId": "0C4F63AEAB8EEEC4F61A4BEB2185BECD",
+      "sessionId": "CCBBB24A5E5D7D2DD29E70C37A4A553A",
+      "requestedUrl": "about:blank",
+      "actualUrl": "about:blank",
+      "loaderId": "1C4BF0A5D1305A9DF3245969240EB93E"
+    }
+  },
+  {
+    "method": "BrowserTarget.ready",
+    "params": {
+      "targetId": "7D7584892CB4135C309CD69D2ACF3A0B",
+      "sessionId": "E3E551FCFB4F5A632D197F47FEEC939C",
+      "requestedUrl": "about:blank",
+      "actualUrl": "about:blank",
+      "loaderId": "66DBAC01C0E972024F3377C3CEB84C1A"
+    }
+  },
+  {
+    "method": "BrowserTarget.ready",
+    "params": {
+      "targetId": "8463E269E54C3C36980EC491D4076A6A",
+      "sessionId": "EDF29877A84A8201EC84764CD8D16626",
+      "requestedUrl": "about:blank",
+      "actualUrl": "about:blank",
+      "loaderId": "CCA2563D0255AD47C44D3901141FE1D2"
+    }
+  },
+  {
+    "method": "BrowserTarget.ready",
+    "params": {
+      "targetId": "57AF79816C5337908CECCCB4FB33BDA9",
+      "sessionId": "84CF82BCD7A6D92AF0C9C207B5E50B0F",
+      "requestedUrl": "about:blank",
+      "actualUrl": "about:blank",
+      "loaderId": "6249F53572D0A1714D58F268BB47F381"
+    }
+  }
+]

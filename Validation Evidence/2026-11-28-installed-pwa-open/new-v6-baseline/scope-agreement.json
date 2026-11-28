@@ -1,0 +1,16 @@
+{
+  "recordedAt": "2026-11-28T21:33:07.208Z",
+  "criterion": "P0-04 previous published release, not fixed v5",
+  "independentJudges": [
+    "acceptance_judge_a GPT-6.1-Sol/xhigh",
+    "acceptance_judge_b GPT-6.1-Sol/xhigh"
+  ],
+  "assessment": "Both independently consider a genuine installed-and-retained v6 client prepared now, updated normally to a later two-judge-approved v7, within the original generic criterion. No closure approval given.",
+  "failedV5Retained": "The original v5→v6 failure stays failed and is not repaired/relabelled by this new fixture.",
+  "conditions": [
+    "Real public v6 installation, verified owner/routine and new UI-created draft before v7",
+    "Same profile/storage throughout future update, no reseed/reset/reinstall",
+    "Exact contents after normal activation, offline cold restart, reconnect/save/retry exactly1ID",
+    "Both final judges review full new evidence before P0 closure"
+  ]
+}

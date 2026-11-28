@@ -1,0 +1,67 @@
+{
+  "status": "local-checks-passed-objectives-open",
+  "base": "9a69595b33d6eb5f49475b5849e4a3e0d2bb0bb3",
+  "backup": "codex/backup-roadmap-03-before-9a-20261127-ebd13a3",
+  "measuredParentHead": "b461556cb889691998356878c3c1e6cd871947e2",
+  "node": "v24.12.0",
+  "suites": 76,
+  "tests": 1145,
+  "coverage": {
+    "lines": {
+      "total": 6412,
+      "covered": 5367,
+      "skipped": 0,
+      "pct": 83.7
+    },
+    "statements": {
+      "total": 7419,
+      "covered": 6025,
+      "skipped": 0,
+      "pct": 81.21
+    },
+    "functions": {
+      "total": 1103,
+      "covered": 969,
+      "skipped": 0,
+      "pct": 87.85
+    },
+    "branches": {
+      "total": 5470,
+      "covered": 3938,
+      "skipped": 0,
+      "pct": 71.99
+    },
+    "branchesTrue": {
+      "total": 0,
+      "covered": 0,
+      "skipped": 0,
+      "pct": 100
+    }
+  },
+  "native": {
+    "hub": {
+      "status": "passed",
+      "path": "hub-positive/evidence.json"
+    },
+    "hubNegative": {
+      "status": "passed",
+      "path": "hub-negative/negative-verification.json"
+    },
+    "outbox": {
+      "status": "passed",
+      "path": "outbox-positive-final/result.json"
+    },
+    "upgrade": {
+      "status": "passed",
+      "path": "upgrade/evidence.json"
+    },
+    "outboxNegative": {
+      "status": "passed",
+      "path": "outbox-negative-final/negative-verification.json"
+    }
+  },
+  "limitations": [
+    "Local/mock-transport evidence, not final live acceptance",
+    "Final root integration, hosted CI/CodeQL, exact-SHA independent reviews and release remain open"
+  ]
+}

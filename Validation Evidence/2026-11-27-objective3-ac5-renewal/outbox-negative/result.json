@@ -1,0 +1,4324 @@
+{
+  "status": "failed",
+  "runId": "8834e9d6-e3aa-4cf4-8494-b35fd5061c7e",
+  "startedAt": "2026-11-27T17:47:19.000Z",
+  "checkoutSha": "66d35c44d61ee1c9dc3a01082ddf3cf5014a8717",
+  "mode": "actual app/outbox/cache modules; native Chromium pages + localStorage/IndexedDB; synthetic SDK only, no live backend",
+  "negativeCase": "cleanup-owner",
+  "ownedProfileId": "752c4dd4-60b0-4b5c-ab20-1a0551aeac5c",
+  "scenarios": [
+    {
+      "id": "core-cross-tab-causal-barriers",
+      "origin": "http://127.0.0.1:59985",
+      "ownedProfileId": "752c4dd4-60b0-4b5c-ab20-1a0551aeac5c",
+      "startedAt": "2026-11-27T17:47:19.055Z",
+      "assertionsCompleted": true,
+      "pages": [
+        {
+          "targetId": "BB53C496C30F5440474435390EB2BE28",
+          "origin": "http://127.0.0.1:59985",
+          "app": false,
+          "coldCapture": false,
+          "ownedProfileId": "752c4dd4-60b0-4b5c-ab20-1a0551aeac5c"
+        },
+        {
+          "targetId": "E968D5FF8A3252FED6A47405B4025B46",
+          "origin": "http://127.0.0.1:59985",
+          "app": false,
+          "coldCapture": false,
+          "ownedProfileId": "752c4dd4-60b0-4b5c-ab20-1a0551aeac5c"
+        },
+        {
+          "targetId": "629F916CC92C5409DE9C31E62A30739E",
+          "origin": "http://127.0.0.1:59985",
+          "app": false,
+          "coldCapture": false,
+          "ownedProfileId": "752c4dd4-60b0-4b5c-ab20-1a0551aeac5c"
+        },
+        {
+          "targetId": "671B8E255A5F6F8EA06AA6827C044AED",
+          "origin": "http://127.0.0.1:59985",
+          "app": false,
+          "coldCapture": false,
+          "ownedProfileId": "752c4dd4-60b0-4b5c-ab20-1a0551aeac5c"
+        },
+        {
+          "targetId": "BF13923DD21A221B325912B7C96632FF",
+          "origin": "http://127.0.0.1:59985",
+          "app": false,
+          "coldCapture": false,
+          "ownedProfileId": "752c4dd4-60b0-4b5c-ab20-1a0551aeac5c"
+        },
+        {
+          "targetId": "61CB5BC5BF2D30951060BFE9C6CFBE36",
+          "origin": "http://127.0.0.1:59985",
+          "app": false,
+          "coldCapture": false,
+          "ownedProfileId": "752c4dd4-60b0-4b5c-ab20-1a0551aeac5c"
+        },
+        {
+          "targetId": "CD1CA1A62C36DF74093A7CD269ABE727",
+          "origin": "http://127.0.0.1:59985",
+          "app": false,
+          "coldCapture": false,
+          "ownedProfileId": "752c4dd4-60b0-4b5c-ab20-1a0551aeac5c"
+        },
+        {
+          "targetId": "94C275CC4DE1E356BD838B4BF1A4AAD1",
+          "origin": "http://127.0.0.1:59985",
+          "app": false,
+          "coldCapture": false,
+          "ownedProfileId": "752c4dd4-60b0-4b5c-ab20-1a0551aeac5c"
+        },
+        {
+          "targetId": "249B23B4EDFD2D553FB9D68FDA370DA9",
+          "origin": "http://127.0.0.1:59985",
+          "app": false,
+          "coldCapture": false,
+          "ownedProfileId": "752c4dd4-60b0-4b5c-ab20-1a0551aeac5c"
+        },
+        {
+          "targetId": "E1F0E90E5178C499E44BA1794906C256",
+          "origin": "http://127.0.0.1:59985",
+          "app": false,
+          "coldCapture": false,
+          "ownedProfileId": "752c4dd4-60b0-4b5c-ab20-1a0551aeac5c"
+        },
+        {
+          "targetId": "16C64C848782FC61D41ED01F27238916",
+          "origin": "http://127.0.0.1:59985",
+          "app": false,
+          "coldCapture": false,
+          "ownedProfileId": "752c4dd4-60b0-4b5c-ab20-1a0551aeac5c"
+        },
+        {
+          "targetId": "FECE709BB7ED63771D35C08BAB3DB2C3",
+          "origin": "http://127.0.0.1:59985",
+          "app": false,
+          "coldCapture": false,
+          "ownedProfileId": "752c4dd4-60b0-4b5c-ab20-1a0551aeac5c"
+        }
+      ],
+      "journalBefore": {
+        "indexedDbBatches": 0,
+        "indexedDbBytes": 2,
+        "indexedDbSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "localMirrorBatches": 0
+      },
+      "journalAfter": {
+        "indexedDbBatches": 10,
+        "indexedDbBytes": 6470,
+        "indexedDbSha256": "47e0b7c6b111b5e6af03c62f0622a5ade9bee09ca234095df3fdcf41091f9302",
+        "localMirrorBatches": 10
+      },
+      "closedTargetIds": [
+        "249B23B4EDFD2D553FB9D68FDA370DA9",
+        "629F916CC92C5409DE9C31E62A30739E",
+        "BF13923DD21A221B325912B7C96632FF",
+        "671B8E255A5F6F8EA06AA6827C044AED",
+        "61CB5BC5BF2D30951060BFE9C6CFBE36",
+        "16C64C848782FC61D41ED01F27238916",
+        "FECE709BB7ED63771D35C08BAB3DB2C3",
+        "94C275CC4DE1E356BD838B4BF1A4AAD1",
+        "E1F0E90E5178C499E44BA1794906C256",
+        "CD1CA1A62C36DF74093A7CD269ABE727"
+      ],
+      "completedAt": "2026-11-27T17:47:21.883Z",
+      "elapsedMs": 2828,
+      "profileAndStorageRetained": true
+    },
+    {
+      "id": "quicklog-success-abort",
+      "origin": "http://127.0.0.1:64651",
+      "ownedProfileId": "752c4dd4-60b0-4b5c-ab20-1a0551aeac5c",
+      "startedAt": "2026-11-27T17:47:21.886Z",
+      "assertionsCompleted": true,
+      "pages": [
+        {
+          "targetId": "05BA4135628D7176B5F56764F6F40D47",
+          "origin": "http://127.0.0.1:64651",
+          "app": false,
+          "coldCapture": false,
+          "ownedProfileId": "752c4dd4-60b0-4b5c-ab20-1a0551aeac5c"
+        },
+        {
+          "targetId": "D2E9A2BB16EC4AC5F27E690FFB4B6CA6",
+          "origin": "http://127.0.0.1:64651",
+          "app": true,
+          "coldCapture": false,
+          "ownedProfileId": "752c4dd4-60b0-4b5c-ab20-1a0551aeac5c"
+        }
+      ],
+      "journalBefore": {
+        "indexedDbBatches": 0,
+        "indexedDbBytes": 2,
+        "indexedDbSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "localMirrorBatches": 0
+      },
+      "journalAfterAppStartup": {
+        "indexedDbBatches": 2,
+        "indexedDbBytes": 1513,
+        "indexedDbSha256": "1c8a978924d66459e78d4decf05619ef2d10e2738684cc1254c386cb339678b9",
+        "localMirrorBatches": 2
+      },
+      "journalAfter": {
+        "indexedDbBatches": 6,
+        "indexedDbBytes": 7047,
+        "indexedDbSha256": "532d29a85b41c16b911e1e27acd39bbc6630d4b9a3550a965fd127ec68863864",
+        "localMirrorBatches": 6
+      },
+      "closedTargetIds": [
+        "D2E9A2BB16EC4AC5F27E690FFB4B6CA6"
+      ],
+      "completedAt": "2026-11-27T17:47:22.493Z",
+      "elapsedMs": 608,
+      "profileAndStorageRetained": true
+    },
+    {
+      "id": "quicklog-request-error-complete",
+      "origin": "http://127.0.0.1:54811",
+      "ownedProfileId": "752c4dd4-60b0-4b5c-ab20-1a0551aeac5c",
+      "startedAt": "2026-11-27T17:47:22.497Z",
+      "assertionsCompleted": true,
+      "pages": [
+        {
+          "targetId": "6593D1F28AC6B5D96CDCD8E8025C5518",
+          "origin": "http://127.0.0.1:54811",
+          "app": false,
+          "coldCapture": false,
+          "ownedProfileId": "752c4dd4-60b0-4b5c-ab20-1a0551aeac5c"
+        },
+        {
+          "targetId": "03D08363C0D5C71A45A63EFB2E04D417",
+          "origin": "http://127.0.0.1:54811",
+          "app": true,
+          "coldCapture": false,
+          "ownedProfileId": "752c4dd4-60b0-4b5c-ab20-1a0551aeac5c"
+        }
+      ],
+      "journalBefore": {
+        "indexedDbBatches": 0,
+        "indexedDbBytes": 2,
+        "indexedDbSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "localMirrorBatches": 0
+      },
+      "journalAfterAppStartup": {
+        "indexedDbBatches": 2,
+        "indexedDbBytes": 1513,
+        "indexedDbSha256": "24856dbc7c997dd376620969ee6c92e793d1243f40953d7a0be48bff543d0096",
+        "localMirrorBatches": 2
+      },
+      "journalAfter": {
+        "indexedDbBatches": 6,
+        "indexedDbBytes": 7164,
+        "indexedDbSha256": "c68834e5b23731f001fc943b8702f65310ca2070a924a4e58b600aaa4100a8b4",
+        "localMirrorBatches": 6
+      },
+      "closedTargetIds": [
+        "03D08363C0D5C71A45A63EFB2E04D417"
+      ],
+      "completedAt": "2026-11-27T17:47:23.090Z",
+      "elapsedMs": 594,
+      "profileAndStorageRetained": true
+    },
+    {
+      "id": "quicklog-mirror",
+      "origin": "http://127.0.0.1:49932",
+      "ownedProfileId": "752c4dd4-60b0-4b5c-ab20-1a0551aeac5c",
+      "startedAt": "2026-11-27T17:47:23.093Z",
+      "assertionsCompleted": true,
+      "pages": [
+        {
+          "targetId": "7CA817D8DF14F1D7989934FFAD153B5D",
+          "origin": "http://127.0.0.1:49932",
+          "app": false,
+          "coldCapture": false,
+          "ownedProfileId": "752c4dd4-60b0-4b5c-ab20-1a0551aeac5c"
+        },
+        {
+          "targetId": "4456C0381981A1F0888D3B2DDF70DA24",
+          "origin": "http://127.0.0.1:49932",
+          "app": true,
+          "coldCapture": false,
+          "ownedProfileId": "752c4dd4-60b0-4b5c-ab20-1a0551aeac5c"
+        }
+      ],
+      "journalBefore": {
+        "indexedDbBatches": 0,
+        "indexedDbBytes": 2,
+        "indexedDbSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "localMirrorBatches": 0
+      },
+      "journalAfterAppStartup": {
+        "indexedDbBatches": 2,
+        "indexedDbBytes": 1513,
+        "indexedDbSha256": "8b2129c860fb2627c06ca215fb5deafccd96170ba97e60ce6081f41ec1fc2685",
+        "localMirrorBatches": 2
+      },
+      "journalAfter": {
+        "indexedDbBatches": 6,
+        "indexedDbBytes": 5749,
+        "indexedDbSha256": "8d9d131adea29b4b67ead2762b8d44a5cf26abaa32bbb44621aa1b8c8f128eb2",
+        "localMirrorBatches": 4
+      },
+      "closedTargetIds": [
+        "4456C0381981A1F0888D3B2DDF70DA24"
+      ],
+      "completedAt": "2026-11-27T17:47:23.520Z",
+      "elapsedMs": 427,
+      "profileAndStorageRetained": true
+    },
+    {
+      "id": "quicklog-refresh",
+      "origin": "http://127.0.0.1:51182",
+      "ownedProfileId": "752c4dd4-60b0-4b5c-ab20-1a0551aeac5c",
+      "startedAt": "2026-11-27T17:47:23.523Z",
+      "assertionsCompleted": true,
+      "pages": [
+        {
+          "targetId": "2C5528CA2CB83DDF4BDE44D3E965E187",
+          "origin": "http://127.0.0.1:51182",
+          "app": false,
+          "coldCapture": false,
+          "ownedProfileId": "752c4dd4-60b0-4b5c-ab20-1a0551aeac5c"
+        },
+        {
+          "targetId": "AE00EE418C0F33A22737F58428C366D7",
+          "origin": "http://127.0.0.1:51182",
+          "app": true,
+          "coldCapture": false,
+          "ownedProfileId": "752c4dd4-60b0-4b5c-ab20-1a0551aeac5c"
+        }
+      ],
+      "journalBefore": {
+        "indexedDbBatches": 0,
+        "indexedDbBytes": 2,
+        "indexedDbSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "localMirrorBatches": 0
+      },
+      "journalAfterAppStartup": {
+        "indexedDbBatches": 2,
+        "indexedDbBytes": 1513,
+        "indexedDbSha256": "7a3862b7bb834e2b7e32a1216d94dc9b33a9871e413031741ded0814987b69e8",
+        "localMirrorBatches": 2
+      },
+      "journalAfter": {
+        "indexedDbBatches": 6,
+        "indexedDbBytes": 5759,
+        "indexedDbSha256": "9a284254a5896f292f5902673651779202637927c07b3e02a2db77bd338deecf",
+        "localMirrorBatches": 6
+      },
+      "closedTargetIds": [
+        "AE00EE418C0F33A22737F58428C366D7"
+      ],
+      "completedAt": "2026-11-27T17:47:23.981Z",
+      "elapsedMs": 457,
+      "profileAndStorageRetained": true
+    },
+    {
+      "id": "quicklog-ack-abort",
+      "origin": "http://127.0.0.1:52262",
+      "ownedProfileId": "752c4dd4-60b0-4b5c-ab20-1a0551aeac5c",
+      "startedAt": "2026-11-27T17:47:23.984Z",
+      "assertionsCompleted": true,
+      "pages": [
+        {
+          "targetId": "6DDF7DB2A89C9026DAAA09DE032640D4",
+          "origin": "http://127.0.0.1:52262",
+          "app": false,
+          "coldCapture": false,
+          "ownedProfileId": "752c4dd4-60b0-4b5c-ab20-1a0551aeac5c"
+        },
+        {
+          "targetId": "298968C24F672D1B773F8CA679434959",
+          "origin": "http://127.0.0.1:52262",
+          "app": true,
+          "coldCapture": false,
+          "ownedProfileId": "752c4dd4-60b0-4b5c-ab20-1a0551aeac5c"
+        }
+      ],
+      "journalBefore": {
+        "indexedDbBatches": 0,
+        "indexedDbBytes": 2,
+        "indexedDbSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "localMirrorBatches": 0
+      },
+      "journalAfterAppStartup": {
+        "indexedDbBatches": 2,
+        "indexedDbBytes": 1513,
+        "indexedDbSha256": "c8bfa4326f4dbf0cacd33677b2e57df106dcbe286a1113278251c50940b384ed",
+        "localMirrorBatches": 2
+      },
+      "journalAfter": {
+        "indexedDbBatches": 6,
+        "indexedDbBytes": 5779,
+        "indexedDbSha256": "826c4d2c560c0ccec7b9686f0db1f49fa444cbfed4f451bca05905aa6890d60c",
+        "localMirrorBatches": 6
+      },
+      "closedTargetIds": [
+        "298968C24F672D1B773F8CA679434959"
+      ],
+      "completedAt": "2026-11-27T17:47:24.533Z",
+      "elapsedMs": 549,
+      "profileAndStorageRetained": true
+    },
+    {
+      "id": "quicklog-lost-rpc",
+      "origin": "http://127.0.0.1:57321",
+      "ownedProfileId": "752c4dd4-60b0-4b5c-ab20-1a0551aeac5c",
+      "startedAt": "2026-11-27T17:47:24.537Z",
+      "assertionsCompleted": true,
+      "pages": [
+        {
+          "targetId": "07B874CF8AE66C923FCED26B1B473713",
+          "origin": "http://127.0.0.1:57321",
+          "app": false,
+          "coldCapture": false,
+          "ownedProfileId": "752c4dd4-60b0-4b5c-ab20-1a0551aeac5c"
+        },
+        {
+          "targetId": "E1C75104E7360F4687608164E6A76E4B",
+          "origin": "http://127.0.0.1:57321",
+          "app": true,
+          "coldCapture": false,
+          "ownedProfileId": "752c4dd4-60b0-4b5c-ab20-1a0551aeac5c"
+        }
+      ],
+      "journalBefore": {
+        "indexedDbBatches": 0,
+        "indexedDbBytes": 2,
+        "indexedDbSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "localMirrorBatches": 0
+      },
+      "journalAfterAppStartup": {
+        "indexedDbBatches": 2,
+        "indexedDbBytes": 1513,
+        "indexedDbSha256": "4517f3664408501133d4b65389952b676f2240eca1e8dd29ff486dc24e9ba06e",
+        "localMirrorBatches": 2
+      },
+      "journalAfter": {
+        "indexedDbBatches": 6,
+        "indexedDbBytes": 5769,
+        "indexedDbSha256": "9d4a9b69062f25e259e39e63a8d2ee2a0ea36adabf76915d5df4ea86adeeceda",
+        "localMirrorBatches": 6
+      },
+      "closedTargetIds": [
+        "E1C75104E7360F4687608164E6A76E4B"
+      ],
+      "completedAt": "2026-11-27T17:47:25.113Z",
+      "elapsedMs": 577,
+      "profileAndStorageRetained": true
+    },
+    {
+      "id": "capture-offline",
+      "origin": "http://127.0.0.1:57139",
+      "ownedProfileId": "752c4dd4-60b0-4b5c-ab20-1a0551aeac5c",
+      "startedAt": "2026-11-27T17:47:25.116Z",
+      "assertionsCompleted": true,
+      "pages": [
+        {
+          "targetId": "6F074E23CA9E7D842C24FFEF1A35110E",
+          "origin": "http://127.0.0.1:57139",
+          "app": false,
+          "coldCapture": false,
+          "ownedProfileId": "752c4dd4-60b0-4b5c-ab20-1a0551aeac5c"
+        },
+        {
+          "targetId": "1D30C196A64DD9215054AF33B8D8B63B",
+          "origin": "http://127.0.0.1:57139",
+          "app": true,
+          "coldCapture": false,
+          "ownedProfileId": "752c4dd4-60b0-4b5c-ab20-1a0551aeac5c"
+        }
+      ],
+      "journalBefore": {
+        "indexedDbBatches": 0,
+        "indexedDbBytes": 2,
+        "indexedDbSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "localMirrorBatches": 0
+      },
+      "journalAfterAppStartup": {
+        "indexedDbBatches": 2,
+        "indexedDbBytes": 1513,
+        "indexedDbSha256": "d46687be29483623914a941abe87831e8aaa3b45c61583697319b15897ebadb8",
+        "localMirrorBatches": 2
+      },
+      "journalAfter": {
+        "indexedDbBatches": 6,
+        "indexedDbBytes": 5837,
+        "indexedDbSha256": "bb3222833facfc83a9e4be33bff0e8926e31d9a5bd7d26d0e6ebdba0e46347e5",
+        "localMirrorBatches": 6
+      },
+      "closedTargetIds": [
+        "1D30C196A64DD9215054AF33B8D8B63B"
+      ],
+      "completedAt": "2026-11-27T17:47:25.757Z",
+      "elapsedMs": 641,
+      "profileAndStorageRetained": true
+    },
+    {
+      "id": "capture-lost-rpc",
+      "origin": "http://127.0.0.1:57053",
+      "ownedProfileId": "752c4dd4-60b0-4b5c-ab20-1a0551aeac5c",
+      "startedAt": "2026-11-27T17:47:25.760Z",
+      "assertionsCompleted": true,
+      "pages": [
+        {
+          "targetId": "1C7394D38A3D8A374F0C055A7CEE5968",
+          "origin": "http://127.0.0.1:57053",
+          "app": false,
+          "coldCapture": false,
+          "ownedProfileId": "752c4dd4-60b0-4b5c-ab20-1a0551aeac5c"
+        },
+        {
+          "targetId": "C4B1D8D8379EEB2F3BD9CF08207D160A",
+          "origin": "http://127.0.0.1:57053",
+          "app": true,
+          "coldCapture": false,
+          "ownedProfileId": "752c4dd4-60b0-4b5c-ab20-1a0551aeac5c"
+        }
+      ],
+      "journalBefore": {
+        "indexedDbBatches": 0,
+        "indexedDbBytes": 2,
+        "indexedDbSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "localMirrorBatches": 0
+      },
+      "journalAfterAppStartup": {
+        "indexedDbBatches": 2,
+        "indexedDbBytes": 1513,
+        "indexedDbSha256": "92b3cae6676d5c37805ec53546bf815ed7cb4af315bbfdf56e47b3237a3787d9",
+        "localMirrorBatches": 2
+      },
+      "journalAfter": {
+        "indexedDbBatches": 6,
+        "indexedDbBytes": 5847,
+        "indexedDbSha256": "0e4ba76080c7eb64d73039bb09af5fb738a557124132f21de455b1d22c96c4a1",
+        "localMirrorBatches": 6
+      },
+      "closedTargetIds": [
+        "C4B1D8D8379EEB2F3BD9CF08207D160A"
+      ],
+      "completedAt": "2026-11-27T17:47:26.480Z",
+      "elapsedMs": 720,
+      "profileAndStorageRetained": true
+    },
+    {
+      "id": "capture-unknown-journal",
+      "origin": "http://127.0.0.1:51800",
+      "ownedProfileId": "752c4dd4-60b0-4b5c-ab20-1a0551aeac5c",
+      "startedAt": "2026-11-27T17:47:26.483Z",
+      "assertionsCompleted": true,
+      "pages": [
+        {
+          "targetId": "5D6B5BF5C1F43D96CD4B69C3D567039F",
+          "origin": "http://127.0.0.1:51800",
+          "app": false,
+          "coldCapture": false,
+          "ownedProfileId": "752c4dd4-60b0-4b5c-ab20-1a0551aeac5c"
+        },
+        {
+          "targetId": "3D5F3CAB8E756EEA8CE2170394D1EC29",
+          "origin": "http://127.0.0.1:51800",
+          "app": true,
+          "coldCapture": false,
+          "ownedProfileId": "752c4dd4-60b0-4b5c-ab20-1a0551aeac5c"
+        }
+      ],
+      "journalBefore": {
+        "indexedDbBatches": 0,
+        "indexedDbBytes": 2,
+        "indexedDbSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "localMirrorBatches": 0
+      },
+      "journalAfterAppStartup": {
+        "indexedDbBatches": 2,
+        "indexedDbBytes": 1513,
+        "indexedDbSha256": "08eb175c77f10e82f7ef4b372df6f9476f0a172d1048b310dcc3361238964a9a",
+        "localMirrorBatches": 2
+      },
+      "journalAfter": {
+        "indexedDbBatches": 6,
+        "indexedDbBytes": 5917,
+        "indexedDbSha256": "1c9655c9202836b158e7d1504f488634cdcfde85ce030d8d11b046ee28db5c74",
+        "localMirrorBatches": 6
+      },
+      "closedTargetIds": [
+        "3D5F3CAB8E756EEA8CE2170394D1EC29"
+      ],
+      "completedAt": "2026-11-27T17:47:27.206Z",
+      "elapsedMs": 724,
+      "profileAndStorageRetained": true
+    },
+    {
+      "id": "capture-unknown-before-commit",
+      "origin": "http://127.0.0.1:58615",
+      "ownedProfileId": "752c4dd4-60b0-4b5c-ab20-1a0551aeac5c",
+      "startedAt": "2026-11-27T17:47:27.210Z",
+      "assertionsCompleted": true,
+      "pages": [
+        {
+          "targetId": "086134B13BE38F95BD7A0C6B060E605E",
+          "origin": "http://127.0.0.1:58615",
+          "app": false,
+          "coldCapture": false,
+          "ownedProfileId": "752c4dd4-60b0-4b5c-ab20-1a0551aeac5c"
+        },
+        {
+          "targetId": "2920CB5F3D4BEE7B70EE94A2FAB19EAA",
+          "origin": "http://127.0.0.1:58615",
+          "app": true,
+          "coldCapture": false,
+          "ownedProfileId": "752c4dd4-60b0-4b5c-ab20-1a0551aeac5c"
+        },
+        {
+          "targetId": "88A83B92DF10F80FE77AF5848065D981",
+          "origin": "http://127.0.0.1:58615",
+          "app": true,
+          "coldCapture": true,
+          "ownedProfileId": "752c4dd4-60b0-4b5c-ab20-1a0551aeac5c"
+        }
+      ],
+      "journalBefore": {
+        "indexedDbBatches": 0,
+        "indexedDbBytes": 2,
+        "indexedDbSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "localMirrorBatches": 0
+      },
+      "journalAfterAppStartup": {
+        "indexedDbBatches": 2,
+        "indexedDbBytes": 1513,
+        "indexedDbSha256": "1aaf70981fd22eb84d912c7c024a1d59bef7fe739ee85b1d53dc922f01a6b7f0",
+        "localMirrorBatches": 2
+      },
+      "journalAfter": {
+        "indexedDbBatches": 6,
+        "indexedDbBytes": 5977,
+        "indexedDbSha256": "266411d8972fd3d64e5a533017bd30ae9ffb7dccca39d1cdd12fd562194f822c",
+        "localMirrorBatches": 6
+      },
+      "closedTargetIds": [
+        "88A83B92DF10F80FE77AF5848065D981",
+        "2920CB5F3D4BEE7B70EE94A2FAB19EAA"
+      ],
+      "completedAt": "2026-11-27T17:47:28.458Z",
+      "elapsedMs": 1248,
+      "profileAndStorageRetained": true
+    },
+    {
+      "id": "capture-draft-cleanup",
+      "origin": "http://127.0.0.1:58718",
+      "ownedProfileId": "752c4dd4-60b0-4b5c-ab20-1a0551aeac5c",
+      "startedAt": "2026-11-27T17:47:28.461Z",
+      "assertionsCompleted": true,
+      "pages": [
+        {
+          "targetId": "4222E001086D76C02E61440E16E458D6",
+          "origin": "http://127.0.0.1:58718",
+          "app": false,
+          "coldCapture": false,
+          "ownedProfileId": "752c4dd4-60b0-4b5c-ab20-1a0551aeac5c"
+        },
+        {
+          "targetId": "8A671E8631FA0456D312C7C0FB33CC2C",
+          "origin": "http://127.0.0.1:58718",
+          "app": true,
+          "coldCapture": false,
+          "ownedProfileId": "752c4dd4-60b0-4b5c-ab20-1a0551aeac5c"
+        }
+      ],
+      "journalBefore": {
+        "indexedDbBatches": 0,
+        "indexedDbBytes": 2,
+        "indexedDbSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "localMirrorBatches": 0
+      },
+      "journalAfterAppStartup": {
+        "indexedDbBatches": 2,
+        "indexedDbBytes": 1513,
+        "indexedDbSha256": "7dc4392914b294f685624de287a37c2e5c8fc574c054bf7c901fb1448d45d854",
+        "localMirrorBatches": 2
+      },
+      "journalAfter": {
+        "indexedDbBatches": 6,
+        "indexedDbBytes": 5897,
+        "indexedDbSha256": "762f67abce1508b73d98ff56919f9f2c391aa1ce53fce8c96184527ced05ef1f",
+        "localMirrorBatches": 6
+      },
+      "closedTargetIds": [
+        "8A671E8631FA0456D312C7C0FB33CC2C"
+      ],
+      "completedAt": "2026-11-27T17:47:29.128Z",
+      "elapsedMs": 667,
+      "profileAndStorageRetained": true
+    },
+    {
+      "id": "capture-native-abort-retry",
+      "origin": "http://127.0.0.1:57304",
+      "ownedProfileId": "752c4dd4-60b0-4b5c-ab20-1a0551aeac5c",
+      "startedAt": "2026-11-27T17:47:29.130Z",
+      "assertionsCompleted": true,
+      "pages": [
+        {
+          "targetId": "A16865D19EBCB15E6461917AAD9DBB11",
+          "origin": "http://127.0.0.1:57304",
+          "app": false,
+          "coldCapture": false,
+          "ownedProfileId": "752c4dd4-60b0-4b5c-ab20-1a0551aeac5c"
+        },
+        {
+          "targetId": "F6367CF67FA409CD4DFB1439D9B2EDA5",
+          "origin": "http://127.0.0.1:57304",
+          "app": true,
+          "coldCapture": false,
+          "ownedProfileId": "752c4dd4-60b0-4b5c-ab20-1a0551aeac5c"
+        }
+      ],
+      "journalBefore": {
+        "indexedDbBatches": 0,
+        "indexedDbBytes": 2,
+        "indexedDbSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "localMirrorBatches": 0
+      },
+      "journalAfterAppStartup": {
+        "indexedDbBatches": 2,
+        "indexedDbBytes": 1513,
+        "indexedDbSha256": "54ec0eb0e5b7ff0bb846dd84b6b2a7995afaf6f18f9208a1076e5eacda2bbf2c",
+        "localMirrorBatches": 2
+      },
+      "journalAfter": {
+        "indexedDbBatches": 6,
+        "indexedDbBytes": 7054,
+        "indexedDbSha256": "d65b18b9187ec30c822c0c21e15f73259fbe4a42ce2b0f376d12f5c71fc468f8",
+        "localMirrorBatches": 6
+      },
+      "closedTargetIds": [
+        "F6367CF67FA409CD4DFB1439D9B2EDA5"
+      ],
+      "completedAt": "2026-11-27T17:47:29.850Z",
+      "elapsedMs": 720,
+      "profileAndStorageRetained": true
+    },
+    {
+      "id": "capture-auth-and-form-generation",
+      "origin": "http://127.0.0.1:53202",
+      "ownedProfileId": "752c4dd4-60b0-4b5c-ab20-1a0551aeac5c",
+      "startedAt": "2026-11-27T17:47:29.853Z",
+      "assertionsCompleted": true,
+      "pages": [
+        {
+          "targetId": "F0ED184BE336BAE14533AE3DB820C2ED",
+          "origin": "http://127.0.0.1:53202",
+          "app": false,
+          "coldCapture": false,
+          "ownedProfileId": "752c4dd4-60b0-4b5c-ab20-1a0551aeac5c"
+        },
+        {
+          "targetId": "12EA6461FAD5EAE815AF7DC04450F3AC",
+          "origin": "http://127.0.0.1:53202",
+          "app": true,
+          "coldCapture": false,
+          "ownedProfileId": "752c4dd4-60b0-4b5c-ab20-1a0551aeac5c"
+        }
+      ],
+      "journalBefore": {
+        "indexedDbBatches": 0,
+        "indexedDbBytes": 2,
+        "indexedDbSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "localMirrorBatches": 0
+      },
+      "journalAfterAppStartup": {
+        "indexedDbBatches": 2,
+        "indexedDbBytes": 1513,
+        "indexedDbSha256": "caf190ea306d5935705ed0a6167c11409d659a683abc01c61cc417b1f4d115e8",
+        "localMirrorBatches": 2
+      },
+      "journalAfter": {
+        "indexedDbBatches": 7,
+        "indexedDbBytes": 6526,
+        "indexedDbSha256": "e612acfa784e33059ab99deda4369848c63a0174307575d1a16964ac1b742b58",
+        "localMirrorBatches": 7
+      },
+      "closedTargetIds": [
+        "12EA6461FAD5EAE815AF7DC04450F3AC"
+      ],
+      "completedAt": "2026-11-27T17:47:30.658Z",
+      "elapsedMs": 805,
+      "profileAndStorageRetained": true
+    },
+    {
+      "id": "capture-two-deliberate-starts",
+      "origin": "http://127.0.0.1:60115",
+      "ownedProfileId": "752c4dd4-60b0-4b5c-ab20-1a0551aeac5c",
+      "startedAt": "2026-11-27T17:47:30.661Z",
+      "assertionsCompleted": true,
+      "pages": [
+        {
+          "targetId": "8A06A91895F31EA3CC6C779EF207EF3A",
+          "origin": "http://127.0.0.1:60115",
+          "app": false,
+          "coldCapture": false,
+          "ownedProfileId": "752c4dd4-60b0-4b5c-ab20-1a0551aeac5c"
+        },
+        {
+          "targetId": "0F78F0289C9937B595610FD2D0B09421",
+          "origin": "http://127.0.0.1:60115",
+          "app": true,
+          "coldCapture": false,
+          "ownedProfileId": "752c4dd4-60b0-4b5c-ab20-1a0551aeac5c"
+        }
+      ],
+      "journalBefore": {
+        "indexedDbBatches": 0,
+        "indexedDbBytes": 2,
+        "indexedDbSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "localMirrorBatches": 0
+      },
+      "journalAfterAppStartup": {
+        "indexedDbBatches": 2,
+        "indexedDbBytes": 1513,
+        "indexedDbSha256": "938dc936f2524e4d228446640649f56c4f81aea88c125700d0bb37527b7d7484",
+        "localMirrorBatches": 2
+      },
+      "journalAfter": {
+        "indexedDbBatches": 8,
+        "indexedDbBytes": 8755,
+        "indexedDbSha256": "091d0301b7f11c698178d91879242e78f1cbaa80a48c328fdbe33d867481394a",
+        "localMirrorBatches": 8
+      },
+      "closedTargetIds": [
+        "0F78F0289C9937B595610FD2D0B09421"
+      ],
+      "completedAt": "2026-11-27T17:47:31.223Z",
+      "elapsedMs": 562,
+      "profileAndStorageRetained": true
+    },
+    {
+      "id": "durable-primary-false-false",
+      "origin": "http://127.0.0.1:60828",
+      "ownedProfileId": "752c4dd4-60b0-4b5c-ab20-1a0551aeac5c",
+      "startedAt": "2026-11-27T17:47:31.226Z",
+      "assertionsCompleted": true,
+      "pages": [
+        {
+          "targetId": "00D1FF6D9A68E9D5BB2B92B52B0076CB",
+          "origin": "http://127.0.0.1:60828",
+          "app": false,
+          "coldCapture": false,
+          "ownedProfileId": "752c4dd4-60b0-4b5c-ab20-1a0551aeac5c"
+        },
+        {
+          "targetId": "D75368F7AFA6352EAEF487259AF42142",
+          "origin": "http://127.0.0.1:60828",
+          "app": true,
+          "coldCapture": false,
+          "ownedProfileId": "752c4dd4-60b0-4b5c-ab20-1a0551aeac5c"
+        }
+      ],
+      "journalBefore": {
+        "indexedDbBatches": 0,
+        "indexedDbBytes": 2,
+        "indexedDbSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "localMirrorBatches": 0
+      },
+      "journalAfterAppStartup": {
+        "indexedDbBatches": 2,
+        "indexedDbBytes": 1513,
+        "indexedDbSha256": "e7a1c14c1be57e201105e06c72057e05fba65633c3bb75053b175ec063877927",
+        "localMirrorBatches": 2
+      },
+      "journalAfter": {
+        "indexedDbBatches": 6,
+        "indexedDbBytes": 5887,
+        "indexedDbSha256": "7277a4f49b7290d9cf044195b415e1288935cfd01a99ceb3e0d5d5821336538f",
+        "localMirrorBatches": 6
+      },
+      "closedTargetIds": [
+        "D75368F7AFA6352EAEF487259AF42142"
+      ],
+      "completedAt": "2026-11-27T17:47:31.995Z",
+      "elapsedMs": 769,
+      "profileAndStorageRetained": true
+    },
+    {
+      "id": "durable-primary-false-true",
+      "origin": "http://127.0.0.1:65509",
+      "ownedProfileId": "752c4dd4-60b0-4b5c-ab20-1a0551aeac5c",
+      "startedAt": "2026-11-27T17:47:31.998Z",
+      "assertionsCompleted": true,
+      "pages": [
+        {
+          "targetId": "CCDA4B2CA0AB3494D0707646D36F5E4F",
+          "origin": "http://127.0.0.1:65509",
+          "app": false,
+          "coldCapture": false,
+          "ownedProfileId": "752c4dd4-60b0-4b5c-ab20-1a0551aeac5c"
+        },
+        {
+          "targetId": "55815B97B3A524CAD4F9AB3465302466",
+          "origin": "http://127.0.0.1:65509",
+          "app": true,
+          "coldCapture": false,
+          "ownedProfileId": "752c4dd4-60b0-4b5c-ab20-1a0551aeac5c"
+        },
+        {
+          "targetId": "D985D342084ACF0824589F584FC9C6D6",
+          "origin": "http://127.0.0.1:65509",
+          "app": true,
+          "coldCapture": true,
+          "ownedProfileId": "752c4dd4-60b0-4b5c-ab20-1a0551aeac5c"
+        }
+      ],
+      "journalBefore": {
+        "indexedDbBatches": 0,
+        "indexedDbBytes": 2,
+        "indexedDbSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "localMirrorBatches": 0
+      },
+      "journalAfterAppStartup": {
+        "indexedDbBatches": 2,
+        "indexedDbBytes": 1513,
+        "indexedDbSha256": "fffe0e57780eae1d2960a9beb577c3a6a1b2d64980e472b6decb8d3894e0fb98",
+        "localMirrorBatches": 2
+      },
+      "journalAfter": {
+        "indexedDbBatches": 6,
+        "indexedDbBytes": 5877,
+        "indexedDbSha256": "0c0317c74979a894e94d38d05621dad04511a7547772f1cd32e120e6f4334588",
+        "localMirrorBatches": 6
+      },
+      "closedTargetIds": [
+        "55815B97B3A524CAD4F9AB3465302466",
+        "D985D342084ACF0824589F584FC9C6D6"
+      ],
+      "completedAt": "2026-11-27T17:47:33.200Z",
+      "elapsedMs": 1201,
+      "profileAndStorageRetained": true
+    },
+    {
+      "id": "durable-primary-true-false",
+      "origin": "http://127.0.0.1:56971",
+      "ownedProfileId": "752c4dd4-60b0-4b5c-ab20-1a0551aeac5c",
+      "startedAt": "2026-11-27T17:47:33.203Z",
+      "assertionsCompleted": true,
+      "pages": [
+        {
+          "targetId": "2DF3381989F3FAD722D532086069C051",
+          "origin": "http://127.0.0.1:56971",
+          "app": false,
+          "coldCapture": false,
+          "ownedProfileId": "752c4dd4-60b0-4b5c-ab20-1a0551aeac5c"
+        },
+        {
+          "targetId": "B03748FA6BA01635F339F2297B2FF3B8",
+          "origin": "http://127.0.0.1:56971",
+          "app": true,
+          "coldCapture": false,
+          "ownedProfileId": "752c4dd4-60b0-4b5c-ab20-1a0551aeac5c"
+        }
+      ],
+      "journalBefore": {
+        "indexedDbBatches": 0,
+        "indexedDbBytes": 2,
+        "indexedDbSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "localMirrorBatches": 0
+      },
+      "journalAfterAppStartup": {
+        "indexedDbBatches": 2,
+        "indexedDbBytes": 1513,
+        "indexedDbSha256": "bddda02183ae950dfec3b1380403e08f5375ce4c8da4825d43b39173285a989a",
+        "localMirrorBatches": 2
+      },
+      "journalAfter": {
+        "indexedDbBatches": 6,
+        "indexedDbBytes": 5877,
+        "indexedDbSha256": "01662836a4bce10d650cca5fd7a02a1623fb222c78334b976383e7572e861ff0",
+        "localMirrorBatches": 6
+      },
+      "closedTargetIds": [
+        "B03748FA6BA01635F339F2297B2FF3B8"
+      ],
+      "completedAt": "2026-11-27T17:47:33.978Z",
+      "elapsedMs": 775,
+      "profileAndStorageRetained": true
+    },
+    {
+      "id": "durable-primary-true-true",
+      "origin": "http://127.0.0.1:63308",
+      "ownedProfileId": "752c4dd4-60b0-4b5c-ab20-1a0551aeac5c",
+      "startedAt": "2026-11-27T17:47:33.980Z",
+      "assertionsCompleted": true,
+      "pages": [
+        {
+          "targetId": "17E2C4BF7C217BDC4321D826134A267A",
+          "origin": "http://127.0.0.1:63308",
+          "app": false,
+          "coldCapture": false,
+          "ownedProfileId": "752c4dd4-60b0-4b5c-ab20-1a0551aeac5c"
+        },
+        {
+          "targetId": "AADC798161133F0442E52B008E26EAA7",
+          "origin": "http://127.0.0.1:63308",
+          "app": true,
+          "coldCapture": false,
+          "ownedProfileId": "752c4dd4-60b0-4b5c-ab20-1a0551aeac5c"
+        },
+        {
+          "targetId": "79D6EF6CCE15BB4F7B206485E5B91952",
+          "origin": "http://127.0.0.1:63308",
+          "app": true,
+          "coldCapture": true,
+          "ownedProfileId": "752c4dd4-60b0-4b5c-ab20-1a0551aeac5c"
+        }
+      ],
+      "journalBefore": {
+        "indexedDbBatches": 0,
+        "indexedDbBytes": 2,
+        "indexedDbSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "localMirrorBatches": 0
+      },
+      "journalAfterAppStartup": {
+        "indexedDbBatches": 2,
+        "indexedDbBytes": 1513,
+        "indexedDbSha256": "a23902920d730c6ef7f44f22c9dbf9c4e235b91809f6ac0d80ba4f0e7e29f6dc",
+        "localMirrorBatches": 2
+      },
+      "journalAfter": {
+        "indexedDbBatches": 6,
+        "indexedDbBytes": 5867,
+        "indexedDbSha256": "0f1ea41120d5ae46912a59e86ea6b7fdb7bc093e2d6ba002cab8a5795eeeaaa8",
+        "localMirrorBatches": 6
+      },
+      "closedTargetIds": [
+        "79D6EF6CCE15BB4F7B206485E5B91952",
+        "AADC798161133F0442E52B008E26EAA7"
+      ],
+      "completedAt": "2026-11-27T17:47:35.029Z",
+      "elapsedMs": 1048,
+      "profileAndStorageRetained": true
+    },
+    {
+      "id": "durable-mirror-false-false",
+      "origin": "http://127.0.0.1:63495",
+      "ownedProfileId": "752c4dd4-60b0-4b5c-ab20-1a0551aeac5c",
+      "startedAt": "2026-11-27T17:47:35.032Z",
+      "assertionsCompleted": true,
+      "pages": [
+        {
+          "targetId": "64A688EF4C43F6FB7997CAD9B3CDD15C",
+          "origin": "http://127.0.0.1:63495",
+          "app": false,
+          "coldCapture": false,
+          "ownedProfileId": "752c4dd4-60b0-4b5c-ab20-1a0551aeac5c"
+        },
+        {
+          "targetId": "B0DBA04ECB7FC0A25314EBAF82EAF4DB",
+          "origin": "http://127.0.0.1:63495",
+          "app": true,
+          "coldCapture": false,
+          "ownedProfileId": "752c4dd4-60b0-4b5c-ab20-1a0551aeac5c"
+        }
+      ],
+      "journalBefore": {
+        "indexedDbBatches": 0,
+        "indexedDbBytes": 2,
+        "indexedDbSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "localMirrorBatches": 0
+      },
+      "journalAfterAppStartup": {
+        "indexedDbBatches": 2,
+        "indexedDbBytes": 1513,
+        "indexedDbSha256": "801722456309000c75934f2995c1a777d1861f2cc4e3f25a041d3cf1afea5d88",
+        "localMirrorBatches": 2
+      },
+      "journalAfter": {
+        "indexedDbBatches": 6,
+        "indexedDbBytes": 5877,
+        "indexedDbSha256": "8b6e5eac9a9db7c6f6be2b121708a8505b5f0a263a59a0e421cb092423f0a9f2",
+        "localMirrorBatches": 6
+      },
+      "closedTargetIds": [
+        "B0DBA04ECB7FC0A25314EBAF82EAF4DB"
+      ],
+      "completedAt": "2026-11-27T17:47:35.729Z",
+      "elapsedMs": 698,
+      "profileAndStorageRetained": true
+    },
+    {
+      "id": "durable-mirror-false-true",
+      "origin": "http://127.0.0.1:56592",
+      "ownedProfileId": "752c4dd4-60b0-4b5c-ab20-1a0551aeac5c",
+      "startedAt": "2026-11-27T17:47:35.732Z",
+      "assertionsCompleted": true,
+      "pages": [
+        {
+          "targetId": "59B57593242C7EA2B5ECE6F9BB2C319C",
+          "origin": "http://127.0.0.1:56592",
+          "app": false,
+          "coldCapture": false,
+          "ownedProfileId": "752c4dd4-60b0-4b5c-ab20-1a0551aeac5c"
+        },
+        {
+          "targetId": "F67CE59EFD293D9F03D059CC454087B2",
+          "origin": "http://127.0.0.1:56592",
+          "app": true,
+          "coldCapture": false,
+          "ownedProfileId": "752c4dd4-60b0-4b5c-ab20-1a0551aeac5c"
+        },
+        {
+          "targetId": "1FA1FB07B42448D7C2CA85E7EED1F196",
+          "origin": "http://127.0.0.1:56592",
+          "app": true,
+          "coldCapture": true,
+          "ownedProfileId": "752c4dd4-60b0-4b5c-ab20-1a0551aeac5c"
+        }
+      ],
+      "journalBefore": {
+        "indexedDbBatches": 0,
+        "indexedDbBytes": 2,
+        "indexedDbSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "localMirrorBatches": 0
+      },
+      "journalAfterAppStartup": {
+        "indexedDbBatches": 2,
+        "indexedDbBytes": 1513,
+        "indexedDbSha256": "9d0f29fb175cf1dd6f76cfcf7d98d369e87be502b1c2d68e2d12d85b862841fb",
+        "localMirrorBatches": 2
+      },
+      "journalAfter": {
+        "indexedDbBatches": 6,
+        "indexedDbBytes": 5867,
+        "indexedDbSha256": "9c26b19e870dea14faf5112a6b2bff9b06efc364bc1617b7bf849f7add1dee07",
+        "localMirrorBatches": 6
+      },
+      "closedTargetIds": [
+        "1FA1FB07B42448D7C2CA85E7EED1F196",
+        "F67CE59EFD293D9F03D059CC454087B2"
+      ],
+      "completedAt": "2026-11-27T17:47:36.700Z",
+      "elapsedMs": 968,
+      "profileAndStorageRetained": true
+    },
+    {
+      "id": "durable-mirror-true-false",
+      "origin": "http://127.0.0.1:49407",
+      "ownedProfileId": "752c4dd4-60b0-4b5c-ab20-1a0551aeac5c",
+      "startedAt": "2026-11-27T17:47:36.702Z",
+      "assertionsCompleted": true,
+      "pages": [
+        {
+          "targetId": "3610C1CCAE3A657C283503AB2E626A74",
+          "origin": "http://127.0.0.1:49407",
+          "app": false,
+          "coldCapture": false,
+          "ownedProfileId": "752c4dd4-60b0-4b5c-ab20-1a0551aeac5c"
+        },
+        {
+          "targetId": "90DAEADED14FDD040CF286590F594BB4",
+          "origin": "http://127.0.0.1:49407",
+          "app": true,
+          "coldCapture": false,
+          "ownedProfileId": "752c4dd4-60b0-4b5c-ab20-1a0551aeac5c"
+        }
+      ],
+      "journalBefore": {
+        "indexedDbBatches": 0,
+        "indexedDbBytes": 2,
+        "indexedDbSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "localMirrorBatches": 0
+      },
+      "journalAfterAppStartup": {
+        "indexedDbBatches": 2,
+        "indexedDbBytes": 1513,
+        "indexedDbSha256": "0e118c96595e19704412b8563b070c54ae04fd15ca57c13d75772b32754cc76c",
+        "localMirrorBatches": 2
+      },
+      "journalAfter": {
+        "indexedDbBatches": 6,
+        "indexedDbBytes": 5867,
+        "indexedDbSha256": "e9a517b068a9d364451aab22ef67e75a855cd85b46293c3e0027748d5b9fcdaa",
+        "localMirrorBatches": 6
+      },
+      "closedTargetIds": [
+        "90DAEADED14FDD040CF286590F594BB4"
+      ],
+      "completedAt": "2026-11-27T17:47:37.333Z",
+      "elapsedMs": 631,
+      "profileAndStorageRetained": true
+    },
+    {
+      "id": "durable-mirror-true-true",
+      "origin": "http://127.0.0.1:65512",
+      "ownedProfileId": "752c4dd4-60b0-4b5c-ab20-1a0551aeac5c",
+      "startedAt": "2026-11-27T17:47:37.336Z",
+      "assertionsCompleted": true,
+      "pages": [
+        {
+          "targetId": "ED6C9E74FD155E992572A25AFACCD740",
+          "origin": "http://127.0.0.1:65512",
+          "app": false,
+          "coldCapture": false,
+          "ownedProfileId": "752c4dd4-60b0-4b5c-ab20-1a0551aeac5c"
+        },
+        {
+          "targetId": "334DD7AC3D27A3AEE002274E24086AF4",
+          "origin": "http://127.0.0.1:65512",
+          "app": true,
+          "coldCapture": false,
+          "ownedProfileId": "752c4dd4-60b0-4b5c-ab20-1a0551aeac5c"
+        },
+        {
+          "targetId": "BCAA2556F62AD6D31F0E75B6B0AE41BC",
+          "origin": "http://127.0.0.1:65512",
+          "app": true,
+          "coldCapture": true,
+          "ownedProfileId": "752c4dd4-60b0-4b5c-ab20-1a0551aeac5c"
+        }
+      ],
+      "journalBefore": {
+        "indexedDbBatches": 0,
+        "indexedDbBytes": 2,
+        "indexedDbSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "localMirrorBatches": 0
+      },
+      "journalAfterAppStartup": {
+        "indexedDbBatches": 2,
+        "indexedDbBytes": 1513,
+        "indexedDbSha256": "c85e72da3029518e2706a362ebaf289ad7d2880babaf81f07b268c03786d04f6",
+        "localMirrorBatches": 2
+      },
+      "journalAfter": {
+        "indexedDbBatches": 6,
+        "indexedDbBytes": 5857,
+        "indexedDbSha256": "bc42b6762bd7f1a2acc9ca7471409d93511f5fa123c422e9bb78dcc149e320b9",
+        "localMirrorBatches": 6
+      },
+      "closedTargetIds": [
+        "334DD7AC3D27A3AEE002274E24086AF4",
+        "BCAA2556F62AD6D31F0E75B6B0AE41BC"
+      ],
+      "completedAt": "2026-11-27T17:47:38.329Z",
+      "elapsedMs": 993,
+      "profileAndStorageRetained": true
+    },
+    {
+      "id": "capture-legacy-PWA5-backup",
+      "origin": "http://127.0.0.1:62216",
+      "ownedProfileId": "752c4dd4-60b0-4b5c-ab20-1a0551aeac5c",
+      "startedAt": "2026-11-27T17:47:38.332Z",
+      "assertionsCompleted": true,
+      "pages": [
+        {
+          "targetId": "1C6BF14B39D873E22282A2A6027143BC",
+          "origin": "http://127.0.0.1:62216",
+          "app": false,
+          "coldCapture": false,
+          "ownedProfileId": "752c4dd4-60b0-4b5c-ab20-1a0551aeac5c"
+        },
+        {
+          "targetId": "ED566E12E19B2B2525E7286771ED67FF",
+          "origin": "http://127.0.0.1:62216",
+          "app": true,
+          "coldCapture": false,
+          "ownedProfileId": "752c4dd4-60b0-4b5c-ab20-1a0551aeac5c"
+        }
+      ],
+      "journalBefore": {
+        "indexedDbBatches": 0,
+        "indexedDbBytes": 2,
+        "indexedDbSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "localMirrorBatches": 0
+      },
+      "journalAfterAppStartup": {
+        "indexedDbBatches": 2,
+        "indexedDbBytes": 1513,
+        "indexedDbSha256": "e4878eafd540c9679f88e785a67d5d15da1a18682c879ff89b93cf1dcb3e29c4",
+        "localMirrorBatches": 2
+      },
+      "journalAfter": {
+        "indexedDbBatches": 6,
+        "indexedDbBytes": 5807,
+        "indexedDbSha256": "f717af569ffdb68f9f0709b2c96715a9921106421c8b103d26ad100169a45eb9",
+        "localMirrorBatches": 6
+      },
+      "closedTargetIds": [
+        "ED566E12E19B2B2525E7286771ED67FF"
+      ],
+      "completedAt": "2026-11-27T17:47:39.035Z",
+      "elapsedMs": 703,
+      "profileAndStorageRetained": true
+    },
+    {
+      "id": "weekly-advisory-cache",
+      "origin": "http://127.0.0.1:62253",
+      "ownedProfileId": "752c4dd4-60b0-4b5c-ab20-1a0551aeac5c",
+      "startedAt": "2026-11-27T17:47:39.038Z",
+      "assertionsCompleted": true,
+      "pages": [
+        {
+          "targetId": "AE631F5C13191FF5899BD822545627C0",
+          "origin": "http://127.0.0.1:62253",
+          "app": false,
+          "coldCapture": false,
+          "ownedProfileId": "752c4dd4-60b0-4b5c-ab20-1a0551aeac5c"
+        },
+        {
+          "targetId": "1A0D8B1DA78A104A0B5B50B69613C165",
+          "origin": "http://127.0.0.1:62253",
+          "app": true,
+          "coldCapture": false,
+          "ownedProfileId": "752c4dd4-60b0-4b5c-ab20-1a0551aeac5c"
+        }
+      ],
+      "journalBefore": {
+        "indexedDbBatches": 0,
+        "indexedDbBytes": 2,
+        "indexedDbSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "localMirrorBatches": 0
+      },
+      "journalAfterAppStartup": {
+        "indexedDbBatches": 2,
+        "indexedDbBytes": 1513,
+        "indexedDbSha256": "0e2d93126bb5e554bac9c60e733a734a67105f58edd465abc5ca8d9eb44d9a06",
+        "localMirrorBatches": 2
+      },
+      "journalAfter": {
+        "indexedDbBatches": 8,
+        "indexedDbBytes": 7559,
+        "indexedDbSha256": "6f0cfb21b3ba0212cfc2f242c8a6bed561af2fcfa6be906f299947e8415e32b1",
+        "localMirrorBatches": 8
+      },
+      "closedTargetIds": [
+        "1A0D8B1DA78A104A0B5B50B69613C165"
+      ],
+      "completedAt": "2026-11-27T17:47:39.703Z",
+      "elapsedMs": 665,
+      "profileAndStorageRetained": true
+    },
+    {
+      "id": "weekly-causal-chain",
+      "origin": "http://127.0.0.1:56915",
+      "ownedProfileId": "752c4dd4-60b0-4b5c-ab20-1a0551aeac5c",
+      "startedAt": "2026-11-27T17:47:39.706Z",
+      "assertionsCompleted": true,
+      "pages": [
+        {
+          "targetId": "92A9964E160A6162DE990AEB4F392D46",
+          "origin": "http://127.0.0.1:56915",
+          "app": false,
+          "coldCapture": false,
+          "ownedProfileId": "752c4dd4-60b0-4b5c-ab20-1a0551aeac5c"
+        },
+        {
+          "targetId": "13E84D53B207D48F5D0DC31E677F6E2F",
+          "origin": "http://127.0.0.1:56915",
+          "app": true,
+          "coldCapture": false,
+          "ownedProfileId": "752c4dd4-60b0-4b5c-ab20-1a0551aeac5c"
+        }
+      ],
+      "journalBefore": {
+        "indexedDbBatches": 0,
+        "indexedDbBytes": 2,
+        "indexedDbSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "localMirrorBatches": 0
+      },
+      "journalAfterAppStartup": {
+        "indexedDbBatches": 2,
+        "indexedDbBytes": 1513,
+        "indexedDbSha256": "d02350b8c8838f42ed5c4fb1bfcc3499d835c771d8af9317990e6cd1e9f54353",
+        "localMirrorBatches": 2
+      },
+      "journalAfter": {
+        "indexedDbBatches": 8,
+        "indexedDbBytes": 7283,
+        "indexedDbSha256": "63a961564838103f1a84cf98f1d6aad919fad1ba355c2320d6f861608a97edda",
+        "localMirrorBatches": 8
+      },
+      "closedTargetIds": [
+        "13E84D53B207D48F5D0DC31E677F6E2F"
+      ],
+      "completedAt": "2026-11-27T17:47:40.280Z",
+      "elapsedMs": 574,
+      "profileAndStorageRetained": true
+    }
+  ],
+  "servers": [
+    {
+      "scenarioId": "core-cross-tab-causal-barriers",
+      "origin": "http://127.0.0.1:59985",
+      "closed": true,
+      "closedAt": "2026-11-27T17:47:43.413Z"
+    },
+    {
+      "scenarioId": "quicklog-success-abort",
+      "origin": "http://127.0.0.1:64651",
+      "closed": true,
+      "closedAt": "2026-11-27T17:47:43.414Z"
+    },
+    {
+      "scenarioId": "quicklog-request-error-complete",
+      "origin": "http://127.0.0.1:54811",
+      "closed": true,
+      "closedAt": "2026-11-27T17:47:43.414Z"
+    },
+    {
+      "scenarioId": "quicklog-mirror",
+      "origin": "http://127.0.0.1:49932",
+      "closed": true,
+      "closedAt": "2026-11-27T17:47:43.414Z"
+    },
+    {
+      "scenarioId": "quicklog-refresh",
+      "origin": "http://127.0.0.1:51182",
+      "closed": true,
+      "closedAt": "2026-11-27T17:47:43.414Z"
+    },
+    {
+      "scenarioId": "quicklog-ack-abort",
+      "origin": "http://127.0.0.1:52262",
+      "closed": true,
+      "closedAt": "2026-11-27T17:47:43.415Z"
+    },
+    {
+      "scenarioId": "quicklog-lost-rpc",
+      "origin": "http://127.0.0.1:57321",
+      "closed": true,
+      "closedAt": "2026-11-27T17:47:43.415Z"
+    },
+    {
+      "scenarioId": "capture-offline",
+      "origin": "http://127.0.0.1:57139",
+      "closed": true,
+      "closedAt": "2026-11-27T17:47:43.416Z"
+    },
+    {
+      "scenarioId": "capture-lost-rpc",
+      "origin": "http://127.0.0.1:57053",
+      "closed": true,
+      "closedAt": "2026-11-27T17:47:43.416Z"
+    },
+    {
+      "scenarioId": "capture-unknown-journal",
+      "origin": "http://127.0.0.1:51800",
+      "closed": true,
+      "closedAt": "2026-11-27T17:47:43.416Z"
+    },
+    {
+      "scenarioId": "capture-unknown-before-commit",
+      "origin": "http://127.0.0.1:58615",
+      "closed": true,
+      "closedAt": "2026-11-27T17:47:43.417Z"
+    },
+    {
+      "scenarioId": "capture-draft-cleanup",
+      "origin": "http://127.0.0.1:58718",
+      "closed": true,
+      "closedAt": "2026-11-27T17:47:43.417Z"
+    },
+    {
+      "scenarioId": "capture-native-abort-retry",
+      "origin": "http://127.0.0.1:57304",
+      "closed": true,
+      "closedAt": "2026-11-27T17:47:43.417Z"
+    },
+    {
+      "scenarioId": "capture-auth-and-form-generation",
+      "origin": "http://127.0.0.1:53202",
+      "closed": true,
+      "closedAt": "2026-11-27T17:47:43.418Z"
+    },
+    {
+      "scenarioId": "capture-two-deliberate-starts",
+      "origin": "http://127.0.0.1:60115",
+      "closed": true,
+      "closedAt": "2026-11-27T17:47:43.418Z"
+    },
+    {
+      "scenarioId": "durable-primary-false-false",
+      "origin": "http://127.0.0.1:60828",
+      "closed": true,
+      "closedAt": "2026-11-27T17:47:43.418Z"
+    },
+    {
+      "scenarioId": "durable-primary-false-true",
+      "origin": "http://127.0.0.1:65509",
+      "closed": true,
+      "closedAt": "2026-11-27T17:47:43.419Z"
+    },
+    {
+      "scenarioId": "durable-primary-true-false",
+      "origin": "http://127.0.0.1:56971",
+      "closed": true,
+      "closedAt": "2026-11-27T17:47:43.419Z"
+    },
+    {
+      "scenarioId": "durable-primary-true-true",
+      "origin": "http://127.0.0.1:63308",
+      "closed": true,
+      "closedAt": "2026-11-27T17:47:43.420Z"
+    },
+    {
+      "scenarioId": "durable-mirror-false-false",
+      "origin": "http://127.0.0.1:63495",
+      "closed": true,
+      "closedAt": "2026-11-27T17:47:43.420Z"
+    },
+    {
+      "scenarioId": "durable-mirror-false-true",
+      "origin": "http://127.0.0.1:56592",
+      "closed": true,
+      "closedAt": "2026-11-27T17:47:43.420Z"
+    },
+    {
+      "scenarioId": "durable-mirror-true-false",
+      "origin": "http://127.0.0.1:49407",
+      "closed": true,
+      "closedAt": "2026-11-27T17:47:43.421Z"
+    },
+    {
+      "scenarioId": "durable-mirror-true-true",
+      "origin": "http://127.0.0.1:65512",
+      "closed": true,
+      "closedAt": "2026-11-27T17:47:43.421Z"
+    },
+    {
+      "scenarioId": "capture-legacy-PWA5-backup",
+      "origin": "http://127.0.0.1:62216",
+      "closed": true,
+      "closedAt": "2026-11-27T17:47:43.421Z"
+    },
+    {
+      "scenarioId": "weekly-advisory-cache",
+      "origin": "http://127.0.0.1:62253",
+      "closed": true,
+      "closedAt": "2026-11-27T17:47:43.422Z"
+    },
+    {
+      "scenarioId": "weekly-causal-chain",
+      "origin": "http://127.0.0.1:56915",
+      "closed": true,
+      "closedAt": "2026-11-27T17:47:43.422Z"
+    }
+  ],
+  "sourceHashesLf": {
+    "js/utils/durable-outbox.js": "361518d1e7b250ead27f42726c49fa749634e082e9c1d4fd738b8094b28a3a65",
+    "js/utils/outbox-order.js": "8a3cebbe7d6e95e8eb7544c8efd2113b26d8503bf774c5ddd5104a1640cfa29c",
+    "js/utils/outbox-journal-storage.js": "da20eebdc4d924ba888c416d9f34750d571fa54d300d345a5932b8b5a2107690",
+    "js/utils/offline-manager.js": "cb5c6c5f19dff5c2b7841b2df37531dd2be51737512915106079096993b105f7",
+    "js/utils/local-first-cache.js": "3129e9966a2aa29474421d695350f181a2bce8c9f6d5a69f0edc4a6cd4e7a8a4",
+    "js/app.js": "8fc4bd10335f50ddbd40462e513cccbb674deb57d025f5e8515c82217550da16",
+    "js/modules/session-manager.js": "b6127a826ef19ac58229413a6ea69388933a9bbd3a4b06b29c5c9c767920fd6c",
+    "js/i18n.js": "0ee0602445d90ed6e20da9738b938c1a4346c0f9c7d664b2836e666269cff531",
+    "js/version-manager.js": "67766d3096392cdbd8c4a3b371a6813c66fc4c0d4b80f340799f5ea24a616983",
+    "tests/browser/outbox-app-bootstrap.js": "3d3bdc6f069c9b2f36325c021788e312ca8e2f8bd2f7f6515e4d1201723b2836",
+    "tests/browser/outbox-app-environment.js": "5102f315e9e89069715fbaf13abdd5795355f1ed787814ed9403df78d405e87e"
+  },
+  "fixtureSourceHashesLf": {
+    "scripts/browser-outbox-smoke.mjs": "f95b8450c8e1bee73bb3f8ca4e78be202e5f3679dc251a68c0f1fda1ff8f8450",
+    "scripts/verify-outbox-smoke-negative.mjs": "672cf2f3f096a1520e5864840d55a76ea3f7a86083f82cbd7ebdea8165ca4647"
+  },
+  "browser": {
+    "protocolVersion": "1.3",
+    "product": "Chrome/158.0.8127.36",
+    "revision": "@14d6f648e8cd7ad750a4044200ce94d3321be260",
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+    "jsVersion": "15.8.62.31"
+  },
+  "afterReopen": {
+    "pending": [
+      {
+        "id": "intent-A",
+        "status": "pending",
+        "owner": "owner-A"
+      },
+      {
+        "id": "intent-B",
+        "status": "pending",
+        "owner": "owner-B"
+      }
+    ],
+    "local": [
+      "intent:intent-A:",
+      "intent:intent-B:"
+    ],
+    "indexedDb": [
+      "intent:intent-A:",
+      "intent:intent-B:"
+    ],
+    "durableBatches": 2
+  },
+  "afterAcknowledgement": {
+    "pending": [
+      {
+        "id": "intent-B",
+        "status": "pending",
+        "owner": "owner-B"
+      },
+      {
+        "id": "intent-C",
+        "status": "pending",
+        "owner": "owner-A"
+      }
+    ],
+    "local": [
+      "ack:intent-A:accepted",
+      "intent:intent-A:",
+      "intent:intent-B:",
+      "intent:intent-C:"
+    ],
+    "indexedDb": [
+      "ack:intent-A:accepted",
+      "intent:intent-A:",
+      "intent:intent-B:",
+      "intent:intent-C:"
+    ],
+    "durableBatches": 4
+  },
+  "afterConflict": {
+    "pending": [
+      {
+        "id": "intent-B",
+        "status": "conflict",
+        "owner": "owner-B"
+      },
+      {
+        "id": "intent-C",
+        "status": "pending",
+        "owner": "owner-A"
+      }
+    ],
+    "local": [
+      "ack:intent-A:accepted",
+      "conflict:intent-B:",
+      "intent:intent-A:",
+      "intent:intent-B:",
+      "intent:intent-C:"
+    ],
+    "indexedDb": [
+      "ack:intent-A:accepted",
+      "conflict:intent-B:",
+      "intent:intent-A:",
+      "intent:intent-B:",
+      "intent:intent-C:"
+    ],
+    "durableBatches": 5
+  },
+  "afterResolution": {
+    "pending": [
+      {
+        "id": "intent-C",
+        "status": "pending",
+        "owner": "owner-A"
+      }
+    ],
+    "local": [
+      "ack:intent-A:accepted",
+      "ack:intent-B:resolved",
+      "conflict:intent-B:",
+      "intent:intent-A:",
+      "intent:intent-B:",
+      "intent:intent-C:"
+    ],
+    "indexedDb": [
+      "ack:intent-A:accepted",
+      "ack:intent-B:resolved",
+      "conflict:intent-B:",
+      "intent:intent-A:",
+      "intent:intent-B:",
+      "intent:intent-C:"
+    ],
+    "durableBatches": 6
+  },
+  "sameOwnerCausal": {
+    "before": [
+      {
+        "id": "same-z-first",
+        "timestamp": 1806321600000
+      },
+      {
+        "id": "same-a-second",
+        "timestamp": 1806321540000
+      }
+    ],
+    "calls": [
+      "same-op-A",
+      "same-op-B"
+    ],
+    "remaining": 0
+  },
+  "afterUnknownMutation": {
+    "blockedBefore": true,
+    "blockedAfter": true,
+    "pending": [
+      "late-delete",
+      "late-delete",
+      "late-delete",
+      "late-delete",
+      "late-delete",
+      "late-delete",
+      "late-delete",
+      "late-delete"
+    ]
+  },
+  "coldUnknownSnapshot": null,
+  "localStorageFallback": {
+    "mode": "simulated no-IDB capability; native Storage.setItem QuotaExceededError injection",
+    "error": {
+      "message": "Durable local storage unavailable",
+      "provenNotCommitted": true
+    },
+    "ghost": false,
+    "pending": false
+  },
+  "appCases": [
+    {
+      "mode": "success-abort",
+      "first": {
+        "ok": false,
+        "reason": "error",
+        "error": "Outbox journal transaction aborted"
+      },
+      "retry": {
+        "ok": true,
+        "queued": true,
+        "sessionId": "session-0b1f6778-0ed1-431b-85ec-a64c36867556",
+        "fechaIso": "2026-11-27T11:00:00.000Z"
+      },
+      "nativeEvents": [
+        "request-success",
+        "tx-abort"
+      ],
+      "sessions": [
+        {
+          "path": "users/native-success-abort/sesiones_entrenamiento/session-0b1f6778-0ed1-431b-85ec-a64c36867556",
+          "sessionId": "session-0b1f6778-0ed1-431b-85ec-a64c36867556",
+          "fechaIso": "2026-11-27T11:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "mode": "request-error-complete",
+      "first": {
+        "ok": false,
+        "reason": "error",
+        "error": "Key already exists in the object store."
+      },
+      "retry": {
+        "ok": true,
+        "queued": true,
+        "sessionId": "session-8db4c84e-e5d0-4114-808b-de6db509a5ce",
+        "fechaIso": "2026-11-27T11:00:00.000Z"
+      },
+      "nativeEvents": [
+        "request-error",
+        "tx-complete"
+      ],
+      "sessions": [
+        {
+          "path": "users/native-request-error-complete/sesiones_entrenamiento/session-8db4c84e-e5d0-4114-808b-de6db509a5ce",
+          "sessionId": "session-8db4c84e-e5d0-4114-808b-de6db509a5ce",
+          "fechaIso": "2026-11-27T11:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "mode": "mirror",
+      "saved": {
+        "ok": true,
+        "queued": false,
+        "sessionId": "session-2a4e3351-7ca8-4ccc-b424-a1ff97ddc870",
+        "fechaIso": "2026-11-27T11:00:00.000Z"
+      },
+      "sessions": [
+        {
+          "path": "users/native-mirror/sesiones_entrenamiento/session-2a4e3351-7ca8-4ccc-b424-a1ff97ddc870",
+          "sessionId": "session-2a4e3351-7ca8-4ccc-b424-a1ff97ddc870",
+          "fechaIso": "2026-11-27T11:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "mode": "refresh",
+      "saved": {
+        "ok": true,
+        "queued": false,
+        "sessionId": "session-4c24bb40-4369-470f-b61a-b6d3f5ae2e65",
+        "fechaIso": "2026-11-27T11:00:00.000Z"
+      },
+      "sessions": [
+        {
+          "path": "users/native-refresh/sesiones_entrenamiento/session-4c24bb40-4369-470f-b61a-b6d3f5ae2e65",
+          "sessionId": "session-4c24bb40-4369-470f-b61a-b6d3f5ae2e65",
+          "fechaIso": "2026-11-27T11:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "mode": "ack-abort",
+      "saved": {
+        "ok": true,
+        "queued": false,
+        "sessionId": "session-e88885ce-22ec-4e14-b8a0-7eb970226e0f",
+        "fechaIso": "2026-11-27T11:00:00.000Z"
+      },
+      "sessions": [
+        {
+          "path": "users/native-ack-abort/sesiones_entrenamiento/session-e88885ce-22ec-4e14-b8a0-7eb970226e0f",
+          "sessionId": "session-e88885ce-22ec-4e14-b8a0-7eb970226e0f",
+          "fechaIso": "2026-11-27T11:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "mode": "lost-rpc",
+      "saved": {
+        "ok": true,
+        "queued": true,
+        "sessionId": "session-ea1f901c-3912-400c-92a9-f6863fdf99e7",
+        "fechaIso": "2026-11-27T11:00:00.000Z"
+      },
+      "sessions": [
+        {
+          "path": "users/native-lost-rpc/sesiones_entrenamiento/session-ea1f901c-3912-400c-92a9-f6863fdf99e7",
+          "sessionId": "session-ea1f901c-3912-400c-92a9-f6863fdf99e7",
+          "fechaIso": "2026-11-27T11:00:00.000Z"
+        }
+      ]
+    }
+  ],
+  "captureCases": [
+    {
+      "mode": "offline",
+      "saved": {
+        "ok": true,
+        "queued": true,
+        "sessionId": "session-c7143cbe-1677-445d-9c93-f77676926410"
+      },
+      "first": {
+        "owner": "native-capture-offline",
+        "online": false,
+        "sessions": [],
+        "target": 3,
+        "uiTarget": "3",
+        "capture": {
+          "routine": null,
+          "visible": false,
+          "saveEnabled": true,
+          "weight": "",
+          "draft": null
+        },
+        "pending": [
+          {
+            "id": "capture-save-21aeb4ca-515f-42e2-916e-73e34c94b21b",
+            "descriptor": {
+              "type": "session.save",
+              "payload": {
+                "userId": "native-capture-offline",
+                "sessionData": {
+                  "sessionId": "session-c7143cbe-1677-445d-9c93-f77676926410",
+                  "routineId": "capture-routine",
+                  "nombreEntrenamiento": "One ongoing workout",
+                  "userId": "native-capture-offline",
+                  "ejercicios": [
+                    {
+                      "nombreEjercicio": "Bench",
+                      "tipoEjercicio": "strength",
+                      "objetivoSets": 1,
+                      "objetivoReps": "8",
+                      "sets": [
+                        {
+                          "peso": 50,
+                          "reps": 8,
+                          "tiempoDescanso": "00:00"
+                        }
+                      ],
+                      "notasEjercicio": "",
+                      "modoEjecucion": "two_hand",
+                      "tipoCarga": "external"
+                    }
+                  ],
+                  "pesoUsuario": null,
+                  "fechaIso": "2026-11-27T12:00:00.000Z"
+                },
+                "sessionId": "session-c7143cbe-1677-445d-9c93-f77676926410"
+              }
+            },
+            "timestamp": 1795780800000
+          }
+        ],
+        "nativeEvents": []
+      },
+      "repeated": {
+        "owner": "native-capture-offline",
+        "online": false,
+        "sessions": [],
+        "target": 3,
+        "uiTarget": "3",
+        "capture": {
+          "routine": null,
+          "visible": false,
+          "saveEnabled": true,
+          "weight": "",
+          "draft": null
+        },
+        "pending": [
+          {
+            "id": "capture-save-21aeb4ca-515f-42e2-916e-73e34c94b21b",
+            "descriptor": {
+              "type": "session.save",
+              "payload": {
+                "userId": "native-capture-offline",
+                "sessionData": {
+                  "sessionId": "session-c7143cbe-1677-445d-9c93-f77676926410",
+                  "routineId": "capture-routine",
+                  "nombreEntrenamiento": "One ongoing workout",
+                  "userId": "native-capture-offline",
+                  "ejercicios": [
+                    {
+                      "nombreEjercicio": "Bench",
+                      "tipoEjercicio": "strength",
+                      "objetivoSets": 1,
+                      "objetivoReps": "8",
+                      "sets": [
+                        {
+                          "peso": 50,
+                          "reps": 8,
+                          "tiempoDescanso": "00:00"
+                        }
+                      ],
+                      "notasEjercicio": "",
+                      "modoEjecucion": "two_hand",
+                      "tipoCarga": "external"
+                    }
+                  ],
+                  "pesoUsuario": null,
+                  "fechaIso": "2026-11-27T12:00:00.000Z"
+                },
+                "sessionId": "session-c7143cbe-1677-445d-9c93-f77676926410"
+              }
+            },
+            "timestamp": 1795780800000
+          }
+        ],
+        "nativeEvents": []
+      },
+      "final": {
+        "owner": "native-capture-offline",
+        "online": true,
+        "sessions": [
+          {
+            "path": "users/native-capture-offline/sesiones_entrenamiento/session-c7143cbe-1677-445d-9c93-f77676926410",
+            "sessionId": "session-c7143cbe-1677-445d-9c93-f77676926410",
+            "fechaIso": "2026-11-27T12:00:00.000Z"
+          }
+        ],
+        "target": 3,
+        "uiTarget": "3",
+        "capture": {
+          "routine": null,
+          "visible": false,
+          "saveEnabled": true,
+          "weight": "",
+          "draft": null
+        },
+        "pending": [],
+        "nativeEvents": []
+      }
+    },
+    {
+      "mode": "lost-rpc",
+      "saved": {
+        "ok": true,
+        "queued": true,
+        "sessionId": "session-7291f091-bb25-4bbb-a785-35fa7971bb43"
+      },
+      "first": {
+        "owner": "native-capture-lost-rpc",
+        "online": true,
+        "sessions": [
+          {
+            "path": "users/native-capture-lost-rpc/sesiones_entrenamiento/session-7291f091-bb25-4bbb-a785-35fa7971bb43",
+            "sessionId": "session-7291f091-bb25-4bbb-a785-35fa7971bb43",
+            "fechaIso": "2026-11-27T12:00:00.000Z"
+          }
+        ],
+        "target": 3,
+        "uiTarget": "3",
+        "capture": {
+          "routine": null,
+          "visible": false,
+          "saveEnabled": true,
+          "weight": "",
+          "draft": null
+        },
+        "pending": [
+          {
+            "id": "capture-save-330ae864-72fe-4b71-929c-6267ab5b3403",
+            "descriptor": {
+              "type": "session.save",
+              "payload": {
+                "userId": "native-capture-lost-rpc",
+                "sessionData": {
+                  "sessionId": "session-7291f091-bb25-4bbb-a785-35fa7971bb43",
+                  "routineId": "capture-routine",
+                  "nombreEntrenamiento": "One ongoing workout",
+                  "userId": "native-capture-lost-rpc",
+                  "ejercicios": [
+                    {
+                      "nombreEjercicio": "Bench",
+                      "tipoEjercicio": "strength",
+                      "objetivoSets": 1,
+                      "objetivoReps": "8",
+                      "sets": [
+                        {
+                          "peso": 50,
+                          "reps": 8,
+                          "tiempoDescanso": "00:00"
+                        }
+                      ],
+                      "notasEjercicio": "",
+                      "modoEjecucion": "two_hand",
+                      "tipoCarga": "external"
+                    }
+                  ],
+                  "pesoUsuario": null,
+                  "fechaIso": "2026-11-27T12:00:00.000Z"
+                },
+                "sessionId": "session-7291f091-bb25-4bbb-a785-35fa7971bb43"
+              }
+            },
+            "timestamp": 1795780800000
+          }
+        ],
+        "nativeEvents": []
+      },
+      "repeated": {
+        "owner": "native-capture-lost-rpc",
+        "online": true,
+        "sessions": [
+          {
+            "path": "users/native-capture-lost-rpc/sesiones_entrenamiento/session-7291f091-bb25-4bbb-a785-35fa7971bb43",
+            "sessionId": "session-7291f091-bb25-4bbb-a785-35fa7971bb43",
+            "fechaIso": "2026-11-27T12:00:00.000Z"
+          }
+        ],
+        "target": 3,
+        "uiTarget": "3",
+        "capture": {
+          "routine": null,
+          "visible": false,
+          "saveEnabled": true,
+          "weight": "",
+          "draft": null
+        },
+        "pending": [
+          {
+            "id": "capture-save-330ae864-72fe-4b71-929c-6267ab5b3403",
+            "descriptor": {
+              "type": "session.save",
+              "payload": {
+                "userId": "native-capture-lost-rpc",
+                "sessionData": {
+                  "sessionId": "session-7291f091-bb25-4bbb-a785-35fa7971bb43",
+                  "routineId": "capture-routine",
+                  "nombreEntrenamiento": "One ongoing workout",
+                  "userId": "native-capture-lost-rpc",
+                  "ejercicios": [
+                    {
+                      "nombreEjercicio": "Bench",
+                      "tipoEjercicio": "strength",
+                      "objetivoSets": 1,
+                      "objetivoReps": "8",
+                      "sets": [
+                        {
+                          "peso": 50,
+                          "reps": 8,
+                          "tiempoDescanso": "00:00"
+                        }
+                      ],
+                      "notasEjercicio": "",
+                      "modoEjecucion": "two_hand",
+                      "tipoCarga": "external"
+                    }
+                  ],
+                  "pesoUsuario": null,
+                  "fechaIso": "2026-11-27T12:00:00.000Z"
+                },
+                "sessionId": "session-7291f091-bb25-4bbb-a785-35fa7971bb43"
+              }
+            },
+            "timestamp": 1795780800000
+          }
+        ],
+        "nativeEvents": []
+      },
+      "final": {
+        "owner": "native-capture-lost-rpc",
+        "online": true,
+        "sessions": [
+          {
+            "path": "users/native-capture-lost-rpc/sesiones_entrenamiento/session-7291f091-bb25-4bbb-a785-35fa7971bb43",
+            "sessionId": "session-7291f091-bb25-4bbb-a785-35fa7971bb43",
+            "fechaIso": "2026-11-27T12:00:00.000Z"
+          }
+        ],
+        "target": 3,
+        "uiTarget": "3",
+        "capture": {
+          "routine": null,
+          "visible": false,
+          "saveEnabled": true,
+          "weight": "",
+          "draft": null
+        },
+        "pending": [],
+        "nativeEvents": []
+      }
+    },
+    {
+      "mode": "unknown-journal",
+      "saved": {
+        "ok": true,
+        "queued": true,
+        "sessionId": "session-b72ead43-3e3f-4b91-bc0b-49e55a607f56"
+      },
+      "first": {
+        "owner": "native-capture-unknown-journal",
+        "online": false,
+        "sessions": [],
+        "target": 3,
+        "uiTarget": "3",
+        "capture": {
+          "routine": null,
+          "visible": false,
+          "saveEnabled": true,
+          "weight": "",
+          "draft": null
+        },
+        "pending": [
+          {
+            "id": "capture-save-ca0c299b-f4bd-40f2-aa3d-0fce750d3639",
+            "descriptor": {
+              "type": "session.save",
+              "payload": {
+                "userId": "native-capture-unknown-journal",
+                "sessionData": {
+                  "sessionId": "session-b72ead43-3e3f-4b91-bc0b-49e55a607f56",
+                  "routineId": "capture-routine",
+                  "nombreEntrenamiento": "One ongoing workout",
+                  "userId": "native-capture-unknown-journal",
+                  "ejercicios": [
+                    {
+                      "nombreEjercicio": "Bench",
+                      "tipoEjercicio": "strength",
+                      "objetivoSets": 1,
+                      "objetivoReps": "8",
+                      "sets": [
+                        {
+                          "peso": 50,
+                          "reps": 8,
+                          "tiempoDescanso": "00:00"
+                        }
+                      ],
+                      "notasEjercicio": "",
+                      "modoEjecucion": "two_hand",
+                      "tipoCarga": "external"
+                    }
+                  ],
+                  "pesoUsuario": null,
+                  "fechaIso": "2026-11-27T12:00:00.000Z"
+                },
+                "sessionId": "session-b72ead43-3e3f-4b91-bc0b-49e55a607f56"
+              }
+            },
+            "timestamp": 1795780800000
+          }
+        ],
+        "nativeEvents": []
+      },
+      "repeated": {
+        "owner": "native-capture-unknown-journal",
+        "online": false,
+        "sessions": [],
+        "target": 3,
+        "uiTarget": "3",
+        "capture": {
+          "routine": null,
+          "visible": false,
+          "saveEnabled": true,
+          "weight": "",
+          "draft": null
+        },
+        "pending": [
+          {
+            "id": "capture-save-ca0c299b-f4bd-40f2-aa3d-0fce750d3639",
+            "descriptor": {
+              "type": "session.save",
+              "payload": {
+                "userId": "native-capture-unknown-journal",
+                "sessionData": {
+                  "sessionId": "session-b72ead43-3e3f-4b91-bc0b-49e55a607f56",
+                  "routineId": "capture-routine",
+                  "nombreEntrenamiento": "One ongoing workout",
+                  "userId": "native-capture-unknown-journal",
+                  "ejercicios": [
+                    {
+                      "nombreEjercicio": "Bench",
+                      "tipoEjercicio": "strength",
+                      "objetivoSets": 1,
+                      "objetivoReps": "8",
+                      "sets": [
+                        {
+                          "peso": 50,
+                          "reps": 8,
+                          "tiempoDescanso": "00:00"
+                        }
+                      ],
+                      "notasEjercicio": "",
+                      "modoEjecucion": "two_hand",
+                      "tipoCarga": "external"
+                    }
+                  ],
+                  "pesoUsuario": null,
+                  "fechaIso": "2026-11-27T12:00:00.000Z"
+                },
+                "sessionId": "session-b72ead43-3e3f-4b91-bc0b-49e55a607f56"
+              }
+            },
+            "timestamp": 1795780800000
+          }
+        ],
+        "nativeEvents": []
+      },
+      "final": {
+        "owner": "native-capture-unknown-journal",
+        "online": true,
+        "sessions": [
+          {
+            "path": "users/native-capture-unknown-journal/sesiones_entrenamiento/session-b72ead43-3e3f-4b91-bc0b-49e55a607f56",
+            "sessionId": "session-b72ead43-3e3f-4b91-bc0b-49e55a607f56",
+            "fechaIso": "2026-11-27T12:00:00.000Z"
+          }
+        ],
+        "target": 3,
+        "uiTarget": "3",
+        "capture": {
+          "routine": null,
+          "visible": false,
+          "saveEnabled": true,
+          "weight": "",
+          "draft": null
+        },
+        "pending": [],
+        "nativeEvents": []
+      }
+    },
+    {
+      "mode": "unknown-before-commit",
+      "saved": {
+        "ok": true,
+        "queued": true,
+        "sessionId": "session-500a5644-f0f6-4ce2-816a-62647d9fdebb"
+      },
+      "first": {
+        "owner": "native-capture-unknown-before-commit",
+        "online": false,
+        "sessions": [],
+        "target": 3,
+        "uiTarget": "3",
+        "capture": {
+          "routine": null,
+          "visible": false,
+          "saveEnabled": true,
+          "weight": "",
+          "draft": null
+        },
+        "pending": [
+          {
+            "id": "capture-save-785bf454-a54d-4bbf-b378-4e26865a9e9b",
+            "descriptor": {
+              "type": "session.save",
+              "payload": {
+                "userId": "native-capture-unknown-before-commit",
+                "sessionData": {
+                  "sessionId": "session-500a5644-f0f6-4ce2-816a-62647d9fdebb",
+                  "routineId": "capture-routine",
+                  "nombreEntrenamiento": "One ongoing workout",
+                  "userId": "native-capture-unknown-before-commit",
+                  "ejercicios": [
+                    {
+                      "nombreEjercicio": "Bench",
+                      "tipoEjercicio": "strength",
+                      "objetivoSets": 1,
+                      "objetivoReps": "8",
+                      "sets": [
+                        {
+                          "peso": 50,
+                          "reps": 8,
+                          "tiempoDescanso": "00:00"
+                        }
+                      ],
+                      "notasEjercicio": "",
+                      "modoEjecucion": "two_hand",
+                      "tipoCarga": "external"
+                    }
+                  ],
+                  "pesoUsuario": null,
+                  "fechaIso": "2026-11-27T12:00:00.000Z"
+                },
+                "sessionId": "session-500a5644-f0f6-4ce2-816a-62647d9fdebb"
+              }
+            },
+            "timestamp": 1795780800000
+          }
+        ],
+        "nativeEvents": []
+      },
+      "repeated": {
+        "owner": "native-capture-unknown-before-commit",
+        "online": false,
+        "sessions": [],
+        "target": 3,
+        "uiTarget": "3",
+        "capture": {
+          "routine": null,
+          "visible": false,
+          "saveEnabled": true,
+          "weight": "",
+          "draft": null
+        },
+        "pending": [
+          {
+            "id": "capture-save-785bf454-a54d-4bbf-b378-4e26865a9e9b",
+            "descriptor": {
+              "type": "session.save",
+              "payload": {
+                "userId": "native-capture-unknown-before-commit",
+                "sessionData": {
+                  "sessionId": "session-500a5644-f0f6-4ce2-816a-62647d9fdebb",
+                  "routineId": "capture-routine",
+                  "nombreEntrenamiento": "One ongoing workout",
+                  "userId": "native-capture-unknown-before-commit",
+                  "ejercicios": [
+                    {
+                      "nombreEjercicio": "Bench",
+                      "tipoEjercicio": "strength",
+                      "objetivoSets": 1,
+                      "objetivoReps": "8",
+                      "sets": [
+                        {
+                          "peso": 50,
+                          "reps": 8,
+                          "tiempoDescanso": "00:00"
+                        }
+                      ],
+                      "notasEjercicio": "",
+                      "modoEjecucion": "two_hand",
+                      "tipoCarga": "external"
+                    }
+                  ],
+                  "pesoUsuario": null,
+                  "fechaIso": "2026-11-27T12:00:00.000Z"
+                },
+                "sessionId": "session-500a5644-f0f6-4ce2-816a-62647d9fdebb"
+              }
+            },
+            "timestamp": 1795780800000
+          }
+        ],
+        "nativeEvents": []
+      },
+      "writeAhead": {
+        "primary": {
+          "routineId": "capture-routine",
+          "data": {
+            "ejercicios": [
+              {
+                "nombreEjercicio": "Bench",
+                "tipoEjercicio": "strength",
+                "objetivoSets": 1,
+                "objetivoReps": "8",
+                "sets": [
+                  {
+                    "peso": 50,
+                    "reps": 8,
+                    "tiempoDescanso": "00:00"
+                  }
+                ],
+                "notasEjercicio": "",
+                "modoEjecucion": "two_hand",
+                "tipoCarga": "external"
+              }
+            ],
+            "pesoUsuario": null,
+            "validation": {
+              "isValid": true,
+              "errors": []
+            }
+          },
+          "timestamp": 1795780800000,
+          "ownerId": "native-capture-unknown-before-commit",
+          "captureId": "session-500a5644-f0f6-4ce2-816a-62647d9fdebb",
+          "submission": {
+            "queueId": "capture-save-785bf454-a54d-4bbf-b378-4e26865a9e9b",
+            "payload": {
+              "userId": "native-capture-unknown-before-commit",
+              "sessionData": {
+                "sessionId": "session-500a5644-f0f6-4ce2-816a-62647d9fdebb",
+                "routineId": "capture-routine",
+                "nombreEntrenamiento": "One ongoing workout",
+                "userId": "native-capture-unknown-before-commit",
+                "ejercicios": [
+                  {
+                    "nombreEjercicio": "Bench",
+                    "tipoEjercicio": "strength",
+                    "objetivoSets": 1,
+                    "objetivoReps": "8",
+                    "sets": [
+                      {
+                        "peso": 50,
+                        "reps": 8,
+                        "tiempoDescanso": "00:00"
+                      }
+                    ],
+                    "notasEjercicio": "",
+                    "modoEjecucion": "two_hand",
+                    "tipoCarga": "external"
+                  }
+                ],
+                "pesoUsuario": null,
+                "fechaIso": "2026-11-27T12:00:00.000Z"
+              },
+              "sessionId": "session-500a5644-f0f6-4ce2-816a-62647d9fdebb"
+            }
+          }
+        },
+        "mirror": {
+          "routineId": "capture-routine",
+          "data": {
+            "ejercicios": [
+              {
+                "nombreEjercicio": "Bench",
+                "tipoEjercicio": "strength",
+                "objetivoSets": 1,
+                "objetivoReps": "8",
+                "sets": [
+                  {
+                    "peso": 50,
+                    "reps": 8,
+                    "tiempoDescanso": "00:00"
+                  }
+                ],
+                "notasEjercicio": "",
+                "modoEjecucion": "two_hand",
+                "tipoCarga": "external"
+              }
+            ],
+            "pesoUsuario": null,
+            "validation": {
+              "isValid": true,
+              "errors": []
+            }
+          },
+          "timestamp": 1795780800000,
+          "ownerId": "native-capture-unknown-before-commit",
+          "captureId": "session-500a5644-f0f6-4ce2-816a-62647d9fdebb",
+          "submission": {
+            "queueId": "capture-save-785bf454-a54d-4bbf-b378-4e26865a9e9b",
+            "payload": {
+              "userId": "native-capture-unknown-before-commit",
+              "sessionData": {
+                "sessionId": "session-500a5644-f0f6-4ce2-816a-62647d9fdebb",
+                "routineId": "capture-routine",
+                "nombreEntrenamiento": "One ongoing workout",
+                "userId": "native-capture-unknown-before-commit",
+                "ejercicios": [
+                  {
+                    "nombreEjercicio": "Bench",
+                    "tipoEjercicio": "strength",
+                    "objetivoSets": 1,
+                    "objetivoReps": "8",
+                    "sets": [
+                      {
+                        "peso": 50,
+                        "reps": 8,
+                        "tiempoDescanso": "00:00"
+                      }
+                    ],
+                    "notasEjercicio": "",
+                    "modoEjecucion": "two_hand",
+                    "tipoCarga": "external"
+                  }
+                ],
+                "pesoUsuario": null,
+                "fechaIso": "2026-11-27T12:00:00.000Z"
+              },
+              "sessionId": "session-500a5644-f0f6-4ce2-816a-62647d9fdebb"
+            }
+          }
+        }
+      },
+      "final": {
+        "owner": "native-capture-unknown-before-commit",
+        "online": true,
+        "sessions": [
+          {
+            "path": "users/native-capture-unknown-before-commit/sesiones_entrenamiento/session-500a5644-f0f6-4ce2-816a-62647d9fdebb",
+            "sessionId": "session-500a5644-f0f6-4ce2-816a-62647d9fdebb",
+            "fechaIso": "2026-11-27T12:00:00.000Z"
+          }
+        ],
+        "target": 3,
+        "uiTarget": "3",
+        "capture": {
+          "routine": null,
+          "visible": false,
+          "saveEnabled": true,
+          "weight": "",
+          "draft": null
+        },
+        "pending": [],
+        "nativeEvents": []
+      }
+    },
+    {
+      "mode": "draft-cleanup",
+      "saved": {
+        "ok": true,
+        "queued": true,
+        "sessionId": "session-58e33ff9-2e11-4a12-b3fe-2699e18dc696"
+      },
+      "first": {
+        "owner": "native-capture-draft-cleanup",
+        "online": false,
+        "sessions": [],
+        "target": 3,
+        "uiTarget": "3",
+        "capture": {
+          "routine": null,
+          "visible": false,
+          "saveEnabled": true,
+          "weight": "",
+          "draft": null
+        },
+        "pending": [
+          {
+            "id": "capture-save-bd218a45-d492-45b5-856e-9744e27c74b4",
+            "descriptor": {
+              "type": "session.save",
+              "payload": {
+                "userId": "native-capture-draft-cleanup",
+                "sessionData": {
+                  "sessionId": "session-58e33ff9-2e11-4a12-b3fe-2699e18dc696",
+                  "routineId": "capture-routine",
+                  "nombreEntrenamiento": "One ongoing workout",
+                  "userId": "native-capture-draft-cleanup",
+                  "ejercicios": [
+                    {
+                      "nombreEjercicio": "Bench",
+                      "tipoEjercicio": "strength",
+                      "objetivoSets": 1,
+                      "objetivoReps": "8",
+                      "sets": [
+                        {
+                          "peso": 50,
+                          "reps": 8,
+                          "tiempoDescanso": "00:00"
+                        }
+                      ],
+                      "notasEjercicio": "",
+                      "modoEjecucion": "two_hand",
+                      "tipoCarga": "external"
+                    }
+                  ],
+                  "pesoUsuario": null,
+                  "fechaIso": "2026-11-27T12:00:00.000Z"
+                },
+                "sessionId": "session-58e33ff9-2e11-4a12-b3fe-2699e18dc696"
+              }
+            },
+            "timestamp": 1795780800000
+          }
+        ],
+        "nativeEvents": []
+      },
+      "repeated": {
+        "owner": "native-capture-draft-cleanup",
+        "online": false,
+        "sessions": [],
+        "target": 3,
+        "uiTarget": "3",
+        "capture": {
+          "routine": null,
+          "visible": false,
+          "saveEnabled": true,
+          "weight": "",
+          "draft": null
+        },
+        "pending": [
+          {
+            "id": "capture-save-bd218a45-d492-45b5-856e-9744e27c74b4",
+            "descriptor": {
+              "type": "session.save",
+              "payload": {
+                "userId": "native-capture-draft-cleanup",
+                "sessionData": {
+                  "sessionId": "session-58e33ff9-2e11-4a12-b3fe-2699e18dc696",
+                  "routineId": "capture-routine",
+                  "nombreEntrenamiento": "One ongoing workout",
+                  "userId": "native-capture-draft-cleanup",
+                  "ejercicios": [
+                    {
+                      "nombreEjercicio": "Bench",
+                      "tipoEjercicio": "strength",
+                      "objetivoSets": 1,
+                      "objetivoReps": "8",
+                      "sets": [
+                        {
+                          "peso": 50,
+                          "reps": 8,
+                          "tiempoDescanso": "00:00"
+                        }
+                      ],
+                      "notasEjercicio": "",
+                      "modoEjecucion": "two_hand",
+                      "tipoCarga": "external"
+                    }
+                  ],
+                  "pesoUsuario": null,
+                  "fechaIso": "2026-11-27T12:00:00.000Z"
+                },
+                "sessionId": "session-58e33ff9-2e11-4a12-b3fe-2699e18dc696"
+              }
+            },
+            "timestamp": 1795780800000
+          }
+        ],
+        "nativeEvents": []
+      },
+      "final": {
+        "owner": "native-capture-draft-cleanup",
+        "online": true,
+        "sessions": [
+          {
+            "path": "users/native-capture-draft-cleanup/sesiones_entrenamiento/session-58e33ff9-2e11-4a12-b3fe-2699e18dc696",
+            "sessionId": "session-58e33ff9-2e11-4a12-b3fe-2699e18dc696",
+            "fechaIso": "2026-11-27T12:00:00.000Z"
+          }
+        ],
+        "target": 3,
+        "uiTarget": "3",
+        "capture": {
+          "routine": null,
+          "visible": false,
+          "saveEnabled": true,
+          "weight": "",
+          "draft": null
+        },
+        "pending": [],
+        "nativeEvents": []
+      }
+    },
+    {
+      "mode": "native-proven-abort-retry",
+      "failedCapture": {
+        "ok": false
+      },
+      "abortedCapture": {
+        "owner": "native-capture-abort",
+        "online": false,
+        "sessions": [],
+        "target": 3,
+        "uiTarget": "3",
+        "capture": {
+          "routine": "One ongoing workout",
+          "visible": true,
+          "saveEnabled": true,
+          "weight": "50",
+          "draft": {
+            "routineId": "capture-routine",
+            "data": {
+              "ejercicios": [
+                {
+                  "nombreEjercicio": "Bench",
+                  "tipoEjercicio": "strength",
+                  "objetivoSets": 1,
+                  "objetivoReps": "8",
+                  "sets": [
+                    {
+                      "peso": 50,
+                      "reps": 8,
+                      "tiempoDescanso": "00:00"
+                    }
+                  ],
+                  "notasEjercicio": "",
+                  "modoEjecucion": "two_hand",
+                  "tipoCarga": "external"
+                }
+              ],
+              "pesoUsuario": null,
+              "validation": {
+                "isValid": true,
+                "errors": []
+              }
+            },
+            "timestamp": 1795780800000,
+            "ownerId": "native-capture-abort",
+            "captureId": "session-82d16764-bd5f-4b85-98a0-feaa4223c636"
+          }
+        },
+        "pending": [],
+        "nativeEvents": [
+          {
+            "mode": "success-abort",
+            "event": "request-success"
+          },
+          {
+            "mode": "success-abort",
+            "event": "tx-abort"
+          }
+        ]
+      },
+      "retriedCapture": {
+        "ok": true,
+        "queued": true,
+        "sessionId": "session-82d16764-bd5f-4b85-98a0-feaa4223c636"
+      },
+      "finalCapture": {
+        "owner": "native-capture-abort",
+        "online": true,
+        "sessions": [
+          {
+            "path": "users/native-capture-abort/sesiones_entrenamiento/session-82d16764-bd5f-4b85-98a0-feaa4223c636",
+            "sessionId": "session-82d16764-bd5f-4b85-98a0-feaa4223c636",
+            "fechaIso": "2026-11-27T12:00:00.000Z"
+          }
+        ],
+        "target": 3,
+        "uiTarget": "3",
+        "capture": {
+          "routine": null,
+          "visible": false,
+          "saveEnabled": true,
+          "weight": "",
+          "draft": null
+        },
+        "pending": [],
+        "nativeEvents": [
+          {
+            "mode": "success-abort",
+            "event": "request-success"
+          },
+          {
+            "mode": "success-abort",
+            "event": "tx-abort"
+          }
+        ]
+      }
+    }
+  ],
+  "captureAba": {
+    "owner": "native-capture-ABA",
+    "online": false,
+    "sessions": [],
+    "target": 3,
+    "uiTarget": "3",
+    "capture": {
+      "routine": "New A capture",
+      "visible": true,
+      "saveEnabled": true,
+      "weight": "50",
+      "draft": {
+        "routineId": "capture-routine",
+        "data": {
+          "ejercicios": [
+            {
+              "nombreEjercicio": "Bench",
+              "tipoEjercicio": "strength",
+              "objetivoSets": 1,
+              "objetivoReps": "8",
+              "sets": [
+                {
+                  "peso": 50,
+                  "reps": 8,
+                  "tiempoDescanso": "00:00"
+                }
+              ],
+              "notasEjercicio": "",
+              "modoEjecucion": "two_hand",
+              "tipoCarga": "external"
+            }
+          ],
+          "pesoUsuario": null,
+          "validation": {
+            "isValid": true,
+            "errors": []
+          }
+        },
+        "timestamp": 1795780800000,
+        "ownerId": "native-capture-ABA",
+        "captureId": "session-f6f33706-e1e1-4dfe-bddb-869b1b8395a5"
+      }
+    },
+    "pending": [
+      {
+        "id": "capture-save-ec70144b-90ba-421b-9385-641fbadc7dff",
+        "descriptor": {
+          "type": "session.save",
+          "payload": {
+            "userId": "native-capture-ABA",
+            "sessionData": {
+              "sessionId": "session-777cb610-c94f-4a74-a728-5225abadabb0",
+              "routineId": "capture-routine",
+              "nombreEntrenamiento": "Old A capture",
+              "userId": "native-capture-ABA",
+              "ejercicios": [
+                {
+                  "nombreEjercicio": "Bench",
+                  "tipoEjercicio": "strength",
+                  "objetivoSets": 1,
+                  "objetivoReps": "8",
+                  "sets": [
+                    {
+                      "peso": 50,
+                      "reps": 8,
+                      "tiempoDescanso": "00:00"
+                    }
+                  ],
+                  "notasEjercicio": "",
+                  "modoEjecucion": "two_hand",
+                  "tipoCarga": "external"
+                }
+              ],
+              "pesoUsuario": null,
+              "fechaIso": "2026-11-27T12:00:00.000Z"
+            },
+            "sessionId": "session-777cb610-c94f-4a74-a728-5225abadabb0"
+          }
+        },
+        "timestamp": 1795780800000
+      }
+    ],
+    "nativeEvents": []
+  },
+  "captureSameOwner": {
+    "owner": "native-capture-ABA",
+    "online": false,
+    "sessions": [],
+    "target": 3,
+    "uiTarget": "3",
+    "capture": {
+      "routine": "New same-owner capture",
+      "visible": true,
+      "saveEnabled": false,
+      "weight": "50",
+      "draft": {
+        "routineId": "capture-routine",
+        "data": {
+          "ejercicios": [
+            {
+              "nombreEjercicio": "Bench",
+              "tipoEjercicio": "strength",
+              "objetivoSets": 1,
+              "objetivoReps": "8",
+              "sets": [
+                {
+                  "peso": 50,
+                  "reps": 8,
+                  "tiempoDescanso": "00:00"
+                }
+              ],
+              "notasEjercicio": "",
+              "modoEjecucion": "two_hand",
+              "tipoCarga": "external"
+            }
+          ],
+          "pesoUsuario": null,
+          "validation": {
+            "isValid": true,
+            "errors": []
+          }
+        },
+        "timestamp": 1795780800000,
+        "ownerId": "native-capture-ABA",
+        "captureId": "session-89737f02-9b22-48bb-8982-d20135d6507b"
+      }
+    },
+    "pending": [
+      {
+        "id": "capture-save-ec70144b-90ba-421b-9385-641fbadc7dff",
+        "descriptor": {
+          "type": "session.save",
+          "payload": {
+            "userId": "native-capture-ABA",
+            "sessionData": {
+              "sessionId": "session-777cb610-c94f-4a74-a728-5225abadabb0",
+              "routineId": "capture-routine",
+              "nombreEntrenamiento": "Old A capture",
+              "userId": "native-capture-ABA",
+              "ejercicios": [
+                {
+                  "nombreEjercicio": "Bench",
+                  "tipoEjercicio": "strength",
+                  "objetivoSets": 1,
+                  "objetivoReps": "8",
+                  "sets": [
+                    {
+                      "peso": 50,
+                      "reps": 8,
+                      "tiempoDescanso": "00:00"
+                    }
+                  ],
+                  "notasEjercicio": "",
+                  "modoEjecucion": "two_hand",
+                  "tipoCarga": "external"
+                }
+              ],
+              "pesoUsuario": null,
+              "fechaIso": "2026-11-27T12:00:00.000Z"
+            },
+            "sessionId": "session-777cb610-c94f-4a74-a728-5225abadabb0"
+          }
+        },
+        "timestamp": 1795780800000
+      },
+      {
+        "id": "capture-save-df4e2607-cd2f-4959-87ca-4ed8f09e451a",
+        "descriptor": {
+          "type": "session.save",
+          "payload": {
+            "userId": "native-capture-ABA",
+            "sessionData": {
+              "sessionId": "session-f6f33706-e1e1-4dfe-bddb-869b1b8395a5",
+              "routineId": "capture-routine",
+              "nombreEntrenamiento": "Old same-owner capture",
+              "userId": "native-capture-ABA",
+              "ejercicios": [
+                {
+                  "nombreEjercicio": "Bench",
+                  "tipoEjercicio": "strength",
+                  "objetivoSets": 1,
+                  "objetivoReps": "8",
+                  "sets": [
+                    {
+                      "peso": 50,
+                      "reps": 8,
+                      "tiempoDescanso": "00:00"
+                    }
+                  ],
+                  "notasEjercicio": "",
+                  "modoEjecucion": "two_hand",
+                  "tipoCarga": "external"
+                }
+              ],
+              "pesoUsuario": null,
+              "fechaIso": "2026-11-27T12:00:00.000Z"
+            },
+            "sessionId": "session-f6f33706-e1e1-4dfe-bddb-869b1b8395a5"
+          }
+        },
+        "timestamp": 1795780800000
+      }
+    ],
+    "nativeEvents": []
+  },
+  "deliberateCaptures": {
+    "owner": "native-capture-two-deliberate",
+    "online": true,
+    "sessions": [
+      {
+        "path": "users/native-capture-two-deliberate/sesiones_entrenamiento/session-250a5441-01e4-4e46-b96a-02ebbe4e3ccd",
+        "sessionId": "session-250a5441-01e4-4e46-b96a-02ebbe4e3ccd",
+        "fechaIso": "2026-11-27T12:00:00.000Z"
+      },
+      {
+        "path": "users/native-capture-two-deliberate/sesiones_entrenamiento/session-cb43cd80-d906-4410-b6f3-77614102a6a3",
+        "sessionId": "session-cb43cd80-d906-4410-b6f3-77614102a6a3",
+        "fechaIso": "2026-11-27T12:00:00.000Z"
+      }
+    ],
+    "target": 3,
+    "uiTarget": "3",
+    "capture": {
+      "routine": null,
+      "visible": false,
+      "saveEnabled": true,
+      "weight": "",
+      "draft": null
+    },
+    "pending": [],
+    "nativeEvents": []
+  },
+  "durableCaptureCases": [
+    {
+      "slot": "primary",
+      "acknowledged": false,
+      "coldRealm": false,
+      "saved": {
+        "ok": true,
+        "queued": true,
+        "sessionId": "session-2f4cc16d-1daf-4e20-9b9b-41dc3cfc9c20"
+      },
+      "stale": {
+        "routineId": "capture-routine",
+        "data": {
+          "ejercicios": [
+            {
+              "nombreEjercicio": "Bench",
+              "tipoEjercicio": "strength",
+              "objetivoSets": 1,
+              "objetivoReps": "8",
+              "sets": [
+                {
+                  "peso": 50,
+                  "reps": 8,
+                  "tiempoDescanso": "00:00"
+                }
+              ],
+              "notasEjercicio": "",
+              "modoEjecucion": "two_hand",
+              "tipoCarga": "external"
+            }
+          ],
+          "pesoUsuario": null,
+          "validation": {
+            "isValid": true,
+            "errors": []
+          }
+        },
+        "timestamp": 1795780800000,
+        "ownerId": "durable-primary-false-false",
+        "captureId": "session-2f4cc16d-1daf-4e20-9b9b-41dc3cfc9c20",
+        "submission": {
+          "queueId": "capture-save-43643e63-ffcc-4abb-bfab-19dd80a516ee",
+          "payload": {
+            "userId": "durable-primary-false-false",
+            "sessionData": {
+              "sessionId": "session-2f4cc16d-1daf-4e20-9b9b-41dc3cfc9c20",
+              "routineId": "capture-routine",
+              "nombreEntrenamiento": "One ongoing workout",
+              "userId": "durable-primary-false-false",
+              "ejercicios": [
+                {
+                  "nombreEjercicio": "Bench",
+                  "tipoEjercicio": "strength",
+                  "objetivoSets": 1,
+                  "objetivoReps": "8",
+                  "sets": [
+                    {
+                      "peso": 50,
+                      "reps": 8,
+                      "tiempoDescanso": "00:00"
+                    }
+                  ],
+                  "notasEjercicio": "",
+                  "modoEjecucion": "two_hand",
+                  "tipoCarga": "external"
+                }
+              ],
+              "pesoUsuario": null,
+              "fechaIso": "2026-11-27T12:00:00.000Z"
+            },
+            "sessionId": "session-2f4cc16d-1daf-4e20-9b9b-41dc3cfc9c20"
+          }
+        }
+      },
+      "final": {
+        "owner": "durable-primary-false-false",
+        "online": true,
+        "sessions": [
+          {
+            "path": "users/durable-primary-false-false/sesiones_entrenamiento/session-2f4cc16d-1daf-4e20-9b9b-41dc3cfc9c20",
+            "sessionId": "session-2f4cc16d-1daf-4e20-9b9b-41dc3cfc9c20",
+            "fechaIso": "2026-11-27T12:00:00.000Z"
+          }
+        ],
+        "target": 3,
+        "uiTarget": "3",
+        "capture": {
+          "routine": null,
+          "visible": false,
+          "saveEnabled": true,
+          "weight": "",
+          "draft": null
+        },
+        "pending": [],
+        "nativeEvents": []
+      }
+    },
+    {
+      "slot": "primary",
+      "acknowledged": false,
+      "coldRealm": true,
+      "saved": {
+        "ok": true,
+        "queued": true,
+        "sessionId": "session-462f683e-ed2a-4a73-b3d3-d0dbc8b8e4fa"
+      },
+      "stale": {
+        "routineId": "capture-routine",
+        "data": {
+          "ejercicios": [
+            {
+              "nombreEjercicio": "Bench",
+              "tipoEjercicio": "strength",
+              "objetivoSets": 1,
+              "objetivoReps": "8",
+              "sets": [
+                {
+                  "peso": 50,
+                  "reps": 8,
+                  "tiempoDescanso": "00:00"
+                }
+              ],
+              "notasEjercicio": "",
+              "modoEjecucion": "two_hand",
+              "tipoCarga": "external"
+            }
+          ],
+          "pesoUsuario": null,
+          "validation": {
+            "isValid": true,
+            "errors": []
+          }
+        },
+        "timestamp": 1795780800000,
+        "ownerId": "durable-primary-false-true",
+        "captureId": "session-462f683e-ed2a-4a73-b3d3-d0dbc8b8e4fa",
+        "submission": {
+          "queueId": "capture-save-ffd3cbd2-1e22-4b71-997d-1de7a29308bd",
+          "payload": {
+            "userId": "durable-primary-false-true",
+            "sessionData": {
+              "sessionId": "session-462f683e-ed2a-4a73-b3d3-d0dbc8b8e4fa",
+              "routineId": "capture-routine",
+              "nombreEntrenamiento": "One ongoing workout",
+              "userId": "durable-primary-false-true",
+              "ejercicios": [
+                {
+                  "nombreEjercicio": "Bench",
+                  "tipoEjercicio": "strength",
+                  "objetivoSets": 1,
+                  "objetivoReps": "8",
+                  "sets": [
+                    {
+                      "peso": 50,
+                      "reps": 8,
+                      "tiempoDescanso": "00:00"
+                    }
+                  ],
+                  "notasEjercicio": "",
+                  "modoEjecucion": "two_hand",
+                  "tipoCarga": "external"
+                }
+              ],
+              "pesoUsuario": null,
+              "fechaIso": "2026-11-27T12:00:00.000Z"
+            },
+            "sessionId": "session-462f683e-ed2a-4a73-b3d3-d0dbc8b8e4fa"
+          }
+        }
+      },
+      "final": {
+        "owner": "durable-primary-false-true",
+        "online": true,
+        "sessions": [
+          {
+            "path": "users/durable-primary-false-true/sesiones_entrenamiento/session-462f683e-ed2a-4a73-b3d3-d0dbc8b8e4fa",
+            "sessionId": "session-462f683e-ed2a-4a73-b3d3-d0dbc8b8e4fa",
+            "fechaIso": "2026-11-27T12:00:00.000Z"
+          }
+        ],
+        "target": 3,
+        "uiTarget": "3",
+        "capture": {
+          "routine": null,
+          "visible": false,
+          "saveEnabled": true,
+          "draft": null
+        },
+        "pending": [],
+        "nativeEvents": []
+      }
+    },
+    {
+      "slot": "primary",
+      "acknowledged": true,
+      "coldRealm": false,
+      "saved": {
+        "ok": true,
+        "queued": true,
+        "sessionId": "session-ac3d3b31-89b2-4abf-adec-dbf5073ad17d"
+      },
+      "stale": {
+        "routineId": "capture-routine",
+        "data": {
+          "ejercicios": [
+            {
+              "nombreEjercicio": "Bench",
+              "tipoEjercicio": "strength",
+              "objetivoSets": 1,
+              "objetivoReps": "8",
+              "sets": [
+                {
+                  "peso": 50,
+                  "reps": 8,
+                  "tiempoDescanso": "00:00"
+                }
+              ],
+              "notasEjercicio": "",
+              "modoEjecucion": "two_hand",
+              "tipoCarga": "external"
+            }
+          ],
+          "pesoUsuario": null,
+          "validation": {
+            "isValid": true,
+            "errors": []
+          }
+        },
+        "timestamp": 1795780800000,
+        "ownerId": "durable-primary-true-false",
+        "captureId": "session-ac3d3b31-89b2-4abf-adec-dbf5073ad17d",
+        "submission": {
+          "queueId": "capture-save-c89868f5-5a61-4ddc-bdf7-df80f7d909cf",
+          "payload": {
+            "userId": "durable-primary-true-false",
+            "sessionData": {
+              "sessionId": "session-ac3d3b31-89b2-4abf-adec-dbf5073ad17d",
+              "routineId": "capture-routine",
+              "nombreEntrenamiento": "One ongoing workout",
+              "userId": "durable-primary-true-false",
+              "ejercicios": [
+                {
+                  "nombreEjercicio": "Bench",
+                  "tipoEjercicio": "strength",
+                  "objetivoSets": 1,
+                  "objetivoReps": "8",
+                  "sets": [
+                    {
+                      "peso": 50,
+                      "reps": 8,
+                      "tiempoDescanso": "00:00"
+                    }
+                  ],
+                  "notasEjercicio": "",
+                  "modoEjecucion": "two_hand",
+                  "tipoCarga": "external"
+                }
+              ],
+              "pesoUsuario": null,
+              "fechaIso": "2026-11-27T12:00:00.000Z"
+            },
+            "sessionId": "session-ac3d3b31-89b2-4abf-adec-dbf5073ad17d"
+          }
+        }
+      },
+      "final": {
+        "owner": "durable-primary-true-false",
+        "online": true,
+        "sessions": [
+          {
+            "path": "users/durable-primary-true-false/sesiones_entrenamiento/session-ac3d3b31-89b2-4abf-adec-dbf5073ad17d",
+            "sessionId": "session-ac3d3b31-89b2-4abf-adec-dbf5073ad17d",
+            "fechaIso": "2026-11-27T12:00:00.000Z"
+          }
+        ],
+        "target": 3,
+        "uiTarget": "3",
+        "capture": {
+          "routine": null,
+          "visible": false,
+          "saveEnabled": true,
+          "weight": "",
+          "draft": null
+        },
+        "pending": [],
+        "nativeEvents": []
+      }
+    },
+    {
+      "slot": "primary",
+      "acknowledged": true,
+      "coldRealm": true,
+      "saved": {
+        "ok": true,
+        "queued": true,
+        "sessionId": "session-5a4b2cd4-ab5d-42c8-9df4-d746086ecb10"
+      },
+      "stale": {
+        "routineId": "capture-routine",
+        "data": {
+          "ejercicios": [
+            {
+              "nombreEjercicio": "Bench",
+              "tipoEjercicio": "strength",
+              "objetivoSets": 1,
+              "objetivoReps": "8",
+              "sets": [
+                {
+                  "peso": 50,
+                  "reps": 8,
+                  "tiempoDescanso": "00:00"
+                }
+              ],
+              "notasEjercicio": "",
+              "modoEjecucion": "two_hand",
+              "tipoCarga": "external"
+            }
+          ],
+          "pesoUsuario": null,
+          "validation": {
+            "isValid": true,
+            "errors": []
+          }
+        },
+        "timestamp": 1795780800000,
+        "ownerId": "durable-primary-true-true",
+        "captureId": "session-5a4b2cd4-ab5d-42c8-9df4-d746086ecb10",
+        "submission": {
+          "queueId": "capture-save-4f36d75d-78a0-441c-a28c-a45ff64da5d9",
+          "payload": {
+            "userId": "durable-primary-true-true",
+            "sessionData": {
+              "sessionId": "session-5a4b2cd4-ab5d-42c8-9df4-d746086ecb10",
+              "routineId": "capture-routine",
+              "nombreEntrenamiento": "One ongoing workout",
+              "userId": "durable-primary-true-true",
+              "ejercicios": [
+                {
+                  "nombreEjercicio": "Bench",
+                  "tipoEjercicio": "strength",
+                  "objetivoSets": 1,
+                  "objetivoReps": "8",
+                  "sets": [
+                    {
+                      "peso": 50,
+                      "reps": 8,
+                      "tiempoDescanso": "00:00"
+                    }
+                  ],
+                  "notasEjercicio": "",
+                  "modoEjecucion": "two_hand",
+                  "tipoCarga": "external"
+                }
+              ],
+              "pesoUsuario": null,
+              "fechaIso": "2026-11-27T12:00:00.000Z"
+            },
+            "sessionId": "session-5a4b2cd4-ab5d-42c8-9df4-d746086ecb10"
+          }
+        }
+      },
+      "final": {
+        "owner": "durable-primary-true-true",
+        "online": true,
+        "sessions": [
+          {
+            "path": "users/durable-primary-true-true/sesiones_entrenamiento/session-5a4b2cd4-ab5d-42c8-9df4-d746086ecb10",
+            "sessionId": "session-5a4b2cd4-ab5d-42c8-9df4-d746086ecb10",
+            "fechaIso": "2026-11-27T12:00:00.000Z"
+          }
+        ],
+        "target": 3,
+        "uiTarget": "3",
+        "capture": {
+          "routine": null,
+          "visible": false,
+          "saveEnabled": true,
+          "draft": null
+        },
+        "pending": [],
+        "nativeEvents": []
+      }
+    },
+    {
+      "slot": "mirror",
+      "acknowledged": false,
+      "coldRealm": false,
+      "saved": {
+        "ok": true,
+        "queued": true,
+        "sessionId": "session-3f42e88a-c4c5-4a56-bbfa-635a1bb80294"
+      },
+      "stale": {
+        "routineId": "capture-routine",
+        "data": {
+          "ejercicios": [
+            {
+              "nombreEjercicio": "Bench",
+              "tipoEjercicio": "strength",
+              "objetivoSets": 1,
+              "objetivoReps": "8",
+              "sets": [
+                {
+                  "peso": 50,
+                  "reps": 8,
+                  "tiempoDescanso": "00:00"
+                }
+              ],
+              "notasEjercicio": "",
+              "modoEjecucion": "two_hand",
+              "tipoCarga": "external"
+            }
+          ],
+          "pesoUsuario": null,
+          "validation": {
+            "isValid": true,
+            "errors": []
+          }
+        },
+        "timestamp": 1795780800000,
+        "ownerId": "durable-mirror-false-false",
+        "captureId": "session-3f42e88a-c4c5-4a56-bbfa-635a1bb80294",
+        "submission": {
+          "queueId": "capture-save-1f0d4f7c-a8a6-44e4-82ea-96a4b6889d68",
+          "payload": {
+            "userId": "durable-mirror-false-false",
+            "sessionData": {
+              "sessionId": "session-3f42e88a-c4c5-4a56-bbfa-635a1bb80294",
+              "routineId": "capture-routine",
+              "nombreEntrenamiento": "One ongoing workout",
+              "userId": "durable-mirror-false-false",
+              "ejercicios": [
+                {
+                  "nombreEjercicio": "Bench",
+                  "tipoEjercicio": "strength",
+                  "objetivoSets": 1,
+                  "objetivoReps": "8",
+                  "sets": [
+                    {
+                      "peso": 50,
+                      "reps": 8,
+                      "tiempoDescanso": "00:00"
+                    }
+                  ],
+                  "notasEjercicio": "",
+                  "modoEjecucion": "two_hand",
+                  "tipoCarga": "external"
+                }
+              ],
+              "pesoUsuario": null,
+              "fechaIso": "2026-11-27T12:00:00.000Z"
+            },
+            "sessionId": "session-3f42e88a-c4c5-4a56-bbfa-635a1bb80294"
+          }
+        }
+      },
+      "final": {
+        "owner": "durable-mirror-false-false",
+        "online": true,
+        "sessions": [
+          {
+            "path": "users/durable-mirror-false-false/sesiones_entrenamiento/session-3f42e88a-c4c5-4a56-bbfa-635a1bb80294",
+            "sessionId": "session-3f42e88a-c4c5-4a56-bbfa-635a1bb80294",
+            "fechaIso": "2026-11-27T12:00:00.000Z"
+          }
+        ],
+        "target": 3,
+        "uiTarget": "3",
+        "capture": {
+          "routine": null,
+          "visible": false,
+          "saveEnabled": true,
+          "weight": "",
+          "draft": null
+        },
+        "pending": [],
+        "nativeEvents": []
+      }
+    },
+    {
+      "slot": "mirror",
+      "acknowledged": false,
+      "coldRealm": true,
+      "saved": {
+        "ok": true,
+        "queued": true,
+        "sessionId": "session-481f177e-bdaf-4bc9-9bd6-fa6b626c8ae4"
+      },
+      "stale": {
+        "routineId": "capture-routine",
+        "data": {
+          "ejercicios": [
+            {
+              "nombreEjercicio": "Bench",
+              "tipoEjercicio": "strength",
+              "objetivoSets": 1,
+              "objetivoReps": "8",
+              "sets": [
+                {
+                  "peso": 50,
+                  "reps": 8,
+                  "tiempoDescanso": "00:00"
+                }
+              ],
+              "notasEjercicio": "",
+              "modoEjecucion": "two_hand",
+              "tipoCarga": "external"
+            }
+          ],
+          "pesoUsuario": null,
+          "validation": {
+            "isValid": true,
+            "errors": []
+          }
+        },
+        "timestamp": 1795780800000,
+        "ownerId": "durable-mirror-false-true",
+        "captureId": "session-481f177e-bdaf-4bc9-9bd6-fa6b626c8ae4",
+        "submission": {
+          "queueId": "capture-save-89f33686-e197-458d-b771-e9b464b924ed",
+          "payload": {
+            "userId": "durable-mirror-false-true",
+            "sessionData": {
+              "sessionId": "session-481f177e-bdaf-4bc9-9bd6-fa6b626c8ae4",
+              "routineId": "capture-routine",
+              "nombreEntrenamiento": "One ongoing workout",
+              "userId": "durable-mirror-false-true",
+              "ejercicios": [
+                {
+                  "nombreEjercicio": "Bench",
+                  "tipoEjercicio": "strength",
+                  "objetivoSets": 1,
+                  "objetivoReps": "8",
+                  "sets": [
+                    {
+                      "peso": 50,
+                      "reps": 8,
+                      "tiempoDescanso": "00:00"
+                    }
+                  ],
+                  "notasEjercicio": "",
+                  "modoEjecucion": "two_hand",
+                  "tipoCarga": "external"
+                }
+              ],
+              "pesoUsuario": null,
+              "fechaIso": "2026-11-27T12:00:00.000Z"
+            },
+            "sessionId": "session-481f177e-bdaf-4bc9-9bd6-fa6b626c8ae4"
+          }
+        }
+      },
+      "final": {
+        "owner": "durable-mirror-false-true",
+        "online": true,
+        "sessions": [
+          {
+            "path": "users/durable-mirror-false-true/sesiones_entrenamiento/session-481f177e-bdaf-4bc9-9bd6-fa6b626c8ae4",
+            "sessionId": "session-481f177e-bdaf-4bc9-9bd6-fa6b626c8ae4",
+            "fechaIso": "2026-11-27T12:00:00.000Z"
+          }
+        ],
+        "target": 3,
+        "uiTarget": "3",
+        "capture": {
+          "routine": null,
+          "visible": false,
+          "saveEnabled": true,
+          "draft": null
+        },
+        "pending": [],
+        "nativeEvents": []
+      }
+    },
+    {
+      "slot": "mirror",
+      "acknowledged": true,
+      "coldRealm": false,
+      "saved": {
+        "ok": true,
+        "queued": true,
+        "sessionId": "session-b35590da-93e6-4abc-9153-4175b36fa5b5"
+      },
+      "stale": {
+        "routineId": "capture-routine",
+        "data": {
+          "ejercicios": [
+            {
+              "nombreEjercicio": "Bench",
+              "tipoEjercicio": "strength",
+              "objetivoSets": 1,
+              "objetivoReps": "8",
+              "sets": [
+                {
+                  "peso": 50,
+                  "reps": 8,
+                  "tiempoDescanso": "00:00"
+                }
+              ],
+              "notasEjercicio": "",
+              "modoEjecucion": "two_hand",
+              "tipoCarga": "external"
+            }
+          ],
+          "pesoUsuario": null,
+          "validation": {
+            "isValid": true,
+            "errors": []
+          }
+        },
+        "timestamp": 1795780800000,
+        "ownerId": "durable-mirror-true-false",
+        "captureId": "session-b35590da-93e6-4abc-9153-4175b36fa5b5",
+        "submission": {
+          "queueId": "capture-save-a09c3b9b-8b7c-4fce-ac15-1e848268efc8",
+          "payload": {
+            "userId": "durable-mirror-true-false",
+            "sessionData": {
+              "sessionId": "session-b35590da-93e6-4abc-9153-4175b36fa5b5",
+              "routineId": "capture-routine",
+              "nombreEntrenamiento": "One ongoing workout",
+              "userId": "durable-mirror-true-false",
+              "ejercicios": [
+                {
+                  "nombreEjercicio": "Bench",
+                  "tipoEjercicio": "strength",
+                  "objetivoSets": 1,
+                  "objetivoReps": "8",
+                  "sets": [
+                    {
+                      "peso": 50,
+                      "reps": 8,
+                      "tiempoDescanso": "00:00"
+                    }
+                  ],
+                  "notasEjercicio": "",
+                  "modoEjecucion": "two_hand",
+                  "tipoCarga": "external"
+                }
+              ],
+              "pesoUsuario": null,
+              "fechaIso": "2026-11-27T12:00:00.000Z"
+            },
+            "sessionId": "session-b35590da-93e6-4abc-9153-4175b36fa5b5"
+          }
+        }
+      },
+      "final": {
+        "owner": "durable-mirror-true-false",
+        "online": true,
+        "sessions": [
+          {
+            "path": "users/durable-mirror-true-false/sesiones_entrenamiento/session-b35590da-93e6-4abc-9153-4175b36fa5b5",
+            "sessionId": "session-b35590da-93e6-4abc-9153-4175b36fa5b5",
+            "fechaIso": "2026-11-27T12:00:00.000Z"
+          }
+        ],
+        "target": 3,
+        "uiTarget": "3",
+        "capture": {
+          "routine": null,
+          "visible": false,
+          "saveEnabled": true,
+          "weight": "",
+          "draft": null
+        },
+        "pending": [],
+        "nativeEvents": []
+      }
+    },
+    {
+      "slot": "mirror",
+      "acknowledged": true,
+      "coldRealm": true,
+      "saved": {
+        "ok": true,
+        "queued": true,
+        "sessionId": "session-01601b67-15a8-425d-80fa-a5fb64a16edd"
+      },
+      "stale": {
+        "routineId": "capture-routine",
+        "data": {
+          "ejercicios": [
+            {
+              "nombreEjercicio": "Bench",
+              "tipoEjercicio": "strength",
+              "objetivoSets": 1,
+              "objetivoReps": "8",
+              "sets": [
+                {
+                  "peso": 50,
+                  "reps": 8,
+                  "tiempoDescanso": "00:00"
+                }
+              ],
+              "notasEjercicio": "",
+              "modoEjecucion": "two_hand",
+              "tipoCarga": "external"
+            }
+          ],
+          "pesoUsuario": null,
+          "validation": {
+            "isValid": true,
+            "errors": []
+          }
+        },
+        "timestamp": 1795780800000,
+        "ownerId": "durable-mirror-true-true",
+        "captureId": "session-01601b67-15a8-425d-80fa-a5fb64a16edd",
+        "submission": {
+          "queueId": "capture-save-787a4d23-43c7-438a-acc6-de126c0756ac",
+          "payload": {
+            "userId": "durable-mirror-true-true",
+            "sessionData": {
+              "sessionId": "session-01601b67-15a8-425d-80fa-a5fb64a16edd",
+              "routineId": "capture-routine",
+              "nombreEntrenamiento": "One ongoing workout",
+              "userId": "durable-mirror-true-true",
+              "ejercicios": [
+                {
+                  "nombreEjercicio": "Bench",
+                  "tipoEjercicio": "strength",
+                  "objetivoSets": 1,
+                  "objetivoReps": "8",
+                  "sets": [
+                    {
+                      "peso": 50,
+                      "reps": 8,
+                      "tiempoDescanso": "00:00"
+                    }
+                  ],
+                  "notasEjercicio": "",
+                  "modoEjecucion": "two_hand",
+                  "tipoCarga": "external"
+                }
+              ],
+              "pesoUsuario": null,
+              "fechaIso": "2026-11-27T12:00:00.000Z"
+            },
+            "sessionId": "session-01601b67-15a8-425d-80fa-a5fb64a16edd"
+          }
+        }
+      },
+      "final": {
+        "owner": "durable-mirror-true-true",
+        "online": true,
+        "sessions": [
+          {
+            "path": "users/durable-mirror-true-true/sesiones_entrenamiento/session-01601b67-15a8-425d-80fa-a5fb64a16edd",
+            "sessionId": "session-01601b67-15a8-425d-80fa-a5fb64a16edd",
+            "fechaIso": "2026-11-27T12:00:00.000Z"
+          }
+        ],
+        "target": 3,
+        "uiTarget": "3",
+        "capture": {
+          "routine": null,
+          "visible": false,
+          "saveEnabled": true,
+          "draft": null
+        },
+        "pending": [],
+        "nativeEvents": []
+      }
+    }
+  ],
+  "legacyCapture": {
+    "restored": true,
+    "snapshot": {
+      "routineId": "capture-routine",
+      "timestamp": 1700000000000,
+      "data": {
+        "pesoUsuario": 75.3,
+        "ejercicios": [
+          {
+            "nombreEjercicio": "Bench",
+            "tipoEjercicio": "strength",
+            "modoEjecucion": "pulley",
+            "tipoCarga": "external",
+            "sets": [
+              {
+                "peso": 62.5,
+                "reps": 8
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "final": {
+      "owner": "native-legacy-no-ID",
+      "online": true,
+      "sessions": [
+        {
+          "path": "users/native-legacy-no-ID/sesiones_entrenamiento/session-e16c7c21-4ef1-42b2-bf36-e4f1d6e11da7",
+          "sessionId": "session-e16c7c21-4ef1-42b2-bf36-e4f1d6e11da7",
+          "fechaIso": "2026-11-27T12:00:00.000Z"
+        }
+      ],
+      "target": 3,
+      "uiTarget": "3",
+      "capture": {
+        "routine": null,
+        "visible": false,
+        "saveEnabled": true,
+        "weight": "",
+        "draft": null
+      },
+      "pending": [],
+      "nativeEvents": []
+    }
+  },
+  "weeklyAdvisoryFailure": {
+    "advisoryFirst": {
+      "owner": "native-weekly-advisory",
+      "online": false,
+      "sessions": [],
+      "target": 3,
+      "uiTarget": "4",
+      "capture": {
+        "routine": null,
+        "visible": false,
+        "saveEnabled": true,
+        "draft": null
+      },
+      "pending": [
+        {
+          "id": "weekly-advisory-first",
+          "descriptor": {
+            "type": "preferences.saveWeeklyTarget",
+            "payload": {
+              "userId": "native-weekly-advisory",
+              "weekKey": "2026-11-23",
+              "operationId": "target-f4bd9fa2-f40d-44ec-9d63-20ca468e9ca6",
+              "updatedAtIso": "2026-11-27T12:00:00.000Z",
+              "baseRevision": 0,
+              "baseOperationId": null,
+              "baseFingerprint": "absent",
+              "weekRecord": {
+                "targetSessions": 4,
+                "targetDays": 4,
+                "savesUsed": 1,
+                "updatedAtIso": "2026-11-27T12:00:00.000Z"
+              }
+            }
+          },
+          "timestamp": 1795780800000
+        }
+      ],
+      "nativeEvents": []
+    },
+    "afterMemoryRestart": {
+      "owner": "native-weekly-advisory",
+      "online": false,
+      "sessions": [],
+      "target": 3,
+      "uiTarget": "4",
+      "capture": {
+        "routine": null,
+        "visible": false,
+        "saveEnabled": true,
+        "draft": null
+      },
+      "pending": [
+        {
+          "id": "weekly-advisory-first",
+          "descriptor": {
+            "type": "preferences.saveWeeklyTarget",
+            "payload": {
+              "userId": "native-weekly-advisory",
+              "weekKey": "2026-11-23",
+              "operationId": "target-f4bd9fa2-f40d-44ec-9d63-20ca468e9ca6",
+              "updatedAtIso": "2026-11-27T12:00:00.000Z",
+              "baseRevision": 0,
+              "baseOperationId": null,
+              "baseFingerprint": "absent",
+              "weekRecord": {
+                "targetSessions": 4,
+                "targetDays": 4,
+                "savesUsed": 1,
+                "updatedAtIso": "2026-11-27T12:00:00.000Z"
+              }
+            }
+          },
+          "timestamp": 1795780800000
+        }
+      ],
+      "nativeEvents": []
+    },
+    "advisoryIntents": [
+      {
+        "id": "weekly-advisory-first",
+        "description": "Sin conexión. El objetivo semanal se guardará al volver a estar en línea.",
+        "timestamp": 1795780800000,
+        "predecessorIds": [
+          "offline-c31f000c-4ce9-4efd-aa3f-114394db8bd4"
+        ],
+        "semanticDependencyIds": [],
+        "ownerId": "native-weekly-advisory",
+        "descriptor": {
+          "type": "preferences.saveWeeklyTarget",
+          "payload": {
+            "userId": "native-weekly-advisory",
+            "weekKey": "2026-11-23",
+            "operationId": "target-f4bd9fa2-f40d-44ec-9d63-20ca468e9ca6",
+            "updatedAtIso": "2026-11-27T12:00:00.000Z",
+            "baseRevision": 0,
+            "baseOperationId": null,
+            "baseFingerprint": "absent",
+            "weekRecord": {
+              "targetSessions": 4,
+              "targetDays": 4,
+              "savesUsed": 1,
+              "updatedAtIso": "2026-11-27T12:00:00.000Z"
+            }
+          }
+        },
+        "operation": null
+      },
+      {
+        "id": "weekly-advisory-second",
+        "description": "Sin conexión. El objetivo semanal se guardará al volver a estar en línea.",
+        "timestamp": 1795780800000,
+        "predecessorIds": [
+          "weekly-advisory-first"
+        ],
+        "semanticDependencyIds": [
+          "weekly-advisory-first"
+        ],
+        "ownerId": "native-weekly-advisory",
+        "descriptor": {
+          "type": "preferences.saveWeeklyTarget",
+          "payload": {
+            "userId": "native-weekly-advisory",
+            "weekKey": "2026-11-23",
+            "operationId": "target-06b29646-18fa-424d-b917-682b43c6fd56",
+            "updatedAtIso": "2026-11-27T12:00:00.000Z",
+            "baseRevision": 1,
+            "baseOperationId": "target-f4bd9fa2-f40d-44ec-9d63-20ca468e9ca6",
+            "baseFingerprint": "[4,4,1,\"2026-11-27T12:00:00.000Z\"]",
+            "weekRecord": {
+              "targetSessions": 7,
+              "targetDays": 7,
+              "savesUsed": 2,
+              "updatedAtIso": "2026-11-27T12:00:00.000Z"
+            }
+          }
+        },
+        "operation": null
+      }
+    ],
+    "advisoryFinal": {
+      "owner": "native-weekly-advisory",
+      "online": true,
+      "sessions": [],
+      "target": 7,
+      "uiTarget": "7",
+      "capture": {
+        "routine": null,
+        "visible": false,
+        "saveEnabled": true,
+        "draft": null
+      },
+      "pending": [],
+      "nativeEvents": []
+    }
+  },
+  "weekly": {
+    "owner": "native-weekly",
+    "online": true,
+    "sessions": [],
+    "target": 7,
+    "uiTarget": "7",
+    "capture": {
+      "routine": null,
+      "visible": false,
+      "saveEnabled": true,
+      "draft": null
+    },
+    "pending": [],
+    "nativeEvents": [],
+    "originalIntents": [
+      {
+        "id": "z-first",
+        "timestamp": 1806321600000,
+        "payload": {
+          "userId": "native-weekly",
+          "weekKey": "2026-11-23",
+          "operationId": "target-791bd3e2-860a-476c-ac51-9f9ad86ff611",
+          "updatedAtIso": "2026-11-27T12:00:00.000Z",
+          "baseRevision": 0,
+          "baseOperationId": null,
+          "baseFingerprint": "absent",
+          "weekRecord": {
+            "targetSessions": 4,
+            "targetDays": 4,
+            "savesUsed": 1,
+            "updatedAtIso": "2026-11-27T12:00:00.000Z"
+          }
+        }
+      },
+      {
+        "id": "a-second",
+        "timestamp": 1806321540000,
+        "payload": {
+          "userId": "native-weekly",
+          "weekKey": "2026-11-23",
+          "operationId": "target-38f8d96e-6176-444d-9b0b-6ded01825c3d",
+          "updatedAtIso": "2026-11-27T12:00:00.000Z",
+          "baseRevision": 1,
+          "baseOperationId": "target-791bd3e2-860a-476c-ac51-9f9ad86ff611",
+          "baseFingerprint": "[4,4,1,\"2026-11-27T12:00:00.000Z\"]",
+          "weekRecord": {
+            "targetSessions": 7,
+            "targetDays": 7,
+            "savesUsed": 2,
+            "updatedAtIso": "2026-11-27T12:00:00.000Z"
+          }
+        }
+      }
+    ]
+  },
+  "retainedOrigins": [
+    {
+      "scenarioId": "core-cross-tab-causal-barriers",
+      "origin": "http://127.0.0.1:59985",
+      "ownedProfileId": "752c4dd4-60b0-4b5c-ab20-1a0551aeac5c",
+      "targetId": "89A468512248747FD99FB505288A4A90",
+      "footprint": {
+        "indexedDbBatches": 10,
+        "indexedDbBytes": 6470,
+        "indexedDbSha256": "47e0b7c6b111b5e6af03c62f0622a5ade9bee09ca234095df3fdcf41091f9302",
+        "localMirrorBatches": 10
+      },
+      "verifiedAt": "2026-11-27T17:47:40.402Z"
+    },
+    {
+      "scenarioId": "quicklog-success-abort",
+      "origin": "http://127.0.0.1:64651",
+      "ownedProfileId": "752c4dd4-60b0-4b5c-ab20-1a0551aeac5c",
+      "targetId": "7F25256AB0590B805F93056BAE6FA297",
+      "footprint": {
+        "indexedDbBatches": 6,
+        "indexedDbBytes": 7047,
+        "indexedDbSha256": "532d29a85b41c16b911e1e27acd39bbc6630d4b9a3550a965fd127ec68863864",
+        "localMirrorBatches": 6
+      },
+      "verifiedAt": "2026-11-27T17:47:40.510Z"
+    },
+    {
+      "scenarioId": "quicklog-request-error-complete",
+      "origin": "http://127.0.0.1:54811",
+      "ownedProfileId": "752c4dd4-60b0-4b5c-ab20-1a0551aeac5c",
+      "targetId": "0ACE9C3963ED16749A4C2CEA95912803",
+      "footprint": {
+        "indexedDbBatches": 6,
+        "indexedDbBytes": 7164,
+        "indexedDbSha256": "c68834e5b23731f001fc943b8702f65310ca2070a924a4e58b600aaa4100a8b4",
+        "localMirrorBatches": 6
+      },
+      "verifiedAt": "2026-11-27T17:47:40.619Z"
+    },
+    {
+      "scenarioId": "quicklog-mirror",
+      "origin": "http://127.0.0.1:49932",
+      "ownedProfileId": "752c4dd4-60b0-4b5c-ab20-1a0551aeac5c",
+      "targetId": "838CF81E5DFAE4B2CE4B922F5C8AC0CD",
+      "footprint": {
+        "indexedDbBatches": 6,
+        "indexedDbBytes": 5749,
+        "indexedDbSha256": "8d9d131adea29b4b67ead2762b8d44a5cf26abaa32bbb44621aa1b8c8f128eb2",
+        "localMirrorBatches": 4
+      },
+      "verifiedAt": "2026-11-27T17:47:40.727Z"
+    },
+    {
+      "scenarioId": "quicklog-refresh",
+      "origin": "http://127.0.0.1:51182",
+      "ownedProfileId": "752c4dd4-60b0-4b5c-ab20-1a0551aeac5c",
+      "targetId": "5D76F31C8F1ACCC00E2B85239970A8DB",
+      "footprint": {
+        "indexedDbBatches": 6,
+        "indexedDbBytes": 5759,
+        "indexedDbSha256": "9a284254a5896f292f5902673651779202637927c07b3e02a2db77bd338deecf",
+        "localMirrorBatches": 6
+      },
+      "verifiedAt": "2026-11-27T17:47:40.837Z"
+    },
+    {
+      "scenarioId": "quicklog-ack-abort",
+      "origin": "http://127.0.0.1:52262",
+      "ownedProfileId": "752c4dd4-60b0-4b5c-ab20-1a0551aeac5c",
+      "targetId": "D1F518A2FFAAFAC7F1872915F555607A",
+      "footprint": {
+        "indexedDbBatches": 6,
+        "indexedDbBytes": 5779,
+        "indexedDbSha256": "826c4d2c560c0ccec7b9686f0db1f49fa444cbfed4f451bca05905aa6890d60c",
+        "localMirrorBatches": 6
+      },
+      "verifiedAt": "2026-11-27T17:47:40.945Z"
+    },
+    {
+      "scenarioId": "quicklog-lost-rpc",
+      "origin": "http://127.0.0.1:57321",
+      "ownedProfileId": "752c4dd4-60b0-4b5c-ab20-1a0551aeac5c",
+      "targetId": "753E1F7A32B43621431E1B7CE1A5610D",
+      "footprint": {
+        "indexedDbBatches": 6,
+        "indexedDbBytes": 5769,
+        "indexedDbSha256": "9d4a9b69062f25e259e39e63a8d2ee2a0ea36adabf76915d5df4ea86adeeceda",
+        "localMirrorBatches": 6
+      },
+      "verifiedAt": "2026-11-27T17:47:41.054Z"
+    },
+    {
+      "scenarioId": "capture-offline",
+      "origin": "http://127.0.0.1:57139",
+      "ownedProfileId": "752c4dd4-60b0-4b5c-ab20-1a0551aeac5c",
+      "targetId": "FD66248CF62F5E8742F70FBD2B85E652",
+      "footprint": {
+        "indexedDbBatches": 6,
+        "indexedDbBytes": 5837,
+        "indexedDbSha256": "bb3222833facfc83a9e4be33bff0e8926e31d9a5bd7d26d0e6ebdba0e46347e5",
+        "localMirrorBatches": 6
+      },
+      "verifiedAt": "2026-11-27T17:47:41.163Z"
+    },
+    {
+      "scenarioId": "capture-lost-rpc",
+      "origin": "http://127.0.0.1:57053",
+      "ownedProfileId": "752c4dd4-60b0-4b5c-ab20-1a0551aeac5c",
+      "targetId": "F3B5074D0FBD89E054AA4BE45209987A",
+      "footprint": {
+        "indexedDbBatches": 6,
+        "indexedDbBytes": 5847,
+        "indexedDbSha256": "0e4ba76080c7eb64d73039bb09af5fb738a557124132f21de455b1d22c96c4a1",
+        "localMirrorBatches": 6
+      },
+      "verifiedAt": "2026-11-27T17:47:41.271Z"
+    },
+    {
+      "scenarioId": "capture-unknown-journal",
+      "origin": "http://127.0.0.1:51800",
+      "ownedProfileId": "752c4dd4-60b0-4b5c-ab20-1a0551aeac5c",
+      "targetId": "9BFC3C159BDC33D4A2DF945FDE1D6446",
+      "footprint": {
+        "indexedDbBatches": 6,
+        "indexedDbBytes": 5917,
+        "indexedDbSha256": "1c9655c9202836b158e7d1504f488634cdcfde85ce030d8d11b046ee28db5c74",
+        "localMirrorBatches": 6
+      },
+      "verifiedAt": "2026-11-27T17:47:41.366Z"
+    },
+    {
+      "scenarioId": "capture-unknown-before-commit",
+      "origin": "http://127.0.0.1:58615",
+      "ownedProfileId": "752c4dd4-60b0-4b5c-ab20-1a0551aeac5c",
+      "targetId": "8A654F5601F5447ED7D3DA8D5172E963",
+      "footprint": {
+        "indexedDbBatches": 6,
+        "indexedDbBytes": 5977,
+        "indexedDbSha256": "266411d8972fd3d64e5a533017bd30ae9ffb7dccca39d1cdd12fd562194f822c",
+        "localMirrorBatches": 6
+      },
+      "verifiedAt": "2026-11-27T17:47:41.474Z"
+    },
+    {
+      "scenarioId": "capture-draft-cleanup",
+      "origin": "http://127.0.0.1:58718",
+      "ownedProfileId": "752c4dd4-60b0-4b5c-ab20-1a0551aeac5c",
+      "targetId": "2356F8D4B48FCC7F6286B09E347802F1",
+      "footprint": {
+        "indexedDbBatches": 6,
+        "indexedDbBytes": 5897,
+        "indexedDbSha256": "762f67abce1508b73d98ff56919f9f2c391aa1ce53fce8c96184527ced05ef1f",
+        "localMirrorBatches": 6
+      },
+      "verifiedAt": "2026-11-27T17:47:41.584Z"
+    },
+    {
+      "scenarioId": "capture-native-abort-retry",
+      "origin": "http://127.0.0.1:57304",
+      "ownedProfileId": "752c4dd4-60b0-4b5c-ab20-1a0551aeac5c",
+      "targetId": "B85D148DF50105B0EEB1AAB7D4ED7778",
+      "footprint": {
+        "indexedDbBatches": 6,
+        "indexedDbBytes": 7054,
+        "indexedDbSha256": "d65b18b9187ec30c822c0c21e15f73259fbe4a42ce2b0f376d12f5c71fc468f8",
+        "localMirrorBatches": 6
+      },
+      "verifiedAt": "2026-11-27T17:47:41.689Z"
+    },
+    {
+      "scenarioId": "capture-auth-and-form-generation",
+      "origin": "http://127.0.0.1:53202",
+      "ownedProfileId": "752c4dd4-60b0-4b5c-ab20-1a0551aeac5c",
+      "targetId": "D2879078D55C6261982C253A2353FAE7",
+      "footprint": {
+        "indexedDbBatches": 7,
+        "indexedDbBytes": 6526,
+        "indexedDbSha256": "e612acfa784e33059ab99deda4369848c63a0174307575d1a16964ac1b742b58",
+        "localMirrorBatches": 7
+      },
+      "verifiedAt": "2026-11-27T17:47:41.800Z"
+    },
+    {
+      "scenarioId": "capture-two-deliberate-starts",
+      "origin": "http://127.0.0.1:60115",
+      "ownedProfileId": "752c4dd4-60b0-4b5c-ab20-1a0551aeac5c",
+      "targetId": "1CB9873EBA64672E108755568A2B9E50",
+      "footprint": {
+        "indexedDbBatches": 8,
+        "indexedDbBytes": 8755,
+        "indexedDbSha256": "091d0301b7f11c698178d91879242e78f1cbaa80a48c328fdbe33d867481394a",
+        "localMirrorBatches": 8
+      },
+      "verifiedAt": "2026-11-27T17:47:41.907Z"
+    },
+    {
+      "scenarioId": "durable-primary-false-false",
+      "origin": "http://127.0.0.1:60828",
+      "ownedProfileId": "752c4dd4-60b0-4b5c-ab20-1a0551aeac5c",
+      "targetId": "D66B9667D4B012D4D0F08BF01E195A32",
+      "footprint": {
+        "indexedDbBatches": 6,
+        "indexedDbBytes": 5887,
+        "indexedDbSha256": "7277a4f49b7290d9cf044195b415e1288935cfd01a99ceb3e0d5d5821336538f",
+        "localMirrorBatches": 6
+      },
+      "verifiedAt": "2026-11-27T17:47:42.018Z"
+    },
+    {
+      "scenarioId": "durable-primary-false-true",
+      "origin": "http://127.0.0.1:65509",
+      "ownedProfileId": "752c4dd4-60b0-4b5c-ab20-1a0551aeac5c",
+      "targetId": "FCDD5C949C973A245E8E5C53B808C6FD",
+      "footprint": {
+        "indexedDbBatches": 6,
+        "indexedDbBytes": 5877,
+        "indexedDbSha256": "0c0317c74979a894e94d38d05621dad04511a7547772f1cd32e120e6f4334588",
+        "localMirrorBatches": 6
+      },
+      "verifiedAt": "2026-11-27T17:47:42.126Z"
+    },
+    {
+      "scenarioId": "durable-primary-true-false",
+      "origin": "http://127.0.0.1:56971",
+      "ownedProfileId": "752c4dd4-60b0-4b5c-ab20-1a0551aeac5c",
+      "targetId": "2D874FE1910DA898983F94091E555613",
+      "footprint": {
+        "indexedDbBatches": 6,
+        "indexedDbBytes": 5877,
+        "indexedDbSha256": "01662836a4bce10d650cca5fd7a02a1623fb222c78334b976383e7572e861ff0",
+        "localMirrorBatches": 6
+      },
+      "verifiedAt": "2026-11-27T17:47:42.235Z"
+    },
+    {
+      "scenarioId": "durable-primary-true-true",
+      "origin": "http://127.0.0.1:63308",
+      "ownedProfileId": "752c4dd4-60b0-4b5c-ab20-1a0551aeac5c",
+      "targetId": "4EAFBEF96CCD147B897272D6BFF8601D",
+      "footprint": {
+        "indexedDbBatches": 6,
+        "indexedDbBytes": 5867,
+        "indexedDbSha256": "0f1ea41120d5ae46912a59e86ea6b7fdb7bc093e2d6ba002cab8a5795eeeaaa8",
+        "localMirrorBatches": 6
+      },
+      "verifiedAt": "2026-11-27T17:47:42.342Z"
+    },
+    {
+      "scenarioId": "durable-mirror-false-false",
+      "origin": "http://127.0.0.1:63495",
+      "ownedProfileId": "752c4dd4-60b0-4b5c-ab20-1a0551aeac5c",
+      "targetId": "02330DA2492CB582E38256B3F5541EA1",
+      "footprint": {
+        "indexedDbBatches": 6,
+        "indexedDbBytes": 5877,
+        "indexedDbSha256": "8b6e5eac9a9db7c6f6be2b121708a8505b5f0a263a59a0e421cb092423f0a9f2",
+        "localMirrorBatches": 6
+      },
+      "verifiedAt": "2026-11-27T17:47:42.451Z"
+    },
+    {
+      "scenarioId": "durable-mirror-false-true",
+      "origin": "http://127.0.0.1:56592",
+      "ownedProfileId": "752c4dd4-60b0-4b5c-ab20-1a0551aeac5c",
+      "targetId": "28A695222ED7C67E5C9EC61E34B74D3C",
+      "footprint": {
+        "indexedDbBatches": 6,
+        "indexedDbBytes": 5867,
+        "indexedDbSha256": "9c26b19e870dea14faf5112a6b2bff9b06efc364bc1617b7bf849f7add1dee07",
+        "localMirrorBatches": 6
+      },
+      "verifiedAt": "2026-11-27T17:47:42.556Z"
+    },
+    {
+      "scenarioId": "durable-mirror-true-false",
+      "origin": "http://127.0.0.1:49407",
+      "ownedProfileId": "752c4dd4-60b0-4b5c-ab20-1a0551aeac5c",
+      "targetId": "D536116D1E6FAC5AB7CBEF3BCEE3237E",
+      "footprint": {
+        "indexedDbBatches": 6,
+        "indexedDbBytes": 5867,
+        "indexedDbSha256": "e9a517b068a9d364451aab22ef67e75a855cd85b46293c3e0027748d5b9fcdaa",
+        "localMirrorBatches": 6
+      },
+      "verifiedAt": "2026-11-27T17:47:42.666Z"
+    },
+    {
+      "scenarioId": "durable-mirror-true-true",
+      "origin": "http://127.0.0.1:65512",
+      "ownedProfileId": "752c4dd4-60b0-4b5c-ab20-1a0551aeac5c",
+      "targetId": "C5187A36D949DFC74E1E0C303B59C79A",
+      "footprint": {
+        "indexedDbBatches": 6,
+        "indexedDbBytes": 5857,
+        "indexedDbSha256": "bc42b6762bd7f1a2acc9ca7471409d93511f5fa123c422e9bb78dcc149e320b9",
+        "localMirrorBatches": 6
+      },
+      "verifiedAt": "2026-11-27T17:47:42.758Z"
+    },
+    {
+      "scenarioId": "capture-legacy-PWA5-backup",
+      "origin": "http://127.0.0.1:62216",
+      "ownedProfileId": "752c4dd4-60b0-4b5c-ab20-1a0551aeac5c",
+      "targetId": "8F34C85D943709E84C7E90EB05A1CC83",
+      "footprint": {
+        "indexedDbBatches": 6,
+        "indexedDbBytes": 5807,
+        "indexedDbSha256": "f717af569ffdb68f9f0709b2c96715a9921106421c8b103d26ad100169a45eb9",
+        "localMirrorBatches": 6
+      },
+      "verifiedAt": "2026-11-27T17:47:42.868Z"
+    },
+    {
+      "scenarioId": "weekly-advisory-cache",
+      "origin": "http://127.0.0.1:62253",
+      "ownedProfileId": "752c4dd4-60b0-4b5c-ab20-1a0551aeac5c",
+      "targetId": "A9CE503BA95FDF590B4C9C073560AB16",
+      "footprint": {
+        "indexedDbBatches": 8,
+        "indexedDbBytes": 7559,
+        "indexedDbSha256": "6f0cfb21b3ba0212cfc2f242c8a6bed561af2fcfa6be906f299947e8415e32b1",
+        "localMirrorBatches": 8
+      },
+      "verifiedAt": "2026-11-27T17:47:42.976Z"
+    },
+    {
+      "scenarioId": "weekly-causal-chain",
+      "origin": "http://127.0.0.1:56915",
+      "ownedProfileId": "752c4dd4-60b0-4b5c-ab20-1a0551aeac5c",
+      "targetId": "B68B490DDD74C604E7C186AA2199C4E4",
+      "footprint": {
+        "indexedDbBatches": 8,
+        "indexedDbBytes": 7283,
+        "indexedDbSha256": "63a961564838103f1a84cf98f1d6aad919fad1ba355c2320d6f861608a97edda",
+        "localMirrorBatches": 8
+      },
+      "verifiedAt": "2026-11-27T17:47:43.098Z"
+    }
+  ],
+  "cleanupErrors": [
+    {
+      "stage": "cleanup-owner",
+      "message": "Deliberately injected cleanup-owner failure after real cleanup",
+      "stack": "Error: Deliberately injected cleanup-owner failure after real cleanup\n    at cleanup (file:///C:/tmp/gym-roadmap-03/scripts/browser-outbox-smoke.mjs:508:68)\n    at async file:///C:/tmp/gym-roadmap-03/scripts/browser-outbox-smoke.mjs:511:5"
+    }
+  ],
+  "completedAt": "2026-11-27T17:47:43.601Z",
+  "elapsedMs": 24601
+}

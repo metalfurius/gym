@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { calendarNow, localDateKey, setCalendarClock } from '../../js/utils/calendar-clock.js';
 import { getWeekKeyForDate, getWeeklyConsistencyWindowStartDate, computeDailyHubState } from '../../js/utils/quick-log.js';
+import { createDailyHubWindow } from '../../js/utils/daily-hub-snapshot.js';
 
 const zone = process.env.TZ;
 const fixtures = {
@@ -31,6 +32,9 @@ for (const [instant, expectedDate, expectedWeek] of fixtures[zone]) {
     assert.equal(localDateKey(now), expectedDate, `${zone} local date at ${instant}`);
     assert.equal(getWeekKeyForDate(now), expectedWeek, `${zone} Monday week at ${instant}`);
     assert.equal(localDateKey(getWeeklyConsistencyWindowStartDate(now, 52)), windows[expectedWeek]);
+    const snapshotWindow = createDailyHubWindow(now);
+    assert.equal(snapshotWindow.referenceDateKey, expectedDate, `${zone} snapshot reference at ${instant}`);
+    assert.equal(localDateKey(new Date(snapshotWindow.windowStartIso)), windows[expectedWeek], `${zone} snapshot start at ${instant}`);
 }
 setCalendarClock(() => '2027-01-01T00:30:00Z');
 const session = (id, date) => ({ id, fecha: { toDate: () => new Date(date) } });
@@ -45,4 +49,4 @@ if (zone === 'Europe/Paris') {
     assert.equal((new Date(2026, 2, 30) - new Date(2026, 2, 23)) / 3600000, 167);
     assert.equal((new Date(2026, 9, 26) - new Date(2026, 9, 19)) / 3600000, 169);
 }
-console.log(JSON.stringify({ zone, fixtures: fixtures[zone].length, monthCount: metrics.logsMonthCount, weekCount: metrics.weeklyProgressSessions }));
+console.log(JSON.stringify({ zone, fixtures: fixtures[zone].length, snapshotWindows: fixtures[zone].length, monthCount: metrics.logsMonthCount, weekCount: metrics.weeklyProgressSessions }));

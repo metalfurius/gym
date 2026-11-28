@@ -1,0 +1,195 @@
+{
+  "rejectedHead": "ec0db603273014cb09ac748ab9833c88b4c7e97c",
+  "base": "affa033a845b38fffd2c153e2203dc0c06124bea",
+  "files": [
+    {
+      "path": "rejected-ec0/review-a.json",
+      "originalLocation": "C:/tmp/gym-acceptance-a-ec0db60-review.json",
+      "bytes": 11017,
+      "rawSha256": "0d2221cd3c062f729704580a4160fcf15f291c67dc687d809003915ad746fb7c",
+      "canonicalCopy": "exact original"
+    },
+    {
+      "path": "rejected-ec0/review-a-native-addendum.json",
+      "originalLocation": "C:/tmp/gym-acceptance-a-ec0db60-native-addendum.json",
+      "bytes": 2649,
+      "rawSha256": "58d89740167902d7037fb52e05b6d2822a5753b506c099a764019a1c6d86f580",
+      "canonicalCopy": "exact original"
+    },
+    {
+      "path": "rejected-ec0/a-native.json",
+      "originalLocation": "C:/tmp/gym-acceptance-a-ec0db60-marker-native.json",
+      "bytes": 1275,
+      "rawSha256": "325889fda1c1a0916337d49ffad12cb34967ab8542099136c9aeb1caba2e5286",
+      "canonicalCopy": "exact original"
+    },
+    {
+      "path": "rejected-ec0/a-native-trace.json",
+      "originalLocation": "C:/tmp/gym-acceptance-a-ec0db60-marker-native-trace.json",
+      "bytes": 51909,
+      "rawSha256": "4bf170a6c65537fa8beef6e1958a95f1b39535b1e741b7ec1553c188b2d41710",
+      "canonicalCopy": "exact original"
+    },
+    {
+      "path": "rejected-ec0/a-native-original.mjs.txt",
+      "originalLocation": "C:/tmp/gym-acceptance-a-ec0db60/scripts/acceptance-a-marker-race-native.mjs",
+      "bytes": 6114,
+      "rawSha256": "596929e4ed2cba36f44cc75364516da22c14ac94bf518e1d63abcecc09330a51",
+      "canonicalCopy": "exact original"
+    },
+    {
+      "path": "rejected-ec0/a-native-attempt1.mjs.txt",
+      "originalLocation": "C:/tmp/gym-acceptance-a-ec0db60-marker-native-attempt1.mjs",
+      "bytes": 6098,
+      "rawSha256": "9126481a1cd624060b88de607db3beeaeb19223a5f731ae8f3cff8de2f5ef3ba",
+      "canonicalCopy": "exact original"
+    },
+    {
+      "path": "rejected-ec0/a-native-attempt1.txt",
+      "originalLocation": "C:/tmp/gym-acceptance-a-ec0db60-marker-native-attempt1.txt",
+      "bytes": 791,
+      "rawSha256": "964c247cc0d571dfd9c5bb427ffd0f5deb1ce8eca14c03523d4bf6ba22a27b9c",
+      "canonicalCopy": "exact original"
+    },
+    {
+      "path": "rejected-ec0/review-b.json",
+      "originalLocation": "C:/tmp/gym-acceptance-b-ec0db60/tmp/acceptance-b-ec0db60/preliminary-review.json",
+      "bytes": 6945,
+      "rawSha256": "a6b9dba9c0f9d110be8447244542d3b5917bb77cc394154e2a824794f1c8a233",
+      "canonicalCopy": "exact original"
+    },
+    {
+      "path": "rejected-ec0/root-gate-state.json",
+      "originalLocation": "C:/tmp/gym-root-objective3-final-ec0db60/gate-state.json",
+      "bytes": 1421,
+      "rawSha256": "f389302fc01ff7623879770a3a48ed5917f238ff5eab62cbf177f3813dc4554c",
+      "canonicalCopy": "exact original"
+    },
+    {
+      "path": "rejected-ec0/root-native-hub-failed.json",
+      "originalLocation": "C:/tmp/gym-root-objective3-final-ec0db60/hub-positive/evidence.json",
+      "bytes": 116597,
+      "rawSha256": "7f0c6d028154897bd8f2d4aaf32c2f90db4fcf986be91d78c09838a17ec98a04",
+      "canonicalCopy": "exact original"
+    },
+    {
+      "path": "rejected-ec0/root-native-hub-trace.json",
+      "originalLocation": "C:/tmp/gym-root-objective3-final-ec0db60/hub-positive/trace.json",
+      "bytes": 1207,
+      "rawSha256": "1ca823deb8d3ecc0b945fdab086f5df3913c32cf53f28e4613703f13cea189e6",
+      "canonicalCopy": "exact original"
+    },
+    {
+      "path": "rejected-ec0/codeql-open-alerts.json",
+      "originalLocation": "C:/tmp/gym-root-objective3-final-ec0db60/open-alerts-initial.json",
+      "bytes": 21011,
+      "rawSha256": "76b9864dc58d8929ec59ecec71a0666db56160bc71c4c162c719ad6ef8d98f3f",
+      "canonicalCopy": "exact original"
+    },
+    {
+      "path": "shared-marker-baseline.txt",
+      "originalLocation": "C:/tmp/gym-root-objective3-port-2026-11-28/shared-marker-baseline.txt",
+      "bytes": 556,
+      "rawSha256": "488bff6f316240c88c9049a98f0687c96e8a6dabc78a7a9271aa6d796051c5b1",
+      "canonicalCopy": "CRLF to LF and trailing blank EOF trimmed; raw original retained"
+    },
+    {
+      "path": "shared-marker-baseline2.json",
+      "originalLocation": "C:/tmp/gym-root-objective3-port-2026-11-28/shared-marker-baseline2.json",
+      "bytes": 5356,
+      "rawSha256": "03ee57edf274121d5673c295684eaf8a242bda4bff25112e938c6a08b4b6dd39",
+      "canonicalCopy": "exact original"
+    },
+    {
+      "path": "shared-marker-baseline2.txt",
+      "originalLocation": "C:/tmp/gym-root-objective3-port-2026-11-28/shared-marker-baseline2.txt",
+      "bytes": 4308,
+      "rawSha256": "1897c7edec184fa68fd1bea20f6012ad79912f89e503af03d72e1f68b1a82548",
+      "canonicalCopy": "CRLF to LF and trailing blank EOF trimmed; raw original retained"
+    },
+    {
+      "path": "shared-marker-fixed.json",
+      "originalLocation": "C:/tmp/gym-root-objective3-port-2026-11-28/shared-marker-fixed.json",
+      "bytes": 34175,
+      "rawSha256": "ffbb3bf9977bed5c38efaac4b30f28c4b5babb0ad99be19b20ee177e2d07917d",
+      "canonicalCopy": "exact original"
+    },
+    {
+      "path": "shared-marker-fixed.txt",
+      "originalLocation": "C:/tmp/gym-root-objective3-port-2026-11-28/shared-marker-fixed.txt",
+      "bytes": 2304,
+      "rawSha256": "1b692c7c0285d33850272332b474435a8b8a449469f645fd84dde4ea8dbac6bb",
+      "canonicalCopy": "CRLF to LF and trailing blank EOF trimmed; raw original retained"
+    },
+    {
+      "path": "marker-output-fixed.json",
+      "originalLocation": "C:/tmp/gym-root-objective3-port-2026-11-28/marker-output-fixed.json",
+      "bytes": 2874,
+      "rawSha256": "0f30d8b50c7c3b3d2eec147a0760c5018167a26bc84d147f3caffcb86a40eebc",
+      "canonicalCopy": "exact original"
+    },
+    {
+      "path": "marker-output-fixed.txt",
+      "originalLocation": "C:/tmp/gym-root-objective3-port-2026-11-28/marker-output-fixed.txt",
+      "bytes": 2011,
+      "rawSha256": "bdfb3cf3a9a1360c55b9041eec43ee44064adad0dbd8e7f524d6ac92735e5bd6",
+      "canonicalCopy": "CRLF to LF and trailing blank EOF trimmed; raw original retained"
+    },
+    {
+      "path": "shared-marker-lint.txt",
+      "originalLocation": "C:/tmp/gym-root-objective3-port-2026-11-28/shared-marker-lint.txt",
+      "bytes": 74,
+      "rawSha256": "5781e5bca89dc89ce4b92a561b8b0927d60d96fd4835698e0ae2a9ceece520a3",
+      "canonicalCopy": "CRLF to LF and trailing blank EOF trimmed; raw original retained"
+    },
+    {
+      "path": "shared-marker-baseline-affa.json",
+      "originalLocation": "C:/tmp/gym-root-objective3-port-2026-11-28/shared-marker-baseline-affa.json",
+      "bytes": 201479,
+      "rawSha256": "f680e0f5c5f294d1d8ccdea0cc0f497cdf24ee35d53b44e64bfd7c3af485bb5d",
+      "canonicalCopy": "exact original"
+    },
+    {
+      "path": "shared-marker-baseline-affa.txt",
+      "originalLocation": "C:/tmp/gym-root-objective3-port-2026-11-28/shared-marker-baseline-affa.txt",
+      "bytes": 1173,
+      "rawSha256": "186e937376b8d64f7d144e82773e00c46ef39a3e1af79aa08fb6307aa73f1333",
+      "canonicalCopy": "CRLF to LF and trailing blank EOF trimmed; raw original retained"
+    },
+    {
+      "path": "shared-marker-candidate.json",
+      "originalLocation": "C:/tmp/gym-root-objective3-port-2026-11-28/shared-marker-candidate.json",
+      "bytes": 85361,
+      "rawSha256": "6b656eaf28a18db1c7b37247517cf51fb5aef132ffbb17d14135863473ae0351",
+      "canonicalCopy": "exact original"
+    },
+    {
+      "path": "shared-marker-candidate.txt",
+      "originalLocation": "C:/tmp/gym-root-objective3-port-2026-11-28/shared-marker-candidate.txt",
+      "bytes": 1147,
+      "rawSha256": "72f4977e8d3dbf83877ea87c087542e95f6c848b395817b63e896ba60e884b48",
+      "canonicalCopy": "CRLF to LF and trailing blank EOF trimmed; raw original retained"
+    },
+    {
+      "path": "shared-marker-comparison.json",
+      "originalLocation": "C:/tmp/gym-root-objective3-port-2026-11-28/shared-marker-comparison.json",
+      "bytes": 183402,
+      "rawSha256": "5d2d46308230176ad3d9acbe654ebece54f4409380d9d6caf8059c76f80a7e6e",
+      "canonicalCopy": "exact original"
+    },
+    {
+      "path": "shared-marker-comparison.txt",
+      "originalLocation": "C:/tmp/gym-root-objective3-port-2026-11-28/shared-marker-comparison.txt",
+      "bytes": 514,
+      "rawSha256": "52efc5c56edd3916541c831035f5164a2f4d4bdbf3b5dd46f627c8782355db77",
+      "canonicalCopy": "CRLF to LF and trailing blank EOF trimmed; raw original retained"
+    },
+    {
+      "path": "shared-marker-release-write.txt",
+      "originalLocation": "C:/tmp/gym-root-objective3-port-2026-11-28/shared-marker-release-write.txt",
+      "bytes": 148,
+      "rawSha256": "06fa18bd19e2ab9bd11295a124147968cdf743c0647134f09ea9c25b0fb2faed",
+      "canonicalCopy": "CRLF to LF and trailing blank EOF trimmed; raw original retained"
+    }
+  ]
+}

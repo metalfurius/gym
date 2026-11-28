@@ -1,0 +1,1 @@
+[daily-hub-snapshot] failed; artifacts C:\tmp\gym-roadmap-03\Validation Evidence\2026-11-27-objective3-ac5-renewal\hub-negative

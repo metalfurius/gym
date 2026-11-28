@@ -1,0 +1,28 @@
+{
+  "verifiedAt": "2026-11-28T21:09:29.729Z",
+  "head": "e55e111066cc9614201a880833390ac370d518a0",
+  "base": "3cf38202e5974acf97d0b2926ca365acf7019eba",
+  "tree": "2d9d47f3322c0eb70c3ae522ae28d064599c3560",
+  "judges": [
+    {
+      "judge": "A",
+      "model": "GPT-6.1-Sol",
+      "effort": "xhigh",
+      "verdict": "APPROVE",
+      "path": "C:/tmp/gym-acceptance-a-e55-phase2-verdict.json",
+      "sha256": "a57e2601f7c25a2d3bae4a7522a92ac4a8a8f794fe3fd5f71a16cf80ffb8bde5"
+    },
+    {
+      "judge": "B",
+      "model": "GPT-6.1-Sol",
+      "effort": "xhigh",
+      "verdict": "APPROVE",
+      "path": "C:/tmp/gym-acceptance-b-e55e/tmp/acceptance-b-e55e/phase2/final-verdict.json",
+      "sha256": "aaebf93e9c4e345534736f3bc47463c5c15cb6e30264f39d11ee7b7dda425da4"
+    }
+  ],
+  "bothIndependent": true,
+  "bothIdenticalHead": true,
+  "required16Success": true,
+  "actualBoth60Passed": true
+}

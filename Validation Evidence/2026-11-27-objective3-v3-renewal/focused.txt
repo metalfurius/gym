@@ -1,0 +1,16 @@
+
+> my-workout-tracker@1.0.2 test
+> node --experimental-vm-modules node_modules/jest/bin/jest.js --runInBand tests/unit/daily-hub-snapshot.test.js tests/integration/app-daily-hub-snapshot.test.js tests/unit/outbox-journal-v3.test.js tests/integration/app-outbox-journal-v3.test.js tests/unit/local-first-cache.test.js --silent
+
+(node:22600) ExperimentalWarning: VM Modules is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+PASS tests/integration/app-daily-hub-snapshot.test.js
+PASS tests/integration/app-outbox-journal-v3.test.js
+PASS tests/unit/outbox-journal-v3.test.js
+PASS tests/unit/daily-hub-snapshot.test.js
+PASS tests/unit/local-first-cache.test.js
+
+Test Suites: 5 passed, 5 total
+Tests:       118 passed, 118 total
+Snapshots:   0 total
+Time:        6.704 s

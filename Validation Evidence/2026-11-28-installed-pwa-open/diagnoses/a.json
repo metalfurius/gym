@@ -1,0 +1,57 @@
+{
+  "judge":"A",
+  "model":"GPT-6.1-Sol",
+  "reasoningEffort":"xhigh",
+  "task":"Independent P0 diagnostic only; no implementation or acceptance closure",
+  "status":"P0_OPEN",
+  "publishedSource":"e55e111066cc9614201a880833390ac370d518a0",
+  "deployment":"affa033a845b38fffd2c153e2203dc0c06124bea",
+  "tree":"2d9d47f3322c0eb70c3ae522ae28d064599c3560",
+  "independence":"No current judge B conclusion was received or inspected. No retained profile directory, profile copy, authentication store, real backend, receipt/counter/policy or product source was opened/changed. Only supplied standalone evidence JSON/scripts, Git buffers and isolated own diagnostic files were used. No Chrome was launched.",
+  "conclusions":[
+    {
+      "classification":"LEGACY_DESTRUCTIVE_PATH_CONFIRMED",
+      "certainty":"High: exact-source local reproduction",
+      "location":"fd82d8080007c19426a47a17cddb3428ea6ab59d:js/modules/session-manager.js:754-781; clearInProgressSession at313-314",
+      "detail":"With an authenticated user and a valid legacy draft, checkAndOfferResumeSession([]) treats an unavailable/empty routine list as deletion and removes gymTracker_inProgressSession. The same source preserves it with no user and with a matching routine. Exact legacy source Git buffer SHA256dd9632d7b1a54c352a1fa4897f5cac9da4d4f4d5ab4192715d6beb31e10ddae3,30918bytes.",
+      "reachableContext":"v5 app.js:1267-1269 sets currentUserRoutines=[] after failed routines read with no cache; authenticated initialization later calls checkAndOfferResumeSession at1119. Dashboard navigation also calls it immediately after starting an async routines fetch at2004. This establishes a product route; it does not establish that the retained-profile run traversed it."
+    },
+    {
+      "classification":"CURRENT_EQUIVALENT_PATH_PRESERVES_DATA",
+      "certainty":"High for tested branches, not a global exoneration",
+      "location":"E55 js/modules/session-manager.js:275-286,914-947 and374-383; js/version-manager.js:363-382",
+      "detail":"Current code preserves an unowned legacy draft when user is null or routines are unavailable. It offers no owner-unverified set values until a matching routine is verified and Resume is explicitly pressed. My probe then preserves all draft.data, original timestamp,75.3kg, all62.5/60/57.5kg sets, repetitions, pulley/load and notes, while adopting a new owned capture identity. Owned draft with no routine is also retained. A valid backup remains while authentication is unresolved; authenticated recovery restores a recoverable unowned legacy slot without silently claiming ownership.",
+      "limit":"Public-function probes mock auth,UI rendering and storage; they establish exact-source branch behavior, not actual browser/SDK causal history."
+    },
+    {
+      "classification":"REAL_FAILURE_REMAINS_VALID_BUT_CAUSE_UNPROVEN",
+      "certainty":"High for recorded state change; insufficient for unique causality",
+      "detail":"The before snapshot proves standalone v2.8.5, legacy draft equal to latest17:08readback, no owned draft and no backup. The failed snapshot proves v2.8.6 and all three slots null. The subsequent diagnostic proves ownerIdnull/auth-view, empty routines and pending0 at that later time. There is no recorded app owner/routine state at the deletion instant, storage writer stack or timeline attributing deletion to an old/new module. Later ownerIdnull does not prove authentication was null throughout the prior90seconds. No evidence supports automatic recovery/reconstruction of the already-missing draft."
+    },
+    {
+      "classification":"HARNESS_PRECONDITIONS_NOT_ESTABLISHED",
+      "certainty":"High from supplied script and original results",
+      "location":"owned-pwa.mjs:39-41,93-94; update.mjs:31-52",
+      "detail":"The harness waits for public Resume before verifying a resolved authenticated owner and verified routine availability, so Resume is not a valid unconditional startup expectation. It applies page-session Network.emulateNetworkConditions and auto-attaches only page targets; service-worker targets are excluded. The observed transition to v2.8.6 while navigator.onLine=false proves the run did not stay isolated from update delivery. It times out before valuesBefore, explicit network(false), update-button input or any workout save. The recorded failure therefore cannot demonstrate failure specifically caused by pressing the update button, nor can the offline flag prove full-browser network isolation.",
+      "qualification":"This precondition failure does not erase the actual observed loss of the legacy slot or turn the run into PASS."
+    }
+  ],
+  "checks":{
+    "localProbes":"9/9 PASS in2.314s; exact v5/current exported recovery functions with controlled auth and fresh isolated storage",
+    "test":"C:/tmp/gym-acceptance-a-e55/tests/unit/acceptance-a-p0-draft.test.js",
+    "legacySourceCopy":"C:/tmp/gym-acceptance-a-e55/js/modules/acceptance-a-p0-v5-session-manager.js",
+    "results":"C:/tmp/gym-p0-judge-a-draft-probes.json",
+    "log":"C:/tmp/gym-p0-judge-a-draft-probes.txt",
+    "preservedHarnessCorrection":"Attempt1 expected renderSessionView's second argument to wrap data; actual API takes the data object directly. Source+8PASS/1FAIL log retained at gym-p0-judge-a-draft-probes-attempt1.*. Only that test expectation changed; all field/timestamp/storage checks remain exact.",
+    "publicationEvidence":"Supplied production smoke SHA256ac6d05bd467b953e6f41f6bdd8a21df0e440becaa10f82c6c40490bae1425d5f verified; target/controlAFFA, v2.8.6, two consecutive successful canonical sweeps. AFFA tree equals E55. This confirms publication, not retained-PWA preservation."
+  },
+  "recommendedNextRealTest":[
+    "Keep the failed profile and all failures unchanged as forensic evidence. Do not re-seed, reinstall, clear, reconstruct or present a new draft in that profile as survival of the original workout.",
+    "Use a separate, explicitly identified new diagnostic preparation or another genuinely retained v5 fixture if one exists. Establish a resumable pre-update control first: fixed test owner resolved, matching routine verified, visible Resume, exact public form fields, draft bytes/timestamp, standalone and old controller/revision. Record an offline close/reopen control before allowing update delivery. If auth/routine readiness fails, report that precondition rather than waiting unconditionally for Resume.",
+    "For an attribution run, instrument only the three application draft/backup keys before app execution, forwarding original Storage methods unchanged, and record timestamp/runtime revision plus deletion/write call stacks. Record high-level app owner-match, visible view and routine IDs; never inspect authentication stores. Include controller/update events and page/worker network observations. Avoid SDK/request replacement or synthetic success.",
+    "Use browser-wide transport isolation covering worker update traffic while establishing the old-client control; navigator.onLine alone is insufficient. Permit normal network/update only after the control has been recorded, then compare exact public form values and draft identity before/after, including a cold reopen. Preserve any automatic activation before a button as an observed path instead of reclassifying it as a forced-button update.",
+    "If no untouched resumable v5 fixture remains, label any rebuilt/local v5->v6 test as newly prepared compatibility evidence. A new current-version real PWA preparation can validate current capture/reauth/cold behavior, but cannot retrospectively establish survival of this lost historical v5 draft or close that retained-profile gate."
+  ],
+  "notProven":["Unique cause of the retained-profile deletion","Whether v5 authenticated with empty routines at the deletion instant","Whether a distinct current-version path or mixed transition contributed","Preservation across an actual OS update or physical iOS","A successful installed-PWA upgrade acceptance"],
+  "cleanup":"No browser, server or real service started; local Jest terminated. All diagnostics and original failed attempts preserved. No fix implemented; P0 remains OPEN."
+}

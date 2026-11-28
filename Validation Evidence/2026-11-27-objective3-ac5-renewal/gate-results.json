@@ -1,0 +1,83 @@
+{
+  "status": "local-renewal-checks-passed-objectives-open",
+  "base": "ac5f08e4f75e741e77abbb6aced8a4758121425b",
+  "backup": "codex/backup-roadmap-03-before-ac5-20261127-b458",
+  "measuredParentHead": "66d35c44d61ee1c9dc3a01082ddf3cf5014a8717",
+  "node": "v24.12.0",
+  "suites": 79,
+  "tests": 1192,
+  "coverage": {
+    "lines": {
+      "total": 6534,
+      "covered": 5480,
+      "skipped": 0,
+      "pct": 83.86
+    },
+    "statements": {
+      "total": 7583,
+      "covered": 6168,
+      "skipped": 0,
+      "pct": 81.33
+    },
+    "functions": {
+      "total": 1124,
+      "covered": 990,
+      "skipped": 0,
+      "pct": 88.07
+    },
+    "branches": {
+      "total": 5670,
+      "covered": 4115,
+      "skipped": 0,
+      "pct": 72.57
+    },
+    "branchesTrue": {
+      "total": 0,
+      "covered": 0,
+      "skipped": 0,
+      "pct": 100
+    }
+  },
+  "native": {
+    "hub": {
+      "status": "passed",
+      "path": "hub-positive/evidence.json",
+      "runId": "5c723225-d606-45ec-92b1-d383e812bd7d"
+    },
+    "hubNegative": {
+      "status": "passed",
+      "path": "hub-negative/negative-verification.json",
+      "runId": "ba964e44-b0ef-4a65-8ba5-64e6b6e61b7a"
+    },
+    "outbox": {
+      "status": "passed",
+      "path": "outbox-positive/result.json",
+      "elapsedMs": 24926,
+      "runId": "addb9bb7-9495-4fb7-93b9-e33dddff1481"
+    },
+    "outboxNegative": {
+      "status": "passed",
+      "path": "outbox-negative/negative-verification.json",
+      "elapsedMs": 24601,
+      "runId": "8834e9d6-e3aa-4cf4-8494-b35fd5061c7e"
+    },
+    "upgrade": {
+      "status": "passed",
+      "path": "upgrade/evidence.json"
+    }
+  },
+  "nativeCommandExits": {
+    "hub": 0,
+    "hubNegative": 0,
+    "outbox": 0,
+    "outboxNegative": 0,
+    "upgrade": 0,
+    "release": 0,
+    "pendingProbe": 0
+  },
+  "rules": null,
+  "limitations": [
+    "Local synthetic SDK/native-storage evidence; no new backend/device/production acceptance",
+    "Final integrated hosted CI, exact-SHA independent reviews, live clients/devices and publication remain parent-owned"
+  ]
+}
