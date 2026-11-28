@@ -41,19 +41,27 @@ it('recovers durable snapshots after a certified single-attempt rejection withou
     });
     const { saveQuickLogEntry } = await import('../../js/modules/session-manager.js');
     const result = await saveQuickLogEntry({ label: 'Rejected intent', notes: 'Single authorization rejection' });
-    expect(result.ok).toBe(false);
+    expect(result).toMatchObject({ ok: true, queued: true });
     const disk = await offlineManager.outbox.read();
     const intent = [...disk.intents.values()].find(entry => entry.descriptor.type === 'quicklog.save');
-    expect(disk.acknowledgements.get(intent.id)).toBe('cancelled');
+    expect(disk.acknowledged.has(intent.id)).toBe(false);
     expect(__firestoreState.documents.has(`users/${uid}/sesiones_entrenamiento/${intent.descriptor.payload.sessionId}`)).toBe(false);
     expect(__firestoreState.documents.get(revisionPath).revision).toBe(1);
-    __resetMockFirestoreBehavior(); await authenticate();
+    await authenticate();
+    // Auth replay invalidates the snapshot fetched before its rejected attempt.
+    // Exercise the public app connectivity refresh after its tickets settle.
+    await offlineManager.notifyListeners(true);
     expect(document.getElementById('daily-hub-month-count').textContent).toBe('1');
     const cold = new LocalFirstCache();
     expect((await cold.invalidationRows()).filter(row => row.value?.pending)).toHaveLength(0);
     expect((await cold.getEntry(key))?.value.sessions).toHaveLength(1);
-    expect(offlineManager.getPendingCount()).toBe(0);
+    expect(offlineManager.getPendingCount()).toBe(1);
     Object.defineProperty(navigator, 'onLine', { configurable: true, value: false });
     localFirstCache.memoryCache.clear(); await authenticate();
     expect(document.getElementById('daily-hub-month-count').textContent).toBe('1');
+    Object.defineProperty(navigator, 'onLine', { configurable: true, value: true });
+    __resetMockFirestoreBehavior(); await offlineManager.processPendingOperations();
+    expect(offlineManager.getPendingCount()).toBe(0);
+    expect((await offlineManager.outbox.read()).acknowledgements.get(intent.id)).toBe('accepted');
+    expect(__firestoreState.documents.get(revisionPath).revision).toBe(2);
 });

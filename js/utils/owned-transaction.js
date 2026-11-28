@@ -7,9 +7,9 @@ import { isSyncProtocolPolicy, syncProtocolGlobalRef, syncProtocolUserRef } from
 const MAX_DENIED_ATTEMPTS = 3;
 const noCommitProofs = new WeakMap();
 const observedSdkFailures = new WeakSet();
-export function hasTransactionNoCommitProof(error, userId, invocation, { forCancellation = false } = {}) {
+export function hasTransactionNoCommitProof(error, userId, invocation) {
     const proof = error && noCommitProofs.get(error);
-    return !!proof && proof.userId === userId && proof.invocation === invocation && (!forCancellation || proof.canCancel);
+    return !!proof && proof.userId === userId && proof.invocation === invocation;
 }
 const authoritative = snapshot => snapshot.metadata?.fromCache !== true && snapshot.metadata?.hasPendingWrites !== true;
 const revisionValue = (snapshot, field) => {
@@ -118,7 +118,7 @@ export async function runOwnedTransaction(db, userId, reducer, label = 'sync.tra
         const rejectedSingleCommit = ready.length === 1 && ready[0] === callbacks.at(-1)
             && freshSdkError && error === lastSdkError && error.name === 'FirebaseError'
             && ['permission-denied', 'firestore/permission-denied'].includes(error.code);
-        if (!sdkSucceeded && (!ready.length || rejectedSingleCommit)) noCommitProofs.set(failure, { userId, invocation, canCancel: rejectedSingleCommit });
+        if (!sdkSucceeded && (!ready.length || rejectedSingleCommit)) noCommitProofs.set(failure, { userId, invocation });
         throw failure;
     }
 }

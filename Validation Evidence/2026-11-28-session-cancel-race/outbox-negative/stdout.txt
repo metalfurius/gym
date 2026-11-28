@@ -1,0 +1,1 @@
+{"status":"failed","cleanupErrors":["cleanup-owner"],"output":"C:\\tmp\\gym-session-cancel-race\\Validation Evidence\\2026-11-28-session-cancel-race\\outbox-negative"}

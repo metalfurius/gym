@@ -1,0 +1,29 @@
+
+> my-workout-tracker@1.0.2 test
+> node --experimental-vm-modules node_modules/jest/bin/jest.js --runInBand tests/unit/session-cancel-race-baseline.test.js
+
+(node:3676) ExperimentalWarning: VM Modules is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+FAIL tests/unit/session-cancel-race-baseline.test.js
+  × does not cancel a sibling dispatch that applies after rejection proof but before the terminal journal ACK (43 ms)
+
+  ● does not cancel a sibling dispatch that applies after rejection proof but before the terminal journal ACK
+
+    expect(received).not.toBe(expected) // Object.is equality
+
+    Expected: not "cancelled"
+
+      27 |     release();await first;__resetMockFirestoreBehavior();
+      28 |     const cold=make();await cold.restorePersistedQueue();const state=await cold.outbox.read();
+    > 29 |     expect(state.acknowledgements.get('same-queue')).not.toBe('cancelled');
+         |                                                          ^
+      30 | });
+      31 |
+
+      at Object.<anonymous> (tests/unit/session-cancel-race-baseline.test.js:29:58)
+
+Test Suites: 1 failed, 1 total
+Tests:       1 failed, 1 total
+Snapshots:   0 total
+Time:        1.803 s
+Ran all test suites matching tests/unit/session-cancel-race-baseline.test.js.

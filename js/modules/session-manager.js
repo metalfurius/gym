@@ -195,18 +195,18 @@ function buildSessionFromQueuePayload(payload) {
     };
 }
 
-async function persistSessionDocument(userId, sessionId, sessionData, invocation) {
-    return writeSessionDocument(db, userId, sessionId, sessionData, { invocation });
+async function persistSessionDocument(userId, sessionId, sessionData) {
+    return writeSessionDocument(db, userId, sessionId, sessionData);
 }
 
-offlineManager.registerOperationHandler('session.save', async (payload, invocation) => {
+offlineManager.registerOperationHandler('session.save', async payload => {
     const hydratedSession = buildSessionFromQueuePayload(payload);
     if (!hydratedSession || !payload?.userId) {
         throw new Error('Invalid queued session payload');
     }
 
     const sessionId = resolveQueuedSessionId(payload) || legacyQueuedSessionId(payload);
-    const mutation = await persistSessionDocument(payload.userId, sessionId, hydratedSession, invocation);
+    const mutation = await persistSessionDocument(payload.userId, sessionId, hydratedSession);
     await notifySessionPersisted({
         userId: payload.userId,
         sessionId,
@@ -215,14 +215,14 @@ offlineManager.registerOperationHandler('session.save', async (payload, invocati
     }, mutation);
 });
 
-offlineManager.registerOperationHandler('quicklog.save', async (payload, invocation) => {
+offlineManager.registerOperationHandler('quicklog.save', async payload => {
     const hydratedSession = buildSessionFromQueuePayload(payload);
     if (!hydratedSession || !payload?.userId) {
         throw new Error('Invalid queued quick-log payload');
     }
 
     const sessionId = resolveQueuedSessionId(payload) || legacyQueuedSessionId(payload);
-    const mutation = await persistSessionDocument(payload.userId, sessionId, hydratedSession, invocation);
+    const mutation = await persistSessionDocument(payload.userId, sessionId, hydratedSession);
     await notifySessionPersisted({
         userId: payload.userId,
         sessionId,
@@ -734,7 +734,7 @@ export async function saveSessionData(onSuccess) {
             logger.warn('Could not persist session variant overrides:', overridesError);
         }
 
-        const saveOperation = invocation => persistSessionDocument(user.uid, sessionId, finalSessionData, invocation);
+        const saveOperation = () => persistSessionDocument(user.uid, sessionId, finalSessionData);
 
         const mutation = await offlineManager.executeWithOfflineHandling(saveOperation, t('session.saved_when_online'), true, {
             type: 'session.save',
@@ -822,7 +822,7 @@ export async function saveQuickLogEntry(quickLogInput = {}, onSuccess, options =
     savingQuickLogs.add(saveKey);
 
     try {
-        const saveOperation = invocation => persistSessionDocument(user.uid, sessionId, finalQuickLogData, invocation);
+        const saveOperation = () => persistSessionDocument(user.uid, sessionId, finalQuickLogData);
 
         const mutation = await offlineManager.executeWithOfflineHandling(saveOperation, t('quicklog.saved_when_online'), true, {
             type: 'quicklog.save',

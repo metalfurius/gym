@@ -96,3 +96,9 @@ firestore.rules text eol=lf
 
 "Validation Evidence/2026-11-28-objective2-post-review/**/*.json" text eol=lf
 "Validation Evidence/2026-11-28-objective2-post-review/**/*.md" text eol=lf
+"Validation Evidence/2026-11-28-session-cancel-race/**/*.json" text eol=lf
+"Validation Evidence/2026-11-28-session-cancel-race/**/*.txt" text eol=lf
+"Validation Evidence/2026-11-28-session-cancel-race/**/*.md" text eol=lf
+"Validation Evidence/2026-11-28-session-cancel-race/**/*.mjs" text eol=lf
+"Validation Evidence/2026-11-28-session-cancel-race/**/*.png" -text
+"Validation Evidence/2026-11-28-session-cancel-race/original-inputs/**" binary

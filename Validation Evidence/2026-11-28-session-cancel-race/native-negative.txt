@@ -1,0 +1,1 @@
+{"status":"passed","runId":"3ee0dc92-49db-4056-a4b8-46df9b3690b6","childStatus":"failed","childExitCode":1,"scenarios":3,"serversClosed":true,"scope":"Real native child finishes assertions and actual owner close, then injected cleanup error must make final result failed"}

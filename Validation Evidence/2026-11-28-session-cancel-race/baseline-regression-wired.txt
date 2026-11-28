@@ -1,0 +1,139 @@
+
+> my-workout-tracker@1.0.2 test
+> node --experimental-vm-modules node_modules/jest/bin/jest.js --runInBand tests/unit/session-cancel-race.test.js
+
+(node:13768) ExperimentalWarning: VM Modules is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+FAIL tests/unit/session-cancel-race.test.js
+  × retains session.save after direct rejection when a sibling commits the SAME durable queue ID before error handling (27 ms)
+  × retains session.save after replay rejection when a sibling commits the SAME durable queue ID before error handling (8 ms)
+  × retains quicklog.save after direct rejection when a sibling commits the SAME durable queue ID before error handling (5 ms)
+  × retains quicklog.save after replay rejection when a sibling commits the SAME durable queue ID before error handling (8 ms)
+  × retains session.delete after direct rejection when a sibling commits the SAME durable queue ID before error handling (6 ms)
+  × retains session.delete after replay rejection when a sibling commits the SAME durable queue ID before error handling (7 ms)
+
+  ● retains session.save after direct rejection when a sibling commits the SAME durable queue ID before error handling
+
+    expect(received).toMatchObject(expected)
+
+    - Expected  - 2
+    + Received  + 1
+
+      Object {
+    -   "code": "sync/queued",
+    -   "queueId": "same-queue",
+    +   "code": "permission-denied",
+      }
+
+      47 |     expect(receipt).toMatchObject({ changed: true, revision: remove ? 2 : 1 });
+      48 |     release(); const rejected = await first;
+    > 49 |     if (dispatch === 'direct') expect(rejected.error).toMatchObject({ code: 'sync/queued', queueId: 'same-queue' });
+         |                                                       ^
+      50 |     const cold = make(type, write); await cold.restorePersistedQueue(); const disk = await cold.outbox.read();
+      51 |     expect(disk.acknowledged.has('same-queue')).toBe(false); expect(cold.getPendingCount()).toBe(1);
+      52 |     expect(disk.intents.get('same-queue').descriptor).toEqual(original.descriptor);
+
+      at tests/unit/session-cancel-race.test.js:49:55
+
+  ● retains session.save after replay rejection when a sibling commits the SAME durable queue ID before error handling
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: false
+    Received: true
+
+      49 |     if (dispatch === 'direct') expect(rejected.error).toMatchObject({ code: 'sync/queued', queueId: 'same-queue' });
+      50 |     const cold = make(type, write); await cold.restorePersistedQueue(); const disk = await cold.outbox.read();
+    > 51 |     expect(disk.acknowledged.has('same-queue')).toBe(false); expect(cold.getPendingCount()).toBe(1);
+         |                                                 ^
+      52 |     expect(disk.intents.get('same-queue').descriptor).toEqual(original.descriptor);
+      53 |     expect(disk.intents.get('same-queue').timestamp).toBe(original.timestamp);
+      54 |     expect((await localFirstCache.invalidationRows()).filter(row => row.value?.pending)).toHaveLength(4);
+
+      at tests/unit/session-cancel-race.test.js:51:49
+
+  ● retains quicklog.save after direct rejection when a sibling commits the SAME durable queue ID before error handling
+
+    expect(received).toMatchObject(expected)
+
+    - Expected  - 2
+    + Received  + 1
+
+      Object {
+    -   "code": "sync/queued",
+    -   "queueId": "same-queue",
+    +   "code": "permission-denied",
+      }
+
+      47 |     expect(receipt).toMatchObject({ changed: true, revision: remove ? 2 : 1 });
+      48 |     release(); const rejected = await first;
+    > 49 |     if (dispatch === 'direct') expect(rejected.error).toMatchObject({ code: 'sync/queued', queueId: 'same-queue' });
+         |                                                       ^
+      50 |     const cold = make(type, write); await cold.restorePersistedQueue(); const disk = await cold.outbox.read();
+      51 |     expect(disk.acknowledged.has('same-queue')).toBe(false); expect(cold.getPendingCount()).toBe(1);
+      52 |     expect(disk.intents.get('same-queue').descriptor).toEqual(original.descriptor);
+
+      at tests/unit/session-cancel-race.test.js:49:55
+
+  ● retains quicklog.save after replay rejection when a sibling commits the SAME durable queue ID before error handling
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: false
+    Received: true
+
+      49 |     if (dispatch === 'direct') expect(rejected.error).toMatchObject({ code: 'sync/queued', queueId: 'same-queue' });
+      50 |     const cold = make(type, write); await cold.restorePersistedQueue(); const disk = await cold.outbox.read();
+    > 51 |     expect(disk.acknowledged.has('same-queue')).toBe(false); expect(cold.getPendingCount()).toBe(1);
+         |                                                 ^
+      52 |     expect(disk.intents.get('same-queue').descriptor).toEqual(original.descriptor);
+      53 |     expect(disk.intents.get('same-queue').timestamp).toBe(original.timestamp);
+      54 |     expect((await localFirstCache.invalidationRows()).filter(row => row.value?.pending)).toHaveLength(4);
+
+      at tests/unit/session-cancel-race.test.js:51:49
+
+  ● retains session.delete after direct rejection when a sibling commits the SAME durable queue ID before error handling
+
+    expect(received).toMatchObject(expected)
+
+    - Expected  - 2
+    + Received  + 1
+
+      Object {
+    -   "code": "sync/queued",
+    -   "queueId": "same-queue",
+    +   "code": "permission-denied",
+      }
+
+      47 |     expect(receipt).toMatchObject({ changed: true, revision: remove ? 2 : 1 });
+      48 |     release(); const rejected = await first;
+    > 49 |     if (dispatch === 'direct') expect(rejected.error).toMatchObject({ code: 'sync/queued', queueId: 'same-queue' });
+         |                                                       ^
+      50 |     const cold = make(type, write); await cold.restorePersistedQueue(); const disk = await cold.outbox.read();
+      51 |     expect(disk.acknowledged.has('same-queue')).toBe(false); expect(cold.getPendingCount()).toBe(1);
+      52 |     expect(disk.intents.get('same-queue').descriptor).toEqual(original.descriptor);
+
+      at tests/unit/session-cancel-race.test.js:49:55
+
+  ● retains session.delete after replay rejection when a sibling commits the SAME durable queue ID before error handling
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: false
+    Received: true
+
+      49 |     if (dispatch === 'direct') expect(rejected.error).toMatchObject({ code: 'sync/queued', queueId: 'same-queue' });
+      50 |     const cold = make(type, write); await cold.restorePersistedQueue(); const disk = await cold.outbox.read();
+    > 51 |     expect(disk.acknowledged.has('same-queue')).toBe(false); expect(cold.getPendingCount()).toBe(1);
+         |                                                 ^
+      52 |     expect(disk.intents.get('same-queue').descriptor).toEqual(original.descriptor);
+      53 |     expect(disk.intents.get('same-queue').timestamp).toBe(original.timestamp);
+      54 |     expect((await localFirstCache.invalidationRows()).filter(row => row.value?.pending)).toHaveLength(4);
+
+      at tests/unit/session-cancel-race.test.js:51:49
+
+Test Suites: 1 failed, 1 total
+Tests:       6 failed, 6 total
+Snapshots:   0 total
+Time:        1.344 s
+Ran all test suites matching tests/unit/session-cancel-race.test.js.

@@ -1,0 +1,49 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs/promises';
+import path from 'node:path';
+import os from 'node:os';
+import {createServer} from 'node:http';
+import {openSmokeBrowser,waitForSmoke} from './browser-smoke-driver.mjs';
+import {connectOwnedChromium} from './browser-cdp-target.mjs';
+const root=process.cwd(),signal=AbortSignal.timeout(90000),connections=[],trace=[];
+const output='C:/tmp/gym-acceptance-a-c872-cancellation-native.json';
+const imports=Object.fromEntries(['app','auth','firestore'].map(name=>[`https://www.gstatic.com/firebasejs/11.6.1/firebase-${name}.js`,`/tests/mocks/firebase-${name}.js`]));
+const html=`<!doctype html><title>Acceptance A dispatch race</title><script type="importmap">${JSON.stringify({imports})}</script><script type="module">
+import {OfflineManager} from '/js/utils/offline-manager.js';
+import {LocalFirstCache,localFirstCache} from '/js/utils/local-first-cache.js';
+import {DurableOutbox} from '/js/utils/durable-outbox.js';
+import {beginAccountSession} from '/js/utils/account-scope.js';
+import {writeSessionDocument} from '/js/utils/session-store.js';
+import {seedSyncProtocol} from '/tests/utils/sync-protocol-fixture.js';
+import {__firestoreState} from '/tests/mocks/firebase-state.js';
+beginAccountSession('A');seedSyncProtocol('A',{activated:true});
+window.writeSessionDocument=writeSessionDocument;window.cache=localFirstCache;window.serverState=__firestoreState;
+window.q=new OfflineManager({outbox:new DurableOutbox(new LocalFirstCache())});q.setActiveUser('A');
+q.registerOperationHandler('quicklog.save',(p,invocation)=>writeSessionDocument({},p.userId,p.sessionId,{userId:p.userId,label:'original'},{invocation}));
+await q.restorePersistedQueue();window.ready=true;</script>`;
+const server=createServer(async(request,response)=>{
+ try{
+  const url=new URL(request.url,'http://localhost');
+  if(url.pathname==='/probe'){response.writeHead(200,{'Content-Type':'text/html'});response.end(html);return;}
+  if(url.pathname==='/js/auth.js'){response.writeHead(200,{'Content-Type':'application/javascript'});response.end("export const getCurrentUser=()=>({uid:'A'});");return;}
+  const file=path.resolve(root,`.${url.pathname}`);if(!file.startsWith(root+path.sep))throw Error('outside');
+  const body=await fs.readFile(file);response.writeHead(200,{'Content-Type':'application/javascript'});response.end(body);
+ }catch{response.writeHead(404);response.end();}
+});
+await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));const url=`http://127.0.0.1:${server.address().port}/probe`;
+const profile=await fs.mkdtemp(path.join(os.tmpdir(),'gym-smoke-acceptance-a-c872-'));let browser;
+try{
+ browser=await openSmokeBrowser('chromium',url,profile,item=>trace.push(item),signal);connections.push(browser);
+ await waitForSmoke(browser.client,'window.ready===true',signal);
+ const b=await connectOwnedChromium(browser.owner,profile,url,item=>trace.push(item),signal);connections.push(b);await waitForSmoke(b.client,'window.ready===true',signal);
+ await browser.client.evaluate(`(async()=>{const m=await import('/tests/mocks/firebase-firestore.js');m.__setMockTransactionAuthorization(()=>{throw Object.assign(new Error('Denied A'),{code:'permission-denied'});});const original=q.cancelOperation.bind(q);let release;window.cancelGate=new Promise(resolve=>{release=resolve;});window.releaseCancellation=release;q.cancelOperation=async(...args)=>{window.cancelReached=true;await cancelGate;return original(...args);};window.first=q.executeWithOfflineHandling(invocation=>writeSessionDocument({},'A','same-session',{userId:'A',label:'original'},{invocation}),'save',true,{type:'quicklog.save',payload:{userId:'A',sessionId:'same-session'}},{id:'same-queue'}).then(()=>({ok:true}),error=>({code:error.code}));return true;})()`);
+ await waitForSmoke(browser.client,'window.cancelReached===true',signal);
+ const applied=await b.client.evaluate(`(async()=>{const m=await import('/tests/mocks/firebase-firestore.js');m.__setMockTransactionAfterCommit(()=>{throw Object.assign(new Error('B acknowledgement unavailable'),{code:'unavailable'});});await q.restorePersistedQueue();await q.processPendingOperations();return {revision:serverState.documents.get('users/A/app_data/session_revision').revision,receipt:serverState.documents.get('users/A/session_mutations/same-session/receipts/create'),pending:q.getPendingCount(),server:[...serverState.documents]};})()`);
+ assert.equal(applied.revision,1);assert.equal(applied.pending,1);assert.equal(applied.receipt.changed,true);
+ const rejected=await browser.client.evaluate('(async()=>{releaseCancellation();return await first;})()');assert.equal(rejected.code,'permission-denied');
+ const cold=await connectOwnedChromium(browser.owner,profile,url,item=>trace.push(item),signal);connections.push(cold);await waitForSmoke(cold.client,'window.ready===true',signal);
+ const after=await cold.client.evaluate(`(async()=>{const state=await q.outbox.read();await cache.initialize();return {outcome:state.acknowledgements.get('same-queue'),pending:q.getPendingCount(),barriers:(await cache.invalidationRows()).filter(row=>row.value?.pending).length,nativeIdb:cache.needsIndexedDb(),locks:!!navigator.locks};})()`);
+ assert.deepEqual(after,{outcome:'cancelled',pending:0,barriers:8,nativeIdb:true,locks:true});
+ const result={sourceSha:'c872d978bd1504869ee1802b82b242af5f4cb9d2',browser:browser.version,scope:'Native Chromium two tabs; actual outbox/session/cache modules; synthetic SDK server per tab; no real services',rejected,applied:{revision:applied.revision,receipt:applied.receipt,pendingBeforeCancellation:applied.pending},cold:after};
+ await fs.writeFile(output,JSON.stringify(result,null,2));console.log(JSON.stringify(result));
+}finally{try{if(browser)await browser.owner.close();}finally{for(const connection of connections)connection.client.close();server.closeAllConnections();await new Promise(resolve=>server.close(resolve));}}

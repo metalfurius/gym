@@ -1,0 +1,156 @@
+{
+  "base": "c872d978bd1504869ee1802b82b242af5f4cb9d2",
+  "scope": "Local correction and fixtures; no backend/live acceptance or objective completion",
+  "checks": [
+    {
+      "command": "npm ci --no-audit --no-fund",
+      "exit": 0,
+      "log": "npm-ci.txt"
+    },
+    {
+      "command": "npm test -- --runInBand tests/unit/session-cancel-race-baseline.test.js",
+      "exit": 1,
+      "status": "expected baseline failure",
+      "log": "baseline-unit.txt"
+    },
+    {
+      "command": "node baseline-native.mjs (copied judge probe with only local imports/output changed)",
+      "exit": 0,
+      "status": "baseline bug observation, not positive acceptance",
+      "log": "baseline-native.txt",
+      "result": "baseline-native.json",
+      "browser": "Chrome/158.0.8127.37"
+    },
+    {
+      "command": "npm test -- --runInBand tests/unit/session-cancel-race.test.js (six wired baseline cases)",
+      "exit": 1,
+      "status": "expected baseline failure",
+      "log": "baseline-regression-wired.txt",
+      "failed": 6
+    },
+    {
+      "command": "node \"Validation Evidence/2026-11-28-session-cancel-race/native-race.mjs\" --baseline",
+      "exit": 1,
+      "status": "expected baseline failure, immutable c872",
+      "log": "baseline-pinned-native-final.txt",
+      "result": "native-baseline/result.json",
+      "browser": "Chrome/158.0.8127.36"
+    },
+    {
+      "command": "npm test -- --runInBand tests/unit/session-cancel-race.test.js tests/unit/rejected-session-proofs.test.js tests/integration/rejected-session-barriers.test.js tests/unit/session-manager.test.js tests/unit/denied-transaction-retry.test.js tests/unit/local-first-cache.test.js tests/unit/offline-manager.test.js tests/unit/session-mutations.test.js",
+      "exit": 0,
+      "status": "passed",
+      "log": "focused.txt",
+      "suites": 7,
+      "tests": 128,
+      "seconds": 2.823,
+      "note": "Seven existing matching suites; no session-mutations.test.js suite exists at this base."
+    },
+    {
+      "command": "npm run test:coverage:gate",
+      "exit": 0,
+      "status": "passed",
+      "log": "coverage.txt",
+      "suites": 87,
+      "tests": 1338,
+      "seconds": 125.732,
+      "statementsPct": 82.59,
+      "linesPct": 85.22,
+      "note": "Coverage executed without native browser gates in parallel."
+    },
+    {
+      "command": "npm run test:app",
+      "exit": 0,
+      "status": "passed",
+      "log": "app.txt",
+      "suites": 6,
+      "tests": 6,
+      "seconds": 28.338
+    },
+    {
+      "command": "npm run test:app:offline",
+      "exit": 0,
+      "status": "passed",
+      "log": "offline.txt",
+      "suites": 2,
+      "tests": 2,
+      "seconds": 12.927
+    },
+    {
+      "command": "npm run lint:ratchet",
+      "exit": 0,
+      "status": "passed",
+      "log": "lint-final.txt"
+    },
+    {
+      "command": "npm run test:no-skips",
+      "exit": 0,
+      "status": "passed",
+      "log": "no-skips.txt"
+    },
+    {
+      "command": "npm run release:write",
+      "exit": 0,
+      "status": "passed, local unreleased metadata only",
+      "log": "release-write.txt",
+      "version": "2.8.6",
+      "assets": 75
+    },
+    {
+      "command": "npm run release:check",
+      "exit": 0,
+      "status": "passed",
+      "log": "release-check.txt",
+      "version": "2.8.6",
+      "assets": 75
+    },
+    {
+      "command": "node \"Validation Evidence/2026-11-28-session-cancel-race/native-race.mjs\"",
+      "exit": 0,
+      "status": "passed",
+      "log": "native-candidate.txt",
+      "result": "native-candidate/result.json",
+      "cases": 3,
+      "browser": "Chrome/158.0.8127.36"
+    },
+    {
+      "command": "node \"Validation Evidence/2026-11-28-session-cancel-race/verify-native-negative.mjs\"",
+      "exit": 0,
+      "status": "passed",
+      "childExit": 1,
+      "log": "native-negative.txt",
+      "result": "native-negative-verification.json",
+      "cases": 3,
+      "browser": "Chrome/158.0.8127.36"
+    },
+    {
+      "command": "npm run test:e2e:outbox",
+      "exit": 0,
+      "status": "passed",
+      "log": "outbox-positive.txt",
+      "result": "outbox-positive/result.json",
+      "cases": 26,
+      "seconds": 22.704,
+      "browser": "Chrome/158.0.8127.36"
+    },
+    {
+      "command": "npm run test:e2e:outbox:negative",
+      "exit": 0,
+      "status": "passed",
+      "childExit": 1,
+      "log": "outbox-negative.txt",
+      "result": "outbox-negative/negative-verification.json",
+      "cases": 26,
+      "seconds": 21.937,
+      "browser": "Chrome/158.0.8127.36"
+    },
+    {
+      "command": "npm run test:e2e:upgrade",
+      "exit": 0,
+      "status": "passed",
+      "log": "upgrade.txt",
+      "result": "upgrade/evidence.json",
+      "browser": "Chrome/158.0.8127.36"
+    }
+  ]
+}

@@ -447,7 +447,7 @@ describe('Session Manager', () => {
         expect(mockProcessCompletedSession).not.toHaveBeenCalled();
         expect(mockInvalidateProgressCache).toHaveBeenCalled();
         expect(mockWithSessionMutation).toHaveBeenCalledWith(user.uid, expect.any(Function), expect.objectContaining({ kind: 'create' }),
-            expect.objectContaining({ invocation: expect.any(Object), isNoCommitError: expect.any(Function), canCancelError: expect.any(Function) }));
+            expect.objectContaining({ isNoCommitError: expect.any(Function) }));
         expect(mockToastSuccess).toHaveBeenCalled();
         expect(mockShowView).toHaveBeenCalledWith('dashboard');
         expect(mockClearTimerData).toHaveBeenCalled();
@@ -537,7 +537,7 @@ describe('Session Manager', () => {
         expect(mockTrackWrite).toHaveBeenCalledWith(3, 'session.mutation.commit');
         expect(mockInvalidateProgressCache).toHaveBeenCalled();
         expect(mockWithSessionMutation).toHaveBeenCalledWith(user.uid, expect.any(Function), expect.objectContaining({ kind: 'create' }),
-            expect.objectContaining({ invocation: expect.any(Object), isNoCommitError: expect.any(Function), canCancelError: expect.any(Function) }));
+            expect.objectContaining({ isNoCommitError: expect.any(Function) }));
         expect(onSuccess).toHaveBeenCalled();
         expect(mockShowLoading).toHaveBeenCalled();
         expect(mockHideLoading).toHaveBeenCalled();

@@ -1,0 +1,1 @@
+{"status":"failed","runId":"3ee0dc92-49db-4056-a4b8-46df9b3690b6","output":"C:\\tmp\\gym-session-cancel-race\\Validation Evidence\\2026-11-28-session-cancel-race\\native-negative","cleanupErrors":[{"stage":"cleanup-owner","message":"Injected cleanup failure after actual owner close"}]}

@@ -1,0 +1,14 @@
+node:_http_server:356
+    throw new ERR_HTTP_HEADERS_SENT('write');
+          ^
+
+Error [ERR_HTTP_HEADERS_SENT]: Cannot write headers after they are sent to the client
+    at ServerResponse.writeHead (node:_http_server:356:11)
+    at Server.<anonymous> (file:///C:/tmp/gym-session-cancel-race/Validation%20Evidence/2026-11-28-session-cancel-race/native-race.mjs:44:28)
+    at Server.emit (node:events:508:28)
+    at parserOnIncoming (node:_http_server:1210:12)
+    at HTTPParser.parserOnHeadersComplete (node:_http_common:123:17) {
+  code: 'ERR_HTTP_HEADERS_SENT'
+}
+
+Node.js v24.12.0

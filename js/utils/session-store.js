@@ -21,15 +21,13 @@ function validReceipt(snapshot, sessionId, kind) {
 // The revision and the session change commit together. A bounded history reader
 // can verify its revision in a later outcome transaction without reading every
 // session in that transaction. This is also the foundation for saved editing.
-export async function writeSessionDocument(db, userId, sessionId, data, { remove = false, invocation = {} } = {}) {
+export async function writeSessionDocument(db, userId, sessionId, data, { remove = false } = {}) {
     if (typeof sessionId !== 'string' || !sessionId || sessionId.includes('/')) throw new Error('Session mutation requires a persisted identity');
     const scope = captureAccountScope(userId, { mutations: false });
     const transactionInvocation = {};
-    let preparedChange = false;
     assertMutationOwner(userId, scope);
     const result = await localFirstCache.withSessionMutation(userId, () => {
         return runOwnedTransaction(db, userId, async (transaction, assertOwner) => {
-            preparedChange = false;
             const reference = doc(db, 'users', userId, 'sesiones_entrenamiento', sessionId);
             const revisionRef = sessionRevisionRef(db, userId);
             const createRef = sessionMutationReceiptRef(db, userId, sessionId, 'create');
@@ -46,7 +44,6 @@ export async function writeSessionDocument(db, userId, sessionId, data, { remove
             const previousRevision = revision.data()?.revision;
             const currentRevision = Number.isInteger(previousRevision) && previousRevision >= 0 ? previousRevision : 0;
             const changed = remove ? session.exists() : !session.exists();
-            preparedChange = changed;
             const nextRevision = currentRevision + (changed ? 1 : 0);
             transaction.set(remove ? deleteRef : createRef, { sessionId, kind: remove ? 'delete' : 'create', changed, revision: nextRevision });
             // A no-op also gets an immutable receipt. In particular, deleting
@@ -58,8 +55,7 @@ export async function writeSessionDocument(db, userId, sessionId, data, { remove
             return { changed: true, sessionId };
         }, 'session.mutation', { revisionRef: sessionRevisionRef(db, userId), ownerScope: scope, invocation: transactionInvocation });
     }, { sessionId, kind: remove ? 'delete' : 'create' }, {
-        invocation, isNoCommitError: error => hasTransactionNoCommitProof(error, userId, transactionInvocation),
-        canCancelError: error => preparedChange && hasTransactionNoCommitProof(error, userId, transactionInvocation, { forCancellation: true }),
+        isNoCommitError: error => hasTransactionNoCommitProof(error, userId, transactionInvocation),
     });
     return { ...result, invalidationVerified: true };
 }

@@ -1,0 +1,48 @@
+
+> my-workout-tracker@1.0.2 lint:ratchet
+> eslint . --max-warnings 0
+
+
+C:\tmp\gym-session-cancel-race\Validation Evidence\2026-11-28-session-cancel-race\baseline-native.mjs
+   9:14   warning  Strings must use singlequote                  @stylistic/quotes
+  10:65   warning  Missing space before =>                       @stylistic/arrow-spacing
+  10:71   warning  Missing space after =>                        @stylistic/arrow-spacing
+  24:49   warning  Missing space before =>                       @stylistic/arrow-spacing
+  24:52   warning  Missing space after =>                        @stylistic/arrow-spacing
+  25:1    warning  Expected indentation of 4 spaces but found 1  @stylistic/indent
+  26:1    warning  Expected indentation of 8 spaces but found 2  @stylistic/indent
+  27:1    warning  Expected indentation of 8 spaces but found 2  @stylistic/indent
+  28:1    warning  Expected indentation of 8 spaces but found 2  @stylistic/indent
+  29:1    warning  Expected indentation of 8 spaces but found 2  @stylistic/indent
+  30:1    warning  Expected indentation of 8 spaces but found 2  @stylistic/indent
+  31:1    warning  Expected indentation of 4 spaces but found 1  @stylistic/indent
+  33:19   warning  Missing space before =>                       @stylistic/arrow-spacing
+  33:28   warning  Missing space after =>                        @stylistic/arrow-spacing
+  36:1    warning  Expected indentation of 4 spaces but found 1  @stylistic/indent
+  36:56   warning  Missing space before =>                       @stylistic/arrow-spacing
+  36:62   warning  Missing space after =>                        @stylistic/arrow-spacing
+  37:1    warning  Expected indentation of 4 spaces but found 1  @stylistic/indent
+  38:1    warning  Expected indentation of 4 spaces but found 1  @stylistic/indent
+  38:63   warning  Missing space before =>                       @stylistic/arrow-spacing
+  38:69   warning  Missing space after =>                        @stylistic/arrow-spacing
+  39:1    warning  Expected indentation of 4 spaces but found 1  @stylistic/indent
+  40:1    warning  Expected indentation of 4 spaces but found 1  @stylistic/indent
+  41:1    warning  Expected indentation of 4 spaces but found 1  @stylistic/indent
+  42:1    warning  Expected indentation of 4 spaces but found 1  @stylistic/indent
+  43:1    warning  Expected indentation of 4 spaces but found 1  @stylistic/indent
+  44:1    warning  Expected indentation of 4 spaces but found 1  @stylistic/indent
+  44:66   warning  Missing space before =>                       @stylistic/arrow-spacing
+  44:72   warning  Missing space after =>                        @stylistic/arrow-spacing
+  45:1    warning  Expected indentation of 4 spaces but found 1  @stylistic/indent
+  46:1    warning  Expected indentation of 4 spaces but found 1  @stylistic/indent
+  47:1    warning  Expected indentation of 4 spaces but found 1  @stylistic/indent
+  48:1    warning  Expected indentation of 4 spaces but found 1  @stylistic/indent
+  49:171  warning  Missing space before =>                       @stylistic/arrow-spacing
+  49:180  warning  Missing space after =>                        @stylistic/arrow-spacing
+
+C:\tmp\gym-session-cancel-race\tests\unit\session-cancel-race.test.js
+  22:1  error  Unexpected newline between function and ( of function call  no-unexpected-multiline
+  64:1  error  Unexpected newline between function and ( of function call  no-unexpected-multiline
+
+✖ 37 problems (2 errors, 35 warnings)
+  0 errors and 35 warnings potentially fixable with the `--fix` option.
