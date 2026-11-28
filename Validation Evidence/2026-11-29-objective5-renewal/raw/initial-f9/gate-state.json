@@ -1,0 +1,45 @@
+{
+  "sourceSha": "f9c707e3978e71b12e68ba80a1ac31e647eff678",
+  "startedAt": "2026-11-28T23:36:32.8881962Z",
+  "status": "failed",
+  "gates": [
+    {
+      "name": "npm-ci",
+      "exitCode": 0,
+      "startedAt": "2026-11-28T23:36:32.9534442Z",
+      "completedAt": "2026-11-28T23:36:40.7405058Z"
+    },
+    {
+      "name": "lint",
+      "exitCode": 0,
+      "startedAt": "2026-11-28T23:36:40.7676975Z",
+      "completedAt": "2026-11-28T23:36:46.9208575Z"
+    },
+    {
+      "name": "no-skips",
+      "exitCode": 0,
+      "startedAt": "2026-11-28T23:36:46.9238908Z",
+      "completedAt": "2026-11-28T23:36:47.5408076Z"
+    },
+    {
+      "name": "app",
+      "exitCode": 0,
+      "startedAt": "2026-11-28T23:36:47.5447411Z",
+      "completedAt": "2026-11-28T23:37:25.6258713Z"
+    },
+    {
+      "name": "offline",
+      "exitCode": 0,
+      "startedAt": "2026-11-28T23:37:25.6429807Z",
+      "completedAt": "2026-11-28T23:37:40.7417754Z"
+    },
+    {
+      "name": "coverage",
+      "exitCode": 1,
+      "startedAt": "2026-11-28T23:37:40.7450911Z",
+      "completedAt": "2026-11-28T23:40:47.3542229Z"
+    }
+  ],
+  "error": "Gate failed: coverage",
+  "completedAt": "2026-11-28T23:40:47.3903630Z"
+}

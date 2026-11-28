@@ -1,0 +1,146 @@
+[
+  {
+    "originalPath": "C:/tmp/gym-root-objective5-final-f9c707/npm-ci.txt",
+    "path": "raw/initial-f9/npm-ci.txt",
+    "bytes": 755,
+    "sha256": "a727c778dc32b3d74767c3e827119a73794d6e52c533a1e00dd21e4122c2f76e"
+  },
+  {
+    "originalPath": "C:/tmp/gym-root-objective5-final-f9c707/lint.txt",
+    "path": "raw/initial-f9/lint.txt",
+    "bytes": 74,
+    "sha256": "5781e5bca89dc89ce4b92a561b8b0927d60d96fd4835698e0ae2a9ceece520a3"
+  },
+  {
+    "originalPath": "C:/tmp/gym-root-objective5-final-f9c707/no-skips.txt",
+    "path": "raw/initial-f9/no-skips.txt",
+    "bytes": 131,
+    "sha256": "3d452cda51f3972563c3dd5162880aa7bf9666413deda8b62753e675bb2e9706"
+  },
+  {
+    "originalPath": "C:/tmp/gym-root-objective5-final-f9c707/app.txt",
+    "path": "raw/initial-f9/app.txt",
+    "bytes": 1606,
+    "sha256": "7a7c790b7225237708a9c8ea2593ea2f3ba75f8c670d6a0497e7bf8ee4e49df6"
+  },
+  {
+    "originalPath": "C:/tmp/gym-root-objective5-final-f9c707/offline.txt",
+    "path": "raw/initial-f9/offline.txt",
+    "bytes": 747,
+    "sha256": "9ee278683ed80e11b32f0a38b779984db5967ab56d61cf6bce05a597f380810c"
+  },
+  {
+    "originalPath": "C:/tmp/gym-root-objective5-final-f9c707/coverage.txt",
+    "path": "raw/initial-f9/coverage.txt",
+    "bytes": 241525,
+    "sha256": "2379a177bde6ae989a62ecb0736fec38f801f9d1c3a9f0243260ba5ea64d4e13"
+  },
+  {
+    "originalPath": "C:/tmp/gym-root-objective5-final-f9c707/gate-state.json",
+    "path": "raw/initial-f9/gate-state.json",
+    "bytes": 1244,
+    "sha256": "dc3e9bb4bb5af01301d704dda5d0bac03b7dc4af2f0f7d601e165b0fc0639698"
+  },
+  {
+    "originalPath": "C:/tmp/gym-root-objective5-final-f9c707/run-gates.ps1",
+    "path": "raw/initial-f9/run-gates.ps1.txt",
+    "bytes": 3814,
+    "sha256": "d860c287495d87f5db6382176af044e1bebd963925803145f0435e8183bfe43e"
+  },
+  {
+    "originalPath": "C:/tmp/gym-backup-five-fences-focused.txt",
+    "path": "raw/five-fences-33-pass.txt",
+    "bytes": 15938,
+    "sha256": "3edb65a015232863f42137ca5f572d3151b44fed8eadd5e7cdedc9dcc1bfd5c9"
+  },
+  {
+    "originalPath": "C:/tmp/gym-backup-read-retry-baseline.txt",
+    "path": "raw/read-retry-two-failed.txt",
+    "bytes": 3334,
+    "sha256": "7c8ee029c2325be420a175e3bb8aeb689c06c06333aee454fe9d310324c9b438"
+  },
+  {
+    "originalPath": "C:/tmp/gym-backup-validation-fixed-focused.txt",
+    "path": "raw/follow-up-41-pass.txt",
+    "bytes": 16021,
+    "sha256": "a88f7cf5263b89d272ab3431d39f5b95d4ebfedf91e5bc8c03e1c57b12a482c7"
+  },
+  {
+    "originalPath": "C:/Users/Fran/AppData/Local/Temp/gym-backup-live-InlSoS/cloud-en.json",
+    "path": "raw/initial-f9-live-ui/cloud-en.json",
+    "bytes": 60930,
+    "sha256": "17710a8f6f7b323495cbffd47933b884946ba85eb2a62ddc66662a42aeba8c0b"
+  },
+  {
+    "originalPath": "C:/Users/Fran/AppData/Local/Temp/gym-backup-live-InlSoS/cloud-en.png",
+    "path": "raw/initial-f9-live-ui/cloud-en.png",
+    "bytes": 39662,
+    "sha256": "3f8551670f0a9328e133d0e0917d6a72ca031e1eb7feb1301f2ce0149774a34d"
+  },
+  {
+    "originalPath": "C:/Users/Fran/AppData/Local/Temp/gym-backup-live-InlSoS/cloud-es.json",
+    "path": "raw/initial-f9-live-ui/cloud-es.json",
+    "bytes": 60930,
+    "sha256": "5e648bd99bf7389e77f568142ba2b5c697e016c920baac8b4fc73eda131eb35d"
+  },
+  {
+    "originalPath": "C:/Users/Fran/AppData/Local/Temp/gym-backup-live-InlSoS/cloud-es.png",
+    "path": "raw/initial-f9-live-ui/cloud-es.png",
+    "bytes": 43396,
+    "sha256": "42329ed95748c0fdc9697a45a0ef90fc82486963f28bbc3c73c42e6c006609ab"
+  },
+  {
+    "originalPath": "C:/Users/Fran/AppData/Local/Temp/gym-backup-live-InlSoS/downloads/a7f97a18-4502-43d2-854d-78d8f2c9a883",
+    "path": "raw/initial-f9-live-ui/downloads/a7f97a18-4502-43d2-854d-78d8f2c9a883",
+    "bytes": 59588,
+    "sha256": "dd864a99968e2c343576cbdb9264ec5c814c16f8fbf00aa74673e84f5ad534a6"
+  },
+  {
+    "originalPath": "C:/Users/Fran/AppData/Local/Temp/gym-backup-live-InlSoS/downloads/b5982195-53f3-4d27-9a76-52e2e087c586",
+    "path": "raw/initial-f9-live-ui/downloads/b5982195-53f3-4d27-9a76-52e2e087c586",
+    "bytes": 60930,
+    "sha256": "5e648bd99bf7389e77f568142ba2b5c697e016c920baac8b4fc73eda131eb35d"
+  },
+  {
+    "originalPath": "C:/Users/Fran/AppData/Local/Temp/gym-backup-live-InlSoS/downloads/e9115b74-db44-443e-9a0e-e1db791e803f",
+    "path": "raw/initial-f9-live-ui/downloads/e9115b74-db44-443e-9a0e-e1db791e803f",
+    "bytes": 2926,
+    "sha256": "1ef443107496f2f5aa1df8d9331d215c62e9dbac5b6008e38cda9f6d2d986fb0"
+  },
+  {
+    "originalPath": "C:/Users/Fran/AppData/Local/Temp/gym-backup-live-InlSoS/downloads/fda2df1f-8b2d-48ce-9526-d187153e4fa5",
+    "path": "raw/initial-f9-live-ui/downloads/fda2df1f-8b2d-48ce-9526-d187153e4fa5",
+    "bytes": 60930,
+    "sha256": "17710a8f6f7b323495cbffd47933b884946ba85eb2a62ddc66662a42aeba8c0b"
+  },
+  {
+    "originalPath": "C:/Users/Fran/AppData/Local/Temp/gym-backup-live-InlSoS/local-only-en.json",
+    "path": "raw/initial-f9-live-ui/local-only-en.json",
+    "bytes": 59588,
+    "sha256": "dd864a99968e2c343576cbdb9264ec5c814c16f8fbf00aa74673e84f5ad534a6"
+  },
+  {
+    "originalPath": "C:/Users/Fran/AppData/Local/Temp/gym-backup-live-InlSoS/local-only-en.png",
+    "path": "raw/initial-f9-live-ui/local-only-en.png",
+    "bytes": 38099,
+    "sha256": "778c4137bd30be614ffc8a577bac00ac5e3ff753e586c62896be862673a6644d"
+  },
+  {
+    "originalPath": "C:/Users/Fran/AppData/Local/Temp/gym-backup-live-InlSoS/other-cloud-en.json",
+    "path": "raw/initial-f9-live-ui/other-cloud-en.json",
+    "bytes": 2926,
+    "sha256": "1ef443107496f2f5aa1df8d9331d215c62e9dbac5b6008e38cda9f6d2d986fb0"
+  },
+  {
+    "originalPath": "C:/Users/Fran/AppData/Local/Temp/gym-backup-live-InlSoS/other-cloud-en.png",
+    "path": "raw/initial-f9-live-ui/other-cloud-en.png",
+    "bytes": 39708,
+    "sha256": "26e000a6a14a445ea5213889cb5c26a4c0863f0233911e2ec58ae4c2408b8442"
+  },
+  {
+    "originalPath": "C:/Users/Fran/AppData/Local/Temp/gym-backup-live-InlSoS/result.json",
+    "path": "raw/initial-f9-live-ui/result.json",
+    "bytes": 132614,
+    "sha256": "cbe044c94fd71a4f2ccb3b4e119e5d6279707b71a56e588c6266b50a70589dfd"
+  }
+]

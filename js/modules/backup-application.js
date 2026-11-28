@@ -27,7 +27,10 @@ export function initBackupApplication({ projectId, cache = localFirstCache, queu
             return null;
         }
     };
-    const countPending = uid => queue.pendingOperations.filter(entry => entry.descriptor?.payload?.userId === uid
+    // The known read retry changes no persisted domain data. Keep unfamiliar
+    // future descriptors conservative rather than silently omitting a write.
+    const countPending = uid => queue.pendingOperations.filter(entry => entry.descriptor?.type !== 'routines.fetch'
+        && entry.descriptor?.payload?.userId === uid
         && (!entry.ownerId || entry.ownerId === uid)).length;
     const repository = createBackupRepository({ projectId, fetchImpl, pageSize,
         trackRead: (count, label) => firebaseUsageTracker.trackRead(count, label) });

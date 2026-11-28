@@ -8,6 +8,8 @@ import { beginAccountSession } from '../../js/utils/account-scope.js';
 import { setCurrentUser } from '../../js/utils/auth-state.js';
 import { LocalFirstCache } from '../../js/utils/local-first-cache.js';
 import { backupCacheKey } from '../../js/utils/backup-state.js';
+import { OfflineManager } from '../../js/utils/offline-manager.js';
+import { DurableOutbox } from '../../js/utils/durable-outbox.js';
 import { backupFixtureDocuments } from '../fixtures/backup-rest-fixture.js';
 
 const html = fs.readFileSync(fileURLToPath(new URL('../../index.html', import.meta.url)), 'utf8');
@@ -22,10 +24,10 @@ function cacheStore() {
     const cache = new LocalFirstCache(); cache.indexedDbEnabled = false; cache.indexedDbExpected = false;
     return cache;
 }
-function setup({ sessions = 5, routines = 3 } = {}) {
+function setup({ sessions = 5, routines = 3, queue: providedQueue } = {}) {
     const cache = cacheStore();
     const queueListeners = new Set();
-    const queue = { pendingOperations: [
+    const queue = providedQueue || { pendingOperations: [
         { descriptor: { type: 'session.save', payload: { userId: 'alice', secretPending: 'excluded' } } },
         { descriptor: { type: 'session.save', payload: { userId: 'bob', secretPending: 'foreign' } } },
         { ownerId: 'bob', descriptor: { type: 'session.save', payload: { userId: 'alice' } } },
@@ -51,7 +53,8 @@ function setup({ sessions = 5, routines = 3 } = {}) {
         pageSize: 2, downloadFile: value => downloaded.push(JSON.parse(JSON.stringify(value))) });
     instances.push(instance);
     return { ...instance, cache, queue, requests, fetchImpl, downloaded,
-        notifyQueue: () => { for (const listener of queueListeners) listener(); } };
+        notifyQueue: () => providedQueue ? providedQueue.notifyQueueChange()
+            : [...queueListeners].forEach(listener => listener()) };
 }
 
 beforeEach(() => {
@@ -64,6 +67,39 @@ beforeEach(() => {
 afterEach(() => { for (const instance of instances.splice(0)) instance.ui.destroy(); setCurrentUser(null); });
 
 describe('real backup application adapters', () => {
+    it('does not describe a durable read retry as an excluded pending mutation', async () => {
+        localStorage.clear();
+        const queue = new OfflineManager({ outbox: new DurableOutbox(cacheStore()) }); queue.setActiveUser('alice');
+        queue.queueOperation(null, 'Routine read retry', { id: 'backup-read-before', descriptor: {
+            type: 'routines.fetch', payload: { userId: 'alice', privateReadMarker: 'not-domain-data' } } });
+        queue.queueOperation(null, 'Foreign write', { id: 'foreign-backup-write', descriptor: {
+            type: 'session.delete', payload: { userId: 'bob', sessionId: 'foreign-session' } } });
+        await queue.persistQueue();
+        const fixture = setup({ sessions: 0, routines: 0, queue });
+        await fixture.ui.prepare(); document.querySelector('#backup-download').click();
+        expect(fixture.downloaded[0].excludedPendingMutations).toMatchObject({ count: 0, dataIncluded: false });
+        expect(JSON.stringify(fixture.downloaded[0])).not.toMatch(/not-domain-data|foreign-session/);
+        expect((await queue.outbox.read()).entries).toHaveLength(2);
+    });
+
+    it('keeps a prepared file after a read retry but clears it for an actual pending write', async () => {
+        localStorage.clear();
+        const queue = new OfflineManager({ outbox: new DurableOutbox(cacheStore()) }); queue.setActiveUser('alice');
+        const fixture = setup({ sessions: 0, routines: 0, queue });
+        await fixture.ui.prepare();
+        queue.queueOperation(null, 'Routine read retry', { id: 'backup-read-after', descriptor: {
+            type: 'routines.fetch', payload: { userId: 'alice' } } });
+        await queue.persistQueue(); await fixture.notifyQueue();
+        expect(document.querySelector('#backup-download').hidden).toBe(false);
+        queue.queueOperation(null, 'Owned write', { id: 'owned-backup-write', descriptor: {
+            type: 'session.delete', payload: { userId: 'alice', sessionId: 'pending-session' } } });
+        await queue.persistQueue(); await fixture.notifyQueue();
+        expect(document.querySelector('#backup-download').hidden).toBe(true);
+        await fixture.ui.prepare(); document.querySelector('#backup-download').click();
+        expect(fixture.downloaded[0].excludedPendingMutations.count).toBe(1);
+        expect((await queue.outbox.read()).entries).toHaveLength(2);
+    });
+
     it('uses durable epochs to reject a late export from a separate cache instance without a local generation event', async () => {
         const fixture = setup();
         const otherClient = cacheStore();

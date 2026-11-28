@@ -1,15 +1,10 @@
 # Portable history backup format and restore design
 
-Implementation status: local integration renewed on Daily Hub/V3 checkpoint
-`ebd13a3ad50449c5c8727479238bea0c70f16c5a`, provisional v2.8.6 without publication.
-Settings initializes the owner/auth/REST/cache adapters. Repository, service and codec remain identical
-to `51302b951f9c16fee0e2faaaf4bee936d5891cd0`, the source used in the
-[historical real Firebase transport verification](../Validation%20Evidence/2026-11-27-objective5-live/README.md).
-That scoped proof is not final app/live acceptance of this integrated candidate. Remaining objective-2
-corrections, final integration, hosted CI and both independent reviews remain required.
-See the [renewed integration record](portable-backup-integration.md).
-Restoring workout history is **not implemented**. Existing routine clipboard import is separate and cannot
-restore this file. This renewal performs no account/service/credential operations or personal-browser access.
+Implementation status, November 29: local provisional v2.8.8 on accepted/published v2.8.7 and P0 closure main e652bde. Not published; objective 5 remains under independent review. Settings initializes the owner/auth/REST/cache adapters. The codec, repository and service remain identical to source51302b9 from the [historical real typed/paginated transport verification](../Validation%20Evidence/2026-11-27-objective5-live/README.md). The initial f9 candidate also matched all seven backup modules at historical actual-UI source548e75c. Its successor corrects pending-read classification in the application adapter; the six other modules remain identical. These comparisons do not make the whole application identical.
+
+The guarded current-source runner separately exercises actual SDK/auth/Firestore and ES/EN public downloads. Its scope, failures, renewed checks and required final same-SHA reviews belong in the [integration record](portable-backup-integration.md). Earlier V3/ebd13a provisional-v6 descriptions are historical.
+
+Restoring workout history is **not implemented**. Existing routine clipboard import is separate and cannot restore this file. The schema and restore design below are the normative proposal; they do not authorize or perform restoration writes.
 
 ## Version 1 envelope
 

@@ -149,9 +149,19 @@ try {
         await key('Enter');
     };
     const capture = async label => {
-        const clip = await client.evaluate('(()=>{const r=document.getElementById("backup-export-section").getBoundingClientRect();return {x:r.x+scrollX,y:r.y+scrollY,width:r.width,height:r.height,scale:1}})()');
-        const png = await client.send('Page.captureScreenshot', { format: 'png', captureBeyondViewport: true, clip });
-        await fs.writeFile(path.join(output, label + '.png'), Buffer.from(png.data, 'base64'));
+        for (const [selector, suffix] of [['#backup-export-section', ''], ['#backup-summary', '-summary']]) {
+            await client.evaluate('document.querySelector(' + JSON.stringify(selector) + ').scrollIntoView({block:"center"})');
+            const geometry = await client.evaluate('(()=>{const e=document.querySelector(' + JSON.stringify(selector)
+                + '),r=e.getBoundingClientRect(),m=document.querySelector(".settings-modal-content").getBoundingClientRect();'
+                + 'const left=Math.max(r.left,m.left,0),top=Math.max(r.top,m.top,0),right=Math.min(r.right,m.right,innerWidth),bottom=Math.min(r.bottom,m.bottom,innerHeight);'
+                + 'return {clip:{x:left+scrollX,y:top+scrollY,width:right-left,height:bottom-top,scale:1},'
+                + 'allSummaryRowsVisible:[...document.querySelectorAll("#backup-summary li")].every(row=>{const b=row.getBoundingClientRect();return b.top>=Math.max(m.top,0)&&b.bottom<=Math.min(m.bottom,innerHeight)})}})()');
+            assert(geometry.clip.width > 0 && geometry.clip.height > 0, 'Capture must intersect the visible modal');
+            if (suffix) assert.equal(geometry.allSummaryRowsVisible, true, 'Every collection count and as-of row must be visible');
+            const png = await client.send('Page.captureScreenshot', { format: 'png', captureBeyondViewport: true, clip: geometry.clip });
+            await fs.writeFile(path.join(output, label + suffix + '.png'), Buffer.from(png.data, 'base64'));
+            (record.screenshots ??= []).push({ label: label + suffix, selector, ...geometry });
+        }
     };
     const download = async label => {
         const start = record.downloadEvents.length;
@@ -178,6 +188,9 @@ try {
     };
     await client.send('Network.enable');
     await client.send('Browser.setDownloadBehavior', { behavior: 'allowAndName', downloadPath: downloads, eventsEnabled: true });
+    const ownedWindow = await client.send('Browser.getWindowForTarget', { targetId: browser.targetId });
+    await client.send('Browser.setWindowBounds', { windowId: ownedWindow.windowId, bounds: { width: 1280, height: 1000 } });
+    record.ownedWindowBounds = await client.send('Browser.getWindowBounds', { windowId: ownedWindow.windowId });
     await client.send('Page.bringToFront');
     await login('primary');
     record.primaryBefore = await readRaw();

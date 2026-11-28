@@ -35,7 +35,7 @@
     "js/firebase-config.js": "de1e71091d25c866114dc32d93e785deea9972ada37b2f0f75547801f77c7b6e",
     "js/firebase-diagnostics.js": "07479ed45ab6d24ecae4ae7ea5fc62a2fdd8168f5dacb08b9188c9eb925732d7",
     "js/i18n.js": "0ee0602445d90ed6e20da9738b938c1a4346c0f9c7d664b2836e666269cff531",
-    "js/modules/backup-application.js": "ff98dce4ccf218663e214d3fcffcfbf61cebc8fc199067391fa8033b41e25636",
+    "js/modules/backup-application.js": "b543ffa320834e18ce26c39e734d7ed871bf010fee1c7db45e7fa66fc893b966",
     "js/modules/backup-export-ui.js": "cbedc7c4c6f2ba825c1bde4f3f0acbbf6c2c23768e93f14261f6dfa30949fc12",
     "js/modules/backup-translations.js": "6fc3b373f78d0f5dcac759e6bd904918bb66fa20f8a8289291daa7af9d884b4a",
     "js/modules/calendar.js": "54f671b50cf1474b6e9c820aa89834c854fb0efe48b7561c114671e52ceacd44",

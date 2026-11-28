@@ -1,0 +1,112 @@
+{
+  "format": "gym-workout-history-backup",
+  "schemaVersion": 1,
+  "valueEncoding": "firestore-rest-v1-decimal-doubles",
+  "appRevision": "v2.8.8",
+  "exportedAt": "2026-11-28T23:34:35.802Z",
+  "owner": {
+    "uid": "UJEfXd7U2YZOJckimFs5JkHaZiV2"
+  },
+  "source": "cloud",
+  "complete": true,
+  "consistency": {
+    "method": "observed-stable-enumerations",
+    "stable": true,
+    "atomicSnapshot": false,
+    "startedAt": "2026-11-28T23:34:35.261Z",
+    "completedAt": "2026-11-28T23:34:35.802Z",
+    "passes": 2,
+    "observations": [
+      {
+        "pass": 1,
+        "startedAt": "2026-11-28T23:34:35.261Z",
+        "completedAt": "2026-11-28T23:34:35.528Z",
+        "fingerprintSha256": "863763413f8fd1ef33524648e48126bc058064689cc4ce5ff3135df722c4fb5e",
+        "collections": {
+          "sesiones_entrenamiento": {
+            "count": 0,
+            "pages": 1,
+            "reachedEnd": true
+          },
+          "routines": {
+            "count": 0,
+            "pages": 1,
+            "reachedEnd": true
+          },
+          "user_preferences": {
+            "count": 0,
+            "pages": 1,
+            "reachedEnd": true,
+            "exists": false
+          }
+        }
+      },
+      {
+        "pass": 2,
+        "startedAt": "2026-11-28T23:34:35.528Z",
+        "completedAt": "2026-11-28T23:34:35.802Z",
+        "fingerprintSha256": "863763413f8fd1ef33524648e48126bc058064689cc4ce5ff3135df722c4fb5e",
+        "collections": {
+          "sesiones_entrenamiento": {
+            "count": 0,
+            "pages": 1,
+            "reachedEnd": true
+          },
+          "routines": {
+            "count": 0,
+            "pages": 1,
+            "reachedEnd": true
+          },
+          "user_preferences": {
+            "count": 0,
+            "pages": 1,
+            "reachedEnd": true,
+            "exists": false
+          }
+        }
+      }
+    ],
+    "fingerprintSha256": "863763413f8fd1ef33524648e48126bc058064689cc4ce5ff3135df722c4fb5e"
+  },
+  "excludedPendingMutations": {
+    "count": 0,
+    "dataIncluded": false,
+    "scope": "current-client-queue-observation",
+    "complete": false,
+    "observedAt": "2026-11-28T23:34:35.802Z"
+  },
+  "collections": {
+    "sesiones_entrenamiento": {
+      "count": 0,
+      "pages": 1,
+      "reachedEnd": true,
+      "records": [],
+      "source": "cloud",
+      "complete": true,
+      "dataAsOf": "2026-11-28T23:34:35.802Z"
+    },
+    "routines": {
+      "count": 0,
+      "pages": 1,
+      "reachedEnd": true,
+      "records": [],
+      "source": "cloud",
+      "complete": true,
+      "dataAsOf": "2026-11-28T23:34:35.802Z"
+    },
+    "user_preferences": {
+      "count": 0,
+      "pages": 1,
+      "reachedEnd": true,
+      "exists": false,
+      "records": [],
+      "source": "cloud",
+      "complete": true,
+      "dataAsOf": "2026-11-28T23:34:35.802Z"
+    }
+  },
+  "warnings": [
+    "observed-stable-not-atomic"
+  ],
+  "localCopySaved": true
+}
