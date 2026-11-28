@@ -882,6 +882,18 @@ async function initializeExerciseCache(user) {
     }
 }
 
+function refreshRoutineSelector() {
+    // Read the current choice when the result is applied, after any pending read.
+    // Auth initialization clears the selector separately before loading an owner.
+    const selectedRoutineId = dashboardElements.daySelect?.value || '';
+    populateDaySelector(currentUserRoutines);
+    if (selectedRoutineId && Array.from(dashboardElements.daySelect?.options || [])
+        .some(option => option.value === selectedRoutineId)) {
+        dashboardElements.daySelect.value = selectedRoutineId;
+        if (dashboardElements.startSessionBtn) dashboardElements.startSessionBtn.disabled = false;
+    }
+}
+
 async function refreshUserRoutinesFromFirestore(user) {
     const scope = captureAccountScope(user.uid, { mutations: false });
     const isCurrent = () => isAccountScopeCurrent(scope, getCurrentUser()?.uid);
@@ -893,7 +905,7 @@ async function refreshUserRoutinesFromFirestore(user) {
     if (!isCurrent()) return;
     firebaseUsageTracker.trackRead(querySnapshot.docs.length || 1, 'routines.fetch');
     currentUserRoutines = querySnapshot.docs.map((docSnap) => ({ ...docSnap.data(), id: docSnap.id }));
-    populateDaySelector(currentUserRoutines);
+    refreshRoutineSelector();
 
     await localFirstCache.set(cacheKey, serializeRoutinesForCache(currentUserRoutines), {
         metadata: { source: 'firestore' }, ifCurrent: isCurrent
@@ -926,7 +938,7 @@ async function fetchUserRoutines(user, options = {}) {
                 const cachedRoutines = deserializeRoutinesFromCache(cachedEntry.value);
 
                 currentUserRoutines = cachedRoutines;
-                populateDaySelector(currentUserRoutines);
+                refreshRoutineSelector();
                 hasRenderedFromCache = true;
 
                 if (!views.manageRoutines.classList.contains('hidden')) {

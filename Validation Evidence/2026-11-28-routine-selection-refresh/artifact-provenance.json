@@ -1,0 +1,222 @@
+{
+  "basis": "Original disk buffers versus staged Git buffers; excludes this manifest itself. Previously published original A/B hashes remain in the paired summary. Lint log canonicalization removes only its final empty line; the original hash/file remains recorded.",
+  "files": [
+    {
+      "path": "Validation Evidence/2026-11-28-real60-failed-dbdb/A/result.json",
+      "originalBytes": 334473,
+      "originalSha256": "0e58c815ccb88ec3300df90447fdc8cfe2b10f7ede416e95168eabba05a0d057",
+      "gitBytes": 334473,
+      "gitSha256": "0e58c815ccb88ec3300df90447fdc8cfe2b10f7ede416e95168eabba05a0d057",
+      "conversion": "none"
+    },
+    {
+      "path": "Validation Evidence/2026-11-28-real60-failed-dbdb/A/trace.json",
+      "originalBytes": 5681266,
+      "originalSha256": "d0fd105f0b019ffe1472954788eb40d60930d6ed957784619af80553d07bf534",
+      "gitBytes": 5681266,
+      "gitSha256": "d0fd105f0b019ffe1472954788eb40d60930d6ed957784619af80553d07bf534",
+      "conversion": "none"
+    },
+    {
+      "path": "Validation Evidence/2026-11-28-real60-failed-dbdb/B-artifact-metadata.json",
+      "originalBytes": 777,
+      "originalSha256": "f65eee5f77031604a8a03f119e0577f915e5c3dd1bd4915d04f3c50f8a3dac39",
+      "gitBytes": 776,
+      "gitSha256": "37eef11c242c67ad1f97526c657d66534909e3990f3e1286ece0cb67817f8f79",
+      "conversion": "CRLF to LF only; other bytes preserved"
+    },
+    {
+      "path": "Validation Evidence/2026-11-28-real60-failed-dbdb/B-artifact.zip",
+      "originalBytes": 191384,
+      "originalSha256": "70c9c44a5eaa3e137547d4103d77e2f6f3ae9baef039fb6cde86cef360640c1c",
+      "gitBytes": 191384,
+      "gitSha256": "70c9c44a5eaa3e137547d4103d77e2f6f3ae9baef039fb6cde86cef360640c1c",
+      "conversion": "none"
+    },
+    {
+      "path": "Validation Evidence/2026-11-28-real60-failed-dbdb/B-remote/browser-install.json",
+      "originalBytes": 596,
+      "originalSha256": "d66799037cb239289a6670a201d58f2ae8a78a87d39ebe58df7de55240436671",
+      "gitBytes": 596,
+      "gitSha256": "d66799037cb239289a6670a201d58f2ae8a78a87d39ebe58df7de55240436671",
+      "conversion": "none"
+    },
+    {
+      "path": "Validation Evidence/2026-11-28-real60-failed-dbdb/B-remote/role-B/result.json",
+      "originalBytes": 262071,
+      "originalSha256": "1d684955c6b291461aa62108a174e720d6008fb867b9669a3f498f91658ec540",
+      "gitBytes": 262071,
+      "gitSha256": "1d684955c6b291461aa62108a174e720d6008fb867b9669a3f498f91658ec540",
+      "conversion": "none"
+    },
+    {
+      "path": "Validation Evidence/2026-11-28-real60-failed-dbdb/B-remote/role-B/trace.json",
+      "originalBytes": 5079662,
+      "originalSha256": "f3bc3d3954712954a5bb2d5e83da3a75248e21691a174d355324a43a5fbb4dc6",
+      "gitBytes": 5079662,
+      "gitSha256": "f3bc3d3954712954a5bb2d5e83da3a75248e21691a174d355324a43a5fbb4dc6",
+      "conversion": "none"
+    },
+    {
+      "path": "Validation Evidence/2026-11-28-real60-failed-dbdb/B-remote/sandbox-helper.json",
+      "originalBytes": 1086,
+      "originalSha256": "248ae0baacaa77da4c83e86e68782d5268b4eb191b3e2ca1efbbf2a27503a188",
+      "gitBytes": 1086,
+      "gitSha256": "248ae0baacaa77da4c83e86e68782d5268b4eb191b3e2ca1efbbf2a27503a188",
+      "conversion": "none"
+    },
+    {
+      "path": "Validation Evidence/2026-11-28-real60-failed-dbdb/README.md",
+      "originalBytes": 1875,
+      "originalSha256": "bcf18879bb5531d576c05d534b8f24c9d181beab24a9bd1a18a4cb96f4a39f6f",
+      "gitBytes": 1875,
+      "gitSha256": "bcf18879bb5531d576c05d534b8f24c9d181beab24a9bd1a18a4cb96f4a39f6f",
+      "conversion": "none"
+    },
+    {
+      "path": "Validation Evidence/2026-11-28-real60-failed-dbdb/independent-reviews/judge-a-probe.json",
+      "originalBytes": 318,
+      "originalSha256": "ac3cd6504d03f24f237a605cbcac522fc9230b920e6e7b92ce1841cf9d89d162",
+      "gitBytes": 318,
+      "gitSha256": "ac3cd6504d03f24f237a605cbcac522fc9230b920e6e7b92ce1841cf9d89d162",
+      "conversion": "none"
+    },
+    {
+      "path": "Validation Evidence/2026-11-28-real60-failed-dbdb/independent-reviews/judge-a-probe.test.js.txt",
+      "originalBytes": 2956,
+      "originalSha256": "9490f76363e0fa12e3cf2b3a9514c002bef5ebb458dc6245d4c9ae08fd0828c6",
+      "gitBytes": 2956,
+      "gitSha256": "9490f76363e0fa12e3cf2b3a9514c002bef5ebb458dc6245d4c9ae08fd0828c6",
+      "conversion": "none"
+    },
+    {
+      "path": "Validation Evidence/2026-11-28-real60-failed-dbdb/independent-reviews/judge-a.json",
+      "originalBytes": 5492,
+      "originalSha256": "86db8059d40e8e132b4a46331ec7bf7c301550ed721e8f1966f34c1a3cf256b7",
+      "gitBytes": 5355,
+      "gitSha256": "0dd66e534af2085c2727d3b0f9de698853fb83ec01e5a4114a125650900c13ba",
+      "conversion": "CRLF to LF only; other bytes preserved"
+    },
+    {
+      "path": "Validation Evidence/2026-11-28-real60-failed-dbdb/independent-reviews/judge-b-probe.json",
+      "originalBytes": 1249,
+      "originalSha256": "2eaecebf6d3994e7285ad44cc56991c30ac81853f1a7bdd4a5b35f26c8ca5b12",
+      "gitBytes": 1249,
+      "gitSha256": "2eaecebf6d3994e7285ad44cc56991c30ac81853f1a7bdd4a5b35f26c8ca5b12",
+      "conversion": "none"
+    },
+    {
+      "path": "Validation Evidence/2026-11-28-real60-failed-dbdb/independent-reviews/judge-b-probe.test.js.txt",
+      "originalBytes": 3403,
+      "originalSha256": "0c5edc37b02286b6734ca66b43a6594ab5cc447bca9b73aad4fa3fc4e144ba14",
+      "gitBytes": 3365,
+      "gitSha256": "d8ef4c42cf45015d85aa5a0615d1ac3622972b078fd12b4b1086180618f2a77f",
+      "conversion": "CRLF to LF only; other bytes preserved"
+    },
+    {
+      "path": "Validation Evidence/2026-11-28-real60-failed-dbdb/independent-reviews/judge-b.json",
+      "originalBytes": 5948,
+      "originalSha256": "51dd048e0881815c22b44b0b914120183a67cfb88e9bff5e609f4cc650c127cb",
+      "gitBytes": 5833,
+      "gitSha256": "a482c7ca8ba2ce0b859f58619e541187925182bde1e526c2246e403361c70538",
+      "conversion": "CRLF to LF only; other bytes preserved"
+    },
+    {
+      "path": "Validation Evidence/2026-11-28-real60-failed-dbdb/paired-failed-summary.json",
+      "originalBytes": 4344,
+      "originalSha256": "ed233da967c48b0a0e74f49e9c53e6a2ad23004f161dc2a123609e1b108d223b",
+      "gitBytes": 4344,
+      "gitSha256": "ed233da967c48b0a0e74f49e9c53e6a2ad23004f161dc2a123609e1b108d223b",
+      "conversion": "none"
+    },
+    {
+      "path": "Validation Evidence/2026-11-28-real60-failed-dbdb/post-failure-server-readback.json",
+      "originalBytes": 1559,
+      "originalSha256": "dcf89b786722570761a378eac2a4b4862c5e7695eb41d360a28af50ff8700f0a",
+      "gitBytes": 1559,
+      "gitSha256": "dcf89b786722570761a378eac2a4b4862c5e7695eb41d360a28af50ff8700f0a",
+      "conversion": "none"
+    },
+    {
+      "path": "Validation Evidence/2026-11-28-routine-selection-refresh/README.md",
+      "originalBytes": 1587,
+      "originalSha256": "0b6a1d32d5624f30c87b1d299c6bd4ea1e9b99db481e9f408db08bdc0d9e6405",
+      "gitBytes": 1587,
+      "gitSha256": "0b6a1d32d5624f30c87b1d299c6bd4ea1e9b99db481e9f408db08bdc0d9e6405",
+      "conversion": "none"
+    },
+    {
+      "path": "Validation Evidence/2026-11-28-routine-selection-refresh/baseline-jest.json",
+      "originalBytes": 5404,
+      "originalSha256": "db302bff1652f704522f07c18f9e4b0879d310cb1a98f4931464261b99465e5b",
+      "gitBytes": 5404,
+      "gitSha256": "db302bff1652f704522f07c18f9e4b0879d310cb1a98f4931464261b99465e5b",
+      "conversion": "none"
+    },
+    {
+      "path": "Validation Evidence/2026-11-28-routine-selection-refresh/baseline-jest.txt",
+      "originalBytes": 3069,
+      "originalSha256": "c83bd243d577a867d53ad16066a9f3598c7fc994213b99543b7affbe3cd1c893",
+      "gitBytes": 3000,
+      "gitSha256": "a7d298042df616e81b22668dc1c33256293d71e78a343733dd0a551556a1951a",
+      "conversion": "CRLF to LF only; other bytes preserved"
+    },
+    {
+      "path": "Validation Evidence/2026-11-28-routine-selection-refresh/candidate-jest.json",
+      "originalBytes": 3234,
+      "originalSha256": "68907de73cadc6bca8135c88f7ed36ef8928fb1506d6658d0405bdbd77f82412",
+      "gitBytes": 3234,
+      "gitSha256": "68907de73cadc6bca8135c88f7ed36ef8928fb1506d6658d0405bdbd77f82412",
+      "conversion": "none"
+    },
+    {
+      "path": "Validation Evidence/2026-11-28-routine-selection-refresh/candidate-jest.txt",
+      "originalBytes": 1697,
+      "originalSha256": "f80be9fbcd102be604c4a9a672d06080aa9d7edf20f3a63e1db5841cb7bf0e0e",
+      "gitBytes": 1662,
+      "gitSha256": "c2d42ea38f83e2518e747737c5eccb24f8f25032e1fea501c1c4881ad9ef5c2c",
+      "conversion": "CRLF to LF only; other bytes preserved"
+    },
+    {
+      "path": "Validation Evidence/2026-11-28-routine-selection-refresh/focused-jest.json",
+      "originalBytes": 22549,
+      "originalSha256": "173c2aa8e119bbc3b681ce7dc6a2772ff077e8c931ad672ed5ed6d9378e51879",
+      "gitBytes": 22549,
+      "gitSha256": "173c2aa8e119bbc3b681ce7dc6a2772ff077e8c931ad672ed5ed6d9378e51879",
+      "conversion": "none"
+    },
+    {
+      "path": "Validation Evidence/2026-11-28-routine-selection-refresh/focused-jest.txt",
+      "originalBytes": 1892,
+      "originalSha256": "951f7ccf0d096e78f6a1c2b8818727308e8353809d7488596c24bf9c9c463b57",
+      "gitBytes": 1856,
+      "gitSha256": "99fe131f67c564a692df198b4e3bc0b8cb64337dad05fb2be0b03755e5fb58ee",
+      "conversion": "CRLF to LF only; other bytes preserved"
+    },
+    {
+      "path": "Validation Evidence/2026-11-28-routine-selection-refresh/lint.txt",
+      "originalBytes": 74,
+      "originalSha256": "5781e5bca89dc89ce4b92a561b8b0927d60d96fd4835698e0ae2a9ceece520a3",
+      "gitBytes": 69,
+      "gitSha256": "c6b3446a873ec29d25179c417bf533683d776b14fa87ff68b770bcfa3112a94b",
+      "conversion": "CRLF to LF and trailing empty EOF line removed; original retained unchanged outside checkout",
+      "originalRetainedAt": "C:/tmp/gym-root-routine-selection-refresh/lint.txt"
+    },
+    {
+      "path": "Validation Evidence/2026-11-28-routine-selection-refresh/npm-ci.txt",
+      "originalBytes": 756,
+      "originalSha256": "ac8785d98aba37087025ea374d5de453f2ab60b6a89ee9f349d997ef2ad76253",
+      "gitBytes": 739,
+      "gitSha256": "75bf7b2e2e56b6302356ad8b78d3453aa4e23ca79576d573acc3a95771ffe514",
+      "conversion": "CRLF to LF only; other bytes preserved"
+    },
+    {
+      "path": "Validation Evidence/2026-11-28-routine-selection-refresh/source-manifest.json",
+      "originalBytes": 29176,
+      "originalSha256": "1a9d9a13e5222bdcd9015915d96bc6418f105c32b58f42bd9c319cff685c61b1",
+      "gitBytes": 29176,
+      "gitSha256": "1a9d9a13e5222bdcd9015915d96bc6418f105c32b58f42bd9c319cff685c61b1",
+      "conversion": "none"
+    }
+  ]
+}

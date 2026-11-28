@@ -1,0 +1,35 @@
+
+> my-workout-tracker@1.0.2 test
+> node --experimental-vm-modules node_modules/jest/bin/jest.js --runInBand tests/integration/app-routine-selection-refresh.test.js --json --outputFile=C:/tmp/gym-root-routine-selection-refresh/candidate-jest.json
+
+(node:23492) ExperimentalWarning: VM Modules is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+  console.log
+    [INFO] User logged out
+
+      at Object.info (js/utils/logger.js:63:25)
+
+  console.log
+    [DEBUG] EventManager: Cleaned up 2 listeners for view session
+
+      at Object.debug (js/utils/logger.js:53:25)
+
+  console.log
+    [DEBUG] Cleaned up listeners for view: session
+
+      at Object.debug (js/utils/logger.js:53:25)
+
+PASS tests/integration/app-routine-selection-refresh.test.js
+  √ keeps the latest public selection when a delayed cache routine refresh completes (292 ms)
+  √ keeps the latest public selection when a delayed server routine refresh completes (204 ms)
+  √ disables capture when the selected routine was removed from the cache result (201 ms)
+  √ disables capture when the selected routine was removed from the server result (187 ms)
+  √ keeps an explicit empty selection disabled during a routine refresh (216 ms)
+  √ does not let an old owner refresh replace the new owner selection with a matching routine ID (274 ms)
+
+Test Suites: 1 passed, 1 total
+Tests:       6 passed, 6 total
+Snapshots:   0 total
+Time:        5.475 s
+Ran all test suites matching tests/integration/app-routine-selection-refresh.test.js.
+Test results written to: ..\gym-root-routine-selection-refresh\candidate-jest.json

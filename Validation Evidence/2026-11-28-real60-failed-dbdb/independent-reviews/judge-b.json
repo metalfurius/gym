@@ -1,0 +1,116 @@
+{
+  "verdict": "REQUEST_CHANGES",
+  "phase": 2,
+  "modelEffort": "GPT-6.1-Sol/xhigh",
+  "base": "3cf38202e5974acf97d0b2926ca365acf7019eba",
+  "head": "dbdb4e6b6c339603b71cce624698751061ea411b",
+  "tree": "eaf858411530be1485ac169ccc0a6c28e81d5965",
+  "runId": "577e8bfb-0571-4281-9da9-4b2f449db97e",
+  "criteria": {
+    "SYNC-01": {
+      "status": "FAIL",
+      "reason": "Additional public routine-selection race reproduced on actual app/QaBrowser methods; delayed cache application clears the current valid routine selection between readiness and click."
+    },
+    "SYNC-02": {
+      "status": "PASS",
+      "reason": "Phase1 guards/caches/native checks plus actual owner switch, owned cold storage and UID-bound replay recorded."
+    },
+    "SYNC-03": {
+      "status": "BLOCKED",
+      "reason": "Actual same-ID capture/Quick Log replay, deletion, cold reopen and both-host measured surfaces verified; role A phase60 final baseline/suggestion public journey did not complete."
+    },
+    "SYNC-04": {
+      "status": "PASS",
+      "reason": "Actual mixed-week progression, offline explicit resolution ACKs, both reconnect orders, stale conflicts, current convergence and causally overlapping online same-base race verified."
+    },
+    "SYNC-05": {
+      "status": "PASS",
+      "reason": "Phase1 fixed timezone/DST matrix and actual original enqueue/session/weekly timestamps matched."
+    },
+    "SYNC-06": {
+      "status": "PASS",
+      "reason": "Phase1 bounded/partial/offline matrix and current offline both-host readback verified; no false freezing reproduced."
+    },
+    "SYNC-07": {
+      "status": "FAIL",
+      "reason": "Required16 and local11 gates remain green, but actual60 has failed global status A59/60+B60/60 and peer final cleanup/evidence barriers failed."
+    }
+  },
+  "findings": [
+    {
+      "priority": "P2",
+      "criterion": "SYNC-01",
+      "locations": [
+        "js/app.js:929",
+        "js/ui.js:317",
+        "scripts/live-sync-qa-browser.mjs:330"
+      ],
+      "reproduction": "Actual app JSDOM + actual QaBrowser.suggestions/field/click: delay routines cache read from public dashboard navigation; select valid routine and prove enabled start; finish pending read before the following click expression. Selection becomes empty/start disabled; actual click is a no-op and actual suggestion-fresh-capture-view predicate times out.",
+      "scope": "Independent reproducible code race. Actual retained trace lacks DOM/expressions; sole live-cause attribution is not established."
+    },
+    {
+      "priority": "P1 acceptance gate",
+      "criterion": "SYNC-03/SYNC-07",
+      "locations": [
+        "scripts/live-sync-qa.mjs:652",
+        "scripts/live-sync-qa-browser.mjs:727",
+        "scripts/live-sync-qa-browser.mjs:733",
+        "A/result.json:phaseCount/primaryError",
+        "B-remote/role-B/result.json:status/primaryError"
+      ],
+      "reproduction": "Actual run A59/60 fails QA_TIMEOUT:suggestion-fresh-capture-view at both-baseline-records-preserved; B60/60 fails peer barrier. No global PASS and no complete both-host final baseline acceptance.",
+      "required": "Correct/resolve the reproduced readiness-selection race and execute a complete real acceptance on the newly reviewed same SHA; preserve the failed artifacts and immutable backend history."
+    }
+  ],
+  "evidenceIntegrity": {
+    "zipSha256": "70c9c44a5eaa3e137547d4103d77e2f6f3ae9baef039fb6cde86cef360640c1c",
+    "archiveDigestAndAllExtractedMembersExact": true,
+    "sourcePlanExact": true
+  },
+  "checks": [
+    "All original A/B result+trace JSON read/parsed; four hashes retained",
+    "ZIP metadata server digest and all members byte-verified",
+    "Current real workflow/job failure and exactH checked through read-only GitHub API",
+    "Source 60 phase plan equals originals; roleA prefix59, roleB60",
+    "Resealed 2 original typed payload proofs against captured metadata and recorded verified server hashes",
+    "Cold queue/IDB identity and zero server responses in offline observation checked",
+    "Mixed-week observed/resolved+accepted ACK evidence and online overlap/receipts checked",
+    "Both-host 11→10→9 exact ID hashes/counts/strength53.5→52.5 and cold readback checked",
+    "One additional actual-module/public-control JSDOM race probe passed its positive reproduction assertions",
+    "Phase1 own30/442+4probes+native session/weekly/26 and current source integrity remain unchanged"
+  ],
+  "cleanup": {
+    "actualOwnedProfilesRemoved": true,
+    "actualResidualOwnSessions": [],
+    "actualPeerCleanupBarriers": "failed; explicitly retained",
+    "ownPhase2": "No browser or live service started; own probe archived; tracked source untouched"
+  },
+  "limitations": [
+    "No new live backend calls, secrets, writes or resets",
+    "No raw server documents re-fetched; recorded server-comparison hashes bound to sealed originals",
+    "Traces retain methods/timestamps, not the DOM needed to uniquely assign the live timeout cause",
+    "Physical iOS and installed production PWA publication remain outside this objective2 evidence"
+  ],
+  "artifactHashes": [
+    {
+      "file": "actual-evidence-verification.json",
+      "sha256": "e2d22518710d287343f15f64c4863d1f220b49c2ee1d52fd81cba903745f1687"
+    },
+    {
+      "file": "artifact-integrity.json",
+      "sha256": "2abf7e6db6268e9f593f71dcf110d0a8dd8ef47f8ee257bb289b4e9be2f42127"
+    },
+    {
+      "file": "routine-readiness-probe.json",
+      "sha256": "2eaecebf6d3994e7285ad44cc56991c30ac81853f1a7bdd4a5b35f26c8ca5b12"
+    },
+    {
+      "file": "acceptance-b-phase2-start-race.test.js.txt",
+      "sha256": "0c5edc37b02286b6734ca66b43a6594ab5cc447bca9b73aad4fa3fc4e144ba14"
+    },
+    {
+      "file": "verify-actual.mjs",
+      "sha256": "29f3f3227140c2fba99bf535ab19ac58c3eb3e77d509776099aaf4f4ba268c32"
+    }
+  ]
+}

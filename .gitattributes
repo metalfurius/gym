@@ -122,3 +122,11 @@ firestore.rules text eol=lf
 "Validation Evidence/2026-11-28-objective2-write-retention/**/*.json" text eol=lf
 "Validation Evidence/2026-11-28-objective2-write-retention/**/*.md" text eol=lf
 "Validation Evidence/2026-11-28-objective2-write-retention/**/*.txt" text eol=lf
+
+"Validation Evidence/2026-11-28-real60-failed-dbdb/**/*.json" text eol=lf
+"Validation Evidence/2026-11-28-real60-failed-dbdb/**/*.md" text eol=lf
+"Validation Evidence/2026-11-28-real60-failed-dbdb/**/*.zip" -text
+"Validation Evidence/2026-11-28-routine-selection-refresh/**/*.json" text eol=lf
+"Validation Evidence/2026-11-28-routine-selection-refresh/**/*.md" text eol=lf
+"Validation Evidence/2026-11-28-routine-selection-refresh/**/*.txt" text eol=lf
+"Validation Evidence/2026-11-28-real60-failed-dbdb/**/*.txt" text eol=lf

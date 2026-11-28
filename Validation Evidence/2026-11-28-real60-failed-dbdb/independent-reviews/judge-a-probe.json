@@ -1,0 +1,13 @@
+{
+  "head": "dbdb4e6b6c339603b71cce624698751061ea411b",
+  "mode": "actual public app controls; controlled async cache read; synthetic SDK; no services",
+  "before": {
+    "selected": "retained-routine",
+    "disabled": false
+  },
+  "after": {
+    "selected": "",
+    "disabled": true,
+    "sessionVisible": false
+  }
+}
