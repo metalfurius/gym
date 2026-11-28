@@ -1,0 +1,1 @@
+{"status":"failed","runId":"68ba169b-3cb2-4913-aa70-ecedad9724f6","output":"C:\\tmp\\gym-sync-rejected-barriers\\Validation Evidence\\2026-11-28-rejected-session-barriers\\negative-rejected","cleanupErrors":[{"step":"owner","message":"Injected owner cleanup failure after actual close"}]}

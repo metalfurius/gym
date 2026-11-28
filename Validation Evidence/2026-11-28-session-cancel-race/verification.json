@@ -1,0 +1,14 @@
+{
+  "status": "passed",
+  "base": "c872d978bd1504869ee1802b82b242af5f4cb9d2",
+  "sourceFiles": 100,
+  "artifactFiles": 93,
+  "runtimeFilesChanged": 6,
+  "protectedUnchanged": 16,
+  "releaseVersion": "2.8.6",
+  "cachedAssets": 75,
+  "releaseMismatches": 0,
+  "nativeSourceMismatches": 0,
+  "exactOriginalInputs": 3,
+  "scope": "Staged Git bytes only; no source/head self-reference"
+}

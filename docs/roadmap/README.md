@@ -1,6 +1,6 @@
 # Roadmap execution plans
 
-Status: execution in progress, November 27, 2026. No objective has closed. Production delivery and maintenance
+Status: execution in progress, November 28, 2026. No objective has closed. Production delivery and maintenance
 prerequisites are published in v2.8.5; public purge/coherence and desktop browser CI pass. Old installed-client
 and actual iOS evidence remain open. [Latest publication record](../maintenance-evidence-2026-11-27.md).
 
@@ -9,9 +9,11 @@ objectives into implementation and acceptance work. Their original planning base
 `d4c6d0d2b8e3950ab1bc97ce9c371dde166fe612` (v2.8.3), including the later counting, numeric-input,
 weekly-target and PWA fixes. Local branch `codex/stabilize-read-optimized-v1` and commit `9a6d883` are
 reference material, not a delivered implementation or an acceptable substitute baseline. Current published
-source is `fd82d8080007c19426a47a17cddb3428ea6ab59d` (v2.8.5); refresh dependency integration and both
-reviews against the actual final implementation head. Local implementations of objectives 2/3/5/6 and the
-pure-helper foundation for 7 are not shipped features.
+application source is `fd82d8080007c19426a47a17cddb3428ea6ab59d` (v2.8.5); current main is its
+documentation descendant `3cf38202e5974acf97d0b2926ca365acf7019eba`. Refresh dependency integration and both
+reviews against the actual final implementation head. Local implementations of objectives 2/3/5/6/7 are not
+shipped features. The real Windows/Ubuntu 47-phase run on unpublished `949c791` passed; review fixes and final
+acceptance remain open. [Dated evidence and limitations](../real-sync-47-2026-11-27.md).
 
 | Order | Individual plan                                            | Required dependencies                                  | Closure evidence                                                                                                |
 | ----- | ---------------------------------------------------------- | ------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------- |
@@ -98,6 +100,17 @@ device never becomes a passing manual test.
 - Real devices/accounts: retain or obtain a designated test account, two independent devices for sync evidence,
   a previously installed client for production upgrades, and an actual iOS device for Safari/Home Screen PWA
   evidence. Record unavailable access as a dependency and keep the corresponding criteria open.
-- Backend activation: stricter rules source and its required emulator checks are merged. Actual rules deployment,
-  readback/propagation verification and the administrator-owned global sync attestation remain open. Client
-  features depending on that protocol are local until their own accepted rollout; do not infer deployment from CI.
+- Backend activation: the base rules were deployed and the administrator-owned global sync attestation was created.
+  The separately two-judge-reviewed editor rules extension then superseded them, with exact-source readback;
+  the real 47-phase run used that backend. See the dated evidence above for the server component SHA/hash and
+  its limited approval scope. Client features remain local until their own accepted rollout; server deployment
+  does not approve the frontend, editor scenarios or objective completion.
+
+November 28 acceptance update: both independent judges requested changes on `cc389d4`. The three reproduced
+findings and isolated corrections are recorded in the [integration record](../sync-integration-2026-11-28.md).
+The real 47-phase result remains historical. The new 60-phase driver, full-payload oracle and integrated source
+need their own real run and identical-SHA approvals; current local authoring results close no objective.
+
+Latest November28 follow-up: c872d97 was rejected despite all 27 gates passing. Session and weekly durable writes now retain intent on errors; NoCommit only cleans the current cache attempt. Offline Hub completeness and invalidated-cache recovery are corrected, including normal auth/replay without a manual refresh. See the integration record for immutable checkpoints and scoped tests. New combined-head checks, two same-SHA reviews and real60 remain mandatory; no objective is closed.
+
+November28 real acceptance follow-up: both judges requested changes on `dbdb4e6` after the actual Windows/Ubuntu run failed its final paired gate (A59/60, B60/60 then peer failure). Both independently reproduced a pending routine refresh erasing a newer selection. The correction preserves a still-valid choice when cache/server results apply, with explicit empty/removed/account-switch cases. The [failed real60 record](../../Validation%20Evidence/2026-11-28-real60-failed-dbdb/) retains originals and both verdicts; the [selection correction](../../Validation%20Evidence/2026-11-28-routine-selection-refresh/) records baseline2FAIL/4PASS and candidate6PASS plus focused39PASS. This reproduced race is a plausible explanation, not a proven unique cause of the recorded timeout. A new frozen head, all gates, both renewed reviews and a complete same-source real60 remain required. No objective is closed.

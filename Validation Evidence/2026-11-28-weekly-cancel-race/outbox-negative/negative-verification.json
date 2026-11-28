@@ -1,0 +1,15 @@
+{
+  "status": "passed",
+  "mode": "real Chromium child; injected owner-close exception after actual owner cleanup",
+  "childExitCode": 1,
+  "runId": "38da29f6-d83c-482b-be36-6d57a86351c3",
+  "evidenceStatus": "failed",
+  "traceExists": true,
+  "elapsedMs": 23532,
+  "scenariosCompleted": 26,
+  "serversClosed": 26,
+  "retainedJournalsVerified": 26,
+  "cleanupErrors": [
+    "cleanup-owner"
+  ]
+}

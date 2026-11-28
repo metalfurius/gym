@@ -1,0 +1,1 @@
+{"status":"passed","runId":"a446cdbb-ced5-4207-ab08-4a6512e9dc6a","output":"C:\\tmp\\gym-session-cancel-race\\Validation Evidence\\2026-11-28-session-cancel-race\\native-candidate","cleanupErrors":[]}

@@ -1,0 +1,5 @@
+
+> my-workout-tracker@1.0.2 test:e2e:outbox:negative
+> node scripts/verify-outbox-smoke-negative.mjs
+
+{"status":"passed","mode":"real Chromium child; injected owner-close exception after actual owner cleanup","childExitCode":1,"runId":"9e101083-d3e7-42a2-97e8-198fd4c195fb","evidenceStatus":"failed","traceExists":true,"elapsedMs":27679,"scenariosCompleted":26,"serversClosed":26,"retainedJournalsVerified":26,"cleanupErrors":["cleanup-owner"]}

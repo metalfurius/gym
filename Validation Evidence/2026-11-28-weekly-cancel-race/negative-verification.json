@@ -1,0 +1,8 @@
+{
+  "status": "passed",
+  "runId": "8ce36f0f-23c6-4cab-9295-b0fec8818bb5",
+  "childStatus": "failed",
+  "childExit": 1,
+  "serverClosed": true,
+  "realAssertionsCompleted": true
+}

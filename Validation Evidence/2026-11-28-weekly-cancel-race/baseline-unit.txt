@@ -1,0 +1,56 @@
+
+> my-workout-tracker@1.0.2 test
+> node --experimental-vm-modules node_modules/jest/bin/jest.js --runInBand tests/unit/weekly-cancel-race.test.js
+
+(node:11100) ExperimentalWarning: VM Modules is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+FAIL tests/unit/weekly-cancel-race.test.js
+  × retains an explicit weekly replacement when a sibling applies its real receipt after denial and loses ACK (32 ms)
+  × retains a real derived-weekly-state write after rejection until a bounded recomputation can confirm it (5 ms)
+
+  ● retains an explicit weekly replacement when a sibling applies its real receipt after denial and loses ACK
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: false
+    Received: true
+
+      48 |     release(); const result = await first;
+      49 |     const cold = make(); await cold.restorePersistedQueue();
+    > 50 |     expect(cold.acknowledged.has('replacement')).toBe(false);
+         |                                                  ^
+      51 |     expect(result.error).toMatchObject({ code: 'sync/queued', queueId: 'replacement' });
+      52 |     expect(cold.getPendingCount()).toBe(2); expect(cold.knownIntents.get('replacement').descriptor).toEqual(original.descriptor);
+      53 |     expect(cold.knownIntents.get('replacement').timestamp).toBe(original.timestamp);
+
+      at Object.<anonymous> (tests/unit/weekly-cancel-race.test.js:50:50)
+
+  ● retains a real derived-weekly-state write after rejection until a bounded recomputation can confirm it
+
+    expect(received).rejects.toMatchObject(expected)
+
+    - Expected  - 2
+    + Received  + 1
+
+      Object {
+    -   "code": "sync/queued",
+    -   "queueId": "derived",
+    +   "code": "permission-denied",
+      }
+
+      67 |     __setMockTransactionAuthorization(() => { throw Object.assign(new Error('Denied derived state'), { code: 'permission-denied' }); });
+      68 |     await expect(q.executeWithOfflineHandling(write, 'sync', true, { type: 'preferences.syncWeeklyState', payload: { userId: 'A' } }, { id: 'derived' }))
+    > 69 |         .rejects.toMatchObject({ code: 'sync/queued', queueId: 'derived' });
+         |                  ^
+      70 |     const cold = make(); cold.registerOperationHandler('preferences.syncWeeklyState', write); await cold.restorePersistedQueue();
+      71 |     expect(cold.acknowledged.has('derived')).toBe(false);
+      72 |     __resetMockFirestoreBehavior(); await cold.processPendingOperations(); expect(cold.acknowledged.get('derived')).toBe('accepted');
+
+      at Object.toMatchObject (node_modules/expect/build/index.js:2155:20)
+      at Object.<anonymous> (tests/unit/weekly-cancel-race.test.js:69:18)
+
+Test Suites: 1 failed, 1 total
+Tests:       2 failed, 2 total
+Snapshots:   0 total
+Time:        1.437 s
+Ran all test suites matching tests/unit/weekly-cancel-race.test.js.

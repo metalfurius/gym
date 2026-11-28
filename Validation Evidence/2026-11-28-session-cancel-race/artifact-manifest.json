@@ -1,0 +1,476 @@
+{
+  "base": "c872d978bd1504869ee1802b82b242af5f4cb9d2",
+  "mode": "Exact Git index bytes; LF canonicalization by Git attributes; BOM retained, binary bytes unchanged",
+  "excludedSelfReferentialFiles": [
+    "Validation Evidence/2026-11-28-session-cancel-race/source-manifest.json",
+    "Validation Evidence/2026-11-28-session-cancel-race/artifact-manifest.json",
+    "Validation Evidence/2026-11-28-session-cancel-race/verification.json"
+  ],
+  "files": [
+    {
+      "path": "Validation Evidence/2026-11-28-session-cancel-race/README.md",
+      "bytes": 9823,
+      "sha256": "231e9664133b63249d6ce448a1c6a38720d7835dd52c9d98e92285a7724484f7"
+    },
+    {
+      "path": "Validation Evidence/2026-11-28-session-cancel-race/app-auth-only-reproduction.test.js.txt",
+      "bytes": 4324,
+      "sha256": "99947811e5908642b5d382ab92c82b7a2a6a09a957a1654fb7ef2ecdd22d1281"
+    },
+    {
+      "path": "Validation Evidence/2026-11-28-session-cancel-race/app-rejection.txt",
+      "bytes": 713,
+      "sha256": "91ee9cf27cb014b1e57db2c3c7bcf88827e5c623051128c5626bff72c031605a"
+    },
+    {
+      "path": "Validation Evidence/2026-11-28-session-cancel-race/app.txt",
+      "bytes": 1444,
+      "sha256": "193be5dbc519c88942d6683700ddd35bb95020d48f0dedc19415cb959eda7e7c"
+    },
+    {
+      "path": "Validation Evidence/2026-11-28-session-cancel-race/baseline-native-runner.mjs.txt",
+      "bytes": 6019,
+      "sha256": "b23ab02ed0c09d240def28cd82b9e62be165145ec584281e89847a0497e1c373"
+    },
+    {
+      "path": "Validation Evidence/2026-11-28-session-cancel-race/baseline-native.json",
+      "bytes": 881,
+      "sha256": "9897e64d65e515ab1ff9334c01846d2964672347478a91b326327a5993440905"
+    },
+    {
+      "path": "Validation Evidence/2026-11-28-session-cancel-race/baseline-native.txt",
+      "bytes": 724,
+      "sha256": "2abc078308399981582208fcf4256c36a8c7204cae493e05bb96ea7fa3eb24e5"
+    },
+    {
+      "path": "Validation Evidence/2026-11-28-session-cancel-race/baseline-pinned-native-final.txt",
+      "bytes": 474,
+      "sha256": "c4468fa61ad29d78c347a5c5d05a289ed10bbd345415df4ed08b543264639e05"
+    },
+    {
+      "path": "Validation Evidence/2026-11-28-session-cancel-race/baseline-pinned-native.txt",
+      "bytes": 583,
+      "sha256": "5ae6256534a19f12944ea5630cd6733b673dc575c9a434018c4377f61f6538e0"
+    },
+    {
+      "path": "Validation Evidence/2026-11-28-session-cancel-race/baseline-probe.test.js.txt",
+      "bytes": 2733,
+      "sha256": "6c21e234df4a34bdcd679d448d4ed513a749ae91f6b22265ee63afe477ee06d2"
+    },
+    {
+      "path": "Validation Evidence/2026-11-28-session-cancel-race/baseline-regression-wired.txt",
+      "bytes": 7503,
+      "sha256": "c04f1d9e5c25ec2c79eed7e2c1c2aab786a72887624eae54912a275712bccb3a"
+    },
+    {
+      "path": "Validation Evidence/2026-11-28-session-cancel-race/baseline-regression.txt",
+      "bytes": 1318,
+      "sha256": "638fff09b126aa8d00b8ebfc91f7405dc57a43e18cb5f5122aa60dc24a162459"
+    },
+    {
+      "path": "Validation Evidence/2026-11-28-session-cancel-race/baseline-six-cases.test.js.txt",
+      "bytes": 5226,
+      "sha256": "60dd044cbeabf9c6790facb9ed0086b93b154dd910f472673fb7499f189ee09a"
+    },
+    {
+      "path": "Validation Evidence/2026-11-28-session-cancel-race/baseline-unit.txt",
+      "bytes": 1335,
+      "sha256": "cc0f020e39f1d0ee8e265239708ab1f42b7ff56986cbf8153b81ec590ff18ccb"
+    },
+    {
+      "path": "Validation Evidence/2026-11-28-session-cancel-race/checks.json",
+      "bytes": 4749,
+      "sha256": "d3b91d008bd947033d2caf847344b7594d44ebeadbd7fa2433320e570698eb16"
+    },
+    {
+      "path": "Validation Evidence/2026-11-28-session-cancel-race/coverage-summary.json",
+      "bytes": 15107,
+      "sha256": "af3f7386ff0bf00f35aeb68d010965fbb8e7271d4bdc7f58b27e9efca1d58dfc"
+    },
+    {
+      "path": "Validation Evidence/2026-11-28-session-cancel-race/coverage.txt",
+      "bytes": 49410,
+      "sha256": "33d62f7c800a6eb062ad5fbd85819a0bfcaf15c2717adebd2908f7c35b5809f5"
+    },
+    {
+      "path": "Validation Evidence/2026-11-28-session-cancel-race/focused-closed-source.txt",
+      "bytes": 19632,
+      "sha256": "2ae59c87803edd0a6c641aa944a383364c841c84bc49ca4e2ad84ab404c3601c"
+    },
+    {
+      "path": "Validation Evidence/2026-11-28-session-cancel-race/focused-final.txt",
+      "bytes": 16875,
+      "sha256": "cf53cdf7648e3e6226d6e63953d0b87cd5d16c04eefbbd4a677ee3cced7fe6a7"
+    },
+    {
+      "path": "Validation Evidence/2026-11-28-session-cancel-race/focused-first.txt",
+      "bytes": 18530,
+      "sha256": "53c9b836aa557078ab061f76c69dc98d122e2e4d2d551f5d710e07a5700405b3"
+    },
+    {
+      "path": "Validation Evidence/2026-11-28-session-cancel-race/focused.txt",
+      "bytes": 16229,
+      "sha256": "6a86ec37bd13e1a6e44b899dddc486abc1b804c2ba2f5a42f9f70fed3421cdbe"
+    },
+    {
+      "path": "Validation Evidence/2026-11-28-session-cancel-race/lint-final.txt",
+      "bytes": 69,
+      "sha256": "c6b3446a873ec29d25179c417bf533683d776b14fa87ff68b770bcfa3112a94b"
+    },
+    {
+      "path": "Validation Evidence/2026-11-28-session-cancel-race/lint-first.txt",
+      "bytes": 3558,
+      "sha256": "0a4f29bd861454d15f950bd063bffab8d0e9fd0305179cb7a92a53e7365733b4"
+    },
+    {
+      "path": "Validation Evidence/2026-11-28-session-cancel-race/lint.txt",
+      "bytes": 69,
+      "sha256": "c6b3446a873ec29d25179c417bf533683d776b14fa87ff68b770bcfa3112a94b"
+    },
+    {
+      "path": "Validation Evidence/2026-11-28-session-cancel-race/native-baseline/result.json",
+      "bytes": 4763,
+      "sha256": "aa7455d61623adc350e9e90b431c1a684dc5faf5ccbc5868330dd1961e9421cf"
+    },
+    {
+      "path": "Validation Evidence/2026-11-28-session-cancel-race/native-baseline/trace.json",
+      "bytes": 147177,
+      "sha256": "db267e94b8c6a7a24a956ab3bafc8c25ecf77e23e7f3d4a22405f03fdc2c9f51"
+    },
+    {
+      "path": "Validation Evidence/2026-11-28-session-cancel-race/native-candidate.txt",
+      "bytes": 201,
+      "sha256": "6134d73e8a5e0b00a57b9112748ec75563885f00aa0c83c136ed4b29f2f5215c"
+    },
+    {
+      "path": "Validation Evidence/2026-11-28-session-cancel-race/native-candidate/result.json",
+      "bytes": 13775,
+      "sha256": "a489e82bbd6b9fb5085a7dfdf242bd9381979aee6b790efde8f9bc562dffaecf"
+    },
+    {
+      "path": "Validation Evidence/2026-11-28-session-cancel-race/native-candidate/trace.json",
+      "bytes": 619016,
+      "sha256": "c6b07f94deaea3fd3d108d74ac708fa9e5632c79459931f5dcae18ee3b6b5260"
+    },
+    {
+      "path": "Validation Evidence/2026-11-28-session-cancel-race/native-negative-stderr.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "Validation Evidence/2026-11-28-session-cancel-race/native-negative-stdout.txt",
+      "bytes": 287,
+      "sha256": "e0f4062ad63ef19f9a26924a565ce424261d8ac5d289fa0db7e26e1fb1b4aed3"
+    },
+    {
+      "path": "Validation Evidence/2026-11-28-session-cancel-race/native-negative-verification.json",
+      "bytes": 302,
+      "sha256": "0747a04e08e75aff4aa9d02895b7cce260a8427be5ba5541f32f7650149f37d9"
+    },
+    {
+      "path": "Validation Evidence/2026-11-28-session-cancel-race/native-negative.txt",
+      "bytes": 273,
+      "sha256": "dac6fee5504629c176f76984e03040eaac5ba6a6376aa9753647bcfa5e5fd160"
+    },
+    {
+      "path": "Validation Evidence/2026-11-28-session-cancel-race/native-negative/result.json",
+      "bytes": 13890,
+      "sha256": "a543468f1975a6635ef6b3f8356b338880108b2ea6f5a2d9253cbc93dedf2ba9"
+    },
+    {
+      "path": "Validation Evidence/2026-11-28-session-cancel-race/native-negative/trace.json",
+      "bytes": 633291,
+      "sha256": "30b823884e031b7d77049dc95f865dc1a92a6e77f18bb4cc2c62497fd32cc65c"
+    },
+    {
+      "path": "Validation Evidence/2026-11-28-session-cancel-race/native-race.mjs",
+      "bytes": 11796,
+      "sha256": "e1481dfba7d8770681deadd7068aee49d47721f01202979ec75b3457648764c4"
+    },
+    {
+      "path": "Validation Evidence/2026-11-28-session-cancel-race/native-runner-server-error.mjs.txt",
+      "bytes": 11765,
+      "sha256": "2633bf9c7be11ff2d3c72889bae45eb223731914def5b1c99bcbae5ba1867db5"
+    },
+    {
+      "path": "Validation Evidence/2026-11-28-session-cancel-race/no-skips.txt",
+      "bytes": 126,
+      "sha256": "ad3610f3461b3abebdd85bd73539540a508f4d493db8a966eb9391445d8c897b"
+    },
+    {
+      "path": "Validation Evidence/2026-11-28-session-cancel-race/npm-ci.txt",
+      "bytes": 425,
+      "sha256": "0cbd237f709534369dff051e58e4d77c3d403176b3fccb991f845d7c4a3d97f9"
+    },
+    {
+      "path": "Validation Evidence/2026-11-28-session-cancel-race/offline.txt",
+      "bytes": 733,
+      "sha256": "0d291072c4a843da88958b4fef3170f11e30dbb1133bba50eff7a330479b6488"
+    },
+    {
+      "path": "Validation Evidence/2026-11-28-session-cancel-race/original-inputs/judge-a-native-result.raw",
+      "bytes": 881,
+      "sha256": "5a64b225b5d88fb385e2056293678de61e51ac155db9f2f1a1029d0a2e1efac3"
+    },
+    {
+      "path": "Validation Evidence/2026-11-28-session-cancel-race/original-inputs/judge-a-native-runner.raw",
+      "bytes": 5941,
+      "sha256": "55eb7722959f7588cbfb186c59aed6600c80e6f0877a4e464f00e9f8fbe09b73"
+    },
+    {
+      "path": "Validation Evidence/2026-11-28-session-cancel-race/original-inputs/judge-a-unit.raw",
+      "bytes": 2733,
+      "sha256": "6c21e234df4a34bdcd679d448d4ed513a749ae91f6b22265ee63afe477ee06d2"
+    },
+    {
+      "path": "Validation Evidence/2026-11-28-session-cancel-race/original-inputs/provenance.json",
+      "bytes": 1012,
+      "sha256": "bb2690b4d0a9cba0e06d85d34d5aa1dbaabc26d56433797d7ee2c1a16afbd7d0"
+    },
+    {
+      "path": "Validation Evidence/2026-11-28-session-cancel-race/outbox-negative.txt",
+      "bytes": 445,
+      "sha256": "ea1ac407c88307ef6bb9d2b5eac0f91a208be7d5febba3efad9c11ede5bff39d"
+    },
+    {
+      "path": "Validation Evidence/2026-11-28-session-cancel-race/outbox-negative/capture-draft-cleanup.png",
+      "bytes": 225121,
+      "sha256": "6f41cc41a29d796db7289b34f82b7464ff6620b2c01ff5e0ef864685ee2e2cc3"
+    },
+    {
+      "path": "Validation Evidence/2026-11-28-session-cancel-race/outbox-negative/capture-lost-rpc.png",
+      "bytes": 182897,
+      "sha256": "7ba6e25cf5ef4dd7b196b87e14e5c0d6d247dcd36c8b0438077622ecc9b6ab97"
+    },
+    {
+      "path": "Validation Evidence/2026-11-28-session-cancel-race/outbox-negative/capture-offline.png",
+      "bytes": 174318,
+      "sha256": "a4da12afb4d69d5b2e1a8732da8335778abefd8e4d1d66b3ba57bd6862113c01"
+    },
+    {
+      "path": "Validation Evidence/2026-11-28-session-cancel-race/outbox-negative/capture-proven-abort-retained-draft.png",
+      "bytes": 198801,
+      "sha256": "dc83bca3a305d5334da2ba1dfb8d803c3562fdbfc3a71d71fb466c83f02e9bea"
+    },
+    {
+      "path": "Validation Evidence/2026-11-28-session-cancel-race/outbox-negative/capture-unknown-before-commit.png",
+      "bytes": 160755,
+      "sha256": "4aad95dbc75e2999c29259b14f114f96335d5de6ae3a30dda2bb86c72edde502"
+    },
+    {
+      "path": "Validation Evidence/2026-11-28-session-cancel-race/outbox-negative/capture-unknown-journal.png",
+      "bytes": 170546,
+      "sha256": "889cc08704ff3e12fa7afb14766a4c994e520e4e7076ec991700ddd9b5690133"
+    },
+    {
+      "path": "Validation Evidence/2026-11-28-session-cancel-race/outbox-negative/consumed-mirror-false-false.png",
+      "bytes": 205090,
+      "sha256": "26a06002e9acdbafd3898984ebbc0f6734f96941e53ed59b3fb17dfcea704d15"
+    },
+    {
+      "path": "Validation Evidence/2026-11-28-session-cancel-race/outbox-negative/consumed-mirror-false-true.png",
+      "bytes": 215333,
+      "sha256": "ee07f153d71708f91c79055647c065ed503f39bfe1d6bc7c28968ea79851c90d"
+    },
+    {
+      "path": "Validation Evidence/2026-11-28-session-cancel-race/outbox-negative/consumed-mirror-true-false.png",
+      "bytes": 218029,
+      "sha256": "10b550f4d7f73fe053a60e91608c4c2334d4428db3bea1251158f7e77961ca63"
+    },
+    {
+      "path": "Validation Evidence/2026-11-28-session-cancel-race/outbox-negative/consumed-mirror-true-true.png",
+      "bytes": 187843,
+      "sha256": "bb9d74c0845c356e49a3b2096800fa03e265961e9d56fd3b7155394c39bc62ec"
+    },
+    {
+      "path": "Validation Evidence/2026-11-28-session-cancel-race/outbox-negative/consumed-primary-false-false.png",
+      "bytes": 206881,
+      "sha256": "152ff0429020fd3d5c7c7817fd263e8c933b6bfca310d62665b04a67fa95f363"
+    },
+    {
+      "path": "Validation Evidence/2026-11-28-session-cancel-race/outbox-negative/consumed-primary-false-true.png",
+      "bytes": 210652,
+      "sha256": "e68b1f446d19f1999e2f2da27a9834b9ef879868d3c907be071f65aef11ce20d"
+    },
+    {
+      "path": "Validation Evidence/2026-11-28-session-cancel-race/outbox-negative/consumed-primary-true-false.png",
+      "bytes": 212254,
+      "sha256": "2932cbebd6c9bb15172323b36ce1aefc8d798814bed00412ac7f1a46b4c1c848"
+    },
+    {
+      "path": "Validation Evidence/2026-11-28-session-cancel-race/outbox-negative/consumed-primary-true-true.png",
+      "bytes": 203034,
+      "sha256": "ab9862d983235d14ca084a8c32b7d4feccff0b843121679217000ec9fac786fe"
+    },
+    {
+      "path": "Validation Evidence/2026-11-28-session-cancel-race/outbox-negative/negative-verification.json",
+      "bytes": 396,
+      "sha256": "7029e79200d31af60ed402e8422d5e4473f28d93220e98a06d56adfe3f80f171"
+    },
+    {
+      "path": "Validation Evidence/2026-11-28-session-cancel-race/outbox-negative/result.json",
+      "bytes": 142072,
+      "sha256": "bec3baa3f3f3e2533b0d3021c8ab9a7d29fd8f9c66a4f2bcc2a7e5cf3a92a37d"
+    },
+    {
+      "path": "Validation Evidence/2026-11-28-session-cancel-race/outbox-negative/stderr.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "Validation Evidence/2026-11-28-session-cancel-race/outbox-negative/stdout.txt",
+      "bytes": 168,
+      "sha256": "02439bee4d140979f5712d075eab491171293c15a79f68f81604cf64ffa65bf9"
+    },
+    {
+      "path": "Validation Evidence/2026-11-28-session-cancel-race/outbox-negative/trace.json",
+      "bytes": 16713350,
+      "sha256": "d5e4bb86db5791e36b8e023c2c53de9f01610061e4ddd5a134dc35792ee19c31"
+    },
+    {
+      "path": "Validation Evidence/2026-11-28-session-cancel-race/outbox-negative/weekly-advisory-cache-cold-memory.png",
+      "bytes": 157550,
+      "sha256": "bb5ab4e99c31088cdfd9479974e47f54baf1fd41ba925296f1203c75a4bf1459"
+    },
+    {
+      "path": "Validation Evidence/2026-11-28-session-cancel-race/outbox-positive.txt",
+      "bytes": 238,
+      "sha256": "b6b315ef01606026ae4d9f2904f9541716851d63510b217260199abc6e748ad5"
+    },
+    {
+      "path": "Validation Evidence/2026-11-28-session-cancel-race/outbox-positive/capture-draft-cleanup.png",
+      "bytes": 173382,
+      "sha256": "8a08ce21fe81baf346747f95f466bcaad8f0cc4cdc43c973fadcba4eeb104afa"
+    },
+    {
+      "path": "Validation Evidence/2026-11-28-session-cancel-race/outbox-positive/capture-lost-rpc.png",
+      "bytes": 187132,
+      "sha256": "154c72d0b860fa3fbd5fa29b37b5536e76631186b5d4220b2bfe041362c28d88"
+    },
+    {
+      "path": "Validation Evidence/2026-11-28-session-cancel-race/outbox-positive/capture-offline.png",
+      "bytes": 173807,
+      "sha256": "14466edbb2e1a0aabaa3de06e2b28daca0007f286c153ac4d9f678c63cb8d9d1"
+    },
+    {
+      "path": "Validation Evidence/2026-11-28-session-cancel-race/outbox-positive/capture-proven-abort-retained-draft.png",
+      "bytes": 198399,
+      "sha256": "0fef1b9d3068be1fc3750fc6dab72ac92beb32462db5414d29fa7cd70f1b01bc"
+    },
+    {
+      "path": "Validation Evidence/2026-11-28-session-cancel-race/outbox-positive/capture-unknown-before-commit.png",
+      "bytes": 174222,
+      "sha256": "5d06a610d48cba4e096228f6d2934ef34e97cdddc24d3d55972ca1c7c371d898"
+    },
+    {
+      "path": "Validation Evidence/2026-11-28-session-cancel-race/outbox-positive/capture-unknown-journal.png",
+      "bytes": 175270,
+      "sha256": "9e81a264069d94bf510f5a6cadefde7a8f69a1da7e59dc35155ab5be2bf36224"
+    },
+    {
+      "path": "Validation Evidence/2026-11-28-session-cancel-race/outbox-positive/consumed-mirror-false-false.png",
+      "bytes": 211575,
+      "sha256": "b96674670fb289697ff85dc93ebbde2c025faec53e2c600a8aae5927a1a68d62"
+    },
+    {
+      "path": "Validation Evidence/2026-11-28-session-cancel-race/outbox-positive/consumed-mirror-false-true.png",
+      "bytes": 213470,
+      "sha256": "a5c7cd2c016687c74d97c363f4a9b82ca03ee819d7ce6a49f50b895814de0e35"
+    },
+    {
+      "path": "Validation Evidence/2026-11-28-session-cancel-race/outbox-positive/consumed-mirror-true-false.png",
+      "bytes": 212230,
+      "sha256": "78e640e7ce56a0d22afeba86f7dad2d283baf5aae8d8ce56a274bf41a305d919"
+    },
+    {
+      "path": "Validation Evidence/2026-11-28-session-cancel-race/outbox-positive/consumed-mirror-true-true.png",
+      "bytes": 199495,
+      "sha256": "4b92584cf216025c3f28724de01cc1a3af312c57e9dbe04c14272e126644b084"
+    },
+    {
+      "path": "Validation Evidence/2026-11-28-session-cancel-race/outbox-positive/consumed-primary-false-false.png",
+      "bytes": 217787,
+      "sha256": "dc124adcc5c5a86f77c0799928eae963e2ea8ab88e8569aa4b3cbbabeb9b334f"
+    },
+    {
+      "path": "Validation Evidence/2026-11-28-session-cancel-race/outbox-positive/consumed-primary-false-true.png",
+      "bytes": 210556,
+      "sha256": "911980f80f6f11f9ccf3e373700246581737b9d73aab4c4e56bf22c33921d865"
+    },
+    {
+      "path": "Validation Evidence/2026-11-28-session-cancel-race/outbox-positive/consumed-primary-true-false.png",
+      "bytes": 213870,
+      "sha256": "9128ff9c83f92bd0055fa93d549c8e97146229730ab3c4abaf337b011dca0472"
+    },
+    {
+      "path": "Validation Evidence/2026-11-28-session-cancel-race/outbox-positive/consumed-primary-true-true.png",
+      "bytes": 206418,
+      "sha256": "e5b1f1c1aafa849c4fa27261f40f79478a5cf542cd05b61e6dee3415327c6868"
+    },
+    {
+      "path": "Validation Evidence/2026-11-28-session-cancel-race/outbox-positive/result.json",
+      "bytes": 141655,
+      "sha256": "e1cebad9d4d743e6958cc601383e5576ef8d1d6e325ed89c99efc9746ec5f8b1"
+    },
+    {
+      "path": "Validation Evidence/2026-11-28-session-cancel-race/outbox-positive/trace.json",
+      "bytes": 16920379,
+      "sha256": "835034e8518a31d52d9600db6389cc2b126eaa538073afd42bd356f4e1df5123"
+    },
+    {
+      "path": "Validation Evidence/2026-11-28-session-cancel-race/outbox-positive/weekly-advisory-cache-cold-memory.png",
+      "bytes": 174679,
+      "sha256": "8b31de7fe6fd401faf00fef27f3fd5096d47785340455ef16f944f239eac7133"
+    },
+    {
+      "path": "Validation Evidence/2026-11-28-session-cancel-race/release-check.txt",
+      "bytes": 211,
+      "sha256": "a0246d07fce78ec5cbd914ac399843354442068cc1162e8c5b1234df10dc864b"
+    },
+    {
+      "path": "Validation Evidence/2026-11-28-session-cancel-race/release-write.txt",
+      "bytes": 143,
+      "sha256": "5a3e36625fcf408db76536b28901424ac290d66d2408f56713db5b39e13e64ac"
+    },
+    {
+      "path": "Validation Evidence/2026-11-28-session-cancel-race/seal-evidence.mjs",
+      "bytes": 4781,
+      "sha256": "eaa1716c12561f687d5f83e2c7d5522eac0b55f54bc8f8acc5cef597d04b9f3a"
+    },
+    {
+      "path": "Validation Evidence/2026-11-28-session-cancel-race/upgrade.txt",
+      "bytes": 749,
+      "sha256": "b36d4cc88c743eb8643eaa300d07b4eff4d171c6067e8635d5bc8639b8f42901"
+    },
+    {
+      "path": "Validation Evidence/2026-11-28-session-cancel-race/upgrade/desktop.png",
+      "bytes": 18104,
+      "sha256": "b8c2ee61294b523ccdd2043d7c97307b9972844cbd2fc6fc321f8e31a9914abf"
+    },
+    {
+      "path": "Validation Evidence/2026-11-28-session-cancel-race/upgrade/evidence.json",
+      "bytes": 88157,
+      "sha256": "3d8b33e205867e85e9f2d0b53a1136f7305310487952d28e06eedfe5befc8a48"
+    },
+    {
+      "path": "Validation Evidence/2026-11-28-session-cancel-race/upgrade/mobile.png",
+      "bytes": 14241,
+      "sha256": "54607b00795dee2b1b9de482c00f4813f810497fe158e5d017aab5745addf630"
+    },
+    {
+      "path": "Validation Evidence/2026-11-28-session-cancel-race/upgrade/trace.json",
+      "bytes": 115157,
+      "sha256": "c9bf1816e8b4766534044befa0f57a586085bca2ac8a8858cd828027356bec46"
+    },
+    {
+      "path": "Validation Evidence/2026-11-28-session-cancel-race/upgrade/update-available.png",
+      "bytes": 20517,
+      "sha256": "6d21c2787bc74aae8ed95ca3d8b29dffac978a9608944cb0818c4792f947793e"
+    },
+    {
+      "path": "Validation Evidence/2026-11-28-session-cancel-race/verify-native-negative.mjs",
+      "bytes": 2079,
+      "sha256": "996fac0818da19f92ebc006b06d46eafb61e1f772a467ec5b7c75fbf1895f7f4"
+    }
+  ]
+}

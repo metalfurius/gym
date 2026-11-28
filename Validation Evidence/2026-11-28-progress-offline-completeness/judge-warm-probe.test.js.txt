@@ -1,0 +1,172 @@
+import { __setMockQueryResultHandler, __resetMockFirestoreBehavior } from '../mocks/firebase-firestore.js';
+import { beginAccountSession } from '../../js/utils/account-scope.js';
+import { setCalendarClock } from '../../js/utils/calendar-clock.js';
+import { describe, it, expect, beforeEach, afterEach, jest } from '@jest/globals';
+import { MockTimestamp, __firestoreState, __resetMockFirebase } from '../mocks/firebase-state.js';
+
+const mockClearByPrefix = jest.fn(() => Promise.resolve());
+const mockGetEntry = jest.fn();
+const mockSet = jest.fn();
+const mockIsFresh = jest.fn();
+const mockTrackRead = jest.fn();
+const mockSerializeSessionsForCache = jest.fn(sessions => sessions);
+const mockDeserializeSessionsFromCache = jest.fn(sessions => sessions);
+const mockGetCurrentUser = jest.fn();
+
+const progressElements = {
+    exerciseSelect: null,
+    metricSelect: null,
+    periodSelect: null,
+    loadingSpinner: null,
+    chartContainer: null,
+    chart: null,
+    statsContainer: null,
+    bestRecord: null,
+    totalProgress: null,
+    sessionCount: null,
+    trendIndicator: null,
+    noDataMessage: null,
+};
+
+jest.unstable_mockModule('../../js/ui.js', () => ({
+    progressElements,
+}));
+
+jest.unstable_mockModule('../../js/utils/logger.js', () => ({
+    logger: {
+        info: jest.fn(),
+        warn: jest.fn(),
+        error: jest.fn(),
+    },
+}));
+
+jest.unstable_mockModule('../../js/utils/local-first-cache.js', () => ({
+    localFirstCache: {
+        clearByPrefix: mockClearByPrefix,
+        remove: mockClearByPrefix,
+        getEntry: mockGetEntry,
+        set: mockSet,
+        isFresh: mockIsFresh,
+    },
+}));
+
+jest.unstable_mockModule('../../js/utils/firebase-usage-tracker.js', () => ({
+    firebaseUsageTracker: {
+        trackRead: mockTrackRead,
+    },
+}));
+
+jest.unstable_mockModule('../../js/utils/firestore-serialization.js', () => ({
+    serializeSessionsForCache: mockSerializeSessionsForCache,
+    deserializeSessionsFromCache: mockDeserializeSessionsFromCache,
+}));
+
+jest.unstable_mockModule('../../js/auth.js', () => ({
+    getCurrentUser: mockGetCurrentUser,
+}));
+
+jest.unstable_mockModule('../../js/utils/auth-state.js', () => ({
+    getCurrentUser: mockGetCurrentUser,
+}));
+
+jest.unstable_mockModule('../../js/firebase-config.js', () => ({
+    db: { __isMockDb: true },
+}));
+
+const progressModule = await import(process.env.GYM_SYNC_PROGRESS_MODULE || '../../js/progress.js');
+
+const {
+    loadExerciseList,
+    updateChart,
+    handleExerciseChange,
+    invalidateProgressCache,
+    clearExerciseCache,
+    resetProgressView,
+} = progressModule;
+
+function setupProgressDom() {
+    document.body.innerHTML = `
+        <select id="exercise-select"></select>
+        <select id="metric-select"><option value="weight">weight</option><option value="reps">reps</option></select>
+        <select id="period-select">
+            <option value="3m">3m</option>
+            <option value="6m">6m</option>
+            <option value="1y">1y</option>
+            <option value="all">all</option>
+        </select>
+        <div id="progress-loading" class="hidden"></div>
+        <div id="progress-chart-container" class="hidden"></div>
+        <canvas id="progress-chart"></canvas>
+        <div id="progress-stats" class="hidden"></div>
+        <div id="best-record"></div>
+        <div id="total-progress"></div>
+        <div id="session-count"></div>
+        <div id="trend-indicator"></div>
+        <div id="progress-no-data" class="hidden"></div>
+    `;
+
+    progressElements.exerciseSelect = document.getElementById('exercise-select');
+    progressElements.metricSelect = document.getElementById('metric-select');
+    progressElements.periodSelect = document.getElementById('period-select');
+    progressElements.loadingSpinner = document.getElementById('progress-loading');
+    progressElements.chartContainer = document.getElementById('progress-chart-container');
+    progressElements.chart = document.getElementById('progress-chart');
+    progressElements.statsContainer = document.getElementById('progress-stats');
+    progressElements.bestRecord = document.getElementById('best-record');
+    progressElements.totalProgress = document.getElementById('total-progress');
+    progressElements.sessionCount = document.getElementById('session-count');
+    progressElements.trendIndicator = document.getElementById('trend-indicator');
+    progressElements.noDataMessage = document.getElementById('progress-no-data');
+    progressElements.chart.getContext = jest.fn(() => ({}));
+}
+
+function buildSessionHistory(weights, exerciseName = 'Bench Press') {
+    return weights.map((weight, idx) => ({
+        id: `${exerciseName}-session-${idx + 1}`,
+        fecha: {
+            toDate: () => new Date(`2026-03-0${idx + 1}T08:00:00.000Z`),
+        },
+        ejercicios: [
+            {
+                nombreEjercicio: exerciseName,
+                tipoEjercicio: 'strength',
+                modoEjecucion: 'two_hand',
+                tipoCarga: 'external',
+                sets: [{ peso: weight, reps: 8 }],
+            },
+        ],
+    }));
+}
+
+
+describe('acceptance B warm Progress completeness', () => {
+    beforeEach(() => {
+        jest.clearAllMocks(); setupProgressDom();
+        mockGetCurrentUser.mockReturnValue({uid:'acceptance-B'}); beginAccountSession('acceptance-B');
+        setCalendarClock(()=>'2026-03-20T12:00:00Z');
+        Object.defineProperty(navigator,'onLine',{configurable:true,value:true});
+        mockIsFresh.mockReturnValue(true); mockSet.mockResolvedValue(undefined);
+        mockGetEntry.mockResolvedValue({value:buildSessionHistory([50,60,70]),metadata:{complete:true}});
+        global.Chart=jest.fn(()=>({destroy:jest.fn()}));
+        invalidateProgressCache('acceptance-B',{durable:false});
+        const status=document.createElement('p'); status.id='progress-data-status'; document.body.appendChild(status);
+        progressElements.periodSelect.value='all'; progressElements.metricSelect.value='weight';
+    });
+    afterEach(()=>setCalendarClock());
+    it('marks the warm exercise-list snapshot limited after going offline',async()=>{
+        await loadExerciseList();
+        expect(document.getElementById('progress-data-status').classList.contains('hidden')).toBe(true);
+        Object.defineProperty(navigator,'onLine',{configurable:true,value:false});
+        await loadExerciseList();
+        expect(document.getElementById('progress-data-status').classList.contains('hidden')).toBe(false);
+        expect(progressElements.periodSelect.querySelector('option[value="all"]').textContent).toBe('Historial disponible');
+    });
+    it('marks the warm chart snapshot limited after going offline',async()=>{
+        progressElements.exerciseSelect.innerHTML='<option value="Bench%20Press::mode=two_hand::load=external">Bench</option>';
+        await updateChart();
+        expect(document.getElementById('progress-data-status').classList.contains('hidden')).toBe(true);
+        Object.defineProperty(navigator,'onLine',{configurable:true,value:false});
+        await updateChart();
+        expect(document.getElementById('progress-data-status').classList.contains('hidden')).toBe(false);
+    });
+});

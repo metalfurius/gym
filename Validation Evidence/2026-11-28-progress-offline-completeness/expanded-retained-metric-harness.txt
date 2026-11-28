@@ -1,0 +1,577 @@
+
+> my-workout-tracker@1.0.2 test
+> node --experimental-vm-modules node_modules/jest/bin/jest.js --runInBand --runTestsByPath tests/integration/progress-connectivity.test.js --json --outputFile=Validation Evidence/2026-11-28-progress-offline-completeness/expanded-distinct-date-results.json
+
+(node:11000) ExperimentalWarning: VM Modules is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+  console.log
+    [INFO] User logged out
+
+      at Object.info (js/utils/logger.js:63:25)
+
+  console.log
+    [DEBUG] EventManager: Cleaned up 3 listeners for view progress
+
+      at Object.debug (js/utils/logger.js:53:25)
+
+  console.log
+    [DEBUG] Cleaned up listeners for view: progress
+
+      at Object.debug (js/utils/logger.js:53:25)
+
+  console.log
+    [INFO] App is now online
+
+      at Object.info (js/utils/logger.js:63:25)
+
+  console.log
+    [INFO] User logged in: offline-warm-en@example.test
+
+      at Object.info (js/utils/logger.js:63:25)
+
+  console.log
+    [INFO] Queued operation: Routines cannot be loaded while offline. We will retry when connection is back.
+
+      at Object.info (js/utils/logger.js:63:25)
+
+  console.log
+    [INFO] 🧹 Exercise cache cleared - will rebuild on next use
+
+      at Object.info (js/utils/logger.js:63:25)
+
+  console.log
+    [INFO] Progress view initialized
+
+      at Object.info (js/utils/logger.js:63:25)
+
+  console.log
+    [DEBUG] Cleaned up listeners for view: auth
+
+      at Object.debug (js/utils/logger.js:53:25)
+
+  console.log
+    [DEBUG] EventManager: Cleaned up 4 listeners for view dashboard
+
+      at Object.debug (js/utils/logger.js:53:25)
+
+  console.log
+    [DEBUG] Calendar DOM references refreshed
+
+      at Object.debug (js/utils/logger.js:53:25)
+
+  console.log
+    [DEBUG] EventManager: Added change listener for view dashboard
+
+      at Object.debug (js/utils/logger.js:53:25)
+
+  console.log
+    [DEBUG] EventManager: Added click listener for view dashboard
+
+      at Object.debug (js/utils/logger.js:53:25)
+
+  console.log
+    [DEBUG] EventManager: Added click listener for view dashboard
+
+      at Object.debug (js/utils/logger.js:53:25)
+
+  console.log
+    [DEBUG] EventManager: Added submit listener for view dashboard
+
+      at Object.debug (js/utils/logger.js:53:25)
+
+  console.log
+    [DEBUG] EventManager: Cleaned up 4 listeners for view dashboard
+
+      at Object.debug (js/utils/logger.js:53:25)
+
+  console.log
+    [DEBUG] Cleaned up listeners for view: dashboard
+
+      at Object.debug (js/utils/logger.js:53:25)
+
+  console.log
+    [DEBUG] EventManager: Added change listener for view progress
+
+      at Object.debug (js/utils/logger.js:53:25)
+
+  console.log
+    [DEBUG] EventManager: Added change listener for view progress
+
+      at Object.debug (js/utils/logger.js:53:25)
+
+  console.log
+    [DEBUG] EventManager: Added change listener for view progress
+
+      at Object.debug (js/utils/logger.js:53:25)
+
+  console.log
+    [INFO] Analytical history: Loading Bench data from bounded sessions
+
+      at Object.info (js/utils/logger.js:63:25)
+
+  console.warn
+    [WARN] App is now offline
+
+      71 |         warn: (...args) => {
+      72 |             if (getLevel() <= LOG_LEVELS.WARN) {
+    > 73 |                 console.warn('[WARN]', ...args);
+         |                         ^
+      74 |             }
+      75 |         },
+      76 |
+
+      at Object.warn (js/utils/logger.js:73:25)
+      at OfflineManager.handleOffline (js/utils/offline-manager.js:494:16)
+      at offlineHandler (js/utils/offline-manager.js:118:42)
+      at callTheUserObjectsOperation (node_modules/jsdom/lib/jsdom/living/generated/EventListener.js:26:30)
+      at innerInvokeEventListeners (node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:350:25)
+      at invokeEventListeners (node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:286:3)
+      at EventTargetImpl._dispatch (node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:233:9)
+      at EventTargetImpl.dispatchEvent (node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:104:17)
+      at dispatchEvent (node_modules/jsdom/lib/jsdom/living/generated/EventTarget.js:241:34)
+      at setOnline (tests/integration/progress-connectivity.test.js:15:26)
+      at tests/integration/progress-connectivity.test.js:84:9
+
+  console.log
+    [DEBUG] EventManager: Cleaned up 3 listeners for view progress
+
+      at Object.debug (js/utils/logger.js:53:25)
+
+  console.log
+    [DEBUG] Cleaned up listeners for view: progress
+
+      at Object.debug (js/utils/logger.js:53:25)
+
+  console.log
+    [DEBUG] Calendar DOM references refreshed
+
+      at Object.debug (js/utils/logger.js:53:25)
+
+  console.log
+    [DEBUG] EventManager: Added change listener for view dashboard
+
+      at Object.debug (js/utils/logger.js:53:25)
+
+  console.log
+    [DEBUG] EventManager: Added click listener for view dashboard
+
+      at Object.debug (js/utils/logger.js:53:25)
+
+  console.log
+    [DEBUG] EventManager: Added click listener for view dashboard
+
+      at Object.debug (js/utils/logger.js:53:25)
+
+  console.log
+    [DEBUG] EventManager: Added submit listener for view dashboard
+
+      at Object.debug (js/utils/logger.js:53:25)
+
+  console.log
+    [DEBUG] EventManager: Added change listener for view progress
+
+      at Object.debug (js/utils/logger.js:53:25)
+
+  console.log
+    [DEBUG] EventManager: Added change listener for view progress
+
+      at Object.debug (js/utils/logger.js:53:25)
+
+  console.log
+    [DEBUG] EventManager: Added change listener for view progress
+
+      at Object.debug (js/utils/logger.js:53:25)
+
+  console.log
+    [INFO] User logged out
+
+      at Object.info (js/utils/logger.js:63:25)
+
+  console.log
+    [DEBUG] EventManager: Cleaned up 3 listeners for view progress
+
+      at Object.debug (js/utils/logger.js:53:25)
+
+  console.log
+    [DEBUG] Cleaned up listeners for view: progress
+
+      at Object.debug (js/utils/logger.js:53:25)
+
+  console.log
+    [INFO] App is now online
+
+      at Object.info (js/utils/logger.js:63:25)
+
+  console.log
+    [INFO] User logged in: chart-offline-before-event@example.test
+
+      at Object.info (js/utils/logger.js:63:25)
+
+  console.log
+    [INFO] Queued operation: No se pueden cargar las rutinas sin conexión. Se reintentará cuando vuelvas a estar en línea.
+
+      at Object.info (js/utils/logger.js:63:25)
+
+  console.log
+    [INFO] 🧹 Exercise cache cleared - will rebuild on next use
+
+      at Object.info (js/utils/logger.js:63:25)
+
+  console.log
+    [INFO] Progress view initialized
+
+      at Object.info (js/utils/logger.js:63:25)
+
+  console.log
+    [DEBUG] Cleaned up listeners for view: auth
+
+      at Object.debug (js/utils/logger.js:53:25)
+
+  console.log
+    [DEBUG] EventManager: Cleaned up 4 listeners for view dashboard
+
+      at Object.debug (js/utils/logger.js:53:25)
+
+  console.log
+    [DEBUG] Calendar DOM references refreshed
+
+      at Object.debug (js/utils/logger.js:53:25)
+
+  console.log
+    [DEBUG] EventManager: Added change listener for view dashboard
+
+      at Object.debug (js/utils/logger.js:53:25)
+
+  console.log
+    [DEBUG] EventManager: Added click listener for view dashboard
+
+      at Object.debug (js/utils/logger.js:53:25)
+
+  console.log
+    [DEBUG] EventManager: Added click listener for view dashboard
+
+      at Object.debug (js/utils/logger.js:53:25)
+
+  console.log
+    [DEBUG] EventManager: Added submit listener for view dashboard
+
+      at Object.debug (js/utils/logger.js:53:25)
+
+  console.log
+    [DEBUG] EventManager: Cleaned up 4 listeners for view dashboard
+
+      at Object.debug (js/utils/logger.js:53:25)
+
+  console.log
+    [DEBUG] Cleaned up listeners for view: dashboard
+
+      at Object.debug (js/utils/logger.js:53:25)
+
+  console.log
+    [DEBUG] EventManager: Added change listener for view progress
+
+      at Object.debug (js/utils/logger.js:53:25)
+
+  console.log
+    [DEBUG] EventManager: Added change listener for view progress
+
+      at Object.debug (js/utils/logger.js:53:25)
+
+  console.log
+    [DEBUG] EventManager: Added change listener for view progress
+
+      at Object.debug (js/utils/logger.js:53:25)
+
+  console.log
+    [INFO] Analytical history: Loading Bench data from bounded sessions
+
+      at Object.info (js/utils/logger.js:63:25)
+
+  console.log
+    [INFO] User logged out
+
+      at Object.info (js/utils/logger.js:63:25)
+
+  console.log
+    [DEBUG] EventManager: Cleaned up 3 listeners for view progress
+
+      at Object.debug (js/utils/logger.js:53:25)
+
+  console.log
+    [DEBUG] Cleaned up listeners for view: progress
+
+      at Object.debug (js/utils/logger.js:53:25)
+
+  console.log
+    [INFO] App is now online
+
+      at Object.info (js/utils/logger.js:63:25)
+
+  console.log
+    [INFO] User logged in: progress-reconnect-refresh@example.test
+
+      at Object.info (js/utils/logger.js:63:25)
+
+  console.log
+    [INFO] Queued operation: No se pueden cargar las rutinas sin conexión. Se reintentará cuando vuelvas a estar en línea.
+
+      at Object.info (js/utils/logger.js:63:25)
+
+  console.log
+    [INFO] 🧹 Exercise cache cleared - will rebuild on next use
+
+      at Object.info (js/utils/logger.js:63:25)
+
+  console.log
+    [INFO] Progress view initialized
+
+      at Object.info (js/utils/logger.js:63:25)
+
+  console.log
+    [DEBUG] Cleaned up listeners for view: auth
+
+      at Object.debug (js/utils/logger.js:53:25)
+
+  console.log
+    [DEBUG] Calendar DOM references refreshed
+
+      at Object.debug (js/utils/logger.js:53:25)
+
+  console.log
+    [DEBUG] EventManager: Added change listener for view dashboard
+
+      at Object.debug (js/utils/logger.js:53:25)
+
+  console.log
+    [DEBUG] EventManager: Added click listener for view dashboard
+
+      at Object.debug (js/utils/logger.js:53:25)
+
+  console.log
+    [DEBUG] EventManager: Added click listener for view dashboard
+
+      at Object.debug (js/utils/logger.js:53:25)
+
+  console.log
+    [DEBUG] EventManager: Added submit listener for view dashboard
+
+      at Object.debug (js/utils/logger.js:53:25)
+
+  console.log
+    [DEBUG] EventManager: Cleaned up 4 listeners for view dashboard
+
+      at Object.debug (js/utils/logger.js:53:25)
+
+  console.log
+    [DEBUG] Cleaned up listeners for view: dashboard
+
+      at Object.debug (js/utils/logger.js:53:25)
+
+  console.log
+    [DEBUG] EventManager: Added change listener for view progress
+
+      at Object.debug (js/utils/logger.js:53:25)
+
+  console.log
+    [DEBUG] EventManager: Added change listener for view progress
+
+      at Object.debug (js/utils/logger.js:53:25)
+
+  console.log
+    [DEBUG] EventManager: Added change listener for view progress
+
+      at Object.debug (js/utils/logger.js:53:25)
+
+  console.log
+    [INFO] Analytical history: Loading Bench data from bounded sessions
+
+      at Object.info (js/utils/logger.js:63:25)
+
+  console.log
+    [INFO] User logged out
+
+      at Object.info (js/utils/logger.js:63:25)
+
+  console.log
+    [DEBUG] EventManager: Cleaned up 3 listeners for view progress
+
+      at Object.debug (js/utils/logger.js:53:25)
+
+  console.log
+    [DEBUG] Cleaned up listeners for view: progress
+
+      at Object.debug (js/utils/logger.js:53:25)
+
+  console.log
+    [INFO] App is now online
+
+      at Object.info (js/utils/logger.js:63:25)
+
+  console.log
+    [INFO] User logged in: progress-offline-owner-A@example.test
+
+      at Object.info (js/utils/logger.js:63:25)
+
+  console.log
+    [INFO] Queued operation: No se pueden cargar las rutinas sin conexión. Se reintentará cuando vuelvas a estar en línea.
+
+      at Object.info (js/utils/logger.js:63:25)
+
+  console.log
+    [INFO] 🧹 Exercise cache cleared - will rebuild on next use
+
+      at Object.info (js/utils/logger.js:63:25)
+
+  console.log
+    [INFO] Progress view initialized
+
+      at Object.info (js/utils/logger.js:63:25)
+
+  console.log
+    [DEBUG] Cleaned up listeners for view: auth
+
+      at Object.debug (js/utils/logger.js:53:25)
+
+  console.log
+    [DEBUG] Calendar DOM references refreshed
+
+      at Object.debug (js/utils/logger.js:53:25)
+
+  console.log
+    [DEBUG] EventManager: Added change listener for view dashboard
+
+      at Object.debug (js/utils/logger.js:53:25)
+
+  console.log
+    [DEBUG] EventManager: Added click listener for view dashboard
+
+      at Object.debug (js/utils/logger.js:53:25)
+
+  console.log
+    [DEBUG] EventManager: Added click listener for view dashboard
+
+      at Object.debug (js/utils/logger.js:53:25)
+
+  console.log
+    [DEBUG] EventManager: Added submit listener for view dashboard
+
+      at Object.debug (js/utils/logger.js:53:25)
+
+  console.log
+    [DEBUG] EventManager: Cleaned up 4 listeners for view dashboard
+
+      at Object.debug (js/utils/logger.js:53:25)
+
+  console.log
+    [DEBUG] Cleaned up listeners for view: dashboard
+
+      at Object.debug (js/utils/logger.js:53:25)
+
+  console.log
+    [DEBUG] EventManager: Added change listener for view progress
+
+      at Object.debug (js/utils/logger.js:53:25)
+
+  console.log
+    [DEBUG] EventManager: Added change listener for view progress
+
+      at Object.debug (js/utils/logger.js:53:25)
+
+  console.log
+    [DEBUG] EventManager: Added change listener for view progress
+
+      at Object.debug (js/utils/logger.js:53:25)
+
+  console.log
+    [INFO] Analytical history: Loading Bench data from bounded sessions
+
+      at Object.info (js/utils/logger.js:63:25)
+
+  console.log
+    [INFO] User logged out
+
+      at Object.info (js/utils/logger.js:63:25)
+
+  console.log
+    [DEBUG] EventManager: Cleaned up 3 listeners for view progress
+
+      at Object.debug (js/utils/logger.js:53:25)
+
+  console.log
+    [DEBUG] Cleaned up listeners for view: progress
+
+      at Object.debug (js/utils/logger.js:53:25)
+
+  console.log
+    [INFO] App is now online
+
+      at Object.info (js/utils/logger.js:63:25)
+
+FAIL tests/integration/progress-connectivity.test.js
+  Progress connectivity presentation through the real application
+    √ keeps warm data but immediately marks it limited offline, including cached navigation and language changes (es) (373 ms)
+    √ keeps warm data but immediately marks it limited offline, including cached navigation and language changes (en) (310 ms)
+    √ rechecks connection on a chart-memory hit even before a connectivity event is delivered (171 ms)
+    × retains the limited state on reconnection until a refreshed server history has replaced it (157 ms)
+    × does not present another account's warm rows or completeness after an offline account switch (187 ms)
+
+  ● Progress connectivity presentation through the real application › retains the limited state on reconnection until a refreshed server history has replaced it
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 3
+    + Received  + 3
+
+      Array [
+    -   "50.5",
+    -   "51.5",
+    -   "52.5",
+    +   "8",
+    +   "8",
+    +   "8",
+      ]
+
+      55 |     expect(status().classList.contains('hidden')).toBe(true);
+      56 |     expect(periodOption().textContent).toBe(language === 'es' ? 'Todo el historial' : 'All history');
+    > 57 |     expect(tableValues()).toEqual(['50.5', '51.5', '52.5']);
+         |                           ^
+      58 | }
+      59 |
+      60 | describe('Progress connectivity presentation through the real application', () => {
+
+      at warmProgress (tests/integration/progress-connectivity.test.js:57:27)
+      at Object.<anonymous> (tests/integration/progress-connectivity.test.js:120:9)
+
+  ● Progress connectivity presentation through the real application › does not present another account's warm rows or completeness after an offline account switch
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 3
+    + Received  + 3
+
+      Array [
+    -   "50.5",
+    -   "51.5",
+    -   "52.5",
+    +   "8",
+    +   "8",
+    +   "8",
+      ]
+
+      55 |     expect(status().classList.contains('hidden')).toBe(true);
+      56 |     expect(periodOption().textContent).toBe(language === 'es' ? 'Todo el historial' : 'All history');
+    > 57 |     expect(tableValues()).toEqual(['50.5', '51.5', '52.5']);
+         |                           ^
+      58 | }
+      59 |
+      60 | describe('Progress connectivity presentation through the real application', () => {
+
+      at warmProgress (tests/integration/progress-connectivity.test.js:57:27)
+      at Object.<anonymous> (tests/integration/progress-connectivity.test.js:137:9)
+
+Test Suites: 1 failed, 1 total
+Tests:       2 failed, 3 passed, 5 total
+Snapshots:   0 total
+Time:        2.875 s
+Ran all test suites within paths "tests/integration/progress-connectivity.test.js".
+Test results written to: Validation Evidence\2026-11-28-progress-offline-completeness\expanded-distinct-date-results.json

@@ -1,0 +1,31 @@
+
+> my-workout-tracker@1.0.2 test
+> node --experimental-vm-modules node_modules/jest/bin/jest.js --runInBand tests/unit/rejected-session-proofs.test.js tests/integration/rejected-session-barriers.test.js --silent
+
+(node:13396) ExperimentalWarning: VM Modules is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+FAIL tests/unit/rejected-session-proofs.test.js
+  ● invocation-bound session rejection proof › does not certify a permission-shaped metrics error after SDK success and recovers by the exact receipt
+
+    expect(received).rejects.toMatchObject()
+
+    Received promise resolved instead of rejected
+    Resolved to value: {"changed": false, "invalidationVerified": true, "sessionId": "metrics"}
+
+      101 |     it('does not certify a permission-shaped metrics error after SDK success and recovers by the exact receipt', async () => {
+      102 |         const q = manager(); jest.spyOn(firebaseUsageTracker, 'trackWrite').mockImplementationOnce(() => { throw denied(); });
+    > 103 |         await expect(execute(q, 'metrics')).rejects.toMatchObject({ code: 'sync/queued' });
+          |               ^
+      104 |         expect(counter()).toBe(1); expect(await pending()).toHaveLength(4);
+      105 |         jest.restoreAllMocks(); expect(await recoverSessionInvalidations({}, 'A')).toBe(4);
+      106 |         await q.processPendingOperations(); expect(counter()).toBe(1); expect(q.getPendingCount()).toBe(0);
+
+      at expect (node_modules/expect/build/index.js:2116:15)
+      at Object.<anonymous> (tests/unit/rejected-session-proofs.test.js:103:15)
+
+PASS tests/integration/rejected-session-barriers.test.js
+
+Test Suites: 1 failed, 1 passed, 2 total
+Tests:       1 failed, 12 passed, 13 total
+Snapshots:   0 total
+Time:        2.386 s

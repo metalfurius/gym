@@ -1,0 +1,33 @@
+
+> my-workout-tracker@1.0.2 test
+> node --experimental-vm-modules node_modules/jest/bin/jest.js --runInBand --runTestsByPath tests/integration/progress-connectivity.test.js --json --outputFile=Validation Evidence/2026-11-28-progress-offline-completeness/baseline-results.json
+
+(node:18668) ExperimentalWarning: VM Modules is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+FAIL tests/integration/progress-connectivity.test.js
+  acceptance B actual app warm offline completeness
+    × changes complete-history presentation on public offline navigation (278 ms)
+
+  ● acceptance B actual app warm offline completeness › changes complete-history presentation on public offline navigation
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: false
+    Received: true
+
+      47 |   Object.defineProperty(navigator,'onLine',{configurable:true,value:false});window.dispatchEvent(new Event('offline'));
+      48 |   document.getElementById('nav-dashboard').click();document.getElementById('nav-progress').click();await waitForUi(150);
+    > 49 |   expect(document.getElementById('progress-data-status').classList.contains('hidden')).toBe(false);
+         |                                                                                        ^
+      50 |   expect(document.querySelector('#period-select option[value="all"]').textContent).toBe('Historial disponible');
+      51 |  });
+      52 | });
+
+      at Object.<anonymous> (tests/integration/progress-connectivity.test.js:49:88)
+
+Test Suites: 1 failed, 1 total
+Tests:       1 failed, 1 total
+Snapshots:   0 total
+Time:        2.09 s
+Ran all test suites within paths "tests/integration/progress-connectivity.test.js".
+Test results written to: Validation Evidence\2026-11-28-progress-offline-completeness\baseline-results.json

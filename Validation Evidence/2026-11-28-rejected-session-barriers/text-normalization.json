@@ -1,0 +1,76 @@
+{
+  "scope": "New command logs only; exact source snapshots and binary judge inputs untouched",
+  "transform": "Remove formatter right padding/extra EOF blank lines only; preserve results and assertion/error text",
+  "files": [
+    {
+      "path": "Validation Evidence/2026-11-28-rejected-session-barriers/coverage-before-attempt-intent-split.txt",
+      "beforeGitLfBytes": 44095,
+      "beforeGitLfSha256": "9ec3f71ef30356491004cf85b09eddb634a26ddf614ea3fdd35e1d4376eed3c7",
+      "afterGitLfBytes": 18117,
+      "afterGitLfSha256": "eab6c6b601fbc6728907cc9b1f9ded27585981a0348a9cabaf4e1af64fd0cd62"
+    },
+    {
+      "path": "Validation Evidence/2026-11-28-rejected-session-barriers/coverage-before-dispatch-epoch.txt",
+      "beforeGitLfBytes": 43408,
+      "beforeGitLfSha256": "581d916b46ceb51aeb256fd528f73e0ec32b4f55bee238a14e24ad48dd839093",
+      "afterGitLfBytes": 17430,
+      "afterGitLfSha256": "5dc824642363a7baced9393268cba84ea482be8f85bddfbf2c78b70f0e6c96f7"
+    },
+    {
+      "path": "Validation Evidence/2026-11-28-rejected-session-barriers/coverage-before-sdk-error-type.txt",
+      "beforeGitLfBytes": 42577,
+      "beforeGitLfSha256": "937e3191d9d65c7ff99554b02a04d2b592470869f97941be7d1a2fef5bde292b",
+      "afterGitLfBytes": 16599,
+      "afterGitLfSha256": "9c6549f894fd4cbd9c02b8336f750ebed92dce4805465eb80b87aec6decd8d6b"
+    },
+    {
+      "path": "Validation Evidence/2026-11-28-rejected-session-barriers/coverage-first.txt",
+      "beforeGitLfBytes": 46783,
+      "beforeGitLfSha256": "6146fb9e2f81d56564753b3922db603feefc56f4b3edef2a6a5d6c6760dc3d56",
+      "afterGitLfBytes": 20808,
+      "afterGitLfSha256": "a089b79a610682b3bdf170ad0e070558d12a72a8c16c22ef02dd76f8acf62a60"
+    },
+    {
+      "path": "Validation Evidence/2026-11-28-rejected-session-barriers/coverage.txt",
+      "beforeGitLfBytes": 53457,
+      "beforeGitLfSha256": "a7bf488429a00e0e426a6df19cb58ac2ab01d4dbbb2f769d6dcce8e8dbc61bb7",
+      "afterGitLfBytes": 27479,
+      "afterGitLfSha256": "03244acbb98c98db3458dde3ccba471b816ea31828c0bc09431c78c48e3a08dd"
+    },
+    {
+      "path": "Validation Evidence/2026-11-28-rejected-session-barriers/lint-final.txt",
+      "beforeGitLfBytes": 70,
+      "beforeGitLfSha256": "22aa9323d71d3ea28bf066294a23029669982ce4646db9d949549d1e211aa966",
+      "afterGitLfBytes": 69,
+      "afterGitLfSha256": "c6b3446a873ec29d25179c417bf533683d776b14fa87ff68b770bcfa3112a94b"
+    },
+    {
+      "path": "Validation Evidence/2026-11-28-rejected-session-barriers/lint-first.txt",
+      "beforeGitLfBytes": 70,
+      "beforeGitLfSha256": "22aa9323d71d3ea28bf066294a23029669982ce4646db9d949549d1e211aa966",
+      "afterGitLfBytes": 69,
+      "afterGitLfSha256": "c6b3446a873ec29d25179c417bf533683d776b14fa87ff68b770bcfa3112a94b"
+    },
+    {
+      "path": "Validation Evidence/2026-11-28-rejected-session-barriers/lint-sdk-error-type.txt",
+      "beforeGitLfBytes": 70,
+      "beforeGitLfSha256": "22aa9323d71d3ea28bf066294a23029669982ce4646db9d949549d1e211aa966",
+      "afterGitLfBytes": 69,
+      "afterGitLfSha256": "c6b3446a873ec29d25179c417bf533683d776b14fa87ff68b770bcfa3112a94b"
+    },
+    {
+      "path": "Validation Evidence/2026-11-28-rejected-session-barriers/lint.txt",
+      "beforeGitLfBytes": 70,
+      "beforeGitLfSha256": "22aa9323d71d3ea28bf066294a23029669982ce4646db9d949549d1e211aa966",
+      "afterGitLfBytes": 69,
+      "afterGitLfSha256": "c6b3446a873ec29d25179c417bf533683d776b14fa87ff68b770bcfa3112a94b"
+    },
+    {
+      "path": "Validation Evidence/2026-11-28-rejected-session-barriers/lint-package.txt",
+      "beforeGitLfBytes": 70,
+      "beforeGitLfSha256": "22aa9323d71d3ea28bf066294a23029669982ce4646db9d949549d1e211aa966",
+      "afterGitLfBytes": 69,
+      "afterGitLfSha256": "c6b3446a873ec29d25179c417bf533683d776b14fa87ff68b770bcfa3112a94b"
+    }
+  ]
+}

@@ -1,0 +1,49 @@
+{
+  "status": "passed",
+  "base": "cc389d42320ecf6bf11949203505cca06ceb08b0",
+  "sources": 96,
+  "artifacts": 259,
+  "releaseAssets": 75,
+  "nativeSourceProofs": [
+    "Validation Evidence/2026-11-28-rejected-session-barriers/outbox-positive-final/result.json",
+    "Validation Evidence/2026-11-28-rejected-session-barriers/outbox-negative-final/result.json",
+    "Validation Evidence/2026-11-28-rejected-session-barriers/native-rejected/result.json",
+    "Validation Evidence/2026-11-28-rejected-session-barriers/native-unknown/result.json",
+    "Validation Evidence/2026-11-28-rejected-session-barriers/native-split/result.json",
+    "Validation Evidence/2026-11-28-rejected-session-barriers/native-read-denied/result.json",
+    "Validation Evidence/2026-11-28-rejected-session-barriers/negative-rejected/result.json"
+  ],
+  "baselineProof": {
+    "runId": "98709b92-c4ba-4b2f-81b6-05bd490ab202",
+    "status": "failed",
+    "pendingRows": 8,
+    "coldCount": 0,
+    "terminalQueue": 0,
+    "sourceRef": "cc389d42320ecf6bf11949203505cca06ceb08b0"
+  },
+  "changedRuntime": [
+    "js/modules/history-manager.js",
+    "js/modules/session-manager.js",
+    "js/utils/local-first-cache.js",
+    "js/utils/offline-manager.js",
+    "js/utils/owned-transaction.js",
+    "js/utils/session-store.js"
+  ],
+  "changedNativeFixtures": [
+    "tests/mocks/firebase-firestore.js"
+  ],
+  "protectedSources": [
+    "js/app.js",
+    "js/i18n.js",
+    "js/utils/durable-outbox.js",
+    "js/utils/outbox-journal-storage.js",
+    "js/utils/outbox-order.js",
+    "js/version-manager.js",
+    "tests/browser/outbox-app-bootstrap.js",
+    "tests/browser/outbox-app-environment.js"
+  ],
+  "sourceMismatches": [],
+  "artifactMismatches": [],
+  "historicalEvidenceChanges": [],
+  "scope": "Local integrity proof only; invocation-bound no-commit rejection and exact-receipt recovery; no candidate live acceptance"
+}

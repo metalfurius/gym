@@ -1,0 +1,19 @@
+
+> my-workout-tracker@1.0.2 test
+> node --experimental-vm-modules node_modules/jest/bin/jest.js --runInBand --runTestsByPath tests/integration/hub-connectivity.test.js --json --outputFile=Validation Evidence/2026-11-28-hub-offline-completeness/focused-public-results.json
+
+FAIL tests/integration/hub-connectivity.test.js
+  ● Test suite failed to run
+
+    SyntaxError: missing ) after argument list
+
+      at EsmLoader.buildSyncSourceEntry (node_modules/jest-runtime/build/index.js:1731:20)
+
+Test Suites: 1 failed, 1 total
+Tests:       0 total
+Snapshots:   0 total
+Time:        1.816 s
+Ran all test suites within paths "tests/integration/hub-connectivity.test.js".
+Test results written to: Validation Evidence\2026-11-28-hub-offline-completeness\focused-public-results.json
+(node:240) ExperimentalWarning: VM Modules is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)

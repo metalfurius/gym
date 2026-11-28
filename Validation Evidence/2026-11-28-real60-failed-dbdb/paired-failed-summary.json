@@ -1,0 +1,134 @@
+{
+  "verifiedAt": "2026-11-28T20:28:48.367Z",
+  "sourceSha": "dbdb4e6b6c339603b71cce624698751061ea411b",
+  "runId": "577e8bfb-0571-4281-9da9-4b2f449db97e",
+  "status": "failed-real-60-acceptance",
+  "baseline": {
+    "count": 0,
+    "hash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "frozenHash": "018bf442c7191e9c48fa36bc7fa2414f4ba36e4c4099ead00f53c9ee56ee4e15"
+  },
+  "roles": [
+    {
+      "role": "A",
+      "platform": "win32",
+      "browser": "Chrome/158.0.8127.36",
+      "status": "failed",
+      "phaseCount": 59,
+      "requiredPhases": 60,
+      "primaryError": "QA_TIMEOUT:suggestion-fresh-capture-view",
+      "cleanupErrors": [
+        {
+          "name": "both-machine-cleanup-barrier",
+          "error": "QA_PEER_FAILED:cleanup-failed"
+        },
+        {
+          "name": "peer-final-evidence",
+          "error": "QA_PEER_FAILED:final-evidence-ready"
+        }
+      ],
+      "ownedProfile": {
+        "basename": "gym-smoke-real-sync-nCp62N",
+        "removed": true
+      },
+      "lastCompleted": "A-ui-cleans-only-run-sessions",
+      "baselineUi": null
+    },
+    {
+      "role": "B",
+      "platform": "linux",
+      "browser": "Chrome/158.0.8127.36",
+      "status": "failed",
+      "phaseCount": 60,
+      "requiredPhases": 60,
+      "primaryError": "QA_PEER_FAILED:both-baseline-records-preserved",
+      "cleanupErrors": [
+        {
+          "name": "both-machine-cleanup-barrier",
+          "error": "QA_PEER_FAILED:both-baseline-records-preserved"
+        },
+        {
+          "name": "peer-final-evidence",
+          "error": "QA_PEER_FAILED:local-cleanup-complete"
+        }
+      ],
+      "ownedProfile": {
+        "basename": "gym-smoke-real-sync-zo4M6A",
+        "removed": true
+      },
+      "lastCompleted": "both-baseline-records-preserved",
+      "baselineUi": {
+        "baselineCount": 0,
+        "baselinePreserved": true,
+        "ownSessionsRemaining": 0,
+        "bothUiObservedByRole": "B",
+        "historyIdsHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "monthCount": 0,
+        "dayCount": 0,
+        "weekCount": 0,
+        "ownProgressAbsent": true,
+        "suggestions": {
+          "absent": true,
+          "publicCaptureInspected": true,
+          "saved": false
+        }
+      }
+    }
+  ],
+  "remote": {
+    "runId": 46185336256,
+    "jobId": 141103870407,
+    "artifactId": 15278879553,
+    "serverAndLocalZipDigest": "70c9c44a5eaa3e137547d4103d77e2f6f3ae9baef039fb6cde86cef360640c1c",
+    "digestVerified": true
+  },
+  "artifacts": [
+    {
+      "path": "A/result.json",
+      "bytes": 334473,
+      "sha256": "0e58c815ccb88ec3300df90447fdc8cfe2b10f7ede416e95168eabba05a0d057"
+    },
+    {
+      "path": "A/trace.json",
+      "bytes": 5681266,
+      "sha256": "d0fd105f0b019ffe1472954788eb40d60930d6ed957784619af80553d07bf534"
+    },
+    {
+      "path": "B-remote/browser-install.json",
+      "bytes": 596,
+      "sha256": "d66799037cb239289a6670a201d58f2ae8a78a87d39ebe58df7de55240436671"
+    },
+    {
+      "path": "B-remote/role-B/result.json",
+      "bytes": 262071,
+      "sha256": "1d684955c6b291461aa62108a174e720d6008fb867b9669a3f498f91658ec540"
+    },
+    {
+      "path": "B-remote/role-B/trace.json",
+      "bytes": 5079662,
+      "sha256": "f3bc3d3954712954a5bb2d5e83da3a75248e21691a174d355324a43a5fbb4dc6"
+    },
+    {
+      "path": "B-remote/sandbox-helper.json",
+      "bytes": 1086,
+      "sha256": "248ae0baacaa77da4c83e86e68782d5268b4eb191b3e2ca1efbbf2a27503a188"
+    },
+    {
+      "path": "B-artifact.zip",
+      "bytes": 191384,
+      "sha256": "70c9c44a5eaa3e137547d4103d77e2f6f3ae9baef039fb6cde86cef360640c1c"
+    },
+    {
+      "path": "B-artifact-metadata.json",
+      "bytes": 777,
+      "sha256": "f65eee5f77031604a8a03f119e0577f915e5c3dd1bd4915d04f3c50f8a3dac39"
+    }
+  ],
+  "acceptance": false,
+  "notes": [
+    "A reached final baseline observation but timed out opening fresh capture for empty-suggestion inspection; root cause under independent review.",
+    "B completed all60 local phases then correctly failed peer/final coordination.",
+    "Own routine/session records cleaned and owned profiles removed according to original results; no reset of policy/counters/receipts/outcomes.",
+    "Do not present earlier successful phases or CI as global real60 acceptance."
+  ]
+}

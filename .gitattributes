@@ -6,5 +6,127 @@ firestore.rules text eol=lf
 "Validation Evidence/2026-11-20-firestore-fence/*.json" text eol=lf
 "Validation Evidence/2026-11-20-firestore-fence/*.txt" text eol=lf
 "Validation Evidence/2026-11-27-objective4-maintenance/**" text eol=lf
-
 "Validation Evidence/2026-11-27-maintenance-publication/*.json" text eol=lf
+"Validation Evidence/2026-11-20-objective2/*.json" text eol=lf
+"Validation Evidence/2026-11-20-objective2/*.txt" text eol=lf
+"Validation Evidence/2026-11-20-objective2/*.md" text eol=lf
+"Validation Evidence/2026-11-20-objective2/*.sha256" text eol=lf
+"Validation Evidence/2026-11-20-objective2/review-fixes/**/*.json" text eol=lf
+"Validation Evidence/2026-11-20-objective2/review-fixes/**/*.xml" text eol=lf
+"Validation Evidence/2026-11-20-objective2/review-fixes/**/*.md" text eol=lf
+"Validation Evidence/2026-11-20-objective2/review-fixes/**/*.sha256" text eol=lf
+"Validation Evidence/2026-11-27-objective2/**/*.json" text eol=lf
+"Validation Evidence/2026-11-27-objective2/**/*.xml" text eol=lf
+"Validation Evidence/2026-11-27-objective2/**/*.md" text eol=lf
+"Validation Evidence/2026-11-27-objective2/**/*.sha256" text eol=lf
+"Validation Evidence/2026-11-27-objective2-outbox/**" text eol=lf
+"Validation Evidence/2026-11-27-objective2-barriers/**" text eol=lf
+"Validation Evidence/2026-11-27-objective2-journal-v3/**/*.json" text eol=lf
+"Validation Evidence/2026-11-27-objective2-journal-v3/**/*.txt" text eol=lf
+"Validation Evidence/2026-11-27-objective2-journal-v3/**/*.xml" text eol=lf
+"Validation Evidence/2026-11-27-objective2-journal-v3/**/*.md" text eol=lf
+"Validation Evidence/2026-11-27-objective2-journal-v3/**/*.sha256" text eol=lf
+
+"Validation Evidence/2026-11-27-objective2-main6/*.json" text eol=lf
+"Validation Evidence/2026-11-27-objective2-main6/*.txt" text eol=lf
+"Validation Evidence/2026-11-27-objective2-main6/*.md" text eol=lf
+
+"Validation Evidence/2026-11-27-objective2-review-353/*.json" text eol=lf
+
+"Validation Evidence/2026-11-27-objective2-review-353/*.txt" text eol=lf
+
+"Validation Evidence/2026-11-27-objective2-review-353/*.md" text eol=lf
+
+"Validation Evidence/2026-11-27-sync-backend-deployment/*.json" text eol=lf
+
+"Validation Evidence/2026-11-27-sync-backend-deployment/*.txt" text eol=lf
+
+"Validation Evidence/2026-11-27-sync-backend-deployment/*.md" text eol=lf
+"Validation Evidence/2026-11-27-sync-backend-deployment/*.png" -text
+
+"Validation Evidence/2026-11-27-objective2-durable-capture/**/*.json" text eol=lf
+"Validation Evidence/2026-11-27-objective2-durable-capture/**/*.xml" text eol=lf
+"Validation Evidence/2026-11-27-objective2-durable-capture/**/*.md" text eol=lf
+"Validation Evidence/2026-11-27-objective2-durable-capture/**/*.txt" text eol=lf
+"Validation Evidence/2026-11-27-objective2-durable-capture/**/*.png" -text
+
+"Validation Evidence/2026-11-27-objective2-review-bdab/**/*.json" text eol=lf
+"Validation Evidence/2026-11-27-objective2-review-bdab/**/*.md" text eol=lf
+"Validation Evidence/2026-11-27-objective2-review-bdab/**/*.txt" text eol=lf
+"Validation Evidence/2026-11-27-objective2-review-bdab/**/*.png" -text
+"Validation Evidence/2026-11-27-outbox-fixture-isolation/**/*.json" text eol=lf
+"Validation Evidence/2026-11-27-outbox-fixture-isolation/**/*.txt" text eol=lf
+"Validation Evidence/2026-11-27-outbox-fixture-isolation/**/*.md" text eol=lf
+"Validation Evidence/2026-11-27-outbox-fixture-isolation/**/*.png" -text
+"Validation Evidence/2026-11-27-real-sync-47/**" text eol=lf
+
+"Validation Evidence/2026-11-27-outbox-conflict-metadata/**/*.json" text eol=lf
+"Validation Evidence/2026-11-27-outbox-conflict-metadata/**/*.xml" text eol=lf
+"Validation Evidence/2026-11-27-outbox-conflict-metadata/**/*.txt" text eol=lf
+"Validation Evidence/2026-11-27-outbox-conflict-metadata/**/*.md" text eol=lf
+"Validation Evidence/2026-11-27-outbox-conflict-metadata/**/*.mjs" text eol=lf
+"Validation Evidence/2026-11-27-outbox-conflict-metadata/**/*.png" -text
+"Validation Evidence/2026-11-28-live-qa-offline-authoring/**" text eol=lf
+
+"Validation Evidence/2026-11-28-weekly-offline-resolution/**/*.json" text eol=lf
+"Validation Evidence/2026-11-28-weekly-offline-resolution/**/*.xml" text eol=lf
+"Validation Evidence/2026-11-28-weekly-offline-resolution/**/*.txt" text eol=lf
+"Validation Evidence/2026-11-28-weekly-offline-resolution/**/*.md" text eol=lf
+"Validation Evidence/2026-11-28-weekly-offline-resolution/**/*.mjs" text eol=lf
+"Validation Evidence/2026-11-28-weekly-offline-resolution/**/*.png" -text
+
+"Validation Evidence/2026-11-28-rejected-session-barriers/**/*.json" text eol=lf
+"Validation Evidence/2026-11-28-rejected-session-barriers/**/*.xml" text eol=lf
+"Validation Evidence/2026-11-28-rejected-session-barriers/**/*.txt" text eol=lf
+"Validation Evidence/2026-11-28-rejected-session-barriers/**/*.md" text eol=lf
+"Validation Evidence/2026-11-28-rejected-session-barriers/**/*.mjs" text eol=lf
+"Validation Evidence/2026-11-28-rejected-session-barriers/**/*.png" -text
+"Validation Evidence/2026-11-28-rejected-session-barriers/original-inputs/**" binary
+"Validation Evidence/2026-11-28-objective2-integration/**/*.json" text eol=lf
+"Validation Evidence/2026-11-28-live-qa-full-payload/**" text eol=lf
+# Preserve the original rejected-candidate probe/result bytes, including CRLF.
+"Validation Evidence/2026-11-28-live-qa-full-payload/baseline-probe-exact.js.txt" -text whitespace=cr-at-eol
+"Validation Evidence/2026-11-28-live-qa-full-payload/judge-b-original-probe-results.json" -text whitespace=cr-at-eol
+
+"Validation Evidence/2026-11-28-progress-offline-completeness/**" text eol=lf
+"Validation Evidence/2026-11-28-progress-offline-completeness/**/*.png" -text
+"Validation Evidence/2026-11-28-progress-offline-completeness/judge-public-probe.test.js.txt" -text whitespace=cr-at-eol
+"Validation Evidence/2026-11-28-progress-offline-completeness/judge-warm-probe.test.js.txt" -text whitespace=cr-at-eol
+"Validation Evidence/2026-11-28-progress-offline-completeness/judge-public-probe-results.json" -text whitespace=cr-at-eol
+
+"Validation Evidence/2026-11-28-objective2-post-review/**/*.json" text eol=lf
+"Validation Evidence/2026-11-28-objective2-post-review/**/*.md" text eol=lf
+"Validation Evidence/2026-11-28-session-cancel-race/**/*.json" text eol=lf
+"Validation Evidence/2026-11-28-session-cancel-race/**/*.txt" text eol=lf
+"Validation Evidence/2026-11-28-session-cancel-race/**/*.md" text eol=lf
+"Validation Evidence/2026-11-28-session-cancel-race/**/*.mjs" text eol=lf
+"Validation Evidence/2026-11-28-session-cancel-race/**/*.png" -text
+"Validation Evidence/2026-11-28-session-cancel-race/original-inputs/**" binary
+
+"Validation Evidence/2026-11-28-hub-offline-completeness/**" text eol=lf
+"Validation Evidence/2026-11-28-hub-offline-completeness/**/*.png" -text
+"Validation Evidence/2026-11-28-hub-offline-completeness/judge-b-hub-probe.test.js.txt" -text whitespace=cr-at-eol
+"Validation Evidence/2026-11-28-hub-offline-completeness/judge-b-own-probe-results.json" -text whitespace=cr-at-eol
+"Validation Evidence/2026-11-28-hub-offline-completeness/judge-a-hub-probe.test.js.txt" -text whitespace=cr-at-eol
+"Validation Evidence/2026-11-28-hub-offline-completeness/judge-a-hub-state.json" -text whitespace=cr-at-eol
+
+"Validation Evidence/2026-11-28-objective2-combined-recovery/**" text eol=lf
+
+"Validation Evidence/2026-11-28-weekly-cancel-race/**/*.json" text eol=lf
+"Validation Evidence/2026-11-28-weekly-cancel-race/**/*.txt" text eol=lf
+"Validation Evidence/2026-11-28-weekly-cancel-race/**/*.md" text eol=lf
+"Validation Evidence/2026-11-28-weekly-cancel-race/**/*.mjs" text eol=lf
+"Validation Evidence/2026-11-28-weekly-cancel-race/**/*.xml" text eol=lf
+"Validation Evidence/2026-11-28-weekly-cancel-race/**/*.png" -text
+
+"Validation Evidence/2026-11-28-objective2-write-retention/**/*.json" text eol=lf
+"Validation Evidence/2026-11-28-objective2-write-retention/**/*.md" text eol=lf
+"Validation Evidence/2026-11-28-objective2-write-retention/**/*.txt" text eol=lf
+
+"Validation Evidence/2026-11-28-real60-failed-dbdb/**/*.json" text eol=lf
+"Validation Evidence/2026-11-28-real60-failed-dbdb/**/*.md" text eol=lf
+"Validation Evidence/2026-11-28-real60-failed-dbdb/**/*.zip" -text
+"Validation Evidence/2026-11-28-routine-selection-refresh/**/*.json" text eol=lf
+"Validation Evidence/2026-11-28-routine-selection-refresh/**/*.md" text eol=lf
+"Validation Evidence/2026-11-28-routine-selection-refresh/**/*.txt" text eol=lf
+"Validation Evidence/2026-11-28-real60-failed-dbdb/**/*.txt" text eol=lf

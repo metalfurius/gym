@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "applicationParent": "2f0e056a206462cee970120676a1a4b4ffd6618a",
+  "components": {
+    "session": "8ef3dcd060fcbfb123c6d8409a729277f6820c4b",
+    "hub": "fb6c6c08ba14d21730cde0f902cc83d0233472f7"
+  },
+  "change": "Remove only the two explanatory comments and extra await offlineManager.notifyListeners(true) from the retained-cache integration test. Exact resulting test equals the author-supplied auth-only reproduction fixture.",
+  "testSourceSha256Lf": "99947811e5908642b5d382ab92c82b7a2a6a09a957a1654fb7ef2ecdd22d1281",
+  "gates": {
+    "suites": 2,
+    "tests": 9,
+    "status": "passed",
+    "seconds": 5.554
+  },
+  "scope": "Actual app modules with synthetic Firebase boundary. Normal auth/replay queue observer restores a durable prior session with intent retained; cold offline readback keeps it; successful replay accepts once without revision duplication. No real services/credentials, final full-head or objective acceptance claim.",
+  "artifacts": [
+    {
+      "input": "C:/tmp/gym-root-sync-final-post-cc389/combined-auth-hub-results.json",
+      "rawSha256": "e2c99858009c0924b07b4a3415b482993570154b46b23fc960453b09a8536156",
+      "rawBytes": 5868,
+      "path": "results.json",
+      "sha256": "e2c99858009c0924b07b4a3415b482993570154b46b23fc960453b09a8536156",
+      "bytes": 5868
+    },
+    {
+      "input": "C:/tmp/gym-root-sync-final-post-cc389/combined-auth-hub.txt",
+      "rawSha256": "dd02ae4fa13d62b103f86936eb676a5bcaf57bcccdfea33b972ada473977ac1e",
+      "rawBytes": 38715,
+      "path": "focused.txt",
+      "sha256": "e12ad1403efc20b9eb6f526b758e08e570eecd1bd7db29a8671cd4a755530106",
+      "bytes": 37462
+    }
+  ]
+}

@@ -1,0 +1,722 @@
+{
+  "status": "passed",
+  "runId": "c54eef62-d405-4031-a20f-e8824e56b093",
+  "base": "8ef3dcd060fcbfb123c6d8409a729277f6820c4b",
+  "baseline": false,
+  "negative": false,
+  "scope": "Actual Settings UI and transactional weekly utility; native multi-tab IDB journal; synthetic SDK/auth only, no live backend",
+  "sourceHashesLf": {
+    "js/app.js": "664a00f85a5b2add07d96ce8c7b92b391fc89288803c0ea4bc425d23f50d2d95",
+    "js/utils/offline-manager.js": "a23db1176dd8ff1b5a31eba5c281c3791b988b264582d4e2bb9cb0fa792c9fd3",
+    "js/utils/weekly-preferences.js": "c652c6f115799275360b8604426c6d82d7e64083eb848231dc781525e44c86e3",
+    "js/utils/owned-transaction.js": "7c1ff164ce96c3f222d8eb43f583009f1222ececc4349c857e3788eb6ec9737b",
+    "js/utils/durable-outbox.js": "d6ff0541b49facf80683d5cb3c179e2c8172845694a88929b604693cb4927e11",
+    "js/utils/outbox-order.js": "2edddfec323bb7d3f090224de185746a2c6e3671d23a7504e73bf7968427c66d",
+    "js/utils/outbox-journal-storage.js": "da20eebdc4d924ba888c416d9f34750d571fa54d300d345a5932b8b5a2107690",
+    "tests/mocks/firebase-firestore.js": "295dc71007c54a5c11720b4b7e04b87e91297c6d32d3f5941ecf1bca539e93c3",
+    "tests/browser/outbox-app-bootstrap.js": "3d3bdc6f069c9b2f36325c021788e312ca8e2f8bd2f7f6515e4d1201723b2836",
+    "tests/browser/outbox-app-environment.js": "5102f315e9e89069715fbaf13abdd5795355f1ed787814ed9403df78d405e87e"
+  },
+  "origin": "http://127.0.0.1:51584",
+  "browser": {
+    "protocolVersion": "1.3",
+    "product": "Chrome/158.0.8127.36",
+    "revision": "@14d6f648e8cd7ad750a4044200ce94d3321be260",
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+    "jsVersion": "15.8.62.31"
+  },
+  "before": {
+    "entries": [
+      {
+        "id": "old-conflict",
+        "description": "old conflict",
+        "timestamp": 1795780800000,
+        "predecessorIds": [
+          "offline-62ce4315-c927-46bb-be2d-c9ad5f675132"
+        ],
+        "semanticDependencyIds": [],
+        "ownerId": "weekly-native-owner",
+        "descriptor": {
+          "type": "preferences.saveWeeklyTarget",
+          "payload": {
+            "userId": "weekly-native-owner",
+            "weekKey": "2026-11-23",
+            "operationId": "target-035d4809-9d3d-4587-9dc1-27d0ab9d1ede",
+            "updatedAtIso": "2026-11-23T10:04:30.000Z",
+            "baseRevision": 5,
+            "baseOperationId": "target-cb24ac13-bc9f-4abb-995a-3605627925a8",
+            "baseFingerprint": "[6,6,5,\"2026-11-23T10:04:00.000Z\"]",
+            "weekRecord": {
+              "targetSessions": 5,
+              "targetDays": 5,
+              "savesUsed": 6,
+              "updatedAtIso": "2026-11-23T10:04:30.000Z"
+            }
+          }
+        },
+        "status": "conflict",
+        "conflict": {
+          "code": "sync/conflict",
+          "currentRevision": 6,
+          "weekKey": "2026-11-23"
+        }
+      },
+      {
+        "id": "offline-87941457-9c2e-4a9a-924b-ec4a8eb78831",
+        "description": "Sin conexión. El objetivo semanal se guardará al volver a estar en línea.",
+        "timestamp": 1795780800000,
+        "predecessorIds": [
+          "old-conflict"
+        ],
+        "semanticDependencyIds": [],
+        "ownerId": "weekly-native-owner",
+        "descriptor": {
+          "type": "preferences.saveWeeklyTarget",
+          "payload": {
+            "userId": "weekly-native-owner",
+            "weekKey": "2026-11-23",
+            "operationId": "target-b230072e-7063-4758-bcc3-929b003d2191",
+            "updatedAtIso": "2026-11-27T12:00:00.000Z",
+            "baseRevision": 6,
+            "baseOperationId": "target-ff168ac7-3814-46b2-9edf-d3a128b36aa5",
+            "baseFingerprint": "[3,3,6,\"2026-11-23T10:05:00.000Z\"]",
+            "weekRecord": {
+              "targetSessions": 5,
+              "targetDays": 5,
+              "savesUsed": 7,
+              "updatedAtIso": "2026-11-27T12:00:00.000Z"
+            }
+          },
+          "observedWeeklyConflictIds": [
+            "old-conflict"
+          ]
+        }
+      }
+    ],
+    "intents": [
+      [
+        "offline-62ce4315-c927-46bb-be2d-c9ad5f675132",
+        {
+          "id": "offline-62ce4315-c927-46bb-be2d-c9ad5f675132",
+          "description": "No se pueden cargar las rutinas sin conexión. Se reintentará cuando vuelvas a estar en línea.",
+          "timestamp": 1795780800000,
+          "predecessorIds": [],
+          "semanticDependencyIds": [],
+          "ownerId": "weekly-native-owner",
+          "descriptor": {
+            "type": "routines.fetch",
+            "payload": {
+              "userId": "weekly-native-owner"
+            }
+          }
+        }
+      ],
+      [
+        "old-conflict",
+        {
+          "id": "old-conflict",
+          "description": "old conflict",
+          "timestamp": 1795780800000,
+          "predecessorIds": [
+            "offline-62ce4315-c927-46bb-be2d-c9ad5f675132"
+          ],
+          "semanticDependencyIds": [],
+          "ownerId": "weekly-native-owner",
+          "descriptor": {
+            "type": "preferences.saveWeeklyTarget",
+            "payload": {
+              "userId": "weekly-native-owner",
+              "weekKey": "2026-11-23",
+              "operationId": "target-035d4809-9d3d-4587-9dc1-27d0ab9d1ede",
+              "updatedAtIso": "2026-11-23T10:04:30.000Z",
+              "baseRevision": 5,
+              "baseOperationId": "target-cb24ac13-bc9f-4abb-995a-3605627925a8",
+              "baseFingerprint": "[6,6,5,\"2026-11-23T10:04:00.000Z\"]",
+              "weekRecord": {
+                "targetSessions": 5,
+                "targetDays": 5,
+                "savesUsed": 6,
+                "updatedAtIso": "2026-11-23T10:04:30.000Z"
+              }
+            }
+          },
+          "status": "conflict",
+          "conflict": {
+            "code": "sync/conflict",
+            "currentRevision": 6,
+            "weekKey": "2026-11-23"
+          }
+        }
+      ],
+      [
+        "offline-87941457-9c2e-4a9a-924b-ec4a8eb78831",
+        {
+          "id": "offline-87941457-9c2e-4a9a-924b-ec4a8eb78831",
+          "description": "Sin conexión. El objetivo semanal se guardará al volver a estar en línea.",
+          "timestamp": 1795780800000,
+          "predecessorIds": [
+            "old-conflict"
+          ],
+          "semanticDependencyIds": [],
+          "ownerId": "weekly-native-owner",
+          "descriptor": {
+            "type": "preferences.saveWeeklyTarget",
+            "payload": {
+              "userId": "weekly-native-owner",
+              "weekKey": "2026-11-23",
+              "operationId": "target-b230072e-7063-4758-bcc3-929b003d2191",
+              "updatedAtIso": "2026-11-27T12:00:00.000Z",
+              "baseRevision": 6,
+              "baseOperationId": "target-ff168ac7-3814-46b2-9edf-d3a128b36aa5",
+              "baseFingerprint": "[3,3,6,\"2026-11-23T10:05:00.000Z\"]",
+              "weekRecord": {
+                "targetSessions": 5,
+                "targetDays": 5,
+                "savesUsed": 7,
+                "updatedAtIso": "2026-11-27T12:00:00.000Z"
+              }
+            },
+            "observedWeeklyConflictIds": [
+              "old-conflict"
+            ]
+          }
+        }
+      ]
+    ],
+    "acks": [
+      [
+        "offline-62ce4315-c927-46bb-be2d-c9ad5f675132",
+        "accepted"
+      ]
+    ],
+    "pending": 2,
+    "target": "5",
+    "conflictVisible": true,
+    "nativeIdb": true,
+    "locks": true
+  },
+  "replacement": {
+    "id": "offline-87941457-9c2e-4a9a-924b-ec4a8eb78831",
+    "description": "Sin conexión. El objetivo semanal se guardará al volver a estar en línea.",
+    "timestamp": 1795780800000,
+    "predecessorIds": [
+      "old-conflict"
+    ],
+    "semanticDependencyIds": [],
+    "ownerId": "weekly-native-owner",
+    "descriptor": {
+      "type": "preferences.saveWeeklyTarget",
+      "payload": {
+        "userId": "weekly-native-owner",
+        "weekKey": "2026-11-23",
+        "operationId": "target-b230072e-7063-4758-bcc3-929b003d2191",
+        "updatedAtIso": "2026-11-27T12:00:00.000Z",
+        "baseRevision": 6,
+        "baseOperationId": "target-ff168ac7-3814-46b2-9edf-d3a128b36aa5",
+        "baseFingerprint": "[3,3,6,\"2026-11-23T10:05:00.000Z\"]",
+        "weekRecord": {
+          "targetSessions": 5,
+          "targetDays": 5,
+          "savesUsed": 7,
+          "updatedAtIso": "2026-11-27T12:00:00.000Z"
+        }
+      },
+      "observedWeeklyConflictIds": [
+        "old-conflict"
+      ]
+    }
+  },
+  "applied": {
+    "state": {
+      "weeklyTargetDays": 5,
+      "weeklyTargetBaselineSessions": 3,
+      "weeklyTargetsByWeek": {
+        "2026-11-23": {
+          "targetSessions": 5,
+          "targetDays": 5,
+          "savesUsed": 7,
+          "updatedAtIso": "2026-11-27T12:00:00.000Z",
+          "revision": 7,
+          "operationId": "target-b230072e-7063-4758-bcc3-929b003d2191",
+          "commitRevision": 7,
+          "pending": false
+        }
+      },
+      "weeklyOutcomesByWeek": {},
+      "weeklyTargetSessions": 5,
+      "preferencesRevision": 7,
+      "schemaVersion": 3,
+      "updatedAtIso": "2026-11-27T12:00:00.000Z",
+      "updatedAt": {
+        "_date": {},
+        "seconds": 1795780800,
+        "nanoseconds": 0
+      }
+    },
+    "receipt": {
+      "status": "applied",
+      "operationId": "target-b230072e-7063-4758-bcc3-929b003d2191",
+      "weekKey": "2026-11-23",
+      "targetSessions": 5,
+      "updatedAtIso": "2026-11-27T12:00:00.000Z",
+      "revision": 7
+    },
+    "pending": 2
+  },
+  "after": {
+    "entries": [
+      {
+        "id": "old-conflict",
+        "description": "old conflict",
+        "timestamp": 1795780800000,
+        "predecessorIds": [
+          "offline-62ce4315-c927-46bb-be2d-c9ad5f675132"
+        ],
+        "semanticDependencyIds": [],
+        "ownerId": "weekly-native-owner",
+        "descriptor": {
+          "type": "preferences.saveWeeklyTarget",
+          "payload": {
+            "userId": "weekly-native-owner",
+            "weekKey": "2026-11-23",
+            "operationId": "target-035d4809-9d3d-4587-9dc1-27d0ab9d1ede",
+            "updatedAtIso": "2026-11-23T10:04:30.000Z",
+            "baseRevision": 5,
+            "baseOperationId": "target-cb24ac13-bc9f-4abb-995a-3605627925a8",
+            "baseFingerprint": "[6,6,5,\"2026-11-23T10:04:00.000Z\"]",
+            "weekRecord": {
+              "targetSessions": 5,
+              "targetDays": 5,
+              "savesUsed": 6,
+              "updatedAtIso": "2026-11-23T10:04:30.000Z"
+            }
+          }
+        },
+        "status": "conflict",
+        "conflict": {
+          "code": "sync/conflict",
+          "currentRevision": 6,
+          "weekKey": "2026-11-23"
+        }
+      },
+      {
+        "id": "offline-87941457-9c2e-4a9a-924b-ec4a8eb78831",
+        "description": "Sin conexión. El objetivo semanal se guardará al volver a estar en línea.",
+        "timestamp": 1795780800000,
+        "predecessorIds": [
+          "old-conflict"
+        ],
+        "semanticDependencyIds": [],
+        "ownerId": "weekly-native-owner",
+        "descriptor": {
+          "type": "preferences.saveWeeklyTarget",
+          "payload": {
+            "userId": "weekly-native-owner",
+            "weekKey": "2026-11-23",
+            "operationId": "target-b230072e-7063-4758-bcc3-929b003d2191",
+            "updatedAtIso": "2026-11-27T12:00:00.000Z",
+            "baseRevision": 6,
+            "baseOperationId": "target-ff168ac7-3814-46b2-9edf-d3a128b36aa5",
+            "baseFingerprint": "[3,3,6,\"2026-11-23T10:05:00.000Z\"]",
+            "weekRecord": {
+              "targetSessions": 5,
+              "targetDays": 5,
+              "savesUsed": 7,
+              "updatedAtIso": "2026-11-27T12:00:00.000Z"
+            }
+          },
+          "observedWeeklyConflictIds": [
+            "old-conflict"
+          ]
+        }
+      }
+    ],
+    "intents": [
+      [
+        "offline-62ce4315-c927-46bb-be2d-c9ad5f675132",
+        {
+          "id": "offline-62ce4315-c927-46bb-be2d-c9ad5f675132",
+          "description": "No se pueden cargar las rutinas sin conexión. Se reintentará cuando vuelvas a estar en línea.",
+          "timestamp": 1795780800000,
+          "predecessorIds": [],
+          "semanticDependencyIds": [],
+          "ownerId": "weekly-native-owner",
+          "descriptor": {
+            "type": "routines.fetch",
+            "payload": {
+              "userId": "weekly-native-owner"
+            }
+          }
+        }
+      ],
+      [
+        "old-conflict",
+        {
+          "id": "old-conflict",
+          "description": "old conflict",
+          "timestamp": 1795780800000,
+          "predecessorIds": [
+            "offline-62ce4315-c927-46bb-be2d-c9ad5f675132"
+          ],
+          "semanticDependencyIds": [],
+          "ownerId": "weekly-native-owner",
+          "descriptor": {
+            "type": "preferences.saveWeeklyTarget",
+            "payload": {
+              "userId": "weekly-native-owner",
+              "weekKey": "2026-11-23",
+              "operationId": "target-035d4809-9d3d-4587-9dc1-27d0ab9d1ede",
+              "updatedAtIso": "2026-11-23T10:04:30.000Z",
+              "baseRevision": 5,
+              "baseOperationId": "target-cb24ac13-bc9f-4abb-995a-3605627925a8",
+              "baseFingerprint": "[6,6,5,\"2026-11-23T10:04:00.000Z\"]",
+              "weekRecord": {
+                "targetSessions": 5,
+                "targetDays": 5,
+                "savesUsed": 6,
+                "updatedAtIso": "2026-11-23T10:04:30.000Z"
+              }
+            }
+          },
+          "status": "conflict",
+          "conflict": {
+            "code": "sync/conflict",
+            "currentRevision": 6,
+            "weekKey": "2026-11-23"
+          }
+        }
+      ],
+      [
+        "offline-87941457-9c2e-4a9a-924b-ec4a8eb78831",
+        {
+          "id": "offline-87941457-9c2e-4a9a-924b-ec4a8eb78831",
+          "description": "Sin conexión. El objetivo semanal se guardará al volver a estar en línea.",
+          "timestamp": 1795780800000,
+          "predecessorIds": [
+            "old-conflict"
+          ],
+          "semanticDependencyIds": [],
+          "ownerId": "weekly-native-owner",
+          "descriptor": {
+            "type": "preferences.saveWeeklyTarget",
+            "payload": {
+              "userId": "weekly-native-owner",
+              "weekKey": "2026-11-23",
+              "operationId": "target-b230072e-7063-4758-bcc3-929b003d2191",
+              "updatedAtIso": "2026-11-27T12:00:00.000Z",
+              "baseRevision": 6,
+              "baseOperationId": "target-ff168ac7-3814-46b2-9edf-d3a128b36aa5",
+              "baseFingerprint": "[3,3,6,\"2026-11-23T10:05:00.000Z\"]",
+              "weekRecord": {
+                "targetSessions": 5,
+                "targetDays": 5,
+                "savesUsed": 7,
+                "updatedAtIso": "2026-11-27T12:00:00.000Z"
+              }
+            },
+            "observedWeeklyConflictIds": [
+              "old-conflict"
+            ]
+          }
+        }
+      ]
+    ],
+    "acks": [
+      [
+        "offline-62ce4315-c927-46bb-be2d-c9ad5f675132",
+        "accepted"
+      ]
+    ],
+    "pending": 2,
+    "target": "5",
+    "conflictVisible": true,
+    "nativeIdb": true,
+    "locks": true
+  },
+  "cold": {
+    "entries": [
+      {
+        "id": "old-conflict",
+        "description": "old conflict",
+        "timestamp": 1795780800000,
+        "predecessorIds": [
+          "offline-62ce4315-c927-46bb-be2d-c9ad5f675132"
+        ],
+        "semanticDependencyIds": [],
+        "ownerId": "weekly-native-owner",
+        "descriptor": {
+          "type": "preferences.saveWeeklyTarget",
+          "payload": {
+            "userId": "weekly-native-owner",
+            "weekKey": "2026-11-23",
+            "operationId": "target-035d4809-9d3d-4587-9dc1-27d0ab9d1ede",
+            "updatedAtIso": "2026-11-23T10:04:30.000Z",
+            "baseRevision": 5,
+            "baseOperationId": "target-cb24ac13-bc9f-4abb-995a-3605627925a8",
+            "baseFingerprint": "[6,6,5,\"2026-11-23T10:04:00.000Z\"]",
+            "weekRecord": {
+              "targetSessions": 5,
+              "targetDays": 5,
+              "savesUsed": 6,
+              "updatedAtIso": "2026-11-23T10:04:30.000Z"
+            }
+          }
+        },
+        "status": "conflict",
+        "conflict": {
+          "code": "sync/conflict",
+          "currentRevision": 6,
+          "weekKey": "2026-11-23"
+        }
+      },
+      {
+        "id": "offline-87941457-9c2e-4a9a-924b-ec4a8eb78831",
+        "description": "Sin conexión. El objetivo semanal se guardará al volver a estar en línea.",
+        "timestamp": 1795780800000,
+        "predecessorIds": [
+          "old-conflict"
+        ],
+        "semanticDependencyIds": [],
+        "ownerId": "weekly-native-owner",
+        "descriptor": {
+          "type": "preferences.saveWeeklyTarget",
+          "payload": {
+            "userId": "weekly-native-owner",
+            "weekKey": "2026-11-23",
+            "operationId": "target-b230072e-7063-4758-bcc3-929b003d2191",
+            "updatedAtIso": "2026-11-27T12:00:00.000Z",
+            "baseRevision": 6,
+            "baseOperationId": "target-ff168ac7-3814-46b2-9edf-d3a128b36aa5",
+            "baseFingerprint": "[3,3,6,\"2026-11-23T10:05:00.000Z\"]",
+            "weekRecord": {
+              "targetSessions": 5,
+              "targetDays": 5,
+              "savesUsed": 7,
+              "updatedAtIso": "2026-11-27T12:00:00.000Z"
+            }
+          },
+          "observedWeeklyConflictIds": [
+            "old-conflict"
+          ]
+        }
+      }
+    ],
+    "intents": [
+      [
+        "offline-62ce4315-c927-46bb-be2d-c9ad5f675132",
+        {
+          "id": "offline-62ce4315-c927-46bb-be2d-c9ad5f675132",
+          "description": "No se pueden cargar las rutinas sin conexión. Se reintentará cuando vuelvas a estar en línea.",
+          "timestamp": 1795780800000,
+          "predecessorIds": [],
+          "semanticDependencyIds": [],
+          "ownerId": "weekly-native-owner",
+          "descriptor": {
+            "type": "routines.fetch",
+            "payload": {
+              "userId": "weekly-native-owner"
+            }
+          }
+        }
+      ],
+      [
+        "old-conflict",
+        {
+          "id": "old-conflict",
+          "description": "old conflict",
+          "timestamp": 1795780800000,
+          "predecessorIds": [
+            "offline-62ce4315-c927-46bb-be2d-c9ad5f675132"
+          ],
+          "semanticDependencyIds": [],
+          "ownerId": "weekly-native-owner",
+          "descriptor": {
+            "type": "preferences.saveWeeklyTarget",
+            "payload": {
+              "userId": "weekly-native-owner",
+              "weekKey": "2026-11-23",
+              "operationId": "target-035d4809-9d3d-4587-9dc1-27d0ab9d1ede",
+              "updatedAtIso": "2026-11-23T10:04:30.000Z",
+              "baseRevision": 5,
+              "baseOperationId": "target-cb24ac13-bc9f-4abb-995a-3605627925a8",
+              "baseFingerprint": "[6,6,5,\"2026-11-23T10:04:00.000Z\"]",
+              "weekRecord": {
+                "targetSessions": 5,
+                "targetDays": 5,
+                "savesUsed": 6,
+                "updatedAtIso": "2026-11-23T10:04:30.000Z"
+              }
+            }
+          },
+          "status": "conflict",
+          "conflict": {
+            "code": "sync/conflict",
+            "currentRevision": 6,
+            "weekKey": "2026-11-23"
+          }
+        }
+      ],
+      [
+        "offline-87941457-9c2e-4a9a-924b-ec4a8eb78831",
+        {
+          "id": "offline-87941457-9c2e-4a9a-924b-ec4a8eb78831",
+          "description": "Sin conexión. El objetivo semanal se guardará al volver a estar en línea.",
+          "timestamp": 1795780800000,
+          "predecessorIds": [
+            "old-conflict"
+          ],
+          "semanticDependencyIds": [],
+          "ownerId": "weekly-native-owner",
+          "descriptor": {
+            "type": "preferences.saveWeeklyTarget",
+            "payload": {
+              "userId": "weekly-native-owner",
+              "weekKey": "2026-11-23",
+              "operationId": "target-b230072e-7063-4758-bcc3-929b003d2191",
+              "updatedAtIso": "2026-11-27T12:00:00.000Z",
+              "baseRevision": 6,
+              "baseOperationId": "target-ff168ac7-3814-46b2-9edf-d3a128b36aa5",
+              "baseFingerprint": "[3,3,6,\"2026-11-23T10:05:00.000Z\"]",
+              "weekRecord": {
+                "targetSessions": 5,
+                "targetDays": 5,
+                "savesUsed": 7,
+                "updatedAtIso": "2026-11-27T12:00:00.000Z"
+              }
+            },
+            "observedWeeklyConflictIds": [
+              "old-conflict"
+            ]
+          }
+        }
+      ]
+    ],
+    "acks": [
+      [
+        "offline-62ce4315-c927-46bb-be2d-c9ad5f675132",
+        "accepted"
+      ]
+    ],
+    "pending": 2,
+    "target": "5",
+    "conflictVisible": true,
+    "nativeIdb": true,
+    "locks": true
+  },
+  "recovered": {
+    "entries": [],
+    "intents": [
+      [
+        "offline-62ce4315-c927-46bb-be2d-c9ad5f675132",
+        {
+          "id": "offline-62ce4315-c927-46bb-be2d-c9ad5f675132",
+          "description": "No se pueden cargar las rutinas sin conexión. Se reintentará cuando vuelvas a estar en línea.",
+          "timestamp": 1795780800000,
+          "predecessorIds": [],
+          "semanticDependencyIds": [],
+          "ownerId": "weekly-native-owner",
+          "descriptor": {
+            "type": "routines.fetch",
+            "payload": {
+              "userId": "weekly-native-owner"
+            }
+          }
+        }
+      ],
+      [
+        "old-conflict",
+        {
+          "id": "old-conflict",
+          "description": "old conflict",
+          "timestamp": 1795780800000,
+          "predecessorIds": [
+            "offline-62ce4315-c927-46bb-be2d-c9ad5f675132"
+          ],
+          "semanticDependencyIds": [],
+          "ownerId": "weekly-native-owner",
+          "descriptor": {
+            "type": "preferences.saveWeeklyTarget",
+            "payload": {
+              "userId": "weekly-native-owner",
+              "weekKey": "2026-11-23",
+              "operationId": "target-035d4809-9d3d-4587-9dc1-27d0ab9d1ede",
+              "updatedAtIso": "2026-11-23T10:04:30.000Z",
+              "baseRevision": 5,
+              "baseOperationId": "target-cb24ac13-bc9f-4abb-995a-3605627925a8",
+              "baseFingerprint": "[6,6,5,\"2026-11-23T10:04:00.000Z\"]",
+              "weekRecord": {
+                "targetSessions": 5,
+                "targetDays": 5,
+                "savesUsed": 6,
+                "updatedAtIso": "2026-11-23T10:04:30.000Z"
+              }
+            }
+          },
+          "status": "conflict",
+          "conflict": {
+            "code": "sync/conflict",
+            "currentRevision": 6,
+            "weekKey": "2026-11-23"
+          }
+        }
+      ],
+      [
+        "offline-87941457-9c2e-4a9a-924b-ec4a8eb78831",
+        {
+          "id": "offline-87941457-9c2e-4a9a-924b-ec4a8eb78831",
+          "description": "Sin conexión. El objetivo semanal se guardará al volver a estar en línea.",
+          "timestamp": 1795780800000,
+          "predecessorIds": [
+            "old-conflict"
+          ],
+          "semanticDependencyIds": [],
+          "ownerId": "weekly-native-owner",
+          "descriptor": {
+            "type": "preferences.saveWeeklyTarget",
+            "payload": {
+              "userId": "weekly-native-owner",
+              "weekKey": "2026-11-23",
+              "operationId": "target-b230072e-7063-4758-bcc3-929b003d2191",
+              "updatedAtIso": "2026-11-27T12:00:00.000Z",
+              "baseRevision": 6,
+              "baseOperationId": "target-ff168ac7-3814-46b2-9edf-d3a128b36aa5",
+              "baseFingerprint": "[3,3,6,\"2026-11-23T10:05:00.000Z\"]",
+              "weekRecord": {
+                "targetSessions": 5,
+                "targetDays": 5,
+                "savesUsed": 7,
+                "updatedAtIso": "2026-11-27T12:00:00.000Z"
+              }
+            },
+            "observedWeeklyConflictIds": [
+              "old-conflict"
+            ]
+          }
+        }
+      ]
+    ],
+    "acks": [
+      [
+        "offline-62ce4315-c927-46bb-be2d-c9ad5f675132",
+        "accepted"
+      ],
+      [
+        "old-conflict",
+        "resolved"
+      ],
+      [
+        "offline-87941457-9c2e-4a9a-924b-ec4a8eb78831",
+        "accepted"
+      ]
+    ],
+    "pending": 0,
+    "target": "5",
+    "conflictVisible": false,
+    "nativeIdb": true,
+    "locks": true
+  },
+  "finalRevision": 7,
+  "assertionsCompleted": true,
+  "serverClosed": true,
+  "cleanupErrors": []
+}

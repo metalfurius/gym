@@ -1,0 +1,29 @@
+
+> my-workout-tracker@1.0.2 test
+> node --experimental-vm-modules node_modules/jest/bin/jest.js --runInBand tests/integration/rejected-session-barriers.test.js --silent
+
+(node:22848) ExperimentalWarning: VM Modules is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+FAIL tests/integration/rejected-session-barriers.test.js
+  ● recovers durable snapshots after a certified single-attempt rejection without committing or losing the retained workout
+
+    expect(received).toHaveLength(expected)
+
+    Expected length: 0
+    Received length: 4
+    Received array:  [{"key": "__cache_invalidation__:prefix:history%3Arejected-barrier-owner%3A:mutation:mutation-93c235e6-34d6-48f2-9804-08c70bbf11ce", "value": {"barrierId": "mutation-93c235e6-34d6-48f2-9804-08c70bbf11ce", "exact": false, "kind": "mutation", "mutation": {"kind": "create", "sessionId": "session-b88827d0-f83e-4406-a0b9-2404ec722a66"}, "pending": true, "prefix": "history:rejected-barrier-owner:", "token": "invalidation-9903f98d-c97b-4abb-a1a2-4c0ed8bfe27f"}}, {"key": "__cache_invalidation__:prefix:calendar%3Arejected-barrier-owner%3A:mutation:mutation-93c235e6-34d6-48f2-9804-08c70bbf11ce", "value": {"barrierId": "mutation-93c235e6-34d6-48f2-9804-08c70bbf11ce", "exact": false, "kind": "mutation", "mutation": {"kind": "create", "sessionId": "session-b88827d0-f83e-4406-a0b9-2404ec722a66"}, "pending": true, "prefix": "calendar:rejected-barrier-owner:", "token": "invalidation-0742d330-c94e-4ad6-a3a9-cbf5ca0979e0"}}, {"key": "__cache_invalidation__:exact:progress%3Asessions%3Arejected-barrier-owner:mutation:mutation-93c235e6-34d6-48f2-9804-08c70bbf11ce", "value": {"barrierId": "mutation-93c235e6-34d6-48f2-9804-08c70bbf11ce", "exact": true, "kind": "mutation", "mutation": {"kind": "create", "sessionId": "session-b88827d0-f83e-4406-a0b9-2404ec722a66"}, "pending": true, "prefix": "progress:sessions:rejected-barrier-owner", "token": "invalidation-c06bce75-e539-40cb-aab8-0068a2c1eff8"}}, {"key": "__cache_invalidation__:prefix:daily-hub%3Arejected-barrier-owner%3A:mutation:mutation-93c235e6-34d6-48f2-9804-08c70bbf11ce", "value": {"barrierId": "mutation-93c235e6-34d6-48f2-9804-08c70bbf11ce", "exact": false, "kind": "mutation", "mutation": {"kind": "create", "sessionId": "session-b88827d0-f83e-4406-a0b9-2404ec722a66"}, "pending": true, "prefix": "daily-hub:rejected-barrier-owner:", "token": "invalidation-ddca136c-cc32-41e0-b9c8-0242238d9d21"}}]
+
+      51 |     expect(document.getElementById('daily-hub-month-count').textContent).toBe('1');
+      52 |     const cold = new LocalFirstCache();
+    > 53 |     expect((await cold.invalidationRows()).filter(row => row.value?.pending)).toHaveLength(0);
+         |                                                                               ^
+      54 |     expect((await cold.getEntry(key))?.value.sessions).toHaveLength(1);
+      55 |     expect(offlineManager.getPendingCount()).toBe(0);
+      56 |     Object.defineProperty(navigator, 'onLine', { configurable: true, value: false });
+
+      at Object.<anonymous> (tests/integration/rejected-session-barriers.test.js:53:79)
+
+Test Suites: 1 failed, 1 total
+Tests:       1 failed, 1 total
+Snapshots:   0 total
+Time:        1.826 s

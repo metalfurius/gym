@@ -1,0 +1,14 @@
+{
+  "source": "cc389d42320ecf6bf11949203505cca06ceb08b0",
+  "public": {
+    "path": "judge-public-probe.test.js.txt",
+    "rawBytes": 3469,
+    "rawSha256": "1b7a0da68fdccfaa648571bce5c74a6986218a77fdf61d3b569ba2dda8fc0158"
+  },
+  "warm": {
+    "path": "judge-warm-probe.test.js.txt",
+    "rawBytes": 7337,
+    "rawSha256": "dd129b0bf4ee6f145a0a99d2e4f7554b703232f75ec4f6042a0694cf1280931c"
+  },
+  "scope": "Provided independent judge-B probes; preserve original observations, not final acceptance"
+}

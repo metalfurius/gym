@@ -1,0 +1,408 @@
+{
+  "status": "passed",
+  "runId": "bd812013-c85b-42b2-aaad-f613dfafe2e7",
+  "base": "cc389d42320ecf6bf11949203505cca06ceb08b0",
+  "mode": "rejected",
+  "baseline": false,
+  "negative": false,
+  "scope": "Actual app, native Chromium storage, synthetic transaction-capable SDK; no live backend",
+  "runnerSha256Lf": "97463d8785231ba9c6ff1f6d26abecceb25b0f045e85b5acac026bc0aa1d367e",
+  "sourceHashesLf": {
+    "js/app.js": "f40a0a012173f674f5f8383266ccdb173c9e6549c108a5c5e4a69b7aa8b55017",
+    "js/modules/session-manager.js": "2f50ee5c1b3634946ca95c79df2cc9affd86a0d296e0f861f6627520d09ff14c",
+    "js/modules/history-manager.js": "9e48458109f9ff23fee37214e6d18b324f55caa5fae3d1bc7a29045841b15c09",
+    "js/utils/local-first-cache.js": "e6eff8b6f47d3eb09c1bb48b68407e2e1fcde59a4011f61778190d829be64773",
+    "js/utils/owned-transaction.js": "7c1ff164ce96c3f222d8eb43f583009f1222ececc4349c857e3788eb6ec9737b",
+    "js/utils/session-store.js": "01227bf00d8233ec86d5dc858badae6def25c3202c1d1237421548f89fd77158",
+    "js/utils/offline-manager.js": "f7a5b1e7654cd38c0baf5b78cbc75fd45d289f4225fb4beb09ebfaad3884f5f1",
+    "js/utils/durable-outbox.js": "d6ff0541b49facf80683d5cb3c179e2c8172845694a88929b604693cb4927e11",
+    "js/utils/outbox-order.js": "2edddfec323bb7d3f090224de185746a2c6e3671d23a7504e73bf7968427c66d",
+    "js/utils/outbox-journal-storage.js": "da20eebdc4d924ba888c416d9f34750d571fa54d300d345a5932b8b5a2107690",
+    "tests/mocks/firebase-firestore.js": "295dc71007c54a5c11720b4b7e04b87e91297c6d32d3f5941ecf1bca539e93c3",
+    "tests/browser/outbox-app-bootstrap.js": "3d3bdc6f069c9b2f36325c021788e312ca8e2f8bd2f7f6515e4d1201723b2836",
+    "tests/browser/outbox-app-environment.js": "5102f315e9e89069715fbaf13abdd5795355f1ed787814ed9403df78d405e87e"
+  },
+  "origin": "http://127.0.0.1:57100",
+  "browser": {
+    "protocolVersion": "1.3",
+    "product": "Chrome/158.0.8127.37",
+    "revision": "@b8c2be851f62f6a394ec57955d7f31335d7cb6d4",
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+    "jsVersion": "15.8.62.31"
+  },
+  "before": {
+    "revision": 1,
+    "documents": [
+      "users/rejected-native-owner/sesiones_entrenamiento/retained"
+    ],
+    "pending": [],
+    "cache": {
+      "key": "daily-hub:rejected-native-owner:weekly",
+      "value": {
+        "ownerId": "rejected-native-owner",
+        "sessions": [
+          {
+            "userId": "rejected-native-owner",
+            "nombreEntrenamiento": "Retained",
+            "ejercicios": [],
+            "id": "retained",
+            "fechaIso": "2026-11-28T10:00:00.000Z"
+          }
+        ],
+        "complete": true,
+        "weeklyWindowTruncated": false,
+        "sessionRevision": 1,
+        "windowStartIso": "2025-11-30T23:00:00.000Z"
+      },
+      "metadata": {
+        "ownerId": "rejected-native-owner",
+        "complete": true,
+        "weeklyWindowTruncated": false,
+        "sessionRevision": 1,
+        "windowStartIso": "2025-11-30T23:00:00.000Z"
+      },
+      "updatedAt": 1795780800000,
+      "cacheInvalidations": {
+        "__cache_invalidation__:prefix:daily-hub%3Arejected-native-owner%3A:mutation:mutation-14c86d76-e75d-4a0e-9420-0f6cd9c4f5b3": "invalidation-cc44686a-ef49-4418-9755-7b552185a22b"
+      }
+    },
+    "entries": [],
+    "acks": [
+      [
+        "offline-6f2c8364-00e6-46f3-a6e3-32775ef807e7",
+        "accepted"
+      ]
+    ],
+    "intents": [
+      {
+        "id": "offline-6f2c8364-00e6-46f3-a6e3-32775ef807e7",
+        "description": "No se pueden cargar las rutinas sin conexión. Se reintentará cuando vuelvas a estar en línea.",
+        "timestamp": 1795780800000,
+        "predecessorIds": [],
+        "semanticDependencyIds": [],
+        "ownerId": "rejected-native-owner",
+        "descriptor": {
+          "type": "routines.fetch",
+          "payload": {
+            "userId": "rejected-native-owner"
+          }
+        }
+      }
+    ],
+    "count": "1",
+    "pendingCount": 0,
+    "online": true,
+    "idb": true,
+    "sdkAttempts": 8
+  },
+  "save": {
+    "ok": false,
+    "reason": "error",
+    "error": "Missing or insufficient permissions"
+  },
+  "afterSave": {
+    "revision": 1,
+    "documents": [
+      "users/rejected-native-owner/sesiones_entrenamiento/retained"
+    ],
+    "pending": [],
+    "cache": null,
+    "entries": [],
+    "acks": [
+      [
+        "offline-6f2c8364-00e6-46f3-a6e3-32775ef807e7",
+        "accepted"
+      ],
+      [
+        "offline-8121392c-94a8-40b2-95b2-2a651e5fda4b",
+        "cancelled"
+      ]
+    ],
+    "intents": [
+      {
+        "id": "offline-6f2c8364-00e6-46f3-a6e3-32775ef807e7",
+        "description": "No se pueden cargar las rutinas sin conexión. Se reintentará cuando vuelvas a estar en línea.",
+        "timestamp": 1795780800000,
+        "predecessorIds": [],
+        "semanticDependencyIds": [],
+        "ownerId": "rejected-native-owner",
+        "descriptor": {
+          "type": "routines.fetch",
+          "payload": {
+            "userId": "rejected-native-owner"
+          }
+        }
+      },
+      {
+        "id": "offline-8121392c-94a8-40b2-95b2-2a651e5fda4b",
+        "description": "Sin conexión. El Quick Log se guardará al recuperar Internet.",
+        "timestamp": 1795780800000,
+        "predecessorIds": [
+          "offline-6f2c8364-00e6-46f3-a6e3-32775ef807e7"
+        ],
+        "semanticDependencyIds": [],
+        "ownerId": "rejected-native-owner",
+        "descriptor": {
+          "type": "quicklog.save",
+          "payload": {
+            "userId": "rejected-native-owner",
+            "sessionData": {
+              "routineId": null,
+              "nombreEntrenamiento": "One intended workout",
+              "userId": "rejected-native-owner",
+              "ejercicios": [
+                {
+                  "nombreEjercicio": "Nota 1",
+                  "tipoEjercicio": "other",
+                  "objetivoSets": null,
+                  "objetivoReps": null,
+                  "objetivoDuracion": null,
+                  "sets": [],
+                  "notasEjercicio": "Original browser notes"
+                }
+              ],
+              "pesoUsuario": null,
+              "quickLog": {
+                "source": "quick_log",
+                "noteCount": 1,
+                "createdAtIso": "2026-11-28T12:00:00.000Z"
+              },
+              "sessionId": "session-56d723e9-0443-4195-9a53-4e4c4feaca03",
+              "fechaIso": "2026-11-27T11:00:00.000Z"
+            },
+            "sessionId": "session-56d723e9-0443-4195-9a53-4e4c4feaca03"
+          }
+        }
+      }
+    ],
+    "count": "1",
+    "pendingCount": 0,
+    "online": true,
+    "idb": true,
+    "sdkAttempts": 9
+  },
+  "online": {
+    "revision": 1,
+    "documents": [
+      "users/rejected-native-owner/sesiones_entrenamiento/retained"
+    ],
+    "pending": [],
+    "cache": {
+      "key": "daily-hub:rejected-native-owner:weekly",
+      "value": {
+        "ownerId": "rejected-native-owner",
+        "sessions": [
+          {
+            "userId": "rejected-native-owner",
+            "nombreEntrenamiento": "Retained",
+            "ejercicios": [],
+            "id": "retained",
+            "fechaIso": "2026-11-28T10:00:00.000Z"
+          }
+        ],
+        "complete": true,
+        "weeklyWindowTruncated": false,
+        "sessionRevision": 1,
+        "windowStartIso": "2025-11-30T23:00:00.000Z"
+      },
+      "metadata": {
+        "ownerId": "rejected-native-owner",
+        "complete": true,
+        "weeklyWindowTruncated": false,
+        "sessionRevision": 1,
+        "windowStartIso": "2025-11-30T23:00:00.000Z"
+      },
+      "updatedAt": 1795780800000,
+      "cacheInvalidations": {
+        "__cache_invalidation__:prefix:daily-hub%3Arejected-native-owner%3A:mutation:mutation-14c86d76-e75d-4a0e-9420-0f6cd9c4f5b3": "invalidation-cc44686a-ef49-4418-9755-7b552185a22b",
+        "__cache_invalidation__:prefix:daily-hub%3Arejected-native-owner%3A:mutation:mutation-2ccf157a-f418-4ba7-8454-a6f1d28d9d04": "invalidation-7419167b-cf5d-42e5-b397-e40bf77a10eb"
+      }
+    },
+    "entries": [],
+    "acks": [
+      [
+        "offline-6f2c8364-00e6-46f3-a6e3-32775ef807e7",
+        "accepted"
+      ],
+      [
+        "offline-8121392c-94a8-40b2-95b2-2a651e5fda4b",
+        "cancelled"
+      ]
+    ],
+    "intents": [
+      {
+        "id": "offline-6f2c8364-00e6-46f3-a6e3-32775ef807e7",
+        "description": "No se pueden cargar las rutinas sin conexión. Se reintentará cuando vuelvas a estar en línea.",
+        "timestamp": 1795780800000,
+        "predecessorIds": [],
+        "semanticDependencyIds": [],
+        "ownerId": "rejected-native-owner",
+        "descriptor": {
+          "type": "routines.fetch",
+          "payload": {
+            "userId": "rejected-native-owner"
+          }
+        }
+      },
+      {
+        "id": "offline-8121392c-94a8-40b2-95b2-2a651e5fda4b",
+        "description": "Sin conexión. El Quick Log se guardará al recuperar Internet.",
+        "timestamp": 1795780800000,
+        "predecessorIds": [
+          "offline-6f2c8364-00e6-46f3-a6e3-32775ef807e7"
+        ],
+        "semanticDependencyIds": [],
+        "ownerId": "rejected-native-owner",
+        "descriptor": {
+          "type": "quicklog.save",
+          "payload": {
+            "userId": "rejected-native-owner",
+            "sessionData": {
+              "routineId": null,
+              "nombreEntrenamiento": "One intended workout",
+              "userId": "rejected-native-owner",
+              "ejercicios": [
+                {
+                  "nombreEjercicio": "Nota 1",
+                  "tipoEjercicio": "other",
+                  "objetivoSets": null,
+                  "objetivoReps": null,
+                  "objetivoDuracion": null,
+                  "sets": [],
+                  "notasEjercicio": "Original browser notes"
+                }
+              ],
+              "pesoUsuario": null,
+              "quickLog": {
+                "source": "quick_log",
+                "noteCount": 1,
+                "createdAtIso": "2026-11-28T12:00:00.000Z"
+              },
+              "sessionId": "session-56d723e9-0443-4195-9a53-4e4c4feaca03",
+              "fechaIso": "2026-11-27T11:00:00.000Z"
+            },
+            "sessionId": "session-56d723e9-0443-4195-9a53-4e4c4feaca03"
+          }
+        }
+      }
+    ],
+    "count": "1",
+    "pendingCount": 0,
+    "online": true,
+    "idb": true,
+    "sdkAttempts": 2
+  },
+  "cold": {
+    "revision": 1,
+    "documents": [
+      "users/rejected-native-owner/sesiones_entrenamiento/retained"
+    ],
+    "pending": [],
+    "cache": {
+      "key": "daily-hub:rejected-native-owner:weekly",
+      "value": {
+        "ownerId": "rejected-native-owner",
+        "sessions": [
+          {
+            "userId": "rejected-native-owner",
+            "nombreEntrenamiento": "Retained",
+            "ejercicios": [],
+            "id": "retained",
+            "fechaIso": "2026-11-28T10:00:00.000Z"
+          }
+        ],
+        "complete": true,
+        "weeklyWindowTruncated": false,
+        "sessionRevision": 1,
+        "windowStartIso": "2025-11-30T23:00:00.000Z"
+      },
+      "metadata": {
+        "ownerId": "rejected-native-owner",
+        "complete": true,
+        "weeklyWindowTruncated": false,
+        "sessionRevision": 1,
+        "windowStartIso": "2025-11-30T23:00:00.000Z"
+      },
+      "updatedAt": 1795780800000,
+      "cacheInvalidations": {
+        "__cache_invalidation__:prefix:daily-hub%3Arejected-native-owner%3A:mutation:mutation-14c86d76-e75d-4a0e-9420-0f6cd9c4f5b3": "invalidation-cc44686a-ef49-4418-9755-7b552185a22b",
+        "__cache_invalidation__:prefix:daily-hub%3Arejected-native-owner%3A:mutation:mutation-2ccf157a-f418-4ba7-8454-a6f1d28d9d04": "invalidation-7419167b-cf5d-42e5-b397-e40bf77a10eb"
+      }
+    },
+    "entries": [],
+    "acks": [
+      [
+        "offline-6f2c8364-00e6-46f3-a6e3-32775ef807e7",
+        "accepted"
+      ],
+      [
+        "offline-8121392c-94a8-40b2-95b2-2a651e5fda4b",
+        "cancelled"
+      ]
+    ],
+    "intents": [
+      {
+        "id": "offline-6f2c8364-00e6-46f3-a6e3-32775ef807e7",
+        "description": "No se pueden cargar las rutinas sin conexión. Se reintentará cuando vuelvas a estar en línea.",
+        "timestamp": 1795780800000,
+        "predecessorIds": [],
+        "semanticDependencyIds": [],
+        "ownerId": "rejected-native-owner",
+        "descriptor": {
+          "type": "routines.fetch",
+          "payload": {
+            "userId": "rejected-native-owner"
+          }
+        }
+      },
+      {
+        "id": "offline-8121392c-94a8-40b2-95b2-2a651e5fda4b",
+        "description": "Sin conexión. El Quick Log se guardará al recuperar Internet.",
+        "timestamp": 1795780800000,
+        "predecessorIds": [
+          "offline-6f2c8364-00e6-46f3-a6e3-32775ef807e7"
+        ],
+        "semanticDependencyIds": [],
+        "ownerId": "rejected-native-owner",
+        "descriptor": {
+          "type": "quicklog.save",
+          "payload": {
+            "userId": "rejected-native-owner",
+            "sessionData": {
+              "routineId": null,
+              "nombreEntrenamiento": "One intended workout",
+              "userId": "rejected-native-owner",
+              "ejercicios": [
+                {
+                  "nombreEjercicio": "Nota 1",
+                  "tipoEjercicio": "other",
+                  "objetivoSets": null,
+                  "objetivoReps": null,
+                  "objetivoDuracion": null,
+                  "sets": [],
+                  "notasEjercicio": "Original browser notes"
+                }
+              ],
+              "pesoUsuario": null,
+              "quickLog": {
+                "source": "quick_log",
+                "noteCount": 1,
+                "createdAtIso": "2026-11-28T12:00:00.000Z"
+              },
+              "sessionId": "session-56d723e9-0443-4195-9a53-4e4c4feaca03",
+              "fechaIso": "2026-11-27T11:00:00.000Z"
+            },
+            "sessionId": "session-56d723e9-0443-4195-9a53-4e4c4feaca03"
+          }
+        }
+      }
+    ],
+    "count": "1",
+    "pendingCount": 0,
+    "online": false,
+    "idb": true,
+    "sdkAttempts": 0
+  },
+  "assertionsCompleted": true,
+  "cleanupErrors": []
+}

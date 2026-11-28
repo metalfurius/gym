@@ -1,0 +1,9 @@
+
+> my-workout-tracker@1.0.2 lint:ratchet
+> eslint . --max-warnings 0
+
+
+C:\tmp\gym-weekly-cancel-race\Validation Evidence\2026-11-28-weekly-cancel-race\native-weekly-race.mjs
+  39:119  error  Unnecessary escape character: \"  no-useless-escape
+
+✖ 1 problem (1 error, 0 warnings)

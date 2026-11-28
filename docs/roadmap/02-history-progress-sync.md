@@ -4,6 +4,15 @@ Status: planned verification and fixes. Baseline: v2.8.3 / `d4c6d0d`. Requires i
 real test account for final sync evidence. Establish the mutation/account contract consumed by objectives 3, 5 and 6.
 Use the [shared checks and two-judge protocol](README.md).
 
+Execution update, November 27: a [real 47-phase Windows/Ubuntu run](../real-sync-47-2026-11-27.md) passed on
+unpublished `949c791`. Backend activation is verified. Two review findings still require correction, and both
+judges must evaluate all criteria against the final source and its evidence. This objective remains open.
+
+November 28: the [integrated candidate](../sync-integration-2026-11-28.md) contains the two review corrections
+and a further reproduced offline-resolution fix. The real runner now has 60 phases while retaining the original
+47. Its full real execution and both final same-SHA approvals are still required; the earlier 47-phase result
+must not be presented as acceptance of the later source.
+
 ## Starting point and invariants
 
 Inspect `js/progress.js`, `js/modules/history-manager.js`, session persistence listeners, calendar caches and
@@ -62,3 +71,15 @@ identity, Monday-based local weeks and existing frozen historical decisions. Rep
 Keep raw reproduction and before/after results in the evidence record; do not call every risk above a confirmed
 bug. The real device/account run is a completion gate, not an optional manual checklist. Both **independent
 GPT-6.1-Sol xhigh judges** must approve the identical final SHA and evaluate SYNC-01 through SYNC-07 before closure.
+
+November 28 follow-up: both independent judges rejected `cc389d4` after its full checks passed. The additional
+corrections address a definitive no-commit rejection leaving orphan cache barriers, cached Progress still
+claiming all history offline, and QA accepting changes to session fields outside its selected comparisons.
+Their exact baseline failures, regression results and source checkpoints are in the integration record and
+dated ledgers. Ambiguous writes must retain their original durable intent; offline data must remain visibly
+limited; real replay proof must compare the entire sealed original payload against raw server fields.
+The final integrated SHA, all required checks, real 60-phase run and both same-SHA verdicts remain acceptance gates.
+
+Latest November28 follow-up: c872d97 was rejected despite all 27 gates passing. Session and weekly durable writes now retain intent on errors; NoCommit only cleans the current cache attempt. Offline Hub completeness and invalidated-cache recovery are corrected, including normal auth/replay without a manual refresh. See the integration record for immutable checkpoints and scoped tests. New combined-head checks, two same-SHA reviews and real60 remain mandatory; no objective is closed.
+
+November28 real acceptance follow-up: both judges requested changes on `dbdb4e6` after the actual Windows/Ubuntu run failed its final paired gate (A59/60, B60/60 then peer failure). Both independently reproduced a pending routine refresh erasing a newer selection. The correction preserves a still-valid choice when cache/server results apply, with explicit empty/removed/account-switch cases. The [failed real60 record](../../Validation%20Evidence/2026-11-28-real60-failed-dbdb/) retains originals and both verdicts; the [selection correction](../../Validation%20Evidence/2026-11-28-routine-selection-refresh/) records baseline2FAIL/4PASS and candidate6PASS plus focused39PASS. This reproduced race is a plausible explanation, not a proven unique cause of the recorded timeout. A new frozen head, all gates, both renewed reviews and a complete same-source real60 remain required. No objective is closed.

@@ -1,0 +1,23 @@
+{
+  "baseline": "c872d978bd1504869ee1802b82b242af5f4cb9d2",
+  "inputs": [
+    {
+      "original": "C:/tmp/gym-acceptance-a-c872/tests/unit/acceptance-a-cancellation-race.test.js",
+      "copy": "Validation Evidence/2026-11-28-session-cancel-race/original-inputs/judge-a-unit.raw",
+      "bytes": 2733,
+      "sha256": "6c21e234df4a34bdcd679d448d4ed513a749ae91f6b22265ee63afe477ee06d2"
+    },
+    {
+      "original": "C:/tmp/gym-acceptance-a-c872-cancellation-native.json",
+      "copy": "Validation Evidence/2026-11-28-session-cancel-race/original-inputs/judge-a-native-result.raw",
+      "bytes": 881,
+      "sha256": "5a64b225b5d88fb385e2056293678de61e51ac155db9f2f1a1029d0a2e1efac3"
+    },
+    {
+      "original": "C:/tmp/gym-acceptance-a-c872/scripts/acceptance-a-c872-native.mjs",
+      "copy": "Validation Evidence/2026-11-28-session-cancel-race/original-inputs/judge-a-native-runner.raw",
+      "bytes": 5941,
+      "sha256": "55eb7722959f7588cbfb186c59aed6600c80e6f0877a4e464f00e9f8fbe09b73"
+    }
+  ]
+}

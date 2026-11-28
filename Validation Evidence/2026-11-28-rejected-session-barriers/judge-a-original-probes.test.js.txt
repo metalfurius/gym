@@ -1,0 +1,61 @@
+import { afterAll, beforeAll, expect, it } from '@jest/globals';
+import { __authState, __firestoreState, __notifyAuthListeners, __resetMockFirebase, MockTimestamp } from '../mocks/firebase-state.js';
+import { __resetMockFirestoreBehavior, __setMockTransactionAuthorization } from '../mocks/firebase-firestore.js';
+import { mountAppDom, waitForUi } from '../utils/app-harness.js';
+import { seedSyncProtocol } from '../utils/sync-protocol-fixture.js';
+import { setCalendarClock } from '../../js/utils/calendar-clock.js';
+import { LocalFirstCache, localFirstCache } from '../../js/utils/local-first-cache.js';
+import { offlineManager } from '../../js/utils/offline-manager.js';
+
+const uid = 'A';
+const authenticate = async () => {
+    __authState.currentUser = { uid, email: 'acceptance-a@example.test' };
+    await __notifyAuthListeners(); await waitForUi(30);
+};
+beforeAll(async () => {
+    __resetMockFirebase(); __resetMockFirestoreBehavior(); localStorage.clear(); mountAppDom();
+    Object.defineProperty(navigator, 'onLine', { configurable: true, value: true });
+    setCalendarClock(() => new Date(2026, 10, 28, 12));
+    await import('../../js/app.js'); document.dispatchEvent(new Event('DOMContentLoaded')); await waitForUi(30);
+    seedSyncProtocol(uid, { activated: true });
+    __firestoreState.documents.set('users/A/sesiones_entrenamiento/retained', {
+        userId: uid, nombreEntrenamiento: 'Previously saved workout', ejercicios: [],
+        fecha: MockTimestamp.fromDate(new Date(2026, 10, 28, 10)),
+    });
+    await authenticate();
+});
+afterAll(async () => {
+    __resetMockFirestoreBehavior(); setCalendarClock();
+    Object.defineProperty(navigator, 'onLine', { configurable: true, value: true });
+    __authState.currentUser = null; await __notifyAuthListeners();
+});
+it('records cache recovery after a proven permanently rejected Quick Log is durably cancelled', async () => {
+    await authenticate();
+    const cacheKey = 'daily-hub:A:weekly';
+    expect((await localFirstCache.getEntry(cacheKey))?.value.sessions).toHaveLength(1);
+    const { saveQuickLogEntry } = await import('../../js/modules/session-manager.js');
+    __setMockTransactionAuthorization(({ writes }) => {
+        if (writes.some(write => write.reference.path.includes('/sesiones_entrenamiento/'))) {
+            throw Object.assign(new Error('Missing or insufficient permissions'), { code: 'permission-denied' });
+        }
+    });
+    const result = await saveQuickLogEntry({ label: 'Rejected intent', notes: 'Permanent authorization refusal' });
+    expect(result.ok).toBe(false);
+    const disk = await offlineManager.outbox.read();
+    const intent = [...disk.intents.values()].find(entry => entry.descriptor.type === 'quicklog.save');
+    expect(disk.acknowledgements.get(intent.id)).toBe('cancelled');
+    expect(__firestoreState.documents.has(`users/A/sesiones_entrenamiento/${intent.descriptor.payload.sessionId}`)).toBe(false);
+    __resetMockFirestoreBehavior(); await authenticate();
+    expect(document.getElementById('daily-hub-month-count').textContent).toBe('1');
+    const cold = new LocalFirstCache();
+    const pending = (await cold.invalidationRows()).filter(row => row.value?.pending);
+    console.log(JSON.stringify({ probe: 'permanent-rejection-cache', result: result.reason, terminalOutcome: disk.acknowledgements.get(intent.id),
+        pendingBarrierCount: pending.length, pendingSessionIds: [...new Set(pending.map(row => row.value.mutation?.sessionId))],
+        coldCache: await cold.getEntry(cacheKey), pendingOperations: offlineManager.getPendingCount() }));
+    expect(pending.length).toBe(4);
+    expect(await cold.getEntry(cacheKey)).toBeNull();
+    Object.defineProperty(navigator, 'onLine', { configurable: true, value: false });
+    localFirstCache.memoryCache.clear(); await authenticate();
+    console.log(JSON.stringify({ probe: 'permanent-rejection-cold-offline-ui', monthCount: document.getElementById('daily-hub-month-count').textContent }));
+    expect(document.getElementById('daily-hub-month-count').textContent).toBe('0');
+});

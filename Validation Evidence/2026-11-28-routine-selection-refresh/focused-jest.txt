@@ -1,0 +1,36 @@
+
+> my-workout-tracker@1.0.2 test
+> node --experimental-vm-modules node_modules/jest/bin/jest.js --runInBand tests/integration/app-routine-selection-refresh.test.js tests/integration/app-auth-navigation.test.js tests/integration/app-language-switch.test.js tests/integration/app-user-journey.test.js tests/integration/app-capture-durable-identity.test.js tests/integration/app-sync-accounts.test.js --json --outputFile=C:/tmp/gym-root-routine-selection-refresh/focused-jest.json
+
+(node:24900) ExperimentalWarning: VM Modules is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+PASS tests/integration/app-capture-durable-identity.test.js
+PASS tests/integration/app-user-journey.test.js (7.691 s)
+PASS tests/integration/app-sync-accounts.test.js
+PASS tests/integration/app-auth-navigation.test.js
+PASS tests/integration/app-language-switch.test.js
+PASS tests/integration/app-routine-selection-refresh.test.js
+  ● Console
+
+    console.log
+      [INFO] User logged out
+
+      at Object.info (js/utils/logger.js:63:25)
+
+    console.log
+      [DEBUG] EventManager: Cleaned up 2 listeners for view session
+
+      at Object.debug (js/utils/logger.js:53:25)
+
+    console.log
+      [DEBUG] Cleaned up listeners for view: session
+
+      at Object.debug (js/utils/logger.js:53:25)
+
+
+Test Suites: 6 passed, 6 total
+Tests:       39 passed, 39 total
+Snapshots:   0 total
+Time:        21.116 s
+Ran all test suites matching tests/integration/app-routine-selection-refresh.test.js|tests/integration/app-auth-navigation.test.js|tests/integration/app-language-switch.test.js|tests/integration/app-user-journey.test.js|tests/integration/app-capture-durable-identity.test.js|tests/integration/app-sync-accounts.test.js.
+Test results written to: ..\gym-root-routine-selection-refresh\focused-jest.json

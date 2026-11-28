@@ -1,0 +1,134 @@
+{
+  "status": "failed",
+  "runId": "028d467a-b38e-4c05-8c11-3a7224fd4509",
+  "base": "c872d978bd1504869ee1802b82b242af5f4cb9d2",
+  "baseline": true,
+  "negative": false,
+  "scope": "Native tabs, actual session/outbox/cache modules, real IDB and WebLocks; synthetic per-tab SDK backend explicitly transferred, no live services",
+  "scenarios": [
+    {
+      "type": "quicklog.save",
+      "origin": "http://127.0.0.1:64448",
+      "afterRejectedAttempt": {
+        "outcome": null,
+        "pending": 1,
+        "barriers": 0,
+        "nativeIdb": true,
+        "locks": true,
+        "entry": {
+          "id": "same-queue",
+          "description": "save",
+          "timestamp": 1795893678964,
+          "predecessorIds": [],
+          "semanticDependencyIds": [],
+          "ownerId": "A",
+          "descriptor": {
+            "type": "quicklog.save",
+            "payload": {
+              "userId": "A",
+              "sessionId": "same-session",
+              "originalDate": "2026-11-28T10:00:00.123Z"
+            }
+          }
+        }
+      },
+      "applied": {
+        "revision": 1,
+        "receipt": {
+          "sessionId": "same-session",
+          "kind": "create",
+          "changed": true,
+          "revision": 1
+        },
+        "server": [
+          [
+            "runtime_config/sync_protocol",
+            {
+              "version": 1,
+              "epoch": "gym-sync-v1-2026-11"
+            }
+          ],
+          [
+            "users/A/app_data/sync_protocol",
+            {
+              "version": 1,
+              "epoch": "gym-sync-v1-2026-11"
+            }
+          ],
+          [
+            "users/A/app_data/session_revision",
+            {
+              "revision": 1,
+              "lastSessionId": "same-session"
+            }
+          ],
+          [
+            "users/A/session_mutations/same-session/receipts/create",
+            {
+              "sessionId": "same-session",
+              "kind": "create",
+              "changed": true,
+              "revision": 1
+            }
+          ],
+          [
+            "users/A/sesiones_entrenamiento/same-session",
+            {
+              "userId": "A",
+              "label": "original"
+            }
+          ]
+        ]
+      },
+      "rejected": {
+        "code": "permission-denied"
+      },
+      "cold": {
+        "outcome": "cancelled",
+        "pending": 0,
+        "barriers": 8,
+        "nativeIdb": true,
+        "locks": true,
+        "entry": {
+          "id": "same-queue",
+          "description": "save",
+          "timestamp": 1795893678964,
+          "predecessorIds": [],
+          "semanticDependencyIds": [],
+          "ownerId": "A",
+          "descriptor": {
+            "type": "quicklog.save",
+            "payload": {
+              "userId": "A",
+              "sessionId": "same-session",
+              "originalDate": "2026-11-28T10:00:00.123Z"
+            }
+          }
+        }
+      }
+    }
+  ],
+  "sourceHashesLf": {
+    "js/modules/session-manager.js": "2f50ee5c1b3634946ca95c79df2cc9affd86a0d296e0f861f6627520d09ff14c",
+    "js/modules/history-manager.js": "9e48458109f9ff23fee37214e6d18b324f55caa5fae3d1bc7a29045841b15c09",
+    "js/utils/offline-manager.js": "f7a5b1e7654cd38c0baf5b78cbc75fd45d289f4225fb4beb09ebfaad3884f5f1",
+    "js/utils/local-first-cache.js": "53ad94768f6fb4da144779200848d86fb2594815dfae1a2af7c1dd4645a12ff4",
+    "js/utils/session-store.js": "655f113a1f37074add2fc866e28cd113d62df359dfb8701a9ae13197d4888973",
+    "js/utils/owned-transaction.js": "1fcad4776c804872129da1ae36424f7dec467d839d4be4df70101edf5b97ab2b",
+    "js/utils/durable-outbox.js": "d6ff0541b49facf80683d5cb3c179e2c8172845694a88929b604693cb4927e11",
+    "js/utils/outbox-journal-storage.js": "da20eebdc4d924ba888c416d9f34750d571fa54d300d345a5932b8b5a2107690",
+    "js/utils/outbox-order.js": "2edddfec323bb7d3f090224de185746a2c6e3671d23a7504e73bf7968427c66d",
+    "tests/mocks/firebase-firestore.js": "295dc71007c54a5c11720b4b7e04b87e91297c6d32d3f5941ecf1bca539e93c3",
+    "tests/utils/sync-protocol-fixture.js": "778b930aea1c636e0f68d0f1e71b61bbe50736eaa19747da703b1fc44013d590"
+  },
+  "browser": {
+    "protocolVersion": "1.3",
+    "product": "Chrome/158.0.8127.36",
+    "revision": "@14d6f648e8cd7ad750a4044200ce94d3321be260",
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+    "jsVersion": "15.8.62.31"
+  },
+  "primaryError": "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n+ actual - expected\n\n+ 'permission-denied'\n- 'sync/queued'\n\n    at file:///C:/tmp/gym-session-cancel-race/Validation%20Evidence/2026-11-28-session-cancel-race/native-race.mjs:85:16",
+  "serversClosed": true,
+  "cleanupErrors": []
+}

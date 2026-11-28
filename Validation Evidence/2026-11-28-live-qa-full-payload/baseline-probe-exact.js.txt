@@ -1,0 +1,70 @@
+/** @jest-environment node */
+// Authoring-only protocol/browser-boundary fixtures. No browser, SDK, account or
+// service is started; these results are not live acceptance evidence.
+import fs from 'node:fs/promises';
+import os from 'node:os';
+import path from 'node:path';
+import vm from 'node:vm';
+import assert from 'node:assert/strict';
+import * as espree from 'espree';
+import { describe, expect, it } from '@jest/globals';
+import { QaBrowser, verifyOfflineSessionPair } from '../../scripts/live-sync-qa-browser.mjs';
+import { liveSyncPhases } from '../../scripts/live-sync-qa-scenarios.mjs';
+import { calendarFixture, captureFixtures, canonical, digest, target, encode, documentData,
+    assertFrozenPreserved, verifyCaptureRecords, ownsSession, PRIMARY_UID } from '../../scripts/live-sync-qa-protocol.mjs';
+
+const source = await fs.readFile(new URL('../../scripts/live-sync-qa.mjs', import.meta.url), 'utf8');
+const ast = espree.parse(source, { ecmaVersion: 'latest', sourceType: 'module', range: true });
+function productionFunction(name, context) {
+    let found;
+    function walk(node) {
+        if (!node || typeof node !== 'object') return;
+        if (node.type === 'FunctionDeclaration' && node.id?.name === name) found = node;
+        for (const value of Object.values(node)) {
+            if (Array.isArray(value)) value.forEach(walk);
+            else if (value && typeof value === 'object') walk(value);
+        }
+    }
+    walk(ast); assert(found, `Missing actual runner function ${name}`);
+    const vmAssert = new Proxy(assert, { get(object, key) {
+        // Clone only at this VM boundary so Node's strict prototype check does
+        // not reject equal arrays from separate realms. Values/types survive.
+        if (key === 'deepEqual') return (actual, expected, message) => assert.deepEqual(structuredClone(actual), structuredClone(expected), message);
+        return Reflect.get(object, key);
+    } });
+    return vm.runInNewContext(`(${source.slice(...found.range)})`, { assert: vmAssert, canonical, digest,
+        PREFERENCES: 'app_data/user_preferences', ...context });
+}
+const options = { ...calendarFixture('2026-12-04T12:00:00.000Z'), runId: 'cf48819b-2ba4-4bf3-aad3-9ab04ece07cc', role: 'A' };
+const fixtures = captureFixtures(options);
+const pair = () => ['session.save', 'quicklog.save'].map((type, index) => ({
+    id: `queue-${index}`, type, owner: 'primary', status: 'pending', timestamp: 1234 + index,
+    sessionId: `session-${index}`, sessionFechaIso: index ? '2026-12-11T12:04:00.000Z' : fixtures[0].calendarIso,
+    sessionPayloadHash: (index ? 'b' : 'a').repeat(64),
+}));
+
+
+describe('acceptance B original offline payload integrity',()=>{
+    it('rejects a server payload whose bodyweight differs from the durable queued payload',async()=>{
+        const intents=pair();
+        const rows=intents.map((intent,index)=>({id:intent.sessionId,data:{userId:PRIMARY_UID,
+            sessionId:intent.sessionId,pesoUsuario:null,
+            nombreEntrenamiento:index?`QA ${options.runId} 4`:`Codex QA ${options.runId}`,
+            ...(index?{quickLog:{source:'quick_log'}}:{routineId:`codex-live-qa-${options.runId}`}),
+            fecha:{$timestamp:intent.sessionFechaIso},ejercicios:index?[{notasEjercicio:`codexLiveQaRun:${options.runId}:4`}]:[{sets:[{peso:50.5,reps:8}]}]}}));
+        for(const [index,intent] of intents.entries()){
+            const {fecha,...rest}=rows[index].data;
+            intent.sessionPayloadHash=digest({userId:PRIMARY_UID,sessionId:intent.sessionId,sessionData:{...rest,fechaIso:fecha.$timestamp}});
+        }
+        // Only the saved bodyweight drifts; the queued payload/hash remain original.
+        rows[0].data.pesoUsuario=86;
+        const receipts=intents.map((intent,index)=>({data:{sessionId:intent.sessionId,kind:'create',changed:true,revision:8+index}}));
+        const local={offlineSessionRevision:7,offlineSessionPair:{queued:intents}};
+        const context={options,local,captureFixtures,ownsSession,signal:AbortSignal.timeout(1000),
+            until:async predicate=>{const value=await predicate();assert(value);return value;},
+            browser:{network:async offline=>assert.equal(offline,false),stableEmpty:async()=>{},reload:async()=>{}},
+            verifyOwnedSet:async()=>({all:rows,own:rows}),api:{read:async suffix=>suffix==='app_data/session_revision'
+                ?{data:{revision:9}}:receipts[Number(suffix.split('/')[1].at(-1))]}};
+        await expect(productionFunction('replayOfflineSessionPair',context)()).rejects.toThrow();
+    });
+});

@@ -1,0 +1,30 @@
+{
+  "source": "c872d978bd1504869ee1802b82b242af5f4cb9d2",
+  "scope": "Independent prior phase1 probes, inert exact originals; no actual backend proof. A probe is not reexecuted because its hard-coded output belongs to the judge.",
+  "files": [
+    {
+      "from": "C:/tmp/gym-acceptance-b-c872/tests/integration/acceptance-b-c872-hub-offline.test.js",
+      "to": "judge-b-hub-probe.test.js.txt",
+      "bytes": 2941,
+      "sha256": "d2e92b27ce23f6dbc417a47ec4b403b0b7313a7512ffc3be0a29db7374ad3309"
+    },
+    {
+      "from": "C:/tmp/gym-acceptance-b-c872/tmp/acceptance-b-c872/own-probe-results.json",
+      "to": "judge-b-own-probe-results.json",
+      "bytes": 4218,
+      "sha256": "21c9c06a6501053e885b71c1cf331fe81edd574ff181c26b336dbe6c85592983"
+    },
+    {
+      "from": "C:/tmp/gym-acceptance-a-c872/tests/integration/acceptance-a-hub-offline.test.js",
+      "to": "judge-a-hub-probe.test.js.txt",
+      "bytes": 2375,
+      "sha256": "36af264216f771f303046b9dec03dc96e95e7a3ca0d994bdfc65117bbf45ef3e"
+    },
+    {
+      "from": "C:/tmp/gym-acceptance-a-c872-hub-offline.json",
+      "to": "judge-a-hub-state.json",
+      "bytes": 193,
+      "sha256": "56e8348d728656a130ab1e7193759ff8ee2bf42ec67419c33664ce0cd437f639"
+    }
+  ]
+}

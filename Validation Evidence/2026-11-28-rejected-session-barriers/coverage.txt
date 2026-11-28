@@ -1,0 +1,570 @@
+
+> my-workout-tracker@1.0.2 test:coverage:gate
+> npm run test:coverage -- --runInBand && npm run coverage:gate
+
+
+> my-workout-tracker@1.0.2 test:coverage
+> node --experimental-vm-modules node_modules/jest/bin/jest.js --coverage --runInBand
+
+(node:11096) ExperimentalWarning: VM Modules is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+PASS tests/unit/live-sync-qa-artifacts.test.js (87.457 s)
+PASS tests/integration/app-user-journey.test.js (10.09 s)
+PASS tests/integration/app-offline-recovery.test.js (6.979 s)
+PASS tests/integration/app-offline-retry.test.js (5.473 s)
+PASS tests/integration/app-auth-navigation.test.js
+PASS tests/integration/app-sync-surfaces.test.js
+PASS tests/integration/app-capture-durable-identity.test.js
+PASS tests/integration/app-numeric-inputs.test.js
+PASS tests/integration/app-outbox-journal-v3.test.js
+PASS tests/unit/owned-browser-process.test.js
+PASS tests/unit/eslint-config.test.js
+PASS tests/unit/live-sync-qa-ui.test.js
+PASS tests/integration/app-sync-review-regressions.test.js
+PASS tests/unit/session-manager.test.js
+PASS tests/integration/app-sync-accounts.test.js
+PASS tests/integration/app-sync-completeness.test.js
+PASS tests/unit/live-sync-qa-extension.test.js
+PASS tests/integration/rejected-session-barriers.test.js
+PASS tests/integration/app-routine-import.test.js
+PASS tests/integration/app-language-switch.test.js
+PASS tests/unit/debounce.test.js
+PASS tests/unit/live-sync-qa-offline.test.js
+PASS tests/unit/coverage-gate.test.js
+PASS tests/unit/denied-transaction-retry.test.js
+PASS tests/unit/offline-manager.test.js
+PASS tests/unit/rejected-session-proofs.test.js
+  ● Console
+
+    console.log
+      [INFO] Queued operation: save
+
+      at Object.log [as info] (js/utils/logger.js:63:25)
+
+    console.log
+      [INFO] Queued operation: save
+
+      at Object.log [as info] (js/utils/logger.js:63:25)
+
+    console.log
+      [INFO] Queued operation: save
+
+      at Object.log [as info] (js/utils/logger.js:63:25)
+
+    console.log
+      [INFO] Processing 1 pending operations
+
+      at Object.log [as info] (js/utils/logger.js:63:25)
+
+    console.log
+      [INFO] Completed queued operation: save
+
+      at Object.log [as info] (js/utils/logger.js:63:25)
+
+    console.log
+      [INFO] Queued operation: save
+
+      at Object.log [as info] (js/utils/logger.js:63:25)
+
+    console.log
+      [INFO] Processing 1 pending operations
+
+      at Object.log [as info] (js/utils/logger.js:63:25)
+
+    console.log
+      [INFO] Completed queued operation: save
+
+      at Object.log [as info] (js/utils/logger.js:63:25)
+
+    console.log
+      [INFO] Queued operation: save
+
+      at Object.log [as info] (js/utils/logger.js:63:25)
+
+    console.log
+      [INFO] Queued operation: save
+
+      at Object.log [as info] (js/utils/logger.js:63:25)
+
+    console.log
+      [INFO] Queued operation: save
+
+      at Object.log [as info] (js/utils/logger.js:63:25)
+
+    console.log
+      [INFO] Queued operation: save
+
+      at Object.log [as info] (js/utils/logger.js:63:25)
+
+    console.log
+      [INFO] Processing 1 pending operations
+
+      at Object.log [as info] (js/utils/logger.js:63:25)
+
+    console.log
+      [INFO] Completed queued operation: save
+
+      at Object.log [as info] (js/utils/logger.js:63:25)
+
+    console.log
+      [INFO] Queued operation: save
+
+      at Object.log [as info] (js/utils/logger.js:63:25)
+
+    console.log
+      [INFO] Processing 1 pending operations
+
+      at Object.log [as info] (js/utils/logger.js:63:25)
+
+    console.log
+      [INFO] Completed queued operation: save
+
+      at Object.log [as info] (js/utils/logger.js:63:25)
+
+    console.log
+      [INFO] Queued operation: save
+
+      at Object.log [as info] (js/utils/logger.js:63:25)
+
+    console.log
+      [INFO] Processing 1 pending operations
+
+      at Object.log [as info] (js/utils/logger.js:63:25)
+
+    console.log
+      [INFO] Completed queued operation: save
+
+      at Object.log [as info] (js/utils/logger.js:63:25)
+
+    console.log
+      [INFO] Queued operation: save
+
+      at Object.log [as info] (js/utils/logger.js:63:25)
+
+    console.log
+      [INFO] Processing 1 pending operations
+
+      at Object.log [as info] (js/utils/logger.js:63:25)
+
+    console.error
+      [ERROR] Failed queued operation: save Error: Read no longer allowed
+          at C:\tmp\gym-sync-rejected-barriers\js\utils\local-first-cache.js:484:33
+          at writeSessionDocument (C:\tmp\gym-sync-rejected-barriers\js\utils\session-store.js:30:20)
+          ... 2 lines matching cause stack trace ...
+          at Object.<anonymous> (C:\tmp\gym-sync-rejected-barriers\tests\unit\rejected-session-proofs.test.js:120:9) {
+        code: 'permission-denied',
+        [cause]: Error: Read no longer allowed
+            at runOwnedTransaction (C:\tmp\gym-sync-rejected-barriers\js\utils\owned-transaction.js:113:25)
+            at C:\tmp\gym-sync-rejected-barriers\js\utils\local-first-cache.js:482:28
+            at writeSessionDocument (C:\tmp\gym-sync-rejected-barriers\js\utils\session-store.js:30:20)
+            ... 2 lines matching cause stack trace ...
+            at Object.<anonymous> (C:\tmp\gym-sync-rejected-barriers\tests\unit\rejected-session-proofs.test.js:120:9) {
+          code: 'permission-denied',
+          [cause]: Error [FirebaseError]: Read no longer allowed
+              at C:\tmp\gym-sync-rejected-barriers\tests\unit\rejected-session-proofs.test.js:119:69
+              at Object.get (C:\tmp\gym-sync-rejected-barriers\tests\mocks\firebase-firestore.js:202:49)
+              at Object.get (C:\tmp\gym-sync-rejected-barriers\js\utils\owned-transaction.js:67:64)
+              at get (C:\tmp\gym-sync-rejected-barriers\js\utils\session-store.js:38:29)
+              at reducer (C:\tmp\gym-sync-rejected-barriers\js\utils\owned-transaction.js:85:41)
+              at runTransaction (C:\tmp\gym-sync-rejected-barriers\tests\mocks\firebase-firestore.js:195:30)
+              at runTransaction (C:\tmp\gym-sync-rejected-barriers\js\utils\owned-transaction.js:61:38)
+              at runOwnedTransaction (C:\tmp\gym-sync-rejected-barriers\js\utils\session-store.js:31:16)
+              at operation (C:\tmp\gym-sync-rejected-barriers\js\utils\local-first-cache.js:482:34)
+              at writeSessionDocument (C:\tmp\gym-sync-rejected-barriers\js\utils\session-store.js:30:20)
+              at OfflineManager.processPendingOperationsInternal (C:\tmp\gym-sync-rejected-barriers\js\utils\offline-manager.js:765:21)
+              at OfflineManager.processPendingOperations (C:\tmp\gym-sync-rejected-barriers\js\utils\offline-manager.js:729:22)
+              at Object.<anonymous> (C:\tmp\gym-sync-rejected-barriers\tests\unit\rejected-session-proofs.test.js:120:9) {
+            code: 'permission-denied'
+          }
+        }
+      }
+
+      80 |          */
+      81 |         error: (...args) => {
+    > 82 |             console.error('[ERROR]', ...args);
+         |                     ^
+      83 |         },
+      84 |
+      85 |         /**
+
+      at Object.error (js/utils/logger.js:82:21)
+      at OfflineManager.error [as processPendingOperationsInternal] (js/utils/offline-manager.js:776:28)
+      at OfflineManager.processPendingOperations (js/utils/offline-manager.js:729:22)
+      at Object.<anonymous> (tests/unit/rejected-session-proofs.test.js:120:9)
+
+    console.log
+      [INFO] Processing 1 pending operations
+
+      at Object.log [as info] (js/utils/logger.js:63:25)
+
+    console.log
+      [INFO] Completed queued operation: save
+
+      at Object.log [as info] (js/utils/logger.js:63:25)
+
+    console.log
+      [INFO] Queued operation: save
+
+      at Object.log [as info] (js/utils/logger.js:63:25)
+
+    console.warn
+      [WARN] Failed to persist offline queue: Error: Outbox ACK outcome unavailable
+          at OutboxJournalStorage.q.outbox.storage.append (C:\tmp\gym-sync-rejected-barriers\tests\unit\rejected-session-proofs.test.js:131:97)
+          at DurableOutbox.append [as save] (C:\tmp\gym-sync-rejected-barriers\js\utils\durable-outbox.js:113:44)
+          at persist (C:\tmp\gym-sync-rejected-barriers\js\utils\offline-manager.js:312:27)
+
+      71 |         warn: (...args) => {
+      72 |             if (getLevel() <= LOG_LEVELS.WARN) {
+    > 73 |                 console.warn('[WARN]', ...args);
+         |                         ^
+      74 |             }
+      75 |         },
+      76 |
+
+      at Object.warn (js/utils/logger.js:73:25)
+      at warn (js/utils/offline-manager.js:357:64)
+
+    console.warn
+      [WARN] RPC accepted; acknowledgement remains pending: Error: Outbox ACK outcome unavailable
+          at OutboxJournalStorage.q.outbox.storage.append (C:\tmp\gym-sync-rejected-barriers\tests\unit\rejected-session-proofs.test.js:131:97)
+          at DurableOutbox.append [as save] (C:\tmp\gym-sync-rejected-barriers\js\utils\durable-outbox.js:113:44)
+          at persist (C:\tmp\gym-sync-rejected-barriers\js\utils\offline-manager.js:312:27)
+
+      71 |         warn: (...args) => {
+      72 |             if (getLevel() <= LOG_LEVELS.WARN) {
+    > 73 |                 console.warn('[WARN]', ...args);
+         |                         ^
+      74 |             }
+      75 |         },
+      76 |
+
+      at Object.warn (js/utils/logger.js:73:25)
+      at OfflineManager.warn [as acknowledgeOperation] (js/utils/offline-manager.js:452:20)
+      at OfflineManager.executeWithOfflineHandling (js/utils/offline-manager.js:594:17)
+      at Object.<anonymous> (tests/unit/rejected-session-proofs.test.js:134:9)
+
+    console.log
+      [INFO] Processing 1 pending operations
+
+      at Object.log [as info] (js/utils/logger.js:63:25)
+
+    console.error
+      [ERROR] Failed queued operation: save Error: Read denied after saved
+          at C:\tmp\gym-sync-rejected-barriers\js\utils\local-first-cache.js:484:33
+          at writeSessionDocument (C:\tmp\gym-sync-rejected-barriers\js\utils\session-store.js:30:20)
+          ... 2 lines matching cause stack trace ...
+          at Object.<anonymous> (C:\tmp\gym-sync-rejected-barriers\tests\unit\rejected-session-proofs.test.js:138:9) {
+        code: 'permission-denied',
+        [cause]: Error: Read denied after saved
+            at runOwnedTransaction (C:\tmp\gym-sync-rejected-barriers\js\utils\owned-transaction.js:113:25)
+            at C:\tmp\gym-sync-rejected-barriers\js\utils\local-first-cache.js:482:28
+            at writeSessionDocument (C:\tmp\gym-sync-rejected-barriers\js\utils\session-store.js:30:20)
+            ... 2 lines matching cause stack trace ...
+            at Object.<anonymous> (C:\tmp\gym-sync-rejected-barriers\tests\unit\rejected-session-proofs.test.js:138:9) {
+          code: 'permission-denied',
+          [cause]: Error [FirebaseError]: Read denied after saved
+              at C:\tmp\gym-sync-rejected-barriers\tests\unit\rejected-session-proofs.test.js:137:69
+              at Object.get (C:\tmp\gym-sync-rejected-barriers\tests\mocks\firebase-firestore.js:202:49)
+              at Object.get (C:\tmp\gym-sync-rejected-barriers\js\utils\owned-transaction.js:67:64)
+              at get (C:\tmp\gym-sync-rejected-barriers\js\utils\session-store.js:38:29)
+              at reducer (C:\tmp\gym-sync-rejected-barriers\js\utils\owned-transaction.js:85:41)
+              at runTransaction (C:\tmp\gym-sync-rejected-barriers\tests\mocks\firebase-firestore.js:195:30)
+              at runTransaction (C:\tmp\gym-sync-rejected-barriers\js\utils\owned-transaction.js:61:38)
+              at runOwnedTransaction (C:\tmp\gym-sync-rejected-barriers\js\utils\session-store.js:31:16)
+              at operation (C:\tmp\gym-sync-rejected-barriers\js\utils\local-first-cache.js:482:34)
+              at writeSessionDocument (C:\tmp\gym-sync-rejected-barriers\js\utils\session-store.js:30:20)
+              at OfflineManager.processPendingOperationsInternal (C:\tmp\gym-sync-rejected-barriers\js\utils\offline-manager.js:765:21)
+              at OfflineManager.processPendingOperations (C:\tmp\gym-sync-rejected-barriers\js\utils\offline-manager.js:729:22)
+              at Object.<anonymous> (C:\tmp\gym-sync-rejected-barriers\tests\unit\rejected-session-proofs.test.js:138:9) {
+            code: 'permission-denied'
+          }
+        }
+      }
+
+      80 |          */
+      81 |         error: (...args) => {
+    > 82 |             console.error('[ERROR]', ...args);
+         |                     ^
+      83 |         },
+      84 |
+      85 |         /**
+
+      at Object.error (js/utils/logger.js:82:21)
+      at OfflineManager.error [as processPendingOperationsInternal] (js/utils/offline-manager.js:776:28)
+      at OfflineManager.processPendingOperations (js/utils/offline-manager.js:729:22)
+      at Object.<anonymous> (tests/unit/rejected-session-proofs.test.js:138:9)
+
+    console.log
+      [INFO] Processing 1 pending operations
+
+      at Object.log [as info] (js/utils/logger.js:63:25)
+
+    console.log
+      [INFO] Completed queued operation: save
+
+      at Object.log [as info] (js/utils/logger.js:63:25)
+
+    console.log
+      [INFO] Queued operation: save
+
+      at Object.log [as info] (js/utils/logger.js:63:25)
+
+    console.log
+      [INFO] Processing 1 pending operations
+
+      at Object.log [as info] (js/utils/logger.js:63:25)
+
+    console.log
+      [INFO] Completed queued operation: save
+
+      at Object.log [as info] (js/utils/logger.js:63:25)
+
+    console.log
+      [INFO] Queued operation: delete
+
+      at Object.log [as info] (js/utils/logger.js:63:25)
+
+    console.log
+      [INFO] Queued operation: save
+
+      at Object.log [as info] (js/utils/logger.js:63:25)
+
+    console.log
+      [INFO] Queued operation: save
+
+      at Object.log [as info] (js/utils/logger.js:63:25)
+
+    console.log
+      [INFO] Processing 1 pending operations
+
+      at Object.log [as info] (js/utils/logger.js:63:25)
+
+    console.log
+      [INFO] Completed queued operation: save
+
+      at Object.log [as info] (js/utils/logger.js:63:25)
+
+    console.log
+      [INFO] Queued operation: save
+
+      at Object.log [as info] (js/utils/logger.js:63:25)
+
+    console.log
+      [INFO] Processing 1 pending operations
+
+      at Object.log [as info] (js/utils/logger.js:63:25)
+
+    console.log
+      [INFO] Completed queued operation: save
+
+      at Object.log [as info] (js/utils/logger.js:63:25)
+
+    console.log
+      [INFO] Queued operation: save
+
+      at Object.log [as info] (js/utils/logger.js:63:25)
+
+    console.log
+      [INFO] Processing 1 pending operations
+
+      at Object.log [as info] (js/utils/logger.js:63:25)
+
+    console.log
+      [INFO] Completed queued operation: save
+
+      at Object.log [as info] (js/utils/logger.js:63:25)
+
+    console.log
+      [INFO] Queued operation: save
+
+      at Object.log [as info] (js/utils/logger.js:63:25)
+
+    console.log
+      [INFO] Processing 1 pending operations
+
+      at Object.log [as info] (js/utils/logger.js:63:25)
+
+    console.log
+      [INFO] Completed queued operation: save
+
+      at Object.log [as info] (js/utils/logger.js:63:25)
+
+    console.log
+      [INFO] Queued operation: save
+
+      at Object.log [as info] (js/utils/logger.js:63:25)
+
+    console.log
+      [INFO] Queued operation: save
+
+      at Object.log [as info] (js/utils/logger.js:63:25)
+
+    console.log
+      [INFO] Queued operation: save
+
+      at Object.log [as info] (js/utils/logger.js:63:25)
+
+    console.log
+      [INFO] Queued operation: save
+
+      at Object.log [as info] (js/utils/logger.js:63:25)
+
+    console.warn
+      [WARN] Rejected attempt cleanup remains pending; original intent must retry: Error: Injected settlement storage failure
+          at LocalFirstCache.<anonymous> (C:\tmp\gym-sync-rejected-barriers\tests\unit\rejected-session-proofs.test.js:265:60)
+          at C:\tmp\gym-sync-rejected-barriers\node_modules\jest-mock\build\index.js:370:39
+          at LocalFirstCache.<anonymous> (C:\tmp\gym-sync-rejected-barriers\node_modules\jest-mock\build\index.js:377:13)
+          at LocalFirstCache.mockConstructor [as writeInvalidation] (C:\tmp\gym-sync-rejected-barriers\node_modules\jest-mock\build\index.js:116:19)
+          at writeInvalidation (C:\tmp\gym-sync-rejected-barriers\js\utils\local-first-cache.js:440:24)
+
+      71 |         warn: (...args) => {
+      72 |             if (getLevel() <= LOG_LEVELS.WARN) {
+    > 73 |                 console.warn('[WARN]', ...args);
+         |                         ^
+      74 |             }
+      75 |         },
+      76 |
+
+      at Object.warn (js/utils/logger.js:73:25)
+      at warn (js/utils/local-first-cache.js:499:56)
+      at writeSessionDocument (js/utils/session-store.js:30:20)
+      at OfflineManager.executeWithOfflineHandling (js/utils/offline-manager.js:580:65)
+      at Object.<anonymous> (tests/unit/rejected-session-proofs.test.js:269:9)
+
+    console.log
+      [INFO] Processing 1 pending operations
+
+      at Object.log [as info] (js/utils/logger.js:63:25)
+
+    console.log
+      [INFO] Completed queued operation: save
+
+      at Object.log [as info] (js/utils/logger.js:63:25)
+
+PASS tests/unit/live-sync-qa.test.js
+PASS tests/unit/weekly-observed-resolution.test.js
+PASS tests/unit/calendar-clock.test.js
+PASS tests/unit/service-worker-release.test.js
+PASS tests/unit/production-release-smoke.test.js
+PASS tests/unit/calendar.test.js
+PASS tests/unit/local-first-cache.test.js
+PASS tests/unit/browser-smoke-runtime.test.js
+PASS tests/unit/progress-flow.test.js
+PASS tests/unit/release-integrity.test.js
+PASS tests/unit/outbox-journal-v3.test.js
+PASS tests/unit/cloudflare-cache-control.test.js
+PASS tests/unit/ui-dom.test.js
+PASS tests/unit/outbox-conflict-metadata.test.js
+PASS tests/unit/sync-protocol.test.js
+PASS tests/unit/ui-session-inputs.test.js
+PASS tests/unit/progress.test.js
+PASS tests/unit/browser-sandbox-permissions.test.js
+PASS tests/unit/pagination.test.js
+PASS tests/unit/durable-outbox.test.js
+PASS tests/unit/weekly-conflict-resolution.test.js
+PASS tests/unit/offline-owner-queue.test.js
+PASS tests/unit/weekly-preferences.test.js
+PASS tests/unit/production-cache-delivery.test.js
+PASS tests/unit/timer.test.js
+PASS tests/unit/ui-escape-html.test.js
+PASS tests/unit/theme-manager-actual.test.js
+PASS tests/unit/exercise-cache-comprehensive.test.js
+PASS tests/unit/settings.test.js
+PASS tests/unit/quick-log.test.js
+PASS tests/unit/exercise-cache.test.js
+PASS tests/unit/history-manager.test.js
+PASS tests/unit/github-pages-deployment.test.js
+PASS tests/unit/validation.test.js
+PASS tests/unit/firestore-serialization.test.js
+PASS tests/unit/notifications.test.js
+PASS tests/unit/session-variant-overrides.test.js
+PASS tests/unit/scroll-to-top.test.js
+PASS tests/unit/routine-import.test.js
+PASS tests/unit/logger.test.js
+PASS tests/unit/app-core.test.js
+PASS tests/unit/version-manager.test.js
+PASS tests/unit/i18n.test.js
+PASS tests/unit/event-manager.test.js
+PASS tests/unit/numeric-input.test.js
+PASS tests/integration/firebase-integration.test.js
+PASS tests/unit/release-updater.test.js
+PASS tests/unit/load-type.test.js
+PASS tests/unit/secure-id.test.js
+PASS tests/unit/execution-mode.test.js
+PASS tests/unit/auth.test.js
+PASS tests/integration/app-workflow.test.js
+PASS tests/unit/data-models.test.js
+PASS tests/unit/bodyweight.test.js
+PASS tests/unit/firebase-usage-tracker.test.js
+PASS tests/unit/storage-manager.test.js
+PASS tests/unit/labeler-prs.test.js
+PASS tests/unit/app-session.test.js
+-------------------------------|---------|----------|---------|---------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+File                           | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s
+-------------------------------|---------|----------|---------|---------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+All files                      |   82.46 |    73.47 |   88.84 |   85.13 |
+ js                            |   75.67 |    62.69 |   78.27 |   77.77 |
+  app.js                       |   76.49 |    61.65 |    78.4 |   79.59 | 98-104,221-222,237,243,255-256,266-267,272-275,293,296-297,353,383,411-463,473,476-478,485,494,498-499,503-506,511,639-640,779-783,807,863,894-896,915,920,926,953,959,964-977,983,997,1014,1024-1028,1033-1036,1047,1070,1074,1086,1092,1140-1141,1194-1207,1228-1229,1240-1250,1259-1260,1277-1278,1292-1293,1316,1332,1353,1375-1376,1380,1386-1387,1407-1411,1418,1423-1479,1497-1498,1504-1505,1539-1540,1564-1567,1591-1592,1605-1608,1659,1703,1719,1727,1737,1756-1758,1771,1778,1784-1789,1804-1805,1812-1813,1837,1846,1855,1875-1876
+  auth.js                      |   63.09 |    32.55 |   57.14 |   62.19 | 27-38,48-49,52-53,63-67,83-84,94-98,114-115,122,128
+  exercise-cache.js            |   59.51 |     54.9 |   72.97 |    63.6 | 69,105,153,156,194,286-317,345-379,411,494,518-523,542-637
+  i18n.js                      |   83.69 |    68.91 |   95.23 |    87.5 | 949,959-960,969,975,1000-1007,1043,1088
+  progress.js                  |   89.16 |    72.27 |   94.52 |   92.05 | 58,94-95,142-158,228-229,233-234,260,270,311-314,344-345,388-389,551-552,596-599,608,621-624,721-723,925-926
+  storage-manager.js           |   60.52 |    61.11 |     100 |   60.52 | 30-39,60-61,71,77-78,88-89,106
+  theme-manager.js             |   36.36 |    29.03 |   34.61 |   36.36 | 53-54,68-70,79-219,265-270,280
+  timer.js                     |   37.23 |       30 |   47.05 |    38.2 | 19-26,79-174,185-201,210-213
+  ui.js                        |   88.62 |    75.64 |    92.3 |   89.23 | 57-70,85,239,254,282-284,313-314,336,347-350,359,392-393,410-415,432,469,639-644,664-665,701-702,729,780-782,823-824,920-921,951-952,983,1031-1034,1068,1087-1090,1111-1112,1161-1182,1211-1213,1282-1283,1404-1406,1416-1418,1473-1483
+  version-manager.js           |    57.2 |    52.35 |   58.62 |   60.47 | 34,46,63,103,111-173,187-200,207-209,216-219,224-225,233-247,286,291-292,299-311,333,343
+ js/modules                    |   84.55 |     75.5 |      95 |   88.18 |
+  calendar.js                  |   83.94 |    78.07 |   96.77 |   87.83 | 85,155-156,217-219,230-232,248-249,267-269,310,358-373,391-395,497-498,533-534,579-584,635-636,667-672
+  history-manager.js           |   74.74 |    63.49 |   83.33 |   79.47 | 108-109,120-122,138-140,160,168,176-197,211-213
+  pagination.js                |    87.5 |    68.75 |     100 |   87.34 | 112,120,148-152,206,232,242-243
+  scroll-to-top.js             |   91.17 |    71.42 |     100 |   93.75 | 16,38
+  session-manager.js           |   84.36 |    78.54 |      96 |   88.22 | 46,51,77,86,91,137-140,151,170,205,221,270,298,321,324,326,340,344,418,436,483,514,519,629-630,645-647,715-717,720-721,734,763,775-776,798-799,804-805,810-811,866-867,967-968,975-976,980,1003-1004,1011
+  settings.js                  |   97.81 |    70.96 |     100 |   97.79 | 45,187,247
+ js/utils                      |   89.88 |    82.51 |   94.98 |   93.56 |
+  account-scope.js             |     100 |      100 |     100 |     100 |
+  auth-state.js                |     100 |      100 |     100 |     100 |
+  bodyweight.js                |   88.46 |    88.88 |     100 |   88.46 | 30,37,43
+  cache-mutation-lock.js       |   91.66 |       90 |     100 |     100 | 11
+  calendar-clock.js            |    87.5 |    85.71 |     100 |     100 | 11
+  debounce.js                  |   95.74 |    85.18 |     100 |   95.65 | 110,131-133
+  durable-outbox.js            |   90.21 |     87.3 |     100 |    98.3 | 73,79
+  event-manager.js             |   96.96 |      100 |     100 |   96.96 | 53
+  execution-mode.js            |     100 |    81.81 |     100 |     100 | 18,36
+  firebase-usage-tracker.js    |   83.05 |    48.88 |     100 |   87.03 | 22-26,37,45,59
+  firestore-serialization.js   |   93.42 |    79.62 |     100 |   93.24 | 9,13,21,64,79
+  input-validation.js          |   92.15 |    67.64 |     100 |   92.15 | 48,88-90
+  load-type.js                 |     100 |    81.81 |     100 |     100 | 15,30
+  local-first-cache.js         |   80.55 |    78.99 |   82.97 |   87.22 | 34-35,45-46,93-113,141,158-159,218-219,227,275-276,320-335,348-349
+  logger.js                    |   95.45 |    77.27 |     100 |      95 | 15
+  notifications.js             |     100 |    83.87 |     100 |     100 | 169-171,180,228-238
+  numeric-input.js             |   93.33 |       84 |     100 |   93.22 | 64,164,224,233
+  offline-manager.js           |   90.23 |    86.18 |   95.09 |   91.99 | 136,145-150,185,188,350-351,401,425,509,524,535,558,583-584,604,612,622-634,719,739-740,759-761,784,796,804,875
+  outbox-journal-storage.js    |   86.66 |    78.12 |     100 |   97.56 | 38
+  outbox-order.js              |    97.8 |    93.18 |     100 |    98.3 | 26
+  owned-transaction.js         |   95.95 |    92.22 |     100 |   97.33 | 36-37
+  quick-log.js                 |   91.22 |    76.06 |   91.11 |   93.95 | 39-40,178,195,206-211,223-225,350-351,405,409,416
+  release-updater.js           |   81.25 |    58.92 |    87.5 |   96.77 | 59,101
+  routine-import.js            |      95 |    94.23 |     100 |     100 | 28,112-118
+  secure-id.js                 |     100 |      100 |     100 |     100 |
+  session-mutations.js         |    82.6 |       40 |     100 |   94.11 | 42
+  session-store.js             |   93.44 |    92.18 |     100 |   97.91 | 75
+  session-variant-overrides.js |    87.5 |    73.68 |     100 |    87.5 | 23,34,69,89,96,118,130
+  sync-protocol-contract.js    |     100 |      100 |     100 |     100 |
+  sync-protocol.js             |    91.3 |    95.23 |     100 |   95.23 | 40
+  validation.js                |   91.37 |    82.85 |     100 |   91.37 | 113,172,198-200
+  weekly-preferences.js        |   93.44 |    86.04 |     100 |   98.14 | 126,176
+-------------------------------|---------|----------|---------|---------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+Test Suites: 84 passed, 84 total
+Tests:       1280 passed, 1280 total
+Snapshots:   0 total
+Time:        171.425 s
+Ran all test suites.
+
+> my-workout-tracker@1.0.2 coverage:gate
+> node scripts/coverage-gate.mjs
+
+[coverage-gate] required statements >= 70%.
+[coverage-gate] statements=82.46%.
+[coverage-gate] PASSED.

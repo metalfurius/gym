@@ -1,0 +1,138 @@
+{
+  "verdict": "REQUEST_CHANGES",
+  "head": "dbdb4e6b6c339603b71cce624698751061ea411b",
+  "base": "3cf38202e5974acf97d0b2926ca365acf7019eba",
+  "tree": "eaf858411530be1485ac169ccc0a6c28e81d5965",
+  "judge": "A",
+  "model": "GPT-6.1-Sol",
+  "effort": "xhigh",
+  "phase": 2,
+  "runId": "577e8bfb-0571-4281-9da9-4b2f449db97e",
+  "criteria": {
+    "SYNC-01": {
+      "status": "fail",
+      "basis": "independent public selection race reproduced; asynchronous same-owner routine cache result clears latest selection and disables Start"
+    },
+    "SYNC-02": {
+      "status": "pass",
+      "basis": "phase1 owner/cache/outbox checks plus real owner switch and native cold restores"
+    },
+    "SYNC-03": {
+      "status": "blocked",
+      "basis": "real A final baseline UI/suggestion inspection timed out; A59/60 and B60/60 both failed globally"
+    },
+    "SYNC-04": {
+      "status": "pass",
+      "basis": "real completed same/different-week, both reconnect orders, overlapping online Commit, mixed-week independent progress and offline observed conflict resolution"
+    },
+    "SYNC-05": {
+      "status": "pass",
+      "basis": "phase1 timezone matrix and original typed payload/date proofs through cold replay verified"
+    },
+    "SYNC-06": {
+      "status": "pass",
+      "basis": "phase1 exact-limit/partial/offline tests and independent Hub corrected regression; no false finalization established in real run"
+    },
+    "SYNC-07": {
+      "status": "pass",
+      "basis": "11 exact-source local gates and16 required hosted checks successful; release integrity75 and native26 independently repeated; does not turn separate failed live gate green"
+    }
+  },
+  "findings": [
+    {
+      "priority": "P2",
+      "file": "js/ui.js",
+      "lines": [
+        317,
+        334
+      ],
+      "caller": "js/app.js:929",
+      "description": "populateDaySelector unconditionally clears a newer public choice and disables Start after a delayed same-owner routine-cache read",
+      "independentProbe": "tests/integration/acceptance-a-phase2-routine-selection.test.js",
+      "reproduced": true
+    },
+    {
+      "type": "required-live-evidence-blocker",
+      "file": "scripts/live-sync-qa-browser.mjs",
+      "line": 733,
+      "description": "A did not complete final public capture view/suggestion inspection; both real result files are failed",
+      "actualCauseAttribution": "Trace has timestamps/methods only; the independently reproduced selection race is consistent with this timeout but is not proven to be its exact cause"
+    }
+  ],
+  "requiredChecksSuccessful": true,
+  "positiveEvidence": {
+    "sealedOriginalIntents": 2,
+    "coldQueueIdsPayloadsAndNativeJournalExact": true,
+    "noColdServerResponses": true,
+    "exactlyOnceReceipts": [
+      {
+        "revision": 23,
+        "expectedHash": "784ecd44cd4a0295e47152ea8f6981e652103a1a239c93ebd91be5f489f9963a",
+        "verifiedHash": "784ecd44cd4a0295e47152ea8f6981e652103a1a239c93ebd91be5f489f9963a"
+      },
+      {
+        "revision": 24,
+        "expectedHash": "682538d9fd70c16af49a714ab6f3ff0294de57312799e88a7889e1906f10f64f",
+        "verifiedHash": "682538d9fd70c16af49a714ab6f3ff0294de57312799e88a7889e1906f10f64f"
+      }
+    ],
+    "createdIds": 11,
+    "deletedOnlyExactCreatedIds": true,
+    "mixedObservedResolutionAckOutcomes": [
+      "resolved",
+      "accepted"
+    ],
+    "bothColdDeletedIdsAbsent": true,
+    "BFinalUiBaseline": true
+  },
+  "cleanup": {
+    "realAProfileRemoved": true,
+    "realBProfileRemoved": true,
+    "realAResidualOwnSessionIds": [],
+    "realPeerHandshakeErrorsRetained": true,
+    "judgeBrowsersStartedThisPhase": false,
+    "trackedSourceChanged": false
+  },
+  "artifacts": [
+    {
+      "path": "C:\\tmp\\gym-real-qa-577e8bfb-0571-4281-9da9-4b2f449db97e\\A\\result.json",
+      "sha256": "0e58c815ccb88ec3300df90447fdc8cfe2b10f7ede416e95168eabba05a0d057",
+      "bytes": 334473
+    },
+    {
+      "path": "C:\\tmp\\gym-real-qa-577e8bfb-0571-4281-9da9-4b2f449db97e\\A\\trace.json",
+      "sha256": "d0fd105f0b019ffe1472954788eb40d60930d6ed957784619af80553d07bf534",
+      "bytes": 5681266
+    },
+    {
+      "path": "C:\\tmp\\gym-real-qa-577e8bfb-0571-4281-9da9-4b2f449db97e\\B-remote\\role-B\\result.json",
+      "sha256": "1d684955c6b291461aa62108a174e720d6008fb867b9669a3f498f91658ec540",
+      "bytes": 262071
+    },
+    {
+      "path": "C:\\tmp\\gym-real-qa-577e8bfb-0571-4281-9da9-4b2f449db97e\\B-remote\\role-B\\trace.json",
+      "sha256": "f3bc3d3954712954a5bb2d5e83da3a75248e21691a174d355324a43a5fbb4dc6",
+      "bytes": 5079662
+    },
+    {
+      "path": "C:\\tmp\\gym-real-qa-577e8bfb-0571-4281-9da9-4b2f449db97e\\B-artifact.zip",
+      "sha256": "70c9c44a5eaa3e137547d4103d77e2f6f3ae9baef039fb6cde86cef360640c1c",
+      "bytes": 191384
+    },
+    {
+      "path": "C:\\tmp\\gym-acceptance-a-dbdb-phase2-selection-probe.json",
+      "sha256": "ac3cd6504d03f24f237a605cbcac522fc9230b920e6e7b92ce1841cf9d89d162",
+      "bytes": 318
+    },
+    {
+      "path": "C:\\tmp\\gym-acceptance-a-dbdb-phase2-selection-probe.txt",
+      "sha256": "eb9ec6039749f187906adb9f7eb898cf8d3e3c4f423ffef3e1e232312c914b32",
+      "bytes": 1395
+    },
+    {
+      "path": "C:\\tmp\\gym-acceptance-a-dbdb-phase2-evidence-checks.json",
+      "sha256": "4d5ab458fca0703b2589714a0851caa69a0b226ccd77bce406995b665e73baac",
+      "bytes": 1417
+    }
+  ]
+}

@@ -1,0 +1,124 @@
+{
+  "schemaVersion": 1,
+  "liveExecuted": false,
+  "noServicesOrCredentialsUsed": true,
+  "node": "v24.12.0",
+  "platform": "win32",
+  "checks": [
+    {
+      "name": "focused",
+      "args": [
+        "--experimental-vm-modules",
+        "node_modules/jest/bin/jest.js",
+        "--runInBand",
+        "tests/unit/live-sync-qa.test.js",
+        "tests/unit/live-sync-qa-artifacts.test.js",
+        "tests/unit/live-sync-qa-extension.test.js",
+        "tests/unit/live-sync-qa-offline.test.js",
+        "tests/unit/live-sync-qa-ui.test.js",
+        "tests/unit/live-sync-qa-session-proof.test.js",
+        "tests/unit/browser-smoke-runtime.test.js",
+        "tests/unit/owned-browser-process.test.js",
+        "tests/unit/browser-sandbox-permissions.test.js",
+        "--json",
+        "--outputFile",
+        "C:\\tmp\\gym-live-qa-full-payload\\Validation Evidence\\2026-11-28-live-qa-full-payload\\focused-results.json"
+      ],
+      "started": "2026-11-28T18:20:25.238Z",
+      "completed": "2026-11-28T18:21:24.839Z",
+      "exitCode": 0,
+      "expectedExit": 0
+    },
+    {
+      "name": "lint",
+      "args": [
+        "node_modules/eslint/bin/eslint.js",
+        ".",
+        "--max-warnings",
+        "0"
+      ],
+      "started": "2026-11-28T18:21:24.840Z",
+      "completed": "2026-11-28T18:21:28.332Z",
+      "exitCode": 0,
+      "expectedExit": 0
+    },
+    {
+      "name": "no-skips",
+      "args": [
+        "scripts/no-skipped-tests.mjs"
+      ],
+      "started": "2026-11-28T18:21:28.332Z",
+      "completed": "2026-11-28T18:21:28.424Z",
+      "exitCode": 0,
+      "expectedExit": 0
+    },
+    {
+      "name": "release",
+      "args": [
+        "scripts/release-integrity.mjs",
+        "--two-build"
+      ],
+      "started": "2026-11-28T18:21:28.424Z",
+      "completed": "2026-11-28T18:21:28.696Z",
+      "exitCode": 0,
+      "expectedExit": 0
+    },
+    {
+      "name": "syntax",
+      "file": "scripts/live-sync-qa.mjs",
+      "exitCode": 0
+    },
+    {
+      "name": "syntax",
+      "file": "scripts/live-sync-qa-browser.mjs",
+      "exitCode": 0
+    },
+    {
+      "name": "syntax",
+      "file": "scripts/live-sync-qa-session-proof.mjs",
+      "exitCode": 0
+    },
+    {
+      "name": "syntax",
+      "file": "tests/fixtures/live-session-payload-proof.mjs",
+      "exitCode": 0
+    },
+    {
+      "name": "syntax",
+      "file": "tests/unit/live-sync-qa-offline.test.js",
+      "exitCode": 0
+    },
+    {
+      "name": "syntax",
+      "file": "tests/unit/live-sync-qa-session-proof.test.js",
+      "exitCode": 0
+    },
+    {
+      "name": "negative-missing-mode",
+      "args": [
+        "scripts/live-sync-qa.mjs",
+        "--role",
+        "A",
+        "--run-id",
+        "cf48819b-2ba4-4bf3-aad3-9ab04ece07cc",
+        "--expected-sha",
+        "cc389d42320ecf6bf11949203505cca06ceb08b0"
+      ],
+      "started": "2026-11-28T18:21:28.946Z",
+      "completed": "2026-11-28T18:21:29.077Z",
+      "exitCode": 1,
+      "expectedExit": 1
+    },
+    {
+      "name": "negative-argument",
+      "args": [
+        "scripts/live-sync-qa.mjs",
+        "--bogus"
+      ],
+      "started": "2026-11-28T18:21:29.077Z",
+      "completed": "2026-11-28T18:21:29.200Z",
+      "exitCode": 1,
+      "expectedExit": 1
+    }
+  ]
+}

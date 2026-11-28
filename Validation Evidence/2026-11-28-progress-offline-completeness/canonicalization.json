@@ -1,0 +1,349 @@
+{
+  "at": "2026-11-28T18:26:35.712Z",
+  "transforms": "Text-only LF, remove trailing line padding and redundant EOF blank lines; exact judge copies and PNG byte-preserved. Original failed results not relabelled.",
+  "rawRoot": "C:/tmp/gym-progress-offline-completeness-raw-evidence-2026-11-28",
+  "files": [
+    {
+      "path": "app.txt",
+      "rawSha256": "6dd6e093aff998235b83aad2eb40bc4b50cbddfeac1a15f478a5d1b903643c7c",
+      "rawBytes": 1471,
+      "canonicalSha256": "d1c8b5490b8022a3aa53053bdf31a5a3677d750cbee851fd2ced38dd6ee3ef53",
+      "canonicalBytes": 1445,
+      "unchanged": false,
+      "rawCopy": "C:/tmp/gym-progress-offline-completeness-raw-evidence-2026-11-28/app.txt"
+    },
+    {
+      "path": "baseline-results.json",
+      "rawSha256": "73f932cb496654c897472f2a24310286f7a37e4dd2824e6a61ca9ddc03e35937",
+      "rawBytes": 2621,
+      "canonicalSha256": "73f932cb496654c897472f2a24310286f7a37e4dd2824e6a61ca9ddc03e35937",
+      "canonicalBytes": 2621,
+      "unchanged": true,
+      "rawCopy": "C:/tmp/gym-progress-offline-completeness-raw-evidence-2026-11-28/baseline-results.json"
+    },
+    {
+      "path": "baseline.txt",
+      "rawSha256": "406926c24f02216cf8c0a139aa347fe90786fe529fe7ffdc833aee744968a18b",
+      "rawBytes": 1909,
+      "canonicalSha256": "c22bb4bbd85ff37d41e8e24320c28a605cb0416799bd267461ffc9ed82a9bfd7",
+      "canonicalBytes": 1876,
+      "unchanged": false,
+      "rawCopy": "C:/tmp/gym-progress-offline-completeness-raw-evidence-2026-11-28/baseline.txt"
+    },
+    {
+      "path": "coverage.txt",
+      "rawSha256": "e71f0825444dd565d5f6599e89e4e1db8ae9e5614b27161d922527a97610098b",
+      "rawBytes": 60259,
+      "canonicalSha256": "9b8d21f92ef12b995a3a56f2ba351b46b1055b78bbdfa268602a2b925e4d18e8",
+      "canonicalBytes": 33850,
+      "unchanged": false,
+      "rawCopy": "C:/tmp/gym-progress-offline-completeness-raw-evidence-2026-11-28/coverage.txt"
+    },
+    {
+      "path": "expanded-distinct-date-results.json",
+      "rawSha256": "5498fa314615f74909571925f48dd9dbdd6f7e46848556a631afb9f30f0d0d2b",
+      "rawBytes": 7265,
+      "canonicalSha256": "5498fa314615f74909571925f48dd9dbdd6f7e46848556a631afb9f30f0d0d2b",
+      "canonicalBytes": 7265,
+      "unchanged": true,
+      "rawCopy": "C:/tmp/gym-progress-offline-completeness-raw-evidence-2026-11-28/expanded-distinct-date-results.json"
+    },
+    {
+      "path": "expanded-distinct-date.txt",
+      "rawSha256": "c333f60317bbecc5f6f9b2e3fab8cc1ee8a038af457ff8758bf798819cf1284a",
+      "rawBytes": 17228,
+      "canonicalSha256": "7b5e5583e7a5a21ceb4e8b66fcedce95e83656f8fa8ca2bb83b0d8282f9dd7cd",
+      "canonicalBytes": 16651,
+      "unchanged": false,
+      "rawCopy": "C:/tmp/gym-progress-offline-completeness-raw-evidence-2026-11-28/expanded-distinct-date.txt"
+    },
+    {
+      "path": "expanded-results.json",
+      "rawSha256": "76335e3bc64873c89abf4a75b40add7f5f4029493b893a18353a116d7834dd99",
+      "rawBytes": 11711,
+      "canonicalSha256": "76335e3bc64873c89abf4a75b40add7f5f4029493b893a18353a116d7834dd99",
+      "canonicalBytes": 11711,
+      "unchanged": true,
+      "rawCopy": "C:/tmp/gym-progress-offline-completeness-raw-evidence-2026-11-28/expanded-results.json"
+    },
+    {
+      "path": "expanded-retained-metric-harness-results.json",
+      "rawSha256": "5498fa314615f74909571925f48dd9dbdd6f7e46848556a631afb9f30f0d0d2b",
+      "rawBytes": 7265,
+      "canonicalSha256": "5498fa314615f74909571925f48dd9dbdd6f7e46848556a631afb9f30f0d0d2b",
+      "canonicalBytes": 7265,
+      "unchanged": true,
+      "rawCopy": "C:/tmp/gym-progress-offline-completeness-raw-evidence-2026-11-28/expanded-retained-metric-harness-results.json"
+    },
+    {
+      "path": "expanded-retained-metric-harness.test.js.txt",
+      "rawSha256": "5c7dde3c1a3ab9096c4cf4d6653a360b9d89c2ca3336baeb275d1148c4a82391",
+      "rawBytes": 8107,
+      "canonicalSha256": "5c7dde3c1a3ab9096c4cf4d6653a360b9d89c2ca3336baeb275d1148c4a82391",
+      "canonicalBytes": 8107,
+      "unchanged": true,
+      "rawCopy": "C:/tmp/gym-progress-offline-completeness-raw-evidence-2026-11-28/expanded-retained-metric-harness.test.js.txt"
+    },
+    {
+      "path": "expanded-retained-metric-harness.txt",
+      "rawSha256": "c333f60317bbecc5f6f9b2e3fab8cc1ee8a038af457ff8758bf798819cf1284a",
+      "rawBytes": 17228,
+      "canonicalSha256": "7b5e5583e7a5a21ceb4e8b66fcedce95e83656f8fa8ca2bb83b0d8282f9dd7cd",
+      "canonicalBytes": 16651,
+      "unchanged": false,
+      "rawCopy": "C:/tmp/gym-progress-offline-completeness-raw-evidence-2026-11-28/expanded-retained-metric-harness.txt"
+    },
+    {
+      "path": "expanded-same-day-harness-results.json",
+      "rawSha256": "76335e3bc64873c89abf4a75b40add7f5f4029493b893a18353a116d7834dd99",
+      "rawBytes": 11711,
+      "canonicalSha256": "76335e3bc64873c89abf4a75b40add7f5f4029493b893a18353a116d7834dd99",
+      "canonicalBytes": 11711,
+      "unchanged": true,
+      "rawCopy": "C:/tmp/gym-progress-offline-completeness-raw-evidence-2026-11-28/expanded-same-day-harness-results.json"
+    },
+    {
+      "path": "expanded-same-day-harness.test.js.txt",
+      "rawSha256": "f27adcebc827d9331a6eb0a9ab41502f35271d4900f449489313efea3dec5c22",
+      "rawBytes": 8099,
+      "canonicalSha256": "f27adcebc827d9331a6eb0a9ab41502f35271d4900f449489313efea3dec5c22",
+      "canonicalBytes": 8099,
+      "unchanged": true,
+      "rawCopy": "C:/tmp/gym-progress-offline-completeness-raw-evidence-2026-11-28/expanded-same-day-harness.test.js.txt"
+    },
+    {
+      "path": "expanded-same-day-harness.txt",
+      "rawSha256": "6f094cd6c89fcfe2e3a36b1d39c7af50ab4278a5d4ba3077c1abdc46db5ed72b",
+      "rawBytes": 17036,
+      "canonicalSha256": "a9bd7b166548494b5e60c54798e49ba1925c73a6051cb9faafb5aa6fd819bd42",
+      "canonicalBytes": 16476,
+      "unchanged": false,
+      "rawCopy": "C:/tmp/gym-progress-offline-completeness-raw-evidence-2026-11-28/expanded-same-day-harness.txt"
+    },
+    {
+      "path": "expanded.txt",
+      "rawSha256": "6f094cd6c89fcfe2e3a36b1d39c7af50ab4278a5d4ba3077c1abdc46db5ed72b",
+      "rawBytes": 17036,
+      "canonicalSha256": "a9bd7b166548494b5e60c54798e49ba1925c73a6051cb9faafb5aa6fd819bd42",
+      "canonicalBytes": 16476,
+      "unchanged": false,
+      "rawCopy": "C:/tmp/gym-progress-offline-completeness-raw-evidence-2026-11-28/expanded.txt"
+    },
+    {
+      "path": "fixed-original-results.json",
+      "rawSha256": "ab7448ff0b79cae6b62b73c7c641a80a3b8b065d7696ca0afa866cac7115ff4e",
+      "rawBytes": 1257,
+      "canonicalSha256": "ab7448ff0b79cae6b62b73c7c641a80a3b8b065d7696ca0afa866cac7115ff4e",
+      "canonicalBytes": 1257,
+      "unchanged": true,
+      "rawCopy": "C:/tmp/gym-progress-offline-completeness-raw-evidence-2026-11-28/fixed-original-results.json"
+    },
+    {
+      "path": "fixed-original.txt",
+      "rawSha256": "b84ad6bfa55a2a707ca2397986654157b0a4a4b7a828a39bc00cc4363cd68a50",
+      "rawBytes": 963,
+      "canonicalSha256": "77267bdf64ffaf34b69de62f98e9ca1bf9aab3d93506f7c25087438d561c8a41",
+      "canonicalBytes": 947,
+      "unchanged": false,
+      "rawCopy": "C:/tmp/gym-progress-offline-completeness-raw-evidence-2026-11-28/fixed-original.txt"
+    },
+    {
+      "path": "focused-public-results.json",
+      "rawSha256": "be8bb6514e1c525e906e84ddf5eb22563146cf861a1b37276bdad55a931e21fa",
+      "rawBytes": 3661,
+      "canonicalSha256": "be8bb6514e1c525e906e84ddf5eb22563146cf861a1b37276bdad55a931e21fa",
+      "canonicalBytes": 3661,
+      "unchanged": true,
+      "rawCopy": "C:/tmp/gym-progress-offline-completeness-raw-evidence-2026-11-28/focused-public-results.json"
+    },
+    {
+      "path": "focused-public.txt",
+      "rawSha256": "bbd79897cbbe818cf3600c190f6db15cd8290348031f4dc22a336d787a706595",
+      "rawBytes": 22359,
+      "canonicalSha256": "0d6f434109d11f8adb26e2930b03d36ac234f210d2e63180d7cf2267cec5eb88",
+      "canonicalBytes": 21657,
+      "unchanged": false,
+      "rawCopy": "C:/tmp/gym-progress-offline-completeness-raw-evidence-2026-11-28/focused-public.txt"
+    },
+    {
+      "path": "gate-state.json",
+      "rawSha256": "e26ece3568722afb00d3491fda8d603df5ce72fb94e7f355124930c9c70a406f",
+      "rawBytes": 1548,
+      "canonicalSha256": "64c2c0a4fdb83274735467dbede5d4936a90250a2fc0c70ff6dc94f3f82f6907",
+      "canonicalBytes": 1492,
+      "unchanged": false,
+      "rawCopy": "C:/tmp/gym-progress-offline-completeness-raw-evidence-2026-11-28/gate-state.json"
+    },
+    {
+      "path": "harness-correction.json",
+      "rawSha256": "9537a3e838fb73f9824f41684c16fde8ca32cc2bb97818e9aacb1be6e47aa3d1",
+      "rawBytes": 980,
+      "canonicalSha256": "9537a3e838fb73f9824f41684c16fde8ca32cc2bb97818e9aacb1be6e47aa3d1",
+      "canonicalBytes": 980,
+      "unchanged": true,
+      "rawCopy": "C:/tmp/gym-progress-offline-completeness-raw-evidence-2026-11-28/harness-correction.json"
+    },
+    {
+      "path": "judge-public-probe-results.json",
+      "rawSha256": "5dcc3cc29d11d7db959a9ed2ec5071efd817c03363b6abae5497115b9523dfb8",
+      "rawBytes": 2617,
+      "canonicalSha256": "5dcc3cc29d11d7db959a9ed2ec5071efd817c03363b6abae5497115b9523dfb8",
+      "canonicalBytes": 2617,
+      "unchanged": true,
+      "rawCopy": "C:/tmp/gym-progress-offline-completeness-raw-evidence-2026-11-28/judge-public-probe-results.json"
+    },
+    {
+      "path": "judge-public-probe.test.js.txt",
+      "rawSha256": "1b7a0da68fdccfaa648571bce5c74a6986218a77fdf61d3b569ba2dda8fc0158",
+      "rawBytes": 3469,
+      "canonicalSha256": "1b7a0da68fdccfaa648571bce5c74a6986218a77fdf61d3b569ba2dda8fc0158",
+      "canonicalBytes": 3469,
+      "unchanged": true,
+      "rawCopy": "C:/tmp/gym-progress-offline-completeness-raw-evidence-2026-11-28/judge-public-probe.test.js.txt"
+    },
+    {
+      "path": "judge-warm-probe.test.js.txt",
+      "rawSha256": "dd129b0bf4ee6f145a0a99d2e4f7554b703232f75ec4f6042a0694cf1280931c",
+      "rawBytes": 7337,
+      "canonicalSha256": "dd129b0bf4ee6f145a0a99d2e4f7554b703232f75ec4f6042a0694cf1280931c",
+      "canonicalBytes": 7337,
+      "unchanged": true,
+      "rawCopy": "C:/tmp/gym-progress-offline-completeness-raw-evidence-2026-11-28/judge-warm-probe.test.js.txt"
+    },
+    {
+      "path": "lint.txt",
+      "rawSha256": "5781e5bca89dc89ce4b92a561b8b0927d60d96fd4835698e0ae2a9ceece520a3",
+      "rawBytes": 74,
+      "canonicalSha256": "c6b3446a873ec29d25179c417bf533683d776b14fa87ff68b770bcfa3112a94b",
+      "canonicalBytes": 69,
+      "unchanged": false,
+      "rawCopy": "C:/tmp/gym-progress-offline-completeness-raw-evidence-2026-11-28/lint.txt"
+    },
+    {
+      "path": "no-skips.txt",
+      "rawSha256": "3d452cda51f3972563c3dd5162880aa7bf9666413deda8b62753e675bb2e9706",
+      "rawBytes": 131,
+      "canonicalSha256": "ad3610f3461b3abebdd85bd73539540a508f4d493db8a966eb9391445d8c897b",
+      "canonicalBytes": 126,
+      "unchanged": false,
+      "rawCopy": "C:/tmp/gym-progress-offline-completeness-raw-evidence-2026-11-28/no-skips.txt"
+    },
+    {
+      "path": "npm-ci.txt",
+      "rawSha256": "a727c778dc32b3d74767c3e827119a73794d6e52c533a1e00dd21e4122c2f76e",
+      "rawBytes": 755,
+      "canonicalSha256": "dd215a370e53d235157748be899ca012aa03d83bd6eec883e1f4090a5e97715e",
+      "canonicalBytes": 738,
+      "unchanged": false,
+      "rawCopy": "C:/tmp/gym-progress-offline-completeness-raw-evidence-2026-11-28/npm-ci.txt"
+    },
+    {
+      "path": "offline.txt",
+      "rawSha256": "be30613fd0c6a0d4d4e0ab82fb3c426963d89fa6d28a0ad76a44850825a4e53c",
+      "rawBytes": 746,
+      "canonicalSha256": "538e65bede90b5fced9a921a2c90f8066b602d83b6eaafc9b5a4f8ab3c068835",
+      "canonicalBytes": 732,
+      "unchanged": false,
+      "rawCopy": "C:/tmp/gym-progress-offline-completeness-raw-evidence-2026-11-28/offline.txt"
+    },
+    {
+      "path": "original-probe-hashes.json",
+      "rawSha256": "0fc1dc72f39cc427d0e46273fe195afd880bc25032dd025386caba749d6252d6",
+      "rawBytes": 501,
+      "canonicalSha256": "0fc1dc72f39cc427d0e46273fe195afd880bc25032dd025386caba749d6252d6",
+      "canonicalBytes": 501,
+      "unchanged": true,
+      "rawCopy": "C:/tmp/gym-progress-offline-completeness-raw-evidence-2026-11-28/original-probe-hashes.json"
+    },
+    {
+      "path": "README.md",
+      "rawSha256": "cd5b659d2ee0969d545ed6cd523e0beefc53a220802cff6f8c50a835b715dbc2",
+      "rawBytes": 2172,
+      "canonicalSha256": "cd5b659d2ee0969d545ed6cd523e0beefc53a220802cff6f8c50a835b715dbc2",
+      "canonicalBytes": 2172,
+      "unchanged": true,
+      "rawCopy": "C:/tmp/gym-progress-offline-completeness-raw-evidence-2026-11-28/README.md"
+    },
+    {
+      "path": "release-write.txt",
+      "rawSha256": "994e7cbc61dec6f1e26fa60992dcebe0b3f9b6473210c84955bf64c711c9825f",
+      "rawBytes": 148,
+      "canonicalSha256": "5a3e36625fcf408db76536b28901424ac290d66d2408f56713db5b39e13e64ac",
+      "canonicalBytes": 143,
+      "unchanged": false,
+      "rawCopy": "C:/tmp/gym-progress-offline-completeness-raw-evidence-2026-11-28/release-write.txt"
+    },
+    {
+      "path": "release.txt",
+      "rawSha256": "353af2ece1a7b99cd36be5759685cd534eeb577cde8384be5ff24456816867aa",
+      "rawBytes": 217,
+      "canonicalSha256": "a0246d07fce78ec5cbd914ac399843354442068cc1162e8c5b1234df10dc864b",
+      "canonicalBytes": 211,
+      "unchanged": false,
+      "rawCopy": "C:/tmp/gym-progress-offline-completeness-raw-evidence-2026-11-28/release.txt"
+    },
+    {
+      "path": "run-gates.ps1",
+      "rawSha256": "58f4d34787eaf82e94dfb7c83567255e99fc8f6d4887fccd3fc5aac73e1e5867",
+      "rawBytes": 2126,
+      "canonicalSha256": "58f4d34787eaf82e94dfb7c83567255e99fc8f6d4887fccd3fc5aac73e1e5867",
+      "canonicalBytes": 2126,
+      "unchanged": true,
+      "rawCopy": "C:/tmp/gym-progress-offline-completeness-raw-evidence-2026-11-28/run-gates.ps1"
+    },
+    {
+      "path": "upgrade/desktop.png",
+      "rawSha256": "36190940ac46272cfc3e45ce3070ec4ca49c9144c9ca0b3ab709a753181a43a8",
+      "rawBytes": 18082,
+      "canonicalSha256": "36190940ac46272cfc3e45ce3070ec4ca49c9144c9ca0b3ab709a753181a43a8",
+      "canonicalBytes": 18082,
+      "unchanged": true,
+      "rawCopy": "C:/tmp/gym-progress-offline-completeness-raw-evidence-2026-11-28/upgrade/desktop.png"
+    },
+    {
+      "path": "upgrade/evidence.json",
+      "rawSha256": "2367a04122ce7de7597ae0abeff0b35615885df9bc8a09774768874c3506753c",
+      "rawBytes": 86661,
+      "canonicalSha256": "2367a04122ce7de7597ae0abeff0b35615885df9bc8a09774768874c3506753c",
+      "canonicalBytes": 86661,
+      "unchanged": true,
+      "rawCopy": "C:/tmp/gym-progress-offline-completeness-raw-evidence-2026-11-28/upgrade/evidence.json"
+    },
+    {
+      "path": "upgrade/mobile.png",
+      "rawSha256": "067674fd3bf8c691c24ed862e6e73011b122159568618664c4feef3078ed5651",
+      "rawBytes": 14301,
+      "canonicalSha256": "067674fd3bf8c691c24ed862e6e73011b122159568618664c4feef3078ed5651",
+      "canonicalBytes": 14301,
+      "unchanged": true,
+      "rawCopy": "C:/tmp/gym-progress-offline-completeness-raw-evidence-2026-11-28/upgrade/mobile.png"
+    },
+    {
+      "path": "upgrade/trace.json",
+      "rawSha256": "4b8b664bca57342ce7e5deb7dc41cdd8b7400edfcdc99e9e8c16ab888c84e26b",
+      "rawBytes": 114649,
+      "canonicalSha256": "4b8b664bca57342ce7e5deb7dc41cdd8b7400edfcdc99e9e8c16ab888c84e26b",
+      "canonicalBytes": 114649,
+      "unchanged": true,
+      "rawCopy": "C:/tmp/gym-progress-offline-completeness-raw-evidence-2026-11-28/upgrade/trace.json"
+    },
+    {
+      "path": "upgrade/update-available.png",
+      "rawSha256": "0af780b31d91c0b4656fa2ef6444eeae5c584c3a21cf069ad9ce801fe1d6ea1f",
+      "rawBytes": 20498,
+      "canonicalSha256": "0af780b31d91c0b4656fa2ef6444eeae5c584c3a21cf069ad9ce801fe1d6ea1f",
+      "canonicalBytes": 20498,
+      "unchanged": true,
+      "rawCopy": "C:/tmp/gym-progress-offline-completeness-raw-evidence-2026-11-28/upgrade/update-available.png"
+    },
+    {
+      "path": "upgrade.txt",
+      "rawSha256": "83a6ab553b0145d9249d5b90559d607c527497b530939ee241c7c851f685cefc",
+      "rawBytes": 783,
+      "canonicalSha256": "75efea70bf5062656a38ec68a1d5be122e21f521963292c7ffb0909f22abc633",
+      "canonicalBytes": 769,
+      "unchanged": false,
+      "rawCopy": "C:/tmp/gym-progress-offline-completeness-raw-evidence-2026-11-28/upgrade.txt"
+    }
+  ]
+}

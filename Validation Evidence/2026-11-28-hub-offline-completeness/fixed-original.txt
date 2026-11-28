@@ -1,0 +1,16 @@
+
+> my-workout-tracker@1.0.2 test
+> node --experimental-vm-modules node_modules/jest/bin/jest.js --runInBand --runTestsByPath tests/integration/hub-connectivity.test.js --json --outputFile=Validation Evidence/2026-11-28-hub-offline-completeness/fixed-original-results.json
+
+(node:1784) ExperimentalWarning: VM Modules is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+PASS tests/integration/hub-connectivity.test.js
+  acceptance B complete warm Hub snapshot after offline public selection
+    √ retains the limited-data warning when selecting a routine offline (170 ms)
+
+Test Suites: 1 passed, 1 total
+Tests:       1 passed, 1 total
+Snapshots:   0 total
+Time:        1.705 s
+Ran all test suites within paths "tests/integration/hub-connectivity.test.js".
+Test results written to: Validation Evidence\2026-11-28-hub-offline-completeness\fixed-original-results.json

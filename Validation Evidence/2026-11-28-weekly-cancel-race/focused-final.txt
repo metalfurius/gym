@@ -1,0 +1,19 @@
+
+> my-workout-tracker@1.0.2 test
+> node --experimental-vm-modules node_modules/jest/bin/jest.js --runInBand tests/unit/weekly-cancel-race.test.js tests/integration/settings-weekly-cancel-race.test.js tests/unit/weekly-observed-resolution.test.js tests/unit/weekly-preferences.test.js tests/unit/session-cancel-race.test.js tests/unit/outbox-journal-v3.test.js tests/integration/app-sync-accounts.test.js
+
+(node:18108) ExperimentalWarning: VM Modules is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+PASS tests/integration/app-sync-accounts.test.js
+PASS tests/unit/outbox-journal-v3.test.js
+PASS tests/integration/settings-weekly-cancel-race.test.js
+PASS tests/unit/weekly-observed-resolution.test.js
+PASS tests/unit/session-cancel-race.test.js
+PASS tests/unit/weekly-preferences.test.js
+PASS tests/unit/weekly-cancel-race.test.js
+
+Test Suites: 7 passed, 7 total
+Tests:       77 passed, 77 total
+Snapshots:   0 total
+Time:        4.021 s, estimated 5 s
+Ran all test suites matching tests/unit/weekly-cancel-race.test.js|tests/integration/settings-weekly-cancel-race.test.js|tests/unit/weekly-observed-resolution.test.js|tests/unit/weekly-preferences.test.js|tests/unit/session-cancel-race.test.js|tests/unit/outbox-journal-v3.test.js|tests/integration/app-sync-accounts.test.js.

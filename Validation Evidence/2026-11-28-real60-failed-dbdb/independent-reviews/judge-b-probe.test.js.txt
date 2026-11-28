@@ -1,0 +1,38 @@
+
+import {afterAll,beforeAll,expect,it,jest} from '@jest/globals';
+import {__authState,__firestoreState,__notifyAuthListeners,__resetMockFirebase,MockTimestamp} from '../mocks/firebase-state.js';
+import {__resetMockFirestoreBehavior} from '../mocks/firebase-firestore.js';
+import {mountAppDom,waitForUi,until} from '../utils/app-harness.js';
+import {setCalendarClock} from '../../js/utils/calendar-clock.js';
+import {localFirstCache} from '../../js/utils/local-first-cache.js';
+import {seedSyncProtocol} from '../utils/sync-protocol-fixture.js';
+import {QaBrowser} from '../../scripts/live-sync-qa-browser.mjs';
+const uid='phase2-B',routineId='codex-live-qa-probe';let observation={};
+beforeAll(async()=>{__resetMockFirebase();__resetMockFirestoreBehavior();localStorage.clear();mountAppDom();
+ Object.defineProperty(navigator,'onLine',{configurable:true,value:true});setCalendarClock(()=>new Date('2026-12-11T12:00:00Z'));
+ await import('../../js/app.js');document.dispatchEvent(new Event('DOMContentLoaded'));await waitForUi(30);
+ seedSyncProtocol(uid);__firestoreState.documents.set(`users/${uid}/routines/${routineId}`,{name:'QA routine',createdAt:MockTimestamp.now(),exercises:[{name:'QA Press',type:'strength',sets:1,reps:'8',executionMode:'two_hand',loadType:'external'}]});
+ __authState.currentUser={uid,email:'phase2-B@example.test'};await __notifyAuthListeners();await waitForUi(30);
+ HTMLElement.prototype.getClientRects=function(){return this.closest('.hidden')?[]:[{}];};
+});
+afterAll(async()=>{jest.restoreAllMocks();__resetMockFirestoreBehavior();setCalendarClock();__authState.currentUser=null;await __notifyAuthListeners();});
+it('reproduces the final suggestion timeout when a pending dashboard routine read finishes between readiness and click',async()=>{
+ const get=localFirstCache.getEntry.bind(localFirstCache);let release,held=false;
+ const gate=new Promise(resolve=>{release=resolve;});
+ jest.spyOn(localFirstCache,'getEntry').mockImplementation(async(key,...args)=>{const result=await get(key,...args);if(key===`routines:${uid}`&&!held){held=true;await gate;}return result;});
+ const evaluate=async expression=>{
+  if(expression.includes('#start-session-btn')&&expression.includes('.click()')){
+   observation.before={selection:document.getElementById('day-select').value,disabled:document.getElementById('start-session-btn').disabled};
+   release();await waitForUi(20);
+   observation.after={selection:document.getElementById('day-select').value,disabled:document.getElementById('start-session-btn').disabled};
+  }
+  return Function('document','Event','return '+expression)(document,Event);
+ };
+ const adapter={client:{evaluate},pendingCancel:false,
+  async waitPage(expression,label){for(let n=0;n<25;n++){if(await evaluate(expression))return true;await waitForUi(5);}throw new Error('QA_TIMEOUT:'+label);},
+  click:QaBrowser.prototype.click,field:QaBrowser.prototype.field};
+ await expect(QaBrowser.prototype.suggestions.call(adapter,routineId,null)).rejects.toThrow('QA_TIMEOUT:suggestion-fresh-capture-view');
+ expect(held).toBe(true);expect(observation.before).toEqual({selection:routineId,disabled:false});expect(observation.after).toEqual({selection:'',disabled:true});
+ expect(document.getElementById('session-view').classList.contains('hidden')).toBe(true);
+ console.log('own-phase2-reproduction',JSON.stringify(observation));
+});

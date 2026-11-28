@@ -1,0 +1,461 @@
+{
+  "base": "8ef3dcd060fcbfb123c6d8409a729277f6820c4b",
+  "mode": "Exact staged Git bytes; LF canonicalization, BOM retained and binary bytes unchanged",
+  "excludedSelfReferentialFiles": [
+    "Validation Evidence/2026-11-28-weekly-cancel-race/source-manifest.json",
+    "Validation Evidence/2026-11-28-weekly-cancel-race/artifact-manifest.json",
+    "Validation Evidence/2026-11-28-weekly-cancel-race/verification.json"
+  ],
+  "files": [
+    {
+      "path": "Validation Evidence/2026-11-28-weekly-cancel-race/README.md",
+      "bytes": 8891,
+      "sha256": "ea25f244028e128d0eb61bcbfad817b639cad71bd6c8544a6afd5ee11b8777b5"
+    },
+    {
+      "path": "Validation Evidence/2026-11-28-weekly-cancel-race/app.txt",
+      "bytes": 1445,
+      "sha256": "fc2da45bc55d68177622af41aea81626f58b33851957fcb72e6d8bcbd75b292d"
+    },
+    {
+      "path": "Validation Evidence/2026-11-28-weekly-cancel-race/baseline-native-final.txt",
+      "bytes": 483,
+      "sha256": "773fc402cf793cadb3d20b600f62a547f223ae6a5e911abada7b47d3ecc13403"
+    },
+    {
+      "path": "Validation Evidence/2026-11-28-weekly-cancel-race/baseline-native-static.txt",
+      "bytes": 432,
+      "sha256": "40abc39d6aa8447dde0f8a807b280a05fc70fcdae4631ba835230f016f801ceb"
+    },
+    {
+      "path": "Validation Evidence/2026-11-28-weekly-cancel-race/baseline-native.txt",
+      "bytes": 403,
+      "sha256": "b4f4155b36e34fca1429092473ed95a4598535eb86bde56967d730f318218902"
+    },
+    {
+      "path": "Validation Evidence/2026-11-28-weekly-cancel-race/baseline-unit.txt",
+      "bytes": 2920,
+      "sha256": "fa8fce31f5229ccf3272300890e787f115aa3694ea6b599ec2b5b6b6d4a01987"
+    },
+    {
+      "path": "Validation Evidence/2026-11-28-weekly-cancel-race/baseline-with-state.txt",
+      "bytes": 3974,
+      "sha256": "c73fdab4776c0c0932d4c6ba9a976a7463503862003548e57569037040f85a3f"
+    },
+    {
+      "path": "Validation Evidence/2026-11-28-weekly-cancel-race/checks.json",
+      "bytes": 4127,
+      "sha256": "14862413b6ab23a1fb1d1140e724a1d061d607ebd73503e0d1dc16497af94559"
+    },
+    {
+      "path": "Validation Evidence/2026-11-28-weekly-cancel-race/coverage-final.txt",
+      "bytes": 49312,
+      "sha256": "cda12fe922eb8138214d58b4d16bc901187a773739531a688f7be46b25c340c8"
+    },
+    {
+      "path": "Validation Evidence/2026-11-28-weekly-cancel-race/coverage-first.txt",
+      "bytes": 53313,
+      "sha256": "996b31b5c04f986e4b8c8d4ee1f91a6ddefa106aad5af636f7165f2af4293fa4"
+    },
+    {
+      "path": "Validation Evidence/2026-11-28-weekly-cancel-race/coverage-summary.json",
+      "bytes": 15055,
+      "sha256": "e2ea89577ea8c10b3aa6c3cb3b985c6cc222f6d77e5fc838fdf0a0ce2e6934f7"
+    },
+    {
+      "path": "Validation Evidence/2026-11-28-weekly-cancel-race/dependency-install-observation.json",
+      "bytes": 254,
+      "sha256": "c4a0020aabeb4bce1fdd766e9b6ece7eae781697eccfb76f6b42b566e9cf0551"
+    },
+    {
+      "path": "Validation Evidence/2026-11-28-weekly-cancel-race/focused-final.txt",
+      "bytes": 1357,
+      "sha256": "27ff37dd1c1ac29eb6e54dd5b99f37619ac7d2189c3d8b037252f5ee3d1a3dce"
+    },
+    {
+      "path": "Validation Evidence/2026-11-28-weekly-cancel-race/focused-first.txt",
+      "bytes": 1088,
+      "sha256": "b784c9467944ada377b1d1e357ee999071abb24dc685795386723f2707ae59fb"
+    },
+    {
+      "path": "Validation Evidence/2026-11-28-weekly-cancel-race/full-junit.xml",
+      "bytes": 366404,
+      "sha256": "8797019c801ddde06bee61016cb5a47c34b154f2c2a37d29e0261854732a0ba8"
+    },
+    {
+      "path": "Validation Evidence/2026-11-28-weekly-cancel-race/lint-closed.txt",
+      "bytes": 69,
+      "sha256": "c6b3446a873ec29d25179c417bf533683d776b14fa87ff68b770bcfa3112a94b"
+    },
+    {
+      "path": "Validation Evidence/2026-11-28-weekly-cancel-race/lint-final.txt",
+      "bytes": 69,
+      "sha256": "c6b3446a873ec29d25179c417bf533683d776b14fa87ff68b770bcfa3112a94b"
+    },
+    {
+      "path": "Validation Evidence/2026-11-28-weekly-cancel-race/lint.txt",
+      "bytes": 280,
+      "sha256": "212581e87b6244cda675190c3656461ccdb86461c2f3c7081fcc3529507e4315"
+    },
+    {
+      "path": "Validation Evidence/2026-11-28-weekly-cancel-race/native-baseline/result.json",
+      "bytes": 19232,
+      "sha256": "1819a58ee7ab4a4d30f146ce33abf629442887a16efe0096d0fbea28ad68920f"
+    },
+    {
+      "path": "Validation Evidence/2026-11-28-weekly-cancel-race/native-baseline/trace.json",
+      "bytes": 250990,
+      "sha256": "11b530a9137b3e96be50dcf0215361f0010899fe7f03f0b94d1eebd4953fc8ca"
+    },
+    {
+      "path": "Validation Evidence/2026-11-28-weekly-cancel-race/native-candidate.txt",
+      "bytes": 199,
+      "sha256": "52caf284b03643c78ea4059183a948808458c4657e4e2afa5f48568c63d9926e"
+    },
+    {
+      "path": "Validation Evidence/2026-11-28-weekly-cancel-race/native-candidate/resolved.png",
+      "bytes": 184412,
+      "sha256": "6d5b43cf1d1c41557e5d2528ca18c301270b8924ef867809a67ab1d0257b097e"
+    },
+    {
+      "path": "Validation Evidence/2026-11-28-weekly-cancel-race/native-candidate/result.json",
+      "bytes": 24747,
+      "sha256": "3c9596465f815f61bec884261a9814b28004db6391d139f0f6bb9dfe66a071d8"
+    },
+    {
+      "path": "Validation Evidence/2026-11-28-weekly-cancel-race/native-candidate/trace.json",
+      "bytes": 1061976,
+      "sha256": "ecd89172f577d6743033dd0749ebca9c36f2b1b2fd9121fa7f1ee8f34d09b6c7"
+    },
+    {
+      "path": "Validation Evidence/2026-11-28-weekly-cancel-race/native-dynamic-bootstrap-error/result.json",
+      "bytes": 2077,
+      "sha256": "ab7c885dbaf57bb6ed3e92eb9fac51d29d9e997757777f4ab6522930a57a4274"
+    },
+    {
+      "path": "Validation Evidence/2026-11-28-weekly-cancel-race/native-dynamic-bootstrap-error/trace.json",
+      "bytes": 792067,
+      "sha256": "cae612f4c92191d4c3bb8f98f6fa476da5a4ce0290101f27ef8afa600576c803"
+    },
+    {
+      "path": "Validation Evidence/2026-11-28-weekly-cancel-race/native-dynamic-bootstrap.mjs.txt",
+      "bytes": 12969,
+      "sha256": "1d9fe1b4dca8508b514c6402fba73e0a6eabee8c23b1ac4ac40b02f2db497fe3"
+    },
+    {
+      "path": "Validation Evidence/2026-11-28-weekly-cancel-race/native-initial-harness-error/result.json",
+      "bytes": 1639,
+      "sha256": "fbf6e250ffedfe08b8e2dc0fa0460a378813b0e434b1eacdf490926f2e665c0a"
+    },
+    {
+      "path": "Validation Evidence/2026-11-28-weekly-cancel-race/native-initial-harness-error/trace.json",
+      "bytes": 306,
+      "sha256": "7cbe8922ded8ee2683c962490ec526ea50b770d0dce2c94c403e59dbd60d96b0"
+    },
+    {
+      "path": "Validation Evidence/2026-11-28-weekly-cancel-race/native-initial-harness.mjs.txt",
+      "bytes": 12959,
+      "sha256": "d3f3ea281c909efb9fc149bce1a2a3f157d7ff7e0e16a882c93db20075f885a3"
+    },
+    {
+      "path": "Validation Evidence/2026-11-28-weekly-cancel-race/native-negative-stderr.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "Validation Evidence/2026-11-28-weekly-cancel-race/native-negative-stdout.txt",
+      "bytes": 285,
+      "sha256": "fe52b445ccd0196e7a44e3c259efd09303df2b9183ea5578c26096f867a063fd"
+    },
+    {
+      "path": "Validation Evidence/2026-11-28-weekly-cancel-race/native-negative.txt",
+      "bytes": 155,
+      "sha256": "beb6a9b86e94e600ff6e64311a0ab31618d2340367d565f03aa786739246a00d"
+    },
+    {
+      "path": "Validation Evidence/2026-11-28-weekly-cancel-race/native-negative/resolved.png",
+      "bytes": 184915,
+      "sha256": "c4d9ddb33b840e83ad05abcf00c8574f3efccf4c37d1c8e0985b8d44baf75568"
+    },
+    {
+      "path": "Validation Evidence/2026-11-28-weekly-cancel-race/native-negative/result.json",
+      "bytes": 24862,
+      "sha256": "7c136c34d678d76b1e473b36a4286f9932fd0224eb7fe927437961dcd3b5a9bb"
+    },
+    {
+      "path": "Validation Evidence/2026-11-28-weekly-cancel-race/native-negative/trace.json",
+      "bytes": 1270965,
+      "sha256": "a130b053c4e341e53b8d2387417feae90c5bcf89abebc13a3fbf3fc05b16ab16"
+    },
+    {
+      "path": "Validation Evidence/2026-11-28-weekly-cancel-race/native-weekly-race.mjs",
+      "bytes": 12644,
+      "sha256": "b43b58ea37d87c52066715c0c90396c4ae16a72620af3a1755d60ac4d11fce57"
+    },
+    {
+      "path": "Validation Evidence/2026-11-28-weekly-cancel-race/negative-verification.json",
+      "bytes": 180,
+      "sha256": "9111b441203e679aa14aad965150baa32ae296a1540f245d4224d345981e669c"
+    },
+    {
+      "path": "Validation Evidence/2026-11-28-weekly-cancel-race/no-skips-closed.txt",
+      "bytes": 126,
+      "sha256": "ad3610f3461b3abebdd85bd73539540a508f4d493db8a966eb9391445d8c897b"
+    },
+    {
+      "path": "Validation Evidence/2026-11-28-weekly-cancel-race/no-skips.txt",
+      "bytes": 126,
+      "sha256": "ad3610f3461b3abebdd85bd73539540a508f4d493db8a966eb9391445d8c897b"
+    },
+    {
+      "path": "Validation Evidence/2026-11-28-weekly-cancel-race/offline.txt",
+      "bytes": 733,
+      "sha256": "15c439857a652ae072a25d20c5d905bed85e9b04768ef7af3dd5a840a9d73e2e"
+    },
+    {
+      "path": "Validation Evidence/2026-11-28-weekly-cancel-race/outbox-negative.txt",
+      "bytes": 445,
+      "sha256": "4e886ad471aec4e8b25140ade7a74f487f6b91ec4f2f2a023a099cc580e8a5d8"
+    },
+    {
+      "path": "Validation Evidence/2026-11-28-weekly-cancel-race/outbox-negative/capture-draft-cleanup.png",
+      "bytes": 160352,
+      "sha256": "244e7611262831e4fc176f6578e320f7b4507054d7c9b40615e221bf929dac70"
+    },
+    {
+      "path": "Validation Evidence/2026-11-28-weekly-cancel-race/outbox-negative/capture-lost-rpc.png",
+      "bytes": 183702,
+      "sha256": "52a8606a83b1a8bdc8f8875b0f8238bad4ca089ff97aedc45b333ecc56180efc"
+    },
+    {
+      "path": "Validation Evidence/2026-11-28-weekly-cancel-race/outbox-negative/capture-offline.png",
+      "bytes": 174316,
+      "sha256": "f3c155257e989427547de5de00ac75af127ab50fe19fd9242e72ce41a89b83cd"
+    },
+    {
+      "path": "Validation Evidence/2026-11-28-weekly-cancel-race/outbox-negative/capture-proven-abort-retained-draft.png",
+      "bytes": 178568,
+      "sha256": "0ef52e49bcfe11435939a48d6f01b8bac74c00694dfaa85cf51590c685df436b"
+    },
+    {
+      "path": "Validation Evidence/2026-11-28-weekly-cancel-race/outbox-negative/capture-unknown-before-commit.png",
+      "bytes": 175319,
+      "sha256": "5f0fe93e3a5291bc9b5aac8fbe9122a22003fef23089212b4541be82a9a4ad40"
+    },
+    {
+      "path": "Validation Evidence/2026-11-28-weekly-cancel-race/outbox-negative/capture-unknown-journal.png",
+      "bytes": 160352,
+      "sha256": "244e7611262831e4fc176f6578e320f7b4507054d7c9b40615e221bf929dac70"
+    },
+    {
+      "path": "Validation Evidence/2026-11-28-weekly-cancel-race/outbox-negative/consumed-mirror-false-false.png",
+      "bytes": 208558,
+      "sha256": "11cea1714f6a92c66a5ec39afa71643598a3f167d890e3bb4a5c76ea0eebade5"
+    },
+    {
+      "path": "Validation Evidence/2026-11-28-weekly-cancel-race/outbox-negative/consumed-mirror-false-true.png",
+      "bytes": 215647,
+      "sha256": "286e0aa8224f4e166aa6b8b2d1bcfc3fa347413d09566996a7cf4963b619554d"
+    },
+    {
+      "path": "Validation Evidence/2026-11-28-weekly-cancel-race/outbox-negative/consumed-mirror-true-false.png",
+      "bytes": 223286,
+      "sha256": "7297d124f3104af559986981b21aad24d5e15412dc82edf5de7971d6a01170db"
+    },
+    {
+      "path": "Validation Evidence/2026-11-28-weekly-cancel-race/outbox-negative/consumed-mirror-true-true.png",
+      "bytes": 190783,
+      "sha256": "3faceb9d04b0a5b83c1e805550b7157f245a4f03122631e1de1bf3d063d2b9aa"
+    },
+    {
+      "path": "Validation Evidence/2026-11-28-weekly-cancel-race/outbox-negative/consumed-primary-false-false.png",
+      "bytes": 217781,
+      "sha256": "a583d9c8d14e00dc75e3ebd2d5ce584b23cb030098fe9766993aab641e5aec01"
+    },
+    {
+      "path": "Validation Evidence/2026-11-28-weekly-cancel-race/outbox-negative/consumed-primary-false-true.png",
+      "bytes": 216476,
+      "sha256": "39191a8fccab28cc29d3f29a5dda8fef6abc262cb83efcf4bd641cd4c0d196a8"
+    },
+    {
+      "path": "Validation Evidence/2026-11-28-weekly-cancel-race/outbox-negative/consumed-primary-true-false.png",
+      "bytes": 213903,
+      "sha256": "19d6d2c11e15540767f5303a6764934d1effd70812b78f77f0196b7488d40a20"
+    },
+    {
+      "path": "Validation Evidence/2026-11-28-weekly-cancel-race/outbox-negative/consumed-primary-true-true.png",
+      "bytes": 214177,
+      "sha256": "3843e123f7cb47569c8bf4e1b0365e3e13da1afb2814f276c34cb7d85d040d5f"
+    },
+    {
+      "path": "Validation Evidence/2026-11-28-weekly-cancel-race/outbox-negative/negative-verification.json",
+      "bytes": 396,
+      "sha256": "75f75a123e482cc94bc9b4df0667dd77f785272d47338e5714764253f44b1f8b"
+    },
+    {
+      "path": "Validation Evidence/2026-11-28-weekly-cancel-race/outbox-negative/result.json",
+      "bytes": 142072,
+      "sha256": "7f9c0446722748e141f4a92e868d5d559c5de4fdd5d2684f84a7fa3ee86ba24f"
+    },
+    {
+      "path": "Validation Evidence/2026-11-28-weekly-cancel-race/outbox-negative/stderr.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "Validation Evidence/2026-11-28-weekly-cancel-race/outbox-negative/stdout.txt",
+      "bytes": 166,
+      "sha256": "0043cf3cf47cc22636d8de33707ce8bdbc3813643b5875afc103f530bf287d31"
+    },
+    {
+      "path": "Validation Evidence/2026-11-28-weekly-cancel-race/outbox-negative/trace.json",
+      "bytes": 16956509,
+      "sha256": "be79cf0282ece49dd20d27ca0f0e9096d3005b1b671645f8967d78fada25ae8d"
+    },
+    {
+      "path": "Validation Evidence/2026-11-28-weekly-cancel-race/outbox-negative/weekly-advisory-cache-cold-memory.png",
+      "bytes": 176970,
+      "sha256": "256d308fa0f1a04c421e3d368738b59d9810536b31b9af38f4001b39312d5ab3"
+    },
+    {
+      "path": "Validation Evidence/2026-11-28-weekly-cancel-race/outbox-positive.txt",
+      "bytes": 236,
+      "sha256": "5027a98b762873357d345d4eadafc8f3fcb4e87d43475d5ac3a3948b46023f69"
+    },
+    {
+      "path": "Validation Evidence/2026-11-28-weekly-cancel-race/outbox-positive/capture-draft-cleanup.png",
+      "bytes": 173210,
+      "sha256": "d7dc2cde751029c0583cd69d238c4c26b023e4ecd8a74d90046fb77ee1b9e8d4"
+    },
+    {
+      "path": "Validation Evidence/2026-11-28-weekly-cancel-race/outbox-positive/capture-lost-rpc.png",
+      "bytes": 183480,
+      "sha256": "ffec55fac26b2266adc698af1759b482c092433ff4130c1a646c21ed8424950a"
+    },
+    {
+      "path": "Validation Evidence/2026-11-28-weekly-cancel-race/outbox-positive/capture-offline.png",
+      "bytes": 183627,
+      "sha256": "affaedf97baf7fb4ac4d75e90a1886825f83e6f5f322492d7a4ef073c52a7758"
+    },
+    {
+      "path": "Validation Evidence/2026-11-28-weekly-cancel-race/outbox-positive/capture-proven-abort-retained-draft.png",
+      "bytes": 175365,
+      "sha256": "4d36bc74b8d30faeee9126dfcda7cc7f525b4be0b52bd14fee30731e9d58fca5"
+    },
+    {
+      "path": "Validation Evidence/2026-11-28-weekly-cancel-race/outbox-positive/capture-unknown-before-commit.png",
+      "bytes": 157522,
+      "sha256": "58c69beba574b4b7006ed006dc38678d1e916c0f49f044f2d26318f8344eea44"
+    },
+    {
+      "path": "Validation Evidence/2026-11-28-weekly-cancel-race/outbox-positive/capture-unknown-journal.png",
+      "bytes": 174225,
+      "sha256": "c900b9d3f81322aed9494b26374bfa32a804bd8acefa1dc7f9e3b10899206bb9"
+    },
+    {
+      "path": "Validation Evidence/2026-11-28-weekly-cancel-race/outbox-positive/consumed-mirror-false-false.png",
+      "bytes": 200058,
+      "sha256": "03cad6b9d1be1ee1ae4df6fb9f25085ddf218643a48167c0bbc515fd85fcb36b"
+    },
+    {
+      "path": "Validation Evidence/2026-11-28-weekly-cancel-race/outbox-positive/consumed-mirror-false-true.png",
+      "bytes": 210047,
+      "sha256": "ddb140a24f599cccd7ef999da581a1e7652c1a6552fd8ab368a0edac69145427"
+    },
+    {
+      "path": "Validation Evidence/2026-11-28-weekly-cancel-race/outbox-positive/consumed-mirror-true-false.png",
+      "bytes": 220435,
+      "sha256": "41cee432a8c858c3059e34669d34c1f54297d92c9ad94ef24a5f822cb86ac21e"
+    },
+    {
+      "path": "Validation Evidence/2026-11-28-weekly-cancel-race/outbox-positive/consumed-mirror-true-true.png",
+      "bytes": 187515,
+      "sha256": "52289790796d04b7fb7558ed66785654f889896a5000cce6c635db52ce1ba6bf"
+    },
+    {
+      "path": "Validation Evidence/2026-11-28-weekly-cancel-race/outbox-positive/consumed-primary-false-false.png",
+      "bytes": 211498,
+      "sha256": "8f2892f7695b39f1f2d2f9272aa71f630666403f392d411647090aa1d5ece917"
+    },
+    {
+      "path": "Validation Evidence/2026-11-28-weekly-cancel-race/outbox-positive/consumed-primary-false-true.png",
+      "bytes": 210751,
+      "sha256": "405fd0319fb1d87ecd132c6521380407ed62540b2c113d1048e38fcf092eeb7b"
+    },
+    {
+      "path": "Validation Evidence/2026-11-28-weekly-cancel-race/outbox-positive/consumed-primary-true-false.png",
+      "bytes": 212888,
+      "sha256": "74383536e4631d97d1d8dc0a5091d50f9d8879d07c43ae977ac9b2bfb436d955"
+    },
+    {
+      "path": "Validation Evidence/2026-11-28-weekly-cancel-race/outbox-positive/consumed-primary-true-true.png",
+      "bytes": 184572,
+      "sha256": "48a8487629815e6dbec7ddfab4da8bb1968bf70b06f08b2bdd72aae0379abfe6"
+    },
+    {
+      "path": "Validation Evidence/2026-11-28-weekly-cancel-race/outbox-positive/result.json",
+      "bytes": 141655,
+      "sha256": "a15b80e931ca5684c5163e9e1025fa2dc7363f424c61dbd59d011e8d55a6b3e0"
+    },
+    {
+      "path": "Validation Evidence/2026-11-28-weekly-cancel-race/outbox-positive/trace.json",
+      "bytes": 17077347,
+      "sha256": "4dabf33f650cf4a34a1872e0750efc0c942fce63efd32ebd87ce39d56e5a757d"
+    },
+    {
+      "path": "Validation Evidence/2026-11-28-weekly-cancel-race/outbox-positive/weekly-advisory-cache-cold-memory.png",
+      "bytes": 170556,
+      "sha256": "9b2274dd5d785d251e856002fe05ec8de180dd00fd3f66aed90cc68d55983782"
+    },
+    {
+      "path": "Validation Evidence/2026-11-28-weekly-cancel-race/release-check.txt",
+      "bytes": 211,
+      "sha256": "a0246d07fce78ec5cbd914ac399843354442068cc1162e8c5b1234df10dc864b"
+    },
+    {
+      "path": "Validation Evidence/2026-11-28-weekly-cancel-race/release-write.txt",
+      "bytes": 143,
+      "sha256": "5a3e36625fcf408db76536b28901424ac290d66d2408f56713db5b39e13e64ac"
+    },
+    {
+      "path": "Validation Evidence/2026-11-28-weekly-cancel-race/seal-evidence.mjs",
+      "bytes": 4723,
+      "sha256": "30ead4491e3a05d63765028d6b55388e5b904004dfbf79d9fc17e67eb261dd7e"
+    },
+    {
+      "path": "Validation Evidence/2026-11-28-weekly-cancel-race/upgrade.txt",
+      "bytes": 747,
+      "sha256": "649db0d21550e620d60c2e97721926692c73dabcf681fb83289bc9545c43e461"
+    },
+    {
+      "path": "Validation Evidence/2026-11-28-weekly-cancel-race/upgrade/desktop.png",
+      "bytes": 18147,
+      "sha256": "b3e05e95c5fd3cd61e01f7dfb2f4a87fbe27f95d3c8d102c948f3f0c372bed46"
+    },
+    {
+      "path": "Validation Evidence/2026-11-28-weekly-cancel-race/upgrade/evidence.json",
+      "bytes": 89200,
+      "sha256": "e47a1457849b7f772656526f14f5bf87c6b5130ff83870793b5007c725eebb49"
+    },
+    {
+      "path": "Validation Evidence/2026-11-28-weekly-cancel-race/upgrade/mobile.png",
+      "bytes": 14283,
+      "sha256": "6a22be0687ebd90e4045531c6d5282386dcc7346fb076fdd7cec240795a77a1b"
+    },
+    {
+      "path": "Validation Evidence/2026-11-28-weekly-cancel-race/upgrade/trace.json",
+      "bytes": 116424,
+      "sha256": "cba7b2a6fdc26e9db1fc8bcc07661ee18d78fefd00a0c27c695b1bcfb7f2ddb2"
+    },
+    {
+      "path": "Validation Evidence/2026-11-28-weekly-cancel-race/upgrade/update-available.png",
+      "bytes": 20565,
+      "sha256": "f003a66ba0a3633904b2e7e9fce31d1c6032532e39452aaf511ca1bece5444ad"
+    },
+    {
+      "path": "Validation Evidence/2026-11-28-weekly-cancel-race/verify-native-negative.mjs",
+      "bytes": 1864,
+      "sha256": "3ab3e2a12736ab50484654e9822121abe1690a2b80107e57fb19de37a8402efa"
+    }
+  ]
+}

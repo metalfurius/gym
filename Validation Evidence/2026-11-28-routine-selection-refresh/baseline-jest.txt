@@ -1,0 +1,69 @@
+
+> my-workout-tracker@1.0.2 test
+> node --experimental-vm-modules node_modules/jest/bin/jest.js --runInBand tests/integration/app-routine-selection-refresh.test.js --json --outputFile=C:/tmp/gym-root-routine-selection-refresh/baseline-jest.json
+
+(node:4496) ExperimentalWarning: VM Modules is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+  console.log
+    [INFO] User logged out
+
+      at Object.info (js/utils/logger.js:63:25)
+
+  console.log
+    [DEBUG] EventManager: Cleaned up 2 listeners for view session
+
+      at Object.debug (js/utils/logger.js:53:25)
+
+  console.log
+    [DEBUG] Cleaned up listeners for view: session
+
+      at Object.debug (js/utils/logger.js:53:25)
+
+FAIL tests/integration/app-routine-selection-refresh.test.js
+  × keeps the latest public selection when a delayed cache routine refresh completes (284 ms)
+  × keeps the latest public selection when a delayed server routine refresh completes (207 ms)
+  √ disables capture when the selected routine was removed from the cache result (202 ms)
+  √ disables capture when the selected routine was removed from the server result (186 ms)
+  √ keeps an explicit empty selection disabled during a routine refresh (172 ms)
+  √ does not let an old owner refresh replace the new owner selection with a matching routine ID (254 ms)
+
+  ● keeps the latest public selection when a delayed cache routine refresh completes
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "second"
+    Received: ""
+
+      87 |         expect(start().disabled).toBe(false);
+      88 |         await pending.release();
+    > 89 |         expect(select().value).toBe('second');
+         |                                ^
+      90 |         expect(start().disabled).toBe(false);
+      91 |         start().click();
+      92 |         await until(() => !document.getElementById('session-view').classList.contains('hidden'));
+
+      at tests/integration/app-routine-selection-refresh.test.js:89:32
+
+  ● keeps the latest public selection when a delayed server routine refresh completes
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "second"
+    Received: ""
+
+      87 |         expect(start().disabled).toBe(false);
+      88 |         await pending.release();
+    > 89 |         expect(select().value).toBe('second');
+         |                                ^
+      90 |         expect(start().disabled).toBe(false);
+      91 |         start().click();
+      92 |         await until(() => !document.getElementById('session-view').classList.contains('hidden'));
+
+      at tests/integration/app-routine-selection-refresh.test.js:89:32
+
+Test Suites: 1 failed, 1 total
+Tests:       2 failed, 4 passed, 6 total
+Snapshots:   0 total
+Time:        5.218 s
+Ran all test suites matching tests/integration/app-routine-selection-refresh.test.js.
+Test results written to: ..\gym-root-routine-selection-refresh\baseline-jest.json

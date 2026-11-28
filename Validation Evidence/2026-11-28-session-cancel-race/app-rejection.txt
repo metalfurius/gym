@@ -1,0 +1,14 @@
+
+> my-workout-tracker@1.0.2 test
+> node --experimental-vm-modules node_modules/jest/bin/jest.js --runInBand tests/integration/rejected-session-barriers.test.js
+
+(node:21704) ExperimentalWarning: VM Modules is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+PASS tests/integration/rejected-session-barriers.test.js
+  √ recovers durable snapshots after a certified single-attempt rejection without committing or losing the retained workout (123 ms)
+
+Test Suites: 1 passed, 1 total
+Tests:       1 passed, 1 total
+Snapshots:   0 total
+Time:        1.847 s
+Ran all test suites matching tests/integration/rejected-session-barriers.test.js.

@@ -1,0 +1,39 @@
+import {afterAll,beforeAll,expect,it,jest} from '@jest/globals';
+import {writeFileSync} from 'node:fs';
+import {__authState,__firestoreState,__notifyAuthListeners,__resetMockFirebase,MockTimestamp} from '../mocks/firebase-state.js';
+import {mountAppDom,field,waitForUi,until} from '../utils/app-harness.js';
+import {seedSyncProtocol} from '../utils/sync-protocol-fixture.js';
+import {setCalendarClock} from '../../js/utils/calendar-clock.js';
+import {localFirstCache} from '../../js/utils/local-first-cache.js';
+beforeAll(async()=>{
+    __resetMockFirebase();mountAppDom();Object.defineProperty(navigator,'onLine',{configurable:true,value:true});
+    setCalendarClock(()=>new Date(2026,11,11,12));await import('../../js/app.js');
+    document.dispatchEvent(new Event('DOMContentLoaded'));await waitForUi(40);
+});
+afterAll(async()=>{jest.restoreAllMocks();setCalendarClock();__authState.currentUser=null;await __notifyAuthListeners();});
+it('preserves a public routine selection made while the same owner routine cache refresh is pending',async()=>{
+    const uid='acceptance-a-phase2';seedSyncProtocol(uid,{activated:true});
+    __firestoreState.documents.set(`users/${uid}/routines/retained-routine`,{name:'Retained routine',createdAt:MockTimestamp.now(),exercises:[{name:'Bench',type:'strength',sets:1,reps:'8'}]});
+    __authState.currentUser={uid,email:'a@example.test'};await __notifyAuthListeners();await waitForUi(40);
+    document.getElementById('nav-progress').click();await waitForUi(20);
+    let release,held=false;
+    const gate=new Promise(resolve=>{release=resolve;});const original=localFirstCache.getEntry.bind(localFirstCache);
+    const hook=jest.spyOn(localFirstCache,'getEntry').mockImplementation(async(key,...args)=>{
+        const result=await original(key,...args);
+        if(key===`routines:${uid}`&&!held){held=true;await gate;}
+        return result;
+    });
+    try{
+        document.getElementById('nav-dashboard').click();await until(()=>held);
+        field('#day-select','retained-routine');
+        const button=document.getElementById('start-session-btn');
+        const before={selected:document.getElementById('day-select').value,disabled:button.disabled};
+        expect(before).toEqual({selected:'retained-routine',disabled:false});
+        release();await waitForUi(30);
+        button.click();await waitForUi(30);
+        const after={selected:document.getElementById('day-select').value,disabled:button.disabled,sessionVisible:!document.getElementById('session-view').classList.contains('hidden')};
+        writeFileSync('C:/tmp/gym-acceptance-a-dbdb-phase2-selection-probe.json',JSON.stringify({head:'dbdb4e6b6c339603b71cce624698751061ea411b',mode:'actual public app controls; controlled async cache read; synthetic SDK; no services',before,after},null,2));
+        expect(after.selected).toBe('retained-routine');
+        expect(after.sessionVisible).toBe(true);
+    }finally{release();hook.mockRestore();}
+});

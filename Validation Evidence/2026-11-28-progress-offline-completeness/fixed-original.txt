@@ -1,0 +1,16 @@
+
+> my-workout-tracker@1.0.2 test
+> node --experimental-vm-modules node_modules/jest/bin/jest.js --runInBand --runTestsByPath tests/integration/progress-connectivity.test.js --json --outputFile=Validation Evidence/2026-11-28-progress-offline-completeness/fixed-original-results.json
+
+(node:3628) ExperimentalWarning: VM Modules is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+PASS tests/integration/progress-connectivity.test.js
+  acceptance B actual app warm offline completeness
+    √ changes complete-history presentation on public offline navigation (266 ms)
+
+Test Suites: 1 passed, 1 total
+Tests:       1 passed, 1 total
+Snapshots:   0 total
+Time:        1.931 s
+Ran all test suites within paths "tests/integration/progress-connectivity.test.js".
+Test results written to: Validation Evidence\2026-11-28-progress-offline-completeness\fixed-original-results.json

@@ -1,0 +1,23 @@
+{
+  "scope": "Unmodified byte-for-byte supplied judge inputs; original predicates describe the bug and are not passing candidate tests",
+  "files": [
+    {
+      "source": "C:/tmp/gym-acceptance-a-cc389/tests/integration/acceptance-a-probes.test.js",
+      "path": "Validation Evidence/2026-11-28-rejected-session-barriers/original-inputs/judge-a-probes.raw",
+      "sizeBytes": 4068,
+      "sha256": "c56367fd17b1f28550c67566dcae4f125f78c1f16d5df0db5cc9d52ce26b8b5c"
+    },
+    {
+      "source": "C:/tmp/gym-acceptance-a-cc389/scripts/acceptance-a-native-probe.mjs",
+      "path": "Validation Evidence/2026-11-28-rejected-session-barriers/original-inputs/judge-a-native-script.raw",
+      "sizeBytes": 4567,
+      "sha256": "3c0557e138c177f608cb7a5579c8a7bec9d9cd317e4fa862beab17f1456adc68"
+    },
+    {
+      "source": "C:/tmp/gym-acceptance-a-cc389-native-probe.json",
+      "path": "Validation Evidence/2026-11-28-rejected-session-barriers/original-inputs/judge-a-native-result.raw",
+      "sizeBytes": 814,
+      "sha256": "dca5e5f3a02f34bf6b4f16f2fba67d5d029d19052f883bf7c3eeb63822766937"
+    }
+  ]
+}

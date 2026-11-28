@@ -1,0 +1,127 @@
+{
+  "base": "cc389d42320ecf6bf11949203505cca06ceb08b0",
+  "scope": "Local actual app/storage with synthetic SDK only; no live candidate acceptance",
+  "version": "2.8.6",
+  "assets": 75,
+  "requiredChecks": "passed",
+  "nativeExits": {
+    "rejected": 0,
+    "unknown": 0,
+    "split": 0,
+    "readDenied": 0,
+    "newCleanupNegative": 0,
+    "outbox": 0,
+    "outboxNegative": 0,
+    "upgrade": 0,
+    "release": 0,
+    "finalLint": 0,
+    "noSkips": 0
+  },
+  "appExits": {
+    "app": 0,
+    "offline": 0
+  },
+  "focused": {
+    "suites": 6,
+    "tests": 117
+  },
+  "full": {
+    "suites": 84,
+    "tests": 1280,
+    "seconds": 171.425,
+    "coverage": {
+      "total": 7557,
+      "covered": 6232,
+      "skipped": 0,
+      "pct": 82.46
+    },
+    "newUnitTests": 22,
+    "newAppTests": 1
+  },
+  "native": [
+    {
+      "mode": "rejected",
+      "runId": "f5497bd8-1b24-4097-b8b1-42ebbfdf0777",
+      "status": "passed",
+      "cleanupErrors": [],
+      "runnerSha256Lf": "b199ba305da53afcc63ee9ebdf9c7f9488f95c2677e49103030de528dfe256cb",
+      "revisionAfter": 1,
+      "pendingAfter": 0,
+      "coldQueue": 0,
+      "coldCount": "1"
+    },
+    {
+      "mode": "unknown",
+      "runId": "94e964b6-e910-4c6d-b514-c3207f0c4f07",
+      "status": "passed",
+      "cleanupErrors": [],
+      "runnerSha256Lf": "b199ba305da53afcc63ee9ebdf9c7f9488f95c2677e49103030de528dfe256cb",
+      "revisionAfter": 2,
+      "pendingAfter": 8,
+      "coldQueue": 1,
+      "coldCount": "0",
+      "recoveredRevision": 2
+    },
+    {
+      "mode": "split",
+      "runId": "3c1ac4a1-4a43-40e0-9503-ef2aa3a42e81",
+      "status": "passed",
+      "cleanupErrors": [],
+      "runnerSha256Lf": "b199ba305da53afcc63ee9ebdf9c7f9488f95c2677e49103030de528dfe256cb",
+      "revisionAfter": 1,
+      "pendingAfter": 8,
+      "coldQueue": 1,
+      "coldCount": "0",
+      "recoveredRevision": 2
+    },
+    {
+      "mode": "read-denied",
+      "runId": "3e991f63-bc3c-46bd-8d8c-ea567af4b47e",
+      "status": "passed",
+      "cleanupErrors": [],
+      "runnerSha256Lf": "b199ba305da53afcc63ee9ebdf9c7f9488f95c2677e49103030de528dfe256cb",
+      "revisionAfter": 2,
+      "pendingAfter": 8,
+      "coldQueue": 1,
+      "coldCount": "0",
+      "recoveredRevision": 2
+    }
+  ],
+  "newCleanupNegative": {
+    "status": "passed",
+    "runId": "0e474482-f73f-4a11-8855-a53071b65029",
+    "childExitCode": 1,
+    "childStatus": "failed",
+    "assertionsCompleted": true,
+    "cleanupErrors": [
+      {
+        "step": "owner",
+        "message": "Injected owner cleanup failure after actual close"
+      }
+    ],
+    "traceExists": true
+  },
+  "outbox": {
+    "status": "passed",
+    "count": 26,
+    "elapsedMs": 30422,
+    "cleanupErrors": []
+  },
+  "outboxNegative": {
+    "status": "passed",
+    "mode": "real Chromium child; injected owner-close exception after actual owner cleanup",
+    "childExitCode": 1,
+    "runId": "8d95bc29-bee8-4af0-85e7-139e4ea9038d",
+    "evidenceStatus": "failed",
+    "traceExists": true,
+    "elapsedMs": 31116,
+    "scenariosCompleted": 26,
+    "serversClosed": 26,
+    "retainedJournalsVerified": 26,
+    "cleanupErrors": [
+      "cleanup-owner"
+    ]
+  },
+  "upgrade": "passed",
+  "liveAcceptance": "pending root combined exact-head reviews and real-client validation"
+}

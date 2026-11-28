@@ -1,0 +1,18 @@
+import assert from 'node:assert/strict';
+import { spawn } from 'node:child_process';
+import fs from 'node:fs/promises';
+import path from 'node:path';
+const dir = path.resolve('Validation Evidence/2026-11-28-weekly-cancel-race');
+const child = spawn(process.execPath, [path.join(dir, 'native-weekly-race.mjs'), '--negative-cleanup'], { cwd: process.cwd(), env: process.env, windowsHide: true, stdio: ['ignore', 'pipe', 'pipe'] });
+let stdout = '', stderr = '';
+child.stdout.on('data', data => { stdout += data; }); child.stderr.on('data', data => { stderr += data; });
+const code = await new Promise((resolve, reject) => { child.once('error', reject); child.once('close', resolve); });
+await fs.writeFile(path.join(dir, 'native-negative-stdout.txt'), stdout); await fs.writeFile(path.join(dir, 'native-negative-stderr.txt'), stderr);
+const result = JSON.parse(await fs.readFile(path.join(dir, 'native-negative/result.json'), 'utf8'));
+const trace = JSON.parse(await fs.readFile(path.join(dir, 'native-negative/trace.json'), 'utf8'));
+assert.equal(code, 1); assert.equal(result.status, 'failed'); assert.equal(result.primaryError, undefined);
+assert.equal(result.assertionsCompleted, true); assert.equal(result.finalRevision, 7); assert.equal(result.serverClosed, true);
+assert.deepEqual(result.cleanupErrors, [{ stage: 'cleanup-owner', message: 'Injected cleanup failure after actual owner close' }]);
+assert(trace.some(event => event.method === 'WeeklyRace.stage' && event.params.runId === result.runId && event.params.stage === 'cleanup-server'));
+const verification = { status: 'passed', runId: result.runId, childStatus: result.status, childExit: code, serverClosed: true, realAssertionsCompleted: true };
+await fs.writeFile(path.join(dir, 'negative-verification.json'), `${JSON.stringify(verification, null, 2)}\n`); console.log(JSON.stringify(verification));

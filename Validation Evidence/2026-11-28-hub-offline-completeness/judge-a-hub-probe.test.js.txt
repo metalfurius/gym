@@ -1,0 +1,27 @@
+import {afterAll,beforeAll,expect,it} from '@jest/globals';
+import {writeFileSync} from 'node:fs';
+import {__authState,__firestoreState,__notifyAuthListeners,__resetMockFirebase,MockTimestamp} from '../mocks/firebase-state.js';
+import {mountAppDom,waitForUi,until} from '../utils/app-harness.js';
+import {seedSyncProtocol} from '../utils/sync-protocol-fixture.js';
+import {setCalendarClock} from '../../js/utils/calendar-clock.js';
+let manager;
+beforeAll(async()=>{
+    __resetMockFirebase();mountAppDom();Object.defineProperty(navigator,'onLine',{configurable:true,value:true});
+    setCalendarClock(()=>new Date(2026,10,28,12));await import('../../js/app.js');
+    manager=(await import('../../js/utils/offline-manager.js')).offlineManager;
+    document.dispatchEvent(new Event('DOMContentLoaded'));await waitForUi(40);
+});
+afterAll(async()=>{setCalendarClock();__authState.currentUser=null;await __notifyAuthListeners();});
+it('retains the limited Hub notice across warm offline public navigation',async()=>{
+    const uid='acceptance-a-hub';seedSyncProtocol(uid,{activated:true});
+    __firestoreState.documents.set(`users/${uid}/sesiones_entrenamiento/retained`,{userId:uid,nombreEntrenamiento:'Retained',ejercicios:[],fecha:MockTimestamp.fromDate(new Date(2026,10,28,10))});
+    __authState.currentUser={uid,email:'a@example.test'};await __notifyAuthListeners();await waitForUi(30);
+    const status=document.getElementById('daily-hub-data-status');expect(status.classList.contains('hidden')).toBe(true);
+    Object.defineProperty(navigator,'onLine',{configurable:true,value:false});window.dispatchEvent(new Event('offline'));
+    await until(()=>!status.classList.contains('hidden'));
+    document.getElementById('nav-manage-routines').click();document.getElementById('nav-dashboard').click();await waitForUi(80);
+    expect(manager.checkOnline()).toBe(false);
+    expect(document.getElementById('daily-hub-month-count').textContent).toBe('1');
+    writeFileSync('C:/tmp/gym-acceptance-a-c872-hub-offline.json',JSON.stringify({sourceSha:'c872d978bd1504869ee1802b82b242af5f4cb9d2',mode:'actual public app controls; synthetic SDK/jsdom',online:manager.checkOnline(),monthCount:document.getElementById('daily-hub-month-count').textContent,limitedNoticeHidden:status.classList.contains('hidden')},null,2));
+    expect(status.classList.contains('hidden')).toBe(false);
+});

@@ -1,0 +1,19 @@
+
+> my-workout-tracker@1.0.2 test
+> node --experimental-vm-modules node_modules/jest/bin/jest.js --runInBand tests/unit/session-cancel-race.test.js
+
+(node:24608) ExperimentalWarning: VM Modules is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+PASS tests/unit/session-cancel-race.test.js
+  √ retains session.save after direct rejection when a sibling commits the SAME durable queue ID before error handling (33 ms)
+  √ retains session.save after replay rejection when a sibling commits the SAME durable queue ID before error handling (16 ms)
+  √ retains quicklog.save after direct rejection when a sibling commits the SAME durable queue ID before error handling (9 ms)
+  √ retains quicklog.save after replay rejection when a sibling commits the SAME durable queue ID before error handling (11 ms)
+  √ retains session.delete after direct rejection when a sibling commits the SAME durable queue ID before error handling (13 ms)
+  √ retains session.delete after replay rejection when a sibling commits the SAME durable queue ID before error handling (13 ms)
+
+Test Suites: 1 passed, 1 total
+Tests:       6 passed, 6 total
+Snapshots:   0 total
+Time:        1.678 s
+Ran all test suites matching tests/unit/session-cancel-race.test.js.

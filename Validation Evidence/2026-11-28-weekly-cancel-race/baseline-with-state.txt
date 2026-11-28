@@ -1,0 +1,71 @@
+
+> my-workout-tracker@1.0.2 test
+> node --experimental-vm-modules node_modules/jest/bin/jest.js --runInBand tests/unit/weekly-cancel-race.test.js tests/integration/settings-weekly-cancel-race.test.js
+
+(node:24168) ExperimentalWarning: VM Modules is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+FAIL tests/unit/weekly-cancel-race.test.js
+  ● retains an explicit weekly replacement when a sibling applies its real receipt after denial and loses ACK
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: false
+    Received: true
+
+      51 |         receipt: __firestoreState.documents.get(`${path}/weekly_operations/${payload.operationId}`),
+      52 |         acknowledgements: [...cold.acknowledged], pending: cold.getPendingCount(), original }));
+    > 53 |     expect(cold.acknowledged.has('replacement')).toBe(false);
+         |                                                  ^
+      54 |     expect(result.error).toMatchObject({ code: 'sync/queued', queueId: 'replacement' });
+      55 |     expect(cold.getPendingCount()).toBe(2); expect(cold.knownIntents.get('replacement').descriptor).toEqual(original.descriptor);
+      56 |     expect(cold.knownIntents.get('replacement').timestamp).toBe(original.timestamp);
+
+      at Object.<anonymous> (tests/unit/weekly-cancel-race.test.js:53:50)
+
+  ● retains a real derived-weekly-state write after rejection until a bounded recomputation can confirm it
+
+    expect(received).rejects.toMatchObject(expected)
+
+    - Expected  - 2
+    + Received  + 1
+
+      Object {
+    -   "code": "sync/queued",
+    -   "queueId": "derived",
+    +   "code": "permission-denied",
+      }
+
+      70 |     __setMockTransactionAuthorization(() => { throw Object.assign(new Error('Denied derived state'), { code: 'permission-denied' }); });
+      71 |     await expect(q.executeWithOfflineHandling(write, 'sync', true, { type: 'preferences.syncWeeklyState', payload: { userId: 'A' } }, { id: 'derived' }))
+    > 72 |         .rejects.toMatchObject({ code: 'sync/queued', queueId: 'derived' });
+         |                  ^
+      73 |     const cold = make(); cold.registerOperationHandler('preferences.syncWeeklyState', write); await cold.restorePersistedQueue();
+      74 |     expect(cold.acknowledged.has('derived')).toBe(false);
+      75 |     __resetMockFirestoreBehavior(); await cold.processPendingOperations(); expect(cold.acknowledged.get('derived')).toBe('accepted');
+
+      at Object.toMatchObject (node_modules/expect/build/index.js:2155:20)
+      at Object.<anonymous> (tests/unit/weekly-cancel-race.test.js:72:18)
+
+FAIL tests/integration/settings-weekly-cancel-race.test.js
+  ● Settings keeps the exact accepted replacement recoverable when another dispatcher commits after its rejection snapshot
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: false
+    Received: true
+
+      52 |         receipt: __firestoreState.documents.get(`${path}/weekly_operations/${replacement.descriptor.payload.operationId}`),
+      53 |         acknowledgements: [...cold.acknowledged], pending: cold.getPendingCount() }));
+    > 54 |     expect(cold.acknowledged.has(replacement.id)).toBe(false); expect(cold.getPendingCount()).toBe(2);
+         |                                                   ^
+      55 |     expect(cold.knownIntents.get(replacement.id).descriptor).toEqual(replacement.descriptor);
+      56 |     expect(cold.knownIntents.get(replacement.id).timestamp).toBe(replacement.timestamp);
+      57 |     __resetMockFirestoreBehavior(); await offlineManager.processPendingOperations();
+
+      at Object.<anonymous> (tests/integration/settings-weekly-cancel-race.test.js:54:51)
+
+Test Suites: 2 failed, 2 total
+Tests:       3 failed, 3 total
+Snapshots:   0 total
+Time:        1.796 s
+Ran all test suites matching tests/unit/weekly-cancel-race.test.js|tests/integration/settings-weekly-cancel-race.test.js.

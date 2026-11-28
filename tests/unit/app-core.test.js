@@ -85,6 +85,7 @@ jest.unstable_mockModule('../../js/progress.js', () => ({
     updateChart: jest.fn(),
     resetProgressView: jest.fn(),
     invalidateProgressCache: jest.fn(),
+    refreshProgressCompleteness: jest.fn(),
 }));
 
 describe('App Module - Core Functions', () => {
