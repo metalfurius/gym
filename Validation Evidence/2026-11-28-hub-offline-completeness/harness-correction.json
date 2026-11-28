@@ -1,0 +1,16 @@
+{
+  "reason": "An apostrophe in an expanded test title lost its escape while writing the test fixture, producing a syntax error before tests executed. Reworded the title only; no application change or expectation changed.",
+  "preserved": [
+    "expanded-syntax-harness.test.js.txt",
+    "expanded-syntax-harness.txt",
+    "expanded-syntax-harness-results.json"
+  ],
+  "second": {
+    "reason": "The expanded assertion assumed the last-workout widget includes the workout name. It intentionally displays the date/time only. The fixture now verifies the known Nov18/2026 date and its exact unchanged display across offline interaction; application code unchanged.",
+    "preserved": [
+      "expanded-label-harness.test.js.txt",
+      "expanded-label-harness.txt",
+      "expanded-label-harness-results.json"
+    ]
+  }
+}

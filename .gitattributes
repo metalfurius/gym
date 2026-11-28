@@ -102,3 +102,10 @@ firestore.rules text eol=lf
 "Validation Evidence/2026-11-28-session-cancel-race/**/*.mjs" text eol=lf
 "Validation Evidence/2026-11-28-session-cancel-race/**/*.png" -text
 "Validation Evidence/2026-11-28-session-cancel-race/original-inputs/**" binary
+
+"Validation Evidence/2026-11-28-hub-offline-completeness/**" text eol=lf
+"Validation Evidence/2026-11-28-hub-offline-completeness/**/*.png" -text
+"Validation Evidence/2026-11-28-hub-offline-completeness/judge-b-hub-probe.test.js.txt" -text whitespace=cr-at-eol
+"Validation Evidence/2026-11-28-hub-offline-completeness/judge-b-own-probe-results.json" -text whitespace=cr-at-eol
+"Validation Evidence/2026-11-28-hub-offline-completeness/judge-a-hub-probe.test.js.txt" -text whitespace=cr-at-eol
+"Validation Evidence/2026-11-28-hub-offline-completeness/judge-a-hub-state.json" -text whitespace=cr-at-eol

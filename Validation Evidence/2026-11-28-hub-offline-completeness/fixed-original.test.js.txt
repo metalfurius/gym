@@ -1,0 +1,42 @@
+import { afterAll, beforeAll, beforeEach, describe, expect, it } from '@jest/globals';
+import { __authState, __firestoreState, __notifyAuthListeners, __resetMockFirebase, MockTimestamp } from '../mocks/firebase-state.js';
+import { __resetMockFirestoreBehavior, __setMockQueryResultHandler } from '../mocks/firebase-firestore.js';
+import { mountAppDom, until, waitForUi } from '../utils/app-harness.js';
+import { setCalendarClock } from '../../js/utils/calendar-clock.js';
+import { localFirstCache } from '../../js/utils/local-first-cache.js';
+import { offlineManager } from '../../js/utils/offline-manager.js';
+import { serializeSessionsForCache } from '../../js/utils/firestore-serialization.js';
+import { setLanguage } from '../../js/i18n.js';
+import { seedSyncProtocol } from '../utils/sync-protocol-fixture.js';
+
+const preferencesPath = uid => `users/${uid}/app_data/user_preferences`;
+const session = (id, date = new Date(2026, 10, 9, 10)) => ({ id, fecha: MockTimestamp.fromDate(date),
+    nombreEntrenamiento: id, ejercicios: [], userId: 'fixture' });
+function seed(uid, count) {
+    seedSyncProtocol(uid);
+    for (let index = 0; index < count; index++) __firestoreState.documents.set(`users/${uid}/sesiones_entrenamiento/s-${index}`, { ...session(`wire-${index}`), userId: uid });
+    __firestoreState.documents.set(preferencesPath(uid), { weeklyTargetDays: 3, untouched: 'metadata' });
+}
+async function authenticate(uid) {
+    __authState.currentUser = uid ? { uid, email: `${uid}@example.test` } : null;
+    await __notifyAuthListeners();
+    await waitForUi(20);
+}
+
+
+describe('acceptance B complete warm Hub snapshot after offline public selection',()=>{
+ beforeAll(async()=>{__resetMockFirebase();mountAppDom();Object.defineProperty(navigator,'onLine',{configurable:true,value:true});
+ setCalendarClock(()=>new Date(2026,10,20,12));await import('../../js/app.js');document.dispatchEvent(new Event('DOMContentLoaded'));await waitForUi(50);});
+ afterAll(async()=>{__resetMockFirestoreBehavior();setCalendarClock();await authenticate(null);});
+ it('retains the limited-data warning when selecting a routine offline',async()=>{
+  const uid='acceptance-B-hub';seed(uid,3);
+  for(const id of ['routine-one','routine-two'])__firestoreState.documents.set(`users/${uid}/routines/${id}`,{name:id,exercises:[],createdAt:MockTimestamp.now()});
+  await authenticate(uid);
+  const status=document.getElementById('daily-hub-data-status');expect(status.classList.contains('hidden')).toBe(true);
+  Object.defineProperty(navigator,'onLine',{configurable:true,value:false});window.dispatchEvent(new Event('offline'));
+  await until(()=>!status.classList.contains('hidden'));
+  const select=document.getElementById('day-select');select.value='routine-two';select.dispatchEvent(new Event('change',{bubbles:true}));
+  await waitForUi(100);
+  expect(status.classList.contains('hidden')).toBe(false);
+ });
+});

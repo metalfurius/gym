@@ -1,0 +1,33 @@
+
+> my-workout-tracker@1.0.2 test
+> node --experimental-vm-modules node_modules/jest/bin/jest.js --runInBand --runTestsByPath tests/integration/hub-connectivity.test.js --json --outputFile=Validation Evidence/2026-11-28-hub-offline-completeness/baseline-results.json
+
+(node:13532) ExperimentalWarning: VM Modules is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+FAIL tests/integration/hub-connectivity.test.js
+  acceptance B complete warm Hub snapshot after offline public selection
+    × retains the limited-data warning when selecting a routine offline (205 ms)
+
+  ● acceptance B complete warm Hub snapshot after offline public selection › retains the limited-data warning when selecting a routine offline
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: false
+    Received: true
+
+      38 |   const select=document.getElementById('day-select');select.value='routine-two';select.dispatchEvent(new Event('change',{bubbles:true}));
+      39 |   await waitForUi(100);
+    > 40 |   expect(status.classList.contains('hidden')).toBe(false);
+         |                                               ^
+      41 |  });
+      42 | });
+      43 |
+
+      at Object.<anonymous> (tests/integration/hub-connectivity.test.js:40:47)
+
+Test Suites: 1 failed, 1 total
+Tests:       1 failed, 1 total
+Snapshots:   0 total
+Time:        2.03 s
+Ran all test suites within paths "tests/integration/hub-connectivity.test.js".
+Test results written to: Validation Evidence\2026-11-28-hub-offline-completeness\baseline-results.json

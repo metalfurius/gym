@@ -1,0 +1,174 @@
+{
+  "schemaVersion": 1,
+  "baseSha": "c872d978bd1504869ee1802b82b242af5f4cb9d2",
+  "scope": "Root Hub completeness/cache-validation component; separate sibling-cancellation correction not present in this parent. Full component gates on these app/test bytes passed before documentation packaging. No integrated acceptance, publication or live backend run claimed.",
+  "encoding": "SHA-256/bytes of staged Git blobs; UTF-8 BOM and exact binary inputs preserved. Manifest excludes itself.",
+  "sources": {
+    ".gitattributes": {
+      "sha256": "14af4241958a2df91b2fdc6910a302124efab104910689e68391ba6dc3df1d5f",
+      "bytes": 6974
+    },
+    "js/app.js": {
+      "sha256": "8709b345a0de239281b127e3cf28d7caa7d066792a34e9a174439259d74d3f0e",
+      "bytes": 84434
+    },
+    "release.json": {
+      "sha256": "539cfbd23926572078d79078c475a2e69a1660dd48da61f6a323a5a6465f9689",
+      "bytes": 7644
+    },
+    "tests/integration/hub-connectivity.test.js": {
+      "sha256": "194a82e7d8900009c7eeb814476a34be64933222b692f15aa50a79d8aa5d2270",
+      "bytes": 8829
+    }
+  },
+  "artifacts": {
+    "Validation Evidence/2026-11-28-hub-offline-completeness/README.md": {
+      "sha256": "2ecfc80d737e8be74825dd1a600d762d49fb1eb422a6eeca722109c228609308",
+      "bytes": 3179
+    },
+    "Validation Evidence/2026-11-28-hub-offline-completeness/app.txt": {
+      "sha256": "4fd8862a7134884df4c4966f98775d7cfa1287df64c9ed4e6fc915d9e9b85b7a",
+      "bytes": 1461
+    },
+    "Validation Evidence/2026-11-28-hub-offline-completeness/baseline-results.json": {
+      "sha256": "64100889ab031e8f0d3588b6802f5fde2681787dadd384a93c1fcf89e006bbda",
+      "bytes": 2370
+    },
+    "Validation Evidence/2026-11-28-hub-offline-completeness/baseline.txt": {
+      "sha256": "703df7bb442f62817da813fbc68a6d12aae95f18fb7f1b30c8bd4fb5a5a175b7",
+      "bytes": 1612
+    },
+    "Validation Evidence/2026-11-28-hub-offline-completeness/canonicalization.json": {
+      "sha256": "985fc9d2c8ec6755d70e4d4882c6a41c4f9627edb1471393309383e8cec8da25",
+      "bytes": 15104
+    },
+    "Validation Evidence/2026-11-28-hub-offline-completeness/coverage.txt": {
+      "sha256": "ca29acd22bbbd9a1bd708fafd842405fb374213cda70664a122559f3acb6228c",
+      "bytes": 87763
+    },
+    "Validation Evidence/2026-11-28-hub-offline-completeness/expanded-label-harness-results.json": {
+      "sha256": "ed50e0a9d9e3e52bb2370d8e8db02dfdfeeecc7f29cfdf3f19742cecdab13916",
+      "bytes": 10538
+    },
+    "Validation Evidence/2026-11-28-hub-offline-completeness/expanded-label-harness.test.js.txt": {
+      "sha256": "70d88ebd51ca0ad004e414f4a622fc90f3080409f38c2b2d19415d347a2de2be",
+      "bytes": 8635
+    },
+    "Validation Evidence/2026-11-28-hub-offline-completeness/expanded-label-harness.txt": {
+      "sha256": "63976bb8d48faccdaa43b0ce3fedd5bf996d1c5038f14f90e782becb761f3773",
+      "bytes": 40966
+    },
+    "Validation Evidence/2026-11-28-hub-offline-completeness/expanded-syntax-harness-results.json": {
+      "sha256": "a773ed8561a94681f8273dcb474d2f5859c2ec0735fb5c25a5249f595ddef586",
+      "bytes": 949
+    },
+    "Validation Evidence/2026-11-28-hub-offline-completeness/expanded-syntax-harness.test.js.txt": {
+      "sha256": "762916c0e99e352884ab36f03c3934fb9d29854332c6ceda455c7375ffec08e0",
+      "bytes": 8636
+    },
+    "Validation Evidence/2026-11-28-hub-offline-completeness/expanded-syntax-harness.txt": {
+      "sha256": "b5592539207acc02c3081c07d72a271ddfc7ea1438a861489755225304fd8f13",
+      "bytes": 946
+    },
+    "Validation Evidence/2026-11-28-hub-offline-completeness/fixed-original-results.json": {
+      "sha256": "e27169753812cc79aeb6f2383848919a1d26db427a9e7c126ef8b664d84fda17",
+      "bytes": 1282
+    },
+    "Validation Evidence/2026-11-28-hub-offline-completeness/fixed-original.test.js.txt": {
+      "sha256": "0259d67acce77c220af4cb9f1692e0c5afd9e9f9fccda5167c38f913557b6232",
+      "bytes": 2899
+    },
+    "Validation Evidence/2026-11-28-hub-offline-completeness/fixed-original.txt": {
+      "sha256": "662d02ce917bad60fddd3cb84b430a882102c6560a579e2e87d5fe606098ecb3",
+      "bytes": 942
+    },
+    "Validation Evidence/2026-11-28-hub-offline-completeness/focused-public-results.json": {
+      "sha256": "165065048600246eea4918d38052423e4bb3be5d02d974196e99a36b419f115e",
+      "bytes": 5181
+    },
+    "Validation Evidence/2026-11-28-hub-offline-completeness/focused-public.txt": {
+      "sha256": "4ff4617027c3f9b4ab4f0a6a0abe4282828c5eae6c277c1476a18b2d78cbe385",
+      "bytes": 37283
+    },
+    "Validation Evidence/2026-11-28-hub-offline-completeness/gate-state.json": {
+      "sha256": "2f75d461bbf16ec38c18896207bb13e775cbb97593db71c6ef1b5ef93779d5d6",
+      "bytes": 1492
+    },
+    "Validation Evidence/2026-11-28-hub-offline-completeness/harness-correction.json": {
+      "sha256": "420a3fb750218d5fbf43e1d9560be1954c52a15a6734b9f5758d28b3c62fe627",
+      "bytes": 820
+    },
+    "Validation Evidence/2026-11-28-hub-offline-completeness/judge-a-hub-probe.test.js.txt": {
+      "sha256": "36af264216f771f303046b9dec03dc96e95e7a3ca0d994bdfc65117bbf45ef3e",
+      "bytes": 2375
+    },
+    "Validation Evidence/2026-11-28-hub-offline-completeness/judge-a-hub-state.json": {
+      "sha256": "56e8348d728656a130ab1e7193759ff8ee2bf42ec67419c33664ce0cd437f639",
+      "bytes": 193
+    },
+    "Validation Evidence/2026-11-28-hub-offline-completeness/judge-b-hub-probe.test.js.txt": {
+      "sha256": "d2e92b27ce23f6dbc417a47ec4b403b0b7313a7512ffc3be0a29db7374ad3309",
+      "bytes": 2941
+    },
+    "Validation Evidence/2026-11-28-hub-offline-completeness/judge-b-own-probe-results.json": {
+      "sha256": "21c9c06a6501053e885b71c1cf331fe81edd574ff181c26b336dbe6c85592983",
+      "bytes": 4218
+    },
+    "Validation Evidence/2026-11-28-hub-offline-completeness/lint.txt": {
+      "sha256": "c6b3446a873ec29d25179c417bf533683d776b14fa87ff68b770bcfa3112a94b",
+      "bytes": 69
+    },
+    "Validation Evidence/2026-11-28-hub-offline-completeness/no-skips.txt": {
+      "sha256": "ad3610f3461b3abebdd85bd73539540a508f4d493db8a966eb9391445d8c897b",
+      "bytes": 126
+    },
+    "Validation Evidence/2026-11-28-hub-offline-completeness/npm-ci.txt": {
+      "sha256": "67f3aaa704ea5c11edd069d2903395b4ce993194fbb322aef5bf2d7e59683ca1",
+      "bytes": 738
+    },
+    "Validation Evidence/2026-11-28-hub-offline-completeness/offline.txt": {
+      "sha256": "d0fa24e67d57e55aa84a1e4124ef015aa5c952a4f64c432c8385bcd1383f9365",
+      "bytes": 733
+    },
+    "Validation Evidence/2026-11-28-hub-offline-completeness/original-probe-hashes.json": {
+      "sha256": "8b78c919982c486fbd90a193d7e5b4fd0bfd859a4e283dada0a1900389619739",
+      "bytes": 1243
+    },
+    "Validation Evidence/2026-11-28-hub-offline-completeness/release-write.txt": {
+      "sha256": "5a3e36625fcf408db76536b28901424ac290d66d2408f56713db5b39e13e64ac",
+      "bytes": 143
+    },
+    "Validation Evidence/2026-11-28-hub-offline-completeness/release.txt": {
+      "sha256": "a0246d07fce78ec5cbd914ac399843354442068cc1162e8c5b1234df10dc864b",
+      "bytes": 211
+    },
+    "Validation Evidence/2026-11-28-hub-offline-completeness/run-gates.ps1": {
+      "sha256": "d733a7af87fb47e7aa4bfecbf6f94cc63ee49b6d6b5dc36532a9f22173476ae4",
+      "bytes": 1996
+    },
+    "Validation Evidence/2026-11-28-hub-offline-completeness/upgrade.txt": {
+      "sha256": "f5a2e6d7a55e0bfbf2c6cbcdfbb47669c05ba31538e014b55726ea4ff3775550",
+      "bytes": 754
+    },
+    "Validation Evidence/2026-11-28-hub-offline-completeness/upgrade/desktop.png": {
+      "sha256": "e59390fb8d75f48061a3b29ed12abc9f9f989abe5c9d4896fbab5e6bcf33ec0f",
+      "bytes": 18049
+    },
+    "Validation Evidence/2026-11-28-hub-offline-completeness/upgrade/evidence.json": {
+      "sha256": "8b4e97b6e5414dea0831c35214f5ae7cd98f692509d8abbe0735932d09eaf8fe",
+      "bytes": 88153
+    },
+    "Validation Evidence/2026-11-28-hub-offline-completeness/upgrade/mobile.png": {
+      "sha256": "826572481899ead2b4b0fb6401982bdd1a0ee956078f862dc37936776fbb8a2f",
+      "bytes": 14228
+    },
+    "Validation Evidence/2026-11-28-hub-offline-completeness/upgrade/trace.json": {
+      "sha256": "6d893bc22aaddbd9882d94b7c2b85debacc22bb90b26c84b33903e67d6f7e8d4",
+      "bytes": 115177
+    },
+    "Validation Evidence/2026-11-28-hub-offline-completeness/upgrade/update-available.png": {
+      "sha256": "9c4b6e7888ad83c9e242747c76b7487d7554662a3e0ee12c0287db9e74c8ffed",
+      "bytes": 20464
+    }
+  }
+}

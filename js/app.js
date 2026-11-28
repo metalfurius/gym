@@ -571,6 +571,16 @@ function applyDailyHubState(state) {
     }
 }
 
+function applyDailyHubCompleteness(complete, user = getCurrentUser()) {
+    const verifiedComplete = !user || (offlineManager.checkOnline() && complete === true);
+    if (user && !verifiedComplete) dailyHubCompleteness = { ...dailyHubCompleteness, complete: false };
+    const status = document.getElementById('daily-hub-data-status');
+    if (status) {
+        status.textContent = verifiedComplete ? '' : t('dashboard.limited_data');
+        status.classList.toggle('hidden', verifiedComplete);
+    }
+}
+
 async function fetchRecentSessionsForDailyHub(user, options = {}) {
     const incomplete = sessions => ({ sessions: Array.isArray(sessions) ? sessions : [], complete: false, source: 'local', weeklyWindowTruncated: true });
     if (!user) return incomplete([]);
@@ -584,10 +594,26 @@ async function fetchRecentSessionsForDailyHub(user, options = {}) {
         dailyHubCacheUserId = user.uid; dailyHubSessionsCache = []; dailyHubLastFetchTimestamp = 0;
         dailyHubCompleteness = { complete: false };
     }
+    if (!offlineManager.checkOnline()) dailyHubCompleteness = { ...dailyHubCompleteness, complete: false };
     const hasFreshCache = dailyHubLastFetchTimestamp > 0 && Date.now() - dailyHubLastFetchTimestamp <= DAILY_HUB_CACHE_TTL_MS
         && dailyHubCompleteness.windowStartIso === windowStart.toISOString();
     if (!options.forceRefresh && hasFreshCache) {
-        return { sessions: dailyHubSessionsCache, ...dailyHubCompleteness, source: 'memory', canFinalize: false };
+        let persisted = null;
+        if (offlineManager.checkOnline()) {
+            try { persisted = await localFirstCache.getEntry(cacheKey); }
+            catch (error) { logger.warn('Could not verify the daily hub memory snapshot:', error); }
+        }
+        if (!isCurrent()) return incomplete([]);
+        const online = offlineManager.checkOnline();
+        const matchesPersisted = persisted?.value?.ownerId === user.uid && Array.isArray(persisted.value.sessions)
+            && persisted.value.windowStartIso === dailyHubCompleteness.windowStartIso
+            && persisted.value.sessionRevision === dailyHubCompleteness.sessionRevision
+            && localFirstCache.isFresh(persisted, DAILY_HUB_CACHE_TTL_MS);
+        if (!online || matchesPersisted) {
+            dailyHubCompleteness = { ...dailyHubCompleteness, complete: online && dailyHubCompleteness.complete === true };
+            return { sessions: dailyHubSessionsCache, ...dailyHubCompleteness, source: 'memory', canFinalize: false };
+        }
+        applyDailyHubCompleteness(false, user);
     }
     const fallback = async () => {
         const cached = await localFirstCache.getEntry(cacheKey);
@@ -624,7 +650,7 @@ async function fetchRecentSessionsForDailyHub(user, options = {}) {
         if (!isCurrent()) return incomplete([]);
         firebaseUsageTracker.trackRead(2, 'dashboard.dailyHubRevision');
         const revision = revisionAfter.data()?.revision || 0;
-        const complete = !!protocolProof && !truncated && latestAuthoritative && revision === (revisionBefore.data()?.revision || 0)
+        const complete = offlineManager.checkOnline() && !!protocolProof && !truncated && latestAuthoritative && revision === (revisionBefore.data()?.revision || 0)
             && snapshot.metadata?.fromCache !== true && snapshot.metadata?.hasPendingWrites !== true
             && revisionBefore.metadata?.fromCache !== true && revisionAfter.metadata?.fromCache !== true
             && revisionBefore.metadata?.hasPendingWrites !== true && revisionAfter.metadata?.hasPendingWrites !== true;
@@ -702,11 +728,7 @@ async function refreshDailyHub(user, options = {}) {
         weeklyTargetSessions: weeklyTargetDays, weeklyTargetDays, weeklyTargetsByWeek, weeklyOutcomesByWeek,
         isOnline: offlineManager.checkOnline(), pendingCount: offlineManager.getPendingCount() });
     applyDailyHubState(state);
-    const status = document.getElementById('daily-hub-data-status');
-    if (status) {
-        status.textContent = fetchResult.complete ? '' : t('dashboard.limited_data');
-        status.classList.toggle('hidden', fetchResult.complete === true);
-    }
+    applyDailyHubCompleteness(fetchResult.complete, user);
 }
 
 async function refreshPersistedSessionSurfaces({ userId } = {}) {
@@ -1675,6 +1697,7 @@ navButtons.logout.addEventListener('click', handleLogout);
 
 offlineManager.addListener(async isOnline => {
     refreshProgressCompleteness(isOnline);
+    if (!isOnline) applyDailyHubCompleteness(false);
     if (routineImportUi.open && routineImportUi.busy && routineImportUi.awaitingWrite) {
         const operation = routineImportUi.operation;
         setRoutineImportStatus(isOnline ? 'routines.import_progress' : 'routines.import_pending_connection', {
