@@ -1,5 +1,12 @@
 import { doc, Timestamp } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js';
-import { runOwnedTransaction } from './owned-transaction.js';
+import { runOwnedTransaction, assertMutationOwner } from './owned-transaction.js';
+import { localFirstCache } from './local-first-cache.js';
+import { captureAccountScope } from './account-scope.js';
+
+function withPreferenceBackupMutation(userId, operation) {
+    const scope = captureAccountScope(userId, { mutations: false });
+    return localFirstCache.withBackupMutation(userId, () => { assertMutationOwner(userId, scope); return operation(); });
+}
 import { normalizeWeeklyTargetSessions, WEEKLY_TARGET_DEFAULT } from './quick-log.js';
 import { sessionRevisionRef } from './session-store.js';
 import { createSecureId } from './secure-id.js';
@@ -163,7 +170,7 @@ export class WeeklyTargetConflictError extends Error {
 // orders accepted intents. Stale bases remain explicit durable conflicts.
 export async function persistWeeklyTargetOperation(db, payload) {
     const operation = migrateWeeklyTargetOperation(payload);
-    const result = await runOwnedTransaction(db, operation.userId, async (transaction, assertOwner) => {
+    const result = await withPreferenceBackupMutation(operation.userId, () => runOwnedTransaction(db, operation.userId, async (transaction, assertOwner) => {
         const preferencesRef = doc(db, 'users', operation.userId, 'app_data', 'user_preferences');
         const receiptRef = doc(db, 'users', operation.userId, 'app_data', 'user_preferences', 'weekly_operations', operation.operationId);
         const [snapshot, receipt] = await Promise.all([transaction.get(preferencesRef), transaction.get(receiptRef)]);
@@ -219,14 +226,14 @@ export async function persistWeeklyTargetOperation(db, payload) {
             updatedAtIso: operation.updatedAtIso, revision: revisionOf(state.weeklyTargetsByWeek[operation.weekKey]) };
         transaction.set(receiptRef, accepted);
         return { ...accepted, state };
-    }, 'preferences.weeklyTarget', { revisionRef: doc(db, 'users', operation.userId, 'app_data', 'user_preferences'), revisionField: 'preferencesRevision' });
+    }, 'preferences.weeklyTarget', { revisionRef: doc(db, 'users', operation.userId, 'app_data', 'user_preferences'), revisionField: 'preferencesRevision' }));
     if (result.status === 'conflict') throw new WeeklyTargetConflictError(result);
     return result;
 }
 
 export async function persistWeeklyOutcomes(db, userId, outcomes, expectedTargets, { complete, nowIso, sessionRevision, protocolProof } = {}) {
     if (complete !== true || protocolProof?.userId !== userId || !matchesSyncProtocol(protocolProof)) return null;
-    return runOwnedTransaction(db, userId, async (transaction, assertOwner) => {
+    return withPreferenceBackupMutation(userId, () => runOwnedTransaction(db, userId, async (transaction, assertOwner) => {
         const preferencesRef = doc(db, 'users', userId, 'app_data', 'user_preferences');
         const [snapshot, revisionSnapshot, policy, global] = await Promise.all([
             transaction.get(preferencesRef), transaction.get(sessionRevisionRef(db, userId)),
@@ -264,5 +271,5 @@ export async function persistWeeklyOutcomes(db, userId, outcomes, expectedTarget
             transaction.set(preferencesRef, state);
         }
         return { state, changed };
-    }, 'preferences.weeklyOutcomes', { revisionRef: doc(db, 'users', userId, 'app_data', 'user_preferences'), revisionField: 'preferencesRevision' });
+    }, 'preferences.weeklyOutcomes', { revisionRef: doc(db, 'users', userId, 'app_data', 'user_preferences'), revisionField: 'preferencesRevision' }));
 }

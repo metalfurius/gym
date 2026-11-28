@@ -1,0 +1,70 @@
+/* Scoped so shared button display rules cannot expose unavailable actions. */
+#backup-export-section[hidden],
+#backup-export-section [hidden] {
+    display: none !important;
+}
+
+#backup-export-section > label {
+    display: block;
+    margin-bottom: var(--spacing-sm);
+    font-weight: 600;
+}
+
+#backup-export-section select {
+    width: 100%;
+    max-width: 100%;
+}
+
+#backup-export-section .backup-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--spacing-sm);
+    margin-top: var(--spacing-md);
+}
+
+#backup-export-section .backup-actions button {
+    flex: 1 1 10rem;
+    width: auto;
+    min-height: 44px;
+}
+
+#backup-export-section button:focus-visible,
+#backup-export-section select:focus-visible,
+#backup-status:focus {
+    outline: 2px solid var(--primary-color);
+    outline-offset: 3px;
+}
+
+#backup-status {
+    min-height: 1.5em;
+    margin-top: var(--spacing-md);
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+
+#backup-summary {
+    padding-inline-start: 1.25rem;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+
+#backup-summary li + li {
+    margin-top: var(--spacing-sm);
+}
+
+#backup-summary li > span {
+    display: block;
+    color: var(--text-secondary-color);
+    font-size: 0.9em;
+}
+
+@media (max-width: 480px) {
+    #backup-export-section .backup-actions {
+        flex-direction: column;
+    }
+
+    #backup-export-section .backup-actions button {
+        flex-basis: auto;
+        width: 100%;
+    }
+}

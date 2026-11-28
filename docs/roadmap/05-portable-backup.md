@@ -1,6 +1,6 @@
 # 5. Portable workout-history backup
 
-Status: planned feature. Baseline: v2.8.3 / `d4c6d0d`. Follow objective 2's owner/completeness rules and the
+Status November29: current-main integration in progress on accepted/published v2.8.7 / `407beb6`, not published. [Renewal and historical proof scopes](../portable-backup-integration.md). Original planning baseline was v2.8.3 / `d4c6d0d`. Follow objective 2's owner/completeness rules and the
 [shared verification and review protocol](README.md). Restoration implementation is a future separate reviewed step.
 
 ## Scope and invariants

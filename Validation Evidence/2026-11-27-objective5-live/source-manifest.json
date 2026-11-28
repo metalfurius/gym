@@ -1,0 +1,33 @@
+{
+  "base": "51302b951f9c16fee0e2faaaf4bee936d5891cd0",
+  "scope": "actual Firebase transport, controlled fixture lifecycle/concurrent writer; native app fixture separately synthetic",
+  "sourceBytes": "canonical staged Git LF blobs, BOM preserved",
+  "sources": {
+    ".gitattributes": "50326501ae000a534456eeb04fb1af6d8f7318aaeca1664cfb8063ccfee0992c",
+    "js/utils/backup-codec.js": "0cbc933f8f1324305d5a10ef0e52f35e2afb878e0c1d00748627ce3ecabfa769",
+    "js/utils/backup-repository.js": "2ed92ad801844650fe090d27597262025892b0c67f0f27eae5cae2a032a0c344",
+    "js/utils/backup-service.js": "14092d5934e22affe10b016a82573ee3011373f83917470c81bd14e9c82b54d1",
+    "js/modules/backup-application.js": "ff98dce4ccf218663e214d3fcffcfbf61cebc8fc199067391fa8033b41e25636",
+    "js/modules/backup-export-ui.js": "cbedc7c4c6f2ba825c1bde4f3f0acbbf6c2c23768e93f14261f6dfa30949fc12",
+    "js/app.js": "fee2c9ddbcd6e84e2062ed3d44384ad18e20768e8dc1a6afde83bb1bf09e9190",
+    "release.json": "477afb0cf33711f691baa3f812bb654f8d2a2fed3edd124205cfcfd6e0cc0f78",
+    "sw.js": "5e51c421d58226b2f6eb7cfa7ba18120de2014c64af4cc40663c2304208905db"
+  },
+  "artifacts": {
+    "concurrent-receipt.json": "c46fd1bbe4f5813ec2fc7d7b340806e077ddb0258e84a5e2943a19a7c7477c55",
+    "concurrent.json": "c5cc0471d580fce8001ab5ddc03ee60f73581f156ccfdc9ead955109459344de",
+    "empty-primary-receipt.json": "5de0f0f025a4e6b7e9232fb8c7e12e16524ead7c1aeb1b56f68b4ad8ded461e6",
+    "empty-primary.json": "7afff722588f91d3092eceb5b1e1a567f5bd4109e9be619a74f6e03fff05f63e",
+    "fixture-lifecycle.json": "6241869d81445740b599d51c3d5c01f19b0a250556ce4635751bc926b4f7424f",
+    "independent-reconciliation.json": "14898d872e5f085b05bb9772918e9f6e93cd109d0b837fa5d2443c1da84cb844",
+    "native-combined-browser.json": "d28f94d96b72957499148340026856bc590a8a8035c0a4ff744842202b955734",
+    "original-after.json": "e64cabdf55e5e70bd3d67f8507ccc9d2bb4da7b902e216830834e1bb12594a43",
+    "original-before.json": "cfe46667d06f2d2da0e1f4ad17f2b511bd3cf1ef3c4577d466b07616951fa64c",
+    "paginated-receipt.json": "e9beff8ffacc1ca3356d8843eaa6346616eb7e3936b448d08208c52a7517e04e",
+    "paginated.json": "3994712f7b679196190cebff2d475fe5664305a2aa5a411c5ddce4bba23d8dc0"
+  },
+  "localHarnesses": {
+    "C:/tmp/gym-backup-live-proof.mjs": "9bf8c351586cb7f5e925738b21b6184da7dce3f65483d91df314b9db20d23289",
+    "C:/tmp/gym-backup-live-pagination.mjs": "27725048dbeb795b7aa2092b91f8e935fad3ab126f7bf886aa34b0262682a870"
+  }
+}

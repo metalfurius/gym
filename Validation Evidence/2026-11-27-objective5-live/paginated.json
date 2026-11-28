@@ -1,0 +1,529 @@
+{
+  "format": "gym-workout-history-backup",
+  "schemaVersion": 1,
+  "valueEncoding": "firestore-rest-v1-decimal-doubles",
+  "appRevision": "v2.8.5-unpublished",
+  "exportedAt": "2026-11-27T14:36:24.657Z",
+  "owner": {
+    "uid": "08viigCveMYrCEFpDLlgJFFmSDs1"
+  },
+  "source": "cloud",
+  "complete": true,
+  "consistency": {
+    "method": "observed-stable-enumerations",
+    "stable": true,
+    "atomicSnapshot": false,
+    "startedAt": "2026-11-27T14:36:23.458Z",
+    "completedAt": "2026-11-27T14:36:24.657Z",
+    "passes": 2,
+    "observations": [
+      {
+        "pass": 1,
+        "startedAt": "2026-11-27T14:36:23.459Z",
+        "completedAt": "2026-11-27T14:36:24.118Z",
+        "fingerprintSha256": "2743b6d464c6dd8baf55855caeaf2baae86cf145ae70a9b9b357c84de770ad8c",
+        "collections": {
+          "sesiones_entrenamiento": {
+            "count": 2,
+            "pages": 2,
+            "reachedEnd": true
+          },
+          "routines": {
+            "count": 3,
+            "pages": 3,
+            "reachedEnd": true
+          },
+          "user_preferences": {
+            "count": 1,
+            "pages": 1,
+            "reachedEnd": true,
+            "exists": true
+          }
+        }
+      },
+      {
+        "pass": 2,
+        "startedAt": "2026-11-27T14:36:24.118Z",
+        "completedAt": "2026-11-27T14:36:24.657Z",
+        "fingerprintSha256": "2743b6d464c6dd8baf55855caeaf2baae86cf145ae70a9b9b357c84de770ad8c",
+        "collections": {
+          "sesiones_entrenamiento": {
+            "count": 2,
+            "pages": 2,
+            "reachedEnd": true
+          },
+          "routines": {
+            "count": 3,
+            "pages": 3,
+            "reachedEnd": true
+          },
+          "user_preferences": {
+            "count": 1,
+            "pages": 1,
+            "reachedEnd": true,
+            "exists": true
+          }
+        }
+      }
+    ],
+    "fingerprintSha256": "2743b6d464c6dd8baf55855caeaf2baae86cf145ae70a9b9b357c84de770ad8c"
+  },
+  "excludedPendingMutations": {
+    "count": 0,
+    "dataIncluded": false,
+    "scope": "current-client-queue-observation",
+    "complete": false,
+    "observedAt": "2026-11-27T14:36:24.657Z"
+  },
+  "collections": {
+    "sesiones_entrenamiento": {
+      "count": 2,
+      "pages": 2,
+      "reachedEnd": true,
+      "records": [
+        {
+          "id": "codex-backup-proof-4851f2ec-203f-4977-afb5-9747f80d9709-0",
+          "fields": {
+            "bytes": {
+              "bytesValue": "AAH/"
+            },
+            "codexBackupFixtureRunId": {
+              "stringValue": "4851f2ec-203f-4977-afb5-9747f80d9709"
+            },
+            "ejercicios": {
+              "arrayValue": {
+                "values": [
+                  {
+                    "mapValue": {
+                      "fields": {
+                        "modoEjecucion": {
+                          "stringValue": "pulley"
+                        },
+                        "nombreEjercicio": {
+                          "stringValue": "Synthetic proof only"
+                        },
+                        "objetivoDuracion": {
+                          "stringValue": "goal unchanged"
+                        },
+                        "sets": {
+                          "arrayValue": {
+                            "values": [
+                              {
+                                "mapValue": {
+                                  "fields": {
+                                    "peso": {
+                                      "doubleValue": "-12.25"
+                                    },
+                                    "reps": {
+                                      "integerValue": "8"
+                                    },
+                                    "unknown": {
+                                      "stringValue": "kept"
+                                    }
+                                  }
+                                }
+                              }
+                            ]
+                          }
+                        },
+                        "tipoCarga": {
+                          "stringValue": "bodyweight"
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            },
+            "fecha": {
+              "timestampValue": "2026-11-20T10:00:00.123456Z"
+            },
+            "literalId": {
+              "stringValue": "codex-backup-proof-4851f2ec-203f-4977-afb5-9747f80d9709-0"
+            },
+            "nan": {
+              "doubleValue": "NaN"
+            },
+            "negativeInfinity": {
+              "doubleValue": "-Infinity"
+            },
+            "negativeZero": {
+              "doubleValue": "-0"
+            },
+            "nestedUnknown": {
+              "mapValue": {
+                "fields": {
+                  "legacyAlias": {
+                    "stringValue": "preserved"
+                  },
+                  "reference": {
+                    "referenceValue": "projects/gymm-178fb/databases/(default)/documents/users/08viigCveMYrCEFpDLlgJFFmSDs1"
+                  }
+                }
+              }
+            },
+            "nombreEntrenamiento": {
+              "stringValue": "Codex backup pagination proof"
+            },
+            "positiveInfinity": {
+              "doubleValue": "Infinity"
+            },
+            "sessionId": {
+              "stringValue": "codex-backup-proof-4851f2ec-203f-4977-afb5-9747f80d9709-0"
+            },
+            "unknownInt64": {
+              "integerValue": "9223372036854775807"
+            },
+            "userId": {
+              "stringValue": "08viigCveMYrCEFpDLlgJFFmSDs1"
+            }
+          },
+          "createTime": "2026-11-27T14:36:18.113637Z",
+          "updateTime": "2026-11-27T14:36:18.113637Z"
+        },
+        {
+          "id": "codex-backup-proof-4851f2ec-203f-4977-afb5-9747f80d9709-1-literal%2F-ñ",
+          "fields": {
+            "bytes": {
+              "bytesValue": "AAH/"
+            },
+            "codexBackupFixtureRunId": {
+              "stringValue": "4851f2ec-203f-4977-afb5-9747f80d9709"
+            },
+            "ejercicios": {
+              "arrayValue": {
+                "values": [
+                  {
+                    "mapValue": {
+                      "fields": {
+                        "modoEjecucion": {
+                          "stringValue": "pulley"
+                        },
+                        "nombreEjercicio": {
+                          "stringValue": "Synthetic proof only"
+                        },
+                        "objetivoDuracion": {
+                          "stringValue": "goal unchanged"
+                        },
+                        "sets": {
+                          "arrayValue": {
+                            "values": [
+                              {
+                                "mapValue": {
+                                  "fields": {
+                                    "peso": {
+                                      "doubleValue": "-12.25"
+                                    },
+                                    "reps": {
+                                      "integerValue": "8"
+                                    },
+                                    "unknown": {
+                                      "stringValue": "kept"
+                                    }
+                                  }
+                                }
+                              }
+                            ]
+                          }
+                        },
+                        "tipoCarga": {
+                          "stringValue": "bodyweight"
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            },
+            "fecha": {
+              "timestampValue": "2026-11-20T10:00:00.123456Z"
+            },
+            "literalId": {
+              "stringValue": "codex-backup-proof-4851f2ec-203f-4977-afb5-9747f80d9709-1-literal%2F-ñ"
+            },
+            "nan": {
+              "doubleValue": "NaN"
+            },
+            "negativeInfinity": {
+              "doubleValue": "-Infinity"
+            },
+            "negativeZero": {
+              "doubleValue": "-0"
+            },
+            "nestedUnknown": {
+              "mapValue": {
+                "fields": {
+                  "legacyAlias": {
+                    "stringValue": "preserved"
+                  },
+                  "reference": {
+                    "referenceValue": "projects/gymm-178fb/databases/(default)/documents/users/08viigCveMYrCEFpDLlgJFFmSDs1"
+                  }
+                }
+              }
+            },
+            "nombreEntrenamiento": {
+              "stringValue": "Codex backup pagination proof"
+            },
+            "positiveInfinity": {
+              "doubleValue": "Infinity"
+            },
+            "sessionId": {
+              "stringValue": "codex-backup-proof-4851f2ec-203f-4977-afb5-9747f80d9709-1-literal%2F-ñ"
+            },
+            "unknownInt64": {
+              "integerValue": "9223372036854775807"
+            },
+            "userId": {
+              "stringValue": "08viigCveMYrCEFpDLlgJFFmSDs1"
+            }
+          },
+          "createTime": "2026-11-27T14:36:18.113637Z",
+          "updateTime": "2026-11-27T14:36:18.113637Z"
+        }
+      ],
+      "source": "cloud",
+      "complete": true,
+      "dataAsOf": "2026-11-27T14:36:24.657Z"
+    },
+    "routines": {
+      "count": 3,
+      "pages": 3,
+      "reachedEnd": true,
+      "records": [
+        {
+          "id": "bTvZOEdn4ZZtF1dK2XoG",
+          "fields": {
+            "createdAt": {
+              "timestampValue": "2026-11-20T11:48:37.876Z"
+            },
+            "exercises": {
+              "arrayValue": {
+                "values": [
+                  {
+                    "mapValue": {
+                      "fields": {
+                        "duration": {
+                          "stringValue": ""
+                        },
+                        "executionMode": {
+                          "stringValue": "two_hand"
+                        },
+                        "loadType": {
+                          "stringValue": "external"
+                        },
+                        "name": {
+                          "stringValue": "Synthetic Bench"
+                        },
+                        "notes": {
+                          "stringValue": ""
+                        },
+                        "reps": {
+                          "stringValue": "8"
+                        },
+                        "sets": {
+                          "integerValue": "1"
+                        },
+                        "type": {
+                          "stringValue": "strength"
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            },
+            "name": {
+              "stringValue": "Codex roadmap preservation fixture"
+            },
+            "updatedAt": {
+              "timestampValue": "2026-11-20T11:48:37.875Z"
+            }
+          },
+          "createTime": "2026-11-20T11:48:36.478644Z",
+          "updateTime": "2026-11-20T11:48:36.478644Z"
+        },
+        {
+          "id": "codex-backup-proof-4851f2ec-203f-4977-afb5-9747f80d9709-0",
+          "fields": {
+            "bytes": {
+              "bytesValue": "AAH/"
+            },
+            "codexBackupFixtureRunId": {
+              "stringValue": "4851f2ec-203f-4977-afb5-9747f80d9709"
+            },
+            "exercises": {
+              "arrayValue": {}
+            },
+            "literalId": {
+              "stringValue": "codex-backup-proof-4851f2ec-203f-4977-afb5-9747f80d9709-0"
+            },
+            "name": {
+              "stringValue": "Codex backup pagination fixture"
+            },
+            "nan": {
+              "doubleValue": "NaN"
+            },
+            "negativeInfinity": {
+              "doubleValue": "-Infinity"
+            },
+            "negativeZero": {
+              "doubleValue": "-0"
+            },
+            "nestedUnknown": {
+              "mapValue": {
+                "fields": {
+                  "legacyAlias": {
+                    "stringValue": "preserved"
+                  },
+                  "reference": {
+                    "referenceValue": "projects/gymm-178fb/databases/(default)/documents/users/08viigCveMYrCEFpDLlgJFFmSDs1"
+                  }
+                }
+              }
+            },
+            "positiveInfinity": {
+              "doubleValue": "Infinity"
+            },
+            "unknownInt64": {
+              "integerValue": "9223372036854775807"
+            }
+          },
+          "createTime": "2026-11-27T14:36:18.113637Z",
+          "updateTime": "2026-11-27T14:36:18.113637Z"
+        },
+        {
+          "id": "codex-backup-proof-4851f2ec-203f-4977-afb5-9747f80d9709-1-literal%2F-ñ",
+          "fields": {
+            "bytes": {
+              "bytesValue": "AAH/"
+            },
+            "codexBackupFixtureRunId": {
+              "stringValue": "4851f2ec-203f-4977-afb5-9747f80d9709"
+            },
+            "exercises": {
+              "arrayValue": {}
+            },
+            "literalId": {
+              "stringValue": "codex-backup-proof-4851f2ec-203f-4977-afb5-9747f80d9709-1-literal%2F-ñ"
+            },
+            "name": {
+              "stringValue": "Codex backup pagination fixture"
+            },
+            "nan": {
+              "doubleValue": "NaN"
+            },
+            "negativeInfinity": {
+              "doubleValue": "-Infinity"
+            },
+            "negativeZero": {
+              "doubleValue": "-0"
+            },
+            "nestedUnknown": {
+              "mapValue": {
+                "fields": {
+                  "legacyAlias": {
+                    "stringValue": "preserved"
+                  },
+                  "reference": {
+                    "referenceValue": "projects/gymm-178fb/databases/(default)/documents/users/08viigCveMYrCEFpDLlgJFFmSDs1"
+                  }
+                }
+              }
+            },
+            "positiveInfinity": {
+              "doubleValue": "Infinity"
+            },
+            "unknownInt64": {
+              "integerValue": "9223372036854775807"
+            }
+          },
+          "createTime": "2026-11-27T14:36:18.113637Z",
+          "updateTime": "2026-11-27T14:36:18.113637Z"
+        }
+      ],
+      "source": "cloud",
+      "complete": true,
+      "dataAsOf": "2026-11-27T14:36:24.657Z"
+    },
+    "user_preferences": {
+      "count": 1,
+      "pages": 1,
+      "reachedEnd": true,
+      "exists": true,
+      "records": [
+        {
+          "id": "user_preferences",
+          "fields": {
+            "preferencesRevision": {
+              "integerValue": "4"
+            },
+            "schemaVersion": {
+              "integerValue": "3"
+            },
+            "updatedAt": {
+              "timestampValue": "2026-11-20T12:46:16.737Z"
+            },
+            "updatedAtIso": {
+              "stringValue": "2026-11-20T12:46:16.737Z"
+            },
+            "weeklyOutcomesByWeek": {
+              "mapValue": {}
+            },
+            "weeklyTargetDays": {
+              "integerValue": "7"
+            },
+            "weeklyTargetSessions": {
+              "integerValue": "7"
+            },
+            "weeklyTargetsByWeek": {
+              "mapValue": {
+                "fields": {
+                  "2026-11-16": {
+                    "mapValue": {
+                      "fields": {
+                        "commitRevision": {
+                          "integerValue": "4"
+                        },
+                        "operationId": {
+                          "stringValue": "998a73a0-e323-4f72-89ee-e0947afedba3"
+                        },
+                        "pending": {
+                          "booleanValue": false
+                        },
+                        "revision": {
+                          "integerValue": "4"
+                        },
+                        "savesUsed": {
+                          "integerValue": "8"
+                        },
+                        "targetDays": {
+                          "integerValue": "7"
+                        },
+                        "targetSessions": {
+                          "integerValue": "7"
+                        },
+                        "updatedAtIso": {
+                          "stringValue": "2026-11-20T12:46:16.737Z"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "createTime": "2026-11-20T12:16:41.010010Z",
+          "updateTime": "2026-11-20T12:46:15.440798Z"
+        }
+      ],
+      "source": "cloud",
+      "complete": true,
+      "dataAsOf": "2026-11-27T14:36:24.657Z"
+    }
+  },
+  "warnings": [
+    "observed-stable-not-atomic"
+  ],
+  "localCopySaved": false
+}

@@ -1,0 +1,130 @@
+{
+  "format": "gym-workout-history-backup",
+  "schemaVersion": 1,
+  "valueEncoding": "firestore-rest-v1-decimal-doubles",
+  "appRevision": "v2.8.6",
+  "exportedAt": "2026-11-27T17:07:06.275Z",
+  "owner": {
+    "uid": "6WE3vNHVpcSE6vPeku9xowLmrXm2"
+  },
+  "source": "local-only",
+  "complete": false,
+  "consistency": {
+    "method": "previous-local-observation",
+    "stable": false,
+    "atomicSnapshot": false,
+    "startedAt": "2026-11-27T17:06:24.911Z",
+    "completedAt": "2026-11-27T17:07:06.275Z",
+    "passes": 0,
+    "observations": [],
+    "fingerprintSha256": "79fac080a39238cab99b5d5bfb6c338c86c83c2093317ddd7906695e1e80c12c"
+  },
+  "excludedPendingMutations": {
+    "count": 0,
+    "dataIncluded": false,
+    "scope": "current-client-queue-observation",
+    "complete": false,
+    "observedAt": "2026-11-27T17:07:06.275Z"
+  },
+  "collections": {
+    "sesiones_entrenamiento": {
+      "count": 0,
+      "pages": 1,
+      "reachedEnd": true,
+      "records": [],
+      "source": "local-only",
+      "complete": false,
+      "dataAsOf": "2026-11-27T17:06:24.911Z"
+    },
+    "routines": {
+      "count": 0,
+      "pages": 1,
+      "reachedEnd": true,
+      "records": [],
+      "source": "local-only",
+      "complete": false,
+      "dataAsOf": "2026-11-27T17:06:24.911Z"
+    },
+    "user_preferences": {
+      "count": 1,
+      "pages": 1,
+      "reachedEnd": true,
+      "exists": true,
+      "records": [
+        {
+          "id": "user_preferences",
+          "fields": {
+            "preferencesRevision": {
+              "integerValue": "2"
+            },
+            "schemaVersion": {
+              "integerValue": "3"
+            },
+            "updatedAt": {
+              "timestampValue": "2026-11-27T16:28:02.932Z"
+            },
+            "updatedAtIso": {
+              "stringValue": "2026-11-27T16:28:02.932Z"
+            },
+            "weeklyOutcomesByWeek": {
+              "mapValue": {}
+            },
+            "weeklyTargetBaselineSessions": {
+              "integerValue": "3"
+            },
+            "weeklyTargetDays": {
+              "integerValue": "3"
+            },
+            "weeklyTargetSessions": {
+              "integerValue": "3"
+            },
+            "weeklyTargetsByWeek": {
+              "mapValue": {
+                "fields": {
+                  "2026-11-23": {
+                    "mapValue": {
+                      "fields": {
+                        "commitRevision": {
+                          "integerValue": "2"
+                        },
+                        "operationId": {
+                          "stringValue": "target-d0b48a08-7a98-4f34-8104-64adedf10869"
+                        },
+                        "pending": {
+                          "booleanValue": false
+                        },
+                        "revision": {
+                          "integerValue": "2"
+                        },
+                        "savesUsed": {
+                          "integerValue": "2"
+                        },
+                        "targetDays": {
+                          "integerValue": "3"
+                        },
+                        "targetSessions": {
+                          "integerValue": "3"
+                        },
+                        "updatedAtIso": {
+                          "stringValue": "2026-11-27T16:28:02.932Z"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "createTime": "2026-11-27T16:26:59.926018Z",
+          "updateTime": "2026-11-27T16:27:59.466591Z"
+        }
+      ],
+      "source": "local-only",
+      "complete": false,
+      "dataAsOf": "2026-11-27T17:06:24.911Z"
+    }
+  },
+  "warnings": [
+    "local-only-incomplete"
+  ]
+}

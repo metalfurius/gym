@@ -483,7 +483,10 @@ export class OfflineManager {
         }
     }
 
-    addQueueListener(listener) { this.queueListeners.push(listener); }
+    addQueueListener(listener) {
+        this.queueListeners.push(listener);
+        return () => { this.queueListeners = this.queueListeners.filter(item => item !== listener); };
+    }
 
     notifyQueueChange() {
         return Promise.allSettled(this.queueListeners.map(listener => Promise.resolve().then(listener)));

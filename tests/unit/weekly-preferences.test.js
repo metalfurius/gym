@@ -29,6 +29,12 @@ describe('atomic weekly preference contract', () => {
             weeklyOutcomesByWeek: { '2026-09-21': frozen } });
         const first = operation('2026-11-09', 4);
         const second = operation('2026-11-16', 5, null, '2026-11-10T01:00:00Z'); // Unsynchronized device clock.
+        let arrivals = 0; let release;
+        const bothRead = new Promise(resolve => { release = resolve; });
+        __setMockTransactionBeforeCommit(async () => {
+            if (++arrivals === 2) release();
+            await bothRead;
+        });
         await Promise.all([persistWeeklyTargetOperation(db, first), persistWeeklyTargetOperation(db, second)]);
         expect(__getMockTransactionAttempts()).toBeGreaterThan(2);
         const saved = state();

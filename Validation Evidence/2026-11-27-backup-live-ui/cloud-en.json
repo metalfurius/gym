@@ -1,0 +1,180 @@
+{
+  "format": "gym-workout-history-backup",
+  "schemaVersion": 1,
+  "valueEncoding": "firestore-rest-v1-decimal-doubles",
+  "appRevision": "v2.8.6",
+  "exportedAt": "2026-11-27T17:06:24.911Z",
+  "owner": {
+    "uid": "6WE3vNHVpcSE6vPeku9xowLmrXm2"
+  },
+  "source": "cloud",
+  "complete": true,
+  "consistency": {
+    "method": "observed-stable-enumerations",
+    "stable": true,
+    "atomicSnapshot": false,
+    "startedAt": "2026-11-27T17:06:24.085Z",
+    "completedAt": "2026-11-27T17:06:24.911Z",
+    "passes": 2,
+    "observations": [
+      {
+        "pass": 1,
+        "startedAt": "2026-11-27T17:06:24.085Z",
+        "completedAt": "2026-11-27T17:06:24.575Z",
+        "fingerprintSha256": "79fac080a39238cab99b5d5bfb6c338c86c83c2093317ddd7906695e1e80c12c",
+        "collections": {
+          "sesiones_entrenamiento": {
+            "count": 0,
+            "pages": 1,
+            "reachedEnd": true
+          },
+          "routines": {
+            "count": 0,
+            "pages": 1,
+            "reachedEnd": true
+          },
+          "user_preferences": {
+            "count": 1,
+            "pages": 1,
+            "reachedEnd": true,
+            "exists": true
+          }
+        }
+      },
+      {
+        "pass": 2,
+        "startedAt": "2026-11-27T17:06:24.575Z",
+        "completedAt": "2026-11-27T17:06:24.911Z",
+        "fingerprintSha256": "79fac080a39238cab99b5d5bfb6c338c86c83c2093317ddd7906695e1e80c12c",
+        "collections": {
+          "sesiones_entrenamiento": {
+            "count": 0,
+            "pages": 1,
+            "reachedEnd": true
+          },
+          "routines": {
+            "count": 0,
+            "pages": 1,
+            "reachedEnd": true
+          },
+          "user_preferences": {
+            "count": 1,
+            "pages": 1,
+            "reachedEnd": true,
+            "exists": true
+          }
+        }
+      }
+    ],
+    "fingerprintSha256": "79fac080a39238cab99b5d5bfb6c338c86c83c2093317ddd7906695e1e80c12c"
+  },
+  "excludedPendingMutations": {
+    "count": 0,
+    "dataIncluded": false,
+    "scope": "current-client-queue-observation",
+    "complete": false,
+    "observedAt": "2026-11-27T17:06:24.911Z"
+  },
+  "collections": {
+    "sesiones_entrenamiento": {
+      "count": 0,
+      "pages": 1,
+      "reachedEnd": true,
+      "records": [],
+      "source": "cloud",
+      "complete": true,
+      "dataAsOf": "2026-11-27T17:06:24.911Z"
+    },
+    "routines": {
+      "count": 0,
+      "pages": 1,
+      "reachedEnd": true,
+      "records": [],
+      "source": "cloud",
+      "complete": true,
+      "dataAsOf": "2026-11-27T17:06:24.911Z"
+    },
+    "user_preferences": {
+      "count": 1,
+      "pages": 1,
+      "reachedEnd": true,
+      "exists": true,
+      "records": [
+        {
+          "id": "user_preferences",
+          "fields": {
+            "preferencesRevision": {
+              "integerValue": "2"
+            },
+            "schemaVersion": {
+              "integerValue": "3"
+            },
+            "updatedAt": {
+              "timestampValue": "2026-11-27T16:28:02.932Z"
+            },
+            "updatedAtIso": {
+              "stringValue": "2026-11-27T16:28:02.932Z"
+            },
+            "weeklyOutcomesByWeek": {
+              "mapValue": {}
+            },
+            "weeklyTargetBaselineSessions": {
+              "integerValue": "3"
+            },
+            "weeklyTargetDays": {
+              "integerValue": "3"
+            },
+            "weeklyTargetSessions": {
+              "integerValue": "3"
+            },
+            "weeklyTargetsByWeek": {
+              "mapValue": {
+                "fields": {
+                  "2026-11-23": {
+                    "mapValue": {
+                      "fields": {
+                        "commitRevision": {
+                          "integerValue": "2"
+                        },
+                        "operationId": {
+                          "stringValue": "target-d0b48a08-7a98-4f34-8104-64adedf10869"
+                        },
+                        "pending": {
+                          "booleanValue": false
+                        },
+                        "revision": {
+                          "integerValue": "2"
+                        },
+                        "savesUsed": {
+                          "integerValue": "2"
+                        },
+                        "targetDays": {
+                          "integerValue": "3"
+                        },
+                        "targetSessions": {
+                          "integerValue": "3"
+                        },
+                        "updatedAtIso": {
+                          "stringValue": "2026-11-27T16:28:02.932Z"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "createTime": "2026-11-27T16:26:59.926018Z",
+          "updateTime": "2026-11-27T16:27:59.466591Z"
+        }
+      ],
+      "source": "cloud",
+      "complete": true,
+      "dataAsOf": "2026-11-27T17:06:24.911Z"
+    }
+  },
+  "warnings": [
+    "observed-stable-not-atomic"
+  ],
+  "localCopySaved": true
+}

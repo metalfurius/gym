@@ -2,7 +2,8 @@ const queues = new Map();
 
 export function cacheOwnerForPrefix(prefix) {
     const match = /^(?:history|calendar|daily-hub):([^:]+):/.exec(prefix)
-        || /^progress:sessions:([^:]+)$/.exec(prefix);
+        || /^progress:sessions:([^:]+)$/.exec(prefix)
+        || /^portable-backup:raw:v1:(.+)$/.exec(prefix);
     return match ? `user:${match[1]}` : `prefix:${prefix}`;
 }
 

@@ -3,7 +3,7 @@
  * This is the main orchestrator that imports and initializes all modules
  */
 
-import { db } from './firebase-config.js';
+import { db, firebaseProjectId } from './firebase-config.js';
 import { collection, addDoc, Timestamp, query, orderBy, where, limit, getDoc, getDocs, doc, setDoc, deleteDoc, writeBatch } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js';
 import { getCurrentUser, handleLogout } from './auth.js';
 import {
@@ -73,6 +73,7 @@ import {
 } from './utils/quick-log.js';
 import { initScrollToTop } from './modules/scroll-to-top.js';
 import { initSettings } from './modules/settings.js';
+import { initBackupApplication } from './modules/backup-application.js';
 import { initCalendar, updateCalendarView, hideCalendar, invalidateCalendar } from './modules/calendar.js';
 import {
     setCurrentRoutineForSession,
@@ -108,6 +109,7 @@ export async function loadFirebaseDiagnostics() {
 
 // Initialize theme manager
 let themeManager = null;
+let backupApplication = null;
 
 // State
 let currentUserRoutines = [];
@@ -125,6 +127,13 @@ const ROUTINES_CACHE_TTL_MS = 10 * 60 * 1000;
 const USER_PREFERENCES_CACHE_TTL_MS = 10 * 60 * 1000;
 const dailyHubSnapshotCache = new DailyHubSnapshotCache({ getOwnerId: getAccountOwnerId,
     captureScope: captureAccountScope, isScopeCurrent: isAccountScopeCurrent, clock: calendarNow });
+function withRoutineBackupMutation(userId, operation) {
+    const scope = captureAccountScope(userId, { mutations: false });
+    return localFirstCache.withBackupMutation(userId, () => {
+        if (!isAccountScopeCurrent(scope, getCurrentUser()?.uid)) throw new Error('Account changed before saving routines');
+        return operation();
+    });
+}
 let weeklyTargetDays = WEEKLY_TARGET_DEFAULT;
 let weeklyTargetsByWeek = {};
 let weeklyOutcomesByWeek = {};
@@ -1338,7 +1347,7 @@ async function submitRoutineImport(event) {
             routineImportUi.awaitingWrite = true;
             let count;
             try {
-                count = await commitNextRoutineImportBatch(db, operation);
+                count = await withRoutineBackupMutation(operation.userId, () => commitNextRoutineImportBatch(db, operation));
             } finally {
                 if (routineImportUi.operation === operation) routineImportUi.awaitingWrite = false;
             }
@@ -1499,7 +1508,7 @@ function setupManageRoutinesViewListeners() {
                 }
 
                 if (routinesDeletedCount > 0) {
-                    await batch.commit();
+                    await withRoutineBackupMutation(user.uid, () => batch.commit());
                     firebaseUsageTracker.trackWrite(routinesDeletedCount, 'routines.deleteAll');
                     toast.success(t('routines.delete_all_success', { count: routinesDeletedCount }));
 
@@ -1592,11 +1601,11 @@ function setupRoutineEditorViewListeners() {
             showLoading(routineEditorElements.saveRoutineBtn, t('routines.save_loading'));
             try {
                 if (routineId) {
-                    await setDoc(doc(db, 'users', user.uid, 'routines', routineId), routineData, { merge: true });
+                    await withRoutineBackupMutation(user.uid, () => setDoc(doc(db, 'users', user.uid, 'routines', routineId), routineData, { merge: true }));
                     firebaseUsageTracker.trackWrite(1, 'routines.update');
                 } else {
                     routineData.createdAt = Timestamp.now();
-                    await addDoc(collection(db, 'users', user.uid, 'routines'), routineData);
+                    await withRoutineBackupMutation(user.uid, () => addDoc(collection(db, 'users', user.uid, 'routines'), routineData));
                     firebaseUsageTracker.trackWrite(1, 'routines.create');
                 }
                 toast.success(t('routines.save_success'));
@@ -1638,7 +1647,7 @@ function setupRoutineEditorViewListeners() {
             if (confirm(t('routines.delete_confirm', { name: routineToDelete.name }))) {
                 showLoading(routineEditorElements.deleteRoutineBtn, t('routines.delete_loading'));
                 try {
-                    await deleteDoc(doc(db, 'users', user.uid, 'routines', routineId));
+                    await withRoutineBackupMutation(user.uid, () => deleteDoc(doc(db, 'users', user.uid, 'routines', routineId)));
                     firebaseUsageTracker.trackWrite(1, 'routines.deleteOne');
                     toast.success(t('routines.delete_success'));
                     await fetchUserRoutines(user, { forceRefresh: true });
@@ -1930,6 +1939,7 @@ document.addEventListener('DOMContentLoaded', () => {
     // Initialize modules
     initScrollToTop();
     initSettings();
+    if (!backupApplication) backupApplication = initBackupApplication({ projectId: firebaseProjectId });
     setupWeeklyTargetSettingsControls();
 });
 

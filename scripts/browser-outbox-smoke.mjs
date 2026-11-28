@@ -240,7 +240,8 @@ async function run() {
         return {blockedBefore,blockedAfter,pending};
     })()`);
     assert.equal(result.afterUnknownMutation.blockedBefore, true); assert.equal(result.afterUnknownMutation.blockedAfter, true);
-    assert.equal(result.afterUnknownMutation.pending.length, 8); assert(result.afterUnknownMutation.pending.every(id => id === 'late-delete'));
+    assert.equal(result.afterUnknownMutation.pending.length, 10); // Five prefixes including raw backup, in both stores.
+    assert(result.afterUnknownMutation.pending.every(id => id === 'late-delete'));
     const barrierCold = await page();
     result.coldUnknownSnapshot = await barrierCold.client.evaluate(`(async () => {
         const {localFirstCache:cache}=await import('/js/utils/local-first-cache.js');return cache.get('history:owner-A:page:1');

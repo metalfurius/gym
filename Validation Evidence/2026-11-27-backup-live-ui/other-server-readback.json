@@ -1,0 +1,55 @@
+{
+  "uid": "UJEfXd7U2YZOJckimFs5JkHaZiV2",
+  "rows": {
+    "sesiones_entrenamiento?pageSize=100": {
+      "status": 200,
+      "body": {}
+    },
+    "routines?pageSize=100": {
+      "status": 200,
+      "body": {}
+    },
+    "app_data/user_preferences": {
+      "status": 404,
+      "body": {
+        "error": {
+          "code": 404,
+          "message": "Document \"projects/gymm-178fb/databases/(default)/documents/users/UJEfXd7U2YZOJckimFs5JkHaZiV2/app_data/user_preferences\" not found.",
+          "status": "NOT_FOUND"
+        }
+      }
+    },
+    "app_data/sync_protocol": {
+      "status": 200,
+      "body": {
+        "name": "projects/gymm-178fb/databases/(default)/documents/users/UJEfXd7U2YZOJckimFs5JkHaZiV2/app_data/sync_protocol",
+        "fields": {
+          "version": {
+            "integerValue": "1"
+          },
+          "epoch": {
+            "stringValue": "gym-sync-v1-2026-11"
+          }
+        },
+        "createTime": "2026-11-27T17:08:02.910992Z",
+        "updateTime": "2026-11-27T17:08:02.910992Z"
+      }
+    },
+    "app_data/session_revision": {
+      "status": 200,
+      "body": {
+        "name": "projects/gymm-178fb/databases/(default)/documents/users/UJEfXd7U2YZOJckimFs5JkHaZiV2/app_data/session_revision",
+        "fields": {
+          "revision": {
+            "integerValue": "0"
+          },
+          "lastSessionId": {
+            "nullValue": null
+          }
+        },
+        "createTime": "2026-11-27T17:08:02.910992Z",
+        "updateTime": "2026-11-27T17:08:02.910992Z"
+      }
+    }
+  }
+}

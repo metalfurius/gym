@@ -3,10 +3,17 @@
 let generation = 0;
 let ownerId = null;
 const revisions = new Map();
+const listeners = new Set();
+
+export function subscribeAccountSession(listener) {
+    listeners.add(listener);
+    return () => listeners.delete(listener);
+}
 
 export function beginAccountSession(userId) {
     ownerId = userId || null;
     generation++;
+    for (const listener of listeners) listener();
     return generation;
 }
 

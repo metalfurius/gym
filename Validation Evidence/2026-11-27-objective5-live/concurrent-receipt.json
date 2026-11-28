@@ -1,0 +1,154 @@
+{
+  "status": "passed",
+  "mode": "actual Firebase REST with existing synthetic client; real backup repository/service/codec; Node transport proof, not UI/device evidence",
+  "sourceHead": "51302b951f9c16fee0e2faaaf4bee936d5891cd0",
+  "readOnly": false,
+  "serviceWrites": 3,
+  "exporterServiceWrites": 0,
+  "fixtureMutationWrites": 3,
+  "mutationScope": "separate controlled writer updates one newly seeded synthetic fixture under exact marker/updateTime",
+  "pageSize": 1,
+  "authenticationMaterialExported": false,
+  "actualCollections": {
+    "sesiones_entrenamiento": {
+      "count": 2,
+      "pages": 2,
+      "reachedEnd": true
+    },
+    "routines": {
+      "count": 3,
+      "pages": 3,
+      "reachedEnd": true
+    },
+    "user_preferences": {
+      "count": 1,
+      "pages": 1,
+      "reachedEnd": true
+    }
+  },
+  "passes": 3,
+  "stable": false,
+  "complete": false,
+  "atomicSnapshot": false,
+  "fileReopened": true,
+  "rawFieldComparison": "decode and deep-compare every record to actual REST response fields and metadata",
+  "localCopySaved": false,
+  "pendingCountScope": "isolated transport client knows no pending operations; other clients are not enumerated",
+  "exportedAt": "2026-11-27T14:36:28.484Z",
+  "backupSha256": "c5cc0471d580fce8001ab5ddc03ee60f73581f156ccfdc9ead955109459344de",
+  "sourceHashes": {
+    "js/utils/backup-codec.js": "0cbc933f8f1324305d5a10ef0e52f35e2afb878e0c1d00748627ce3ecabfa769",
+    "js/utils/backup-repository.js": "2ed92ad801844650fe090d27597262025892b0c67f0f27eae5cae2a032a0c344",
+    "js/utils/backup-service.js": "14092d5934e22affe10b016a82573ee3011373f83917470c81bd14e9c82b54d1"
+  },
+  "requests": [
+    {
+      "resource": "sesiones_entrenamiento",
+      "pageSize": "1",
+      "hasPageToken": false,
+      "status": 200
+    },
+    {
+      "resource": "sesiones_entrenamiento",
+      "pageSize": "1",
+      "hasPageToken": true,
+      "status": 200
+    },
+    {
+      "resource": "routines",
+      "pageSize": "1",
+      "hasPageToken": false,
+      "status": 200
+    },
+    {
+      "resource": "routines",
+      "pageSize": "1",
+      "hasPageToken": true,
+      "status": 200
+    },
+    {
+      "resource": "routines",
+      "pageSize": "1",
+      "hasPageToken": true,
+      "status": 200
+    },
+    {
+      "resource": "app_data/user_preferences",
+      "pageSize": null,
+      "hasPageToken": false,
+      "status": 200
+    },
+    {
+      "resource": "sesiones_entrenamiento",
+      "pageSize": "1",
+      "hasPageToken": false,
+      "status": 200
+    },
+    {
+      "resource": "sesiones_entrenamiento",
+      "pageSize": "1",
+      "hasPageToken": true,
+      "status": 200
+    },
+    {
+      "resource": "routines",
+      "pageSize": "1",
+      "hasPageToken": false,
+      "status": 200
+    },
+    {
+      "resource": "routines",
+      "pageSize": "1",
+      "hasPageToken": true,
+      "status": 200
+    },
+    {
+      "resource": "routines",
+      "pageSize": "1",
+      "hasPageToken": true,
+      "status": 200
+    },
+    {
+      "resource": "app_data/user_preferences",
+      "pageSize": null,
+      "hasPageToken": false,
+      "status": 200
+    },
+    {
+      "resource": "sesiones_entrenamiento",
+      "pageSize": "1",
+      "hasPageToken": false,
+      "status": 200
+    },
+    {
+      "resource": "sesiones_entrenamiento",
+      "pageSize": "1",
+      "hasPageToken": true,
+      "status": 200
+    },
+    {
+      "resource": "routines",
+      "pageSize": "1",
+      "hasPageToken": false,
+      "status": 200
+    },
+    {
+      "resource": "routines",
+      "pageSize": "1",
+      "hasPageToken": true,
+      "status": 200
+    },
+    {
+      "resource": "routines",
+      "pageSize": "1",
+      "hasPageToken": true,
+      "status": 200
+    },
+    {
+      "resource": "app_data/user_preferences",
+      "pageSize": null,
+      "hasPageToken": false,
+      "status": 200
+    }
+  ]
+}

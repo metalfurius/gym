@@ -160,3 +160,40 @@ offline restarts, using the synthetic SDK. `npm run test:e2e:daily-hub:negative`
 cleanup failure after browser close, and requires child exit 1, failed JSON, the same run ID and a retained trace.
 Both are CI gates alongside both positive/negative outbox gates. Use new `DAILY_HUB_BROWSER_EVIDENCE_DIR`
 directories to preserve historical artifacts. These local fixtures do not prove a deployed backend or device acceptance.
+
+## Portable backup checks
+
+Portable backup's focused suites include codec, raw repository, service, UI and real application adapters:
+
+```sh
+npm test -- --runInBand tests/unit/backup-codec.test.js tests/unit/backup-repository.test.js tests/unit/backup-service.test.js tests/unit/backup-export-ui.test.js tests/unit/backup-application.test.js tests/integration/app-backup-export.test.js
+npm run test:e2e:backup
+node scripts/browser-backup-smoke.mjs --verify-negative
+```
+
+The browser command uses an owned Chromium profile and the actual app with a loopback REST/Firebase-mock
+backend. It exercises native keyboard activation, Blob downloads/reopened JSON, ES/EN summaries, real
+network-offline local export, held-request cancellation, second-page errors and account changes. It is not
+Firebase Live or physical iOS evidence. Follow [browser setup](../docs/browser-quality-gates.md), set
+`BROWSER_SMOKE_EVIDENCE_DIR` for fresh output, and see the
+[integration record and inherited dependencies](../docs/portable-backup-integration.md). Tests CI runs both
+positive and real negative commands and always uploads their synthetic artifacts. The negative checker
+requires child exit 1 and failed JSON/PNG/trace; it does not waive positive assertions.
+
+The separate real-service command requires a clean frozen checkout and the full expected commit SHA:
+
+    npm run test:live:backup -- FULL_FROZEN_SHA
+
+Supply GYM_BACKUP_QA_CREDENTIALS_JSON only through the child process environment, with the designated
+synthetic primary and other email/password pairs. Never paste values into arguments, logs or repository
+files. The runner fixes the Firebase project and both allowed UIDs. It serves hash-verified immutable Git
+assets on loopback, signs in through the actual SDK/UI and performs real Firestore GETs. It does not seed,
+edit or delete domain records. Normal application authentication/bootstrap remains distinct from the
+read-only exporter.
+
+The actual browser prepares and downloads ES/EN cloud files and an explicitly incomplete offline local
+file, cancels preparation with Escape under disclosed network latency, signs out and exports the other
+account. An independent raw-response oracle compares IDs, typed values and server timestamps. The owned
+browser/profile and server are closed; results/downloads/cropped screenshots remain in a newly created
+gym-backup-live-* temporary directory. This is desktop actual-service evidence, not a deployed production
+origin, multi-device synchronization, physical iOS or a restore implementation.

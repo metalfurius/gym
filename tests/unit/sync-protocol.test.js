@@ -202,8 +202,12 @@ describe('server fence proof and atomic onboarding', () => {
         await localFirstCache.withSessionMutation(uid, async () => { write.mockReturnValue(false); }, { sessionId: 'tombstoned', kind: 'create' });
         write.mockRestore(); localFirstCache.memoryCache.clear();
         __firestoreState.documents.set(receiptPath('tombstoned', 'delete'), { sessionId: 'tombstoned', kind: 'delete', changed: false, revision: 0 });
-        expect(await recoverSessionInvalidations({}, uid)).toBe(4);
+        // The backup observation now participates in the four existing view
+        // barriers and must recover from the same immutable receipt proof.
+        expect(await localFirstCache.set(`portable-backup:raw:v1:${uid}`, ['blocked'])).toBeNull();
+        expect(await recoverSessionInvalidations({}, uid)).toBe(5);
         expect(await localFirstCache.set(`daily-hub:${uid}:weekly`, ['fresh'])).not.toBeNull();
+        expect(await localFirstCache.set(`portable-backup:raw:v1:${uid}`, ['fresh'])).not.toBeNull();
     });
 
     it('does not settle a barrier using a cached receipt', async () => {
