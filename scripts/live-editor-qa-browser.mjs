@@ -57,8 +57,8 @@ export class EditorBrowser extends QaBrowser {
                     projectMatches:auth.app.options.projectId===${javascriptLiteral(PROJECT)},
                     authVisible:visible('auth-view'),dashboardVisible:visible('dashboard-view'),
                     authErrorPresent:!!document.getElementById('auth-error')?.textContent?.trim(),
-                    emailPresent:!!document.getElementById('auth-email')?.value,
-                    passwordPresent:!!document.getElementById('auth-password')?.value,
+                    loginIdentifierPresent:!!document.getElementById('auth-email')?.value,
+                    loginSecretPresent:!!document.getElementById('auth-password')?.value,
                     loginDisabled:!!document.getElementById('login-email-btn')?.disabled,
                     online:navigator.onLine,readyState:document.readyState};})()`
             );
@@ -68,7 +68,7 @@ export class EditorBrowser extends QaBrowser {
                 entry[key] = owners.includes(observed?.[key]) ? observed[key] : 'unavailable';
             }
             for (const key of ['projectMatches', 'authVisible', 'dashboardVisible', 'authErrorPresent',
-                'emailPresent', 'passwordPresent', 'loginDisabled', 'online']) {
+                'loginIdentifierPresent', 'loginSecretPresent', 'loginDisabled', 'online']) {
                 entry[key] = observed?.[key] === true;
             }
             entry.readyState = ['loading', 'interactive', 'complete'].includes(observed?.readyState)

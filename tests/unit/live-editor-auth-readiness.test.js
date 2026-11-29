@@ -3,6 +3,7 @@ import vm from 'node:vm';
 import { describe, expect, it, jest } from '@jest/globals';
 import { JSDOM } from 'jsdom';
 import { QaBrowser } from '../../scripts/live-sync-qa-browser.mjs';
+import { redactor } from '../../scripts/live-sync-qa-protocol.mjs';
 import { EditorBrowser } from '../../scripts/live-editor-qa-browser.mjs';
 import { PRIMARY_UID, PROJECT } from '../../scripts/live-editor-qa-protocol.mjs';
 
@@ -77,7 +78,7 @@ describe('editor public-login readiness and allowlisted diagnostics (synthetic o
         f.dom.window.document.getElementById('auth-password').value = account.password;
         try {
             await expect(f.browser.login(account)).rejects.toBe(failure);
-            expect(f.trace[0]).toMatchObject({ sdkOwner: 'none', appOwner: 'none', authErrorPresent: true, emailPresent: true, passwordPresent: true });
+            expect(f.trace[0]).toMatchObject({ sdkOwner: 'none', appOwner: 'none', authErrorPresent: true, loginIdentifierPresent: true, loginSecretPresent: true });
             for (const secret of ['private-error-payload', account.email, account.password]) expect(JSON.stringify(f.trace)).not.toContain(secret);
         } finally { parent.mockRestore(); f.dom.window.close(); }
     });
@@ -114,15 +115,34 @@ describe('editor public-login readiness and allowlisted diagnostics (synthetic o
         f.browser.client.evaluate = source => Promise.resolve(source.includes('authStateReady') ? true : {
             sdkOwner: 'private-foreign-uid', appOwner: 'private-foreign-uid',
             readyState: 'private-document-value', authErrorPresent: 'private-error',
-            emailPresent: account.email, passwordPresent: account.password,
+            loginIdentifierPresent: account.email, loginSecretPresent: account.password,
             extra: 'private-token', html: '<private>',
         });
         try {
             await expect(f.browser.login(account)).rejects.toBe(failure);
-            expect(f.trace[0]).toMatchObject({ sdkOwner: 'unavailable', appOwner: 'unavailable', readyState: 'unavailable', authErrorPresent: false, emailPresent: false, passwordPresent: false });
+            expect(f.trace[0]).toMatchObject({ sdkOwner: 'unavailable', appOwner: 'unavailable', readyState: 'unavailable', authErrorPresent: false, loginIdentifierPresent: false, loginSecretPresent: false });
             expect(JSON.stringify(f.trace)).not.toMatch(/private-|synthetic-email|synthetic-password/);
             expect(f.trace[0]).not.toHaveProperty('extra');
             expect(f.trace[0]).not.toHaveProperty('html');
         } finally { f.release(); parent.mockRestore(); f.dom.window.close(); }
+    });
+
+    it('preserves only boolean field-presence signals through the final artifact redactor', async () => {
+        const f = await fixture(), failure = Error('QA_TIMEOUT:verified-authenticated-owner');
+        const parent = jest.spyOn(QaBrowser.prototype, 'login').mockRejectedValue(failure);
+        f.release();
+        f.dom.window.document.getElementById('auth-email').value = account.email;
+        f.dom.window.document.getElementById('auth-password').value = account.password;
+        f.dom.window.document.getElementById('auth-error').textContent = 'private-auth-message';
+        try {
+            await expect(f.browser.login(account)).rejects.toBe(failure);
+            const artifact = JSON.parse(JSON.stringify(redactor([account.email, account.password])({ events: f.trace })));
+            expect(artifact.events[0].authErrorPresent).toBe(true);
+            const presence = [artifact.events[0].loginIdentifierPresent ?? artifact.events[0].emailPresent,
+                artifact.events[0].loginSecretPresent ?? artifact.events[0].passwordPresent];
+            expect(presence).toEqual([true, true]);
+            for (const value of presence) expect(typeof value).toBe('boolean');
+            expect(JSON.stringify(artifact)).not.toMatch(/private-auth-message|synthetic-email|synthetic-password/);
+        } finally { parent.mockRestore(); f.dom.window.close(); }
     });
 });
