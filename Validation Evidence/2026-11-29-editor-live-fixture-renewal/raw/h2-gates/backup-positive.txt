@@ -1,0 +1,5 @@
+
+> my-workout-tracker@1.0.2 test:e2e:backup
+> node scripts/browser-backup-smoke.mjs
+
+[backup-browser] passed; actual synthetic JSON downloads and artifacts: C:\tmp\gym-root-objective6-final-25dee16\backup-positive

@@ -188,3 +188,9 @@ set `GYM_EDITOR_DRIVER_OUTPUT` to another new leaf. Both print their output loca
 prove local driver behavior, not live editor replay, Firebase security rules or actual A/B acceptance. The latest
 authoring ledger contains exact commands, counts, hashes and remaining gates; no existing historical evidence is
 overwritten or upgraded into a new claim.
+
+## Routine discovery contract and first failed actual run
+
+Both create-only QA routines must contain createdAt as a Firestore Timestamp, because the public app orders routines by that field. The helper checks the complete typed creation reply, exact document name and timestamp instant/precision, retains original raw authority, and requires an actual enabled matching option plus applied selection and enabled Start. Unchanged body/metadata and updateTime CAS remain mandatory for cleanup. Missing-field fixtures must be excluded by the actual-engine regression query.
+
+The first actual27 on 25dee16 failed before public captures completed; it is not accepted. Its [originals, two independent rejection reviews, scoped postfailure cleanup and regression](../Validation%20Evidence/2026-11-29-editor-live-fixture-renewal/README.md) are retained permanently. Never reuse that UUID or upgrade its status. The next attempt requires a fresh UUID, unused calendar pair, fresh account baseline and renewed exact-source gates/reviews.

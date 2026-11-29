@@ -1,0 +1,33 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs/promises';
+import { canonicalCandidate,startCandidateServer } from 'file:///C:/tmp/gym-roadmap-06-current/scripts/live-sync-qa-browser.mjs';
+import { parseCredentials,redactor } from 'file:///C:/tmp/gym-roadmap-06-current/scripts/live-sync-qa-protocol.mjs';
+import { EditorBrowser } from 'file:///C:/tmp/gym-roadmap-06-current/scripts/live-editor-qa-browser.mjs';
+import { EditorApi,fixturePlan,safeRaw,hash,rawId,rawData,ownsFixture } from 'file:///C:/tmp/gym-roadmap-06-current/scripts/live-editor-qa-protocol.mjs';
+const sha='25dee16855666ffad594e3b679ee84de5e9e93a4',runId='b1257778-d757-465c-bd1c-59492ab124e9',output='C:/tmp/gym-real-editor-b1257778-d757-465c-bd1c-59492ab124e9/postfailure-cleanup';
+const credentials=parseCredentials(process.env.GYM_LIVE_QA_CREDENTIALS_JSON,'A');delete process.env.GYM_LIVE_QA_CREDENTIALS_JSON;
+const clean=redactor([credentials.primary.email,credentials.primary.password,credentials.other.email,credentials.other.password]);
+const candidate=canonicalCandidate('C:/tmp/gym-roadmap-06-current',sha);clean.add(candidate.apiKey);
+const signal=AbortSignal.timeout(180000),trace=[],actions=[],cleanupErrors=[];let server,browser,failure;
+const plan=fixturePlan(runId,{baseCalendarIso:'2026-12-25T12:00:00.000Z',currentCalendarIso:'2027-01-01T12:00:00.000Z'});
+const api=new EditorApi({apiKey:candidate.apiKey,account:credentials.primary,clean,signal,runId,plan});
+const retained=JSON.parse(await fs.readFile('C:/tmp/gym-real-editor-b1257778-d757-465c-bd1c-59492ab124e9/retained-fixtures-after-failure.json','utf8'));
+const originalTrace=JSON.parse(await fs.readFile('C:/tmp/gym-real-editor-b1257778-d757-465c-bd1c-59492ab124e9/A/trace.json','utf8'));
+const authorities=originalTrace.rawSnapshots.filter(e=>e.label==='seed-stored-authority').map(e=>e.value);
+const result={scope:'Postmortem cleanup of only this failed run own UUID fixtures; not an actual27 rerun/pass',sourceSha:sha,runId,startedAt:new Date().toISOString(),actions};
+try{
+ await api.authenticate();const before=(await api.stableSessions()).map(safeRaw);assert.equal(before.length,4);assert.equal(hash(before),hash(retained.sessions));
+ for(const raw of before){assert(ownsFixture(raw,plan));assert.equal(hash(raw),hash(authorities.find(e=>e.name===raw.name)));}
+ const counterBefore=safeRaw(await api.owned('app_data/session_revision'));assert.equal(counterBefore.fields.revision.integerValue,'70');
+ const createBefore=[];for(const id of plan.seedIds)createBefore.push(safeRaw(await api.owned('session_mutations/'+id+'/receipts/create')));
+ result.before={sessions:before,counter:counterBefore,createReceipts:createBefore,routines:retained.routines};
+ server=await startCandidateServer(candidate);browser=new EditorBrowser({url:server.url,candidate,clean,signal,trace,role:'A',baseCalendarIso:'2026-12-25T12:00:00.000Z'});browser.runId=runId;await browser.initialize();await browser.start();await browser.clockAt('2027-01-01T12:00:00.000Z');await browser.login(credentials.primary);await browser.stableEmpty();
+ let revision=70;for(const raw of before){const id=rawId(raw);assert.equal(hash(safeRaw(await api.session(id))),hash(raw));await browser.deleteOwned(id);await browser.stableEmpty();assert.equal(await api.session(id,true),null);const c=safeRaw(await api.owned('app_data/session_revision'));assert.equal(c.fields.revision.integerValue,String(++revision));assert.equal(c.fields.lastSessionId.stringValue,id);actions.push({kind:'public-owned-session-delete',id,counter:c,receipt:safeRaw(await api.owned('session_mutations/'+id+'/receipts/delete'))});}
+ const after=(await api.stableSessions()).map(safeRaw);assert.equal(after.length,0);
+ for(const [index,id] of plan.seedIds.entries())assert.equal(hash(safeRaw(await api.owned('session_mutations/'+id+'/receipts/create'))),hash(createBefore[index]));
+ for(const item of retained.routines){const expected=item.id===plan.routineId?plan.routine:plan.suggestionRoutine;const current=safeRaw(await api.owned('routines/'+item.id));assert.equal(hash(current),hash(item.document));assert.equal(hash(rawData(current)),hash(expected));await api.request('DELETE','users/'+credentials.primary.uid+'/routines/'+item.id,{query:{'currentDocument.updateTime':current.updateTime}});assert.equal(await api.owned('routines/'+item.id,true),null);actions.push({kind:'unchanged-owned-routine-CAS-delete',id:item.id,preconditionUpdateTime:current.updateTime});}
+ result.after={sessions:after,counter:safeRaw(await api.owned('app_data/session_revision')),createReceiptsPreserved:true,deleteReceiptsRetained:true};
+}catch(error){failure=clean(error.message);}
+if(browser){for(const owner of browser.owners){try{await owner.close();browser.closedOwners.add(owner);}catch(e){cleanupErrors.push({name:'browser',message:clean(e.message)});}}for(const connection of browser.connections){try{connection.close();}catch(e){cleanupErrors.push({name:'connection',message:clean(e.message)});}}try{await browser.removeProfile();}catch(e){cleanupErrors.push({name:'profile',message:clean(e.message)});}}
+if(server){try{await server.close();}catch(e){cleanupErrors.push({name:'server',message:clean(e.message)});}}
+Object.assign(result,{status:failure||cleanupErrors.length?'failed':'passed',failure,cleanupErrors,completedAt:new Date().toISOString()});await fs.writeFile(output+'/result.json',JSON.stringify(clean(result),null,2)+'\n',{flag:'wx'});await fs.writeFile(output+'/trace.json',JSON.stringify({trace},null,2)+'\n',{flag:'wx'});console.log({status:result.status,failure,actions:actions.map(x=>({kind:x.kind,id:x.id})),counter:result.after?.counter.fields.revision.integerValue,cleanupErrors});if(failure||cleanupErrors.length)process.exitCode=1;

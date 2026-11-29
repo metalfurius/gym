@@ -1,0 +1,152 @@
+{
+  "schemaVersion": 1,
+  "kind": "independent-scoped-server-marker-prerequisite-review",
+  "verdict": "APPROVE_SCOPED_SERVER_ACTIVATION",
+  "reviewer": "acceptance_judge_b",
+  "model": "GPT-6.1-Sol",
+  "reasoningEffort": "xhigh",
+  "sealedAt": "2026-11-29T01:09:55.408213+00:00",
+  "sourceHead": "25dee16855666ffad594e3b679ee84de5e9e93a4",
+  "sourceTree": "e2c0a1e8058dd9c7cf1ea5835251fc901a227053",
+  "activationPlanPath": "C:\\tmp\\gym-real-editor-b1257778-d757-465c-bd1c-59492ab124e9\\server-marker-activation-plan.json",
+  "activationPlanSha256": "e2fe299b3d8d09e395a98c509ce82230a934de5cb86452846770611147aa4a59",
+  "currentCounterpartServerVerdictConsulted": false,
+  "frontendFormalApproval": false,
+  "objectiveAcceptance": false,
+  "mergeApproval": false,
+  "activationExecutedByReviewer": false,
+  "findings": [],
+  "approvedScope": {
+    "project": "gymm-178fb",
+    "method": "create document only",
+    "document": "projects/gymm-178fb/databases/(default)/documents/runtime_config/saved_edit_protocol",
+    "data": {
+      "version": {
+        "integerValue": "1"
+      },
+      "epoch": {
+        "stringValue": "gym-saved-edit-v1"
+      }
+    },
+    "executor": "Authorized owner Firebase Console public Firestore Data UI in its own background target; no native helper required.",
+    "existingDocumentPolicy": "If any document exists at fresh read or UI creation reports an existing document, do not overwrite it. Approval authorizes only absence-conditioned creation."
+  },
+  "assessment": [
+    "Exact immutable plan hash and H2/tree match the independently code-audited source. Two fields exactly match EDIT_PROTOCOL version/epoch and REST typed checks.",
+    "Repository checkProtocol reads the administrator-owned global marker before edit commits, alongside unchanged global/per-owner sync attestations; absence/wrong version/epoch fails closed. The marker unblocks this client prerequisite; it does not supply or weaken server authorization.",
+    "Exact deployed rules96 source is already the H2 repository source. It allows authenticated reads of this marker and denies client writes; owner Console administrative creation is the scoped operation. No rules deployment or user policy/counter/receipt/head/outcome change is needed.",
+    "Archived absence observation is read-only,existsfalse/documentnull,01:06:32.180Z and byte hash matches the immutable plan. This is historical point-read evidence, not a lock or a claim of current server state.",
+    "The initial private-wrapper failure occurred at credential-scope parsing before HTTP/fixtures. It is retained as failed preflight, not actual27; the corrected in-memory UID envelope and read-only marker check do not constitute acceptance.",
+    "The plan explicitly requires fresh successful rules/source/release readback and fresh absent point-read immediately before creation, and exact raw typed marker plus unchanged-rules verification afterward. Both judges must approve this same plan before the write."
+  ],
+  "executionPreconditionsRequiredUnchanged": [
+    "Two independent GPT-6.1-Sol/xhigh approvals of this exact immutable activation plan and current H2 server contract before creation",
+    "Own fresh successful Rules API source readback still matches approved96 and exact deployment release",
+    "Fresh point-read still proves marker absent immediately before creation; if any document exists, do not overwrite it",
+    "Fixed project/document/two exact fields only; authenticated owner Console public UI; no credential/token/auth-store extraction"
+  ],
+  "requiredVerificationUnchanged": [
+    "Read actual raw created marker using designated synthetic owner: exact version integer1/epoch and only two fields, preserve server create/update times",
+    "Verify deployed Rules API source remains96; no rules deployment",
+    "Retain read-only before and actual after JSON plus owned-target close proof, no headers/tokens",
+    "No user-domain writes, policies/counter/receipt/head/outcome resets, existing workout edits or deleted data"
+  ],
+  "ownChecks": {
+    "planHash": "PASS",
+    "exactH2TreeAndCleanSource": "PASS",
+    "absenceProofHashAndFields": "PASS",
+    "sourceRules12878SHA96AndReleaseLink": "PASS",
+    "repositoryGlobalMarkerCheckAndFailClosed": "PASS",
+    "typedVersionEpochMatch": "PASS",
+    "rulesAuthenticatedReadClientWriteDenied": "PASS",
+    "scopeOnlySingleGlobalDocument": "PASS",
+    "inspectionOnly": true,
+    "browserStarted": false,
+    "credentialsOrAuthStoresRead": false,
+    "backendRequestsOrWrites": false
+  },
+  "sourceLocations": [
+    {
+      "path": "js/utils/saved-workout-wire.js",
+      "line": 4
+    },
+    {
+      "path": "js/utils/saved-workout-repository.js",
+      "line": 156
+    },
+    {
+      "path": "js/utils/saved-workout-repository.js",
+      "line": 202
+    },
+    {
+      "path": "firestore.rules",
+      "line": 202
+    },
+    {
+      "path": "docs/saved-workout-editing-contract.md",
+      "line": 60
+    }
+  ],
+  "limits": [
+    "This approval is only the exact plan/H2 server prerequisite;not frontend,actual27,objective completion or merge acceptance.",
+    "Fresh preconditions and actual after-state are not yet attested by this reviewer. Root must execute and retain them before treating the prerequisite as satisfied.",
+    "No overwrite/update/delete/redeploy/credential extraction or user-domain change is authorized by this scoped verdict.",
+    "A pre-read is an observation rather than an atomic compare-and-create guarantee. Preserve create-only intent;never treat an ambiguous save as permission for a blind overwrite or retry.",
+    "Published frontend remainsv2.8.8. H2 still requires complete actual27,final evidence and both same-head final reviews before merge.",
+    "No new implementation,test,service operation or access to real profiles/Chrome/auth stores was performed by this reviewer."
+  ],
+  "evidenceManifest": [
+    {
+      "path": "C:\\tmp\\gym-real-editor-b1257778-d757-465c-bd1c-59492ab124e9\\server-marker-activation-plan.json",
+      "bytes": 2655,
+      "sha256": "e2fe299b3d8d09e395a98c509ce82230a934de5cb86452846770611147aa4a59"
+    },
+    {
+      "path": "C:\\tmp\\gym-real-editor-b1257778-d757-465c-bd1c-59492ab124e9\\editor-marker-before.json",
+      "bytes": 133,
+      "sha256": "17b220536b6920172930e2ac6a9e44c29a7e8d7a67aaf782a307059e9a7af672"
+    },
+    {
+      "path": "C:\\tmp\\gym-editor-backend-2026-11-29-current-readback.json",
+      "bytes": 1089,
+      "sha256": "cd288f0c2797afe038899de6550565bba8ef3733dab27a1cd795c3158c714287"
+    },
+    {
+      "path": "C:\\tmp\\gym-real-editor-b1257778-d757-465c-bd1c-59492ab124e9\\preflight-guard-failure.json",
+      "bytes": 529,
+      "sha256": "8f76bbb4dc5cdb35f17c1911e8e0421bde0857a17d8eb9c95cd50794da21e16b"
+    },
+    {
+      "path": "C:\\tmp\\gym-real-editor-b1257778-d757-465c-bd1c-59492ab124e9\\read-preflight.mjs",
+      "bytes": 2488,
+      "sha256": "765a3e7594f57a08572f8adbf2012a485c1cfdee11a7507c876b86ab2efa9e25"
+    },
+    {
+      "path": "C:\\tmp\\gym-acceptance-b-25dee16-results\\phase1-review.json",
+      "bytes": 46105,
+      "sha256": "f87555f62515d50c52cf58ffb3afdcade644b4762aab351a142b929c91b76902"
+    }
+  ],
+  "sourceFingerprint": [
+    {
+      "path": "firestore.rules",
+      "bytes": 12878,
+      "sha256": "96c0f5bbbde95808b666c62586ad5caa507f3dfe7007c65d6d4c9f97de24c451"
+    },
+    {
+      "path": "js/utils/saved-workout-wire.js",
+      "bytes": 6362,
+      "sha256": "4cbee52f0652d7125b865dfbea91227c0c72fa1426627471810ac6bea157497e"
+    },
+    {
+      "path": "js/utils/saved-workout-repository.js",
+      "bytes": 19606,
+      "sha256": "07c65df7fb48e63db2081baede14889f02e97d2a751ee13fa7c25b937104e853"
+    },
+    {
+      "path": "docs/saved-workout-editing-contract.md",
+      "bytes": 14805,
+      "sha256": "ec924bb2de617dbb620331b4675eff456a06c9c24635ca9b77585286ac8bd6c1"
+    }
+  ]
+}

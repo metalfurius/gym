@@ -1,0 +1,95 @@
+{
+  "scope": "Scoped activation only, no frontend approval",
+  "files": [
+    {
+      "path": "server-marker-activation-plan.json",
+      "bytes": 2655,
+      "sha256": "e2fe299b3d8d09e395a98c509ce82230a934de5cb86452846770611147aa4a59"
+    },
+    {
+      "path": "server-activation-judge-a.json",
+      "bytes": 6151,
+      "sha256": "01bec2427041dcb746909bb4bc818645c461272e1d5f71fac7a1826ed7589be5"
+    },
+    {
+      "path": "server-activation-judge-b.json",
+      "bytes": 7882,
+      "sha256": "ce89b008e223bd9feb09bd60592ccdf34b1177b71f58715c1a4e65115e425ffc"
+    },
+    {
+      "path": "server-activation-approvals.json",
+      "bytes": 656,
+      "sha256": "94baf17ff0e825239ec2d3d6c8057f8d6b9ce67d9a079083921da40fe753d0a8"
+    },
+    {
+      "path": "editor-marker-before.json",
+      "bytes": 133,
+      "sha256": "17b220536b6920172930e2ac6a9e44c29a7e8d7a67aaf782a307059e9a7af672"
+    },
+    {
+      "path": "editor-marker-immediate-before-save.json",
+      "bytes": 133,
+      "sha256": "806e9536f8817dec221e6abf74b205f628afa9045e42981a78e37a45ecfeb5f2"
+    },
+    {
+      "path": "editor-marker-after.json",
+      "bytes": 477,
+      "sha256": "a4dba999a8c99170804a894bf261b6d5da7238babde597c2db7e540863f89a07"
+    },
+    {
+      "path": "rules-before-marker.json",
+      "bytes": 778,
+      "sha256": "f410c1c0da2df096d156e5a915b3b5a6d6ab54e39779370de242d7697afca516"
+    },
+    {
+      "path": "rules-before-marker-release-response.json",
+      "bytes": 391,
+      "sha256": "b238df12c131958eff4f29096d171e3e2b10e0984abba252346000855684fd93"
+    },
+    {
+      "path": "rules-before-marker-source-response.json",
+      "bytes": 13986,
+      "sha256": "eb0627d608985fa02472f5c5a6e9977a63daf92eb2e9683d1d07351cee21e1bf"
+    },
+    {
+      "path": "rules-after-marker-release-response.json",
+      "bytes": 391,
+      "sha256": "ae94f0be9be69635c03b3b174aedb12ea591cfeba9b2ff79eac8c05caea0a89b"
+    },
+    {
+      "path": "rules-after-marker-source-response.json",
+      "bytes": 13822,
+      "sha256": "cabec9b2c8c1bbebdae596e0bfc9156591e9a4c6c512f4f5814f41768603b3e6"
+    },
+    {
+      "path": "marker-time-observation.json",
+      "bytes": 775,
+      "sha256": "279e34dc1992585d628bb7f7cd593482a39f9cf43972b3b42df71c6c8f15e305"
+    },
+    {
+      "path": "marker-create-ui-result.json",
+      "bytes": 662,
+      "sha256": "2785b8a1cc7255ad082086595060f89cb2bd06a29a2477f0602d5b5e38fa2b07"
+    },
+    {
+      "path": "server-marker-verification.json",
+      "bytes": 2268,
+      "sha256": "f6ddae3dfb37246680f5786e109aa650ada0bd1514a9456c50a5762b6923bedd"
+    },
+    {
+      "path": "server-console-target-close.json",
+      "bytes": 54,
+      "sha256": "d3e5c62e84a603ec733c162d9b9b30cacccf19403ab8bd4119c7469d8ed16bac"
+    },
+    {
+      "path": "preflight-guard-failure.json",
+      "bytes": 529,
+      "sha256": "8f76bbb4dc5cdb35f17c1911e8e0421bde0857a17d8eb9c95cd50794da21e16b"
+    },
+    {
+      "path": "preflight-missing-marker.json",
+      "bytes": 677,
+      "sha256": "d9fb0e850146c1be8f42527c3338d84aceb575f2b4a9812e2a5a36b4d0bac455"
+    }
+  ]
+}

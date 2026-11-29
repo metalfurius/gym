@@ -1,0 +1,1 @@
+{"status":"failed","output":"C:\\tmp\\gym-root-objective6-final-25dee16\\editor-driver-negative","error":"EDITOR_DRIVER_COPIED_RAW_MISMATCH\n+ actual - expected\n\n+ 'a0bd536b585e221183bea3548c4f26a926f4e0f5839df9b68625ae75348707f9'\n- '611963bc67e2456f90c16eb01baf8905e51542676d02b4c1f50f31683747320f'\n","cleanupErrors":[]}

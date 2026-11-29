@@ -2,8 +2,9 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { after, before, beforeEach, test } from 'node:test';
 import { initializeTestEnvironment, assertFails } from '@firebase/rules-unit-testing';
-import { doc, setDoc, deleteDoc } from 'firebase/firestore';
+import { doc, setDoc, deleteDoc, collection, query, orderBy, getDocs } from 'firebase/firestore';
 import { createMockUserToken } from '@firebase/util';
+import { fixturePlan, PRIMARY_UID } from '../../scripts/live-editor-qa-protocol.mjs';
 import { createSavedWorkoutRepository } from '../../js/utils/saved-workout-repository.js';
 import { createEditPayload, projectEdit, encodeEditDocument, editHash } from '../../js/utils/saved-workout-wire.js';
 
@@ -357,4 +358,20 @@ test('ledger/head cannot be changed, deleted, nested-bypassed or written for ano
         }
     }
     assert.match(await editHash(intent), /^[a-f0-9]{64}$/);
+});
+
+test('real editor QA routine fixtures are discoverable by the application createdAt query', async () => {
+    const plan = fixturePlan('23f19b4c-5b27-452e-a09d-1e9c20b7df82', {
+        baseCalendarIso: '2026-12-25T12:00:00.000Z', currentCalendarIso: '2027-01-01T12:00:00.000Z',
+    });
+    const db = environment.authenticatedContext(PRIMARY_UID).firestore();
+    const routines = collection(db, 'users', PRIMARY_UID, 'routines');
+    await setDoc(doc(routines, plan.routineId), plan.routine);
+    await setDoc(doc(routines, plan.suggestionRoutineId), plan.suggestionRoutine);
+    const missing = { ...plan.routine };
+    delete missing.createdAt;
+    await setDoc(doc(routines, 'explicit-missing-created-at-control'), missing);
+    const selected = await getDocs(query(routines, orderBy('createdAt', 'asc')));
+    assert.deepEqual(selected.docs.map(row => row.id).sort(), [plan.routineId, plan.suggestionRoutineId].sort());
+    for (const row of selected.docs) assert.equal(row.data().createdAt.toMillis(), plan.routine.createdAt.getTime());
 });

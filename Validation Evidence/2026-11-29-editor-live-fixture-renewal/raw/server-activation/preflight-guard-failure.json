@@ -1,0 +1,10 @@
+{
+  "scope": "External private wrapper preflight only; not actual27",
+  "exit": 1,
+  "code": "QA_FIXED_CREDENTIAL_SCOPE_REQUIRED",
+  "cause": "DPAPI backup envelope has email/password; strict paired QA requires explicit known synthetic UID metadata. Wrapper now creates required scoped envelope in memory without printing/persisting credentials.",
+  "stage": "parseCredentials before authenticate/HTTP/fixtures",
+  "sourceHead": "25dee16855666ffad594e3b679ee84de5e9e93a4",
+  "repositoryChanged": false,
+  "toolChunk": "10c8d4"
+}

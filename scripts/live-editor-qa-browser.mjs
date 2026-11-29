@@ -46,10 +46,22 @@ export class EditorBrowser extends QaBrowser {
     async press(selector) {
         await this.waitPage(
             `(()=>{const e=document.querySelector(${javascriptLiteral(selector)});return e&&!e.disabled&&e.getClientRects().length>0})()`,
-            'keyboard-control-ready'
+            'keyboard-control-ready:' + selector
         );
         await this.client.evaluate(`document.querySelector(${javascriptLiteral(selector)}).focus()`);
         await this.key('Enter');
+    }
+    async selectRoutine(id) {
+        assert(typeof id === 'string' && id.length > 0, 'EDITOR_QA_ROUTINE_ID_REQUIRED');
+        await this.waitPage(
+            `(()=>{const e=document.getElementById('day-select');return e&&!e.disabled&&[...e.options].some(o=>o.value===${javascriptLiteral(id)}&&!o.disabled)})()`,
+            'owned-routine-option-ready:' + id
+        );
+        await this.field('#day-select', id);
+        await this.waitPage(
+            `document.getElementById('day-select').value===${javascriptLiteral(id)}&&!document.getElementById('start-session-btn').disabled`,
+            'owned-routine-selection-applied:' + id
+        );
     }
     async type(change) {
         const selector = fieldSelector(change);
@@ -407,7 +419,7 @@ export class EditorBrowser extends QaBrowser {
     }
     async suggestions(plan, expected) {
         await this.press('#nav-dashboard');
-        await this.field('#day-select', plan.suggestionRoutineId);
+        await this.selectRoutine(plan.suggestionRoutineId);
         await this.press('#start-session-btn');
         await this.waitPage(
             '!document.getElementById("session-view").classList.contains("hidden")',

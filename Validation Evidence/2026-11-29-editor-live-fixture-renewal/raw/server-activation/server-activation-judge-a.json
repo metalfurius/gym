@@ -1,0 +1,97 @@
+{
+  "schemaVersion": 1,
+  "judge": "A",
+  "model": "GPT-6.1-Sol",
+  "reasoningEffort": "xhigh",
+  "independent": true,
+  "verdict": "APPROVE_SCOPED_SERVER_ACTIVATION",
+  "formalFrontendApproval": false,
+  "objectiveAcceptance": false,
+  "mergeApproval": false,
+  "signedAtUtc": "2026-11-29T01:09:25.550016+00:00",
+  "head": "25dee16855666ffad594e3b679ee84de5e9e93a4",
+  "tree": "e2c0a1e8058dd9c7cf1ea5835251fc901a227053",
+  "planPath": "C:/tmp/gym-real-editor-b1257778-d757-465c-bd1c-59492ab124e9/server-marker-activation-plan.json",
+  "planSha256": "e2fe299b3d8d09e395a98c509ce82230a934de5cb86452846770611147aa4a59",
+  "blockingFindings": [],
+  "approvedOperation": {
+    "project": "gymm-178fb",
+    "document": "projects/gymm-178fb/databases/(default)/documents/runtime_config/saved_edit_protocol",
+    "method": "Create only, via authenticated owner Firebase Console public Firestore Data UI in owned background target",
+    "fields": {
+      "version": {
+        "integerValue": "1"
+      },
+      "epoch": {
+        "stringValue": "gym-saved-edit-v1"
+      }
+    }
+  },
+  "basis": [
+    "The exact immutable plan limits the mutation to the two-field administrator-owned global deployment attestation already documented in the H2 editor protocol.",
+    "H2 repository checkProtocol performs authenticated server reads of this marker plus global/owned sync protocol before any edit commit, requires integer1 and exact gym-saved-edit-v1 epoch and fails closed on absence/type/epoch mismatch.",
+    "H2 firestore.rules matches approved deployed96 source exactly: 12,878 LF bytes, correct immutable ruleset. The marker match allows authenticated reads and explicitly denies client writes. Creating this attestation neither deploys nor weakens rules.",
+    "Referenced absence observation reports exists:false/document:null at 2026-11-29T01:06:32.180Z for the fixed project; its exact SHA is verified. This reviewer did not perform that real request. The plan itself requires a fresh immediate pre-create absence check.",
+    "Referenced existing Rules API readback is dated 2026-11-29T00:41:39.989Z. It is historical supporting evidence, not the still-required fresh pre-write/after-write readback. Its rules hash/ruleset agree with H2 and the plan.",
+    "Independent isolated Node probe on exact H2: absent, wrong version type and wrong epoch each reject before any Commit; exact marker permits exactly one synthetic four-write atomic edit. No Firebase/network/credential or real data access in this probe.",
+    "Creating the global marker needs no per-UID edit policy, session/counter schema migration, user-domain write, existing session edit, receipt/head/outcome reset or rules redeployment. Published v2.8.8 has no editor feature enabled by this frontend review."
+  ],
+  "executionBoundary": {
+    "beforeCreate": [
+      "Both distinct independent GPT-6.1-Sol/xhigh approvals must match this exact plan hash and H2 server contract.",
+      "Fresh successful Rules API source/release readback must still match approved96 and ruleset000a8e44-8c4a-44f2-8c77-7eb222f7aee4.",
+      "Fresh point-read immediately before creation must still prove the exact marker document absent. If any document exists, this approval authorizes no overwrite/update.",
+      "Use only fixed project/path/two exact typed fields through owner public UI. No credentials/tokens/auth-store extraction."
+    ],
+    "afterCreate": [
+      "Read actual raw marker with designated synthetic owner and require only the two exact fields, integer1 and exact epoch; preserve actual create/update times.",
+      "Fresh rules source/release readback must remain approved96, without deployment.",
+      "Preserve real before/after originals and owned-target close evidence; no headers/tokens.",
+      "On any failed precondition, unexpected existing data or verification mismatch, stop this scoped mutation and report it; this review supplies no overwrite/reset/remediation authority."
+    ],
+    "excluded": [
+      "Rules deploy/redeploy",
+      "User policy or app_data change",
+      "Session/routine modification",
+      "Counter, receipt, head or weekly-outcome reset",
+      "Actual27 result/fixture claim",
+      "Frontend publication or normal merge approval"
+    ]
+  },
+  "verificationStillOutstanding": "The scoped creation itself, fresh immediate pre-write checks and real after-write proof have not been executed or accepted by this reviewer. This is approval of the guarded plan only.",
+  "evidence": [
+    {
+      "path": "C:/tmp/gym-real-editor-b1257778-d757-465c-bd1c-59492ab124e9/server-marker-activation-plan.json",
+      "bytes": 2655,
+      "sha256": "e2fe299b3d8d09e395a98c509ce82230a934de5cb86452846770611147aa4a59"
+    },
+    {
+      "path": "C:/tmp/gym-real-editor-b1257778-d757-465c-bd1c-59492ab124e9/editor-marker-before.json",
+      "bytes": 133,
+      "sha256": "17b220536b6920172930e2ac6a9e44c29a7e8d7a67aaf782a307059e9a7af672"
+    },
+    {
+      "path": "C:/tmp/gym-editor-backend-2026-11-29-current-readback.json",
+      "bytes": 1089,
+      "sha256": "cd288f0c2797afe038899de6550565bba8ef3733dab27a1cd795c3158c714287"
+    },
+    {
+      "path": "C:/tmp/gym-editor-marker-activation-judge-a-b125/probe.mjs",
+      "sha256": "7050b828d7f615b2513071097a225957a25cd3904da4f7a977f5ba8f412fea92"
+    },
+    {
+      "path": "C:/tmp/gym-editor-marker-activation-judge-a-b125/probe-result.json",
+      "sha256": "8d8f66c0d56dfc451a3c4ad490fcacb34be1f1295418330eabc68b65e43a67ce"
+    },
+    {
+      "gitRef": "25dee16855666ffad594e3b679ee84de5e9e93a4:firestore.rules",
+      "bytes": 12878,
+      "sha256": "96c0f5bbbde95808b666c62586ad5caa507f3dfe7007c65d6d4c9f97de24c451"
+    }
+  ],
+  "limits": [
+    "No current counterpart scoped-review findings/verdict consulted.",
+    "No browser opened, user/retained profile/auth store accessed, backend/service/GitHub/source mutation or alert action performed. Only own external files and an isolated synthetic in-memory fixture were written.",
+    "Actual paired27 remains NOT RUN; frontend/objective/formal same-H merge acceptance remains separate and requires the final evidence and both formal reviews."
+  ]
+}

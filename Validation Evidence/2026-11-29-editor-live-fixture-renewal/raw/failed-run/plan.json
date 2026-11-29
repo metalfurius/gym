@@ -1,0 +1,21 @@
+{
+  "sourceSha": "25dee16855666ffad594e3b679ee84de5e9e93a4",
+  "runId": "b1257778-d757-465c-bd1c-59492ab124e9",
+  "baseCalendarIso": "2026-12-25T12:00:00.000Z",
+  "currentCalendarIso": "2027-01-01T12:00:00.000Z",
+  "expectedPhases": 27,
+  "roleAPlatform": "Windows",
+  "roleBPlatform": "Ubuntu Actions",
+  "status": "Actual paired27 execution started",
+  "guard": "Only start after both independent phase1 audits have no blockers, all current gates and required CI passed. No counter/receipt/head/outcome reset; exact source and fresh UUID; full original account baseline first.",
+  "credentialSource": "Existing DPAPI envelope to child environment only; no credentials in args/logs/files",
+  "AOutput": "C:/tmp/gym-real-editor-b1257778-d757-465c-bd1c-59492ab124e9/A",
+  "BWorkflow": 46210241832,
+  "predecessorUnexecutedSha": "b7fbe7bd0084e1e5a3348c6d9a77cf90c347e8a2",
+  "serverActivationProof": "server-marker-verification.json",
+  "preLiveReadyProof": "pre-live-ready.json",
+  "dispatchedAt": "2026-11-29T01:14:50.682Z",
+  "roleASession": "Await terminal PTY result",
+  "roleBJob": 141182110538,
+  "startedAt": "2026-11-29T01:15:44.743Z"
+}

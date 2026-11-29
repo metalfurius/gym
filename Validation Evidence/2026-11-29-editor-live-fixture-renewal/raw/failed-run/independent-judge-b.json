@@ -1,0 +1,215 @@
+{
+  "schemaVersion": 1,
+  "reviewer": "independent-judge-B",
+  "model": "GPT-6.1-Sol",
+  "reasoningEffort": "xhigh",
+  "reviewedAtUtc": "2026-11-29T01:27:59.214321+00:00",
+  "verdict": "REQUEST_CHANGES",
+  "scope": "Diagnóstico defensivo independiente del primer actual27 fallido; no aceptación formal de objetivo06",
+  "sourceSha": "25dee16855666ffad594e3b679ee84de5e9e93a4",
+  "base": "1b2213f3cd00a6784d4d11c2c0d87eb6a0e50664",
+  "tree": "e2c0a1e8058dd9c7cf1ea5835251fc901a227053",
+  "runId": "b1257778-d757-465c-bd1c-59492ab124e9",
+  "formalObjectiveAcceptance": false,
+  "mergeReady": false,
+  "counterpartCurrentResultsConsulted": false,
+  "findings": [
+    {
+      "id": "B-EDITOR-ACTUAL27-ROUTINE-FIELD",
+      "priority": "P2",
+      "acceptanceBlocking": true,
+      "title": "Las rutinas de QA carecen del campo obligatorio para aparecer en la consulta pública",
+      "primaryLocation": {
+        "path": "scripts/live-editor-qa-protocol.mjs",
+        "line": 67,
+        "additionalLine": 82
+      },
+      "relatedLocations": [
+        {
+          "path": "scripts/live-editor-qa-protocol.mjs",
+          "line": 546
+        },
+        {
+          "path": "scripts/live-editor-qa-protocol.mjs",
+          "line": 566
+        },
+        {
+          "path": "scripts/live-editor-qa.mjs",
+          "line": 784
+        },
+        {
+          "path": "js/app.js",
+          "line": 912
+        },
+        {
+          "path": "js/app.js",
+          "line": 1082
+        },
+        {
+          "path": "scripts/live-sync-qa-browser.mjs",
+          "line": 321
+        },
+        {
+          "path": "scripts/live-editor-qa.mjs",
+          "line": 339
+        },
+        {
+          "path": "scripts/live-editor-qa-browser.mjs",
+          "line": 46
+        }
+      ],
+      "facts": [
+        "Ambos documentos originales retenidos contienen sólo fields.exercises/name/qaEditorRun; no fields.createdAt. Sus metadatos createTime/updateTime no equivalen al campo de consulta.",
+        "Los cuerpos exactos de EditorApi.request reconstruidos sin red son iguales a esos fields originales. La creación está limitada al hash exacto de fixturePlan y no añade createdAt.",
+        "La consulta pública de rutinas usa orderBy(createdAt, asc). El contrato oficial de Firestore excluye documentos sin ese campo.",
+        "El helper field acepta el select sin comprobar que exista la opción solicitada ni que conserve el valor. En DOM local real del proyecto, asignar el ID ausente deja value vacío y Start deshabilitado.",
+        "Con los helpers originales y el modelo explícito de layout/listener de JSDOM se reproduce QA_TIMEOUT:keyboard-control-ready sin Input; con opción presente se producen los dos Input modelados.",
+        "A original falla 1/27 en esa fase y su traza no contiene ningún comando Input. B queda esperando al par. No se ha ejercitado aún el editor real en este ensayo."
+      ],
+      "confidence": {
+        "fixtureIncompatibleWithPublicQuery": "confirmado por fuente, documentos reales y contrato primario",
+        "localHelperFailureReproduced": "confirmado en Node/JSDOM, no Chrome ni Firebase",
+        "specificRunCausality": "inferencia fuerte consistente con toda la evidencia; falta snapshot del selector al timeout para atribución directa y no se excluyen problemas adicionales posteriores"
+      },
+      "requiredCorrection": [
+        "Crear las dos rutinas QA con un createdAt válido según el formato público, conservando los guards create-only y la identidad/hash inmutable del plan.",
+        "Antes de seleccionar/iniciar, esperar la opción exacta para el propietario actual y confirmar valor seleccionado mediante controles públicos; informar el estado de controles ante fallo. No forzar Start ni invocar manejadores privados.",
+        "Añadir regresiones de fixture/contrato y de opción ausente o carga tardía. El mock actual sólo ordena y retiene documentos sin campo (firebase-state.js:180), por lo que no prueba esta regla real.",
+        "Renovar SHA, gates, CI/CodeQL y ambas revisiones; ejecutar actual27 completo nuevo. Conservar este run como fallido y las fixtures mediante limpieza autorizada y guardada, sin resetear contadores/recibos."
+      ]
+    }
+  ],
+  "observations": {
+    "originalResults": {
+      "A": {
+        "status": "failed",
+        "phaseCount": 1,
+        "requiredPhases": 27,
+        "primaryError": "QA_TIMEOUT:keyboard-control-ready",
+        "phaseNames": [
+          "both-initial-owned-fixtures"
+        ],
+        "eventCount": 2449,
+        "rawSnapshotCount": 8,
+        "images": 0,
+        "nativeInputCommandCount": 0,
+        "browserCloseCommands": [
+          "2026-11-29T01:17:59.420Z"
+        ],
+        "cleanupErrors": [
+          {
+            "name": "owned-drafts-fenced-before-cleanup",
+            "error": "QA_PEER_FAILED:A-three-public-captures"
+          },
+          {
+            "name": "UUID-owned-session-public-delete",
+            "error": "EDITOR_QA_PEER_DRAFT_STATE_UNPROVEN"
+          },
+          {
+            "name": "UUID-routines-CAS-only",
+            "error": "EDITOR_QA_ROUTINE_STILL_REFERENCED"
+          },
+          {
+            "name": "peer-final-evidence",
+            "error": "QA_PEER_FAILED:final-private-evidence-ready"
+          }
+        ]
+      },
+      "B": {
+        "status": "failed",
+        "phaseCount": 2,
+        "requiredPhases": 27,
+        "primaryError": "QA_TIMEOUT:peer-A-three-public-captures-done",
+        "phaseNames": [
+          "both-initial-owned-fixtures",
+          "A-three-public-captures"
+        ],
+        "eventCount": 2026,
+        "rawSnapshotCount": 0,
+        "images": 0,
+        "nativeInputCommandCount": 0,
+        "browserCloseCommands": [
+          "2026-11-29T01:17:55.665Z"
+        ],
+        "cleanupErrors": [
+          {
+            "name": "peer-final-evidence",
+            "error": "QA_PEER_FAILED:final-private-evidence-ready"
+          }
+        ]
+      }
+    },
+    "resourceCleanup": "Ambas trazas registran Browser.close. Los errores finales originales son de coordinación/conservación de dominio; no registran errores de cierre de navegador, conexiones, perfil o servidor. No inspeccioné procesos/perfiles reales.",
+    "domainCleanup": "A conserva deliberadamente cuatro semillas y dos rutinas al no probar la barrera de drafts del par. No describir cleanupErrors como vacío. Readback original confirma cuatro documentos idénticos completos a seed-stored-authority y counter70; ninguna captura normal persistida.",
+    "backendPrerequisite": "La activación global previa está documentada por separado; este fallo ocurre después de preflight/fixtures y no demuestra defecto del marcador o las reglas.",
+    "priorCodeReadiness": "La auditoría de código previa y gates verdes no convierten este actual27 fallido en aceptación. Este hallazgo corresponde al protocolo/fixture de QA; no he reproducido una regresión de runtime del editor."
+  },
+  "criteria": {
+    "EDIT-01": {
+      "status": "NOT_ACCEPTED",
+      "reason": "No existe comparación real de edición aplicada; sólo fixture inicial."
+    },
+    "EDIT-02": {
+      "status": "NOT_ACCEPTED",
+      "reason": "Semillas originales conservadas no sustituyen edición real de variantes/unknown."
+    },
+    "EDIT-03": {
+      "status": "NOT_ACCEPTED",
+      "reason": "Offline/reconexión/reload de edición no alcanzados."
+    },
+    "EDIT-04": {
+      "status": "NOT_ACCEPTED",
+      "reason": "Carrera/conflicto/borrado de edición real no alcanzados."
+    },
+    "EDIT-05": {
+      "status": "NOT_ACCEPTED",
+      "reason": "No hay capturas ni edición para comparar superficies reales."
+    },
+    "EDIT-06": {
+      "status": "NOT_ACCEPTED",
+      "reason": "El recorrido real de teclado se bloquea antes del primer Input; ES/EN no completado."
+    },
+    "EDIT-07": {
+      "status": "NOT_ACCEPTED",
+      "reason": "Gates anteriores verdes conservados, pero actual27 requerido falló; requiere renovación con el nuevo SHA."
+    }
+  },
+  "independentChecks": [
+    "Verificados HEAD/tree exactos y WT propio limpio antes del análisis; sin cambios de fuente.",
+    "Lectura directa de ambos result/trace y readback retenido; ZIP B recalculado y sus cuatro entradas comparadas byte a byte con extracción.",
+    "Cuatro grupos de comprobaciones locales PASS: dos cuerpos/campos reales, reproducción de helper sin opción, control con opción y divergencia del mock.",
+    "Comparación canónica completa de cuatro documentos retenidos con las cuatro autoridades originales, incluyendo metadatos.",
+    "Revisión de ocho buffers Git fuente y de las rutas de selección/captura/cleanup; hashes incluidos en originals-analysis.json."
+  ],
+  "primarySource": {
+    "title": "Firebase: Order and limit data with Cloud Firestore — orderBy and existence",
+    "url": "https://firebase.google.com/docs/firestore/query-data/order-limit-data",
+    "claim": "Una consulta ordenada sólo devuelve documentos que contienen el campo de ordenación."
+  },
+  "limits": [
+    "Sin Chrome, tráfico/backend, credenciales, authstores, perfiles reales, escrituras remotas, limpiezas o fixes.",
+    "La prueba JSDOM modela layout y el pequeño listener de habilitación; no prueba navegador nativo, Firebase ni aceptación real.",
+    "El timeout local de 30 ms sólo acorta la prueba propia; no se cambió ningún gate/deadline de producto.",
+    "Las trazas originales omiten argumentos/resultados de evaluate y no contienen captura DOM/imagen del fallo; no atribuyo causalidad única con certeza absoluta.",
+    "No se reejecutaron full gates ni CI; sus resultados anteriores no se promueven a actual27 PASS.",
+    "No se afirma publicación v9, recorrido PWA, iOS ni aceptación de objetivo06."
+  ],
+  "artifacts": {
+    "analysis": {
+      "path": "C:\\tmp\\gym-acceptance-b-editor-failed-b1257778\\originals-analysis.json",
+      "sha256": "bc0ed28f0dd761a39d78422045fed5bc01af8aef322fed3b871461ee90597623"
+    },
+    "probeResult": {
+      "path": "C:\\tmp\\gym-acceptance-b-editor-failed-b1257778\\probe-result.json",
+      "sha256": "e51c03bc444c16292f07b11ac8929cd29c80e2c191e7c8a183c937877a27dfb1"
+    },
+    "probeSource": {
+      "path": "C:\\tmp\\gym-acceptance-b-editor-failed-b1257778\\probe.mjs",
+      "sha256": "d4811a5d436c76311460f7373e8e7e4888fde5ea6537bb31ffb92ba2eca837c7"
+    },
+    "analysisSource": {
+      "path": "C:\\tmp\\gym-acceptance-b-editor-failed-b1257778\\analyze.py",
+      "sha256": "3a00f572257e51b3918929dadb9e7b3eea7266b7681c70a5a0e327d49e2cc599"
+    }
+  }
+}

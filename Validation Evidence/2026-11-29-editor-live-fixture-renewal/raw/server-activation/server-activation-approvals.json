@@ -1,0 +1,20 @@
+{
+  "sourceHead": "25dee16855666ffad594e3b679ee84de5e9e93a4",
+  "planSha256": "e2fe299b3d8d09e395a98c509ce82230a934de5cb86452846770611147aa4a59",
+  "bothApprovedScopedCreationOnly": true,
+  "formalFrontendApproval": false,
+  "approvals": [
+    {
+      "judge": "A",
+      "path": "server-activation-judge-a.json",
+      "sha256": "01bec2427041dcb746909bb4bc818645c461272e1d5f71fac7a1826ed7589be5"
+    },
+    {
+      "judge": "B",
+      "path": "server-activation-judge-b.json",
+      "sha256": "ce89b008e223bd9feb09bd60592ccdf34b1177b71f58715c1a4e65115e425ffc"
+    }
+  ],
+  "preconditionsRemainRequired": true,
+  "verifiedAt": "2026-11-29T01:11:49.722Z"
+}

@@ -1,0 +1,231 @@
+{
+  "scope": "real SDK/Firebase paired editor QA when explicitly enabled",
+  "live": true,
+  "sourceSha": "25dee16855666ffad594e3b679ee84de5e9e93a4",
+  "revision": "v2.8.9",
+  "role": "B",
+  "runId": "b1257778-d757-465c-bd1c-59492ab124e9",
+  "project": "gymm-178fb",
+  "platform": "linux",
+  "nodeVersion": "v22.23.5",
+  "timezone": "Europe/Paris",
+  "sourceAssetCount": 93,
+  "baseCalendarIso": "2026-12-25T12:00:00.000Z",
+  "currentCalendarIso": "2027-01-01T12:00:00.000Z",
+  "physicalPhone": false,
+  "installedPwa": false,
+  "startedAt": "2026-11-29T01:15:05.841Z",
+  "phases": [
+    {
+      "name": "both-initial-owned-fixtures",
+      "at": "2026-11-29T01:15:52.892Z",
+      "action": {
+        "owner": "primary",
+        "seededIds": [
+          "codex-live-editor-b1257778-d757-465c-bd1c-59492ab124e9-deleted",
+          "codex-live-editor-b1257778-d757-465c-bd1c-59492ab124e9-legacy-0",
+          "codex-live-editor-b1257778-d757-465c-bd1c-59492ab124e9-legacy-1",
+          "codex-live-editor-b1257778-d757-465c-bd1c-59492ab124e9-legacy-2"
+        ]
+      },
+      "ui": {
+        "owner": "primary",
+        "project": "gymm-178fb",
+        "online": true,
+        "clock": "2027-01-01T12:00:00.000Z",
+        "revision": "v2.8.9",
+        "controller": true,
+        "target": 2,
+        "visiblePending": 0,
+        "conflicts": 0,
+        "preferenceRevision": 56,
+        "weekRecords": {
+          "2026-11-30": {
+            "target": 6,
+            "revision": 17,
+            "operationId": "target-f8c7695e-0a10-4a29-a30d-31f4c27143b2",
+            "updatedAtIso": "2026-12-04T12:00:00.000Z",
+            "fingerprint": "[6,6,17,\"2026-12-04T12:00:00.000Z\"]"
+          },
+          "2026-12-14": {
+            "target": 2,
+            "revision": 15,
+            "operationId": "target-62f80a34-40a2-48e1-9eda-f298e117ee23",
+            "updatedAtIso": "2026-12-18T12:05:00.000Z",
+            "fingerprint": "[2,2,15,\"2026-12-18T12:05:00.000Z\"]"
+          },
+          "2026-12-07": {
+            "target": 6,
+            "revision": 18,
+            "operationId": "target-3c1e95c3-16b4-4fbc-9bc8-dd0bd22e950c",
+            "updatedAtIso": "2026-12-11T12:00:00.000Z",
+            "fingerprint": "[6,6,18,\"2026-12-11T12:00:00.000Z\"]"
+          },
+          "2026-11-23": {
+            "target": 6,
+            "revision": 3,
+            "operationId": "target-1c146be9-e491-45c0-a216-168d6c37cd69",
+            "updatedAtIso": "2026-11-27T12:00:00.000Z",
+            "fingerprint": "[6,6,3,\"2026-11-27T12:00:00.000Z\"]"
+          }
+        },
+        "queue": [],
+        "verified": true,
+        "staged": 0,
+        "unknown": 0,
+        "pendingAcks": 0,
+        "idbJournalRows": 2,
+        "idbJournalHash": "457c776f9b3c234590b46dc2e15cdf53010d9eafb198afb984a525ef8d1bf86b",
+        "monthCount": 4,
+        "weekly": "4/2",
+        "databases": [
+          "firebase-heartbeat-database",
+          "firebaseLocalStorageDb",
+          "gym-tracker-local-cache"
+        ]
+      },
+      "appTelemetry": {
+        "reads": 15,
+        "writes": 0,
+        "byLabel": {
+          "read:exerciseCache.buildFromHistory": {
+            "events": 1,
+            "documents": 4
+          },
+          "read:dashboard.dailyHubRevision": {
+            "events": 2,
+            "documents": 2
+          },
+          "read:dashboard.dailyHub": {
+            "events": 1,
+            "documents": 4
+          },
+          "read:sync.protocol.read": {
+            "events": 3,
+            "documents": 3
+          },
+          "read:sync.protocol.serverProof": {
+            "events": 1,
+            "documents": 1
+          },
+          "read:preferences.weeklyTarget.read": {
+            "events": 1,
+            "documents": 1
+          }
+        },
+        "sessionEvents": 2,
+        "sessionDocuments": 8,
+        "measurement": "application telemetry events/documents; not billing"
+      },
+      "qaVerificationReads": {
+        "requests": 1,
+        "documentsObserved": 1
+      },
+      "frozenHash": "5a214231ff78eff36203d352c84f942af5919a8837d320dbb4a9b4cb205bddae"
+    },
+    {
+      "name": "A-three-public-captures",
+      "at": "2026-11-29T01:15:55.157Z",
+      "action": {
+        "standby": true
+      },
+      "ui": {
+        "owner": "primary",
+        "project": "gymm-178fb",
+        "online": true,
+        "clock": "2027-01-01T12:00:00.000Z",
+        "revision": "v2.8.9",
+        "controller": true,
+        "target": 2,
+        "visiblePending": 0,
+        "conflicts": 0,
+        "preferenceRevision": 56,
+        "weekRecords": {
+          "2026-11-30": {
+            "target": 6,
+            "revision": 17,
+            "operationId": "target-f8c7695e-0a10-4a29-a30d-31f4c27143b2",
+            "updatedAtIso": "2026-12-04T12:00:00.000Z",
+            "fingerprint": "[6,6,17,\"2026-12-04T12:00:00.000Z\"]"
+          },
+          "2026-12-14": {
+            "target": 2,
+            "revision": 15,
+            "operationId": "target-62f80a34-40a2-48e1-9eda-f298e117ee23",
+            "updatedAtIso": "2026-12-18T12:05:00.000Z",
+            "fingerprint": "[2,2,15,\"2026-12-18T12:05:00.000Z\"]"
+          },
+          "2026-12-07": {
+            "target": 6,
+            "revision": 18,
+            "operationId": "target-3c1e95c3-16b4-4fbc-9bc8-dd0bd22e950c",
+            "updatedAtIso": "2026-12-11T12:00:00.000Z",
+            "fingerprint": "[6,6,18,\"2026-12-11T12:00:00.000Z\"]"
+          },
+          "2026-11-23": {
+            "target": 6,
+            "revision": 3,
+            "operationId": "target-1c146be9-e491-45c0-a216-168d6c37cd69",
+            "updatedAtIso": "2026-11-27T12:00:00.000Z",
+            "fingerprint": "[6,6,3,\"2026-11-27T12:00:00.000Z\"]"
+          }
+        },
+        "queue": [],
+        "verified": true,
+        "staged": 0,
+        "unknown": 0,
+        "pendingAcks": 0,
+        "idbJournalRows": 2,
+        "idbJournalHash": "457c776f9b3c234590b46dc2e15cdf53010d9eafb198afb984a525ef8d1bf86b",
+        "monthCount": 4,
+        "weekly": "4/2",
+        "databases": [
+          "firebase-heartbeat-database",
+          "firebaseLocalStorageDb",
+          "gym-tracker-local-cache"
+        ]
+      },
+      "appTelemetry": {
+        "reads": 0,
+        "writes": 0,
+        "byLabel": {},
+        "sessionEvents": 0,
+        "sessionDocuments": 0,
+        "measurement": "application telemetry events/documents; not billing"
+      },
+      "qaVerificationReads": {
+        "requests": 1,
+        "documentsObserved": 1
+      },
+      "frozenHash": "5a214231ff78eff36203d352c84f942af5919a8837d320dbb4a9b4cb205bddae"
+    }
+  ],
+  "requiredPhases": 27,
+  "notes": [
+    "Unmodified Git asset graph; no SDK/import-map/HTML/request replacement.",
+    "Create-only marked legacy fixtures use canonical atomic create receipts; edits and session deletion use public UI.",
+    "Raw comparisons use actual server-returned Values, including documented timestamp normalization.",
+    "Application telemetry and QA verification reads are recorded separately; neither is a billing claim."
+  ],
+  "baseline": {
+    "count": 0,
+    "hash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "frozenHash": "5a214231ff78eff36203d352c84f942af5919a8837d320dbb4a9b4cb205bddae"
+  },
+  "browserVersion": "Chrome/158.0.8127.36",
+  "ownedProfileIdentity": "0e4b23b476377f8e15d5e647820f2d71b49898b88705dc1b3ccb112056da35ed",
+  "status": "failed",
+  "primaryError": "QA_TIMEOUT:peer-A-three-public-captures-done",
+  "cleanupErrors": [
+    {
+      "name": "peer-final-evidence",
+      "error": "QA_PEER_FAILED:final-private-evidence-ready"
+    }
+  ],
+  "phaseCount": 2,
+  "completedAt": "2026-11-29T01:17:56.003Z",
+  "qaVerificationTotals": {
+    "requests": 176,
+    "documentsObserved": 160
+  }
+}

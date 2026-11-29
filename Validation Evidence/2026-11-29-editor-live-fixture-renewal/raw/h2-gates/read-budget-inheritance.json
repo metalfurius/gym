@@ -1,0 +1,19 @@
+{
+  "head": "25dee16855666ffad594e3b679ee84de5e9e93a4",
+  "measuredCandidate": "b7fbe7bd0084e1e5a3348c6d9a77cf90c347e8a2",
+  "baseline": "1b2213f3cd00a6784d4d11c2c0d87eb6a0e50664",
+  "sourcePathsVerifiedIdentical": [
+    "js",
+    "index.html",
+    "tests/integration/daily-hub-read-measurement.test.js",
+    "tests/mocks",
+    "scripts/measure-daily-hub.mjs"
+  ],
+  "allLabelsAndPhaseCountersIdentical": true,
+  "fixtures": 5,
+  "phases": 40,
+  "weeklyCycles": "2→2",
+  "freshSessionReads": 0,
+  "scope": "Exact runtime/harness/mock equality; original actual measurement metadata retains b7 head. Controlled mock counts, not billing.",
+  "originalComparison": "predecessor-read-budget-parity.json"
+}

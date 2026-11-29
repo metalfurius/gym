@@ -1,0 +1,10 @@
+{
+  "immediateAbsenceReadObservedAt": "2026-11-29T01:11:55.694Z",
+  "clientUiClickStartedAt": "2026-11-29T01:12:15.687Z",
+  "serverCreateTime": "2026-11-29T01:12:12.141384Z",
+  "serverUpdateTime": "2026-11-29T01:12:12.141384Z",
+  "afterReadObservedAt": "2026-11-29T01:12:21.433Z",
+  "serverMinusClientUiMs": -3546,
+  "verification": "Fresh uncached absence GET, then approved Add-document UI, then raw exact document GET; createTime equals updateTime. Do not assume client/browser and Firestore wall clocks are synchronized.",
+  "discardedVerifierAssumption": "An initial local assertion required server createTime >= browser UI click wallclock; that assertion failed and was inapplicable across unsynchronized clocks. No backend data or returned timestamps were changed."
+}

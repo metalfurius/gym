@@ -1,0 +1,43 @@
+{
+  "kind": "Scoped server prerequisite only, not frontend/objective acceptance",
+  "sourceHead": "25dee16855666ffad594e3b679ee84de5e9e93a4",
+  "sourceTree": "e2c0a1e8058dd9c7cf1ea5835251fc901a227053",
+  "project": "gymm-178fb",
+  "deployedRulesSha256": "96c0f5bbbde95808b666c62586ad5caa507f3dfe7007c65d6d4c9f97de24c451",
+  "deployedRuleset": "projects/gymm-178fb/rulesets/000a8e44-8c4a-44f2-8c77-7eb222f7aee4",
+  "rulesReadback": "C:/tmp/gym-editor-backend-2026-11-29-current-readback.json",
+  "missingMarkerProof": "C:/tmp/gym-real-editor-b1257778-d757-465c-bd1c-59492ab124e9/editor-marker-before.json",
+  "missingMarkerProofSha256": "17b220536b6920172930e2ac6a9e44c29a7e8d7a67aaf782a307059e9a7af672",
+  "operation": {
+    "service": "Firebase Console public Firestore Data UI in own background target of user-authorized Chrome",
+    "method": "create document only",
+    "document": "projects/gymm-178fb/databases/(default)/documents/runtime_config/saved_edit_protocol",
+    "data": {
+      "version": {
+        "integerValue": "1"
+      },
+      "epoch": {
+        "stringValue": "gym-saved-edit-v1"
+      }
+    }
+  },
+  "preconditions": [
+    "Two independent GPT-6.1-Sol/xhigh approvals of this exact immutable activation plan and current H2 server contract before creation",
+    "Own fresh successful Rules API source readback still matches approved96 and exact deployment release",
+    "Fresh point-read still proves marker absent immediately before creation; if any document exists, do not overwrite it",
+    "Fixed project/document/two exact fields only; authenticated owner Console public UI; no credential/token/auth-store extraction"
+  ],
+  "verification": [
+    "Read actual raw created marker using designated synthetic owner: exact version integer1/epoch and only two fields, preserve server create/update times",
+    "Verify deployed Rules API source remains96; no rules deployment",
+    "Retain read-only before and actual after JSON plus owned-target close proof, no headers/tokens",
+    "No user-domain writes, policies/counter/receipt/head/outcome resets, existing workout edits or deleted data"
+  ],
+  "limits": [
+    "Actual27 has not started; no role claims or fixtures exist for prepared UUID",
+    "Published frontend remainsv2.8.8; finalH2 source needs real27 and both final same-SHA approvals before normal merge",
+    "Global marker enables only existing reviewed rules/editor protocol; it does not replace or weaken rules"
+  ],
+  "authorization": "User /goal complete all roadmap through publication without manual user steps; existing Chrome backend access explicitly provided",
+  "preparedAt": "2026-11-29T01:07:09.051Z"
+}

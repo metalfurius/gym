@@ -1,0 +1,52 @@
+{
+  "status": "passed",
+  "scope": "Scoped server marker creation only; no frontend acceptance",
+  "sourceHead": "25dee16855666ffad594e3b679ee84de5e9e93a4",
+  "planSha256": "e2fe299b3d8d09e395a98c509ce82230a934de5cb86452846770611147aa4a59",
+  "bothScopedApprovals": true,
+  "markerAbsentImmediatelyBefore": true,
+  "markerAfter": {
+    "name": "projects/gymm-178fb/databases/(default)/documents/runtime_config/saved_edit_protocol",
+    "fields": {
+      "epoch": {
+        "stringValue": "gym-saved-edit-v1"
+      },
+      "version": {
+        "integerValue": "1"
+      }
+    },
+    "createTime": "2026-11-29T01:12:12.141384Z",
+    "updateTime": "2026-11-29T01:12:12.141384Z"
+  },
+  "onlyTwoFields": true,
+  "createTimeEqualsUpdateTime": true,
+  "write": "One approved Add-document public UI save, fresh point-read absent; no overwrite",
+  "rulesetReference": "projects/gymm-178fb/rulesets/000a8e44-8c4a-44f2-8c77-7eb222f7aee4",
+  "rulesetReferenceSource": "Successful current release response plus captured named ruleset response URL path; Console partial source response omits name",
+  "rulesSha256Unchanged": "96c0f5bbbde95808b666c62586ad5caa507f3dfe7007c65d6d4c9f97de24c451",
+  "rulesSourceBytes": 12878,
+  "rulesReadbackBefore": "rules-before-marker.json",
+  "rulesReadbackAfterAt": "2026-11-29T01:14:35.465Z",
+  "sourceResponseMetadata": {
+    "sessionId": "D351C93F1B7211F108BB8E0505189139",
+    "requestId": "11848.966",
+    "path": "/v1/projects/gymm-178fb/rulesets/000a8e44-8c4a-44f2-8c77-7eb222f7aee4",
+    "status": 200,
+    "timestamp": 44441.335751
+  },
+  "releaseResponseMetadata": {
+    "sessionId": "D351C93F1B7211F108BB8E0505189139",
+    "requestId": "11848.962",
+    "path": "/v1/projects/gymm-178fb/releases/cloud.firestore",
+    "status": 200,
+    "timestamp": 44440.401461
+  },
+  "verifierCorrections": [
+    "Browser/client and Firestore timestamps are retained separately; no clock synchronization assumed",
+    "Console fields-masked ruleset body omits name; binding uses exact captured response path/current release plus approved content digest, not an invented response property"
+  ],
+  "domainWrites": "None; only global editor marker created",
+  "ownedConsoleTargetClosed": true,
+  "userChromeLeftOpen": true,
+  "actual27Started": false
+}

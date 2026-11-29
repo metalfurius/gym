@@ -48,6 +48,21 @@ export const set = (raw, index = 0, position = 0) =>
     exercise(raw, index).sets.arrayValue.values[position].mapValue.fields;
 export const sameRaw = (left, right) => hash(left) === hash(right);
 
+export function verifyRoutineSeed(document, expected, expectedName) {
+    assert(expected.createdAt instanceof Date && Number.isFinite(expected.createdAt.getTime()), 'EDITOR_QA_ROUTINE_TIMESTAMP_REQUIRED');
+    assert.equal(document?.name, expectedName, 'EDITOR_QA_ROUTINE_OWNER_ID_MISMATCH');
+    const stamp = document?.fields?.createdAt?.timestampValue;
+    validateBackupTimestamp(stamp);
+    assert.deepEqual(Object.keys(document.fields.createdAt), ['timestampValue'], 'EDITOR_QA_ROUTINE_TIMESTAMP_TYPE');
+    assert(stamp.endsWith('Z'), 'EDITOR_QA_ROUTINE_TIMESTAMP_UTC_REQUIRED');
+    const fraction = (stamp.split('.')[1] || '').replace('Z', '');
+    assert.equal(BigInt(fraction.padEnd(9, '0')) % 1000000n, 0n, 'EDITOR_QA_ROUTINE_TIMESTAMP_PRECISION');
+    assert.equal(Date.parse(stamp), expected.createdAt.getTime(), 'EDITOR_QA_ROUTINE_TIMESTAMP_CHANGED');
+    const fields = encode(expected).mapValue.fields;
+    assert.equal(hash({ ...document.fields, createdAt: fields.createdAt }), hash(fields), 'EDITOR_QA_ROUTINE_FIELDS_CHANGED');
+    return { rawHash: hash(safeRaw(document)), requestedCreatedAt: expected.createdAt.toISOString(), storedCreatedAt: stamp };
+}
+
 export function fixturePlan(runId, calendar) {
     assert(UUID.test(runId), 'EDITOR_QA_UUID_REQUIRED');
     const routineId = `codex-live-editor-${runId}`;
@@ -65,6 +80,7 @@ export function fixturePlan(runId, calendar) {
         bodyName,
         pressName,
         routine: {
+            createdAt: new Date(calendar.baseCalendarIso),
             name: `Codex Editor QA ${runId}`,
             exercises: [
                 {
@@ -80,6 +96,7 @@ export function fixturePlan(runId, calendar) {
             qaEditorRun: runId,
         },
         suggestionRoutine: {
+            createdAt: new Date(calendar.baseCalendarIso),
             name: `Codex Editor Body ${runId}`,
             exercises: [
                 {
@@ -556,6 +573,8 @@ export class EditorApi extends QaFirebase {
                     ? method === 'PATCH'
                     : method === 'PATCH'
                         ? query['currentDocument.exists'] === 'false' && hash(data) === hash(routineData)
+                            && data.createdAt instanceof Date && Number.isFinite(data.createdAt.getTime())
+                            && data.createdAt.getTime() === routineData.createdAt.getTime()
                         : !!query['currentDocument.updateTime'],
                 'EDITOR_QA_CREATE_ONLY_OR_CAS_REQUIRED'
             );

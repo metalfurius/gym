@@ -1,0 +1,1139 @@
+{
+  "schemaVersion": 1,
+  "kind": "independent-objective06-phase1-renewed-code-audit",
+  "verdict": "CODE_AUDIT_READY",
+  "formalApproval": false,
+  "objectiveComplete": false,
+  "reviewer": "acceptance_judge_b",
+  "model": "GPT-6.1-Sol",
+  "reasoningEffort": "xhigh",
+  "head": "25dee16855666ffad594e3b679ee84de5e9e93a4",
+  "base": "1b2213f3cd00a6784d4d11c2c0d87eb6a0e50664",
+  "tree": "e2c0a1e8058dd9c7cf1ea5835251fc901a227053",
+  "sealedAt": "2026-11-29T01:05:05.063891+00:00",
+  "currentCounterpartFindingsOrVerdictRead": false,
+  "productAuthored": false,
+  "ownWorktree": "C:\\tmp\\gym-acceptance-b-25dee16",
+  "sourceClean": true,
+  "scope": "Complete objective06 B..H review, renewing predecessor full audit by exact runtime/source equality plus complete26path validation delta. No final acceptance until actual27 and final evidence are evaluated independently.",
+  "findings": [],
+  "blockingCodeFindings": [],
+  "resolvedPredecessorFindings": [
+    {
+      "id": "B-B7-DOC01",
+      "result": "RESOLVED",
+      "evidence": "Both historical links now resolve to inert exact42dREADME bytes; old SHA/path/hash checked against Git. Missing referenced historical logs are expressly outside current tree."
+    },
+    {
+      "id": "B-B7-DOC02",
+      "result": "RESOLVED",
+      "evidence": "Current contract/integration status separated from historical starting point and superseded dependency/rebase descriptions."
+    },
+    {
+      "id": "CodeQL56..61",
+      "result": "FIXED_BY_CODE_WITHOUT_DISMISSAL",
+      "evidence": "Scoped JS literal encoder reviewed; nine independent VM/JSON cases pass onH. All six currentPRinstances fixed/dismissed_at null; own API current analysis2270014040 has0results on exactB/H merge/tree."
+    }
+  ],
+  "criteria": [
+    {
+      "id": "EDIT-01",
+      "sourceReview": "READY",
+      "fullAcceptance": "PENDING_ACTUAL27",
+      "assessment": "Allowed text/numeric/recorded-duration paths reuse strict capture parsers. Raw document ID/date/owner/routine context immutable;atomic CAS four-write session/counter/head/receipt. Tests preserve membership and reject fractional reps/invalid inputs."
+    },
+    {
+      "id": "EDIT-02",
+      "sourceReview": "READY",
+      "fullAcceptance": "PENDING_ACTUAL27",
+      "assessment": "Raw baseline/patch/wire retain unknown/legacy/variant fields, exact int64/-0/special typed values and aliases. Explicit measured seconds do not mutate goals or ambiguous durations. Display projections never become write/copy source."
+    },
+    {
+      "id": "EDIT-03",
+      "sourceReview": "READY",
+      "fullAcceptance": "PENDING_ACTUAL27",
+      "assessment": "Edit payload/operation identity is immutable and durable before queued success. All errors retain session.edit. Fresh owner/invocation-bound NoCommit proof cleans only current five tickets. Same-session different op cannot settle older unknown;exact immutable receipt is required. Own mixed409→applied503/recovery,reusedError andtoken-timeout invariants pass."
+    },
+    {
+      "id": "EDIT-04",
+      "sourceReview": "READY",
+      "fullAcceptance": "PENDING_ACTUAL27",
+      "assessment": "Concurrent update/delete generates immutable terminal receipt without recreation;retains local draft/copy. Explicit online review fences oldIDs before replacement/discard,freshbaseline/opID andpredecessor chain preserve unrelated changes. Two-client real conflict/delete evidence remains required."
+    },
+    {
+      "id": "EDIT-05",
+      "sourceReview": "READY",
+      "fullAcceptance": "PENDING_ACTUAL27",
+      "assessment": "Owner overlays replace existing displayed IDs and remain marked;counts/dates/week membership persist. History/detail,Progress metrics,suggestions,calendar/Hub refresh through common publication. Pending edits block outcome finalization. Guarded idle repair includes retained edit while preserving online/verified/idle/no-unknown gates.40phase predecessor measurement matchesbase;all measured source/harness/mock/runner bytes inherited unchanged intoH."
+    },
+    {
+      "id": "EDIT-06",
+      "sourceReview": "READY",
+      "fullAcceptance": "PENDING_ACTUAL27",
+      "assessment": "ES/EN validation/status/errors,focus,Escape/keep/discard,branch selection and rawcopy inspected and tested. Own actual Chromium editor and newdriver controls pass;clipboard marker ownership and fresh profile cleanup retained. Synthetic native scope is not actual Firebase/device evidence."
+    },
+    {
+      "id": "EDIT-07",
+      "sourceReview": "READY",
+      "fullAcceptance": "PENDING_ACTUAL27_AND_FINAL_PACKET",
+      "assessment": "Own258tests/21suites plus editor±/driver±/release93;root19terminalPASS1677/115/85.37%;16requiredSUCCESSexactH andCQL0. Immutable capture/NoCommit/unknown fences/routine selection and accepted backup/Hub foundations preserve their contracts."
+    }
+  ],
+  "ownChecks": {
+    "npmCi": "Fresh own WT npmci exit0; no dependency/source edits.",
+    "focused": {
+      "suites": 21,
+      "tests": 258,
+      "failed": 0,
+      "skipped": 0
+    },
+    "sourceVerification": {
+      "checks": 139,
+      "passed": 139,
+      "failed": 0,
+      "BtoHSourcePaths": 123,
+      "cachedAssetsIdenticalToB7": 93,
+      "rulesHash": "96c0f5bbbde95808b666c62586ad5caa507f3dfe7007c65d6d4c9f97de24c451",
+      "privateAllocator": "Exact8da62Git bytes;retainedFD/private-output semantics unchanged."
+    },
+    "predecessorAudit": {
+      "path": "C:/tmp/gym-acceptance-b-b7fbe7b-results/phase1-review.json",
+      "sha256": "45267f9b9a57db77a1f797a983bd07b745e9288686cd88a34ac36b2547a28650",
+      "verdict": "REQUEST_CHANGES remains historical;not relabelled PASS"
+    },
+    "native": {
+      "browser": "Chrome/158.0.8127.36",
+      "receipt": "C:/tmp/gym-real-sync-runtime-3b4f76bc-fe25-4949-84be-548d8523728b/browser-install.json",
+      "newOwnedProfiles": true,
+      "editorPositiveExit": 0,
+      "editorNegativeCheckerExit": 0,
+      "editorNegativeChildExit": 1,
+      "driverPositiveExit": 0,
+      "driverNegativeExit": 1,
+      "negativeReasons": "Unknown raw-field corruption and native copied-raw mismatch, respectively. Genuine runner failures retained.",
+      "driverCleanupErrors": [],
+      "lateStdoutCleanupChecked": true,
+      "allOwnBrowsersServersProfilesClosed": true,
+      "exclusiveNativeSlotReleased": true,
+      "liveFirebase": false
+    },
+    "release": "Own93asset/two-buildv2.8.9→v2.8.10 PASS;diff-check B..H PASS.",
+    "visual": "Own native editor online-es screenshot inspected;recorded measurement and untouched goal labels distinct."
+  },
+  "prerequisitesVerified": {
+    "root19": {
+      "head": "25dee16855666ffad594e3b679ee84de5e9e93a4",
+      "status": "passed",
+      "terminalExit": 0,
+      "suites": 115,
+      "tests": 1677,
+      "statements": 85.37
+    },
+    "requiredChecks": [
+      {
+        "name": "Analyze (javascript)",
+        "id": 141176949834,
+        "head": "25dee16855666ffad594e3b679ee84de5e9e93a4",
+        "conclusion": "success"
+      },
+      {
+        "name": "Auto-label PR",
+        "id": 141176949920,
+        "head": "25dee16855666ffad594e3b679ee84de5e9e93a4",
+        "conclusion": "success"
+      },
+      {
+        "name": "Check and Request Tests",
+        "id": 141176950022,
+        "head": "25dee16855666ffad594e3b679ee84de5e9e93a4",
+        "conclusion": "success"
+      },
+      {
+        "name": "CodeQL",
+        "id": 141177260671,
+        "head": "25dee16855666ffad594e3b679ee84de5e9e93a4",
+        "conclusion": "success"
+      },
+      {
+        "name": "ESLint",
+        "id": 141176950019,
+        "head": "25dee16855666ffad594e3b679ee84de5e9e93a4",
+        "conclusion": "success"
+      },
+      {
+        "name": "Prettier Format Check",
+        "id": 141176950199,
+        "head": "25dee16855666ffad594e3b679ee84de5e9e93a4",
+        "conclusion": "success"
+      },
+      {
+        "name": "Run Tests",
+        "id": 141176950177,
+        "head": "25dee16855666ffad594e3b679ee84de5e9e93a4",
+        "conclusion": "success"
+      },
+      {
+        "name": "Browser / ubuntu-24.04 / upgrade-firefox",
+        "id": 141176951569,
+        "head": "25dee16855666ffad594e3b679ee84de5e9e93a4",
+        "conclusion": "success"
+      },
+      {
+        "name": "Browser / ubuntu-24.04 / numeric-firefox",
+        "id": 141176951395,
+        "head": "25dee16855666ffad594e3b679ee84de5e9e93a4",
+        "conclusion": "success"
+      },
+      {
+        "name": "Browser / ubuntu-24.04 / numeric-chromium",
+        "id": 141176951562,
+        "head": "25dee16855666ffad594e3b679ee84de5e9e93a4",
+        "conclusion": "success"
+      },
+      {
+        "name": "Browser / ubuntu-24.04 / counting-chromium",
+        "id": 141176951588,
+        "head": "25dee16855666ffad594e3b679ee84de5e9e93a4",
+        "conclusion": "success"
+      },
+      {
+        "name": "Browser / windows-2025 / upgrade-firefox",
+        "id": 141176951537,
+        "head": "25dee16855666ffad594e3b679ee84de5e9e93a4",
+        "conclusion": "success"
+      },
+      {
+        "name": "Browser / windows-2025 / numeric-firefox",
+        "id": 141176951565,
+        "head": "25dee16855666ffad594e3b679ee84de5e9e93a4",
+        "conclusion": "success"
+      },
+      {
+        "name": "Browser / windows-2025 / numeric-chromium",
+        "id": 141176951581,
+        "head": "25dee16855666ffad594e3b679ee84de5e9e93a4",
+        "conclusion": "success"
+      },
+      {
+        "name": "Browser / windows-2025 / counting-chromium",
+        "id": 141176951570,
+        "head": "25dee16855666ffad594e3b679ee84de5e9e93a4",
+        "conclusion": "success"
+      },
+      {
+        "name": "Firestore rules emulator",
+        "id": 141176950305,
+        "head": "25dee16855666ffad594e3b679ee84de5e9e93a4",
+        "conclusion": "success"
+      }
+    ],
+    "codeql": {
+      "analysis": 2270014040,
+      "commit": "b1a4f0641ea5c80f9a8ad60163b564c83d72971a",
+      "parents": [
+        "1b2213f3cd00a6784d4d11c2c0d87eb6a0e50664",
+        "25dee16855666ffad594e3b679ee84de5e9e93a4"
+      ],
+      "tree": "e2c0a1e8058dd9c7cf1ea5835251fc901a227053",
+      "results": 0,
+      "openPRAlerts": 0,
+      "alerts56through61": "PRfixed,no dismissal"
+    },
+    "readBudget": "Original b7-vs1b measured-mock5fixtures40phases all counters/labels identical,weekly2→2,fresh0. Exact-source inheritance toH verified;not a fabricated newH2 measured run or billing claim.",
+    "backend": "Readonly original Rules API source/body hashes checked in predecessor, exactsame rules12878LF/96c0 inherited intoH;server marker and real edit outcomes must be observed by actual27. No deployment/write by reviewer."
+  },
+  "actual27": {
+    "status": "NOT_RUN",
+    "accepted": false,
+    "requiredNext": "Same frozenH WindowsA/UbuntuB realSDK/auth/Firestore27phases with original artifacts,digests,raw before/after,receipts,counters,surfaces,ownership,cleanup andfinalCI for separate independent phase2."
+  },
+  "limits": [
+    "CODE_AUDIT_READY is not APPROVE and does not close EDIT-01..07.",
+    "No realbackend/account traffic,writes,resets,credentials/auth stores,retainedPWA/userChrome or sourcefixes by this reviewer.",
+    "Native editor uses SDK/HTTP fixtures;native driver is a component fixture. Neither substitutes for actual27.",
+    "No physicaliOS,OS-installedPWA,production publication,real forced lostACK or billing result inferred.",
+    "Reviewed source/base/generated files must stay frozen;any new source invalidates this readiness.",
+    "Current counterpart evaluation was not consulted;only predecessor facts consolidated byroot were used."
+  ],
+  "sourceFingerprint": [
+    {
+      "path": ".gitattributes",
+      "bytes": 10686,
+      "sha256": "dfffe6fd7d448524c49ab99174db36730d60b5dd1b0526050d272cfe2ccdf214"
+    },
+    {
+      "path": ".github/workflows/browser-gates.yml",
+      "bytes": 12913,
+      "sha256": "45e3ca409a1d4fc39415f39d2adeb529c10ad9606dc2e1f6cced405db8c4ddbc"
+    },
+    {
+      "path": ".github/workflows/test.yml",
+      "bytes": 5345,
+      "sha256": "c16c36884b29c024468727ed6ca795e86f6ce090d6949546b1b8758d8e0daef2"
+    },
+    {
+      "path": "Validation Evidence/2026-11-28-live-editor-qa-authoring/.gitattributes",
+      "bytes": 30,
+      "sha256": "0f845756c7d846a35eb8265450948b173ac714c47475d014926ad93fa30cf8cb"
+    },
+    {
+      "path": "Validation Evidence/2026-11-28-live-editor-qa-authoring/README.md",
+      "bytes": 4099,
+      "sha256": "b336c9174ad62f3fcee17a758737a8d4668fe38ca1b2f36d091adf1d86974633"
+    },
+    {
+      "path": "Validation Evidence/2026-11-28-live-editor-qa-authoring/evidence.json",
+      "bytes": 6993,
+      "sha256": "05fb5533609be843bc351ba8ef2a14563f5cc6f858f2c0df3d20706b1e92ad62"
+    },
+    {
+      "path": "Validation Evidence/2026-11-28-live-editor-qa-authoring/log-manifest.json",
+      "bytes": 19989,
+      "sha256": "8c3df7d27f86bc899f7ff2adc1d8c3bb97e6740d0c5894b65e2c01b207f9d366"
+    },
+    {
+      "path": "Validation Evidence/2026-11-28-live-editor-qa-authoring/logs/tmp-editor-allocator-canonical-focused.txt",
+      "bytes": 4921,
+      "sha256": "828f0e9f244b4a8cc7552a6b15e518c3f8ad506874d0b20b182472cabf16ca16"
+    },
+    {
+      "path": "Validation Evidence/2026-11-28-live-editor-qa-authoring/logs/tmp-editor-final-full-coverage.txt",
+      "bytes": 14206,
+      "sha256": "998efe2a2ef5d6339b224147a5dfe099f8e7fb47507729fb36321852859693ec"
+    },
+    {
+      "path": "Validation Evidence/2026-11-28-live-editor-qa-authoring/logs/tmp-editor-final-lint.txt",
+      "bytes": 69,
+      "sha256": "c6b3446a873ec29d25179c417bf533683d776b14fa87ff68b770bcfa3112a94b"
+    },
+    {
+      "path": "Validation Evidence/2026-11-28-live-editor-qa-authoring/logs/tmp-editor-final-no-skips.txt",
+      "bytes": 126,
+      "sha256": "ad3610f3461b3abebdd85bd73539540a508f4d493db8a966eb9391445d8c897b"
+    },
+    {
+      "path": "Validation Evidence/2026-11-28-live-editor-qa-authoring/logs/tmp-editor-final-release.txt",
+      "bytes": 211,
+      "sha256": "3f9c3b1a4e621353409ca69cdf055666b6df53e7a1d02f7366a0bb8ec3679380"
+    },
+    {
+      "path": "Validation Evidence/2026-11-28-live-editor-qa-authoring/logs/tmp-editor-freeze-focused.txt",
+      "bytes": 1055,
+      "sha256": "b5c5ee16a6d4099968b7363c25faa6e026ebaac9b77901644dfd0c543e3c5795"
+    },
+    {
+      "path": "Validation Evidence/2026-11-28-live-editor-qa-authoring/logs/tmp-editor-handoff-focused.txt",
+      "bytes": 1071,
+      "sha256": "a3cb5d1b960f5d8e4e588fc5000f993144ffcebf848168361bf0fbcb1d6ef161"
+    },
+    {
+      "path": "Validation Evidence/2026-11-28-live-editor-qa-authoring/logs/tmp-editor-handoff-lint.txt",
+      "bytes": 69,
+      "sha256": "c6b3446a873ec29d25179c417bf533683d776b14fa87ff68b770bcfa3112a94b"
+    },
+    {
+      "path": "Validation Evidence/2026-11-28-live-editor-qa-authoring/logs/tmp-editor-native-final-negative.txt",
+      "bytes": 352,
+      "sha256": "f8ef169ce0963cb13be9339dfff9543a4c5f3463ca1904060f23e0af8c42c836"
+    },
+    {
+      "path": "Validation Evidence/2026-11-28-live-editor-qa-authoring/logs/tmp-editor-native-final-positive.txt",
+      "bytes": 156,
+      "sha256": "125e1a27296dbfc4bd4b6faf19bdfb9f0fedaf94ffb01c5c56bc0b9ef76f6385"
+    },
+    {
+      "path": "Validation Evidence/2026-11-28-live-editor-qa-authoring/logs/tmp-editor-postcommit-full-coverage.txt",
+      "bytes": 14188,
+      "sha256": "1b810101688a3da130bd2746d2d61ab6db9e456086367855d4e2ae77eac2a068"
+    },
+    {
+      "path": "Validation Evidence/2026-11-28-live-editor-qa-authoring/logs/tmp-editor-postcommit-lint.txt",
+      "bytes": 69,
+      "sha256": "c6b3446a873ec29d25179c417bf533683d776b14fa87ff68b770bcfa3112a94b"
+    },
+    {
+      "path": "Validation Evidence/2026-11-28-live-editor-qa-authoring/logs/tmp-editor-postcommit-no-skips.txt",
+      "bytes": 126,
+      "sha256": "ad3610f3461b3abebdd85bd73539540a508f4d493db8a966eb9391445d8c897b"
+    },
+    {
+      "path": "Validation Evidence/2026-11-28-live-editor-qa-authoring/logs/tmp-editor-postcommit-release.txt",
+      "bytes": 211,
+      "sha256": "3f9c3b1a4e621353409ca69cdf055666b6df53e7a1d02f7366a0bb8ec3679380"
+    },
+    {
+      "path": "Validation Evidence/2026-11-28-live-editor-qa-authoring/logs/tmp-editor-postcommit-validate.txt",
+      "bytes": 154,
+      "sha256": "300c3d8a9cd13b6e0501b653d4930bf66f2cd8d543c3e1e06f7741133d9655d9"
+    },
+    {
+      "path": "Validation Evidence/2026-11-28-live-editor-qa-authoring/logs/tmp-live-editor-npm-ci.txt",
+      "bytes": 739,
+      "sha256": "24570a75db91aa21bb330b0398b9f6d99a55fd6a7dc81c8a2bbe8850cc454aa5"
+    },
+    {
+      "path": "Validation Evidence/2026-11-28-live-editor-qa-authoring/native-negative-result.json",
+      "bytes": 715,
+      "sha256": "4b066b5073770af3db08e5d259b5fe962fe9458625e0bca085bbad7fa0cc1348"
+    },
+    {
+      "path": "Validation Evidence/2026-11-28-live-editor-qa-authoring/native-negative-trace.json",
+      "bytes": 30313,
+      "sha256": "d5e63e1afafc30084ddfb866f2e27bcb186672f42cfce680f7d3479b986db95a"
+    },
+    {
+      "path": "Validation Evidence/2026-11-28-live-editor-qa-authoring/native-positive-result.json",
+      "bytes": 646,
+      "sha256": "b03daa38b19ed304877bde4a32cf6cda1118c4b90e59a3e7d04c6b948683f692"
+    },
+    {
+      "path": "Validation Evidence/2026-11-28-live-editor-qa-authoring/native-positive-trace.json",
+      "bytes": 99515,
+      "sha256": "eb29d0fe9d46d1e65e42ef22f2099157d8ebfbc0cc7b4e746a8b770f6e89114c"
+    },
+    {
+      "path": "Validation Evidence/2026-11-29-editor-current-integration/README.md",
+      "bytes": 1381,
+      "sha256": "10c460bfdb8f9e5cbd5ad16dd06d94c2e11c0edc31a80836e08746e371481b2c"
+    },
+    {
+      "path": "Validation Evidence/2026-11-29-editor-current-integration/backend-readback.json",
+      "bytes": 1089,
+      "sha256": "cd288f0c2797afe038899de6550565bba8ef3733dab27a1cd795c3158c714287"
+    },
+    {
+      "path": "Validation Evidence/2026-11-29-editor-current-integration/console-cleanup.json",
+      "bytes": 147,
+      "sha256": "8ddd46bc3d051698a72ad16c6e114beadca3bce1f27d2ece589b8033dcce1019"
+    },
+    {
+      "path": "Validation Evidence/2026-11-29-editor-current-integration/originals-manifest.json",
+      "bytes": 1793,
+      "sha256": "c6fc699022db340a936c0f422d07cc241b2788e2228f7d263545ab5896be4504"
+    },
+    {
+      "path": "Validation Evidence/2026-11-29-editor-current-integration/raw/coverage-summary.json",
+      "bytes": 20118,
+      "sha256": "ebc2873462fcb772461c9f05f824b0fcb1e5c378c5b2d273744237210567e198"
+    },
+    {
+      "path": "Validation Evidence/2026-11-29-editor-current-integration/raw/gym-editor-current-attempt-focused-first.txt",
+      "bytes": 847,
+      "sha256": "4980c884bb7b003b1fd29e342b7b2cc3eccaef9ee0fc5ff8074d68b39732f5dd"
+    },
+    {
+      "path": "Validation Evidence/2026-11-29-editor-current-integration/raw/gym-editor-current-full-first.txt",
+      "bytes": 131358,
+      "sha256": "1fb1cfb8bb79e64310cd62e6ec0c158e180bcddc75333dacff13b58af90ede29"
+    },
+    {
+      "path": "Validation Evidence/2026-11-29-editor-current-integration/raw/gym-editor-current-idle-first.txt",
+      "bytes": 3216,
+      "sha256": "515e4dab4fbce5aaf31f85966a32a9d00dda830c7185be544e4dcaeb7279ffb0"
+    },
+    {
+      "path": "Validation Evidence/2026-11-29-editor-current-integration/raw/gym-editor-current-idle-second.txt",
+      "bytes": 1045,
+      "sha256": "ef77903faa59a2c74c0341f0f7973b261886da2ab6be8fc444f00a02d2f2651c"
+    },
+    {
+      "path": "Validation Evidence/2026-11-29-editor-current-integration/raw/gym-editor-current-lint-first.txt",
+      "bytes": 74,
+      "sha256": "5781e5bca89dc89ce4b92a561b8b0927d60d96fd4835698e0ae2a9ceece520a3"
+    },
+    {
+      "path": "Validation Evidence/2026-11-29-editor-current-integration/raw/gym-editor-current-npm-ci-initial.txt",
+      "bytes": 755,
+      "sha256": "fd3d5023ec947c2c17ff61f1ed659e3a67869c2198fd952f5cd650189606324f"
+    },
+    {
+      "path": "Validation Evidence/2026-11-29-editor-current-integration/raw/junit.xml",
+      "bytes": 475250,
+      "sha256": "93a54287e7d2c3a13d870bee15040d12f22932d37980d36f0e80fe189f28fb78"
+    },
+    {
+      "path": "Validation Evidence/2026-11-29-editor-current-integration/raw/rules-release-response.json",
+      "bytes": 391,
+      "sha256": "629852d466b73ee6bf18f2076e776730087902fe622d82f463f0b234ad344d63"
+    },
+    {
+      "path": "Validation Evidence/2026-11-29-editor-current-integration/raw/rules-source-response.json",
+      "bytes": 13986,
+      "sha256": "a4b528ce4adb4d1d58c0d0beb128906463ca894898abfabf086692b3c6e8cdde"
+    },
+    {
+      "path": "Validation Evidence/2026-11-29-editor-validation-renewal/README.md",
+      "bytes": 2547,
+      "sha256": "03366756c25f7dbaa1ba40053e134c7b64c4f07e2992563ca51378f9e5cfea08"
+    },
+    {
+      "path": "Validation Evidence/2026-11-29-editor-validation-renewal/originals-manifest.json",
+      "bytes": 3240,
+      "sha256": "c926431b5ebb4b660418551479ed404b63500c7d56b88a7d69a8c5eeaec49846"
+    },
+    {
+      "path": "Validation Evidence/2026-11-29-editor-validation-renewal/raw/b7-codeql-analyses.json",
+      "bytes": 543,
+      "sha256": "b9281db4cc22774b4480f12740081c44fa14e9d633cfec2487c7965e5ca6067e"
+    },
+    {
+      "path": "Validation Evidence/2026-11-29-editor-validation-renewal/raw/b7-codeql-analysis.sarif.json",
+      "bytes": 582861,
+      "sha256": "f0715ea13842fec36b5844ab432e1bd885a7b96d700f1af948359cf420570d7f"
+    },
+    {
+      "path": "Validation Evidence/2026-11-29-editor-validation-renewal/raw/b7-codeql-six-alerts.json",
+      "bytes": 20092,
+      "sha256": "dac8acdc3842ee619bdbcc4e766ed37c6977344133266314d758941d347603b6"
+    },
+    {
+      "path": "Validation Evidence/2026-11-29-editor-validation-renewal/raw/b7-codeql-source-tree.json",
+      "bytes": 452,
+      "sha256": "e9e34ed246834fec02981c9005d9e53ead955e3908f0ed911c1ebf2ae49e05f7"
+    },
+    {
+      "path": "Validation Evidence/2026-11-29-editor-validation-renewal/raw/b7-full-coverage-summary.json",
+      "bytes": 20118,
+      "sha256": "ebc2873462fcb772461c9f05f824b0fcb1e5c378c5b2d273744237210567e198"
+    },
+    {
+      "path": "Validation Evidence/2026-11-29-editor-validation-renewal/raw/b7-full-junit.xml",
+      "bytes": 475210,
+      "sha256": "9db59b84f61c1d62cca5f1cbc3cd0306f3d3a4481810bf16b2f329034206fe4c"
+    },
+    {
+      "path": "Validation Evidence/2026-11-29-editor-validation-renewal/raw/b7-read-budget-parity.json",
+      "bytes": 2369,
+      "sha256": "c3e614ac8bf5eea1020271eaab09b2082e7dcefd1cdff1336f9638429c8a9a77"
+    },
+    {
+      "path": "Validation Evidence/2026-11-29-editor-validation-renewal/raw/b7-required16-success.json",
+      "bytes": 2538,
+      "sha256": "363b5f4c9e71c5fcd6b52759939d6e69da96e6e27b07ec6f9de1219a0c2382ac"
+    },
+    {
+      "path": "Validation Evidence/2026-11-29-editor-validation-renewal/raw/b7-root19-gate-state.json",
+      "bytes": 6036,
+      "sha256": "03f0661d065731be3cac7f0af868de488a3621047e3b7253ebec2a8b6b05724b"
+    },
+    {
+      "path": "Validation Evidence/2026-11-29-editor-validation-renewal/raw/historical-ac5-README.md.txt",
+      "bytes": 3968,
+      "sha256": "bf2760b16135e8810e15cae57ce7843b0d4c3c25fa1fe837af0288579a9233ea"
+    },
+    {
+      "path": "Validation Evidence/2026-11-29-editor-validation-renewal/raw/historical-stack9a-README.md.txt",
+      "bytes": 10122,
+      "sha256": "76428720a3217abc72843d6a0ccf92dc3debc7b6fbd123430eed566a5b192a9c"
+    },
+    {
+      "path": "Validation Evidence/2026-11-29-editor-validation-renewal/raw/literal-corrected-13-pass.txt",
+      "bytes": 692,
+      "sha256": "fb2caad48369ee4c6325b7b2addb8ac201de048f674e8227da0a5a870a97c8a7"
+    },
+    {
+      "path": "Validation Evidence/2026-11-29-editor-validation-renewal/raw/literal-initial-three-fail.txt",
+      "bytes": 3117,
+      "sha256": "0368cb6ca9e133662c78da19bf95b9f6a31cdf465b5d9ae7b192ca186d283c8f"
+    },
+    {
+      "path": "Validation Evidence/2026-11-29-editor-validation-renewal/raw/literal-native-negative-result.json",
+      "bytes": 715,
+      "sha256": "7f595d3f64efd1a3ae35d8b22a2c4c9f7ea4cc1e6906e1129ba989cae4db94a9"
+    },
+    {
+      "path": "Validation Evidence/2026-11-29-editor-validation-renewal/raw/literal-native-negative.txt",
+      "bytes": 300,
+      "sha256": "a320e200429f61b11161dd5d859856ae90d8fc4121a1a3488c2544f770b9cf27"
+    },
+    {
+      "path": "Validation Evidence/2026-11-29-editor-validation-renewal/raw/literal-native-positive-result.json",
+      "bytes": 646,
+      "sha256": "f36e4ba858a884508743d14440d56a95b37b30da3af7873ecdfb5919d6afc25e"
+    },
+    {
+      "path": "Validation Evidence/2026-11-29-editor-validation-renewal/raw/literal-native-positive.txt",
+      "bytes": 104,
+      "sha256": "dc1d21c46bd350dc3c6e994a4b3cbf0beea0efa0d5d9770dbf69ba2f7798dbe8"
+    },
+    {
+      "path": "css/components/saved-workout-editor.css",
+      "bytes": 2188,
+      "sha256": "46abea8ea6bc4b17c2b676f7163ad9916a78b146abf8e1535c8f3d781a23d57b"
+    },
+    {
+      "path": "docs/live-editor-qa-authoring-2026-11-28.md",
+      "bytes": 6100,
+      "sha256": "3a2aeec974e93cacc2084a18c1d950ad30fae7e63a8b2ca936345867e81d19bb"
+    },
+    {
+      "path": "docs/live-editor-qa.md",
+      "bytes": 15906,
+      "sha256": "571a822e639868f3786d30b7588c9059dcf607238ade56dcfb86cf1c7a0d2f66"
+    },
+    {
+      "path": "docs/roadmap/06-saved-workout-editing.md",
+      "bytes": 6829,
+      "sha256": "47cf3892add0a017477679ac594fbf7fbe94b0f9f76650b0e39474a2a62960d7"
+    },
+    {
+      "path": "docs/saved-workout-current-integration.md",
+      "bytes": 6167,
+      "sha256": "54dd8deaf02b36a68a6682ec40727b166c7887420f019eca6ac2a2e64784cec1"
+    },
+    {
+      "path": "docs/saved-workout-editing-contract.md",
+      "bytes": 14805,
+      "sha256": "ec924bb2de617dbb620331b4675eff456a06c9c24635ca9b77585286ac8bd6c1"
+    },
+    {
+      "path": "docs/saved-workout-editing-review-fixes.md",
+      "bytes": 5751,
+      "sha256": "63bf46e0060ea78ccdfcffe9a680765f956eced9eddeb956fce1e09149cca84c"
+    },
+    {
+      "path": "docs/saved-workout-editing-validation.md",
+      "bytes": 9656,
+      "sha256": "4a6391d869d2e2f096c2d432ed39234b1a051846236bc2330da9b5a70f8155bf"
+    },
+    {
+      "path": "firestore.rules",
+      "bytes": 12878,
+      "sha256": "96c0f5bbbde95808b666c62586ad5caa507f3dfe7007c65d6d4c9f97de24c451"
+    },
+    {
+      "path": "index.html",
+      "bytes": 36091,
+      "sha256": "a229bdd04c49d2779a79d5740abc1e3e362b273a050e662a0f826ae24093ca23"
+    },
+    {
+      "path": "js/app.js",
+      "bytes": 88880,
+      "sha256": "e36317919c750a9d3ab5227b63d448ea690fc782281745337e825daf78c66080"
+    },
+    {
+      "path": "js/exercise-cache.js",
+      "bytes": 26597,
+      "sha256": "9e36198d3eeb01f14a00783b28be5f897bc549143634986e4b768e32c2e7d2b7"
+    },
+    {
+      "path": "js/modules/history-manager.js",
+      "bytes": 13041,
+      "sha256": "121b54d8a1bad49211d581a2a91eabe64bb8e8e1fec62f4acd8810f6ce1ca0cf"
+    },
+    {
+      "path": "js/modules/saved-workout-application.js",
+      "bytes": 5035,
+      "sha256": "f5803b52eca37c0ace808f173b639765e9f59c3d49d36786ea4e7c1044147c33"
+    },
+    {
+      "path": "js/modules/saved-workout-editor.js",
+      "bytes": 22525,
+      "sha256": "b8ac4d95ad653fe6b544464d6598e2f02a7ff140349e2271e52fde73e7409b4f"
+    },
+    {
+      "path": "js/modules/saved-workout-translations.js",
+      "bytes": 7022,
+      "sha256": "949faa975e4bb83ddd527d4337e1f1a7f76e41afddad9980d7021281affd9a0a"
+    },
+    {
+      "path": "js/progress.js",
+      "bytes": 36805,
+      "sha256": "683ca8d37391013188fab82c24ad4ade18f5d8ef3bc133746796111cbedf1d9a"
+    },
+    {
+      "path": "js/ui.js",
+      "bytes": 71512,
+      "sha256": "32ea887880d96c612d5617bb5703efe858243b7b6605ff27148051c9888d8382"
+    },
+    {
+      "path": "js/utils/local-first-cache.js",
+      "bytes": 26300,
+      "sha256": "99d6cdbca79e6454d0da41d04f8735b1747ebb000896348f2b68ed5308be76a7"
+    },
+    {
+      "path": "js/utils/offline-manager.js",
+      "bytes": 40704,
+      "sha256": "44e842d11005b5fdb0094edcccf0b525fb3696059ac947d8fbe411007a6925a2"
+    },
+    {
+      "path": "js/utils/saved-workout-overlays.js",
+      "bytes": 2563,
+      "sha256": "60c560f7b78249968516f787c764a7260c2bd2e55ce33a91256e634859c94d44"
+    },
+    {
+      "path": "js/utils/saved-workout-patch.js",
+      "bytes": 9670,
+      "sha256": "76f353a48bf36e7a446d51683fa326e19aa129536334f8a98b98e3d8e2956a2f"
+    },
+    {
+      "path": "js/utils/saved-workout-repository.js",
+      "bytes": 19606,
+      "sha256": "07c65df7fb48e63db2081baede14889f02e97d2a751ee13fa7c25b937104e853"
+    },
+    {
+      "path": "js/utils/saved-workout-service.js",
+      "bytes": 12738,
+      "sha256": "36d5bb6f381698eac0c61208dfbfa66c96b4683d4c33b245054cd588a6754676"
+    },
+    {
+      "path": "js/utils/saved-workout-wire.js",
+      "bytes": 6362,
+      "sha256": "4cbee52f0652d7125b865dfbea91227c0c72fa1426627471810ac6bea157497e"
+    },
+    {
+      "path": "js/utils/session-store.js",
+      "bytes": 6391,
+      "sha256": "f5d1a936d1cc4e212319edec6b639cc3554d59a747b848b0d53f669ca6cb845f"
+    },
+    {
+      "path": "js/version-manager.js",
+      "bytes": 15696,
+      "sha256": "071666044a5fa9c04f340bd569bbded8dbd4ee4850f933b95f82b513ce6c4f04"
+    },
+    {
+      "path": "manifest.json",
+      "bytes": 685,
+      "sha256": "169a89730bb0b6c22427e98efdae59d4b8ad31baa8ea21ee5c647f688076f626"
+    },
+    {
+      "path": "package.json",
+      "bytes": 3965,
+      "sha256": "eee86e0d62c2e06b731c7dafcd2021b25cc86c5574316837f96460b4b0ad6045"
+    },
+    {
+      "path": "release.json",
+      "bytes": 9588,
+      "sha256": "89e8da233e04ee55bcb03112493c926804bb7595ef9359c2f9591380b7b45af8"
+    },
+    {
+      "path": "scripts/browser-live-editor-driver-smoke.mjs",
+      "bytes": 8464,
+      "sha256": "c44961de64bf61b5ce9740be7aa187a6e7e838a8af9449c766fe580c8feb8dad"
+    },
+    {
+      "path": "scripts/browser-saved-workout-smoke.mjs",
+      "bytes": 32906,
+      "sha256": "87d21f575980bf1b2794645795ea840f7fdb9ce18f3a0d88265c2fac71b0a4ce"
+    },
+    {
+      "path": "scripts/javascript-literal.mjs",
+      "bytes": 537,
+      "sha256": "fe6008bdbb27366f1a3174b58e3304773100b90eb0456e9061f4ef0c315539bc"
+    },
+    {
+      "path": "scripts/live-editor-qa-browser.mjs",
+      "bytes": 25931,
+      "sha256": "d4a0b13dee7f0bc9c4a83d5e513e2721533b02fafefbb0646a213c5d8720be0f"
+    },
+    {
+      "path": "scripts/live-editor-qa-protocol.mjs",
+      "bytes": 26939,
+      "sha256": "39d029328f28809a9b4a0a2694e2580096e7e0fd111d4d8450ec255530118b52"
+    },
+    {
+      "path": "scripts/live-editor-qa-scenarios.mjs",
+      "bytes": 3903,
+      "sha256": "afc4149967ff530aa57702b6a9df66cb80dce1fb149a07f1e07d277150d3be05"
+    },
+    {
+      "path": "scripts/live-editor-qa.mjs",
+      "bytes": 49623,
+      "sha256": "4fd837f6a068177a85575465820b051ff416f312ee33d3cbe93318840b8f5954"
+    },
+    {
+      "path": "sw.js",
+      "bytes": 11709,
+      "sha256": "dbbe8e445fdd9e3693268392f3e127434007a46327127f973a04d449ca1ab1fb"
+    },
+    {
+      "path": "tests/firestore/package-lock.json",
+      "bytes": 319951,
+      "sha256": "80f7c1facbaee4c77dde644019d66bd7662f7a084891ad626cbb86cf4531116c"
+    },
+    {
+      "path": "tests/firestore/package.json",
+      "bytes": 672,
+      "sha256": "3e6df8eaf87bf28497dd7de6e203cc8990aff6cb80cd2445ae067b4b467c60eb"
+    },
+    {
+      "path": "tests/firestore/saved-edit-rules.test.mjs",
+      "bytes": 17379,
+      "sha256": "3fd0adc3d72c77058dbb5fa72cb219c265d0571dcbc62e319db3bdac7a2a8902"
+    },
+    {
+      "path": "tests/firestore/sync-rules.test.mjs",
+      "bytes": 19976,
+      "sha256": "2ecaff25bc2de647cdd9f06e14467cbd8cc0ca1c595f3fb9849f2d2afc54a59d"
+    },
+    {
+      "path": "tests/fixtures/saved-workout-fixture.js",
+      "bytes": 4175,
+      "sha256": "4813cdbf4cd3d560646bdb6b68ba54869a3941ed4d05e9b7b0328bd0fb17685f"
+    },
+    {
+      "path": "tests/fixtures/saved-workout-rest-fixture.js",
+      "bytes": 6051,
+      "sha256": "0fffbb2e1264ed566a34cd3a41f31ede5144077fca7dc96f0934ef00e5491ad7"
+    },
+    {
+      "path": "tests/integration/app-daily-hub-snapshot.test.js",
+      "bytes": 17071,
+      "sha256": "ea960918c07fbebddaf412bb3c54dee63e8774c801ddc12bf65b81f6a4fe8f6e"
+    },
+    {
+      "path": "tests/integration/app-saved-workout-editing.test.js",
+      "bytes": 10658,
+      "sha256": "4e327e1ae8e678e820e761aab04592c4c149b7295f3e8f76169a3111671543d4"
+    },
+    {
+      "path": "tests/integration/app-sync-review-regressions.test.js",
+      "bytes": 20735,
+      "sha256": "292965bc9a93c584048c53b37e348d0ed8050df5ae372ca0ef1c6d9b64dd5f78"
+    },
+    {
+      "path": "tests/integration/app-sync-surfaces.test.js",
+      "bytes": 8813,
+      "sha256": "aa1a666ae14acc1fa7f4c25f5fe876cc9cb2b90fc456c5813ed32c9a5d624e5a"
+    },
+    {
+      "path": "tests/integration/saved-workout-legacy-surfaces.test.js",
+      "bytes": 8552,
+      "sha256": "c43a52a91166d4bc6df204c5a9dd03fdc34703d7e8524148624811ecabc23691"
+    },
+    {
+      "path": "tests/unit/history-manager.test.js",
+      "bytes": 16838,
+      "sha256": "416ec97ee0d2f613c8efd36d0559bd824929159efa9500374668e87ab3195add"
+    },
+    {
+      "path": "tests/unit/live-editor-qa-browser.test.js",
+      "bytes": 5916,
+      "sha256": "357a782040a78907f6bc8aeb6da3bb1fbd29ccc42a6b49a953aae4957d309365"
+    },
+    {
+      "path": "tests/unit/live-editor-qa.test.js",
+      "bytes": 32183,
+      "sha256": "f4e2b3817e0f878b1ac11c3c0c8f30addea3e5f298ccf1c0d44cf0d084bd5406"
+    },
+    {
+      "path": "tests/unit/live-sync-qa.test.js",
+      "bytes": 23754,
+      "sha256": "70443292c0ce8a22a170bdf57a238fb9ebd5ebe37bfa6ebc2329941665a36629"
+    },
+    {
+      "path": "tests/unit/local-first-cache.test.js",
+      "bytes": 14265,
+      "sha256": "7e286f066601224a5b7a13b57281b4fa59514410e19c4eebc571aad364cd9fe0"
+    },
+    {
+      "path": "tests/unit/progress-flow.test.js",
+      "bytes": 27127,
+      "sha256": "4b391877eba2ea38a122fdc6ee6532bf5b6a82c714be34ee7fab01acb924142d"
+    },
+    {
+      "path": "tests/unit/qa-javascript-literal.test.js",
+      "bytes": 1900,
+      "sha256": "cda075856a44cc1d725a9768721730d6f59f0d87fd815ecd49c00ba3f07f0a26"
+    },
+    {
+      "path": "tests/unit/saved-workout-attempt-fences.test.js",
+      "bytes": 9532,
+      "sha256": "a0dddfe6a79e58095d1a8b56d64b77a2840afe1849fde2e173ebf58d7c911119"
+    },
+    {
+      "path": "tests/unit/saved-workout-cache-recovery.test.js",
+      "bytes": 3278,
+      "sha256": "ae3b02f3604513ef1768e348f59607cf1353c0d3ae1ea3e7962e02788dca007a"
+    },
+    {
+      "path": "tests/unit/saved-workout-editor.test.js",
+      "bytes": 18798,
+      "sha256": "3631f34be693675f00c9b3ee6cbb4d83177ee51250b51e0ac2c28bf561b9bc96"
+    },
+    {
+      "path": "tests/unit/saved-workout-patch.test.js",
+      "bytes": 15665,
+      "sha256": "afb16bfed6e52ca78a9bd74bb18d3101afb63c0990ff30adf0d2e2a89fc1309c"
+    },
+    {
+      "path": "tests/unit/saved-workout-repository.test.js",
+      "bytes": 8768,
+      "sha256": "975d5e14becc6a9797a6b3c931f1c99ac68e8385186d8e010eb7c113a9d2464c"
+    },
+    {
+      "path": "tests/unit/saved-workout-service.test.js",
+      "bytes": 13430,
+      "sha256": "438d75e1bacb3d4021f6d765a4f45d3b9d04fd5c53fabcaed4a56e5bf1d27121"
+    },
+    {
+      "path": "tests/unit/saved-workout-wire.test.js",
+      "bytes": 5193,
+      "sha256": "653679a3d13dbb82ce247fae42c3b967b124cce348d16b8e6e65d0041d009500"
+    }
+  ],
+  "evidenceManifest": [
+    {
+      "path": "C:\\tmp\\gym-acceptance-b-25dee16-results\\acceptance-b-saved-edit-attempts.test.js.txt",
+      "bytes": 6367,
+      "sha256": "9a198505ceb8a2f2544096c291b3fa6ab3c714503cf66f00e35f32349b148ac9"
+    },
+    {
+      "path": "C:\\tmp\\gym-acceptance-b-25dee16-results\\alert-56-instances.json",
+      "bytes": 460,
+      "sha256": "abb8ac1b77fda0189f948d15bf6b8112f9141bfe044cacc68b50f2bf0771c8f2"
+    },
+    {
+      "path": "C:\\tmp\\gym-acceptance-b-25dee16-results\\alert-56-state.json",
+      "bytes": 71,
+      "sha256": "763cc6c7081643cb86db935cb431b76bc1cb6cee94fcaf19f284dab635c45eaa"
+    },
+    {
+      "path": "C:\\tmp\\gym-acceptance-b-25dee16-results\\alert-57-instances.json",
+      "bytes": 462,
+      "sha256": "2822e15659773073be3d0d55f6ef48faf3632358fdf5d2e0b6cdb8c35e7fc6be"
+    },
+    {
+      "path": "C:\\tmp\\gym-acceptance-b-25dee16-results\\alert-57-state.json",
+      "bytes": 71,
+      "sha256": "6e67da6d5dff873226e66bdc6f08f1de2315f7c43d0bc8db12280a075aa67456"
+    },
+    {
+      "path": "C:\\tmp\\gym-acceptance-b-25dee16-results\\alert-58-instances.json",
+      "bytes": 464,
+      "sha256": "f72838e0def501ecde7812f8519763cd782f56cba373b1a54db63638c83b3fda"
+    },
+    {
+      "path": "C:\\tmp\\gym-acceptance-b-25dee16-results\\alert-58-state.json",
+      "bytes": 71,
+      "sha256": "12aa942986f5c8b5bf0a9af5f8a9e2e7d5646b9dcc1b706cd9ad384332400d30"
+    },
+    {
+      "path": "C:\\tmp\\gym-acceptance-b-25dee16-results\\alert-59-instances.json",
+      "bytes": 464,
+      "sha256": "842381f0c9542754d07fa63ac50ce5011ffc29cdd88313437d7327b19f447df1"
+    },
+    {
+      "path": "C:\\tmp\\gym-acceptance-b-25dee16-results\\alert-59-state.json",
+      "bytes": 71,
+      "sha256": "a2a4b5c9a311ead727db6af8357a7e77cec46a9d827087b34948a795ff94f302"
+    },
+    {
+      "path": "C:\\tmp\\gym-acceptance-b-25dee16-results\\alert-60-instances.json",
+      "bytes": 462,
+      "sha256": "e1848bd66299558abd549d2efa66f3ae1b2d5933f9431efb067afe30ebad373b"
+    },
+    {
+      "path": "C:\\tmp\\gym-acceptance-b-25dee16-results\\alert-60-state.json",
+      "bytes": 71,
+      "sha256": "2e6460743e9d52e89acc8c8ed85e1d360ea3691faa62c3b720dd1cc911b4251d"
+    },
+    {
+      "path": "C:\\tmp\\gym-acceptance-b-25dee16-results\\alert-61-instances.json",
+      "bytes": 463,
+      "sha256": "856e547dddd3eabe6549e87caf5670c225177ef1fa7467ddc6657f217dfdb74f"
+    },
+    {
+      "path": "C:\\tmp\\gym-acceptance-b-25dee16-results\\alert-61-state.json",
+      "bytes": 71,
+      "sha256": "ad76c2d01df20c3a089a78f0f450b23eec80dc1c9172bd6de0c624cda840529a"
+    },
+    {
+      "path": "C:\\tmp\\gym-acceptance-b-25dee16-results\\check-runs-current.json",
+      "bytes": 65657,
+      "sha256": "47640a919a0d216d2968e10c597e600c01bb289476aba55a14b0e7d0647b5dc9"
+    },
+    {
+      "path": "C:\\tmp\\gym-acceptance-b-25dee16-results\\check-runs-pre-live-final.json",
+      "bytes": 65678,
+      "sha256": "d10ee1a051aa08c00e064f60ad275603656d730132ac56f554948b5177855c41"
+    },
+    {
+      "path": "C:\\tmp\\gym-acceptance-b-25dee16-results\\codeql-analyses.json",
+      "bytes": 1088,
+      "sha256": "8fe3ed85af800872529f441a048be395d8c5838ef6e047c48761a4f695b1b3f0"
+    },
+    {
+      "path": "C:\\tmp\\gym-acceptance-b-25dee16-results\\codeql-merge.json",
+      "bytes": 2640,
+      "sha256": "597aad209d83570ad895241123567fe6a510b3395d82cc6ebcf9ddb2c9b799d0"
+    },
+    {
+      "path": "C:\\tmp\\gym-acceptance-b-25dee16-results\\codeql-open-pr.json",
+      "bytes": 4,
+      "sha256": "cf1cbb66a638b4860a516671fb74850e6ccf787fe6c4c8d29e9c04efe880bd05"
+    },
+    {
+      "path": "C:\\tmp\\gym-acceptance-b-25dee16-results\\focused.json",
+      "bytes": 135373,
+      "sha256": "a49df4632b0f699aeefd830c0d79ee6637016d70bbeba1c8fc9c72399dd81d92"
+    },
+    {
+      "path": "C:\\tmp\\gym-acceptance-b-25dee16-results\\focused.log",
+      "bytes": 1422,
+      "sha256": "968945ef1845e10d94275c46861979fc398d38e133067508411bcda11002bf0f"
+    },
+    {
+      "path": "C:\\tmp\\gym-acceptance-b-25dee16-results\\main-rules.json",
+      "bytes": 1818,
+      "sha256": "1665142b0096b7f0e6228855ba3e3cc59b2600eb2c9fe161b79d79127f1f2275"
+    },
+    {
+      "path": "C:\\tmp\\gym-acceptance-b-25dee16-results\\native-driver-negative\\result.json",
+      "bytes": 715,
+      "sha256": "bafe8c6a7b14c3477915973c719419c7d7b358c9988c2f7a10d83f408cb561df"
+    },
+    {
+      "path": "C:\\tmp\\gym-acceptance-b-25dee16-results\\native-driver-negative\\trace.json",
+      "bytes": 30222,
+      "sha256": "678d6100eee5f3ffbe3635eef39be96178d3677f4569575ac46dd1a5b9a71931"
+    },
+    {
+      "path": "C:\\tmp\\gym-acceptance-b-25dee16-results\\native-driver-negative.txt",
+      "bytes": 326,
+      "sha256": "8f56941d3e9535fd12ba4b8ae464c27a545ddfb9554c0b6b9fe7220faca479bd"
+    },
+    {
+      "path": "C:\\tmp\\gym-acceptance-b-25dee16-results\\native-driver-positive\\result.json",
+      "bytes": 646,
+      "sha256": "6231fe32493503dd95a35aeab095154e864fe16af7c53041a0fe829b6eecd8ab"
+    },
+    {
+      "path": "C:\\tmp\\gym-acceptance-b-25dee16-results\\native-driver-positive\\trace.json",
+      "bytes": 99515,
+      "sha256": "67fb7fe04a038b7bc8014c62cb20a01d08958c85bd2c653011bff7a8b19427c1"
+    },
+    {
+      "path": "C:\\tmp\\gym-acceptance-b-25dee16-results\\native-driver-positive.txt",
+      "bytes": 130,
+      "sha256": "ce02ab9ce2bbb79cc094fc75968f1232414a9950edfdd1aeec61df80b7a2af41"
+    },
+    {
+      "path": "C:\\tmp\\gym-acceptance-b-25dee16-results\\native-editor-negative\\negative\\evidence.json",
+      "bytes": 5315,
+      "sha256": "6687580436b94b8713fbdb6a71502a79bc1d880335c4e0b2fbd0a45a0d8f2165"
+    },
+    {
+      "path": "C:\\tmp\\gym-acceptance-b-25dee16-results\\native-editor-negative\\negative\\failure.png",
+      "bytes": 89180,
+      "sha256": "605e3f147715d6cb1e3c6a1ebd27ebb766e01e99b3fce51cf41aad193c743e28"
+    },
+    {
+      "path": "C:\\tmp\\gym-acceptance-b-25dee16-results\\native-editor-negative\\negative\\trace.json",
+      "bytes": 709857,
+      "sha256": "9848c022241f09a6186cfc5b0ed1290a329185d2c8d4b1d5a3dbf066c4a35643"
+    },
+    {
+      "path": "C:\\tmp\\gym-acceptance-b-25dee16-results\\native-editor-negative.txt",
+      "bytes": 81,
+      "sha256": "daed28dc543a77d619259d600a63660c5544944691c9a7c37c2fa0148d63bd96"
+    },
+    {
+      "path": "C:\\tmp\\gym-acceptance-b-25dee16-results\\native-editor-positive\\cold-reload-rest-unavailable.png",
+      "bytes": 178364,
+      "sha256": "0bfffef9103503f6468016d624ab4cc49bc29c80062039fd75371735d80569a8"
+    },
+    {
+      "path": "C:\\tmp\\gym-acceptance-b-25dee16-results\\native-editor-positive\\conflict-en.png",
+      "bytes": 113682,
+      "sha256": "10fb29ccfbae481be58afdd842c8f43a8fa88edee1f51220dd1d74c31722908b"
+    },
+    {
+      "path": "C:\\tmp\\gym-acceptance-b-25dee16-results\\native-editor-positive\\deleted-draft-en.png",
+      "bytes": 124579,
+      "sha256": "70b67ae120c36493e636449b108aa4e65e84f5e56df8aee2f49c7bebfe239cb3"
+    },
+    {
+      "path": "C:\\tmp\\gym-acceptance-b-25dee16-results\\native-editor-positive\\evidence.json",
+      "bytes": 21757,
+      "sha256": "a679993bce9583c5a2f97a9194dd61c7b96f6e46cb1795f1e92ba5b8341f42ac"
+    },
+    {
+      "path": "C:\\tmp\\gym-acceptance-b-25dee16-results\\native-editor-positive\\offline-two-edits.png",
+      "bytes": 297730,
+      "sha256": "ce7249969eb0558fcfeca46b89dc0e02455161a8bd17a3e16dc7f38cc7e24613"
+    },
+    {
+      "path": "C:\\tmp\\gym-acceptance-b-25dee16-results\\native-editor-positive\\online-es.png",
+      "bytes": 84282,
+      "sha256": "2759d86f6def9dbdb4aa89105eb4fd2a5b71b7444015baaebabc0570b05c4725"
+    },
+    {
+      "path": "C:\\tmp\\gym-acceptance-b-25dee16-results\\native-editor-positive\\progress-after-edit.png",
+      "bytes": 170158,
+      "sha256": "290a33043cd089decad69b8e9705a0cf998a9670841f67b193b69b3e7c520175"
+    },
+    {
+      "path": "C:\\tmp\\gym-acceptance-b-25dee16-results\\native-editor-positive\\selected-branch-copy-and-dirty-switch.png",
+      "bytes": 128818,
+      "sha256": "f79f80d11153fd721f373bef457a07a8a9fe814166488e3b9f038937ec73d496"
+    },
+    {
+      "path": "C:\\tmp\\gym-acceptance-b-25dee16-results\\native-editor-positive\\trace.json",
+      "bytes": 2271654,
+      "sha256": "ddaee5ca7013fe823307bc4925ac9ede6aba003216bec7e77d887abcaa529436"
+    },
+    {
+      "path": "C:\\tmp\\gym-acceptance-b-25dee16-results\\native-editor-positive.txt",
+      "bytes": 107,
+      "sha256": "468bb3907501ad46ec28fc42f6fa6a307ba17a3b5f6e8b49bf2894246bb43879"
+    },
+    {
+      "path": "C:\\tmp\\gym-acceptance-b-25dee16-results\\native-runs.json",
+      "bytes": 301,
+      "sha256": "75e4f32054b4dbf4b86e4af456f1ab3c4cc87fdea3257c8b19daea8d2cb075f5"
+    },
+    {
+      "path": "C:\\tmp\\gym-acceptance-b-25dee16-results\\npm-ci.txt",
+      "bytes": 28,
+      "sha256": "99b8454f8dffa2c0d585c3798a15eba853f864237848c46cb131f8cbf6345ca1"
+    },
+    {
+      "path": "C:\\tmp\\gym-acceptance-b-25dee16-results\\release-own.txt",
+      "bytes": 120,
+      "sha256": "faaff5d6c5597065f70ec9267335fa685232ae6a033f87dee46aeb4ce46b9bc0"
+    },
+    {
+      "path": "C:\\tmp\\gym-acceptance-b-25dee16-results\\seal-phase1.py",
+      "bytes": 10923,
+      "sha256": "f8c68070c70b08baec6e017078cfe1aa16b2f93e3e7587b9191bc363cefa296e"
+    },
+    {
+      "path": "C:\\tmp\\gym-acceptance-b-25dee16-results\\source-verification.json",
+      "bytes": 57419,
+      "sha256": "ad96f7f6940ad990a2b909bd0269dbc8076904f6cf7b18ed92bcc3a623ac064b"
+    },
+    {
+      "path": "C:\\tmp\\gym-acceptance-b-25dee16-results\\verify-renewal.py",
+      "bytes": 5848,
+      "sha256": "113aacf7fcad7e761525280e6494fbe4aa977293a1886dd820e073df22375a54"
+    }
+  ],
+  "rootEvidenceManifest": [
+    {
+      "path": "C:\\tmp\\gym-root-objective6-final-25dee16\\gate-state.json",
+      "bytes": 6036,
+      "sha256": "ee53e8ed20b733478f5853be7cf323bd09e230c6c27294cc490c9167768af9b4"
+    },
+    {
+      "path": "C:\\tmp\\gym-root-objective6-final-25dee16\\pre-live-gate-verification.json",
+      "bytes": 4092,
+      "sha256": "dc669ff4da98e4f8c68cc2f33e0f16c7237c569c3889a80fd3d49c8949b97af1"
+    },
+    {
+      "path": "C:\\tmp\\gym-root-objective6-final-25dee16\\codeql-source-verification.json",
+      "bytes": 1096,
+      "sha256": "6f380c34e8c4efd9bfb1f4fdace922a5b9a63a8c5a175bd0a7abfac329c1b66e"
+    },
+    {
+      "path": "C:\\tmp\\gym-root-objective6-final-25dee16\\read-budget-inheritance.json",
+      "bytes": 703,
+      "sha256": "e0fc9e16aa2900b4c9bdbc53ba5f3266324f6ffd3d55f5f5f85ab83cf9fdeb30"
+    },
+    {
+      "path": "C:\\tmp\\gym-root-objective6-final-25dee16\\coverage.txt",
+      "bytes": 131776,
+      "sha256": "9a3653a089c487bc99416cf7d5e2f5a31a3b8129ced0bcadea4ee9db27383c73"
+    }
+  ]
+}

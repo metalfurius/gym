@@ -16,6 +16,7 @@ import {
     verifyRawEdit,
     verifyEditReceipt,
     verifySeedAuthority,
+    verifyRoutineSeed,
     verifyCreateReceipt,
     telemetryDelta,
     coordinationPhase,
@@ -336,7 +337,7 @@ async function run(options, credentials, candidate, artifacts) {
                     await browser.clockAt(item.calendarIso);
                     await browser.reload();
                     await browser.assertOwner();
-                    await browser.field('#day-select', plan.routineId);
+                    await browser.selectRoutine(plan.routineId);
                     await browser.press('#start-session-btn');
                     await browser.waitPage(
                         '!document.getElementById("session-view").classList.contains("hidden")',
@@ -789,7 +790,9 @@ async function run(options, credentials, candidate, artifacts) {
                     data,
                     query: { 'currentDocument.exists': 'false' },
                 });
-                local.createdRoutines.set(id, { data, updateTime: created.updateTime });
+                const proof = verifyRoutineSeed(created, data, `projects/${PROJECT}/databases/(default)/documents/users/${PRIMARY_UID}/routines/${id}`);
+                keepRaw('routine-stored-authority', safeRaw(created));
+                local.createdRoutines.set(id, { data, updateTime: created.updateTime, rawHash: proof.rawHash });
             }
             for (const raw of plan.seeds) {
                 const before = await counter(),
@@ -943,11 +946,12 @@ async function run(options, credentials, candidate, artifacts) {
     await cleanup('UUID-routines-CAS-only', async () => {
         if (options.role !== 'A' || !seeded) return;
         assert(!(await api.sessions()).some(raw => ownsFixture(raw, plan)), 'EDITOR_QA_ROUTINE_STILL_REFERENCED');
-        for (const [id, { data: expected, updateTime }] of local.createdRoutines) {
+        for (const [id, { data: expected, updateTime, rawHash }] of local.createdRoutines) {
             const resource = `users/${PRIMARY_UID}/routines/${id}`,
                 raw = await api.get(resource, true);
             if (!raw) continue;
-            assert.equal(hash(rawData(raw)), hash(expected), 'EDITOR_QA_CHANGED_ROUTINE_RETAINED');
+            verifyRoutineSeed(raw, expected, `projects/${PROJECT}/databases/(default)/documents/users/${PRIMARY_UID}/routines/${id}`);
+            assert.equal(hash(safeRaw(raw)), rawHash, 'EDITOR_QA_CHANGED_ROUTINE_RETAINED');
             assert.equal(raw.updateTime, updateTime, 'EDITOR_QA_ROUTINE_VERSION_CHANGED_RETAINED');
             await api.request('DELETE', resource, { query: { 'currentDocument.updateTime': raw.updateTime } });
         }
