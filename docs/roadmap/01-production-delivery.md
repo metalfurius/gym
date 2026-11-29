@@ -1,7 +1,7 @@
 # 1. Reliable production cache delivery
 
-Status: real operational evidence complete, November 29, 2026; two final same-SHA reviews of the closure
-record are required before its merge. [v7 publication and retained installed-client journey](../publication-v7-installed-2026-11-29.md).
+Status: **accepted and complete**, November 29, 2026. Both independent GPT-6.1-Sol xhigh judges approved
+closure SHA `ce416de72590559bfe47fa910c32aaad79b26838` before its normal PR #112 merge at `e652bde`. [v7 publication and retained installed-client journey](../publication-v7-installed-2026-11-29.md).
 
 The actual workflow verified the owner/token/effective rule, exact successful v7 deployment, four purge
 batches/79 URLs and two complete canonical sweeps. The original installed public-v6 profile/capture then

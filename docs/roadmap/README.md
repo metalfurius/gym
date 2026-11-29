@@ -1,24 +1,23 @@
 # Roadmap execution plans
 
 Status: execution in progress, November 29, 2026. Published main is
-`407beb6c6a443ac94db8f2fd0572576d5db4560b` / **v2.8.7**. Objectives **2 and 3 are accepted and published**,
-each after two independent GPT-6.1-Sol xhigh approvals of its identical final source SHA. Objective 1 now has
-passing real delivery and retained previous-release installed-client evidence; this closure documentation
-requires the same two-review gate before merge. The old v5 loss and earlier hidden-window failures stay failed.
-[Current source reviews, production and installed journey](../publication-v7-installed-2026-11-29.md).
+`88894e6db108ce263198c8b3e75e32ca840709da` / **v2.8.8**. Objectives **1, 2, 3 and 5 are accepted and published**
+after two independent GPT-6.1-Sol xhigh approvals of each identical final source SHA.
+[Backup source approvals and actual publication](../backup-publication-2026-11-29.md).
+[Retained v6 → v7 installed journey and P0 closure](../publication-v7-installed-2026-11-29.md) was accepted through PR #112; the old v5 loss and earlier failed attempts remain failed.
 
-Objective **4 remains open for actual Safari/Home Screen PWA evidence**. Objective **5 is the next independent
-implementation** while device access is unavailable, followed by 6 and 7; all remain local/unpublished.
+Objective **4 remains open for actual Safari/Home Screen PWA evidence**. Objective **6 is the next independent
+implementation** while device access is unavailable, followed by 7; both frontend implementations remain local/unpublished.
 [UPGRADE-PLAN.md](../../UPGRADE-PLAN.md) owns active priority. Original criterion IDs and seven individual plans
 remain stable. Their v2.8.3 starting-point descriptions and old local results are historical.
 
 | Order | Individual plan                                            | Required dependencies                                  | Closure evidence                                                                                                |
 | ----- | ---------------------------------------------------------- | ------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------- |
-| Evidence complete | [Production delivery](01-production-delivery.md)           | Actual v7 deployment/purge/two sweeps and retained v6 → v7 journey     | Successful real purge, repeated canonical coherence, preserved workout through update/offline/reconnect         |
+| Done | [Production delivery](01-production-delivery.md)           | Actual v7 deployment/purge/two sweeps and retained v6 → v7 journey     | Successful real purge, repeated canonical coherence, preserved workout through update/offline/reconnect         |
 | Done | [History, progress and sync](02-history-progress-sync.md) | Accepted/published v2.8.6 | Both same-SHA final reviews, actual Windows/Ubuntu 60/60, identical merged tree and verified publication |
 | Done | [Read-optimized Daily Hub](03-read-optimized-daily-hub.md) | Accepted/published v2.8.7 | Both exact-head approvals, AFFA comparison 5 → 2 cycles, persistent snapshot, zero fresh-cache session reads |
 | 4     | [Maintenance and quality](04-maintenance-quality.md)       | Published #107/#109 foundations; actual iOS device     | Compatible maintenance, reproducible browser CI, observed Safari and installed iOS PWA results                  |
-| 5     | [Portable backup](05-portable-backup.md)                   | Objective 2 account/completeness rules                 | Full paginated export fidelity, honest local-only export, reviewed restore design                               |
+| Done | [Portable backup](05-portable-backup.md)                   | Objective 2 account/completeness rules                 | Accepted/published v2.8.8; exact typed export, honest local-only files and reviewed restore design                               |
 | 6     | [Saved-workout editing](06-saved-workout-editing.md)       | Objective 2 invalidation/conflict foundations          | Same-ID/date corrections, durable offline/reconnect, conflicts, ES/EN keyboard journeys                         |
 | 7     | [Module boundaries](07-module-boundaries.md)               | Objectives 2/3 contracts; finished behavior from 5/6   | Behavioral parity, unchanged wire/queue contracts, unchanged read ceilings, valid PWA graph                     |
 
@@ -89,11 +88,11 @@ close objective 1. Actual purge/canonical/installed-client evidence and a separa
 record are still required. Apply the same rule to a necessary reviewed device-test prerequisite; an absent iOS
 device never becomes a passing manual test.
 
-## Operational and device gates still open
+## Operational evidence and device gate
 
 - Cloudflare: a new zone-scoped account token is verified, the production secret is updated, and the real
   workflow repaired rule order, purged 64 URLs and passed two canonical sweeps on v2.8.4 and v2.8.5. Credentials are absent
-  from the evidence. This closes the access dependency, not the installed-client or objective-closure gates.
+  from the evidence. The later actual v6 → v7 installed journey and PR #112 close objective 1. Objective 4 physical iOS evidence remains open.
 - Real devices/accounts: retain or obtain a designated test account, two independent devices for sync evidence,
   a previously installed client for production upgrades, and an actual iOS device for Safari/Home Screen PWA
   evidence. Record unavailable access as a dependency and keep the corresponding criteria open.
