@@ -352,9 +352,13 @@ describe('progress flow', () => {
         await updateChart();
         expect(progressElements.bestRecord.textContent).toBe('65.9 kg');
 
+        // The valid weight survives; malformed reps are unavailable, never truncated or shown as a measured zero.
         progressElements.metricSelect.value = 'reps';
         await updateChart();
-        expect(progressElements.bestRecord.textContent).toBe('0.0 reps');
+        expect(progressElements.chartContainer.classList.contains('hidden')).toBe(true);
+        expect(progressElements.statsContainer.classList.contains('hidden')).toBe(true);
+        expect(progressElements.noDataMessage.classList.contains('hidden')).toBe(false);
+        expect(sessions[0].ejercicios[0].sets[0].reps).toBe('8.5');
     });
 
     it('updates chart and stats when enough data points exist', async () => {

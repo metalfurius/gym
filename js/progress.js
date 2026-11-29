@@ -389,7 +389,8 @@ export async function updateChart() {
     try {
         const result = await getExerciseData(selectedExercise, selectedPeriod, now, scope, isCurrent);
         if (!isCurrent()) return;
-        const exerciseData = result.data;
+        const metric = ['weight', 'reps', 'volume'].includes(selectedMetric) ? selectedMetric : 'weight';
+        const exerciseData = (result.data || []).filter(record => Number.isFinite(record[metric]));
         showDataCompleteness(result);
         if (!exerciseData || exerciseData.length < 3) {
             hideChart(); hideStats(); showNoDataMessage(); return;
@@ -505,10 +506,9 @@ async function getExerciseDataFromSessionHistory(exerciseSelection, period, sess
                         loadType === selectedLoadType &&
                         ejercicio.sets
                     ) {
-                        let maxWeight = Number.NEGATIVE_INFINITY;
-                        let totalVolume = 0;
-                        let maxReps = 0;
-                        let measuredSets = 0;
+                        let maxWeight = null;
+                        let totalVolume = null;
+                        let maxReps = null;
 
                         ejercicio.sets.forEach(set => {
                             const weight = resolveSetWeightForMetrics(set, loadType, lastKnownBodyweight);
@@ -516,16 +516,13 @@ async function getExerciseDataFromSessionHistory(exerciseSelection, period, sess
                                 min: 0,
                                 max: 1000,
                             });
-                            if (weight === null || !repsResult.isValid || repsResult.value === null) return;
-                            const reps = repsResult.value;
-                            measuredSets++;
-
-                            if (weight > maxWeight) maxWeight = weight;
-                            if (reps > maxReps) maxReps = reps;
-                            totalVolume += weight * reps;
+                            const reps = repsResult.isValid ? repsResult.value : null;
+                            if (weight !== null) maxWeight = maxWeight === null ? weight : Math.max(maxWeight, weight);
+                            if (reps !== null) maxReps = maxReps === null ? reps : Math.max(maxReps, reps);
+                            if (weight !== null && reps !== null) totalVolume = (totalVolume ?? 0) + weight * reps;
                         });
 
-                        if (measuredSets === 0) return;
+                        if (maxWeight === null && maxReps === null) return;
                         exerciseData.push({
                             date: sessionDate,
                             sessionId: sessionData.id || sessionData.sessionId || `legacy-${sessionIndex}`,
@@ -564,7 +561,11 @@ async function getExerciseDataFromSessionHistory(exerciseSelection, period, sess
         for (const record of filteredData) {
             const current = bySession.get(record.sessionId);
             if (!current) bySession.set(record.sessionId, record);
-            else { current.weight = Math.max(current.weight, record.weight); current.reps = Math.max(current.reps, record.reps); current.volume += record.volume; }
+            else {
+                if (record.weight !== null) current.weight = current.weight === null ? record.weight : Math.max(current.weight, record.weight);
+                if (record.reps !== null) current.reps = current.reps === null ? record.reps : Math.max(current.reps, record.reps);
+                if (record.volume !== null) current.volume = (current.volume ?? 0) + record.volume;
+            }
         }
         return [...bySession.values()];
     } catch (error) {

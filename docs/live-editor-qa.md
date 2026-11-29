@@ -208,3 +208,5 @@ Before teardown on failure, result.json retains a best-effort failureObservation
 ## Persisted legacy read acceptance
 
 Actual27 must check raw alias-only SDK reads before and after acknowledgement; an overlay-only projection is insufficient. Do not normalize QA server fixtures to hide the alias boundary, rewrite stored legacy names/types, recalculate untouched totals or relax the first-set oracle. The [fourth failure and correction record](../Validation%20Evidence/2026-11-29-editor-legacy-read-renewal/README.md) retains both independent diagnoses and successful normal cleanup without converting the run into a pass.
+
+Persisted-read regressions must also include null nested entries beside valid sessions/sets, without rewriting raw authorities. Metric availability is independent: a malformed rep count cannot erase a valid saved weight, a malformed weight cannot erase valid reps, and volume requires valid values on the same set. Actual27 expectations remain unchanged. [H7 pre-live rejection and correction](../Validation%20Evidence/2026-11-29-editor-read-availability-renewal/README.md).

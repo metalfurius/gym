@@ -298,8 +298,8 @@ describe('persisted legacy reads without pre-normalization', () => {
     it('excludes malformed measurements from Progress rather than making zero records', async () => {
         const sessions = sdkHistory();
         sessions.forEach(session => session.ejercicios[0].sets.push(
-            { weight: 'not-a-number', repeticiones: 999 },
-            { weight: 999, repeticiones: 'bad' },
+            { weight: 'not-a-number', repeticiones: 'bad' },
+            { weight: null, repeticiones: null },
             {}
         ));
         expect(await showProgress(sessions)).toBe('77.5');
@@ -327,6 +327,66 @@ describe('persisted legacy reads without pre-normalization', () => {
         expect(cache.getExerciseSuggestions('Pull up', 'two_hand', 'bodyweight')).toMatchObject({
             hasHistory: true, suggestions: { peso: 0, reps: 0 },
         });
+    });
+
+    it.each([false, true])('skips invalid exercise/set entries only in read views (pending=%s)', async pending => {
+        const raw = legacyRaw();
+        const invalid = [
+            { nullValue: null }, { stringValue: 'legacy broken entry' },
+            { integerValue: '7' }, { booleanValue: false }, { arrayValue: { values: [] } },
+        ];
+        ex(raw).sets.arrayValue.values.unshift(...invalid);
+        raw.fields.ejercicios.arrayValue.values.unshift(...invalid);
+        const before = JSON.stringify(encodeEditDocument(raw));
+        const sessions = sdkHistory();
+        sessions[0] = { ...savedWorkoutSdkData(raw), id: 's1' };
+        if (pending) setSavedWorkoutOverlays(uid, new Map([['s1', { document: raw }]]));
+        const rows = applySavedWorkoutOverlays(sessions, uid);
+        expect(rows.map(row => row.id)).toEqual(['s1', 's2', 's3']);
+        expect(rows[0].ejercicios).toHaveLength(2);
+        expect(rows[0].ejercicios[0].sets).toHaveLength(1);
+        ui.showSessionDetail(rows[0]);
+        expect(document.querySelectorAll('#session-detail-exercises .sets-list li')).toHaveLength(1);
+        expect(document.querySelector('#session-detail-exercises strong').textContent).toBe('Pull up');
+        expect(await showProgress(sessions)).toBe('77.5');
+        const cache = new ExerciseCacheManager(); cache.setUser(uid);
+        sessions.slice().reverse().forEach(session => cache.processCompletedSession(session));
+        expect(cache.getExerciseSuggestions('Pull up', 'two_hand', 'bodyweight')).toMatchObject({
+            hasHistory: true, pendingEdit: pending, suggestions: { peso: 5, reps: 8 },
+        });
+        expect(JSON.stringify(encodeEditDocument(raw))).toBe(before);
+        expect(sessions[0].ejercicios).toHaveLength(7);
+        expect(sessions[0].ejercicios[5].sets).toHaveLength(6);
+    });
+
+    it('retains valid repetitions independently when weight and volume are unavailable', async () => {
+        const sessions = sdkHistory();
+        sessions.forEach(session => { session.ejercicios[0].sets = [{ weight: 'bad', repeticiones: 8 }]; });
+        await showProgress(sessions);
+        expect(document.getElementById('progress-chart-container').classList.contains('hidden')).toBe(true);
+        document.getElementById('metric-select').value = 'reps';
+        await progress.updateChart();
+        expect(document.querySelector('#progress-data-table tbody tr:last-child td:last-child')?.textContent).toBe('8');
+        expect(document.getElementById('progress-chart-container').classList.contains('hidden')).toBe(false);
+        document.getElementById('metric-select').value = 'volume';
+        await progress.updateChart();
+        expect(document.getElementById('progress-chart-container').classList.contains('hidden')).toBe(true);
+        expect(sessions[0].ejercicios[0].sets[0]).toEqual({ weight: 'bad', repeticiones: 8 });
+    });
+
+    it('merges same-session exercise metrics without synthesizing volume from different sets', async () => {
+        const sessions = sdkHistory();
+        sessions.forEach(session => {
+            session.ejercicios[0].sets = [{ weight: 5, totalWeight: 77.5, repeticiones: 'bad' }];
+            session.ejercicios.push({ ...session.ejercicios[0], sets: [{ weight: 'bad', repeticiones: 8 }] });
+        });
+        expect(await showProgress(sessions)).toBe('77.5');
+        document.getElementById('metric-select').value = 'reps';
+        await progress.updateChart();
+        expect(document.querySelector('#progress-data-table tbody tr:last-child td:last-child')?.textContent).toBe('8');
+        document.getElementById('metric-select').value = 'volume';
+        await progress.updateChart();
+        expect(document.getElementById('progress-chart-container').classList.contains('hidden')).toBe(true);
     });
 
 });

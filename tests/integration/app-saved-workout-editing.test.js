@@ -89,6 +89,13 @@ describe('saved editor integrated into the actual application', () => {
             fields.name = fields.nombreEjercicio; delete fields.nombreEjercicio;
             fields.type = fields.tipoEjercicio; delete fields.tipoEjercicio;
         }
+        const neighbor = JSON.parse(JSON.stringify(stored));
+        neighbor.name = stored.name.replace(/s1$/, 'valid-neighbor');
+        neighbor.fields.nombreEntrenamiento = { stringValue: 'Untouched valid neighbor' };
+        neighbor.fields.fecha = { timestampValue: '2026-11-19T10:00:00.123456789Z' };
+        fixture.documents.set(neighbor.name, neighbor);
+        stored.fields.ejercicios.arrayValue.values[0].mapValue.fields.sets.arrayValue.values.push({ nullValue: null });
+        stored.fields.ejercicios.arrayValue.values.push({ nullValue: null });
         syncSdk();
         online(true);
         await import('../../js/app.js');
@@ -106,6 +113,8 @@ describe('saved editor integrated into the actual application', () => {
 
     it('saves permitted values atomically from history and refreshes detail without changing counts, dates or raw variants', async () => {
         const before = fixture.session;
+        expect(document.querySelectorAll('#history-list li[data-session-id]')).toHaveLength(2);
+        expect(query('#history-list [data-session-id="valid-neighbor"]')).toBeTruthy();
         const count = query('#daily-hub-month-count').textContent;
         await open();
         field('label').value = 'App edited';
@@ -117,6 +126,9 @@ describe('saved editor integrated into the actual application', () => {
         expect(fixture.writes.filter(write => write.writes.length === 4)).toHaveLength(1);
         expect(fixture.revision).toBe(1);
         expect(fixture.session.fields.unknown).toEqual(before.fields.unknown);
+        expect(fixture.session.fields.ejercicios.arrayValue.values.at(-1)).toEqual({ nullValue: null });
+        expect(fixture.session.fields.ejercicios.arrayValue.values[0].mapValue.fields.sets.arrayValue.values.at(-1)).toEqual({ nullValue: null });
+        expect(query('#history-list [data-session-id="valid-neighbor"]')).toBeTruthy();
         expect(fixture.session.fields.fecha).toEqual(before.fields.fecha);
         expect(fixture.session.fields.routineId).toEqual(before.fields.routineId);
         expect(fixture.session.fields.ejercicios.arrayValue.values[0].mapValue.fields.objetivoDuracion).toEqual(

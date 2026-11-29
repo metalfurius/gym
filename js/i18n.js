@@ -355,7 +355,7 @@ const dictionaries = {
         'progress.trend': 'Tendencia',
         'progress.no_data_title': 'Datos insuficientes',
         'progress.no_data_message':
-            'Selecciona un ejercicio con al menos 3 entrenamientos registrados para ver tu progreso.',
+            'Necesitas al menos 3 entrenamientos con datos válidos para la métrica seleccionada.',
         'progress.select_placeholder': '-- Selecciona un ejercicio --',
         'progress.loading_exercises': '-- Cargando ejercicios... --',
         'progress.no_history': 'No hay ejercicios en el historial',
@@ -806,7 +806,7 @@ const dictionaries = {
         'progress.session_count': 'Logged sessions',
         'progress.trend': 'Trend',
         'progress.no_data_title': 'Not enough data',
-        'progress.no_data_message': 'Select an exercise with at least 3 recorded workouts to see progress.',
+        'progress.no_data_message': 'You need at least 3 workouts with valid data for the selected metric.',
         'progress.select_placeholder': '-- Select an exercise --',
         'progress.loading_exercises': '-- Loading exercises... --',
         'progress.no_history': 'No exercises found in history',

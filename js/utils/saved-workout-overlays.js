@@ -34,6 +34,9 @@ function displayValue(value) {
 }
 // Resolve display aliases without coercing recorded values, deriving totals or
 // mutating the SDK/cache object. Raw REST documents remain the write authority.
+function isRecord(value) {
+    return value !== null && typeof value === 'object' && !Array.isArray(value);
+}
 function copyAliases(source, aliases) {
     const projected = { ...source };
     for (const [canonical, alternatives] of Object.entries(aliases)) {
@@ -49,7 +52,7 @@ export function projectSavedWorkoutAliases(session) {
         nombreEntrenamiento: ['diaEntrenamiento', 'dia'],
     });
     if (!Array.isArray(session.ejercicios)) return projected;
-    projected.ejercicios = session.ejercicios.map(exercise => {
+    projected.ejercicios = session.ejercicios.filter(isRecord).map(exercise => {
         const value = copyAliases(exercise, {
             objetivoSets: ['targetSets'], objetivoReps: ['targetReps'], objetivoDuracion: ['targetDuration'],
             notasEjercicio: ['notes'],
@@ -60,7 +63,7 @@ export function projectSavedWorkoutAliases(session) {
             value.modoEjecucion = resolveExerciseExecutionMode(exercise);
             value.tipoCarga = resolveExerciseLoadType(exercise);
         }
-        value.sets = (Array.isArray(exercise.sets) ? exercise.sets : []).map(set => copyAliases(set, {
+        value.sets = (Array.isArray(exercise.sets) ? exercise.sets : []).filter(isRecord).map(set => copyAliases(set, {
             peso: ['weight'], reps: ['repeticiones'], pesoTotal: ['totalWeight', 'total_load'],
             tiempoDescanso: ['restTime'],
         }));
