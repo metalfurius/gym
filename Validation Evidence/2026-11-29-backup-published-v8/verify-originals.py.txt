@@ -1,0 +1,19 @@
+import hashlib, io, json, pathlib, sys, zipfile
+root = pathlib.Path(sys.argv[1]).resolve()
+archive = (root / 'originals.zip').read_bytes()
+assert hashlib.sha256(archive).hexdigest() == '2043ff3211432501cc7b9d47464c79be59fac80425315acb6ac9779636a6d4fd'
+manifest = json.loads((root / 'originals-manifest.json').read_text(encoding='utf-8'))
+entries = manifest['artifacts']
+expected = {row['path']: row for row in entries}
+assert len(expected) == 146
+with zipfile.ZipFile(io.BytesIO(archive)) as z:
+    assert len(z.infolist()) == len(expected)
+    assert set(z.namelist()) == set(expected)
+    for name, row in expected.items():
+        assert not name.startswith('/') and '..' not in pathlib.PurePosixPath(name).parts
+        info = z.getinfo(name)
+        assert info.file_size == row['bytes']
+        raw = z.read(name)
+        assert hashlib.sha256(raw).hexdigest() == row['sha256'], name
+    assert hashlib.sha256(z.read('production/artifact.zip')).hexdigest() == '70af35a26a327046d41353b16a7e558abc4ee381d0da40bd6865e40c9014a367'
+print(json.dumps({'status':'passed','originals':len(expected),'bytes':sum(row['bytes'] for row in entries),'extractsFiles':False}))

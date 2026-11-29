@@ -75,21 +75,19 @@ Planning docs:
 
 ### Published Baseline (November 29, 2026)
 
-- Published version: **2.8.7**, with **1,421 passing tests / 96 suites / 83.40% statements** on the reviewed source. Both independent GPT-6.1-Sol xhigh judges approved its identical final SHA before normal protected merge.
+- Published version: **2.8.8**, with **1,515 passing tests / 103 suites / 84.35% statements** on its reviewed source. Both independent GPT-6.1-Sol xhigh judges approved the identical final SHA before normal protected merge.
+- Portable backup is delivered: exact typed own-account sessions, routines and preferences; complete-cloud versus local-only/incomplete downloads; ES/EN keyboard UI. Restoration has a reviewed **design only**. [Backup acceptance and publication](docs/backup-publication-2026-11-29.md).
 - History/Progress/sync correctness remains accepted from v6's actual **60/60 phases on Windows and Ubuntu**. Weekly target changes persist across login and retain offline intent through retry/conflict resolution.
-- Daily Hub persistent per-user snapshots are delivered: measured weekly-query cycles **5 → 2**, zero extra fresh-cache session reads, durable account/invalidation fences.
-- Actual v7 delivery passed **79-URL purge and two canonical sweeps**. The retained installed-v6 client updated to v7, preserved its original capture through offline cold start, and produced **one exact server record** after one offline Save and normal reconnect/reopen. Scheduling flags and earlier failures are documented; the older failed v5 capture remains failed.
+- Daily Hub persistent per-user snapshots retain measured weekly-query cycles **5 → 2**, zero extra fresh-cache session reads, and durable account/invalidation fences. Backup's 40-phase comparison against accepted v7 shows unchanged read counts.
+- Actual v8 delivery passed an **87-URL purge and two 87-response canonical sweeps**, with non-HTML hashes checked against the reviewed Git source. All nine main workflows succeeded.
+- Objective 1 is accepted through PR #112: the retained installed-v6 → v7 journey preserved the original capture through update/offline/reconnect and produced one exact server session. [Evidence and scheduling limitations](docs/publication-v7-installed-2026-11-29.md). Earlier failures remain failed.
 - Maintenance #109 and eight required Linux/Windows browser checks remain published. **Actual Safari/Home Screen PWA acceptance remains open**.
-
-[Final source approvals, publication, actual retained-client evidence and limitations](docs/publication-v7-installed-2026-11-29.md).
-The closure documentation itself requires both final same-SHA reviews before merge.
 
 ### Next Priorities
 
 1. **P1:** complete actual Safari/Home Screen PWA acceptance when a real device is available.
-2. **P2:** deliver portable workout-history backup with renewed complete-export evidence on current main; proceed independently while the device gate is open.
-3. **P2:** correct saved workouts while preserving session identity/date and durable offline conflict safety.
-4. **P2:** separate dashboard, Quick Log and weekly responsibilities after those features, retaining accepted behavior and read ceilings.
+2. **P2:** correct saved workouts while preserving session identity/date and durable offline conflict safety; continue independently while device access is unavailable.
+3. **P2:** separate dashboard, Quick Log and weekly responsibilities after editing, retaining accepted behavior and read ceilings.
 
 Acceptance criteria, evidence, and deferred work live in [UPGRADE-PLAN.md](UPGRADE-PLAN.md).
 Individual implementation plans and the two-judge merge gate live in [docs/roadmap/README.md](docs/roadmap/README.md).

@@ -1,6 +1,8 @@
 # Portable backup integration on accepted v7
 
-Status November 29: current-main integration in progress, unpublished; objective 5 remains open.
+Status November 29: **accepted and published v2.8.8** through PR #113 after both exact-head reviews. [Final source, criterion results, actual publication and limitations](backup-publication-2026-11-29.md).
+
+The following integration entries retain the results and pending gates at their original checkpoints. Their future-tense statements are historical; the final record above supersedes those statuses.
 
 The base is accepted/published v2.8.7 main407beb6; the P0 closure document merge is e652bde. Only the old objective3-to5 feature delta (56e5f1f..1718ff8) was applied; old ancestry did not replace the accepted sync/Hub foundations. One local-first-cache signature conflict was resolved by retaining the accepted attempt-only NoCommit proof and adding the backup generation wrapper.
 
