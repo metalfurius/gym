@@ -1,9 +1,11 @@
-# Saved-workout editing: local candidate validation
+# Saved-workout editing: historical local validation
+
+Current November 29 integration, accepted dependencies, renewed checks and remaining real-account gates are recorded in [the current integration](saved-workout-current-integration.md). Everything below describes the original local checkpoints, not current acceptance or publication. The two original ledger READMEs are retained as inert text with exact byte hashes; their referenced old logs are not copied into the current tree.
 
 Latest renewal uses backup checkpoint `1718ff8fa433e91d5dfd4c79da6cc3896191c37f`,
 including the ac5 prepared-capture/routine/legacy fixes and isolated native fixture.
 Current checks are in the
-[ac5 renewal ledger](../Validation%20Evidence/2026-11-27-objective6-ac5-renewal/README.md).
+[historical ac5 renewal ledger](../Validation%20Evidence/2026-11-29-editor-validation-renewal/raw/historical-ac5-README.md.txt).
 The earlier dependency and native failure records below retain their original
 historical source and scope, rather than describing the renewed gate status.
 
@@ -11,7 +13,7 @@ The current sequential integration is based on portable-backup checkpoint
 `548e75c6df016d83875ec88de436739e9e13f71d`, containing the corrected 9a sync
 foundation, V3 causal journal and renewed Daily Hub. Its renewed checks and
 remaining failures/dependencies are recorded in the
-[stack integration ledger](../Validation%20Evidence/2026-11-27-objective6-stack9a-integration/README.md).
+[historical stack integration ledger](../Validation%20Evidence/2026-11-29-editor-validation-renewal/raw/historical-stack9a-README.md.txt).
 The following original implementation record retains its historical source,
 version and scope. It does not establish acceptance for the integrated candidate.
 

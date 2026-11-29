@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { QaBrowser } from './live-sync-qa-browser.mjs';
+import { javascriptLiteral } from './javascript-literal.mjs';
 import { until } from './live-sync-qa-protocol.mjs';
 import {
     PRIMARY_UID,
@@ -44,25 +45,25 @@ export class EditorBrowser extends QaBrowser {
     }
     async press(selector) {
         await this.waitPage(
-            `(()=>{const e=document.querySelector(${JSON.stringify(selector)});return e&&!e.disabled&&e.getClientRects().length>0})()`,
+            `(()=>{const e=document.querySelector(${javascriptLiteral(selector)});return e&&!e.disabled&&e.getClientRects().length>0})()`,
             'keyboard-control-ready'
         );
-        await this.client.evaluate(`document.querySelector(${JSON.stringify(selector)}).focus()`);
+        await this.client.evaluate(`document.querySelector(${javascriptLiteral(selector)}).focus()`);
         await this.key('Enter');
     }
     async type(change) {
         const selector = fieldSelector(change);
         await this.waitPage(
-            `!!document.querySelector(${JSON.stringify(selector)})&&!document.querySelector(${JSON.stringify(selector)}).disabled`,
+            `!!document.querySelector(${javascriptLiteral(selector)})&&!document.querySelector(${javascriptLiteral(selector)}).disabled`,
             'editor-field-ready'
         );
-        await this.client.evaluate(`document.querySelector(${JSON.stringify(selector)}).focus()`);
+        await this.client.evaluate(`document.querySelector(${javascriptLiteral(selector)}).focus()`);
         await this.key('a', 2);
         await this.client.send('Input.insertText', { text: String(change.value) });
     }
     async status(key) {
         return this.waitPage(
-            `(async()=>{const {t}=await import('./js/i18n.js');return document.querySelector('[data-edit-status]').textContent===t(${JSON.stringify(key)})})()`,
+            `(async()=>{const {t}=await import('./js/i18n.js');return document.querySelector('[data-edit-status]').textContent===t(${javascriptLiteral(key)})})()`,
             key
         );
     }
@@ -78,9 +79,9 @@ export class EditorBrowser extends QaBrowser {
         const extra = await this.client
             .evaluate(`(async()=>{const {offlineManager:q}=await import('./js/utils/offline-manager.js');
             const {getCurrentUser}=await import('./js/utils/auth-state.js'); const uid=getCurrentUser()?.uid;
-            const filter=e=>e.descriptor?.type==='session.edit'&&e.descriptor.payload?.userId===${JSON.stringify(PRIMARY_UID)};
+            const filter=e=>e.descriptor?.type==='session.edit'&&e.descriptor.payload?.userId===${javascriptLiteral(PRIMARY_UID)};
             const known=new Map([...q.knownIntents,...q.pendingOperations.map(e=>[e.id,e])]);
-            return {owner:uid===${JSON.stringify(PRIMARY_UID)}?'primary':uid===${JSON.stringify(OTHER_UID)}?'other':null,
+            return {owner:uid===${javascriptLiteral(PRIMARY_UID)}?'primary':uid===${javascriptLiteral(OTHER_UID)}?'other':null,
                 pending:q.pendingOperations.filter(filter),known:[...known.values()].filter(filter)};})()`);
         return { ...common, ...extra };
     }
@@ -109,7 +110,7 @@ export class EditorBrowser extends QaBrowser {
         await this.historyIds();
         if (pending) {
             await this.waitPage(
-                `!!document.querySelector(${JSON.stringify(`#saved-workout-pending button[data-session-id="${id}"]`)})`,
+                `!!document.querySelector(${javascriptLiteral(`#saved-workout-pending button[data-session-id="${id}"]`)})`,
                 'owned-pending-draft-visible'
             );
             return;
@@ -125,7 +126,7 @@ export class EditorBrowser extends QaBrowser {
             );
             await this.press('#history-next-page-btn');
             await this.waitPage(
-                `document.getElementById('history-loading').classList.contains('hidden')&&!document.querySelector(${JSON.stringify(`#history-list li[data-session-id="${ids[0]}"]`)})`,
+                `document.getElementById('history-loading').classList.contains('hidden')&&!document.querySelector(${javascriptLiteral(`#history-list li[data-session-id="${ids[0]}"]`)})`,
                 'editor-history-next'
             );
         }
@@ -157,7 +158,7 @@ export class EditorBrowser extends QaBrowser {
         // Never read a preexisting clipboard. Seed our own known UUID first;
         // the application exposes/selects text and the real native copy shortcut
         // performs the copy. Unexpected clipboard content is never returned.
-        await this.client.evaluate(`navigator.clipboard.writeText(${JSON.stringify(marker)})`);
+        await this.client.evaluate(`navigator.clipboard.writeText(${javascriptLiteral(marker)})`);
         try {
             await this.press('[data-edit-copy]');
             const expected = await this.client.evaluate(
@@ -165,12 +166,12 @@ export class EditorBrowser extends QaBrowser {
             );
             await this.key('c', process.platform === 'darwin' ? 4 : 2);
             await this.waitPage(
-                `(async()=>{const actual=await navigator.clipboard.readText();const expected=document.querySelector('[data-edit-draft]').value;if(actual===${JSON.stringify(marker)})return false;if(actual.replace(/\\r\\n/g,'\\n')!==expected)throw Error('EDITOR_QA_CLIPBOARD_MISMATCH');return true})()`,
+                `(async()=>{const actual=await navigator.clipboard.readText();const expected=document.querySelector('[data-edit-draft]').value;if(actual===${javascriptLiteral(marker)})return false;if(actual.replace(/\\r\\n/g,'\\n')!==expected)throw Error('EDITOR_QA_CLIPBOARD_MISMATCH');return true})()`,
                 'native-clipboard-equals-owned-draft'
             );
             return { ...expected, nativeClipboardVerified: true };
         } finally {
-            await this.client.evaluate(`navigator.clipboard.writeText(${JSON.stringify(marker)})`);
+            await this.client.evaluate(`navigator.clipboard.writeText(${javascriptLiteral(marker)})`);
         }
     }
     async closeEditor(discard = false) {
@@ -228,7 +229,7 @@ export class EditorBrowser extends QaBrowser {
             assert.equal(observed.focus, bad.field);
             assert(
                 await this.client.evaluate(
-                    `!!document.getElementById(${JSON.stringify(item.describedBy)})?.textContent`
+                    `!!document.getElementById(${javascriptLiteral(item.describedBy)})?.textContent`
                 ),
                 'EDITOR_QA_ERROR_NOT_LINKED'
             );
@@ -298,7 +299,7 @@ export class EditorBrowser extends QaBrowser {
         assert(surfaces[view], 'EDITOR_QA_FIXED_VIEW_REQUIRED');
         const [selector, ready] = surfaces[view];
         await this.client.evaluate(
-            `(()=>{if(globalThis.__editorQaRender)throw Error('EDITOR_QA_RENDER_OBSERVER_LEAK');const node=document.querySelector(${JSON.stringify(selector)});if(!node)throw Error('EDITOR_QA_RENDER_NODE_MISSING');const state={changed:false};state.observer=new MutationObserver(()=>{state.changed=true});state.observer.observe(node,{childList:true,subtree:true,attributes:true});globalThis.__editorQaRender=state;})()`
+            `(()=>{if(globalThis.__editorQaRender)throw Error('EDITOR_QA_RENDER_OBSERVER_LEAK');const node=document.querySelector(${javascriptLiteral(selector)});if(!node)throw Error('EDITOR_QA_RENDER_NODE_MISSING');const state={changed:false};state.observer=new MutationObserver(()=>{state.changed=true});state.observer.observe(node,{childList:true,subtree:true,attributes:true});globalThis.__editorQaRender=state;})()`
         );
         try {
             await this.press('#nav-' + view);
@@ -385,7 +386,7 @@ export class EditorBrowser extends QaBrowser {
         const expectedLine = await this.client.evaluate(
             `(async()=>{const{t}=await import('./js/i18n.js');return ${
                 loadType === 'bodyweight'
-                    ? `t('history.series_bodyweight',{index:1,extraLoad:${JSON.stringify(weight > 0 ? '+' + weight : String(weight))}})${total ? `+t('history.total_weight',{total:${number(total)}})` : ''}+t('history.reps_suffix',{reps:${reps}})`
+                    ? `t('history.series_bodyweight',{index:1,extraLoad:${javascriptLiteral(weight > 0 ? '+' + weight : String(weight))}})${total ? `+t('history.total_weight',{total:${number(total)}})` : ''}+t('history.reps_suffix',{reps:${reps}})`
                     : `t('history.series_line',{index:1,weight:${weight},reps:${reps}})`
             };})()`
         );
@@ -398,7 +399,7 @@ export class EditorBrowser extends QaBrowser {
             assert(value.text.includes(expectedDuration), 'EDITOR_QA_DETAIL_MEASURED_DURATION');
         }
         const expectedDate = await this.client.evaluate(
-            `(async()=>{const{formatDate}=await import('./js/ui.js');return formatDate(new Date(${JSON.stringify(raw.fields.fecha.timestampValue)}));})()`
+            `(async()=>{const{formatDate}=await import('./js/ui.js');return formatDate(new Date(${javascriptLiteral(raw.fields.fecha.timestampValue)}));})()`
         );
         assert(value.date.includes(expectedDate), 'EDITOR_QA_DETAIL_DATE_CHANGED');
         await this.press('#session-detail-modal .modal-close');
@@ -439,23 +440,23 @@ export class EditorBrowser extends QaBrowser {
         const best = Math.max(...body.map(raw => number(set(raw).pesoTotal)));
         await this.press('#nav-progress');
         await this.waitPage(
-            `!![...document.querySelector('#exercise-select').options].find(e=>e.textContent.includes(${JSON.stringify(plan.bodyName)})&&e.textContent.includes('(3 '))`,
+            `!![...document.querySelector('#exercise-select').options].find(e=>e.textContent.includes(${javascriptLiteral(plan.bodyName)})&&e.textContent.includes('(3 '))`,
             'legacy-progress-selector'
         );
         const value = await this.client.evaluate(
-            `[...document.querySelector('#exercise-select').options].find(e=>e.textContent.includes(${JSON.stringify(plan.bodyName)})).value`
+            `[...document.querySelector('#exercise-select').options].find(e=>e.textContent.includes(${javascriptLiteral(plan.bodyName)})).value`
         );
         await this.field('#exercise-select', value);
         await this.field('#period-select', 'all');
         await this.field('#metric-select', 'weight');
         await this.waitPage(
-            `document.getElementById('session-count').textContent==='3'&&Number.parseFloat(document.getElementById('best-record').textContent.replace(',','.'))===${best}&&document.getElementById('best-record').textContent.includes('kg')&&document.querySelectorAll('#progress-data-table tbody tr').length===1&&Number(document.querySelector('#progress-data-table tbody tr')?.lastElementChild.textContent)===${best}&&JSON.stringify(globalThis.Chart?.getChart('progress-chart')?.data.datasets[0].data)===${JSON.stringify(JSON.stringify([best]))}`,
+            `document.getElementById('session-count').textContent==='3'&&Number.parseFloat(document.getElementById('best-record').textContent.replace(',','.'))===${best}&&document.getElementById('best-record').textContent.includes('kg')&&document.querySelectorAll('#progress-data-table tbody tr').length===1&&Number(document.querySelector('#progress-data-table tbody tr')?.lastElementChild.textContent)===${best}&&JSON.stringify(globalThis.Chart?.getChart('progress-chart')?.data.datasets[0].data)===${javascriptLiteral(JSON.stringify([best]))}`,
             'real-progress-chart-table-stats'
         );
         const bestReps = Math.max(...body.map(raw => number(set(raw).reps)));
         await this.field('#metric-select', 'reps');
         await this.waitPage(
-            `document.getElementById('session-count').textContent==='3'&&Number.parseFloat(document.getElementById('best-record').textContent)===${bestReps}&&document.querySelectorAll('#progress-data-table tbody tr').length===1&&Number(document.querySelector('#progress-data-table tbody tr')?.lastElementChild.textContent)===${bestReps}&&JSON.stringify(globalThis.Chart?.getChart('progress-chart')?.data.datasets[0].data)===${JSON.stringify(JSON.stringify([bestReps]))}`,
+            `document.getElementById('session-count').textContent==='3'&&Number.parseFloat(document.getElementById('best-record').textContent)===${bestReps}&&document.querySelectorAll('#progress-data-table tbody tr').length===1&&Number(document.querySelector('#progress-data-table tbody tr')?.lastElementChild.textContent)===${bestReps}&&JSON.stringify(globalThis.Chart?.getChart('progress-chart')?.data.datasets[0].data)===${javascriptLiteral(JSON.stringify([bestReps]))}`,
             'real-progress-reps-chart-table-stats'
         );
         const volumes = body.map(raw => number(set(raw).pesoTotal) * number(set(raw).reps)),
@@ -463,7 +464,7 @@ export class EditorBrowser extends QaBrowser {
             dayVolume = volumes.reduce((sum, volume) => sum + volume, 0);
         await this.field('#metric-select', 'volume');
         await this.waitPage(
-            `document.getElementById('session-count').textContent==='3'&&Number.parseFloat(document.getElementById('best-record').textContent)===${bestVolume}&&document.querySelectorAll('#progress-data-table tbody tr').length===1&&Number(document.querySelector('#progress-data-table tbody tr')?.lastElementChild.textContent)===${dayVolume}&&JSON.stringify(globalThis.Chart?.getChart('progress-chart')?.data.datasets[0].data)===${JSON.stringify(JSON.stringify([dayVolume]))}`,
+            `document.getElementById('session-count').textContent==='3'&&Number.parseFloat(document.getElementById('best-record').textContent)===${bestVolume}&&document.querySelectorAll('#progress-data-table tbody tr').length===1&&Number(document.querySelector('#progress-data-table tbody tr')?.lastElementChild.textContent)===${dayVolume}&&JSON.stringify(globalThis.Chart?.getChart('progress-chart')?.data.datasets[0].data)===${javascriptLiteral(JSON.stringify([dayVolume]))}`,
             'real-progress-volume-chart-table-stats'
         );
         return { sessions: 3, best, bestReps, bestVolume, dayVolume, chartTableAndStatsAgree: true };

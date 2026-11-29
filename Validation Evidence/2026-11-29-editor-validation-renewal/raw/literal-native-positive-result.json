@@ -1,0 +1,27 @@
+{
+  "status": "passed",
+  "scope": "local native CDP editor component fixture; no Firebase SDK/account/backend",
+  "live": false,
+  "nodeVersion": "v24.12.0",
+  "platform": "win32",
+  "browserVersion": "Chrome/158.0.8127.36",
+  "startedAt": "2026-11-29T00:52:43.191Z",
+  "finishedAt": "2026-11-29T00:52:45.223Z",
+  "negative": false,
+  "results": [
+    {
+      "language": "es",
+      "linkedErrors": 3,
+      "focusContainment": true,
+      "escapeKeepDiscard": true
+    },
+    {
+      "language": "en",
+      "linkedErrors": 3,
+      "focusContainment": true,
+      "escapeKeepDiscard": true
+    }
+  ],
+  "error": null,
+  "cleanupErrors": []
+}

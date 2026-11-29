@@ -27,3 +27,7 @@ Firestore documents [Commit atomicity](https://docs.cloud.google.com/firestore/d
 Initial full coverage completed with **1,668 tests / 114 suites / 85.37% statements**, terminal exit 0. [Exact original logs and failure provenance](../Validation%20Evidence/2026-11-29-editor-current-integration/README.md). These pre-freeze observations are not final-head acceptance.
 
 All frozen-source gates, native positive/negative controls, read measurements, exact frozen source/required CI, two independent GPT-6.1-Sol xhigh reviews and **actual 27-phase Windows/Ubuntu editor acceptance remain required**. The old [QA authoring ledger](live-editor-qa-authoring-2026-11-28.md) is not a live result. No fixture result proves physical iOS or installed-PWA behavior.
+
+## Validation renewal after b7 freeze
+
+The b7 source completed all 19 root gate groups with terminal exit 0, but six new medium CodeQL generated-expression alerts and two broken historical documentation links prevented final acceptance. The [renewal record](../Validation%20Evidence/2026-11-29-editor-validation-renewal/README.md) retains exact analysis/alerts, tests and original historical READMEs. The successor adds a scoped JavaScript-literal encoder and nine independent VM/JSON cases; current cached runtime/release93 bytes remain identical. Initial encoder authoring had three real escaping failures, corrected before freeze with 13 encoder/driver tests passing. Renewed CodeQL, affected checks and both exact-head reviews remain required. Actual27 has not run.

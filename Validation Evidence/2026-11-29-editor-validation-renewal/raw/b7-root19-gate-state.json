@@ -1,0 +1,238 @@
+{
+  "sourceSha": "b7fbe7bd0084e1e5a3348c6d9a77cf90c347e8a2",
+  "startedAt": "2026-11-29T00:43:02.7334372Z",
+  "status": "passed",
+  "gates": [
+    {
+      "name": "npm-ci",
+      "exitCode": 0,
+      "expectedExit": 0,
+      "program": "npm",
+      "arguments": [
+        "ci"
+      ],
+      "startedAt": "2026-11-29T00:43:02.8016559Z",
+      "completedAt": "2026-11-29T00:43:13.5631941Z"
+    },
+    {
+      "name": "lint",
+      "exitCode": 0,
+      "expectedExit": 0,
+      "program": "npm",
+      "arguments": [
+        "run",
+        "lint:ratchet"
+      ],
+      "startedAt": "2026-11-29T00:43:13.6019593Z",
+      "completedAt": "2026-11-29T00:43:20.2757242Z"
+    },
+    {
+      "name": "no-skips",
+      "exitCode": 0,
+      "expectedExit": 0,
+      "program": "npm",
+      "arguments": [
+        "run",
+        "test:no-skips"
+      ],
+      "startedAt": "2026-11-29T00:43:20.2801344Z",
+      "completedAt": "2026-11-29T00:43:21.7639395Z"
+    },
+    {
+      "name": "backup-positive",
+      "exitCode": 0,
+      "expectedExit": 0,
+      "program": "npm",
+      "arguments": [
+        "run",
+        "test:e2e:backup"
+      ],
+      "startedAt": "2026-11-29T00:43:21.7666316Z",
+      "completedAt": "2026-11-29T00:43:29.9062382Z"
+    },
+    {
+      "name": "backup-negative",
+      "exitCode": 0,
+      "expectedExit": 0,
+      "program": "npm",
+      "arguments": [
+        "run",
+        "test:e2e:backup",
+        "--",
+        "--verify-negative"
+      ],
+      "startedAt": "2026-11-29T00:43:29.9122852Z",
+      "completedAt": "2026-11-29T00:43:33.1967870Z"
+    },
+    {
+      "name": "editor-positive",
+      "exitCode": 0,
+      "expectedExit": 0,
+      "program": "npm",
+      "arguments": [
+        "run",
+        "test:e2e:saved-workout"
+      ],
+      "startedAt": "2026-11-29T00:43:33.2045100Z",
+      "completedAt": "2026-11-29T00:43:43.4867523Z"
+    },
+    {
+      "name": "editor-negative",
+      "exitCode": 0,
+      "expectedExit": 0,
+      "program": "npm",
+      "arguments": [
+        "run",
+        "test:e2e:saved-workout",
+        "--",
+        "--verify-negative"
+      ],
+      "startedAt": "2026-11-29T00:43:43.4893614Z",
+      "completedAt": "2026-11-29T00:43:45.9403393Z"
+    },
+    {
+      "name": "editor-driver-positive",
+      "exitCode": 0,
+      "expectedExit": 0,
+      "program": "node",
+      "arguments": [
+        "scripts/browser-live-editor-driver-smoke.mjs"
+      ],
+      "startedAt": "2026-11-29T00:43:45.9425531Z",
+      "completedAt": "2026-11-29T00:43:51.0234139Z"
+    },
+    {
+      "name": "editor-driver-negative",
+      "exitCode": 1,
+      "expectedExit": 1,
+      "program": "node",
+      "arguments": [
+        "scripts/browser-live-editor-driver-smoke.mjs",
+        "--negative-corrupt-copy"
+      ],
+      "startedAt": "2026-11-29T00:43:51.0271096Z",
+      "completedAt": "2026-11-29T00:43:54.4137400Z"
+    },
+    {
+      "name": "app",
+      "exitCode": 0,
+      "expectedExit": 0,
+      "program": "npm",
+      "arguments": [
+        "run",
+        "test:app"
+      ],
+      "startedAt": "2026-11-29T00:43:54.4289729Z",
+      "completedAt": "2026-11-29T00:44:29.1160311Z"
+    },
+    {
+      "name": "offline",
+      "exitCode": 0,
+      "expectedExit": 0,
+      "program": "npm",
+      "arguments": [
+        "run",
+        "test:app:offline"
+      ],
+      "startedAt": "2026-11-29T00:44:29.1179881Z",
+      "completedAt": "2026-11-29T00:44:42.7249876Z"
+    },
+    {
+      "name": "coverage",
+      "exitCode": 0,
+      "expectedExit": 0,
+      "program": "npm",
+      "arguments": [
+        "run",
+        "test:coverage:gate"
+      ],
+      "startedAt": "2026-11-29T00:44:42.7272635Z",
+      "completedAt": "2026-11-29T00:47:32.4080627Z"
+    },
+    {
+      "name": "hub-positive",
+      "exitCode": 0,
+      "expectedExit": 0,
+      "program": "npm",
+      "arguments": [
+        "run",
+        "test:e2e:daily-hub"
+      ],
+      "startedAt": "2026-11-29T00:47:32.4394735Z",
+      "completedAt": "2026-11-29T00:47:38.2266843Z"
+    },
+    {
+      "name": "hub-negative",
+      "exitCode": 0,
+      "expectedExit": 0,
+      "program": "npm",
+      "arguments": [
+        "run",
+        "test:e2e:daily-hub:negative"
+      ],
+      "startedAt": "2026-11-29T00:47:38.2292847Z",
+      "completedAt": "2026-11-29T00:47:43.6709811Z"
+    },
+    {
+      "name": "outbox-positive",
+      "exitCode": 0,
+      "expectedExit": 0,
+      "program": "npm",
+      "arguments": [
+        "run",
+        "test:e2e:outbox"
+      ],
+      "startedAt": "2026-11-29T00:47:43.6732320Z",
+      "completedAt": "2026-11-29T00:48:07.7134426Z"
+    },
+    {
+      "name": "outbox-negative",
+      "exitCode": 0,
+      "expectedExit": 0,
+      "program": "npm",
+      "arguments": [
+        "run",
+        "test:e2e:outbox:negative"
+      ],
+      "startedAt": "2026-11-29T00:48:07.7158456Z",
+      "completedAt": "2026-11-29T00:48:32.3709776Z"
+    },
+    {
+      "name": "upgrade",
+      "exitCode": 0,
+      "expectedExit": 0,
+      "program": "npm",
+      "arguments": [
+        "run",
+        "test:e2e:upgrade"
+      ],
+      "startedAt": "2026-11-29T00:48:32.3736060Z",
+      "completedAt": "2026-11-29T00:48:38.9261827Z"
+    },
+    {
+      "name": "upgrade-delayed",
+      "exitCode": 0,
+      "expectedExit": 0,
+      "program": "npm",
+      "arguments": [
+        "run",
+        "test:e2e:upgrade"
+      ],
+      "startedAt": "2026-11-29T00:48:38.9283991Z",
+      "completedAt": "2026-11-29T00:48:48.2626949Z"
+    },
+    {
+      "name": "release",
+      "exitCode": 0,
+      "expectedExit": 0,
+      "program": "npm",
+      "arguments": [
+        "run",
+        "release:check"
+      ],
+      "startedAt": "2026-11-29T00:48:48.2651849Z",
+      "completedAt": "2026-11-29T00:48:48.8276175Z"
+    }
+  ],
+  "completedAt": "2026-11-29T00:48:48.9090298Z"
+}

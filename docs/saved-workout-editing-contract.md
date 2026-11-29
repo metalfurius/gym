@@ -1,12 +1,8 @@
 # Saved-workout editing contract
 
-Status: **local implementation candidate, not published or accepted**. The parent
-owns rebasing onto the final objectives 2/3/5, server publication and two exact-SHA
-independent reviews. All EDIT completion criteria remain open until their real
-account/device evidence and shared gates have been accepted. This worktree began
-at `ff4ba4d1a2abb31e8a1edab5cf9b3608c3f37bbb` (objective 5 above the objective 2
-`62b71bdf8831b1d5140c2f6103aceca370ad4d7e` candidate). Subsequent parent fixes to the
-outbox causal ordering are not represented by that starting SHA.
+Status November 29: current implementation is integrated on accepted v2.8.8, but **not accepted or published**. [Current composition and remaining acceptance](saved-workout-current-integration.md). Final same-SHA reviews, required gates and actual paired editor acceptance remain mandatory.
+
+Historical starting point: the original local work began at `ff4ba4d1a2abb31e8a1edab5cf9b3608c3f37bbb` above old objective-2 candidate `62b71bdf8831b1d5140c2f6103aceca370ad4d7e`; those dependencies and pending-rebase descriptions are superseded by the current integration record. The normative allowed-path and protocol contract below remains applicable.
 
 ## Allowed corrections and preserved data
 
