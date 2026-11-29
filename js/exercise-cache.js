@@ -13,7 +13,7 @@ import {
 } from './utils/execution-mode.js';
 import { DEFAULT_LOAD_TYPE, normalizeLoadType, resolveExerciseLoadType } from './utils/load-type.js';
 import { parseDecimalInput, parseIntegerInput } from './utils/numeric-input.js';
-import { getSavedWorkoutOverlays, savedWorkoutDisplay } from './utils/saved-workout-overlays.js';
+import { getSavedWorkoutOverlays, projectSavedWorkoutAliases, savedWorkoutDisplay } from './utils/saved-workout-overlays.js';
 
 function suggestionSets(sets, loadType) {
     return sets.map(set => {
@@ -21,8 +21,8 @@ function suggestionSets(sets, loadType) {
         const weight = parseDecimalInput(set.peso, { allowSign: loadType === 'bodyweight', min: loadType === 'bodyweight' ? -500 : 0,
             max: 500, maxFractionDigits: null, roundTo: 1 });
         const reps = parseIntegerInput(set.reps, { min: 0, max: 1000 });
-        if (!weight.isValid || !reps.isValid) return null;
-        const value = { peso: weight.value ?? 0, reps: reps.value ?? 0 };
+        if (!weight.isValid || weight.value === null || !reps.isValid || reps.value === null) return null;
+        const value = { peso: weight.value, reps: reps.value };
         const total = parseDecimalInput(set.pesoTotal ?? set.totalWeight, { allowSign: true, maxFractionDigits: null, roundTo: 1 });
         if (total.isValid && total.value !== null) value.pesoTotal = total.value;
         return value;
@@ -263,9 +263,10 @@ export class ExerciseCacheManager {
 
     /**
      * Procesa una sesión completa y actualiza el cache
-     * @param {Object} sessionData - Datos de la sesión guardada
+     * @param {Object} storedSession - Datos de la sesión guardada
      */
-    processCompletedSession(sessionData) {
+    processCompletedSession(storedSession) {
+        const sessionData = projectSavedWorkoutAliases(storedSession);
         if (!sessionData.ejercicios) {
             logger.warn('⚠️ Sesión sin ejercicios, saltando');
             return;
@@ -589,13 +590,14 @@ export class ExerciseCacheManager {
             let foundMissingExercises = false;
 
             for (const docSnap of recentSessions) {
-                const sessionData = { ...docSnap.data(), id: docSnap.id };
+                const sessionData = projectSavedWorkoutAliases({ ...docSnap.data(), id: docSnap.id });
 
                 if (sessionData.ejercicios) {
                     for (const ejercicio of sessionData.ejercicios) {
                         if (ejercicio.tipoEjercicio === 'strength' && ejercicio.sets && ejercicio.sets.length > 0) {
                             const executionMode = resolveExerciseExecutionMode(ejercicio);
                             const loadType = resolveExerciseLoadType(ejercicio);
+                            if (!suggestionSets(ejercicio.sets, loadType).length) continue;
                             const history = this.getExerciseHistory(ejercicio.nombreEjercicio, executionMode, loadType);
 
                             // Si encontramos un ejercicio sin historial, o con historial muy limitado

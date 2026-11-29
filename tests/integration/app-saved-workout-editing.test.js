@@ -6,8 +6,7 @@ import { fileURLToPath } from 'node:url';
 import { createSavedWorkoutRestFixture } from '../fixtures/saved-workout-rest-fixture.js';
 import { __firestoreState, __resetMockFirebase } from '../mocks/firebase-state.js';
 import { getCurrentUser } from '../../js/utils/auth-state.js';
-import { decodeEditDocument } from '../../js/utils/saved-workout-wire.js';
-import { savedWorkoutDisplay } from '../../js/utils/saved-workout-overlays.js';
+import { savedWorkoutSdkData } from '../fixtures/saved-workout-sdk-fixture.js';
 import { offlineManager } from '../../js/utils/offline-manager.js';
 import { localFirstCache } from '../../js/utils/local-first-cache.js';
 import { setLanguage } from '../../js/i18n.js';
@@ -28,7 +27,7 @@ const wait = async predicate => {
 };
 function syncSdk() {
     for (const raw of fixture.documents.values()) {
-        const projected = savedWorkoutDisplay(decodeEditDocument(raw));
+        const projected = savedWorkoutSdkData(raw);
         __firestoreState.documents.set(
             raw.name.split('/documents/')[1],
             Object.fromEntries(Object.keys(raw.fields).map(key => [key, projected[key]]))
@@ -84,6 +83,12 @@ describe('saved editor integrated into the actual application', () => {
             if (result.status === 200 && options.method === 'POST') syncSdk();
             return { status: result.status, ok: result.status === 200, json: async () => result.body };
         });
+        const stored = fixture.documents.get(fixture.session.name);
+        for (const exercise of stored.fields.ejercicios.arrayValue.values) {
+            const fields = exercise.mapValue.fields;
+            fields.name = fields.nombreEjercicio; delete fields.nombreEjercicio;
+            fields.type = fields.tipoEjercicio; delete fields.tipoEjercicio;
+        }
         syncSdk();
         online(true);
         await import('../../js/app.js');
@@ -129,6 +134,9 @@ describe('saved editor integrated into the actual application', () => {
         await wait(() => query('#session-detail-modal').style.display === 'block');
         expect(query('#session-detail-title').textContent).toBe('App edited');
         expect(query('#session-detail-exercises').textContent).toContain('180');
+        expect(query('#session-detail-exercises .sets-list li').textContent).toContain('-2.5');
+        expect(fixture.session.fields.ejercicios.arrayValue.values[0].mapValue.fields).not.toHaveProperty('tipoEjercicio');
+        expect(fixture.session.fields.ejercicios.arrayValue.values[0].mapValue.fields).not.toHaveProperty('nombreEjercicio');
         query('#session-detail-modal .modal-close').click();
     });
     it('repairs an evicted durable Hub snapshot after a certified edit rejection while retaining the exact edit for replay', async () => {

@@ -1,4 +1,5 @@
-import { fromDbToSessionModel } from './firestore-serialization.js';
+import { resolveExerciseExecutionMode } from './execution-mode.js';
+import { resolveExerciseLoadType } from './load-type.js';
 
 const owners = new Map();
 export function setSavedWorkoutOverlays(userId, overlays) {
@@ -31,25 +32,48 @@ function displayValue(value) {
     if ('doubleValue' in value) return Number(value.doubleValue);
     return value.stringValue ?? value.booleanValue ?? null;
 }
+// Resolve display aliases without coercing recorded values, deriving totals or
+// mutating the SDK/cache object. Raw REST documents remain the write authority.
+function copyAliases(source, aliases) {
+    const projected = { ...source };
+    for (const [canonical, alternatives] of Object.entries(aliases)) {
+        const value = [canonical, ...alternatives].map(key => source[key])
+            .find(item => item !== undefined && item !== null);
+        if (value !== undefined) projected[canonical] = value;
+    }
+    return projected;
+}
+export function projectSavedWorkoutAliases(session) {
+    const projected = copyAliases(session, {
+        routineId: ['rutinaId'], pesoUsuario: ['userWeight'],
+        nombreEntrenamiento: ['diaEntrenamiento', 'dia'],
+    });
+    if (!Array.isArray(session.ejercicios)) return projected;
+    projected.ejercicios = session.ejercicios.map(exercise => {
+        const value = copyAliases(exercise, {
+            objetivoSets: ['targetSets'], objetivoReps: ['targetReps'], objetivoDuracion: ['targetDuration'],
+            notasEjercicio: ['notes'],
+        });
+        value.nombreEjercicio = exercise.nombreEjercicio || exercise.name || exercise.ejercicio || '';
+        value.tipoEjercicio = exercise.tipoEjercicio || exercise.type || exercise.tipo || 'strength';
+        if (value.tipoEjercicio === 'strength') {
+            value.modoEjecucion = resolveExerciseExecutionMode(exercise);
+            value.tipoCarga = resolveExerciseLoadType(exercise);
+        }
+        value.sets = (Array.isArray(exercise.sets) ? exercise.sets : []).map(set => copyAliases(set, {
+            peso: ['weight'], reps: ['repeticiones'], pesoTotal: ['totalWeight', 'total_load'],
+            tiempoDescanso: ['restTime'],
+        }));
+        return value;
+    });
+    return projected;
+}
 export function savedWorkoutDisplay(document, pending = false, conflict = false) {
     const projected = Object.fromEntries(
         Object.entries(document.fields).map(([key, value]) => [key, displayValue(value)])
     );
-    const normalized = fromDbToSessionModel(projected);
     return {
-        ...projected,
-        ...normalized,
-        // Canonical fields keep legacy name/type/load aliases usable by every
-        // visual consumer. Preserve extra display fields without ever using
-        // this numeric projection as the raw source of a write or draft copy.
-        ejercicios: normalized.ejercicios.map((exercise, index) => ({
-            ...projected.ejercicios[index],
-            ...exercise,
-            sets: exercise.sets.map((set, setIndex) => ({
-                ...projected.ejercicios[index]?.sets?.[setIndex],
-                ...set,
-            })),
-        })),
+        ...projectSavedWorkoutAliases(projected),
         id: document.name.split('/').at(-1),
         pendingEdit: pending,
         editConflict: conflict,
@@ -58,6 +82,6 @@ export function savedWorkoutDisplay(document, pending = false, conflict = false)
 export function applySavedWorkoutOverlays(sessions, userId) {
     return sessions.map(session => {
         const overlay = getSavedWorkoutOverlay(userId, session.id || session.sessionId);
-        return overlay ? { ...session, ...savedWorkoutDisplay(overlay.document, true, overlay.conflict) } : session;
+        return overlay ? { ...session, ...savedWorkoutDisplay(overlay.document, true, overlay.conflict) } : projectSavedWorkoutAliases(session);
     });
 }

@@ -9,12 +9,15 @@ import {
     savedWorkoutDisplay,
     setSavedWorkoutOverlays,
 } from '../../js/utils/saved-workout-overlays.js';
-import { fromDbToSessionModel, serializeSessionsForCache } from '../../js/utils/firestore-serialization.js';
+import { serializeSessionsForCache } from '../../js/utils/firestore-serialization.js';
 import { beginAccountSession } from '../../js/utils/account-scope.js';
 import { setCurrentUser } from '../../js/utils/auth-state.js';
 import { localFirstCache } from '../../js/utils/local-first-cache.js';
 import { ExerciseCacheManager } from '../../js/exercise-cache.js';
 import { setLanguage } from '../../js/i18n.js';
+
+import { savedWorkoutSdkData } from '../fixtures/saved-workout-sdk-fixture.js';
+import { __firestoreState } from '../mocks/firebase-state.js';
 
 const uid = 'legacy-owner';
 const html = fs.readFileSync(fileURLToPath(new URL('../../index.html', import.meta.url)), 'utf8');
@@ -36,13 +39,14 @@ function legacyRaw() {
     set(raw).totalWeight = { doubleValue: 77.5 };
     return raw;
 }
-function normalizedHistory({ invalidBodyweight = false } = {}) {
+function sdkHistory({ invalidBodyweight = false } = {}) {
+    const fixedTime = timestamp().getTime();
     return Array.from({ length: 3 }, (_, index) => ({
         id: `s${index + 1}`,
-        ...fromDbToSessionModel({
+        ...({
             nombreEntrenamiento: `Original ${index + 1}`,
             pesoUsuario: invalidBodyweight ? 'malformed legacy weight' : 72.5,
-            fecha: { toDate: () => new Date(timestamp().getTime() - index * 86_400_000) },
+            fecha: { toDate: () => new Date(fixedTime - index * 86_400_000) },
             ejercicios: [
                 {
                     name: 'Pull up',
@@ -111,7 +115,7 @@ describe('real visual consumers of legacy saved-edit overlays', () => {
         });
         const edited = projectEdit(payload);
         setSavedWorkoutOverlays(uid, new Map([['s1', { document: edited, conflict: false }]]));
-        const history = normalizedHistory();
+        const history = sdkHistory();
         const overlay = applySavedWorkoutOverlays(history, uid);
         expect(overlay).toHaveLength(3);
         expect(overlay[0].id).toBe('s1');
@@ -155,7 +159,7 @@ describe('real visual consumers of legacy saved-edit overlays', () => {
             });
             const edited = projectEdit(payload);
             setSavedWorkoutOverlays(uid, new Map([['s1', { document: edited, conflict: false }]]));
-            const history = normalizedHistory({ invalidBodyweight: !valid });
+            const history = sdkHistory({ invalidBodyweight: !valid });
             const overlay = applySavedWorkoutOverlays(history, uid)[0];
             ui.showSessionDetail(overlay);
             const text = document.getElementById('session-detail-exercises').textContent;
@@ -176,4 +180,153 @@ describe('real visual consumers of legacy saved-edit overlays', () => {
             expect(savedWorkoutDisplay(edited).ejercicios[0].tipoCarga).toBe('bodyweight');
         }
     );
+});
+
+
+describe('persisted legacy reads without pre-normalization', () => {
+    it.each(['es', 'en'])('keeps detail, Progress and suggestions before, during and after ACK (%s)', async language => {
+        setLanguage(language, { persist: false, apply: true });
+        const raw = legacyRaw();
+        const originalWire = JSON.stringify(encodeEditDocument(raw));
+        const sessions = sdkHistory();
+        sessions[0] = { ...savedWorkoutSdkData(raw), id: 's1' };
+        const originalSessions = serializeSessionsForCache(sessions);
+        const edited = projectEdit(createEditPayload(raw, {
+            userId: uid, sessionId: 's1', operationId: 'edit-sdk-alias-note-only',
+            changes: [{ field: 'notes', value: 'Only notes' }],
+        }));
+        const expected = language === 'es'
+            ? 'Serie 1: +5 kg extra (total 77.5 kg) x 8 repeticiones'
+            : 'Set 1: +5 kg extra (total 77.5 kg) x 8 reps';
+        for (const stage of ['cold-server', 'pending', 'ack', 'cold-cache']) {
+            clearSavedWorkoutOverlays();
+            progress.resetProgressView();
+            if (stage === 'pending') setSavedWorkoutOverlays(uid, new Map([['s1', { document: edited }]]));
+            if (stage === 'ack' || stage === 'cold-cache') sessions[0] = { ...savedWorkoutSdkData(edited), id: 's1' };
+            const rows = applySavedWorkoutOverlays(sessions, uid);
+            expect(rows.map(row => row.id)).toEqual(['s1', 's2', 's3']);
+            ui.showSessionDetail(rows[0]);
+            expect(document.querySelector('#session-detail-exercises strong').textContent).toBe('Pull up');
+            expect(document.querySelector('#session-detail-exercises .sets-list li')?.textContent).toContain(expected);
+            expect(await showProgress(sessions)).toBe('77.5');
+            const cache = new ExerciseCacheManager(); cache.setUser(uid); cache.clearCache();
+            sessions.slice().reverse().forEach(session => cache.processCompletedSession(session));
+            expect(cache.getExerciseSuggestions('Pull up', 'two_hand', 'bodyweight')).toMatchObject({
+                hasHistory: true, pendingEdit: stage === 'pending', suggestions: { peso: 5, reps: 8 },
+            });
+            expect(cache.getExerciseHistory('Pull up', 'two_hand', 'bodyweight')).toHaveLength(3);
+        }
+        expect(serializeSessionsForCache(sessions).slice(1)).toEqual(originalSessions.slice(1));
+        expect(JSON.stringify(encodeEditDocument(raw))).toBe(originalWire);
+        expect(ex(edited)).not.toHaveProperty('nombreEjercicio');
+        expect(ex(edited)).not.toHaveProperty('tipoEjercicio');
+    });
+
+    it('rebuilds and checks the bounded server suggestion cache using alias-only records', async () => {
+        const sessions = sdkHistory();
+        const before = serializeSessionsForCache(sessions);
+        for (const session of sessions) {
+            const { id, ...data } = session;
+            __firestoreState.documents.set('users/' + uid + '/sesiones_entrenamiento/' + id, data);
+        }
+        const cache = new ExerciseCacheManager(); cache.setUser(uid);
+        expect(await cache.verifyCacheIntegrity(uid, {})).toBe(true);
+        await cache.buildCacheFromHistory(uid, {});
+        expect(cache.getExerciseSuggestions('Pull up', 'two_hand', 'bodyweight')).toMatchObject({
+            hasHistory: true, pendingEdit: false, suggestions: { peso: 5, reps: 8 },
+        });
+        expect(cache.getExerciseHistory('Pull up', 'two_hand', 'bodyweight').map(row => row.sessionId)).toEqual(['s1', 's2', 's3']);
+        expect(await cache.verifyCacheIntegrity(uid, {})).toBe(false);
+        expect(serializeSessionsForCache(sessions)).toEqual(before);
+        sessions.forEach(session => __firestoreState.documents.delete('users/' + uid + '/sesiones_entrenamiento/' + session.id));
+    });
+
+    it('keeps malformed, missing and zero values visible without manufacturing suggestion zeros', () => {
+        const raw = legacyRaw();
+        const sets = ex(raw).sets.arrayValue.values;
+        sets.splice(0, sets.length,
+            { mapValue: { fields: { weight: { stringValue: 'not-a-number' }, repeticiones: { stringValue: 'bad' } } } },
+            { mapValue: { fields: {} } },
+            { mapValue: { fields: { weight: { doubleValue: 0 }, repeticiones: { integerValue: '0' }, total_load: { doubleValue: 0 } } } }
+        );
+        const before = JSON.stringify(encodeEditDocument(raw));
+        const session = { ...savedWorkoutSdkData(raw), id: 's1' };
+        for (const pending of [false, true]) {
+            clearSavedWorkoutOverlays();
+            if (pending) setSavedWorkoutOverlays(uid, new Map([['s1', { document: raw }]]));
+            const projected = applySavedWorkoutOverlays([session], uid)[0];
+            expect(projected.ejercicios[0].sets[0]).toMatchObject({ peso: 'not-a-number', reps: 'bad' });
+            expect(projected.ejercicios[0].sets[1]).not.toHaveProperty('peso');
+            expect(projected.ejercicios[0].sets[1]).not.toHaveProperty('reps');
+            expect(projected.ejercicios[0].sets[2]).toMatchObject({ peso: 0, reps: 0, pesoTotal: 0 });
+            const cache = new ExerciseCacheManager(); cache.setUser(uid); cache.clearCache();
+            cache.processCompletedSession(session);
+            expect(cache.getExerciseSuggestions('Pull up', 'two_hand', 'bodyweight').suggestions.lastSets).toEqual([{ peso: 0, reps: 0, pesoTotal: 0 }]);
+        }
+        expect(JSON.stringify(encodeEditDocument(raw))).toBe(before);
+        expect(session.ejercicios[0].sets[0]).not.toHaveProperty('peso');
+    });
+    it('preserves recorded alias values and unknown context without mutating frozen SDK inputs', () => {
+        const freeze = value => {
+            if (value && typeof value === 'object') {
+                Object.values(value).forEach(freeze); Object.freeze(value);
+            }
+            return value;
+        };
+        const session = freeze({
+            id: 'stable-id', fecha: { toDate: timestamp }, routineId: 'stable-routine',
+            userWeight: '72,5', unknown: { untouched: ['context'] },
+            ejercicios: [{ name: 'Pull up', type: 'strength', load_type: ' BODYWEIGHT ',
+                targetSets: 0, targetReps: '', targetDuration: null, duracionRegistradaSegundos: 123,
+                sets: [{ peso: 0, weight: 99, reps: 0, repeticiones: 99, totalWeight: 91, restTime: '00:00', unknown: 'set' }],
+            }],
+        });
+        const view = applySavedWorkoutOverlays([session], uid)[0];
+        expect(view).toMatchObject({ id: 'stable-id', routineId: 'stable-routine', pesoUsuario: '72,5',
+            ejercicios: [{ nombreEjercicio: 'Pull up', tipoEjercicio: 'strength', tipoCarga: 'bodyweight',
+                objetivoSets: 0, objetivoReps: '', duracionRegistradaSegundos: 123,
+                sets: [{ peso: 0, reps: 0, pesoTotal: 91, tiempoDescanso: '00:00', unknown: 'set' }],
+            }],
+        });
+        expect(view.fecha).toBe(session.fecha);
+        expect(view.unknown).toBe(session.unknown);
+        expect(view.ejercicios[0].targetDuration).toBeNull();
+        expect(session.ejercicios[0]).not.toHaveProperty('tipoEjercicio');
+        expect(session.ejercicios[0].sets[0]).not.toHaveProperty('pesoTotal');
+    });
+
+    it('excludes malformed measurements from Progress rather than making zero records', async () => {
+        const sessions = sdkHistory();
+        sessions.forEach(session => session.ejercicios[0].sets.push(
+            { weight: 'not-a-number', repeticiones: 999 },
+            { weight: 999, repeticiones: 'bad' },
+            {}
+        ));
+        expect(await showProgress(sessions)).toBe('77.5');
+        for (const [metric, expected] of [['reps', '8'], ['volume', '620']]) {
+            document.getElementById('metric-select').value = metric;
+            await progress.updateChart();
+            expect(document.querySelector('#progress-data-table tbody tr:last-child td:last-child')?.textContent).toBe(expected);
+        }
+    });
+
+    it('distinguishes unavailable Progress measurements from actual zero loads and repetitions', async () => {
+        const sessions = sdkHistory();
+        sessions.forEach(session => { session.ejercicios[0].sets = [{}, { weight: 'bad', repeticiones: 8 }]; });
+        await showProgress(sessions);
+        expect(document.getElementById('progress-chart-container').classList.contains('hidden')).toBe(true);
+        expect(document.getElementById('progress-no-data').classList.contains('hidden')).toBe(false);
+        const cache = new ExerciseCacheManager(); cache.setUser(uid);
+        sessions.forEach(session => cache.processCompletedSession(session));
+        expect(cache.getExerciseSuggestions('Pull up', 'two_hand', 'bodyweight').hasHistory).toBe(false);
+        sessions.forEach(session => { session.ejercicios[0].sets = [{ weight: 0, repeticiones: 0, total_load: 0 }]; });
+        progress.resetProgressView();
+        expect(await showProgress(sessions)).toBe('0');
+        expect(document.getElementById('progress-chart-container').classList.contains('hidden')).toBe(false);
+        sessions.forEach(session => cache.processCompletedSession(session));
+        expect(cache.getExerciseSuggestions('Pull up', 'two_hand', 'bodyweight')).toMatchObject({
+            hasHistory: true, suggestions: { peso: 0, reps: 0 },
+        });
+    });
+
 });

@@ -165,7 +165,7 @@ function resolveSetWeightForMetrics(set = {}, loadType = DEFAULT_LOAD_TYPE, fall
         maxFractionDigits: null,
         roundTo: null,
     });
-    return parsedWeight.isValid && parsedWeight.value !== null ? parsedWeight.value : 0;
+    return parsedWeight.isValid && parsedWeight.value !== null ? parsedWeight.value : null;
 }
 
 function isProgressCacheValid() {
@@ -508,6 +508,7 @@ async function getExerciseDataFromSessionHistory(exerciseSelection, period, sess
                         let maxWeight = Number.NEGATIVE_INFINITY;
                         let totalVolume = 0;
                         let maxReps = 0;
+                        let measuredSets = 0;
 
                         ejercicio.sets.forEach(set => {
                             const weight = resolveSetWeightForMetrics(set, loadType, lastKnownBodyweight);
@@ -515,17 +516,20 @@ async function getExerciseDataFromSessionHistory(exerciseSelection, period, sess
                                 min: 0,
                                 max: 1000,
                             });
-                            const reps = repsResult.isValid ? (repsResult.value ?? 0) : 0;
+                            if (weight === null || !repsResult.isValid || repsResult.value === null) return;
+                            const reps = repsResult.value;
+                            measuredSets++;
 
                             if (weight > maxWeight) maxWeight = weight;
                             if (reps > maxReps) maxReps = reps;
                             totalVolume += weight * reps;
                         });
 
+                        if (measuredSets === 0) return;
                         exerciseData.push({
                             date: sessionDate,
                             sessionId: sessionData.id || sessionData.sessionId || `legacy-${sessionIndex}`,
-                            weight: maxWeight === Number.NEGATIVE_INFINITY ? 0 : maxWeight,
+                            weight: maxWeight,
                             volume: totalVolume,
                             reps: maxReps,
                             sets: ejercicio.sets,
