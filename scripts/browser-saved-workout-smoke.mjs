@@ -424,6 +424,9 @@ async function run() {
         );
         await press('#nav-history');
         await capture('offline-two-edits');
+        const queuedBeforeReload = await client.evaluate(
+            'editFixture.queue.pendingOperations.filter(entry=>entry.descriptor.type==="session.edit").map(({id,descriptor})=>({id,descriptor})).sort((a,b)=>a.id.localeCompare(b.id))'
+        );
         fixture.mode = 'unavailable';
         await network(false);
         await client.send('Page.reload');
@@ -443,6 +446,17 @@ async function run() {
             3
         );
         await capture('cold-reload-rest-unavailable');
+        // Auth restoration can already be replaying against the unavailable
+        // fixture. Settle that attempt before changing availability; otherwise
+        // the explicit recovery call only joins its existing processingPromise.
+        await wait('!editFixture.queue.processingPromise && !editFixture.queue.isProcessing');
+        assert.deepEqual(await client.evaluate(
+            'editFixture.queue.pendingOperations.filter(entry=>entry.descriptor.type==="session.edit").map(({id,descriptor})=>({id,descriptor})).sort((a,b)=>a.id.localeCompare(b.id))'
+        ), queuedBeforeReload);
+        assert.equal(fixture.revision, 1);
+        assert.equal(fixture.writes.length, postsBeforeOffline);
+        evidence.stages.push({ name: 'unavailable-restoration-settled-with-three-immutable-edits',
+            status: 'passed', revision: 1, pendingCount: 3 });
         fixture.mode = 'normal';
         await client.evaluate('editFixture.queue.processPendingOperations()');
         await wait('editFixture.queue.pendingOperations.length===0');
