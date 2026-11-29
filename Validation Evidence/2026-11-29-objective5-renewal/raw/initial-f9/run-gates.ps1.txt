@@ -1,0 +1,56 @@
+param([Parameter(Mandatory=$true)][ValidatePattern('^[a-f0-9]{40}$')][string]$ExpectedSha)
+$ErrorActionPreference='Stop'
+$rootEvidence='C:/tmp/gym-root-objective5-final-f9c707'
+$rootActualSha=(git rev-parse HEAD).Trim()
+if ($LASTEXITCODE -ne 0 -or $rootActualSha -ne $ExpectedSha) { throw 'Unexpected frozen source' }
+if ((git status --porcelain).Length -ne 0) { throw 'Frozen source is dirty before full gates' }
+$rootGateState=[ordered]@{sourceSha=$ExpectedSha;startedAt=[DateTime]::UtcNow.ToString('o');status='running';gates=@()}
+function Invoke-RootSyncGate([string]$GateName,[string[]]$GateArgs) {
+  $gateStart=[DateTime]::UtcNow
+  & npm @GateArgs *> (Join-Path $rootEvidence ($GateName+'.txt'))
+  $gateExit=$LASTEXITCODE
+  $rootGateState.gates+= [ordered]@{name=$GateName;exitCode=$gateExit;startedAt=$gateStart.ToString('o');completedAt=[DateTime]::UtcNow.ToString('o')}
+  $rootGateState | ConvertTo-Json -Depth 6 | Set-Content -LiteralPath (Join-Path $rootEvidence 'gate-state.json') -Encoding utf8
+  Write-Output ([ordered]@{gate=$GateName;exitCode=$gateExit}|ConvertTo-Json -Compress)
+  if ($gateExit -ne 0) { Get-Content -LiteralPath (Join-Path $rootEvidence ($GateName+'.txt')) -Tail 25;throw ('Gate failed: '+$GateName) }
+}
+try {
+  $env:BROWSER_SMOKE_INSTALL_RECEIPT='C:/tmp/gym-real-sync-runtime-3b4f76bc-fe25-4949-84be-548d8523728b/browser-install.json'
+  $rootBrowserReceipt=Get-Content -LiteralPath $env:BROWSER_SMOKE_INSTALL_RECEIPT -Raw|ConvertFrom-Json
+  $env:CHROME_PATH=$rootBrowserReceipt.executable
+  $env:CHROME_EXPECTED_VERSION='158.0.8127.36'
+  Invoke-RootSyncGate 'npm-ci' @('ci')
+  Invoke-RootSyncGate 'lint' @('run','lint:ratchet')
+  Invoke-RootSyncGate 'no-skips' @('run','test:no-skips')
+  Invoke-RootSyncGate 'app' @('run','test:app')
+  Invoke-RootSyncGate 'offline' @('run','test:app:offline')
+  Invoke-RootSyncGate 'coverage' @('run','test:coverage:gate')
+  $env:OUTBOX_SMOKE_EVIDENCE_DIR=Join-Path $rootEvidence 'outbox-positive'
+  $env:DAILY_HUB_BROWSER_EVIDENCE_DIR=Join-Path $rootEvidence 'hub-positive'
+  Invoke-RootSyncGate 'hub-positive' @('run','test:e2e:daily-hub')
+  $env:DAILY_HUB_BROWSER_EVIDENCE_DIR=Join-Path $rootEvidence 'hub-negative'
+  Invoke-RootSyncGate 'hub-negative' @('run','test:e2e:daily-hub:negative')
+  Invoke-RootSyncGate 'outbox-positive' @('run','test:e2e:outbox')
+  $env:OUTBOX_SMOKE_EVIDENCE_DIR=Join-Path $rootEvidence 'outbox-negative'
+  Invoke-RootSyncGate 'outbox-negative' @('run','test:e2e:outbox:negative')
+  $env:BROWSER_SMOKE_EVIDENCE_DIR=Join-Path $rootEvidence 'backup-positive'
+  Invoke-RootSyncGate 'backup-positive' @('run','test:e2e:backup')
+  $env:BROWSER_SMOKE_EVIDENCE_DIR=Join-Path $rootEvidence 'backup-negative'
+  Invoke-RootSyncGate 'backup-negative' @('exec','--','node','scripts/browser-backup-smoke.mjs','--verify-negative')
+  Remove-Item Env:BROWSER_SMOKE_EVIDENCE_DIR -ErrorAction SilentlyContinue
+  $env:UPGRADE_SMOKE_EVIDENCE_DIR=Join-Path $rootEvidence 'upgrade'
+  Invoke-RootSyncGate 'upgrade' @('run','test:e2e:upgrade')
+  $env:UPGRADE_SMOKE_BOOTSTRAP_DELAY_MS='1500'
+  $env:UPGRADE_SMOKE_EVIDENCE_DIR=Join-Path $rootEvidence 'upgrade-delayed'
+  Invoke-RootSyncGate 'upgrade-delayed' @('run','test:e2e:upgrade')
+  Remove-Item Env:UPGRADE_SMOKE_BOOTSTRAP_DELAY_MS -ErrorAction SilentlyContinue
+  Invoke-RootSyncGate 'release' @('run','release:check')
+  if ((git rev-parse HEAD).Trim() -ne $ExpectedSha -or (git status --porcelain).Length -ne 0) {throw 'Source changed during full gates'}
+  $rootGateState.status='passed'
+} catch {
+  $rootGateState.status='failed';$rootGateState.error=$_.Exception.Message
+  throw
+} finally {
+  $rootGateState.completedAt=[DateTime]::UtcNow.ToString('o')
+  $rootGateState|ConvertTo-Json -Depth 6|Set-Content -LiteralPath (Join-Path $rootEvidence 'gate-state.json') -Encoding utf8
+}

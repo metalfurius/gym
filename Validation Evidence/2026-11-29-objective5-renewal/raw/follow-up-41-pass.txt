@@ -1,0 +1,423 @@
+(node:14100) ExperimentalWarning: VM Modules is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+PASS tests/unit/backup-application.test.js
+PASS tests/unit/rejected-session-proofs.test.js
+  ● Console
+
+    console.log
+      [INFO] Queued operation: save
+
+      at Object.info (js/utils/logger.js:63:25)
+
+    console.log
+      [INFO] Queued operation: save
+
+      at Object.info (js/utils/logger.js:63:25)
+
+    console.log
+      [INFO] Queued operation: save
+
+      at Object.info (js/utils/logger.js:63:25)
+
+    console.log
+      [INFO] Processing 1 pending operations
+
+      at Object.info (js/utils/logger.js:63:25)
+
+    console.log
+      [INFO] Completed queued operation: save
+
+      at Object.info (js/utils/logger.js:63:25)
+
+    console.log
+      [INFO] Queued operation: save
+
+      at Object.info (js/utils/logger.js:63:25)
+
+    console.log
+      [INFO] Processing 1 pending operations
+
+      at Object.info (js/utils/logger.js:63:25)
+
+    console.log
+      [INFO] Completed queued operation: save
+
+      at Object.info (js/utils/logger.js:63:25)
+
+    console.log
+      [INFO] Queued operation: save
+
+      at Object.info (js/utils/logger.js:63:25)
+
+    console.log
+      [INFO] Queued operation: save
+
+      at Object.info (js/utils/logger.js:63:25)
+
+    console.log
+      [INFO] Queued operation: save
+
+      at Object.info (js/utils/logger.js:63:25)
+
+    console.log
+      [INFO] Queued operation: save
+
+      at Object.info (js/utils/logger.js:63:25)
+
+    console.log
+      [INFO] Processing 2 pending operations
+
+      at Object.info (js/utils/logger.js:63:25)
+
+    console.log
+      [INFO] Completed queued operation: save
+
+      at Object.info (js/utils/logger.js:63:25)
+
+    console.log
+      [INFO] Completed queued operation: save
+
+      at Object.info (js/utils/logger.js:63:25)
+
+    console.log
+      [INFO] Queued operation: save
+
+      at Object.info (js/utils/logger.js:63:25)
+
+    console.log
+      [INFO] Processing 1 pending operations
+
+      at Object.info (js/utils/logger.js:63:25)
+
+    console.log
+      [INFO] Completed queued operation: save
+
+      at Object.info (js/utils/logger.js:63:25)
+
+    console.log
+      [INFO] Queued operation: save
+
+      at Object.info (js/utils/logger.js:63:25)
+
+    console.log
+      [INFO] Processing 1 pending operations
+
+      at Object.info (js/utils/logger.js:63:25)
+
+    console.log
+      [INFO] Completed queued operation: save
+
+      at Object.info (js/utils/logger.js:63:25)
+
+    console.log
+      [INFO] Queued operation: save
+
+      at Object.info (js/utils/logger.js:63:25)
+
+    console.log
+      [INFO] Processing 1 pending operations
+
+      at Object.info (js/utils/logger.js:63:25)
+
+    console.error
+      [ERROR] Failed queued operation: save Error: Read no longer allowed
+          at C:\tmp\gym-backup-validation-fixes\js\utils\local-first-cache.js:476:33
+          at writeSessionDocument (C:\tmp\gym-backup-validation-fixes\js\utils\session-store.js:29:20)
+          ... 2 lines matching cause stack trace ...
+          at Object.<anonymous> (C:\tmp\gym-backup-validation-fixes\tests\unit\rejected-session-proofs.test.js:121:9) {
+        code: 'permission-denied',
+        [cause]: Error: Read no longer allowed
+            at runOwnedTransaction (C:\tmp\gym-backup-validation-fixes\js\utils\owned-transaction.js:113:25)
+            at C:\tmp\gym-backup-validation-fixes\js\utils\local-first-cache.js:474:28
+            at writeSessionDocument (C:\tmp\gym-backup-validation-fixes\js\utils\session-store.js:29:20)
+            ... 2 lines matching cause stack trace ...
+            at Object.<anonymous> (C:\tmp\gym-backup-validation-fixes\tests\unit\rejected-session-proofs.test.js:121:9) {
+          code: 'permission-denied',
+          [cause]: Error [FirebaseError]: Read no longer allowed
+              at C:\tmp\gym-backup-validation-fixes\tests\unit\rejected-session-proofs.test.js:120:69
+              at Object.get (C:\tmp\gym-backup-validation-fixes\tests\mocks\firebase-firestore.js:202:49)
+              at Object.get (C:\tmp\gym-backup-validation-fixes\js\utils\owned-transaction.js:67:64)
+              at C:\tmp\gym-backup-validation-fixes\js\utils\session-store.js:36:29
+              at runTransaction.maxAttempts (C:\tmp\gym-backup-validation-fixes\js\utils\owned-transaction.js:85:41)
+              at runTransaction (C:\tmp\gym-backup-validation-fixes\tests\mocks\firebase-firestore.js:195:30)
+              at runOwnedTransaction (C:\tmp\gym-backup-validation-fixes\js\utils\owned-transaction.js:61:38)
+              at localFirstCache.withSessionMutation.sessionId.sessionId (C:\tmp\gym-backup-validation-fixes\js\utils\session-store.js:30:16)
+              at C:\tmp\gym-backup-validation-fixes\js\utils\local-first-cache.js:474:34
+              at writeSessionDocument (C:\tmp\gym-backup-validation-fixes\js\utils\session-store.js:29:20)
+              at OfflineManager.processPendingOperationsInternal (C:\tmp\gym-backup-validation-fixes\js\utils\offline-manager.js:761:21)
+              at OfflineManager.processPendingOperations (C:\tmp\gym-backup-validation-fixes\js\utils\offline-manager.js:726:22)
+              at Object.<anonymous> (C:\tmp\gym-backup-validation-fixes\tests\unit\rejected-session-proofs.test.js:121:9) {
+            code: 'permission-denied'
+          }
+        }
+      }
+
+      80 |          */
+      81 |         error: (...args) => {
+    > 82 |             console.error('[ERROR]', ...args);
+         |                     ^
+      83 |         },
+      84 |
+      85 |         /**
+
+      at Object.error (js/utils/logger.js:82:21)
+      at OfflineManager.processPendingOperationsInternal (js/utils/offline-manager.js:772:28)
+      at OfflineManager.processPendingOperations (js/utils/offline-manager.js:726:22)
+      at Object.<anonymous> (tests/unit/rejected-session-proofs.test.js:121:9)
+
+    console.log
+      [INFO] Processing 1 pending operations
+
+      at Object.info (js/utils/logger.js:63:25)
+
+    console.log
+      [INFO] Completed queued operation: save
+
+      at Object.info (js/utils/logger.js:63:25)
+
+    console.log
+      [INFO] Queued operation: save
+
+      at Object.info (js/utils/logger.js:63:25)
+
+    console.warn
+      [WARN] Failed to persist offline queue: Error: Outbox ACK outcome unavailable
+          at OutboxJournalStorage.q.outbox.storage.append (C:\tmp\gym-backup-validation-fixes\tests\unit\rejected-session-proofs.test.js:132:97)
+          at DurableOutbox.save (C:\tmp\gym-backup-validation-fixes\js\utils\durable-outbox.js:113:44)
+          at persist (C:\tmp\gym-backup-validation-fixes\js\utils\offline-manager.js:304:27)
+
+      71 |         warn: (...args) => {
+      72 |             if (getLevel() <= LOG_LEVELS.WARN) {
+    > 73 |                 console.warn('[WARN]', ...args);
+         |                         ^
+      74 |             }
+      75 |         },
+      76 |
+
+      at Object.warn (js/utils/logger.js:73:25)
+      at js/utils/offline-manager.js:349:64
+
+    console.warn
+      [WARN] RPC accepted; acknowledgement remains pending: Error: Outbox ACK outcome unavailable
+          at OutboxJournalStorage.q.outbox.storage.append (C:\tmp\gym-backup-validation-fixes\tests\unit\rejected-session-proofs.test.js:132:97)
+          at DurableOutbox.save (C:\tmp\gym-backup-validation-fixes\js\utils\durable-outbox.js:113:44)
+          at persist (C:\tmp\gym-backup-validation-fixes\js\utils\offline-manager.js:304:27)
+
+      71 |         warn: (...args) => {
+      72 |             if (getLevel() <= LOG_LEVELS.WARN) {
+    > 73 |                 console.warn('[WARN]', ...args);
+         |                         ^
+      74 |             }
+      75 |         },
+      76 |
+
+      at Object.warn (js/utils/logger.js:73:25)
+      at OfflineManager.acknowledgeOperation (js/utils/offline-manager.js:444:20)
+      at OfflineManager.executeWithOfflineHandling (js/utils/offline-manager.js:591:17)
+      at Object.<anonymous> (tests/unit/rejected-session-proofs.test.js:135:9)
+
+    console.log
+      [INFO] Processing 1 pending operations
+
+      at Object.info (js/utils/logger.js:63:25)
+
+    console.error
+      [ERROR] Failed queued operation: save Error: Read denied after saved
+          at C:\tmp\gym-backup-validation-fixes\js\utils\local-first-cache.js:476:33
+          at writeSessionDocument (C:\tmp\gym-backup-validation-fixes\js\utils\session-store.js:29:20)
+          ... 2 lines matching cause stack trace ...
+          at Object.<anonymous> (C:\tmp\gym-backup-validation-fixes\tests\unit\rejected-session-proofs.test.js:139:9) {
+        code: 'permission-denied',
+        [cause]: Error: Read denied after saved
+            at runOwnedTransaction (C:\tmp\gym-backup-validation-fixes\js\utils\owned-transaction.js:113:25)
+            at C:\tmp\gym-backup-validation-fixes\js\utils\local-first-cache.js:474:28
+            at writeSessionDocument (C:\tmp\gym-backup-validation-fixes\js\utils\session-store.js:29:20)
+            ... 2 lines matching cause stack trace ...
+            at Object.<anonymous> (C:\tmp\gym-backup-validation-fixes\tests\unit\rejected-session-proofs.test.js:139:9) {
+          code: 'permission-denied',
+          [cause]: Error [FirebaseError]: Read denied after saved
+              at C:\tmp\gym-backup-validation-fixes\tests\unit\rejected-session-proofs.test.js:138:69
+              at Object.get (C:\tmp\gym-backup-validation-fixes\tests\mocks\firebase-firestore.js:202:49)
+              at Object.get (C:\tmp\gym-backup-validation-fixes\js\utils\owned-transaction.js:67:64)
+              at C:\tmp\gym-backup-validation-fixes\js\utils\session-store.js:36:29
+              at runTransaction.maxAttempts (C:\tmp\gym-backup-validation-fixes\js\utils\owned-transaction.js:85:41)
+              at runTransaction (C:\tmp\gym-backup-validation-fixes\tests\mocks\firebase-firestore.js:195:30)
+              at runOwnedTransaction (C:\tmp\gym-backup-validation-fixes\js\utils\owned-transaction.js:61:38)
+              at localFirstCache.withSessionMutation.sessionId.sessionId (C:\tmp\gym-backup-validation-fixes\js\utils\session-store.js:30:16)
+              at C:\tmp\gym-backup-validation-fixes\js\utils\local-first-cache.js:474:34
+              at writeSessionDocument (C:\tmp\gym-backup-validation-fixes\js\utils\session-store.js:29:20)
+              at OfflineManager.processPendingOperationsInternal (C:\tmp\gym-backup-validation-fixes\js\utils\offline-manager.js:761:21)
+              at OfflineManager.processPendingOperations (C:\tmp\gym-backup-validation-fixes\js\utils\offline-manager.js:726:22)
+              at Object.<anonymous> (C:\tmp\gym-backup-validation-fixes\tests\unit\rejected-session-proofs.test.js:139:9) {
+            code: 'permission-denied'
+          }
+        }
+      }
+
+      80 |          */
+      81 |         error: (...args) => {
+    > 82 |             console.error('[ERROR]', ...args);
+         |                     ^
+      83 |         },
+      84 |
+      85 |         /**
+
+      at Object.error (js/utils/logger.js:82:21)
+      at OfflineManager.processPendingOperationsInternal (js/utils/offline-manager.js:772:28)
+      at OfflineManager.processPendingOperations (js/utils/offline-manager.js:726:22)
+      at Object.<anonymous> (tests/unit/rejected-session-proofs.test.js:139:9)
+
+    console.log
+      [INFO] Processing 1 pending operations
+
+      at Object.info (js/utils/logger.js:63:25)
+
+    console.log
+      [INFO] Completed queued operation: save
+
+      at Object.info (js/utils/logger.js:63:25)
+
+    console.log
+      [INFO] Queued operation: save
+
+      at Object.info (js/utils/logger.js:63:25)
+
+    console.log
+      [INFO] Processing 1 pending operations
+
+      at Object.info (js/utils/logger.js:63:25)
+
+    console.log
+      [INFO] Completed queued operation: save
+
+      at Object.info (js/utils/logger.js:63:25)
+
+    console.log
+      [INFO] Queued operation: delete
+
+      at Object.info (js/utils/logger.js:63:25)
+
+    console.log
+      [INFO] Queued operation: save
+
+      at Object.info (js/utils/logger.js:63:25)
+
+    console.log
+      [INFO] Queued operation: save
+
+      at Object.info (js/utils/logger.js:63:25)
+
+    console.log
+      [INFO] Processing 1 pending operations
+
+      at Object.info (js/utils/logger.js:63:25)
+
+    console.log
+      [INFO] Completed queued operation: save
+
+      at Object.info (js/utils/logger.js:63:25)
+
+    console.log
+      [INFO] Queued operation: save
+
+      at Object.info (js/utils/logger.js:63:25)
+
+    console.log
+      [INFO] Processing 1 pending operations
+
+      at Object.info (js/utils/logger.js:63:25)
+
+    console.log
+      [INFO] Completed queued operation: save
+
+      at Object.info (js/utils/logger.js:63:25)
+
+    console.log
+      [INFO] Queued operation: save
+
+      at Object.info (js/utils/logger.js:63:25)
+
+    console.log
+      [INFO] Processing 1 pending operations
+
+      at Object.info (js/utils/logger.js:63:25)
+
+    console.log
+      [INFO] Completed queued operation: save
+
+      at Object.info (js/utils/logger.js:63:25)
+
+    console.log
+      [INFO] Queued operation: save
+
+      at Object.info (js/utils/logger.js:63:25)
+
+    console.log
+      [INFO] Processing 1 pending operations
+
+      at Object.info (js/utils/logger.js:63:25)
+
+    console.log
+      [INFO] Completed queued operation: save
+
+      at Object.info (js/utils/logger.js:63:25)
+
+    console.log
+      [INFO] Queued operation: save
+
+      at Object.info (js/utils/logger.js:63:25)
+
+    console.log
+      [INFO] Queued operation: save
+
+      at Object.info (js/utils/logger.js:63:25)
+
+    console.log
+      [INFO] Queued operation: save
+
+      at Object.info (js/utils/logger.js:63:25)
+
+    console.log
+      [INFO] Queued operation: save
+
+      at Object.info (js/utils/logger.js:63:25)
+
+    console.warn
+      [WARN] Rejected attempt cleanup remains pending; original intent must retry: Error: Injected settlement storage failure
+          at LocalFirstCache.<anonymous> (C:\tmp\gym-backup-validation-fixes\tests\unit\rejected-session-proofs.test.js:260:60)
+          at C:\tmp\gym-backup-validation-fixes\node_modules\jest-mock\build\index.js:370:39
+          at LocalFirstCache.<anonymous> (C:\tmp\gym-backup-validation-fixes\node_modules\jest-mock\build\index.js:377:13)
+          at LocalFirstCache.mockConstructor [as writeInvalidation] (C:\tmp\gym-backup-validation-fixes\node_modules\jest-mock\build\index.js:116:19)
+          at C:\tmp\gym-backup-validation-fixes\js\utils\local-first-cache.js:432:24
+
+      71 |         warn: (...args) => {
+      72 |             if (getLevel() <= LOG_LEVELS.WARN) {
+    > 73 |                 console.warn('[WARN]', ...args);
+         |                         ^
+      74 |             }
+      75 |         },
+      76 |
+
+      at Object.warn (js/utils/logger.js:73:25)
+      at js/utils/local-first-cache.js:486:56
+      at writeSessionDocument (js/utils/session-store.js:29:20)
+      at OfflineManager.executeWithOfflineHandling (js/utils/offline-manager.js:574:32)
+      at Object.<anonymous> (tests/unit/rejected-session-proofs.test.js:264:9)
+
+    console.log
+      [INFO] Processing 1 pending operations
+
+      at Object.info (js/utils/logger.js:63:25)
+
+    console.log
+      [INFO] Completed queued operation: save
+
+      at Object.info (js/utils/logger.js:63:25)
+
+PASS tests/unit/session-cancel-race.test.js
+
+Test Suites: 3 passed, 3 total
+Tests:       41 passed, 41 total
+Snapshots:   0 total
+Time:        4.417 s
+Ran all test suites matching tests/unit/backup-application.test.js|tests/unit/rejected-session-proofs.test.js|tests/unit/session-cancel-race.test.js.

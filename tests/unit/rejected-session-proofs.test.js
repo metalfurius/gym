@@ -7,6 +7,7 @@ import { seedSyncProtocol } from '../utils/sync-protocol-fixture.js';
 import { LocalFirstCache, localFirstCache } from '../../js/utils/local-first-cache.js';
 import { OfflineManager } from '../../js/utils/offline-manager.js';
 import { DurableOutbox } from '../../js/utils/durable-outbox.js';
+import { expectSessionCacheFences } from '../utils/session-cache-fences.js';
 import { firebaseUsageTracker } from '../../js/utils/firebase-usage-tracker.js';
 
 let user = { uid: 'A' };
@@ -45,7 +46,7 @@ describe('invocation-bound session rejection proof', () => {
         await expect(q.executeWithOfflineHandling(() => localFirstCache.withSessionMutation('A', async () => { throw denied(); },
             { sessionId: 'untrusted', kind: 'create' }), 'save', true, descriptor('untrusted'), { id: 'untrusted' }))
             .rejects.toMatchObject({ code: 'sync/queued', queueId: 'untrusted' });
-        expect(await pending()).toHaveLength(4); expect((await q.outbox.read()).acknowledged.has('untrusted')).toBe(false);
+        expectSessionCacheFences(await pending()); expect((await q.outbox.read()).acknowledged.has('untrusted')).toBe(false);
     });
 
     it.each(['before', 'after'])('keeps a prior potentially committing SDK callback ambiguous when the later callback is denied (%s commit)', async phase => {
@@ -54,7 +55,7 @@ describe('invocation-bound session rejection proof', () => {
         __setMockTransactionAuthorization(({ attempt }) => { if (attempt === 2) throw denied(); });
         const q = manager(); await expect(execute(q, 'ambiguous')).rejects.toMatchObject({ code: 'sync/queued' });
         expect(__getMockTransactionAttempts()).toBe(2); expect(counter()).toBe(phase === 'after' ? 1 : 0);
-        expect(await pending()).toHaveLength(4); expect((await q.outbox.read()).acknowledged.has('ambiguous')).toBe(false);
+        expectSessionCacheFences(await pending()); expect((await q.outbox.read()).acknowledged.has('ambiguous')).toBe(false);
         __resetMockFirestoreBehavior();
         const cold = manager(); await cold.restorePersistedQueue(); await cold.processPendingOperations();
         expect(counter()).toBe(1); expect(await pending()).toHaveLength(0);
@@ -68,7 +69,7 @@ describe('invocation-bound session rejection proof', () => {
         __setMockTransactionAuthorization(({ attempt }) => { if (attempt === 2) throw shared; });
         await expect(execute(q, 'uncertain')).rejects.toMatchObject({ code: 'sync/queued' });
         const disk = await q.outbox.read(); expect(disk.acknowledged.has('safe')).toBe(false);
-        expect(disk.acknowledged.has('uncertain')).toBe(false); expect(await pending()).toHaveLength(4);
+        expect(disk.acknowledged.has('uncertain')).toBe(false); expectSessionCacheFences(await pending());
     });
 
     it('does not certify a plain post-commit permission Error reused from an earlier server rejection', async () => {
@@ -77,7 +78,7 @@ describe('invocation-bound session rejection proof', () => {
         expect(shared.name).toBe('Error');
         __setMockTransactionAuthorization(null); __setMockTransactionAfterCommit(() => { throw shared; });
         await expect(execute(q, 'post-commit')).rejects.toMatchObject({ code: 'sync/queued' });
-        expect(counter()).toBe(1); expect(await pending()).toHaveLength(4);
+        expect(counter()).toBe(1); expectSessionCacheFences(await pending());
         const disk = await q.outbox.read(); expect(disk.acknowledged.has('first-safe')).toBe(false);
         expect(disk.acknowledged.has('post-commit')).toBe(false);
         __resetMockFirestoreBehavior(); const cold = manager(); await cold.restorePersistedQueue(); await cold.processPendingOperations();
@@ -92,7 +93,7 @@ describe('invocation-bound session rejection proof', () => {
         expect(sdkFailure.name).toBe('FirebaseError');
         __setMockTransactionAuthorization(null); __setMockTransactionAfterCommit(() => { throw sdkFailure; });
         const q = manager(); await expect(execute(q, 'sdk-object-reused')).rejects.toMatchObject({ code: 'sync/queued' });
-        expect(counter()).toBe(1); expect(await pending()).toHaveLength(4);
+        expect(counter()).toBe(1); expectSessionCacheFences(await pending());
         expect((await q.outbox.read()).acknowledged.has('sdk-object-reused')).toBe(false);
         __resetMockFirestoreBehavior(); await q.processPendingOperations();
         expect(counter()).toBe(1); expect(await pending()).toHaveLength(0);
@@ -102,11 +103,11 @@ describe('invocation-bound session rejection proof', () => {
         __setMockTransactionAfterCommit(({ attempt }) => attempt === 1 ? 'retry' : undefined);
         __setMockTransactionReadHandler(({ attempt, snapshot }) => { if (attempt === 2) throw denied(); return snapshot; });
         const q = manager(); await expect(execute(q, 'read-failed')).rejects.toMatchObject({ code: 'sync/queued' });
-        expect(counter()).toBe(1); expect(await pending()).toHaveLength(4);
+        expect(counter()).toBe(1); expectSessionCacheFences(await pending());
         expect((await q.outbox.read()).acknowledged.has('read-failed')).toBe(false);
         __resetMockFirestoreBehavior(); __setMockDocumentResultHandler(() => { throw new Error('Receipt read unavailable'); });
-        expect(await recoverSessionInvalidations({}, 'A')).toBe(0); expect(await pending()).toHaveLength(4);
-        __setMockDocumentResultHandler(null); expect(await recoverSessionInvalidations({}, 'A')).toBe(4);
+        expect(await recoverSessionInvalidations({}, 'A')).toBe(0); expectSessionCacheFences(await pending());
+        __setMockDocumentResultHandler(null); expect(await recoverSessionInvalidations({}, 'A')).toBe(5); expect(await pending()).toHaveLength(0);
         await q.processPendingOperations(); expect(counter()).toBe(1); expect(q.getPendingCount()).toBe(0);
     });
 
@@ -115,7 +116,7 @@ describe('invocation-bound session rejection proof', () => {
         __setMockTransactionAfterCommit(() => { throw Object.assign(new Error('Commit acknowledgement lost'), { code: 'unavailable' }); });
         await expect(execute(q, 'recovered-before-denial')).rejects.toMatchObject({ code: 'sync/queued' });
         expect(counter()).toBe(1);
-        __resetMockFirestoreBehavior(); expect(await recoverSessionInvalidations({}, 'A')).toBe(4);
+        __resetMockFirestoreBehavior(); expect(await recoverSessionInvalidations({}, 'A')).toBe(5); expect(await pending()).toHaveLength(0);
         __setMockTransactionReadHandler(() => { throw Object.assign(new Error('Read no longer allowed'), { code: 'permission-denied', name: 'FirebaseError' }); });
         await q.processPendingOperations();
         const disk = await q.outbox.read();
@@ -198,7 +199,7 @@ describe('invocation-bound session rejection proof', () => {
             throw old;
         }, 'save', true, descriptor('same-dispatch'), { id: 'same-dispatch' })).rejects.toMatchObject({ code: 'sync/queued' });
         expect((await q.outbox.read()).acknowledged.has('same-dispatch')).toBe(false);
-        expect(counter()).toBe(outcome === 'committed' ? 1 : 0); expect(await pending()).toHaveLength(outcome === 'unknown' ? 4 : 0);
+        expect(counter()).toBe(outcome === 'committed' ? 1 : 0); if (outcome === 'unknown') expectSessionCacheFences(await pending()); else expect(await pending()).toHaveLength(0);
         __resetMockFirestoreBehavior(); const cold = manager(); await cold.restorePersistedQueue(); await cold.processPendingOperations();
         expect(counter()).toBe(1); expect(await pending()).toHaveLength(0);
         expect((await cold.outbox.read()).acknowledgements.get('same-dispatch')).toBe('accepted');
@@ -207,8 +208,8 @@ describe('invocation-bound session rejection proof', () => {
     it('does not certify a permission-shaped metrics error after SDK success and recovers by the exact receipt', async () => {
         const q = manager(); jest.spyOn(firebaseUsageTracker, 'trackWrite').mockImplementationOnce(() => { throw denied(); });
         await expect(execute(q, 'metrics')).rejects.toMatchObject({ code: 'sync/queued' });
-        expect(counter()).toBe(1); expect(await pending()).toHaveLength(4);
-        jest.restoreAllMocks(); expect(await recoverSessionInvalidations({}, 'A')).toBe(4);
+        expect(counter()).toBe(1); expectSessionCacheFences(await pending());
+        jest.restoreAllMocks(); expect(await recoverSessionInvalidations({}, 'A')).toBe(5); expect(await pending()).toHaveLength(0);
         await q.processPendingOperations(); expect(counter()).toBe(1); expect(q.getPendingCount()).toBe(0);
     });
 
@@ -217,7 +218,7 @@ describe('invocation-bound session rejection proof', () => {
         await expect(execute(q, 'same')).rejects.toMatchObject({ code: 'sync/queued' });
         __setMockTransactionBeforeCommit(null); __setMockTransactionAuthorization(() => { throw denied(); });
         await expect(execute(q, 'same')).rejects.toMatchObject({ code: 'sync/queued' });
-        expect(counter()).toBe(0); expect(await pending()).toHaveLength(4); expect((await q.outbox.read()).acknowledged.has('same')).toBe(false);
+        expect(counter()).toBe(0); expectSessionCacheFences(await pending()); expect((await q.outbox.read()).acknowledged.has('same')).toBe(false);
         __resetMockFirestoreBehavior(); const cold = manager(); await cold.restorePersistedQueue(); await cold.processPendingOperations();
         expect(counter()).toBe(1); expect(await pending()).toHaveLength(0);
     });
@@ -226,7 +227,7 @@ describe('invocation-bound session rejection proof', () => {
         await expect(localFirstCache.withSessionMutation('A', async () => { throw new Error('Unidentified older work'); })).rejects.toThrow();
         __setMockTransactionAuthorization(() => { throw denied(); }); const q = manager();
         await expect(execute(q, 'new-known')).rejects.toMatchObject({ code: 'sync/queued' });
-        expect(await pending()).toHaveLength(4); expect((await q.outbox.read()).acknowledged.has('new-known')).toBe(false);
+        expectSessionCacheFences(await pending()); expect((await q.outbox.read()).acknowledged.has('new-known')).toBe(false);
     });
 
     it('settles a definitive S2 rejection while an unrelated S1 unknown remains fenced, including after S2 later succeeds', async () => {
@@ -236,7 +237,7 @@ describe('invocation-bound session rejection proof', () => {
         await expect(execute(q, 'S2')).rejects.toMatchObject({ code: 'sync/queued' });
         expect(new Set((await pending()).map(row => row.value.mutation.sessionId))).toEqual(new Set(['S1']));
         __resetMockFirestoreBehavior(); await writeSessionDocument({}, 'A', 'S2', {});
-        expect(await pending()).toHaveLength(4); expect(await localFirstCache.getEntry('daily-hub:A:weekly')).toBeNull();
+        expectSessionCacheFences(await pending()); expect(await localFirstCache.getEntry('daily-hub:A:weekly')).toBeNull();
     });
 
     it('certifies the post-preflight owner assertion before any SDK callback while preserving an older unknown barrier', async () => {
@@ -261,7 +262,7 @@ describe('invocation-bound session rejection proof', () => {
         });
         __setMockTransactionAuthorization(() => { throw denied(); });
         await expect(execute(q, 'settlement')).rejects.toMatchObject({ code: 'sync/queued' });
-        expect((await q.outbox.read()).acknowledged.has('settlement')).toBe(false); expect(await pending()).toHaveLength(4);
+        expect((await q.outbox.read()).acknowledged.has('settlement')).toBe(false); expectSessionCacheFences(await pending());
         spy.mockRestore(); __resetMockFirestoreBehavior();
         const cold = manager(); await cold.restorePersistedQueue(); await cold.processPendingOperations();
         expect(counter()).toBe(1); expect(await pending()).toHaveLength(0); expect(cold.getPendingCount()).toBe(0);

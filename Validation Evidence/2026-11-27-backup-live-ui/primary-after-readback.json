@@ -1,0 +1,89 @@
+{
+  "uid": "6WE3vNHVpcSE6vPeku9xowLmrXm2",
+  "rows": {
+    "sesiones_entrenamiento?pageSize=100": {
+      "status": 200,
+      "body": {}
+    },
+    "routines?pageSize=100": {
+      "status": 200,
+      "body": {}
+    },
+    "app_data/user_preferences": {
+      "status": 200,
+      "body": {
+        "name": "projects/gymm-178fb/databases/(default)/documents/users/6WE3vNHVpcSE6vPeku9xowLmrXm2/app_data/user_preferences",
+        "fields": {
+          "weeklyTargetSessions": {
+            "integerValue": "3"
+          },
+          "weeklyTargetDays": {
+            "integerValue": "3"
+          },
+          "updatedAt": {
+            "timestampValue": "2026-11-27T16:28:02.932Z"
+          },
+          "weeklyTargetBaselineSessions": {
+            "integerValue": "3"
+          },
+          "updatedAtIso": {
+            "stringValue": "2026-11-27T16:28:02.932Z"
+          },
+          "preferencesRevision": {
+            "integerValue": "2"
+          },
+          "weeklyTargetsByWeek": {
+            "mapValue": {
+              "fields": {
+                "2026-11-23": {
+                  "mapValue": {
+                    "fields": {
+                      "revision": {
+                        "integerValue": "2"
+                      },
+                      "commitRevision": {
+                        "integerValue": "2"
+                      },
+                      "savesUsed": {
+                        "integerValue": "2"
+                      },
+                      "targetSessions": {
+                        "integerValue": "3"
+                      },
+                      "updatedAtIso": {
+                        "stringValue": "2026-11-27T16:28:02.932Z"
+                      },
+                      "pending": {
+                        "booleanValue": false
+                      },
+                      "operationId": {
+                        "stringValue": "target-d0b48a08-7a98-4f34-8104-64adedf10869"
+                      },
+                      "targetDays": {
+                        "integerValue": "3"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "weeklyOutcomesByWeek": {
+            "mapValue": {}
+          },
+          "schemaVersion": {
+            "integerValue": "3"
+          }
+        },
+        "createTime": "2026-11-27T16:26:59.926018Z",
+        "updateTime": "2026-11-27T16:27:59.466591Z"
+      }
+    }
+  },
+  "queue": {
+    "pending": 0,
+    "verified": true,
+    "staged": 0,
+    "unknown": 0
+  }
+}

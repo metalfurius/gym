@@ -1,0 +1,3955 @@
+{
+  "sourceSha": "a727a6aa1bb9124b42045e6466ae0ec07538e579",
+  "revision": "v2.8.8",
+  "startedAt": "2026-11-28T23:53:31.275Z",
+  "backend": "Actual Firebase SDK/auth and fixed-project Firestore REST; no SDK/HTTP mock or request rewriting",
+  "appTransport": "Immutable Git blobs with every release asset hash checked; owned loopback origin",
+  "syntheticOwners": {
+    "primary": "6WE3vNHVpcSE6vPeku9xowLmrXm2",
+    "other": "UJEfXd7U2YZOJckimFs5JkHaZiV2"
+  },
+  "publicDownloads": [
+    {
+      "label": "cloud-es",
+      "sha256": "9562f867e04539a6e2ae254528386d303c384a035c5483e281a838c07ede8690",
+      "owner": "6WE3vNHVpcSE6vPeku9xowLmrXm2",
+      "source": "cloud",
+      "complete": true,
+      "counts": {
+        "sesiones_entrenamiento": 0,
+        "routines": 0,
+        "user_preferences": 1
+      }
+    },
+    {
+      "label": "cloud-en",
+      "sha256": "1ec7c2d13ce4f5bb61ccefcf073ace7d7bb4e8a9108e32a99cdcc25268b6be86",
+      "owner": "6WE3vNHVpcSE6vPeku9xowLmrXm2",
+      "source": "cloud",
+      "complete": true,
+      "counts": {
+        "sesiones_entrenamiento": 0,
+        "routines": 0,
+        "user_preferences": 1
+      }
+    },
+    {
+      "label": "local-only-en",
+      "sha256": "05ce4f6a83f3e1bc190fb6be2df93589fef8e36099bca13ecdd5b0a51e73cf99",
+      "owner": "6WE3vNHVpcSE6vPeku9xowLmrXm2",
+      "source": "local-only",
+      "complete": false,
+      "counts": {
+        "sesiones_entrenamiento": 0,
+        "routines": 0,
+        "user_preferences": 1
+      }
+    },
+    {
+      "label": "other-cloud-en",
+      "sha256": "023f8e9941ab71ac0d54935d681ba53c907ad2f94b2fd2e34f6be28fe6785336",
+      "owner": "UJEfXd7U2YZOJckimFs5JkHaZiV2",
+      "source": "cloud",
+      "complete": true,
+      "counts": {
+        "sesiones_entrenamiento": 0,
+        "routines": 0,
+        "user_preferences": 0
+      }
+    }
+  ],
+  "exporterRequests": [
+    {
+      "at": "2026-11-28T23:53:34.895Z",
+      "method": "GET",
+      "path": "/v1/projects/gymm-178fb/databases/(default)/documents/users/6WE3vNHVpcSE6vPeku9xowLmrXm2/sesiones_entrenamiento",
+      "pageTokenPresent": false
+    },
+    {
+      "at": "2026-11-28T23:53:34.896Z",
+      "method": "OPTIONS",
+      "path": "/v1/projects/gymm-178fb/databases/(default)/documents/users/6WE3vNHVpcSE6vPeku9xowLmrXm2/sesiones_entrenamiento",
+      "pageTokenPresent": false
+    },
+    {
+      "at": "2026-11-28T23:53:35.019Z",
+      "method": "GET",
+      "path": "/v1/projects/gymm-178fb/databases/(default)/documents/users/6WE3vNHVpcSE6vPeku9xowLmrXm2/routines",
+      "pageTokenPresent": false
+    },
+    {
+      "at": "2026-11-28T23:53:35.019Z",
+      "method": "OPTIONS",
+      "path": "/v1/projects/gymm-178fb/databases/(default)/documents/users/6WE3vNHVpcSE6vPeku9xowLmrXm2/routines",
+      "pageTokenPresent": false
+    },
+    {
+      "at": "2026-11-28T23:53:35.117Z",
+      "method": "GET",
+      "path": "/v1/projects/gymm-178fb/databases/(default)/documents/users/6WE3vNHVpcSE6vPeku9xowLmrXm2/app_data/user_preferences",
+      "pageTokenPresent": false
+    },
+    {
+      "at": "2026-11-28T23:53:35.118Z",
+      "method": "OPTIONS",
+      "path": "/v1/projects/gymm-178fb/databases/(default)/documents/users/6WE3vNHVpcSE6vPeku9xowLmrXm2/app_data/user_preferences",
+      "pageTokenPresent": false
+    },
+    {
+      "at": "2026-11-28T23:53:35.359Z",
+      "method": "GET",
+      "path": "/v1/projects/gymm-178fb/databases/(default)/documents/users/6WE3vNHVpcSE6vPeku9xowLmrXm2/sesiones_entrenamiento",
+      "pageTokenPresent": false
+    },
+    {
+      "at": "2026-11-28T23:53:35.360Z",
+      "method": "OPTIONS",
+      "path": "/v1/projects/gymm-178fb/databases/(default)/documents/users/6WE3vNHVpcSE6vPeku9xowLmrXm2/sesiones_entrenamiento",
+      "pageTokenPresent": false
+    },
+    {
+      "at": "2026-11-28T23:53:35.471Z",
+      "method": "GET",
+      "path": "/v1/projects/gymm-178fb/databases/(default)/documents/users/6WE3vNHVpcSE6vPeku9xowLmrXm2/routines",
+      "pageTokenPresent": false
+    },
+    {
+      "at": "2026-11-28T23:53:35.472Z",
+      "method": "OPTIONS",
+      "path": "/v1/projects/gymm-178fb/databases/(default)/documents/users/6WE3vNHVpcSE6vPeku9xowLmrXm2/routines",
+      "pageTokenPresent": false
+    },
+    {
+      "at": "2026-11-28T23:53:35.583Z",
+      "method": "GET",
+      "path": "/v1/projects/gymm-178fb/databases/(default)/documents/users/6WE3vNHVpcSE6vPeku9xowLmrXm2/app_data/user_preferences",
+      "pageTokenPresent": false
+    },
+    {
+      "at": "2026-11-28T23:53:35.584Z",
+      "method": "OPTIONS",
+      "path": "/v1/projects/gymm-178fb/databases/(default)/documents/users/6WE3vNHVpcSE6vPeku9xowLmrXm2/app_data/user_preferences",
+      "pageTokenPresent": false
+    },
+    {
+      "at": "2026-11-28T23:53:35.684Z",
+      "method": "GET",
+      "path": "/v1/projects/gymm-178fb/databases/(default)/documents/users/6WE3vNHVpcSE6vPeku9xowLmrXm2/sesiones_entrenamiento",
+      "pageTokenPresent": false
+    },
+    {
+      "at": "2026-11-28T23:53:35.686Z",
+      "method": "OPTIONS",
+      "path": "/v1/projects/gymm-178fb/databases/(default)/documents/users/6WE3vNHVpcSE6vPeku9xowLmrXm2/sesiones_entrenamiento",
+      "pageTokenPresent": false
+    },
+    {
+      "at": "2026-11-28T23:53:35.794Z",
+      "method": "GET",
+      "path": "/v1/projects/gymm-178fb/databases/(default)/documents/users/6WE3vNHVpcSE6vPeku9xowLmrXm2/routines",
+      "pageTokenPresent": false
+    },
+    {
+      "at": "2026-11-28T23:53:35.795Z",
+      "method": "OPTIONS",
+      "path": "/v1/projects/gymm-178fb/databases/(default)/documents/users/6WE3vNHVpcSE6vPeku9xowLmrXm2/routines",
+      "pageTokenPresent": false
+    },
+    {
+      "at": "2026-11-28T23:53:35.904Z",
+      "method": "GET",
+      "path": "/v1/projects/gymm-178fb/databases/(default)/documents/users/6WE3vNHVpcSE6vPeku9xowLmrXm2/app_data/user_preferences",
+      "pageTokenPresent": false
+    },
+    {
+      "at": "2026-11-28T23:53:35.905Z",
+      "method": "OPTIONS",
+      "path": "/v1/projects/gymm-178fb/databases/(default)/documents/users/6WE3vNHVpcSE6vPeku9xowLmrXm2/app_data/user_preferences",
+      "pageTokenPresent": false
+    },
+    {
+      "at": "2026-11-28T23:53:36.709Z",
+      "method": "GET",
+      "path": "/v1/projects/gymm-178fb/databases/(default)/documents/users/6WE3vNHVpcSE6vPeku9xowLmrXm2/sesiones_entrenamiento",
+      "pageTokenPresent": false
+    },
+    {
+      "at": "2026-11-28T23:53:36.709Z",
+      "method": "OPTIONS",
+      "path": "/v1/projects/gymm-178fb/databases/(default)/documents/users/6WE3vNHVpcSE6vPeku9xowLmrXm2/sesiones_entrenamiento",
+      "pageTokenPresent": false
+    },
+    {
+      "at": "2026-11-28T23:53:36.788Z",
+      "method": "GET",
+      "path": "/v1/projects/gymm-178fb/databases/(default)/documents/users/6WE3vNHVpcSE6vPeku9xowLmrXm2/routines",
+      "pageTokenPresent": false
+    },
+    {
+      "at": "2026-11-28T23:53:36.789Z",
+      "method": "OPTIONS",
+      "path": "/v1/projects/gymm-178fb/databases/(default)/documents/users/6WE3vNHVpcSE6vPeku9xowLmrXm2/routines",
+      "pageTokenPresent": false
+    },
+    {
+      "at": "2026-11-28T23:53:36.884Z",
+      "method": "GET",
+      "path": "/v1/projects/gymm-178fb/databases/(default)/documents/users/6WE3vNHVpcSE6vPeku9xowLmrXm2/app_data/user_preferences",
+      "pageTokenPresent": false
+    },
+    {
+      "at": "2026-11-28T23:53:36.885Z",
+      "method": "OPTIONS",
+      "path": "/v1/projects/gymm-178fb/databases/(default)/documents/users/6WE3vNHVpcSE6vPeku9xowLmrXm2/app_data/user_preferences",
+      "pageTokenPresent": false
+    },
+    {
+      "at": "2026-11-28T23:53:36.989Z",
+      "method": "GET",
+      "path": "/v1/projects/gymm-178fb/databases/(default)/documents/users/6WE3vNHVpcSE6vPeku9xowLmrXm2/sesiones_entrenamiento",
+      "pageTokenPresent": false
+    },
+    {
+      "at": "2026-11-28T23:53:36.990Z",
+      "method": "OPTIONS",
+      "path": "/v1/projects/gymm-178fb/databases/(default)/documents/users/6WE3vNHVpcSE6vPeku9xowLmrXm2/sesiones_entrenamiento",
+      "pageTokenPresent": false
+    },
+    {
+      "at": "2026-11-28T23:53:37.085Z",
+      "method": "GET",
+      "path": "/v1/projects/gymm-178fb/databases/(default)/documents/users/6WE3vNHVpcSE6vPeku9xowLmrXm2/routines",
+      "pageTokenPresent": false
+    },
+    {
+      "at": "2026-11-28T23:53:37.086Z",
+      "method": "OPTIONS",
+      "path": "/v1/projects/gymm-178fb/databases/(default)/documents/users/6WE3vNHVpcSE6vPeku9xowLmrXm2/routines",
+      "pageTokenPresent": false
+    },
+    {
+      "at": "2026-11-28T23:53:37.183Z",
+      "method": "GET",
+      "path": "/v1/projects/gymm-178fb/databases/(default)/documents/users/6WE3vNHVpcSE6vPeku9xowLmrXm2/app_data/user_preferences",
+      "pageTokenPresent": false
+    },
+    {
+      "at": "2026-11-28T23:53:37.184Z",
+      "method": "OPTIONS",
+      "path": "/v1/projects/gymm-178fb/databases/(default)/documents/users/6WE3vNHVpcSE6vPeku9xowLmrXm2/app_data/user_preferences",
+      "pageTokenPresent": false
+    },
+    {
+      "at": "2026-11-28T23:53:38.249Z",
+      "method": "GET",
+      "path": "/v1/projects/gymm-178fb/databases/(default)/documents/users/6WE3vNHVpcSE6vPeku9xowLmrXm2/sesiones_entrenamiento",
+      "pageTokenPresent": false
+    },
+    {
+      "at": "2026-11-28T23:53:38.250Z",
+      "method": "OPTIONS",
+      "path": "/v1/projects/gymm-178fb/databases/(default)/documents/users/6WE3vNHVpcSE6vPeku9xowLmrXm2/sesiones_entrenamiento",
+      "pageTokenPresent": false
+    },
+    {
+      "at": "2026-11-28T23:53:38.344Z",
+      "method": "GET",
+      "path": "/v1/projects/gymm-178fb/databases/(default)/documents/users/6WE3vNHVpcSE6vPeku9xowLmrXm2/routines",
+      "pageTokenPresent": false
+    },
+    {
+      "at": "2026-11-28T23:53:38.346Z",
+      "method": "OPTIONS",
+      "path": "/v1/projects/gymm-178fb/databases/(default)/documents/users/6WE3vNHVpcSE6vPeku9xowLmrXm2/routines",
+      "pageTokenPresent": false
+    },
+    {
+      "at": "2026-11-28T23:53:38.442Z",
+      "method": "GET",
+      "path": "/v1/projects/gymm-178fb/databases/(default)/documents/users/6WE3vNHVpcSE6vPeku9xowLmrXm2/app_data/user_preferences",
+      "pageTokenPresent": false
+    },
+    {
+      "at": "2026-11-28T23:53:38.443Z",
+      "method": "OPTIONS",
+      "path": "/v1/projects/gymm-178fb/databases/(default)/documents/users/6WE3vNHVpcSE6vPeku9xowLmrXm2/app_data/user_preferences",
+      "pageTokenPresent": false
+    },
+    {
+      "at": "2026-11-28T23:53:40.113Z",
+      "method": "GET",
+      "path": "/v1/projects/gymm-178fb/databases/(default)/documents/users/UJEfXd7U2YZOJckimFs5JkHaZiV2/sesiones_entrenamiento",
+      "pageTokenPresent": false
+    },
+    {
+      "at": "2026-11-28T23:53:40.114Z",
+      "method": "OPTIONS",
+      "path": "/v1/projects/gymm-178fb/databases/(default)/documents/users/UJEfXd7U2YZOJckimFs5JkHaZiV2/sesiones_entrenamiento",
+      "pageTokenPresent": false
+    },
+    {
+      "at": "2026-11-28T23:53:40.209Z",
+      "method": "GET",
+      "path": "/v1/projects/gymm-178fb/databases/(default)/documents/users/UJEfXd7U2YZOJckimFs5JkHaZiV2/routines",
+      "pageTokenPresent": false
+    },
+    {
+      "at": "2026-11-28T23:53:40.210Z",
+      "method": "OPTIONS",
+      "path": "/v1/projects/gymm-178fb/databases/(default)/documents/users/UJEfXd7U2YZOJckimFs5JkHaZiV2/routines",
+      "pageTokenPresent": false
+    },
+    {
+      "at": "2026-11-28T23:53:40.292Z",
+      "method": "GET",
+      "path": "/v1/projects/gymm-178fb/databases/(default)/documents/users/UJEfXd7U2YZOJckimFs5JkHaZiV2/app_data/user_preferences",
+      "pageTokenPresent": false
+    },
+    {
+      "at": "2026-11-28T23:53:40.293Z",
+      "method": "OPTIONS",
+      "path": "/v1/projects/gymm-178fb/databases/(default)/documents/users/UJEfXd7U2YZOJckimFs5JkHaZiV2/app_data/user_preferences",
+      "pageTokenPresent": false
+    },
+    {
+      "at": "2026-11-28T23:53:40.412Z",
+      "method": "GET",
+      "path": "/v1/projects/gymm-178fb/databases/(default)/documents/users/UJEfXd7U2YZOJckimFs5JkHaZiV2/sesiones_entrenamiento",
+      "pageTokenPresent": false
+    },
+    {
+      "at": "2026-11-28T23:53:40.413Z",
+      "method": "OPTIONS",
+      "path": "/v1/projects/gymm-178fb/databases/(default)/documents/users/UJEfXd7U2YZOJckimFs5JkHaZiV2/sesiones_entrenamiento",
+      "pageTokenPresent": false
+    },
+    {
+      "at": "2026-11-28T23:53:40.515Z",
+      "method": "GET",
+      "path": "/v1/projects/gymm-178fb/databases/(default)/documents/users/UJEfXd7U2YZOJckimFs5JkHaZiV2/routines",
+      "pageTokenPresent": false
+    },
+    {
+      "at": "2026-11-28T23:53:40.516Z",
+      "method": "OPTIONS",
+      "path": "/v1/projects/gymm-178fb/databases/(default)/documents/users/UJEfXd7U2YZOJckimFs5JkHaZiV2/routines",
+      "pageTokenPresent": false
+    },
+    {
+      "at": "2026-11-28T23:53:40.600Z",
+      "method": "GET",
+      "path": "/v1/projects/gymm-178fb/databases/(default)/documents/users/UJEfXd7U2YZOJckimFs5JkHaZiV2/app_data/user_preferences",
+      "pageTokenPresent": false
+    },
+    {
+      "at": "2026-11-28T23:53:40.601Z",
+      "method": "OPTIONS",
+      "path": "/v1/projects/gymm-178fb/databases/(default)/documents/users/UJEfXd7U2YZOJckimFs5JkHaZiV2/app_data/user_preferences",
+      "pageTokenPresent": false
+    },
+    {
+      "at": "2026-11-28T23:53:40.676Z",
+      "method": "GET",
+      "path": "/v1/projects/gymm-178fb/databases/(default)/documents/users/UJEfXd7U2YZOJckimFs5JkHaZiV2/sesiones_entrenamiento",
+      "pageTokenPresent": false
+    },
+    {
+      "at": "2026-11-28T23:53:40.676Z",
+      "method": "OPTIONS",
+      "path": "/v1/projects/gymm-178fb/databases/(default)/documents/users/UJEfXd7U2YZOJckimFs5JkHaZiV2/sesiones_entrenamiento",
+      "pageTokenPresent": false
+    },
+    {
+      "at": "2026-11-28T23:53:40.761Z",
+      "method": "GET",
+      "path": "/v1/projects/gymm-178fb/databases/(default)/documents/users/UJEfXd7U2YZOJckimFs5JkHaZiV2/routines",
+      "pageTokenPresent": false
+    },
+    {
+      "at": "2026-11-28T23:53:40.762Z",
+      "method": "OPTIONS",
+      "path": "/v1/projects/gymm-178fb/databases/(default)/documents/users/UJEfXd7U2YZOJckimFs5JkHaZiV2/routines",
+      "pageTokenPresent": false
+    },
+    {
+      "at": "2026-11-28T23:53:40.838Z",
+      "method": "GET",
+      "path": "/v1/projects/gymm-178fb/databases/(default)/documents/users/UJEfXd7U2YZOJckimFs5JkHaZiV2/app_data/user_preferences",
+      "pageTokenPresent": false
+    },
+    {
+      "at": "2026-11-28T23:53:40.839Z",
+      "method": "OPTIONS",
+      "path": "/v1/projects/gymm-178fb/databases/(default)/documents/users/UJEfXd7U2YZOJckimFs5JkHaZiV2/app_data/user_preferences",
+      "pageTokenPresent": false
+    },
+    {
+      "at": "2026-11-28T23:53:41.331Z",
+      "method": "GET",
+      "path": "/v1/projects/gymm-178fb/databases/(default)/documents/users/UJEfXd7U2YZOJckimFs5JkHaZiV2/sesiones_entrenamiento",
+      "pageTokenPresent": false
+    },
+    {
+      "at": "2026-11-28T23:53:41.332Z",
+      "method": "OPTIONS",
+      "path": "/v1/projects/gymm-178fb/databases/(default)/documents/users/UJEfXd7U2YZOJckimFs5JkHaZiV2/sesiones_entrenamiento",
+      "pageTokenPresent": false
+    },
+    {
+      "at": "2026-11-28T23:53:41.416Z",
+      "method": "GET",
+      "path": "/v1/projects/gymm-178fb/databases/(default)/documents/users/UJEfXd7U2YZOJckimFs5JkHaZiV2/routines",
+      "pageTokenPresent": false
+    },
+    {
+      "at": "2026-11-28T23:53:41.417Z",
+      "method": "OPTIONS",
+      "path": "/v1/projects/gymm-178fb/databases/(default)/documents/users/UJEfXd7U2YZOJckimFs5JkHaZiV2/routines",
+      "pageTokenPresent": false
+    },
+    {
+      "at": "2026-11-28T23:53:41.499Z",
+      "method": "GET",
+      "path": "/v1/projects/gymm-178fb/databases/(default)/documents/users/UJEfXd7U2YZOJckimFs5JkHaZiV2/app_data/user_preferences",
+      "pageTokenPresent": false
+    },
+    {
+      "at": "2026-11-28T23:53:41.499Z",
+      "method": "OPTIONS",
+      "path": "/v1/projects/gymm-178fb/databases/(default)/documents/users/UJEfXd7U2YZOJckimFs5JkHaZiV2/app_data/user_preferences",
+      "pageTokenPresent": false
+    }
+  ],
+  "downloadEvents": [
+    {
+      "method": "Browser.downloadWillBegin",
+      "guid": "b2c239f3-faa3-47a7-9e2f-8463af33caa2",
+      "suggestedFilename": "gym-backup-cloud-2026-11-28.json"
+    },
+    {
+      "method": "Browser.downloadProgress",
+      "guid": "b2c239f3-faa3-47a7-9e2f-8463af33caa2",
+      "state": "inProgress",
+      "receivedBytes": 0,
+      "totalBytes": 60930
+    },
+    {
+      "method": "Browser.downloadProgress",
+      "guid": "b2c239f3-faa3-47a7-9e2f-8463af33caa2",
+      "state": "inProgress",
+      "receivedBytes": 60930,
+      "totalBytes": 60930
+    },
+    {
+      "method": "Browser.downloadProgress",
+      "guid": "b2c239f3-faa3-47a7-9e2f-8463af33caa2",
+      "state": "inProgress",
+      "receivedBytes": 60930,
+      "totalBytes": 60930
+    },
+    {
+      "method": "Browser.downloadProgress",
+      "guid": "b2c239f3-faa3-47a7-9e2f-8463af33caa2",
+      "state": "inProgress",
+      "receivedBytes": 60930,
+      "totalBytes": 60930
+    },
+    {
+      "method": "Browser.downloadProgress",
+      "guid": "b2c239f3-faa3-47a7-9e2f-8463af33caa2",
+      "state": "inProgress",
+      "receivedBytes": 60930,
+      "totalBytes": 60930
+    },
+    {
+      "method": "Browser.downloadProgress",
+      "guid": "b2c239f3-faa3-47a7-9e2f-8463af33caa2",
+      "state": "completed",
+      "receivedBytes": 60930,
+      "totalBytes": 60930
+    },
+    {
+      "method": "Browser.downloadWillBegin",
+      "guid": "1d578de9-a182-4a90-9c94-213ea9865028",
+      "suggestedFilename": "gym-backup-cloud-2026-11-28.json"
+    },
+    {
+      "method": "Browser.downloadProgress",
+      "guid": "1d578de9-a182-4a90-9c94-213ea9865028",
+      "state": "inProgress",
+      "receivedBytes": 0,
+      "totalBytes": 60930
+    },
+    {
+      "method": "Browser.downloadProgress",
+      "guid": "1d578de9-a182-4a90-9c94-213ea9865028",
+      "state": "inProgress",
+      "receivedBytes": 60930,
+      "totalBytes": 60930
+    },
+    {
+      "method": "Browser.downloadProgress",
+      "guid": "1d578de9-a182-4a90-9c94-213ea9865028",
+      "state": "inProgress",
+      "receivedBytes": 60930,
+      "totalBytes": 60930
+    },
+    {
+      "method": "Browser.downloadProgress",
+      "guid": "1d578de9-a182-4a90-9c94-213ea9865028",
+      "state": "inProgress",
+      "receivedBytes": 60930,
+      "totalBytes": 60930
+    },
+    {
+      "method": "Browser.downloadProgress",
+      "guid": "1d578de9-a182-4a90-9c94-213ea9865028",
+      "state": "inProgress",
+      "receivedBytes": 60930,
+      "totalBytes": 60930
+    },
+    {
+      "method": "Browser.downloadProgress",
+      "guid": "1d578de9-a182-4a90-9c94-213ea9865028",
+      "state": "completed",
+      "receivedBytes": 60930,
+      "totalBytes": 60930
+    },
+    {
+      "method": "Browser.downloadWillBegin",
+      "guid": "c7259037-4a75-462d-872f-0c540a275f56",
+      "suggestedFilename": "gym-backup-local-only-2026-11-28.json"
+    },
+    {
+      "method": "Browser.downloadProgress",
+      "guid": "c7259037-4a75-462d-872f-0c540a275f56",
+      "state": "inProgress",
+      "receivedBytes": 0,
+      "totalBytes": 59588
+    },
+    {
+      "method": "Browser.downloadProgress",
+      "guid": "c7259037-4a75-462d-872f-0c540a275f56",
+      "state": "inProgress",
+      "receivedBytes": 59588,
+      "totalBytes": 59588
+    },
+    {
+      "method": "Browser.downloadProgress",
+      "guid": "c7259037-4a75-462d-872f-0c540a275f56",
+      "state": "inProgress",
+      "receivedBytes": 59588,
+      "totalBytes": 59588
+    },
+    {
+      "method": "Browser.downloadProgress",
+      "guid": "c7259037-4a75-462d-872f-0c540a275f56",
+      "state": "inProgress",
+      "receivedBytes": 59588,
+      "totalBytes": 59588
+    },
+    {
+      "method": "Browser.downloadProgress",
+      "guid": "c7259037-4a75-462d-872f-0c540a275f56",
+      "state": "inProgress",
+      "receivedBytes": 59588,
+      "totalBytes": 59588
+    },
+    {
+      "method": "Browser.downloadProgress",
+      "guid": "c7259037-4a75-462d-872f-0c540a275f56",
+      "state": "completed",
+      "receivedBytes": 59588,
+      "totalBytes": 59588
+    },
+    {
+      "method": "Browser.downloadWillBegin",
+      "guid": "66adaea3-919d-4e77-b2d1-69e5580c80ce",
+      "suggestedFilename": "gym-backup-cloud-2026-11-28.json"
+    },
+    {
+      "method": "Browser.downloadProgress",
+      "guid": "66adaea3-919d-4e77-b2d1-69e5580c80ce",
+      "state": "inProgress",
+      "receivedBytes": 0,
+      "totalBytes": 2926
+    },
+    {
+      "method": "Browser.downloadProgress",
+      "guid": "66adaea3-919d-4e77-b2d1-69e5580c80ce",
+      "state": "inProgress",
+      "receivedBytes": 2926,
+      "totalBytes": 2926
+    },
+    {
+      "method": "Browser.downloadProgress",
+      "guid": "66adaea3-919d-4e77-b2d1-69e5580c80ce",
+      "state": "inProgress",
+      "receivedBytes": 2926,
+      "totalBytes": 2926
+    },
+    {
+      "method": "Browser.downloadProgress",
+      "guid": "66adaea3-919d-4e77-b2d1-69e5580c80ce",
+      "state": "inProgress",
+      "receivedBytes": 2926,
+      "totalBytes": 2926
+    },
+    {
+      "method": "Browser.downloadProgress",
+      "guid": "66adaea3-919d-4e77-b2d1-69e5580c80ce",
+      "state": "inProgress",
+      "receivedBytes": 2926,
+      "totalBytes": 2926
+    },
+    {
+      "method": "Browser.downloadProgress",
+      "guid": "66adaea3-919d-4e77-b2d1-69e5580c80ce",
+      "state": "completed",
+      "receivedBytes": 2926,
+      "totalBytes": 2926
+    }
+  ],
+  "cleanupErrors": [],
+  "browser": {
+    "protocolVersion": "1.3",
+    "product": "Chrome/158.0.8127.36",
+    "revision": "@14d6f648e8cd7ad750a4044200ce94d3321be260",
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+    "jsVersion": "15.8.62.31"
+  },
+  "ownedWindowBounds": {
+    "bounds": {
+      "left": 10,
+      "top": 10,
+      "width": 1280,
+      "height": 1000,
+      "windowState": "normal"
+    }
+  },
+  "primaryBefore": {
+    "sesiones_entrenamiento": [],
+    "routines": [],
+    "user_preferences": [
+      {
+        "name": "projects/gymm-178fb/databases/(default)/documents/users/6WE3vNHVpcSE6vPeku9xowLmrXm2/app_data/user_preferences",
+        "fields": {
+          "updatedAt": {
+            "timestampValue": "2026-12-18T12:05:00Z"
+          },
+          "weeklyTargetSessions": {
+            "integerValue": "2"
+          },
+          "weeklyTargetsByWeek": {
+            "mapValue": {
+              "fields": {
+                "2026-12-07": {
+                  "mapValue": {
+                    "fields": {
+                      "revision": {
+                        "integerValue": "18"
+                      },
+                      "targetDays": {
+                        "integerValue": "6"
+                      },
+                      "operationId": {
+                        "stringValue": "target-3c1e95c3-16b4-4fbc-9bc8-dd0bd22e950c"
+                      },
+                      "commitRevision": {
+                        "integerValue": "41"
+                      },
+                      "targetSessions": {
+                        "integerValue": "6"
+                      },
+                      "updatedAtIso": {
+                        "stringValue": "2026-12-11T12:00:00.000Z"
+                      },
+                      "pending": {
+                        "booleanValue": false
+                      },
+                      "savesUsed": {
+                        "integerValue": "18"
+                      }
+                    }
+                  }
+                },
+                "2026-12-14": {
+                  "mapValue": {
+                    "fields": {
+                      "updatedAtIso": {
+                        "stringValue": "2026-12-18T12:05:00.000Z"
+                      },
+                      "targetDays": {
+                        "integerValue": "2"
+                      },
+                      "savesUsed": {
+                        "integerValue": "15"
+                      },
+                      "revision": {
+                        "integerValue": "15"
+                      },
+                      "commitRevision": {
+                        "integerValue": "55"
+                      },
+                      "targetSessions": {
+                        "integerValue": "2"
+                      },
+                      "pending": {
+                        "booleanValue": false
+                      },
+                      "operationId": {
+                        "stringValue": "target-62f80a34-40a2-48e1-9eda-f298e117ee23"
+                      }
+                    }
+                  }
+                },
+                "2026-11-30": {
+                  "mapValue": {
+                    "fields": {
+                      "commitRevision": {
+                        "integerValue": "22"
+                      },
+                      "targetSessions": {
+                        "integerValue": "6"
+                      },
+                      "operationId": {
+                        "stringValue": "target-f8c7695e-0a10-4a29-a30d-31f4c27143b2"
+                      },
+                      "targetDays": {
+                        "integerValue": "6"
+                      },
+                      "savesUsed": {
+                        "integerValue": "17"
+                      },
+                      "pending": {
+                        "booleanValue": false
+                      },
+                      "updatedAtIso": {
+                        "stringValue": "2026-12-04T12:00:00.000Z"
+                      },
+                      "revision": {
+                        "integerValue": "17"
+                      }
+                    }
+                  }
+                },
+                "2026-11-23": {
+                  "mapValue": {
+                    "fields": {
+                      "revision": {
+                        "integerValue": "3"
+                      },
+                      "targetDays": {
+                        "integerValue": "6"
+                      },
+                      "savesUsed": {
+                        "integerValue": "3"
+                      },
+                      "targetSessions": {
+                        "integerValue": "6"
+                      },
+                      "updatedAtIso": {
+                        "stringValue": "2026-11-27T12:00:00.000Z"
+                      },
+                      "commitRevision": {
+                        "integerValue": "3"
+                      },
+                      "pending": {
+                        "booleanValue": false
+                      },
+                      "operationId": {
+                        "stringValue": "target-1c146be9-e491-45c0-a216-168d6c37cd69"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "schemaVersion": {
+            "integerValue": "3"
+          },
+          "preferencesRevision": {
+            "integerValue": "56"
+          },
+          "weeklyTargetDays": {
+            "integerValue": "2"
+          },
+          "weeklyOutcomesByWeek": {
+            "mapValue": {
+              "fields": {
+                "2026-05-18": {
+                  "mapValue": {
+                    "fields": {
+                      "activeSessions": {
+                        "integerValue": "0"
+                      },
+                      "met": {
+                        "booleanValue": false
+                      },
+                      "targetSessions": {
+                        "integerValue": "3"
+                      },
+                      "activeDays": {
+                        "integerValue": "0"
+                      },
+                      "lockedAtIso": {
+                        "stringValue": "2026-12-04T12:00:02.000Z"
+                      },
+                      "sessionCount": {
+                        "integerValue": "0"
+                      },
+                      "targetDays": {
+                        "integerValue": "3"
+                      }
+                    }
+                  }
+                },
+                "2026-05-11": {
+                  "mapValue": {
+                    "fields": {
+                      "targetDays": {
+                        "integerValue": "3"
+                      },
+                      "activeSessions": {
+                        "integerValue": "0"
+                      },
+                      "sessionCount": {
+                        "integerValue": "0"
+                      },
+                      "targetSessions": {
+                        "integerValue": "3"
+                      },
+                      "met": {
+                        "booleanValue": false
+                      },
+                      "lockedAtIso": {
+                        "stringValue": "2026-12-04T12:00:02.000Z"
+                      },
+                      "activeDays": {
+                        "integerValue": "0"
+                      }
+                    }
+                  }
+                },
+                "2026-01-19": {
+                  "mapValue": {
+                    "fields": {
+                      "targetSessions": {
+                        "integerValue": "3"
+                      },
+                      "targetDays": {
+                        "integerValue": "3"
+                      },
+                      "activeSessions": {
+                        "integerValue": "0"
+                      },
+                      "lockedAtIso": {
+                        "stringValue": "2026-12-04T12:00:02.000Z"
+                      },
+                      "met": {
+                        "booleanValue": false
+                      },
+                      "activeDays": {
+                        "integerValue": "0"
+                      },
+                      "sessionCount": {
+                        "integerValue": "0"
+                      }
+                    }
+                  }
+                },
+                "2026-08-10": {
+                  "mapValue": {
+                    "fields": {
+                      "met": {
+                        "booleanValue": false
+                      },
+                      "targetSessions": {
+                        "integerValue": "3"
+                      },
+                      "activeDays": {
+                        "integerValue": "0"
+                      },
+                      "sessionCount": {
+                        "integerValue": "0"
+                      },
+                      "activeSessions": {
+                        "integerValue": "0"
+                      },
+                      "lockedAtIso": {
+                        "stringValue": "2026-12-04T12:00:02.000Z"
+                      },
+                      "targetDays": {
+                        "integerValue": "3"
+                      }
+                    }
+                  }
+                },
+                "2026-03-02": {
+                  "mapValue": {
+                    "fields": {
+                      "lockedAtIso": {
+                        "stringValue": "2026-12-04T12:00:02.000Z"
+                      },
+                      "activeSessions": {
+                        "integerValue": "0"
+                      },
+                      "targetSessions": {
+                        "integerValue": "3"
+                      },
+                      "met": {
+                        "booleanValue": false
+                      },
+                      "targetDays": {
+                        "integerValue": "3"
+                      },
+                      "sessionCount": {
+                        "integerValue": "0"
+                      },
+                      "activeDays": {
+                        "integerValue": "0"
+                      }
+                    }
+                  }
+                },
+                "2026-06-15": {
+                  "mapValue": {
+                    "fields": {
+                      "targetSessions": {
+                        "integerValue": "3"
+                      },
+                      "sessionCount": {
+                        "integerValue": "0"
+                      },
+                      "met": {
+                        "booleanValue": false
+                      },
+                      "activeSessions": {
+                        "integerValue": "0"
+                      },
+                      "targetDays": {
+                        "integerValue": "3"
+                      },
+                      "lockedAtIso": {
+                        "stringValue": "2026-12-04T12:00:02.000Z"
+                      },
+                      "activeDays": {
+                        "integerValue": "0"
+                      }
+                    }
+                  }
+                },
+                "2026-07-20": {
+                  "mapValue": {
+                    "fields": {
+                      "met": {
+                        "booleanValue": false
+                      },
+                      "lockedAtIso": {
+                        "stringValue": "2026-12-04T12:00:02.000Z"
+                      },
+                      "activeDays": {
+                        "integerValue": "0"
+                      },
+                      "activeSessions": {
+                        "integerValue": "0"
+                      },
+                      "targetDays": {
+                        "integerValue": "3"
+                      },
+                      "sessionCount": {
+                        "integerValue": "0"
+                      },
+                      "targetSessions": {
+                        "integerValue": "3"
+                      }
+                    }
+                  }
+                },
+                "2026-05-04": {
+                  "mapValue": {
+                    "fields": {
+                      "activeDays": {
+                        "integerValue": "0"
+                      },
+                      "lockedAtIso": {
+                        "stringValue": "2026-12-04T12:00:02.000Z"
+                      },
+                      "activeSessions": {
+                        "integerValue": "0"
+                      },
+                      "targetDays": {
+                        "integerValue": "3"
+                      },
+                      "met": {
+                        "booleanValue": false
+                      },
+                      "sessionCount": {
+                        "integerValue": "0"
+                      },
+                      "targetSessions": {
+                        "integerValue": "3"
+                      }
+                    }
+                  }
+                },
+                "2026-03-16": {
+                  "mapValue": {
+                    "fields": {
+                      "activeSessions": {
+                        "integerValue": "0"
+                      },
+                      "targetDays": {
+                        "integerValue": "3"
+                      },
+                      "met": {
+                        "booleanValue": false
+                      },
+                      "targetSessions": {
+                        "integerValue": "3"
+                      },
+                      "lockedAtIso": {
+                        "stringValue": "2026-12-04T12:00:02.000Z"
+                      },
+                      "activeDays": {
+                        "integerValue": "0"
+                      },
+                      "sessionCount": {
+                        "integerValue": "0"
+                      }
+                    }
+                  }
+                },
+                "2026-02-09": {
+                  "mapValue": {
+                    "fields": {
+                      "targetSessions": {
+                        "integerValue": "3"
+                      },
+                      "lockedAtIso": {
+                        "stringValue": "2026-12-04T12:00:02.000Z"
+                      },
+                      "met": {
+                        "booleanValue": false
+                      },
+                      "activeDays": {
+                        "integerValue": "0"
+                      },
+                      "activeSessions": {
+                        "integerValue": "0"
+                      },
+                      "targetDays": {
+                        "integerValue": "3"
+                      },
+                      "sessionCount": {
+                        "integerValue": "0"
+                      }
+                    }
+                  }
+                },
+                "2026-03-30": {
+                  "mapValue": {
+                    "fields": {
+                      "activeDays": {
+                        "integerValue": "0"
+                      },
+                      "lockedAtIso": {
+                        "stringValue": "2026-12-04T12:00:02.000Z"
+                      },
+                      "met": {
+                        "booleanValue": false
+                      },
+                      "activeSessions": {
+                        "integerValue": "0"
+                      },
+                      "targetDays": {
+                        "integerValue": "3"
+                      },
+                      "targetSessions": {
+                        "integerValue": "3"
+                      },
+                      "sessionCount": {
+                        "integerValue": "0"
+                      }
+                    }
+                  }
+                },
+                "2026-08-24": {
+                  "mapValue": {
+                    "fields": {
+                      "activeDays": {
+                        "integerValue": "0"
+                      },
+                      "lockedAtIso": {
+                        "stringValue": "2026-12-04T12:00:02.000Z"
+                      },
+                      "met": {
+                        "booleanValue": false
+                      },
+                      "sessionCount": {
+                        "integerValue": "0"
+                      },
+                      "targetSessions": {
+                        "integerValue": "3"
+                      },
+                      "targetDays": {
+                        "integerValue": "3"
+                      },
+                      "activeSessions": {
+                        "integerValue": "0"
+                      }
+                    }
+                  }
+                },
+                "2026-04-27": {
+                  "mapValue": {
+                    "fields": {
+                      "targetDays": {
+                        "integerValue": "3"
+                      },
+                      "met": {
+                        "booleanValue": false
+                      },
+                      "activeSessions": {
+                        "integerValue": "0"
+                      },
+                      "targetSessions": {
+                        "integerValue": "3"
+                      },
+                      "sessionCount": {
+                        "integerValue": "0"
+                      },
+                      "activeDays": {
+                        "integerValue": "0"
+                      },
+                      "lockedAtIso": {
+                        "stringValue": "2026-12-04T12:00:02.000Z"
+                      }
+                    }
+                  }
+                },
+                "2026-01-12": {
+                  "mapValue": {
+                    "fields": {
+                      "sessionCount": {
+                        "integerValue": "0"
+                      },
+                      "met": {
+                        "booleanValue": false
+                      },
+                      "activeSessions": {
+                        "integerValue": "0"
+                      },
+                      "lockedAtIso": {
+                        "stringValue": "2026-12-04T12:00:02.000Z"
+                      },
+                      "targetSessions": {
+                        "integerValue": "3"
+                      },
+                      "targetDays": {
+                        "integerValue": "3"
+                      },
+                      "activeDays": {
+                        "integerValue": "0"
+                      }
+                    }
+                  }
+                },
+                "2026-12-07": {
+                  "mapValue": {
+                    "fields": {
+                      "sessionCount": {
+                        "integerValue": "0"
+                      },
+                      "activeDays": {
+                        "integerValue": "0"
+                      },
+                      "lockedAtIso": {
+                        "stringValue": "2026-12-18T12:00:00.000Z"
+                      },
+                      "met": {
+                        "booleanValue": false
+                      },
+                      "targetSessions": {
+                        "integerValue": "6"
+                      },
+                      "targetDays": {
+                        "integerValue": "6"
+                      },
+                      "activeSessions": {
+                        "integerValue": "0"
+                      }
+                    }
+                  }
+                },
+                "2026-09-14": {
+                  "mapValue": {
+                    "fields": {
+                      "targetSessions": {
+                        "integerValue": "3"
+                      },
+                      "activeDays": {
+                        "integerValue": "0"
+                      },
+                      "lockedAtIso": {
+                        "stringValue": "2026-12-04T12:00:02.000Z"
+                      },
+                      "activeSessions": {
+                        "integerValue": "0"
+                      },
+                      "sessionCount": {
+                        "integerValue": "0"
+                      },
+                      "met": {
+                        "booleanValue": false
+                      },
+                      "targetDays": {
+                        "integerValue": "3"
+                      }
+                    }
+                  }
+                },
+                "2026-07-06": {
+                  "mapValue": {
+                    "fields": {
+                      "met": {
+                        "booleanValue": false
+                      },
+                      "targetSessions": {
+                        "integerValue": "3"
+                      },
+                      "activeSessions": {
+                        "integerValue": "0"
+                      },
+                      "targetDays": {
+                        "integerValue": "3"
+                      },
+                      "lockedAtIso": {
+                        "stringValue": "2026-12-04T12:00:02.000Z"
+                      },
+                      "sessionCount": {
+                        "integerValue": "0"
+                      },
+                      "activeDays": {
+                        "integerValue": "0"
+                      }
+                    }
+                  }
+                },
+                "2026-06-29": {
+                  "mapValue": {
+                    "fields": {
+                      "targetDays": {
+                        "integerValue": "3"
+                      },
+                      "met": {
+                        "booleanValue": false
+                      },
+                      "lockedAtIso": {
+                        "stringValue": "2026-12-04T12:00:02.000Z"
+                      },
+                      "activeDays": {
+                        "integerValue": "0"
+                      },
+                      "targetSessions": {
+                        "integerValue": "3"
+                      },
+                      "sessionCount": {
+                        "integerValue": "0"
+                      },
+                      "activeSessions": {
+                        "integerValue": "0"
+                      }
+                    }
+                  }
+                },
+                "2026-01-26": {
+                  "mapValue": {
+                    "fields": {
+                      "activeSessions": {
+                        "integerValue": "0"
+                      },
+                      "met": {
+                        "booleanValue": false
+                      },
+                      "targetSessions": {
+                        "integerValue": "3"
+                      },
+                      "activeDays": {
+                        "integerValue": "0"
+                      },
+                      "lockedAtIso": {
+                        "stringValue": "2026-12-04T12:00:02.000Z"
+                      },
+                      "sessionCount": {
+                        "integerValue": "0"
+                      },
+                      "targetDays": {
+                        "integerValue": "3"
+                      }
+                    }
+                  }
+                },
+                "2026-11-23": {
+                  "mapValue": {
+                    "fields": {
+                      "targetDays": {
+                        "integerValue": "6"
+                      },
+                      "sessionCount": {
+                        "integerValue": "0"
+                      },
+                      "activeSessions": {
+                        "integerValue": "0"
+                      },
+                      "targetSessions": {
+                        "integerValue": "6"
+                      },
+                      "activeDays": {
+                        "integerValue": "0"
+                      },
+                      "met": {
+                        "booleanValue": false
+                      },
+                      "lockedAtIso": {
+                        "stringValue": "2026-12-04T12:00:02.000Z"
+                      }
+                    }
+                  }
+                },
+                "2026-06-08": {
+                  "mapValue": {
+                    "fields": {
+                      "lockedAtIso": {
+                        "stringValue": "2026-12-04T12:00:02.000Z"
+                      },
+                      "targetSessions": {
+                        "integerValue": "3"
+                      },
+                      "activeSessions": {
+                        "integerValue": "0"
+                      },
+                      "activeDays": {
+                        "integerValue": "0"
+                      },
+                      "met": {
+                        "booleanValue": false
+                      },
+                      "sessionCount": {
+                        "integerValue": "0"
+                      },
+                      "targetDays": {
+                        "integerValue": "3"
+                      }
+                    }
+                  }
+                },
+                "2026-11-09": {
+                  "mapValue": {
+                    "fields": {
+                      "lockedAtIso": {
+                        "stringValue": "2026-12-04T12:00:02.000Z"
+                      },
+                      "sessionCount": {
+                        "integerValue": "0"
+                      },
+                      "met": {
+                        "booleanValue": false
+                      },
+                      "activeSessions": {
+                        "integerValue": "0"
+                      },
+                      "targetSessions": {
+                        "integerValue": "3"
+                      },
+                      "activeDays": {
+                        "integerValue": "0"
+                      },
+                      "targetDays": {
+                        "integerValue": "3"
+                      }
+                    }
+                  }
+                },
+                "2026-03-09": {
+                  "mapValue": {
+                    "fields": {
+                      "targetSessions": {
+                        "integerValue": "3"
+                      },
+                      "activeDays": {
+                        "integerValue": "0"
+                      },
+                      "met": {
+                        "booleanValue": false
+                      },
+                      "activeSessions": {
+                        "integerValue": "0"
+                      },
+                      "targetDays": {
+                        "integerValue": "3"
+                      },
+                      "sessionCount": {
+                        "integerValue": "0"
+                      },
+                      "lockedAtIso": {
+                        "stringValue": "2026-12-04T12:00:02.000Z"
+                      }
+                    }
+                  }
+                },
+                "2026-08-03": {
+                  "mapValue": {
+                    "fields": {
+                      "lockedAtIso": {
+                        "stringValue": "2026-12-04T12:00:02.000Z"
+                      },
+                      "met": {
+                        "booleanValue": false
+                      },
+                      "activeDays": {
+                        "integerValue": "0"
+                      },
+                      "sessionCount": {
+                        "integerValue": "0"
+                      },
+                      "activeSessions": {
+                        "integerValue": "0"
+                      },
+                      "targetSessions": {
+                        "integerValue": "3"
+                      },
+                      "targetDays": {
+                        "integerValue": "3"
+                      }
+                    }
+                  }
+                },
+                "2026-02-16": {
+                  "mapValue": {
+                    "fields": {
+                      "targetSessions": {
+                        "integerValue": "3"
+                      },
+                      "met": {
+                        "booleanValue": false
+                      },
+                      "activeDays": {
+                        "integerValue": "0"
+                      },
+                      "activeSessions": {
+                        "integerValue": "0"
+                      },
+                      "lockedAtIso": {
+                        "stringValue": "2026-12-04T12:00:02.000Z"
+                      },
+                      "sessionCount": {
+                        "integerValue": "0"
+                      },
+                      "targetDays": {
+                        "integerValue": "3"
+                      }
+                    }
+                  }
+                },
+                "2026-08-17": {
+                  "mapValue": {
+                    "fields": {
+                      "activeSessions": {
+                        "integerValue": "0"
+                      },
+                      "activeDays": {
+                        "integerValue": "0"
+                      },
+                      "targetSessions": {
+                        "integerValue": "3"
+                      },
+                      "lockedAtIso": {
+                        "stringValue": "2026-12-04T12:00:02.000Z"
+                      },
+                      "met": {
+                        "booleanValue": false
+                      },
+                      "sessionCount": {
+                        "integerValue": "0"
+                      },
+                      "targetDays": {
+                        "integerValue": "3"
+                      }
+                    }
+                  }
+                },
+                "2026-04-13": {
+                  "mapValue": {
+                    "fields": {
+                      "targetDays": {
+                        "integerValue": "3"
+                      },
+                      "sessionCount": {
+                        "integerValue": "0"
+                      },
+                      "activeSessions": {
+                        "integerValue": "0"
+                      },
+                      "activeDays": {
+                        "integerValue": "0"
+                      },
+                      "met": {
+                        "booleanValue": false
+                      },
+                      "targetSessions": {
+                        "integerValue": "3"
+                      },
+                      "lockedAtIso": {
+                        "stringValue": "2026-12-04T12:00:02.000Z"
+                      }
+                    }
+                  }
+                },
+                "2026-01-05": {
+                  "mapValue": {
+                    "fields": {
+                      "targetSessions": {
+                        "integerValue": "3"
+                      },
+                      "targetDays": {
+                        "integerValue": "3"
+                      },
+                      "met": {
+                        "booleanValue": false
+                      },
+                      "sessionCount": {
+                        "integerValue": "0"
+                      },
+                      "activeSessions": {
+                        "integerValue": "0"
+                      },
+                      "lockedAtIso": {
+                        "stringValue": "2026-12-04T12:00:02.000Z"
+                      },
+                      "activeDays": {
+                        "integerValue": "0"
+                      }
+                    }
+                  }
+                },
+                "2026-07-27": {
+                  "mapValue": {
+                    "fields": {
+                      "sessionCount": {
+                        "integerValue": "0"
+                      },
+                      "met": {
+                        "booleanValue": false
+                      },
+                      "targetDays": {
+                        "integerValue": "3"
+                      },
+                      "lockedAtIso": {
+                        "stringValue": "2026-12-04T12:00:02.000Z"
+                      },
+                      "targetSessions": {
+                        "integerValue": "3"
+                      },
+                      "activeSessions": {
+                        "integerValue": "0"
+                      },
+                      "activeDays": {
+                        "integerValue": "0"
+                      }
+                    }
+                  }
+                },
+                "2026-02-23": {
+                  "mapValue": {
+                    "fields": {
+                      "targetDays": {
+                        "integerValue": "3"
+                      },
+                      "met": {
+                        "booleanValue": false
+                      },
+                      "targetSessions": {
+                        "integerValue": "3"
+                      },
+                      "activeSessions": {
+                        "integerValue": "0"
+                      },
+                      "sessionCount": {
+                        "integerValue": "0"
+                      },
+                      "lockedAtIso": {
+                        "stringValue": "2026-12-04T12:00:02.000Z"
+                      },
+                      "activeDays": {
+                        "integerValue": "0"
+                      }
+                    }
+                  }
+                },
+                "2026-04-06": {
+                  "mapValue": {
+                    "fields": {
+                      "sessionCount": {
+                        "integerValue": "0"
+                      },
+                      "activeSessions": {
+                        "integerValue": "0"
+                      },
+                      "met": {
+                        "booleanValue": false
+                      },
+                      "targetSessions": {
+                        "integerValue": "3"
+                      },
+                      "targetDays": {
+                        "integerValue": "3"
+                      },
+                      "lockedAtIso": {
+                        "stringValue": "2026-12-04T12:00:02.000Z"
+                      },
+                      "activeDays": {
+                        "integerValue": "0"
+                      }
+                    }
+                  }
+                },
+                "2025-12-29": {
+                  "mapValue": {
+                    "fields": {
+                      "targetDays": {
+                        "integerValue": "3"
+                      },
+                      "sessionCount": {
+                        "integerValue": "0"
+                      },
+                      "lockedAtIso": {
+                        "stringValue": "2026-12-04T12:00:02.000Z"
+                      },
+                      "activeDays": {
+                        "integerValue": "0"
+                      },
+                      "activeSessions": {
+                        "integerValue": "0"
+                      },
+                      "targetSessions": {
+                        "integerValue": "3"
+                      },
+                      "met": {
+                        "booleanValue": false
+                      }
+                    }
+                  }
+                },
+                "2026-06-22": {
+                  "mapValue": {
+                    "fields": {
+                      "sessionCount": {
+                        "integerValue": "0"
+                      },
+                      "targetSessions": {
+                        "integerValue": "3"
+                      },
+                      "targetDays": {
+                        "integerValue": "3"
+                      },
+                      "met": {
+                        "booleanValue": false
+                      },
+                      "activeSessions": {
+                        "integerValue": "0"
+                      },
+                      "lockedAtIso": {
+                        "stringValue": "2026-12-04T12:00:02.000Z"
+                      },
+                      "activeDays": {
+                        "integerValue": "0"
+                      }
+                    }
+                  }
+                },
+                "2026-07-13": {
+                  "mapValue": {
+                    "fields": {
+                      "met": {
+                        "booleanValue": false
+                      },
+                      "targetDays": {
+                        "integerValue": "3"
+                      },
+                      "lockedAtIso": {
+                        "stringValue": "2026-12-04T12:00:02.000Z"
+                      },
+                      "activeDays": {
+                        "integerValue": "0"
+                      },
+                      "targetSessions": {
+                        "integerValue": "3"
+                      },
+                      "activeSessions": {
+                        "integerValue": "0"
+                      },
+                      "sessionCount": {
+                        "integerValue": "0"
+                      }
+                    }
+                  }
+                },
+                "2025-12-15": {
+                  "mapValue": {
+                    "fields": {
+                      "met": {
+                        "booleanValue": false
+                      },
+                      "targetDays": {
+                        "integerValue": "3"
+                      },
+                      "sessionCount": {
+                        "integerValue": "0"
+                      },
+                      "lockedAtIso": {
+                        "stringValue": "2026-12-04T12:00:02.000Z"
+                      },
+                      "activeSessions": {
+                        "integerValue": "0"
+                      },
+                      "activeDays": {
+                        "integerValue": "0"
+                      },
+                      "targetSessions": {
+                        "integerValue": "3"
+                      }
+                    }
+                  }
+                },
+                "2026-11-02": {
+                  "mapValue": {
+                    "fields": {
+                      "targetSessions": {
+                        "integerValue": "3"
+                      },
+                      "activeSessions": {
+                        "integerValue": "0"
+                      },
+                      "met": {
+                        "booleanValue": false
+                      },
+                      "activeDays": {
+                        "integerValue": "0"
+                      },
+                      "lockedAtIso": {
+                        "stringValue": "2026-12-04T12:00:02.000Z"
+                      },
+                      "sessionCount": {
+                        "integerValue": "0"
+                      },
+                      "targetDays": {
+                        "integerValue": "3"
+                      }
+                    }
+                  }
+                },
+                "2025-12-22": {
+                  "mapValue": {
+                    "fields": {
+                      "lockedAtIso": {
+                        "stringValue": "2026-12-04T12:00:02.000Z"
+                      },
+                      "targetDays": {
+                        "integerValue": "3"
+                      },
+                      "sessionCount": {
+                        "integerValue": "0"
+                      },
+                      "met": {
+                        "booleanValue": false
+                      },
+                      "activeSessions": {
+                        "integerValue": "0"
+                      },
+                      "targetSessions": {
+                        "integerValue": "3"
+                      },
+                      "activeDays": {
+                        "integerValue": "0"
+                      }
+                    }
+                  }
+                },
+                "2025-12-08": {
+                  "mapValue": {
+                    "fields": {
+                      "lockedAtIso": {
+                        "stringValue": "2026-12-04T12:00:02.000Z"
+                      },
+                      "activeDays": {
+                        "integerValue": "0"
+                      },
+                      "met": {
+                        "booleanValue": false
+                      },
+                      "activeSessions": {
+                        "integerValue": "0"
+                      },
+                      "sessionCount": {
+                        "integerValue": "0"
+                      },
+                      "targetSessions": {
+                        "integerValue": "3"
+                      },
+                      "targetDays": {
+                        "integerValue": "3"
+                      }
+                    }
+                  }
+                },
+                "2026-03-23": {
+                  "mapValue": {
+                    "fields": {
+                      "activeDays": {
+                        "integerValue": "0"
+                      },
+                      "sessionCount": {
+                        "integerValue": "0"
+                      },
+                      "targetSessions": {
+                        "integerValue": "3"
+                      },
+                      "met": {
+                        "booleanValue": false
+                      },
+                      "lockedAtIso": {
+                        "stringValue": "2026-12-04T12:00:02.000Z"
+                      },
+                      "targetDays": {
+                        "integerValue": "3"
+                      },
+                      "activeSessions": {
+                        "integerValue": "0"
+                      }
+                    }
+                  }
+                },
+                "2026-10-12": {
+                  "mapValue": {
+                    "fields": {
+                      "sessionCount": {
+                        "integerValue": "0"
+                      },
+                      "targetDays": {
+                        "integerValue": "3"
+                      },
+                      "activeDays": {
+                        "integerValue": "0"
+                      },
+                      "targetSessions": {
+                        "integerValue": "3"
+                      },
+                      "met": {
+                        "booleanValue": false
+                      },
+                      "lockedAtIso": {
+                        "stringValue": "2026-12-04T12:00:02.000Z"
+                      },
+                      "activeSessions": {
+                        "integerValue": "0"
+                      }
+                    }
+                  }
+                },
+                "2026-10-19": {
+                  "mapValue": {
+                    "fields": {
+                      "activeSessions": {
+                        "integerValue": "0"
+                      },
+                      "met": {
+                        "booleanValue": false
+                      },
+                      "lockedAtIso": {
+                        "stringValue": "2026-12-04T12:00:02.000Z"
+                      },
+                      "targetSessions": {
+                        "integerValue": "3"
+                      },
+                      "targetDays": {
+                        "integerValue": "3"
+                      },
+                      "sessionCount": {
+                        "integerValue": "0"
+                      },
+                      "activeDays": {
+                        "integerValue": "0"
+                      }
+                    }
+                  }
+                },
+                "2026-11-30": {
+                  "mapValue": {
+                    "fields": {
+                      "lockedAtIso": {
+                        "stringValue": "2026-12-11T12:00:00.000Z"
+                      },
+                      "activeDays": {
+                        "integerValue": "0"
+                      },
+                      "met": {
+                        "booleanValue": false
+                      },
+                      "targetSessions": {
+                        "integerValue": "6"
+                      },
+                      "activeSessions": {
+                        "integerValue": "0"
+                      },
+                      "targetDays": {
+                        "integerValue": "6"
+                      },
+                      "sessionCount": {
+                        "integerValue": "0"
+                      }
+                    }
+                  }
+                },
+                "2026-10-26": {
+                  "mapValue": {
+                    "fields": {
+                      "targetSessions": {
+                        "integerValue": "3"
+                      },
+                      "targetDays": {
+                        "integerValue": "3"
+                      },
+                      "sessionCount": {
+                        "integerValue": "0"
+                      },
+                      "activeSessions": {
+                        "integerValue": "0"
+                      },
+                      "lockedAtIso": {
+                        "stringValue": "2026-12-04T12:00:02.000Z"
+                      },
+                      "activeDays": {
+                        "integerValue": "0"
+                      },
+                      "met": {
+                        "booleanValue": false
+                      }
+                    }
+                  }
+                },
+                "2026-05-25": {
+                  "mapValue": {
+                    "fields": {
+                      "activeDays": {
+                        "integerValue": "0"
+                      },
+                      "lockedAtIso": {
+                        "stringValue": "2026-12-04T12:00:02.000Z"
+                      },
+                      "sessionCount": {
+                        "integerValue": "0"
+                      },
+                      "targetDays": {
+                        "integerValue": "3"
+                      },
+                      "activeSessions": {
+                        "integerValue": "0"
+                      },
+                      "targetSessions": {
+                        "integerValue": "3"
+                      },
+                      "met": {
+                        "booleanValue": false
+                      }
+                    }
+                  }
+                },
+                "2026-09-28": {
+                  "mapValue": {
+                    "fields": {
+                      "met": {
+                        "booleanValue": false
+                      },
+                      "lockedAtIso": {
+                        "stringValue": "2026-12-04T12:00:02.000Z"
+                      },
+                      "activeSessions": {
+                        "integerValue": "0"
+                      },
+                      "activeDays": {
+                        "integerValue": "0"
+                      },
+                      "targetSessions": {
+                        "integerValue": "3"
+                      },
+                      "sessionCount": {
+                        "integerValue": "0"
+                      },
+                      "targetDays": {
+                        "integerValue": "3"
+                      }
+                    }
+                  }
+                },
+                "2026-04-20": {
+                  "mapValue": {
+                    "fields": {
+                      "activeDays": {
+                        "integerValue": "0"
+                      },
+                      "activeSessions": {
+                        "integerValue": "0"
+                      },
+                      "targetSessions": {
+                        "integerValue": "3"
+                      },
+                      "sessionCount": {
+                        "integerValue": "0"
+                      },
+                      "targetDays": {
+                        "integerValue": "3"
+                      },
+                      "lockedAtIso": {
+                        "stringValue": "2026-12-04T12:00:02.000Z"
+                      },
+                      "met": {
+                        "booleanValue": false
+                      }
+                    }
+                  }
+                },
+                "2026-09-07": {
+                  "mapValue": {
+                    "fields": {
+                      "targetDays": {
+                        "integerValue": "3"
+                      },
+                      "met": {
+                        "booleanValue": false
+                      },
+                      "activeDays": {
+                        "integerValue": "0"
+                      },
+                      "activeSessions": {
+                        "integerValue": "0"
+                      },
+                      "lockedAtIso": {
+                        "stringValue": "2026-12-04T12:00:02.000Z"
+                      },
+                      "sessionCount": {
+                        "integerValue": "0"
+                      },
+                      "targetSessions": {
+                        "integerValue": "3"
+                      }
+                    }
+                  }
+                },
+                "2026-09-21": {
+                  "mapValue": {
+                    "fields": {
+                      "sessionCount": {
+                        "integerValue": "0"
+                      },
+                      "targetDays": {
+                        "integerValue": "3"
+                      },
+                      "met": {
+                        "booleanValue": false
+                      },
+                      "targetSessions": {
+                        "integerValue": "3"
+                      },
+                      "activeDays": {
+                        "integerValue": "0"
+                      },
+                      "lockedAtIso": {
+                        "stringValue": "2026-12-04T12:00:02.000Z"
+                      },
+                      "activeSessions": {
+                        "integerValue": "0"
+                      }
+                    }
+                  }
+                },
+                "2026-02-02": {
+                  "mapValue": {
+                    "fields": {
+                      "lockedAtIso": {
+                        "stringValue": "2026-12-04T12:00:02.000Z"
+                      },
+                      "targetDays": {
+                        "integerValue": "3"
+                      },
+                      "met": {
+                        "booleanValue": false
+                      },
+                      "activeSessions": {
+                        "integerValue": "0"
+                      },
+                      "activeDays": {
+                        "integerValue": "0"
+                      },
+                      "targetSessions": {
+                        "integerValue": "3"
+                      },
+                      "sessionCount": {
+                        "integerValue": "0"
+                      }
+                    }
+                  }
+                },
+                "2026-08-31": {
+                  "mapValue": {
+                    "fields": {
+                      "targetSessions": {
+                        "integerValue": "3"
+                      },
+                      "sessionCount": {
+                        "integerValue": "0"
+                      },
+                      "activeDays": {
+                        "integerValue": "0"
+                      },
+                      "met": {
+                        "booleanValue": false
+                      },
+                      "activeSessions": {
+                        "integerValue": "0"
+                      },
+                      "lockedAtIso": {
+                        "stringValue": "2026-12-04T12:00:02.000Z"
+                      },
+                      "targetDays": {
+                        "integerValue": "3"
+                      }
+                    }
+                  }
+                },
+                "2026-11-16": {
+                  "mapValue": {
+                    "fields": {
+                      "sessionCount": {
+                        "integerValue": "0"
+                      },
+                      "targetSessions": {
+                        "integerValue": "3"
+                      },
+                      "targetDays": {
+                        "integerValue": "3"
+                      },
+                      "activeSessions": {
+                        "integerValue": "0"
+                      },
+                      "met": {
+                        "booleanValue": false
+                      },
+                      "activeDays": {
+                        "integerValue": "0"
+                      },
+                      "lockedAtIso": {
+                        "stringValue": "2026-12-04T12:00:02.000Z"
+                      }
+                    }
+                  }
+                },
+                "2026-10-05": {
+                  "mapValue": {
+                    "fields": {
+                      "activeSessions": {
+                        "integerValue": "0"
+                      },
+                      "met": {
+                        "booleanValue": false
+                      },
+                      "lockedAtIso": {
+                        "stringValue": "2026-12-04T12:00:02.000Z"
+                      },
+                      "targetDays": {
+                        "integerValue": "3"
+                      },
+                      "targetSessions": {
+                        "integerValue": "3"
+                      },
+                      "sessionCount": {
+                        "integerValue": "0"
+                      },
+                      "activeDays": {
+                        "integerValue": "0"
+                      }
+                    }
+                  }
+                },
+                "2026-06-01": {
+                  "mapValue": {
+                    "fields": {
+                      "targetDays": {
+                        "integerValue": "3"
+                      },
+                      "targetSessions": {
+                        "integerValue": "3"
+                      },
+                      "activeSessions": {
+                        "integerValue": "0"
+                      },
+                      "lockedAtIso": {
+                        "stringValue": "2026-12-04T12:00:02.000Z"
+                      },
+                      "activeDays": {
+                        "integerValue": "0"
+                      },
+                      "sessionCount": {
+                        "integerValue": "0"
+                      },
+                      "met": {
+                        "booleanValue": false
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "weeklyTargetBaselineSessions": {
+            "integerValue": "3"
+          },
+          "updatedAtIso": {
+            "stringValue": "2026-12-18T12:05:00.000Z"
+          }
+        },
+        "createTime": "2026-11-27T16:26:59.926018Z",
+        "updateTime": "2026-11-28T20:53:53.475101Z"
+      }
+    ]
+  },
+  "screenshots": [
+    {
+      "label": "cloud-es",
+      "selector": "#backup-export-section",
+      "clip": {
+        "x": 332,
+        "y": 1168.609375,
+        "width": 586,
+        "height": 637.546875,
+        "scale": 1
+      },
+      "allSummaryRowsVisible": true
+    },
+    {
+      "label": "cloud-es-summary",
+      "selector": "#backup-summary",
+      "clip": {
+        "x": 380,
+        "y": 1376.84375,
+        "width": 520,
+        "height": 220.3125,
+        "scale": 1
+      },
+      "allSummaryRowsVisible": true
+    },
+    {
+      "label": "cloud-en",
+      "selector": "#backup-export-section",
+      "clip": {
+        "x": 332,
+        "y": 1180.609375,
+        "width": 586,
+        "height": 612.046875,
+        "scale": 1
+      },
+      "allSummaryRowsVisible": true
+    },
+    {
+      "label": "cloud-en-summary",
+      "selector": "#backup-summary",
+      "clip": {
+        "x": 380,
+        "y": 1376.34375,
+        "width": 520,
+        "height": 220.3125,
+        "scale": 1
+      },
+      "allSummaryRowsVisible": true
+    },
+    {
+      "label": "local-only-en",
+      "selector": "#backup-export-section",
+      "clip": {
+        "x": 332,
+        "y": 1207.609375,
+        "width": 586,
+        "height": 612.046875,
+        "scale": 1
+      },
+      "allSummaryRowsVisible": true
+    },
+    {
+      "label": "local-only-en-summary",
+      "selector": "#backup-summary",
+      "clip": {
+        "x": 380,
+        "y": 1403.34375,
+        "width": 520,
+        "height": 220.3125,
+        "scale": 1
+      },
+      "allSummaryRowsVisible": true
+    },
+    {
+      "label": "other-cloud-en",
+      "selector": "#backup-export-section",
+      "clip": {
+        "x": 332,
+        "y": 1180.609375,
+        "width": 586,
+        "height": 612.046875,
+        "scale": 1
+      },
+      "allSummaryRowsVisible": true
+    },
+    {
+      "label": "other-cloud-en-summary",
+      "selector": "#backup-summary",
+      "clip": {
+        "x": 380,
+        "y": 1376.34375,
+        "width": 520,
+        "height": 220.3125,
+        "scale": 1
+      },
+      "allSummaryRowsVisible": true
+    }
+  ],
+  "cancellation": {
+    "publicEscape": true,
+    "realRequestLatencyMs": 800,
+    "returnedFocus": "backup-prepare",
+    "preparedResultCleared": true
+  },
+  "primaryAfter": {
+    "sesiones_entrenamiento": [],
+    "routines": [],
+    "user_preferences": [
+      {
+        "name": "projects/gymm-178fb/databases/(default)/documents/users/6WE3vNHVpcSE6vPeku9xowLmrXm2/app_data/user_preferences",
+        "fields": {
+          "weeklyTargetBaselineSessions": {
+            "integerValue": "3"
+          },
+          "weeklyTargetSessions": {
+            "integerValue": "2"
+          },
+          "weeklyTargetDays": {
+            "integerValue": "2"
+          },
+          "preferencesRevision": {
+            "integerValue": "56"
+          },
+          "updatedAt": {
+            "timestampValue": "2026-12-18T12:05:00Z"
+          },
+          "weeklyOutcomesByWeek": {
+            "mapValue": {
+              "fields": {
+                "2026-04-20": {
+                  "mapValue": {
+                    "fields": {
+                      "targetSessions": {
+                        "integerValue": "3"
+                      },
+                      "lockedAtIso": {
+                        "stringValue": "2026-12-04T12:00:02.000Z"
+                      },
+                      "met": {
+                        "booleanValue": false
+                      },
+                      "targetDays": {
+                        "integerValue": "3"
+                      },
+                      "sessionCount": {
+                        "integerValue": "0"
+                      },
+                      "activeDays": {
+                        "integerValue": "0"
+                      },
+                      "activeSessions": {
+                        "integerValue": "0"
+                      }
+                    }
+                  }
+                },
+                "2026-08-31": {
+                  "mapValue": {
+                    "fields": {
+                      "activeDays": {
+                        "integerValue": "0"
+                      },
+                      "targetDays": {
+                        "integerValue": "3"
+                      },
+                      "activeSessions": {
+                        "integerValue": "0"
+                      },
+                      "targetSessions": {
+                        "integerValue": "3"
+                      },
+                      "lockedAtIso": {
+                        "stringValue": "2026-12-04T12:00:02.000Z"
+                      },
+                      "met": {
+                        "booleanValue": false
+                      },
+                      "sessionCount": {
+                        "integerValue": "0"
+                      }
+                    }
+                  }
+                },
+                "2026-07-13": {
+                  "mapValue": {
+                    "fields": {
+                      "targetSessions": {
+                        "integerValue": "3"
+                      },
+                      "met": {
+                        "booleanValue": false
+                      },
+                      "targetDays": {
+                        "integerValue": "3"
+                      },
+                      "activeSessions": {
+                        "integerValue": "0"
+                      },
+                      "sessionCount": {
+                        "integerValue": "0"
+                      },
+                      "lockedAtIso": {
+                        "stringValue": "2026-12-04T12:00:02.000Z"
+                      },
+                      "activeDays": {
+                        "integerValue": "0"
+                      }
+                    }
+                  }
+                },
+                "2026-10-05": {
+                  "mapValue": {
+                    "fields": {
+                      "activeSessions": {
+                        "integerValue": "0"
+                      },
+                      "lockedAtIso": {
+                        "stringValue": "2026-12-04T12:00:02.000Z"
+                      },
+                      "sessionCount": {
+                        "integerValue": "0"
+                      },
+                      "targetDays": {
+                        "integerValue": "3"
+                      },
+                      "met": {
+                        "booleanValue": false
+                      },
+                      "activeDays": {
+                        "integerValue": "0"
+                      },
+                      "targetSessions": {
+                        "integerValue": "3"
+                      }
+                    }
+                  }
+                },
+                "2026-01-26": {
+                  "mapValue": {
+                    "fields": {
+                      "activeSessions": {
+                        "integerValue": "0"
+                      },
+                      "met": {
+                        "booleanValue": false
+                      },
+                      "activeDays": {
+                        "integerValue": "0"
+                      },
+                      "targetDays": {
+                        "integerValue": "3"
+                      },
+                      "sessionCount": {
+                        "integerValue": "0"
+                      },
+                      "lockedAtIso": {
+                        "stringValue": "2026-12-04T12:00:02.000Z"
+                      },
+                      "targetSessions": {
+                        "integerValue": "3"
+                      }
+                    }
+                  }
+                },
+                "2026-04-13": {
+                  "mapValue": {
+                    "fields": {
+                      "sessionCount": {
+                        "integerValue": "0"
+                      },
+                      "activeSessions": {
+                        "integerValue": "0"
+                      },
+                      "lockedAtIso": {
+                        "stringValue": "2026-12-04T12:00:02.000Z"
+                      },
+                      "targetSessions": {
+                        "integerValue": "3"
+                      },
+                      "targetDays": {
+                        "integerValue": "3"
+                      },
+                      "met": {
+                        "booleanValue": false
+                      },
+                      "activeDays": {
+                        "integerValue": "0"
+                      }
+                    }
+                  }
+                },
+                "2026-05-04": {
+                  "mapValue": {
+                    "fields": {
+                      "met": {
+                        "booleanValue": false
+                      },
+                      "activeSessions": {
+                        "integerValue": "0"
+                      },
+                      "activeDays": {
+                        "integerValue": "0"
+                      },
+                      "targetDays": {
+                        "integerValue": "3"
+                      },
+                      "lockedAtIso": {
+                        "stringValue": "2026-12-04T12:00:02.000Z"
+                      },
+                      "targetSessions": {
+                        "integerValue": "3"
+                      },
+                      "sessionCount": {
+                        "integerValue": "0"
+                      }
+                    }
+                  }
+                },
+                "2026-06-29": {
+                  "mapValue": {
+                    "fields": {
+                      "lockedAtIso": {
+                        "stringValue": "2026-12-04T12:00:02.000Z"
+                      },
+                      "sessionCount": {
+                        "integerValue": "0"
+                      },
+                      "targetSessions": {
+                        "integerValue": "3"
+                      },
+                      "targetDays": {
+                        "integerValue": "3"
+                      },
+                      "activeDays": {
+                        "integerValue": "0"
+                      },
+                      "met": {
+                        "booleanValue": false
+                      },
+                      "activeSessions": {
+                        "integerValue": "0"
+                      }
+                    }
+                  }
+                },
+                "2026-03-09": {
+                  "mapValue": {
+                    "fields": {
+                      "sessionCount": {
+                        "integerValue": "0"
+                      },
+                      "targetSessions": {
+                        "integerValue": "3"
+                      },
+                      "lockedAtIso": {
+                        "stringValue": "2026-12-04T12:00:02.000Z"
+                      },
+                      "met": {
+                        "booleanValue": false
+                      },
+                      "activeSessions": {
+                        "integerValue": "0"
+                      },
+                      "targetDays": {
+                        "integerValue": "3"
+                      },
+                      "activeDays": {
+                        "integerValue": "0"
+                      }
+                    }
+                  }
+                },
+                "2026-06-01": {
+                  "mapValue": {
+                    "fields": {
+                      "met": {
+                        "booleanValue": false
+                      },
+                      "targetSessions": {
+                        "integerValue": "3"
+                      },
+                      "activeSessions": {
+                        "integerValue": "0"
+                      },
+                      "lockedAtIso": {
+                        "stringValue": "2026-12-04T12:00:02.000Z"
+                      },
+                      "activeDays": {
+                        "integerValue": "0"
+                      },
+                      "sessionCount": {
+                        "integerValue": "0"
+                      },
+                      "targetDays": {
+                        "integerValue": "3"
+                      }
+                    }
+                  }
+                },
+                "2026-01-12": {
+                  "mapValue": {
+                    "fields": {
+                      "met": {
+                        "booleanValue": false
+                      },
+                      "targetDays": {
+                        "integerValue": "3"
+                      },
+                      "lockedAtIso": {
+                        "stringValue": "2026-12-04T12:00:02.000Z"
+                      },
+                      "activeDays": {
+                        "integerValue": "0"
+                      },
+                      "activeSessions": {
+                        "integerValue": "0"
+                      },
+                      "targetSessions": {
+                        "integerValue": "3"
+                      },
+                      "sessionCount": {
+                        "integerValue": "0"
+                      }
+                    }
+                  }
+                },
+                "2026-11-09": {
+                  "mapValue": {
+                    "fields": {
+                      "activeDays": {
+                        "integerValue": "0"
+                      },
+                      "lockedAtIso": {
+                        "stringValue": "2026-12-04T12:00:02.000Z"
+                      },
+                      "targetDays": {
+                        "integerValue": "3"
+                      },
+                      "targetSessions": {
+                        "integerValue": "3"
+                      },
+                      "met": {
+                        "booleanValue": false
+                      },
+                      "activeSessions": {
+                        "integerValue": "0"
+                      },
+                      "sessionCount": {
+                        "integerValue": "0"
+                      }
+                    }
+                  }
+                },
+                "2025-12-08": {
+                  "mapValue": {
+                    "fields": {
+                      "targetDays": {
+                        "integerValue": "3"
+                      },
+                      "activeSessions": {
+                        "integerValue": "0"
+                      },
+                      "activeDays": {
+                        "integerValue": "0"
+                      },
+                      "sessionCount": {
+                        "integerValue": "0"
+                      },
+                      "met": {
+                        "booleanValue": false
+                      },
+                      "lockedAtIso": {
+                        "stringValue": "2026-12-04T12:00:02.000Z"
+                      },
+                      "targetSessions": {
+                        "integerValue": "3"
+                      }
+                    }
+                  }
+                },
+                "2026-09-14": {
+                  "mapValue": {
+                    "fields": {
+                      "activeSessions": {
+                        "integerValue": "0"
+                      },
+                      "met": {
+                        "booleanValue": false
+                      },
+                      "targetDays": {
+                        "integerValue": "3"
+                      },
+                      "targetSessions": {
+                        "integerValue": "3"
+                      },
+                      "activeDays": {
+                        "integerValue": "0"
+                      },
+                      "sessionCount": {
+                        "integerValue": "0"
+                      },
+                      "lockedAtIso": {
+                        "stringValue": "2026-12-04T12:00:02.000Z"
+                      }
+                    }
+                  }
+                },
+                "2026-11-23": {
+                  "mapValue": {
+                    "fields": {
+                      "met": {
+                        "booleanValue": false
+                      },
+                      "targetSessions": {
+                        "integerValue": "6"
+                      },
+                      "lockedAtIso": {
+                        "stringValue": "2026-12-04T12:00:02.000Z"
+                      },
+                      "activeSessions": {
+                        "integerValue": "0"
+                      },
+                      "sessionCount": {
+                        "integerValue": "0"
+                      },
+                      "targetDays": {
+                        "integerValue": "6"
+                      },
+                      "activeDays": {
+                        "integerValue": "0"
+                      }
+                    }
+                  }
+                },
+                "2026-10-12": {
+                  "mapValue": {
+                    "fields": {
+                      "targetDays": {
+                        "integerValue": "3"
+                      },
+                      "sessionCount": {
+                        "integerValue": "0"
+                      },
+                      "met": {
+                        "booleanValue": false
+                      },
+                      "activeSessions": {
+                        "integerValue": "0"
+                      },
+                      "activeDays": {
+                        "integerValue": "0"
+                      },
+                      "targetSessions": {
+                        "integerValue": "3"
+                      },
+                      "lockedAtIso": {
+                        "stringValue": "2026-12-04T12:00:02.000Z"
+                      }
+                    }
+                  }
+                },
+                "2026-07-20": {
+                  "mapValue": {
+                    "fields": {
+                      "lockedAtIso": {
+                        "stringValue": "2026-12-04T12:00:02.000Z"
+                      },
+                      "targetSessions": {
+                        "integerValue": "3"
+                      },
+                      "activeDays": {
+                        "integerValue": "0"
+                      },
+                      "sessionCount": {
+                        "integerValue": "0"
+                      },
+                      "met": {
+                        "booleanValue": false
+                      },
+                      "targetDays": {
+                        "integerValue": "3"
+                      },
+                      "activeSessions": {
+                        "integerValue": "0"
+                      }
+                    }
+                  }
+                },
+                "2026-02-02": {
+                  "mapValue": {
+                    "fields": {
+                      "lockedAtIso": {
+                        "stringValue": "2026-12-04T12:00:02.000Z"
+                      },
+                      "activeDays": {
+                        "integerValue": "0"
+                      },
+                      "sessionCount": {
+                        "integerValue": "0"
+                      },
+                      "targetDays": {
+                        "integerValue": "3"
+                      },
+                      "targetSessions": {
+                        "integerValue": "3"
+                      },
+                      "activeSessions": {
+                        "integerValue": "0"
+                      },
+                      "met": {
+                        "booleanValue": false
+                      }
+                    }
+                  }
+                },
+                "2026-05-18": {
+                  "mapValue": {
+                    "fields": {
+                      "sessionCount": {
+                        "integerValue": "0"
+                      },
+                      "activeDays": {
+                        "integerValue": "0"
+                      },
+                      "targetSessions": {
+                        "integerValue": "3"
+                      },
+                      "targetDays": {
+                        "integerValue": "3"
+                      },
+                      "lockedAtIso": {
+                        "stringValue": "2026-12-04T12:00:02.000Z"
+                      },
+                      "met": {
+                        "booleanValue": false
+                      },
+                      "activeSessions": {
+                        "integerValue": "0"
+                      }
+                    }
+                  }
+                },
+                "2026-02-16": {
+                  "mapValue": {
+                    "fields": {
+                      "activeSessions": {
+                        "integerValue": "0"
+                      },
+                      "activeDays": {
+                        "integerValue": "0"
+                      },
+                      "sessionCount": {
+                        "integerValue": "0"
+                      },
+                      "met": {
+                        "booleanValue": false
+                      },
+                      "targetSessions": {
+                        "integerValue": "3"
+                      },
+                      "lockedAtIso": {
+                        "stringValue": "2026-12-04T12:00:02.000Z"
+                      },
+                      "targetDays": {
+                        "integerValue": "3"
+                      }
+                    }
+                  }
+                },
+                "2026-08-10": {
+                  "mapValue": {
+                    "fields": {
+                      "lockedAtIso": {
+                        "stringValue": "2026-12-04T12:00:02.000Z"
+                      },
+                      "targetDays": {
+                        "integerValue": "3"
+                      },
+                      "activeDays": {
+                        "integerValue": "0"
+                      },
+                      "activeSessions": {
+                        "integerValue": "0"
+                      },
+                      "targetSessions": {
+                        "integerValue": "3"
+                      },
+                      "sessionCount": {
+                        "integerValue": "0"
+                      },
+                      "met": {
+                        "booleanValue": false
+                      }
+                    }
+                  }
+                },
+                "2026-05-11": {
+                  "mapValue": {
+                    "fields": {
+                      "lockedAtIso": {
+                        "stringValue": "2026-12-04T12:00:02.000Z"
+                      },
+                      "activeDays": {
+                        "integerValue": "0"
+                      },
+                      "activeSessions": {
+                        "integerValue": "0"
+                      },
+                      "targetDays": {
+                        "integerValue": "3"
+                      },
+                      "targetSessions": {
+                        "integerValue": "3"
+                      },
+                      "sessionCount": {
+                        "integerValue": "0"
+                      },
+                      "met": {
+                        "booleanValue": false
+                      }
+                    }
+                  }
+                },
+                "2026-05-25": {
+                  "mapValue": {
+                    "fields": {
+                      "targetSessions": {
+                        "integerValue": "3"
+                      },
+                      "activeDays": {
+                        "integerValue": "0"
+                      },
+                      "met": {
+                        "booleanValue": false
+                      },
+                      "targetDays": {
+                        "integerValue": "3"
+                      },
+                      "lockedAtIso": {
+                        "stringValue": "2026-12-04T12:00:02.000Z"
+                      },
+                      "sessionCount": {
+                        "integerValue": "0"
+                      },
+                      "activeSessions": {
+                        "integerValue": "0"
+                      }
+                    }
+                  }
+                },
+                "2026-03-16": {
+                  "mapValue": {
+                    "fields": {
+                      "lockedAtIso": {
+                        "stringValue": "2026-12-04T12:00:02.000Z"
+                      },
+                      "activeSessions": {
+                        "integerValue": "0"
+                      },
+                      "activeDays": {
+                        "integerValue": "0"
+                      },
+                      "sessionCount": {
+                        "integerValue": "0"
+                      },
+                      "met": {
+                        "booleanValue": false
+                      },
+                      "targetDays": {
+                        "integerValue": "3"
+                      },
+                      "targetSessions": {
+                        "integerValue": "3"
+                      }
+                    }
+                  }
+                },
+                "2026-04-06": {
+                  "mapValue": {
+                    "fields": {
+                      "targetSessions": {
+                        "integerValue": "3"
+                      },
+                      "targetDays": {
+                        "integerValue": "3"
+                      },
+                      "lockedAtIso": {
+                        "stringValue": "2026-12-04T12:00:02.000Z"
+                      },
+                      "activeDays": {
+                        "integerValue": "0"
+                      },
+                      "met": {
+                        "booleanValue": false
+                      },
+                      "sessionCount": {
+                        "integerValue": "0"
+                      },
+                      "activeSessions": {
+                        "integerValue": "0"
+                      }
+                    }
+                  }
+                },
+                "2026-09-07": {
+                  "mapValue": {
+                    "fields": {
+                      "targetDays": {
+                        "integerValue": "3"
+                      },
+                      "lockedAtIso": {
+                        "stringValue": "2026-12-04T12:00:02.000Z"
+                      },
+                      "activeSessions": {
+                        "integerValue": "0"
+                      },
+                      "sessionCount": {
+                        "integerValue": "0"
+                      },
+                      "activeDays": {
+                        "integerValue": "0"
+                      },
+                      "met": {
+                        "booleanValue": false
+                      },
+                      "targetSessions": {
+                        "integerValue": "3"
+                      }
+                    }
+                  }
+                },
+                "2026-11-16": {
+                  "mapValue": {
+                    "fields": {
+                      "targetDays": {
+                        "integerValue": "3"
+                      },
+                      "met": {
+                        "booleanValue": false
+                      },
+                      "activeDays": {
+                        "integerValue": "0"
+                      },
+                      "sessionCount": {
+                        "integerValue": "0"
+                      },
+                      "activeSessions": {
+                        "integerValue": "0"
+                      },
+                      "lockedAtIso": {
+                        "stringValue": "2026-12-04T12:00:02.000Z"
+                      },
+                      "targetSessions": {
+                        "integerValue": "3"
+                      }
+                    }
+                  }
+                },
+                "2025-12-15": {
+                  "mapValue": {
+                    "fields": {
+                      "activeDays": {
+                        "integerValue": "0"
+                      },
+                      "targetSessions": {
+                        "integerValue": "3"
+                      },
+                      "targetDays": {
+                        "integerValue": "3"
+                      },
+                      "sessionCount": {
+                        "integerValue": "0"
+                      },
+                      "met": {
+                        "booleanValue": false
+                      },
+                      "lockedAtIso": {
+                        "stringValue": "2026-12-04T12:00:02.000Z"
+                      },
+                      "activeSessions": {
+                        "integerValue": "0"
+                      }
+                    }
+                  }
+                },
+                "2026-12-07": {
+                  "mapValue": {
+                    "fields": {
+                      "activeDays": {
+                        "integerValue": "0"
+                      },
+                      "lockedAtIso": {
+                        "stringValue": "2026-12-18T12:00:00.000Z"
+                      },
+                      "targetDays": {
+                        "integerValue": "6"
+                      },
+                      "targetSessions": {
+                        "integerValue": "6"
+                      },
+                      "met": {
+                        "booleanValue": false
+                      },
+                      "activeSessions": {
+                        "integerValue": "0"
+                      },
+                      "sessionCount": {
+                        "integerValue": "0"
+                      }
+                    }
+                  }
+                },
+                "2026-08-03": {
+                  "mapValue": {
+                    "fields": {
+                      "sessionCount": {
+                        "integerValue": "0"
+                      },
+                      "activeSessions": {
+                        "integerValue": "0"
+                      },
+                      "met": {
+                        "booleanValue": false
+                      },
+                      "activeDays": {
+                        "integerValue": "0"
+                      },
+                      "targetSessions": {
+                        "integerValue": "3"
+                      },
+                      "lockedAtIso": {
+                        "stringValue": "2026-12-04T12:00:02.000Z"
+                      },
+                      "targetDays": {
+                        "integerValue": "3"
+                      }
+                    }
+                  }
+                },
+                "2026-11-02": {
+                  "mapValue": {
+                    "fields": {
+                      "lockedAtIso": {
+                        "stringValue": "2026-12-04T12:00:02.000Z"
+                      },
+                      "sessionCount": {
+                        "integerValue": "0"
+                      },
+                      "activeSessions": {
+                        "integerValue": "0"
+                      },
+                      "met": {
+                        "booleanValue": false
+                      },
+                      "activeDays": {
+                        "integerValue": "0"
+                      },
+                      "targetSessions": {
+                        "integerValue": "3"
+                      },
+                      "targetDays": {
+                        "integerValue": "3"
+                      }
+                    }
+                  }
+                },
+                "2026-08-24": {
+                  "mapValue": {
+                    "fields": {
+                      "targetDays": {
+                        "integerValue": "3"
+                      },
+                      "activeSessions": {
+                        "integerValue": "0"
+                      },
+                      "met": {
+                        "booleanValue": false
+                      },
+                      "activeDays": {
+                        "integerValue": "0"
+                      },
+                      "lockedAtIso": {
+                        "stringValue": "2026-12-04T12:00:02.000Z"
+                      },
+                      "targetSessions": {
+                        "integerValue": "3"
+                      },
+                      "sessionCount": {
+                        "integerValue": "0"
+                      }
+                    }
+                  }
+                },
+                "2026-03-23": {
+                  "mapValue": {
+                    "fields": {
+                      "sessionCount": {
+                        "integerValue": "0"
+                      },
+                      "activeSessions": {
+                        "integerValue": "0"
+                      },
+                      "targetSessions": {
+                        "integerValue": "3"
+                      },
+                      "met": {
+                        "booleanValue": false
+                      },
+                      "targetDays": {
+                        "integerValue": "3"
+                      },
+                      "lockedAtIso": {
+                        "stringValue": "2026-12-04T12:00:02.000Z"
+                      },
+                      "activeDays": {
+                        "integerValue": "0"
+                      }
+                    }
+                  }
+                },
+                "2026-02-23": {
+                  "mapValue": {
+                    "fields": {
+                      "met": {
+                        "booleanValue": false
+                      },
+                      "targetSessions": {
+                        "integerValue": "3"
+                      },
+                      "lockedAtIso": {
+                        "stringValue": "2026-12-04T12:00:02.000Z"
+                      },
+                      "activeSessions": {
+                        "integerValue": "0"
+                      },
+                      "activeDays": {
+                        "integerValue": "0"
+                      },
+                      "targetDays": {
+                        "integerValue": "3"
+                      },
+                      "sessionCount": {
+                        "integerValue": "0"
+                      }
+                    }
+                  }
+                },
+                "2026-01-05": {
+                  "mapValue": {
+                    "fields": {
+                      "activeSessions": {
+                        "integerValue": "0"
+                      },
+                      "lockedAtIso": {
+                        "stringValue": "2026-12-04T12:00:02.000Z"
+                      },
+                      "activeDays": {
+                        "integerValue": "0"
+                      },
+                      "met": {
+                        "booleanValue": false
+                      },
+                      "sessionCount": {
+                        "integerValue": "0"
+                      },
+                      "targetSessions": {
+                        "integerValue": "3"
+                      },
+                      "targetDays": {
+                        "integerValue": "3"
+                      }
+                    }
+                  }
+                },
+                "2026-02-09": {
+                  "mapValue": {
+                    "fields": {
+                      "sessionCount": {
+                        "integerValue": "0"
+                      },
+                      "targetSessions": {
+                        "integerValue": "3"
+                      },
+                      "lockedAtIso": {
+                        "stringValue": "2026-12-04T12:00:02.000Z"
+                      },
+                      "targetDays": {
+                        "integerValue": "3"
+                      },
+                      "activeDays": {
+                        "integerValue": "0"
+                      },
+                      "met": {
+                        "booleanValue": false
+                      },
+                      "activeSessions": {
+                        "integerValue": "0"
+                      }
+                    }
+                  }
+                },
+                "2026-06-15": {
+                  "mapValue": {
+                    "fields": {
+                      "activeDays": {
+                        "integerValue": "0"
+                      },
+                      "targetSessions": {
+                        "integerValue": "3"
+                      },
+                      "met": {
+                        "booleanValue": false
+                      },
+                      "targetDays": {
+                        "integerValue": "3"
+                      },
+                      "activeSessions": {
+                        "integerValue": "0"
+                      },
+                      "sessionCount": {
+                        "integerValue": "0"
+                      },
+                      "lockedAtIso": {
+                        "stringValue": "2026-12-04T12:00:02.000Z"
+                      }
+                    }
+                  }
+                },
+                "2026-09-28": {
+                  "mapValue": {
+                    "fields": {
+                      "targetSessions": {
+                        "integerValue": "3"
+                      },
+                      "sessionCount": {
+                        "integerValue": "0"
+                      },
+                      "targetDays": {
+                        "integerValue": "3"
+                      },
+                      "activeSessions": {
+                        "integerValue": "0"
+                      },
+                      "met": {
+                        "booleanValue": false
+                      },
+                      "lockedAtIso": {
+                        "stringValue": "2026-12-04T12:00:02.000Z"
+                      },
+                      "activeDays": {
+                        "integerValue": "0"
+                      }
+                    }
+                  }
+                },
+                "2026-11-30": {
+                  "mapValue": {
+                    "fields": {
+                      "activeDays": {
+                        "integerValue": "0"
+                      },
+                      "targetDays": {
+                        "integerValue": "6"
+                      },
+                      "targetSessions": {
+                        "integerValue": "6"
+                      },
+                      "met": {
+                        "booleanValue": false
+                      },
+                      "sessionCount": {
+                        "integerValue": "0"
+                      },
+                      "lockedAtIso": {
+                        "stringValue": "2026-12-11T12:00:00.000Z"
+                      },
+                      "activeSessions": {
+                        "integerValue": "0"
+                      }
+                    }
+                  }
+                },
+                "2025-12-22": {
+                  "mapValue": {
+                    "fields": {
+                      "activeDays": {
+                        "integerValue": "0"
+                      },
+                      "activeSessions": {
+                        "integerValue": "0"
+                      },
+                      "met": {
+                        "booleanValue": false
+                      },
+                      "targetDays": {
+                        "integerValue": "3"
+                      },
+                      "lockedAtIso": {
+                        "stringValue": "2026-12-04T12:00:02.000Z"
+                      },
+                      "sessionCount": {
+                        "integerValue": "0"
+                      },
+                      "targetSessions": {
+                        "integerValue": "3"
+                      }
+                    }
+                  }
+                },
+                "2026-07-06": {
+                  "mapValue": {
+                    "fields": {
+                      "sessionCount": {
+                        "integerValue": "0"
+                      },
+                      "activeDays": {
+                        "integerValue": "0"
+                      },
+                      "targetDays": {
+                        "integerValue": "3"
+                      },
+                      "targetSessions": {
+                        "integerValue": "3"
+                      },
+                      "met": {
+                        "booleanValue": false
+                      },
+                      "activeSessions": {
+                        "integerValue": "0"
+                      },
+                      "lockedAtIso": {
+                        "stringValue": "2026-12-04T12:00:02.000Z"
+                      }
+                    }
+                  }
+                },
+                "2026-08-17": {
+                  "mapValue": {
+                    "fields": {
+                      "sessionCount": {
+                        "integerValue": "0"
+                      },
+                      "activeSessions": {
+                        "integerValue": "0"
+                      },
+                      "lockedAtIso": {
+                        "stringValue": "2026-12-04T12:00:02.000Z"
+                      },
+                      "met": {
+                        "booleanValue": false
+                      },
+                      "activeDays": {
+                        "integerValue": "0"
+                      },
+                      "targetDays": {
+                        "integerValue": "3"
+                      },
+                      "targetSessions": {
+                        "integerValue": "3"
+                      }
+                    }
+                  }
+                },
+                "2025-12-29": {
+                  "mapValue": {
+                    "fields": {
+                      "sessionCount": {
+                        "integerValue": "0"
+                      },
+                      "targetSessions": {
+                        "integerValue": "3"
+                      },
+                      "activeSessions": {
+                        "integerValue": "0"
+                      },
+                      "met": {
+                        "booleanValue": false
+                      },
+                      "activeDays": {
+                        "integerValue": "0"
+                      },
+                      "lockedAtIso": {
+                        "stringValue": "2026-12-04T12:00:02.000Z"
+                      },
+                      "targetDays": {
+                        "integerValue": "3"
+                      }
+                    }
+                  }
+                },
+                "2026-10-26": {
+                  "mapValue": {
+                    "fields": {
+                      "targetSessions": {
+                        "integerValue": "3"
+                      },
+                      "activeSessions": {
+                        "integerValue": "0"
+                      },
+                      "lockedAtIso": {
+                        "stringValue": "2026-12-04T12:00:02.000Z"
+                      },
+                      "met": {
+                        "booleanValue": false
+                      },
+                      "activeDays": {
+                        "integerValue": "0"
+                      },
+                      "targetDays": {
+                        "integerValue": "3"
+                      },
+                      "sessionCount": {
+                        "integerValue": "0"
+                      }
+                    }
+                  }
+                },
+                "2026-07-27": {
+                  "mapValue": {
+                    "fields": {
+                      "targetDays": {
+                        "integerValue": "3"
+                      },
+                      "targetSessions": {
+                        "integerValue": "3"
+                      },
+                      "activeDays": {
+                        "integerValue": "0"
+                      },
+                      "sessionCount": {
+                        "integerValue": "0"
+                      },
+                      "activeSessions": {
+                        "integerValue": "0"
+                      },
+                      "lockedAtIso": {
+                        "stringValue": "2026-12-04T12:00:02.000Z"
+                      },
+                      "met": {
+                        "booleanValue": false
+                      }
+                    }
+                  }
+                },
+                "2026-10-19": {
+                  "mapValue": {
+                    "fields": {
+                      "targetDays": {
+                        "integerValue": "3"
+                      },
+                      "activeSessions": {
+                        "integerValue": "0"
+                      },
+                      "met": {
+                        "booleanValue": false
+                      },
+                      "activeDays": {
+                        "integerValue": "0"
+                      },
+                      "sessionCount": {
+                        "integerValue": "0"
+                      },
+                      "lockedAtIso": {
+                        "stringValue": "2026-12-04T12:00:02.000Z"
+                      },
+                      "targetSessions": {
+                        "integerValue": "3"
+                      }
+                    }
+                  }
+                },
+                "2026-09-21": {
+                  "mapValue": {
+                    "fields": {
+                      "activeSessions": {
+                        "integerValue": "0"
+                      },
+                      "met": {
+                        "booleanValue": false
+                      },
+                      "lockedAtIso": {
+                        "stringValue": "2026-12-04T12:00:02.000Z"
+                      },
+                      "sessionCount": {
+                        "integerValue": "0"
+                      },
+                      "activeDays": {
+                        "integerValue": "0"
+                      },
+                      "targetSessions": {
+                        "integerValue": "3"
+                      },
+                      "targetDays": {
+                        "integerValue": "3"
+                      }
+                    }
+                  }
+                },
+                "2026-04-27": {
+                  "mapValue": {
+                    "fields": {
+                      "targetSessions": {
+                        "integerValue": "3"
+                      },
+                      "targetDays": {
+                        "integerValue": "3"
+                      },
+                      "lockedAtIso": {
+                        "stringValue": "2026-12-04T12:00:02.000Z"
+                      },
+                      "activeSessions": {
+                        "integerValue": "0"
+                      },
+                      "met": {
+                        "booleanValue": false
+                      },
+                      "sessionCount": {
+                        "integerValue": "0"
+                      },
+                      "activeDays": {
+                        "integerValue": "0"
+                      }
+                    }
+                  }
+                },
+                "2026-03-30": {
+                  "mapValue": {
+                    "fields": {
+                      "sessionCount": {
+                        "integerValue": "0"
+                      },
+                      "targetDays": {
+                        "integerValue": "3"
+                      },
+                      "activeDays": {
+                        "integerValue": "0"
+                      },
+                      "activeSessions": {
+                        "integerValue": "0"
+                      },
+                      "met": {
+                        "booleanValue": false
+                      },
+                      "targetSessions": {
+                        "integerValue": "3"
+                      },
+                      "lockedAtIso": {
+                        "stringValue": "2026-12-04T12:00:02.000Z"
+                      }
+                    }
+                  }
+                },
+                "2026-06-22": {
+                  "mapValue": {
+                    "fields": {
+                      "targetDays": {
+                        "integerValue": "3"
+                      },
+                      "activeDays": {
+                        "integerValue": "0"
+                      },
+                      "activeSessions": {
+                        "integerValue": "0"
+                      },
+                      "sessionCount": {
+                        "integerValue": "0"
+                      },
+                      "targetSessions": {
+                        "integerValue": "3"
+                      },
+                      "lockedAtIso": {
+                        "stringValue": "2026-12-04T12:00:02.000Z"
+                      },
+                      "met": {
+                        "booleanValue": false
+                      }
+                    }
+                  }
+                },
+                "2026-06-08": {
+                  "mapValue": {
+                    "fields": {
+                      "lockedAtIso": {
+                        "stringValue": "2026-12-04T12:00:02.000Z"
+                      },
+                      "met": {
+                        "booleanValue": false
+                      },
+                      "targetSessions": {
+                        "integerValue": "3"
+                      },
+                      "activeSessions": {
+                        "integerValue": "0"
+                      },
+                      "targetDays": {
+                        "integerValue": "3"
+                      },
+                      "sessionCount": {
+                        "integerValue": "0"
+                      },
+                      "activeDays": {
+                        "integerValue": "0"
+                      }
+                    }
+                  }
+                },
+                "2026-01-19": {
+                  "mapValue": {
+                    "fields": {
+                      "met": {
+                        "booleanValue": false
+                      },
+                      "sessionCount": {
+                        "integerValue": "0"
+                      },
+                      "lockedAtIso": {
+                        "stringValue": "2026-12-04T12:00:02.000Z"
+                      },
+                      "activeSessions": {
+                        "integerValue": "0"
+                      },
+                      "targetSessions": {
+                        "integerValue": "3"
+                      },
+                      "targetDays": {
+                        "integerValue": "3"
+                      },
+                      "activeDays": {
+                        "integerValue": "0"
+                      }
+                    }
+                  }
+                },
+                "2026-03-02": {
+                  "mapValue": {
+                    "fields": {
+                      "met": {
+                        "booleanValue": false
+                      },
+                      "lockedAtIso": {
+                        "stringValue": "2026-12-04T12:00:02.000Z"
+                      },
+                      "activeSessions": {
+                        "integerValue": "0"
+                      },
+                      "targetSessions": {
+                        "integerValue": "3"
+                      },
+                      "sessionCount": {
+                        "integerValue": "0"
+                      },
+                      "activeDays": {
+                        "integerValue": "0"
+                      },
+                      "targetDays": {
+                        "integerValue": "3"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "updatedAtIso": {
+            "stringValue": "2026-12-18T12:05:00.000Z"
+          },
+          "schemaVersion": {
+            "integerValue": "3"
+          },
+          "weeklyTargetsByWeek": {
+            "mapValue": {
+              "fields": {
+                "2026-12-14": {
+                  "mapValue": {
+                    "fields": {
+                      "pending": {
+                        "booleanValue": false
+                      },
+                      "commitRevision": {
+                        "integerValue": "55"
+                      },
+                      "updatedAtIso": {
+                        "stringValue": "2026-12-18T12:05:00.000Z"
+                      },
+                      "revision": {
+                        "integerValue": "15"
+                      },
+                      "targetSessions": {
+                        "integerValue": "2"
+                      },
+                      "savesUsed": {
+                        "integerValue": "15"
+                      },
+                      "targetDays": {
+                        "integerValue": "2"
+                      },
+                      "operationId": {
+                        "stringValue": "target-62f80a34-40a2-48e1-9eda-f298e117ee23"
+                      }
+                    }
+                  }
+                },
+                "2026-12-07": {
+                  "mapValue": {
+                    "fields": {
+                      "revision": {
+                        "integerValue": "18"
+                      },
+                      "targetSessions": {
+                        "integerValue": "6"
+                      },
+                      "operationId": {
+                        "stringValue": "target-3c1e95c3-16b4-4fbc-9bc8-dd0bd22e950c"
+                      },
+                      "targetDays": {
+                        "integerValue": "6"
+                      },
+                      "savesUsed": {
+                        "integerValue": "18"
+                      },
+                      "commitRevision": {
+                        "integerValue": "41"
+                      },
+                      "pending": {
+                        "booleanValue": false
+                      },
+                      "updatedAtIso": {
+                        "stringValue": "2026-12-11T12:00:00.000Z"
+                      }
+                    }
+                  }
+                },
+                "2026-11-23": {
+                  "mapValue": {
+                    "fields": {
+                      "operationId": {
+                        "stringValue": "target-1c146be9-e491-45c0-a216-168d6c37cd69"
+                      },
+                      "targetSessions": {
+                        "integerValue": "6"
+                      },
+                      "targetDays": {
+                        "integerValue": "6"
+                      },
+                      "commitRevision": {
+                        "integerValue": "3"
+                      },
+                      "pending": {
+                        "booleanValue": false
+                      },
+                      "savesUsed": {
+                        "integerValue": "3"
+                      },
+                      "updatedAtIso": {
+                        "stringValue": "2026-11-27T12:00:00.000Z"
+                      },
+                      "revision": {
+                        "integerValue": "3"
+                      }
+                    }
+                  }
+                },
+                "2026-11-30": {
+                  "mapValue": {
+                    "fields": {
+                      "operationId": {
+                        "stringValue": "target-f8c7695e-0a10-4a29-a30d-31f4c27143b2"
+                      },
+                      "pending": {
+                        "booleanValue": false
+                      },
+                      "targetDays": {
+                        "integerValue": "6"
+                      },
+                      "commitRevision": {
+                        "integerValue": "22"
+                      },
+                      "targetSessions": {
+                        "integerValue": "6"
+                      },
+                      "revision": {
+                        "integerValue": "17"
+                      },
+                      "savesUsed": {
+                        "integerValue": "17"
+                      },
+                      "updatedAtIso": {
+                        "stringValue": "2026-12-04T12:00:00.000Z"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "createTime": "2026-11-27T16:26:59.926018Z",
+        "updateTime": "2026-11-28T20:53:53.475101Z"
+      }
+    ]
+  },
+  "otherBefore": {
+    "sesiones_entrenamiento": [],
+    "routines": [],
+    "user_preferences": []
+  },
+  "otherAfter": {
+    "sesiones_entrenamiento": [],
+    "routines": [],
+    "user_preferences": []
+  },
+  "keyboard": {
+    "prepare": "Tab+Enter",
+    "download": "Shift+Tab+Enter",
+    "cancellation": "Escape",
+    "focusAssertions": true
+  },
+  "scope": {
+    "bothActualOwners": true,
+    "authChangeClearedPreparedFile": true,
+    "primaryDomainUnchanged": true,
+    "otherDomainUnchanged": true,
+    "noDirectBackendWrite": true,
+    "noMock": true,
+    "noPhysicalIosClaim": true
+  },
+  "status": "passed",
+  "completedAt": "2026-11-28T23:53:41.836Z"
+}

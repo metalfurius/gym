@@ -1,0 +1,89 @@
+{
+  "basis": "Original artifact14hashes verified; JSON LF canonical, PNG exactrawbytes; originals retained outside Git",
+  "files": {
+    "cloud-en.json": {
+      "bytes": 5127,
+      "sha256": "c7776864861920a906c3e68955cad1ebe9a178455dc1968379b5aeddcecfe189",
+      "rawBytes": 5127,
+      "rawSha256": "c7776864861920a906c3e68955cad1ebe9a178455dc1968379b5aeddcecfe189"
+    },
+    "cloud-en.png": {
+      "bytes": 49123,
+      "sha256": "2f04144791ebda9d6545665434eefe54acf78ae4f044bd8d3ecdbb9e1d6f78bb",
+      "rawBytes": 49123,
+      "rawSha256": "2f04144791ebda9d6545665434eefe54acf78ae4f044bd8d3ecdbb9e1d6f78bb"
+    },
+    "cloud-es.json": {
+      "bytes": 5127,
+      "sha256": "f7bdfaae64f84ee673544f76c0e4594b51f6188cfbdca25bbb749ab0b97f7bdb",
+      "rawBytes": 5127,
+      "rawSha256": "f7bdfaae64f84ee673544f76c0e4594b51f6188cfbdca25bbb749ab0b97f7bdb"
+    },
+    "cloud-es.png": {
+      "bytes": 53748,
+      "sha256": "29d68af3fcda4098a24b580e9c1a2255c304b5615223f0c44703f0e91f15b00f",
+      "rawBytes": 53748,
+      "rawSha256": "29d68af3fcda4098a24b580e9c1a2255c304b5615223f0c44703f0e91f15b00f"
+    },
+    "local-only-en.json": {
+      "bytes": 3785,
+      "sha256": "c4a7178cbca3d74c36ef46a10d7c883fbb4452d3204e4502de87ff3bef7be36c",
+      "rawBytes": 3785,
+      "rawSha256": "c4a7178cbca3d74c36ef46a10d7c883fbb4452d3204e4502de87ff3bef7be36c"
+    },
+    "local-only-en.png": {
+      "bytes": 47812,
+      "sha256": "e11f2da5bf7ed2d8a42c791502a15d73bf6e3d9be22550ad02733dae6b0dc18e",
+      "rawBytes": 47812,
+      "rawSha256": "e11f2da5bf7ed2d8a42c791502a15d73bf6e3d9be22550ad02733dae6b0dc18e"
+    },
+    "other-empty-en.json": {
+      "bytes": 2926,
+      "sha256": "e8c5ab80c63e9ece201439219aa30b744794fcd4d949b7044732467f298a0299",
+      "rawBytes": 2926,
+      "rawSha256": "e8c5ab80c63e9ece201439219aa30b744794fcd4d949b7044732467f298a0299"
+    },
+    "other-empty-en.png": {
+      "bytes": 49618,
+      "sha256": "8cd4888dab77c6ce7ea096dc326d93f408b9a1b72b68aceec3f00d662427dc22",
+      "rawBytes": 49618,
+      "rawSha256": "8cd4888dab77c6ce7ea096dc326d93f408b9a1b72b68aceec3f00d662427dc22"
+    },
+    "other-server-readback.json": {
+      "bytes": 1546,
+      "sha256": "3f52f172b511279f10cdd82ef2a7cf57c0b4ea0c254c8882361af8730b4e56f8",
+      "rawBytes": 1546,
+      "rawSha256": "3f52f172b511279f10cdd82ef2a7cf57c0b4ea0c254c8882361af8730b4e56f8"
+    },
+    "primary-after-readback.json": {
+      "bytes": 2548,
+      "sha256": "fa24368c6488838ff7903219aa57e67cee64ff20e68958df7d28cec8f1d7b055",
+      "rawBytes": 2548,
+      "rawSha256": "fa24368c6488838ff7903219aa57e67cee64ff20e68958df7d28cec8f1d7b055"
+    },
+    "raw-server-readback.json": {
+      "bytes": 2456,
+      "sha256": "a4f1c242e6c68f5db1d409680ed8ff162b8ebc14cd5df9c4a3d10ffb83505b2e",
+      "rawBytes": 2456,
+      "rawSha256": "a4f1c242e6c68f5db1d409680ed8ff162b8ebc14cd5df9c4a3d10ffb83505b2e"
+    },
+    "result.json": {
+      "bytes": 14451,
+      "sha256": "90de8435c9a4978e8e1b27885e8ef69def92e7cd2612c5aab546814db760b850",
+      "rawBytes": 14451,
+      "rawSha256": "90de8435c9a4978e8e1b27885e8ef69def92e7cd2612c5aab546814db760b850"
+    },
+    "server.json": {
+      "bytes": 310,
+      "sha256": "d451bfebf549996fa5ba9a969582ae455d1b8241ded8183e7ac3bed212faa38d",
+      "rawBytes": 310,
+      "rawSha256": "d451bfebf549996fa5ba9a969582ae455d1b8241ded8183e7ac3bed212faa38d"
+    },
+    "work-in-progress.json": {
+      "bytes": 13386,
+      "sha256": "5feb2173d0d016ccb63fa3b933a361f06639e815f726b6ee3cd72b0f3afd2acf",
+      "rawBytes": 13386,
+      "rawSha256": "5feb2173d0d016ccb63fa3b933a361f06639e815f726b6ee3cd72b0f3afd2acf"
+    }
+  }
+}

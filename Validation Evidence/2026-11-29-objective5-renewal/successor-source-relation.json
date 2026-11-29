@@ -1,0 +1,26 @@
+{
+  "alignedActualHead": "a727a6aa1bb9124b42045e6466ae0ec07538e579",
+  "alignedActualStatus": "passed",
+  "actualDownloads": 4,
+  "summaryScreenshots": 4,
+  "everySummaryRowVisible": true,
+  "appRevision": "v2.8.8",
+  "cachedAssets": 84,
+  "cachedReleaseMapUnchangedSinceA727": true,
+  "nodeParser": {
+    "name": "parse5",
+    "version": "7.3.0",
+    "previouslyTransitive": true,
+    "nowDirectDevDependency": true,
+    "lockedNonRootEntries": 431,
+    "allNonRootEntriesIdentical": true
+  },
+  "security": {
+    "originalAlert": 55,
+    "check": 141158669126,
+    "rule": "js/incomplete-multi-character-sanitization",
+    "notDismissed": true,
+    "fix": "Structural HTML parsing/resource selection; no regex tag removal or gate change",
+    "hostedReanalysisStillRequired": true
+  }
+}

@@ -1,0 +1,58 @@
+(node:13548) ExperimentalWarning: VM Modules is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+FAIL tests/unit/backup-application.test.js
+  real backup application adapters
+    × does not describe a durable read retry as an excluded pending mutation (323 ms)
+    × keeps a prepared file after a read retry but clears it for an actual pending write (110 ms)
+    ○ skipped uses durable epochs to reject a late export from a separate cache instance without a local generation event
+    ○ skipped keeps other UID snapshots and fails before the server operation if durable invalidation fails
+    ○ skipped keeps a raw cloud download available without acknowledging a local copy when storage epochs cannot be read
+    ○ skipped enumerates complete raw REST pages twice, scopes pending descriptors and reopens durable local-only data
+    ○ skipped clears completed exports on A→B→A and only reacts to the current UID pending count
+    ○ skipped aborts late pages on auth transitions or mutations and evicts the durable copy before the server operation
+
+  ● real backup application adapters › does not describe a durable read retry as an excluded pending mutation
+
+    expect(received).toMatchObject(expected)
+
+    - Expected  - 1
+    + Received  + 1
+
+      Object {
+    -   "count": 0,
+    +   "count": 1,
+        "dataIncluded": false,
+      }
+
+      78 |         const fixture = setup({ sessions: 0, routines: 0, queue });
+      79 |         await fixture.ui.prepare(); document.querySelector('#backup-download').click();
+    > 80 |         expect(fixture.downloaded[0].excludedPendingMutations).toMatchObject({ count: 0, dataIncluded: false });
+         |                                                                ^
+      81 |         expect(JSON.stringify(fixture.downloaded[0])).not.toMatch(/not-domain-data|foreign-session/);
+      82 |         expect((await queue.outbox.read()).entries).toHaveLength(2);
+      83 |     });
+
+      at Object.<anonymous> (tests/unit/backup-application.test.js:80:64)
+
+  ● real backup application adapters › keeps a prepared file after a read retry but clears it for an actual pending write
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: false
+    Received: true
+
+      91 |             type: 'routines.fetch', payload: { userId: 'alice' } } });
+      92 |         await queue.persistQueue(); await fixture.notifyQueue();
+    > 93 |         expect(document.querySelector('#backup-download').hidden).toBe(false);
+         |                                                                   ^
+      94 |         queue.queueOperation(null, 'Owned write', { id: 'owned-backup-write', descriptor: {
+      95 |             type: 'session.delete', payload: { userId: 'alice', sessionId: 'pending-session' } } });
+      96 |         await queue.persistQueue(); await fixture.notifyQueue();
+
+      at Object.<anonymous> (tests/unit/backup-application.test.js:93:67)
+
+Test Suites: 1 failed, 1 total
+Tests:       2 failed, 6 skipped, 8 total
+Snapshots:   0 total
+Time:        2.924 s
+Ran all test suites matching tests/unit/backup-application.test.js with tests matching "durable read retry|prepared file after a read".

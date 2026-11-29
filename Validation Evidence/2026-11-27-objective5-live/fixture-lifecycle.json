@@ -1,0 +1,49 @@
+{
+  "status": "passed",
+  "runId": "4851f2ec-203f-4977-afb5-9747f80d9709",
+  "ownerUid": "08viigCveMYrCEFpDLlgJFFmSDs1",
+  "fixtureNames": [
+    "projects/gymm-178fb/databases/(default)/documents/users/08viigCveMYrCEFpDLlgJFFmSDs1/sesiones_entrenamiento/codex-backup-proof-4851f2ec-203f-4977-afb5-9747f80d9709-0",
+    "projects/gymm-178fb/databases/(default)/documents/users/08viigCveMYrCEFpDLlgJFFmSDs1/sesiones_entrenamiento/codex-backup-proof-4851f2ec-203f-4977-afb5-9747f80d9709-1-literal%2F-ñ",
+    "projects/gymm-178fb/databases/(default)/documents/users/08viigCveMYrCEFpDLlgJFFmSDs1/routines/codex-backup-proof-4851f2ec-203f-4977-afb5-9747f80d9709-0",
+    "projects/gymm-178fb/databases/(default)/documents/users/08viigCveMYrCEFpDLlgJFFmSDs1/routines/codex-backup-proof-4851f2ec-203f-4977-afb5-9747f80d9709-1-literal%2F-ñ"
+  ],
+  "startedAt": "2026-11-27T14:36:20.791Z",
+  "scope": "only newly named synthetic fixtures in the existing task-created synthetic account; no admin/rules changes",
+  "createOnly": true,
+  "cleanup": [
+    {
+      "name": "projects/gymm-178fb/databases/(default)/documents/users/08viigCveMYrCEFpDLlgJFFmSDs1/sesiones_entrenamiento/codex-backup-proof-4851f2ec-203f-4977-afb5-9747f80d9709-0",
+      "deleted": true,
+      "verifiedAbsent": true
+    },
+    {
+      "name": "projects/gymm-178fb/databases/(default)/documents/users/08viigCveMYrCEFpDLlgJFFmSDs1/sesiones_entrenamiento/codex-backup-proof-4851f2ec-203f-4977-afb5-9747f80d9709-1-literal%2F-ñ",
+      "deleted": true,
+      "verifiedAbsent": true
+    },
+    {
+      "name": "projects/gymm-178fb/databases/(default)/documents/users/08viigCveMYrCEFpDLlgJFFmSDs1/routines/codex-backup-proof-4851f2ec-203f-4977-afb5-9747f80d9709-0",
+      "deleted": true,
+      "verifiedAbsent": true
+    },
+    {
+      "name": "projects/gymm-178fb/databases/(default)/documents/users/08viigCveMYrCEFpDLlgJFFmSDs1/routines/codex-backup-proof-4851f2ec-203f-4977-afb5-9747f80d9709-1-literal%2F-ñ",
+      "deleted": true,
+      "verifiedAbsent": true
+    }
+  ],
+  "assertions": {
+    "actualFirebasePagination": true,
+    "everyKnownFixtureExported": true,
+    "rawSpecialValuesAndInt64": true,
+    "literalPercentAndUnicodeIds": true,
+    "originalExistingRoutineAndPreferencesIncluded": true,
+    "exporterServiceWrites": 0,
+    "actualConcurrentServerChangesDetected": true,
+    "unstableExportIncompleteAfterThreePasses": true
+  },
+  "serviceWrites": 11,
+  "seedCommitted": true,
+  "completedAt": "2026-11-27T14:36:29.919Z"
+}

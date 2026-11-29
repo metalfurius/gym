@@ -1,5 +1,5 @@
 // This value is rewritten by update-version.cjs and is part of the release contract.
-const RELEASE_REVISION = 'v2.8.7';
+const RELEASE_REVISION = 'v2.8.8';
 const CACHE_NAME = `gym-tracker-${RELEASE_REVISION}`;
 const RELEASE_METADATA_PATHS = new Set(['manifest.json', 'release.json']);
 const OPTIONAL_ASSET_TIMEOUT_MS = 5_000;
@@ -20,6 +20,7 @@ const urlsToCache = [
     './css/components/spinner.css',
     './css/components/calendar.css',
     './css/components/modal.css',
+    './css/components/backup-export.css',
     './css/components/scroll-to-top.css',
     './css/components/history.css',
     './css/components/routines.css',
@@ -71,11 +72,18 @@ const urlsToCache = [
     './js/utils/execution-mode.js',
     './js/utils/load-type.js',
     './js/utils/local-first-cache.js',
+    './js/utils/backup-codec.js',
+    './js/utils/backup-repository.js',
+    './js/utils/backup-service.js',
+    './js/utils/backup-state.js',
     './js/utils/quick-log.js',
     './js/utils/daily-hub-snapshot.js',
     './js/utils/session-variant-overrides.js',
     './js/modules/scroll-to-top.js',
     './js/modules/settings.js',
+    './js/modules/backup-application.js',
+    './js/modules/backup-export-ui.js',
+    './js/modules/backup-translations.js',
     './js/modules/calendar.js',
     './js/modules/session-manager.js',
     './js/modules/history-manager.js',

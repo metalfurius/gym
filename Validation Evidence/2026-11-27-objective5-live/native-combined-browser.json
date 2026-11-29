@@ -1,0 +1,273 @@
+{
+  "status": "passed",
+  "startedAt": "2026-11-27T14:28:20.468Z",
+  "syntheticDataOnly": true,
+  "backend": "loopback REST fixture; Firebase SDK mocks; no live Firebase account",
+  "nodeVersion": "v24.12.0",
+  "platform": "win32",
+  "negativeCase": null,
+  "checkoutSha": "51302b951f9c16fee0e2faaaf4bee936d5891cd0",
+  "requests": [
+    {
+      "uid": "mock-user-1",
+      "collection": "sesiones_entrenamiento",
+      "pageToken": null,
+      "at": "2026-11-27T14:28:23.637Z",
+      "mode": "normal",
+      "returnedDocuments": 100,
+      "status": 200
+    },
+    {
+      "uid": "mock-user-1",
+      "collection": "sesiones_entrenamiento",
+      "pageToken": "100",
+      "at": "2026-11-27T14:28:23.643Z",
+      "mode": "normal",
+      "returnedDocuments": 100,
+      "status": 200
+    },
+    {
+      "uid": "mock-user-1",
+      "collection": "sesiones_entrenamiento",
+      "pageToken": "200",
+      "at": "2026-11-27T14:28:23.656Z",
+      "mode": "normal",
+      "returnedDocuments": 5,
+      "status": 200
+    },
+    {
+      "uid": "mock-user-1",
+      "collection": "routines",
+      "pageToken": null,
+      "at": "2026-11-27T14:28:23.661Z",
+      "mode": "normal",
+      "returnedDocuments": 100,
+      "status": 200
+    },
+    {
+      "uid": "mock-user-1",
+      "collection": "routines",
+      "pageToken": "100",
+      "at": "2026-11-27T14:28:23.670Z",
+      "mode": "normal",
+      "returnedDocuments": 3,
+      "status": 200
+    },
+    {
+      "uid": "mock-user-1",
+      "collection": "user_preferences",
+      "pageToken": null,
+      "at": "2026-11-27T14:28:23.674Z",
+      "mode": "normal",
+      "returnedDocuments": 0,
+      "status": 404
+    },
+    {
+      "uid": "mock-user-1",
+      "collection": "sesiones_entrenamiento",
+      "pageToken": null,
+      "at": "2026-11-27T14:28:23.679Z",
+      "mode": "normal",
+      "returnedDocuments": 100,
+      "status": 200
+    },
+    {
+      "uid": "mock-user-1",
+      "collection": "sesiones_entrenamiento",
+      "pageToken": "100",
+      "at": "2026-11-27T14:28:23.687Z",
+      "mode": "normal",
+      "returnedDocuments": 100,
+      "status": 200
+    },
+    {
+      "uid": "mock-user-1",
+      "collection": "sesiones_entrenamiento",
+      "pageToken": "200",
+      "at": "2026-11-27T14:28:23.695Z",
+      "mode": "normal",
+      "returnedDocuments": 5,
+      "status": 200
+    },
+    {
+      "uid": "mock-user-1",
+      "collection": "routines",
+      "pageToken": null,
+      "at": "2026-11-27T14:28:23.699Z",
+      "mode": "normal",
+      "returnedDocuments": 100,
+      "status": 200
+    },
+    {
+      "uid": "mock-user-1",
+      "collection": "routines",
+      "pageToken": "100",
+      "at": "2026-11-27T14:28:23.705Z",
+      "mode": "normal",
+      "returnedDocuments": 3,
+      "status": 200
+    },
+    {
+      "uid": "mock-user-1",
+      "collection": "user_preferences",
+      "pageToken": null,
+      "at": "2026-11-27T14:28:23.708Z",
+      "mode": "normal",
+      "returnedDocuments": 0,
+      "status": 404
+    },
+    {
+      "uid": "mock-user-1",
+      "collection": "sesiones_entrenamiento",
+      "pageToken": null,
+      "at": "2026-11-27T14:28:24.981Z",
+      "mode": "hold",
+      "returnedDocuments": 0,
+      "closedAt": "2026-11-27T14:28:25.014Z"
+    },
+    {
+      "uid": "mock-user-1",
+      "collection": "sesiones_entrenamiento",
+      "pageToken": null,
+      "at": "2026-11-27T14:28:25.205Z",
+      "mode": "failure",
+      "returnedDocuments": 100,
+      "status": 200
+    },
+    {
+      "uid": "mock-user-1",
+      "collection": "sesiones_entrenamiento",
+      "pageToken": "100",
+      "at": "2026-11-27T14:28:25.210Z",
+      "mode": "failure",
+      "returnedDocuments": 0,
+      "status": 503
+    },
+    {
+      "uid": "mock-user-1",
+      "collection": "sesiones_entrenamiento",
+      "pageToken": null,
+      "at": "2026-11-27T14:28:25.479Z",
+      "mode": "hold",
+      "returnedDocuments": 0,
+      "closedAt": "2026-11-27T14:28:25.512Z"
+    },
+    {
+      "uid": "mock-user-2",
+      "collection": "sesiones_entrenamiento",
+      "pageToken": null,
+      "at": "2026-11-27T14:28:25.529Z",
+      "mode": "normal",
+      "returnedDocuments": 0,
+      "status": 200
+    },
+    {
+      "uid": "mock-user-2",
+      "collection": "routines",
+      "pageToken": null,
+      "at": "2026-11-27T14:28:25.533Z",
+      "mode": "normal",
+      "returnedDocuments": 0,
+      "status": 200
+    },
+    {
+      "uid": "mock-user-2",
+      "collection": "user_preferences",
+      "pageToken": null,
+      "at": "2026-11-27T14:28:25.537Z",
+      "mode": "normal",
+      "returnedDocuments": 0,
+      "status": 404
+    },
+    {
+      "uid": "mock-user-2",
+      "collection": "sesiones_entrenamiento",
+      "pageToken": null,
+      "at": "2026-11-27T14:28:25.540Z",
+      "mode": "normal",
+      "returnedDocuments": 0,
+      "status": 200
+    },
+    {
+      "uid": "mock-user-2",
+      "collection": "routines",
+      "pageToken": null,
+      "at": "2026-11-27T14:28:25.543Z",
+      "mode": "normal",
+      "returnedDocuments": 0,
+      "status": 200
+    },
+    {
+      "uid": "mock-user-2",
+      "collection": "user_preferences",
+      "pageToken": null,
+      "at": "2026-11-27T14:28:25.546Z",
+      "mode": "normal",
+      "returnedDocuments": 0,
+      "status": 404
+    }
+  ],
+  "downloads": [
+    {
+      "file": "1-gym-backup-cloud-2026-11-27.json",
+      "source": "cloud",
+      "complete": true,
+      "counts": {
+        "sesiones_entrenamiento": 205,
+        "routines": 103,
+        "user_preferences": 0
+      }
+    },
+    {
+      "file": "2-gym-backup-local-only-2026-11-27.json",
+      "source": "local-only",
+      "complete": false,
+      "counts": {
+        "sesiones_entrenamiento": 205,
+        "routines": 103,
+        "user_preferences": 0
+      }
+    },
+    {
+      "file": "3-gym-backup-cloud-2026-11-27.json",
+      "source": "cloud",
+      "complete": true,
+      "counts": {
+        "sesiones_entrenamiento": 0,
+        "routines": 0,
+        "user_preferences": 0
+      }
+    }
+  ],
+  "browserVersion": {
+    "protocolVersion": "1.3",
+    "product": "Chrome/158.0.8127.36",
+    "revision": "@14d6f648e8cd7ad750a4044200ce94d3321be260",
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+    "jsVersion": "15.8.62.31"
+  },
+  "cloudReadTelemetry": {
+    "requests": 12,
+    "returnedSessionDocuments": 410,
+    "returnedRoutineDocuments": 206,
+    "missingPreferenceGets": 2,
+    "source": "synthetic HTTP request/returned-document counts, not a Firebase billing measurement"
+  },
+  "keyboard": {
+    "prepare": "Tab + Enter",
+    "download": "Shift+Tab + Enter",
+    "cancellation": "Escape",
+    "focusAssertions": true
+  },
+  "offline": {
+    "actualNetworkOffline": true,
+    "noExtraRestRequests": true,
+    "originalAsOfRetained": true
+  },
+  "auth": {
+    "inFlightABARejected": true,
+    "completedAccountChangeCleared": true,
+    "emptyOwner": "mock-user-2"
+  },
+  "completedAt": "2026-11-27T14:28:30.380Z"
+}

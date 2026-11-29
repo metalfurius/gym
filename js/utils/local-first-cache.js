@@ -1,6 +1,7 @@
 import { logger } from './logger.js';
 import { createSecureId } from './secure-id.js';
 import { cacheOwnerForPrefix, withCacheMutationLock } from './cache-mutation-lock.js';
+import { backupCacheKey, beginBackupMutation } from './backup-state.js';
 
 const DB_NAME = 'gym-tracker-local-cache';
 const DB_VERSION = 1;
@@ -446,9 +447,11 @@ export class LocalFirstCache {
     }
 
     async withSessionMutation(userId, operation, mutation, { isNoCommitError } = {}) {
+        const finishBackupChange = beginBackupMutation(userId);
         const prefixes = [
             { prefix: `history:${userId}:` }, { prefix: `calendar:${userId}:` },
             { prefix: `progress:sessions:${userId}`, exact: true }, { prefix: `daily-hub:${userId}:` },
+            { prefix: backupCacheKey(userId), exact: true },
         ];
         prefixes.forEach(({ prefix, exact }) => this.invalidateMemory(prefix, exact));
         return withCacheMutationLock(`user:${userId}`, async () => {
@@ -506,7 +509,23 @@ export class LocalFirstCache {
                 logger.warn('Session committed; durable cache remains conservatively blocked:', error);
             }
             return result;
-        });
+        }).finally(finishBackupChange);
+    }
+
+    async withBackupMutation(userId, operation) {
+        const finish = beginBackupMutation(userId);
+        const key = backupCacheKey(userId);
+        this.invalidateMemory(key, true);
+        try {
+            // Lock only the durable eviction, never the RPC/transaction. Other
+            // preference clients must still be able to race and force retries.
+            await this.remove(key);
+            return await operation();
+        } finally {
+            try { await this.remove(key); }
+            catch (error) { logger.warn('Could not evict the previous backup observation:', error); }
+            finish();
+        }
     }
 
     async recoverSessionInvalidations(userId, confirmMutation, ifCurrent = () => true) {

@@ -87,6 +87,26 @@ jobs:
       - name: Run offline recovery/retry gate
         run: npm run test:app:offline
 
+      - name: Verify backup keyboard, raw download and offline export
+        timeout-minutes: 3
+        run: npm run test:e2e:backup
+        env:
+          BROWSER_SMOKE_EVIDENCE_DIR: ${{ runner.temp }}/gym-backup-smoke/positive
+
+      - name: Verify backup runner rejects missing saved records
+        timeout-minutes: 3
+        run: node scripts/browser-backup-smoke.mjs --verify-negative
+        env:
+          BROWSER_SMOKE_EVIDENCE_DIR: ${{ runner.temp }}/gym-backup-smoke/negative-check
+
+      - name: Upload synthetic backup evidence
+        if: always()
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: backup-browser-${{ github.sha }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/gym-backup-smoke
+          if-no-files-found: error
+
       - name: Fail on skipped tests
         run: npm run test:no-skips
 

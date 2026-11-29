@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#2c3e50" />
-    <meta name="gym-release-revision" content="v2.8.7">
+    <meta name="gym-release-revision" content="v2.8.8">
     
     <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -30,6 +30,7 @@
     <link rel="stylesheet" href="css/components/progress.css">
     <link rel="stylesheet" href="css/components/timer.css">
     <link rel="stylesheet" href="css/components/daily-hub.css">
+    <link rel="stylesheet" href="css/components/backup-export.css">
     <link rel="stylesheet" href="css/components/responsive.css">
     
     <link rel="manifest" href="manifest.json">
@@ -496,6 +497,22 @@
                         </button>
                     </div>
                 </div>
+                <section id="backup-export-section" class="settings-section" aria-labelledby="backup-heading" aria-busy="false" hidden>
+                    <h4 id="backup-heading" data-i18n="backup.title">Copia de seguridad</h4>
+                    <p class="settings-warning" data-i18n="backup.help">Descarga tus entrenamientos, rutinas y preferencias. Los cambios pendientes conocidos en esta sesión se cuentan aparte y no se incluyen.</p>
+                    <label for="backup-source" data-i18n="backup.source">Datos que quieres copiar</label>
+                    <select id="backup-source" aria-describedby="backup-status">
+                        <option value="cloud" data-i18n="backup.cloud">Todos los datos guardados en la nube</option>
+                        <option value="local-only" data-i18n="backup.local">Última copia en este dispositivo (incompleta)</option>
+                    </select>
+                    <div class="backup-actions">
+                        <button id="backup-prepare" type="button" class="btn btn-secondary" data-i18n="backup.prepare">Preparar copia</button>
+                        <button id="backup-cancel" type="button" class="btn btn-secondary" data-i18n="backup.cancel" hidden>Cancelar</button>
+                        <button id="backup-download" type="button" class="btn btn-secondary" data-i18n="backup.download" aria-describedby="backup-status backup-summary" hidden>Descargar JSON</button>
+                    </div>
+                    <p id="backup-status" role="status" aria-live="polite" tabindex="-1"></p>
+                    <ul id="backup-summary" aria-label="Resumen de la copia" data-i18n-aria-label="backup.title" hidden></ul>
+                </section>
                 <div class="settings-section">
                     <h4>
                         <span aria-hidden="true">&#128202;</span>

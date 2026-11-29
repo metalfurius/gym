@@ -1,0 +1,43 @@
+{
+  "actualUiSource": "548e75c6df016d83875ec88de436739e9e13f71d",
+  "integrationCheckpoint": "1718ff8fa433e91d5dfd4c79da6cc3896191c37f",
+  "sourceBasis": "Exact Git blob buffers; application shell and dependency integration are not asserted identical",
+  "unchangedBackupFiles": [
+    {
+      "path": "js/modules/backup-translations.js",
+      "bytes": 5223,
+      "sha256": "6fc3b373f78d0f5dcac759e6bd904918bb66fa20f8a8289291daa7af9d884b4a"
+    },
+    {
+      "path": "js/modules/backup-export-ui.js",
+      "bytes": 10185,
+      "sha256": "cbedc7c4c6f2ba825c1bde4f3f0acbbf6c2c23768e93f14261f6dfa30949fc12"
+    },
+    {
+      "path": "js/modules/backup-application.js",
+      "bytes": 4228,
+      "sha256": "ff98dce4ccf218663e214d3fcffcfbf61cebc8fc199067391fa8033b41e25636"
+    },
+    {
+      "path": "js/utils/backup-state.js",
+      "bytes": 1002,
+      "sha256": "1c69d0f48408e5dfa9d1683f6c9d9800abb12b59039e7144d613bc4ba54abb7b"
+    },
+    {
+      "path": "js/utils/backup-service.js",
+      "bytes": 14217,
+      "sha256": "14092d5934e22affe10b016a82573ee3011373f83917470c81bd14e9c82b54d1"
+    },
+    {
+      "path": "js/utils/backup-repository.js",
+      "bytes": 4048,
+      "sha256": "2ed92ad801844650fe090d27597262025892b0c67f0f27eae5cae2a032a0c344"
+    },
+    {
+      "path": "js/utils/backup-codec.js",
+      "bytes": 7759,
+      "sha256": "0cbc933f8f1324305d5a10ef0e52f35e2afb878e0c1d00748627ce3ecabfa769"
+    }
+  ],
+  "limits": "Historical actualUI/download proof on548e; not final integrated acceptance, physicaliOS or installedPWA result"
+}

@@ -1,0 +1,414 @@
+{
+  "sourceSha": "548e75c6df016d83875ec88de436739e9e13f71d",
+  "revision": "v2.8.6",
+  "assetCount": 84,
+  "startedAt": "2026-11-27T17:03:37.250Z",
+  "mode": "actual immutable Git application UI, real Firebase/SDK; separate scoped backup proof only",
+  "steps": [
+    {
+      "kind": "cloud-prepared",
+      "language": "es",
+      "status": "Copia completa observada en lecturas coincidentes. No se capturaron todas las colecciones en un mismo instante; pueden faltar cambios posteriores.",
+      "summary": [
+        "Entrenamientos: 0 — Datos observados: 27/11/2026, 18:04:27",
+        "Rutinas: 0 — Datos observados: 27/11/2026, 18:04:27",
+        "Preferencias: 1 — Datos observados: 27/11/2026, 18:04:27",
+        "0 cambios pendientes conocidos en esta sesión, excluidos. El recuento puede no incluir otras ventanas."
+      ],
+      "focused": "backup-status",
+      "at": "2026-11-27T17:04:53.012Z"
+    },
+    {
+      "kind": "cloud-es-first-download-failed",
+      "reason": "Browser.downloadProgress canceled after receiving 5127 bytes, no file; retained original events",
+      "at": "2026-11-27T17:05:29.120Z"
+    },
+    {
+      "kind": "cloud-download-readback-matched",
+      "language": "es",
+      "guid": "395ce496-2d06-4ecf-b02c-258f88cc1d3b",
+      "bytes": 5127,
+      "sha256": "f7bdfaae64f84ee673544f76c0e4594b51f6188cfbdca25bbb749ab0b97f7bdb",
+      "counts": {
+        "sessions": 0,
+        "routines": 0,
+        "preferences": 1
+      },
+      "ownerMatched": true,
+      "rawFieldsAndServerMetadataExact": true,
+      "at": "2026-11-27T17:06:01.751Z"
+    },
+    {
+      "kind": "cloud-prepared",
+      "language": "en",
+      "status": "Complete observed copy from matching reads. Collections were not captured at one instant; later changes may be missing.",
+      "summary": [
+        "Workouts: 0 — Data observed: 11/27/2026, 6:06:24 PM",
+        "Routines: 0 — Data observed: 11/27/2026, 6:06:24 PM",
+        "Preferences: 1 — Data observed: 11/27/2026, 6:06:24 PM",
+        "0 pending changes known in this session excluded. This count may omit other windows."
+      ],
+      "at": "2026-11-27T17:06:35.544Z"
+    },
+    {
+      "kind": "cloud-download-readback-matched",
+      "language": "en",
+      "guid": "c539cd6f-c0f8-4d3a-80c3-e4d47bb39778",
+      "bytes": 5127,
+      "sha256": "c7776864861920a906c3e68955cad1ebe9a178455dc1968379b5aeddcecfe189",
+      "rawFieldsAndServerMetadataExact": true,
+      "at": "2026-11-27T17:06:46.115Z"
+    },
+    {
+      "kind": "offline-local-prepared",
+      "language": "en",
+      "online": false,
+      "source": "local-only",
+      "busy": "false",
+      "downloadVisible": true,
+      "status": "Incomplete local copy. Recent activity or data not downloaded may be missing.",
+      "summary": [
+        "Workouts: 0 — Data observed: 11/27/2026, 6:06:24 PM",
+        "Routines: 0 — Data observed: 11/27/2026, 6:06:24 PM",
+        "Preferences: 1 — Data observed: 11/27/2026, 6:06:24 PM",
+        "0 pending changes known in this session excluded. This count may omit other windows."
+      ],
+      "focused": "backup-status",
+      "at": "2026-11-27T17:07:14.514Z"
+    },
+    {
+      "kind": "local-only-download-verified",
+      "language": "en",
+      "guid": "8f9d0861-b179-4726-9081-3ae5814319a8",
+      "complete": false,
+      "source": "local-only",
+      "bytes": 3785,
+      "sha256": "c4a7178cbca3d74c36ef46a10d7c883fbb4452d3204e4502de87ff3bef7be36c",
+      "rawFieldsMatched": true,
+      "at": "2026-11-27T17:07:27.425Z"
+    },
+    {
+      "kind": "real-cloud-escape-cancel",
+      "before": {
+        "busy": "true",
+        "focused": "backup-cancel"
+      },
+      "after": {
+        "busy": "false",
+        "focused": "backup-prepare",
+        "status": "Preparation cancelled.",
+        "downloadHidden": true
+      },
+      "at": "2026-11-27T17:07:37.378Z"
+    },
+    {
+      "kind": "logout-clears-export",
+      "uid": null,
+      "downloadHidden": true,
+      "summaryHidden": true,
+      "startDisabled": true,
+      "at": "2026-11-27T17:08:04.776Z"
+    },
+    {
+      "kind": "other-empty-missing-preferences-prepared",
+      "language": "en",
+      "status": "Complete observed copy from matching reads. Collections were not captured at one instant; later changes may be missing.",
+      "summary": [
+        "Workouts: 0 — Data observed: 11/27/2026, 6:08:22 PM",
+        "Routines: 0 — Data observed: 11/27/2026, 6:08:22 PM",
+        "Preferences: not saved — Data observed: 11/27/2026, 6:08:22 PM",
+        "0 pending changes known in this session excluded. This count may omit other windows."
+      ],
+      "at": "2026-11-27T17:08:36.323Z"
+    },
+    {
+      "kind": "other-empty-download-verified",
+      "language": "en",
+      "guid": "54c2374d-5058-4b39-8e4b-c93cb8970ccf",
+      "bytes": 2926,
+      "sha256": "e8c5ab80c63e9ece201439219aa30b744794fcd4d949b7044732467f298a0299",
+      "complete": true,
+      "ownerMatched": true,
+      "allCountsZero": true,
+      "missingPreferences": true,
+      "at": "2026-11-27T17:08:49.124Z"
+    }
+  ],
+  "downloadEvents": [
+    {
+      "method": "Browser.downloadWillBegin",
+      "guid": "a2abfee2-a523-4c89-a065-ab7f9f51317d",
+      "suggestedFilename": "gym-backup-cloud-2026-11-27.json",
+      "at": "2026-11-27T17:04:53.017Z"
+    },
+    {
+      "method": "Browser.downloadProgress",
+      "guid": "a2abfee2-a523-4c89-a065-ab7f9f51317d",
+      "state": "inProgress",
+      "receivedBytes": 0,
+      "totalBytes": 5127,
+      "at": "2026-11-27T17:04:53.019Z"
+    },
+    {
+      "method": "Browser.downloadProgress",
+      "guid": "a2abfee2-a523-4c89-a065-ab7f9f51317d",
+      "state": "inProgress",
+      "receivedBytes": 5127,
+      "totalBytes": 5127,
+      "at": "2026-11-27T17:04:53.019Z"
+    },
+    {
+      "method": "Browser.downloadProgress",
+      "guid": "a2abfee2-a523-4c89-a065-ab7f9f51317d",
+      "state": "inProgress",
+      "receivedBytes": 5127,
+      "totalBytes": 5127,
+      "at": "2026-11-27T17:04:53.019Z"
+    },
+    {
+      "method": "Browser.downloadProgress",
+      "guid": "a2abfee2-a523-4c89-a065-ab7f9f51317d",
+      "state": "inProgress",
+      "receivedBytes": 5127,
+      "totalBytes": 5127,
+      "at": "2026-11-27T17:04:53.020Z"
+    },
+    {
+      "method": "Browser.downloadProgress",
+      "guid": "a2abfee2-a523-4c89-a065-ab7f9f51317d",
+      "state": "inProgress",
+      "receivedBytes": 5127,
+      "totalBytes": 5127,
+      "at": "2026-11-27T17:04:53.047Z"
+    },
+    {
+      "method": "Browser.downloadProgress",
+      "guid": "a2abfee2-a523-4c89-a065-ab7f9f51317d",
+      "state": "canceled",
+      "receivedBytes": 0,
+      "totalBytes": 5127,
+      "at": "2026-11-27T17:04:53.049Z"
+    },
+    {
+      "method": "Browser.downloadWillBegin",
+      "guid": "395ce496-2d06-4ecf-b02c-258f88cc1d3b",
+      "suggestedFilename": "gym-backup-cloud-2026-11-27.json",
+      "at": "2026-11-27T17:05:29.130Z"
+    },
+    {
+      "method": "Browser.downloadProgress",
+      "guid": "395ce496-2d06-4ecf-b02c-258f88cc1d3b",
+      "state": "inProgress",
+      "receivedBytes": 0,
+      "totalBytes": 5127,
+      "at": "2026-11-27T17:05:29.130Z"
+    },
+    {
+      "method": "Browser.downloadProgress",
+      "guid": "395ce496-2d06-4ecf-b02c-258f88cc1d3b",
+      "state": "inProgress",
+      "receivedBytes": 5127,
+      "totalBytes": 5127,
+      "at": "2026-11-27T17:05:29.131Z"
+    },
+    {
+      "method": "Browser.downloadProgress",
+      "guid": "395ce496-2d06-4ecf-b02c-258f88cc1d3b",
+      "state": "inProgress",
+      "receivedBytes": 5127,
+      "totalBytes": 5127,
+      "at": "2026-11-27T17:05:29.132Z"
+    },
+    {
+      "method": "Browser.downloadProgress",
+      "guid": "395ce496-2d06-4ecf-b02c-258f88cc1d3b",
+      "state": "inProgress",
+      "receivedBytes": 5127,
+      "totalBytes": 5127,
+      "at": "2026-11-27T17:05:29.132Z"
+    },
+    {
+      "method": "Browser.downloadProgress",
+      "guid": "395ce496-2d06-4ecf-b02c-258f88cc1d3b",
+      "state": "inProgress",
+      "receivedBytes": 5127,
+      "totalBytes": 5127,
+      "at": "2026-11-27T17:05:29.176Z"
+    },
+    {
+      "method": "Browser.downloadProgress",
+      "guid": "395ce496-2d06-4ecf-b02c-258f88cc1d3b",
+      "state": "completed",
+      "receivedBytes": 5127,
+      "totalBytes": 5127,
+      "at": "2026-11-27T17:05:29.206Z"
+    },
+    {
+      "method": "Browser.downloadWillBegin",
+      "guid": "c539cd6f-c0f8-4d3a-80c3-e4d47bb39778",
+      "suggestedFilename": "gym-backup-cloud-2026-11-27.json",
+      "at": "2026-11-27T17:06:35.538Z"
+    },
+    {
+      "method": "Browser.downloadProgress",
+      "guid": "c539cd6f-c0f8-4d3a-80c3-e4d47bb39778",
+      "state": "inProgress",
+      "receivedBytes": 0,
+      "totalBytes": 5127,
+      "at": "2026-11-27T17:06:35.539Z"
+    },
+    {
+      "method": "Browser.downloadProgress",
+      "guid": "c539cd6f-c0f8-4d3a-80c3-e4d47bb39778",
+      "state": "inProgress",
+      "receivedBytes": 5127,
+      "totalBytes": 5127,
+      "at": "2026-11-27T17:06:35.539Z"
+    },
+    {
+      "method": "Browser.downloadProgress",
+      "guid": "c539cd6f-c0f8-4d3a-80c3-e4d47bb39778",
+      "state": "inProgress",
+      "receivedBytes": 5127,
+      "totalBytes": 5127,
+      "at": "2026-11-27T17:06:35.540Z"
+    },
+    {
+      "method": "Browser.downloadProgress",
+      "guid": "c539cd6f-c0f8-4d3a-80c3-e4d47bb39778",
+      "state": "inProgress",
+      "receivedBytes": 5127,
+      "totalBytes": 5127,
+      "at": "2026-11-27T17:06:35.540Z"
+    },
+    {
+      "method": "Browser.downloadProgress",
+      "guid": "c539cd6f-c0f8-4d3a-80c3-e4d47bb39778",
+      "state": "inProgress",
+      "receivedBytes": 5127,
+      "totalBytes": 5127,
+      "at": "2026-11-27T17:06:35.574Z"
+    },
+    {
+      "method": "Browser.downloadProgress",
+      "guid": "c539cd6f-c0f8-4d3a-80c3-e4d47bb39778",
+      "state": "completed",
+      "receivedBytes": 5127,
+      "totalBytes": 5127,
+      "at": "2026-11-27T17:06:35.598Z"
+    },
+    {
+      "method": "Browser.downloadWillBegin",
+      "guid": "8f9d0861-b179-4726-9081-3ae5814319a8",
+      "suggestedFilename": "gym-backup-local-only-2026-11-27.json",
+      "at": "2026-11-27T17:07:14.522Z"
+    },
+    {
+      "method": "Browser.downloadProgress",
+      "guid": "8f9d0861-b179-4726-9081-3ae5814319a8",
+      "state": "inProgress",
+      "receivedBytes": 0,
+      "totalBytes": 3785,
+      "at": "2026-11-27T17:07:14.523Z"
+    },
+    {
+      "method": "Browser.downloadProgress",
+      "guid": "8f9d0861-b179-4726-9081-3ae5814319a8",
+      "state": "inProgress",
+      "receivedBytes": 3785,
+      "totalBytes": 3785,
+      "at": "2026-11-27T17:07:14.524Z"
+    },
+    {
+      "method": "Browser.downloadProgress",
+      "guid": "8f9d0861-b179-4726-9081-3ae5814319a8",
+      "state": "inProgress",
+      "receivedBytes": 3785,
+      "totalBytes": 3785,
+      "at": "2026-11-27T17:07:14.525Z"
+    },
+    {
+      "method": "Browser.downloadProgress",
+      "guid": "8f9d0861-b179-4726-9081-3ae5814319a8",
+      "state": "inProgress",
+      "receivedBytes": 3785,
+      "totalBytes": 3785,
+      "at": "2026-11-27T17:07:14.525Z"
+    },
+    {
+      "method": "Browser.downloadProgress",
+      "guid": "8f9d0861-b179-4726-9081-3ae5814319a8",
+      "state": "inProgress",
+      "receivedBytes": 3785,
+      "totalBytes": 3785,
+      "at": "2026-11-27T17:07:14.561Z"
+    },
+    {
+      "method": "Browser.downloadProgress",
+      "guid": "8f9d0861-b179-4726-9081-3ae5814319a8",
+      "state": "completed",
+      "receivedBytes": 3785,
+      "totalBytes": 3785,
+      "at": "2026-11-27T17:07:14.585Z"
+    },
+    {
+      "method": "Browser.downloadWillBegin",
+      "guid": "54c2374d-5058-4b39-8e4b-c93cb8970ccf",
+      "suggestedFilename": "gym-backup-cloud-2026-11-27.json",
+      "at": "2026-11-27T17:08:34.185Z"
+    },
+    {
+      "method": "Browser.downloadProgress",
+      "guid": "54c2374d-5058-4b39-8e4b-c93cb8970ccf",
+      "state": "inProgress",
+      "receivedBytes": 0,
+      "totalBytes": 2926,
+      "at": "2026-11-27T17:08:34.187Z"
+    },
+    {
+      "method": "Browser.downloadProgress",
+      "guid": "54c2374d-5058-4b39-8e4b-c93cb8970ccf",
+      "state": "inProgress",
+      "receivedBytes": 2926,
+      "totalBytes": 2926,
+      "at": "2026-11-27T17:08:34.189Z"
+    },
+    {
+      "method": "Browser.downloadProgress",
+      "guid": "54c2374d-5058-4b39-8e4b-c93cb8970ccf",
+      "state": "inProgress",
+      "receivedBytes": 2926,
+      "totalBytes": 2926,
+      "at": "2026-11-27T17:08:34.190Z"
+    },
+    {
+      "method": "Browser.downloadProgress",
+      "guid": "54c2374d-5058-4b39-8e4b-c93cb8970ccf",
+      "state": "inProgress",
+      "receivedBytes": 2926,
+      "totalBytes": 2926,
+      "at": "2026-11-27T17:08:34.191Z"
+    },
+    {
+      "method": "Browser.downloadProgress",
+      "guid": "54c2374d-5058-4b39-8e4b-c93cb8970ccf",
+      "state": "inProgress",
+      "receivedBytes": 2926,
+      "totalBytes": 2926,
+      "at": "2026-11-27T17:08:34.228Z"
+    },
+    {
+      "method": "Browser.downloadProgress",
+      "guid": "54c2374d-5058-4b39-8e4b-c93cb8970ccf",
+      "state": "completed",
+      "receivedBytes": 2926,
+      "totalBytes": 2926,
+      "at": "2026-11-27T17:08:34.255Z"
+    }
+  ],
+  "cleanupErrors": [],
+  "browser": "Chrome/158.0.8127.37",
+  "status": "running-cleanup-pending",
+  "ownedContextId": "E0A6F453E5202D31B46B1C81AC072FDC",
+  "ownedTargetId": "44FB4914881CE84ADAACB21566CB3EE3"
+}

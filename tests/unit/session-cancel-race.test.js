@@ -5,6 +5,7 @@ import { beginAccountSession } from '../../js/utils/account-scope.js';
 import { seedSyncProtocol } from '../utils/sync-protocol-fixture.js';
 import { OfflineManager } from '../../js/utils/offline-manager.js';
 import { DurableOutbox } from '../../js/utils/durable-outbox.js';
+import { expectSessionCacheFences } from '../utils/session-cache-fences.js';
 import { LocalFirstCache, localFirstCache } from '../../js/utils/local-first-cache.js';
 let user = { uid: 'A' };
 jest.unstable_mockModule('../../js/auth.js', () => ({ getCurrentUser: () => user }));
@@ -34,7 +35,7 @@ it.each(['session.save', 'quicklog.save', 'session.delete'].flatMap(type => ['di
     const first = (dispatch === 'direct' ? a.executeWithOfflineHandling(rejectedWrite, 'save', true, descriptor, options) : a.processPendingOperations())
         .then(value => ({ value }), error => ({ error }));
     await waiting;
-    // The exact four A attempt tickets are already durably settled. The
+    // The exact five A attempt tickets are already durably settled. The
     // durable intent remains visible to another dispatcher in this gap.
     expect((await localFirstCache.invalidationRows()).filter(row => row.value?.pending)).toHaveLength(0);
     const original = (await a.outbox.read()).intents.get('same-queue');
@@ -50,7 +51,7 @@ it.each(['session.save', 'quicklog.save', 'session.delete'].flatMap(type => ['di
     expect(disk.acknowledged.has('same-queue')).toBe(false); expect(cold.getPendingCount()).toBe(1);
     expect(disk.intents.get('same-queue').descriptor).toEqual(original.descriptor);
     expect(disk.intents.get('same-queue').timestamp).toBe(original.timestamp);
-    expect((await localFirstCache.invalidationRows()).filter(row => row.value?.pending)).toHaveLength(4);
+    expectSessionCacheFences((await localFirstCache.invalidationRows()).filter(row => row.value?.pending), 'A', { sessionId: 'same-session', kind: remove ? 'delete' : 'create' });
     __resetMockFirestoreBehavior(); await cold.processPendingOperations();
     expect(revision()).toBe(remove ? 2 : 1); expect((await cold.outbox.read()).acknowledgements.get('same-queue')).toBe('accepted');
     expect((await localFirstCache.invalidationRows()).filter(row => row.value?.pending)).toHaveLength(0);
@@ -82,5 +83,5 @@ it('keeps non-session permanent-error policy and explicit session abandonment se
         .rejects.toMatchObject({ code: 'sync/queued' });
     await q.cancelOperation('manual');
     expect((await q.outbox.read()).acknowledgements.get('manual')).toBe('cancelled');
-    expect((await localFirstCache.invalidationRows()).filter(row => row.value?.pending)).toHaveLength(4);
+    expectSessionCacheFences((await localFirstCache.invalidationRows()).filter(row => row.value?.pending), 'A', { sessionId: 'unknown', kind: 'create' });
 });

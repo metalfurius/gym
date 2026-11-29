@@ -1,0 +1,30 @@
+(node:19192) ExperimentalWarning: VM Modules is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+FAIL tests/unit/backup-fixture-html.test.js
+  backup fixture document transformation
+    √ selects local resources structurally across attribute syntax and URL forms (26 ms)
+    × preserves real backup controls and places import-map bootstrap before the application module (93 ms)
+    √ also selects resources inside templates without removing local inline fixture code (6 ms)
+
+  ● backup fixture document transformation › preserves real backup controls and places import-map bootstrap before the application module
+
+    expect(received).toBeLessThan(expected)
+
+    Expected: < -1
+    Received:   0
+
+      28 |         const scripts = [...result.querySelectorAll('script')];
+      29 |         expect(scripts.indexOf(result.querySelector('script[type=importmap]')))
+    > 30 |             .toBeLessThan(scripts.findIndex(node => node.getAttribute('src') === './js/app.js'));
+         |              ^
+      31 |         expect(result.querySelector('#fixture-controls').parentElement).toBe(result.body);
+      32 |     });
+      33 |
+
+      at Object.<anonymous> (tests/unit/backup-fixture-html.test.js:30:14)
+
+Test Suites: 1 failed, 1 total
+Tests:       1 failed, 2 passed, 3 total
+Snapshots:   0 total
+Time:        1.599 s
+Ran all test suites matching tests/unit/backup-fixture-html.test.js.

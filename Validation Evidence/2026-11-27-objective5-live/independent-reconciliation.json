@@ -1,0 +1,34 @@
+{
+  "status": "passed",
+  "mode": "independent saved-file ID/count/field/metadata reconciliation",
+  "sourceHead": "51302b951f9c16fee0e2faaaf4bee936d5891cd0",
+  "collections": {
+    "sesiones_entrenamiento": {
+      "before": 0,
+      "seeded": 2,
+      "paginated": 2,
+      "after": 0
+    },
+    "routines": {
+      "before": 1,
+      "seeded": 2,
+      "paginated": 3,
+      "after": 1
+    },
+    "user_preferences": {
+      "before": 1,
+      "seeded": 0,
+      "paginated": 1,
+      "after": 1
+    }
+  },
+  "originalDocumentsUnchanged": true,
+  "exactAddedIdsMatch": true,
+  "fixtureCleanupAllVerified": true,
+  "chronologyVerified": true,
+  "artifacts": {
+    "before": "cfe46667d06f2d2da0e1f4ad17f2b511bd3cf1ef3c4577d466b07616951fa64c",
+    "during": "3994712f7b679196190cebff2d475fe5664305a2aa5a411c5ddce4bba23d8dc0",
+    "after": "e64cabdf55e5e70bd3d67f8507ccc9d2bb4da7b902e216830834e1bb12594a43"
+  }
+}

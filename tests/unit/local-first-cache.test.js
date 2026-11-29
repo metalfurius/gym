@@ -159,7 +159,7 @@ describe('LocalFirstCache mutation durability', () => {
         expect(await cold.recoverSessionInvalidations('A', confirm)).toBe(0);
         expect(confirm).toHaveBeenCalledWith({ sessionId: 'late-delete', kind: 'delete' });
         await expect(cold.set('daily-hub:A:snapshot', { sessions: ['late-delete'] }, { requireDurable: true })).rejects.toThrow();
-        expect(await cold.recoverSessionInvalidations('A', async mutation => mutation.sessionId === 'late-delete')).toBe(4);
+        expect(await cold.recoverSessionInvalidations('A', async mutation => mutation.sessionId === 'late-delete')).toBe(5);
         await cold.set('history:A:page:1', { sessions: ['other-create'] }, { requireDurable: true });
         expect(await diskCache(records).get('history:A:page:1')).toEqual({ sessions: ['other-create'] });
     });
@@ -188,7 +188,7 @@ describe('LocalFirstCache mutation durability', () => {
         const cold = diskCache(records);
         const pending = (await cold.invalidationRows()).filter(row => row.value?.pending);
         expect(pending.every(row => row.value.mutation?.sessionId === 'older')).toBe(true);
-        expect(pending.length).toBe(older ? 8 : 0); // Two durable copies of four prefixes.
+        expect(pending.length).toBe(older ? 10 : 0); // Two copies of history/calendar/progress/Hub/raw-backup barriers.
         if (older) await expect(cold.set('history:A:page:1', [], { requireDurable: true })).rejects.toThrow();
         else {
             await cold.set('history:A:page:1', [], { requireDurable: true });
