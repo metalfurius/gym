@@ -65,6 +65,19 @@ describe('LocalFirstCache', () => {
 });
 
 describe('LocalFirstCache mutation durability', () => {
+    it('settles only the exact immutable edit operation, never another edit to the same session', async () => {
+        const cache = diskCache();
+        const first = { sessionId: 'same-session', kind: 'edit', operationId: 'edit-first-immutable-operation' };
+        const second = { ...first, operationId: 'edit-second-immutable-operation' };
+        await expect(cache.withSessionMutation('A', async () => { throw new Error('unknown first ack'); }, first)).rejects.toThrow('unknown first ack');
+        await cache.withSessionMutation('A', async () => 'second acknowledged', second);
+        let pending = (await cache.invalidationRows()).map(row => row.value).filter(row => row.pending);
+        expect(new Set(pending.map(row => row.prefix)).size).toBe(5);
+        expect(pending.every(row => row.mutation.operationId === first.operationId)).toBe(true);
+        await cache.withSessionMutation('A', async () => 'matching first receipt', first);
+        pending = (await cache.invalidationRows()).map(row => row.value).filter(row => row.pending);
+        expect(pending).toHaveLength(0);
+    });
     it('removes cold localStorage pages and preserves another owner on offline restart', async () => {
         const first = new LocalFirstCache(); first.indexedDbEnabled = false;
         await first.set('history:A:page:1', { sessions: ['deleted-session'] });

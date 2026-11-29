@@ -522,9 +522,11 @@ export function getSessionFormData(options = {}) {
         const exerciseEntry = {
             nombreEjercicio: exerciseFromRoutine.name,
             tipoEjercicio: exerciseFromRoutine.type,
-            objetivoSets: exerciseFromRoutine.sets,
-            objetivoReps: exerciseFromRoutine.reps,
-            objetivoDuracion: exerciseFromRoutine.duration,
+            // Optional legacy goals stay absent. Passing undefined to the SDK
+            // rejects the first online write, while the durable JSON omits it.
+            ...(exerciseFromRoutine.sets === undefined ? {} : { objetivoSets: exerciseFromRoutine.sets }),
+            ...(exerciseFromRoutine.reps === undefined ? {} : { objetivoReps: exerciseFromRoutine.reps }),
+            ...(exerciseFromRoutine.duration === undefined ? {} : { objetivoDuracion: exerciseFromRoutine.duration }),
             sets: [],
             notasEjercicio: block.querySelector(`textarea[name="notes-${exerciseIndex}"]`)?.value.trim() || '',
         };

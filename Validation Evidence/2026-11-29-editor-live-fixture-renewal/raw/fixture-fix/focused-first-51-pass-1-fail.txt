@@ -1,0 +1,36 @@
+
+> my-workout-tracker@1.0.2 test
+> node --experimental-vm-modules node_modules/jest/bin/jest.js --runInBand tests/unit/live-editor-routine-fixtures.test.js tests/unit/live-editor-qa.test.js tests/unit/live-editor-qa-browser.test.js
+
+(node:13028) ExperimentalWarning: VM Modules is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+PASS tests/unit/live-editor-qa.test.js (13.133 s)
+FAIL tests/unit/live-editor-routine-fixtures.test.js
+  ● public routine selection barrier (DOM fixture, not live/native) › does not silently assign a nonexistent option or enable Start
+
+    expect(received).rejects.toThrow(expected)
+
+    Expected substring: "scoped-selection-stop"
+    Received message:   "The operation was aborted"
+
+          157 |         if (result) return result;
+          158 |         if (Date.now() >= deadline) break;
+        > 159 |         await delay(Math.min(intervalMs, deadline - Date.now()), undefined, { signal });
+              |               ^
+          160 |     } while (Date.now() < deadline);
+          161 |     throw new Error(`QA_TIMEOUT:${label}`);
+          162 | }
+
+      at until (scripts/live-sync-qa-protocol.mjs:159:15)
+      at EditorBrowser.selectRoutine (scripts/live-editor-qa-browser.mjs:56:9)
+      at Object.<anonymous> (tests/unit/live-editor-routine-fixtures.test.js:87:69)
+      at Object.toThrow (node_modules/expect/build/index.js:2155:20)
+      at Object.<anonymous> (tests/unit/live-editor-routine-fixtures.test.js:86:54)
+
+PASS tests/unit/live-editor-qa-browser.test.js
+
+Test Suites: 1 failed, 2 passed, 3 total
+Tests:       1 failed, 51 passed, 52 total
+Snapshots:   0 total
+Time:        19.309 s
+Ran all test suites matching tests/unit/live-editor-routine-fixtures.test.js|tests/unit/live-editor-qa.test.js|tests/unit/live-editor-qa-browser.test.js.

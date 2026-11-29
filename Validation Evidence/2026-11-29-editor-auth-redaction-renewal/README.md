@@ -1,0 +1,17 @@
+# Editor persisted-diagnostic redaction renewal
+
+**Objective6 remains unaccepted and unpublished.** H4 source77fbb8b8e01bc198d53b56bf2ba3d116686abe14 / treeb7c8b5e312b1bb0e30caf4df77755ced7c33d5f7 passed its9fresh root groups (shared6, affected native driver positive/genuine-negative and release),1689tests/117suites/85.37%,16requiredCI and CodeQL2272058461 with0results. These passing checks do not override code-review findings. JudgeA returned REQUEST_CHANGES for a demonstrated diagnostic serialization issue; judgeB independently returned CODE_AUDIT_READY before seeing that finding. Neither gave formal objective approval.
+
+The prepared UUIDd0cb4414-7384-4600-a2ab-160f30380086 was **never dispatched** and never claimed a control document or created domain fixtures. Its authentication/GET-only preflight observed zero sessions/routines and counter82. A mistaken shell launch used a nonexistent placeholder directory and executed no script; its record is retained. There was no third actual27 run on H4 and no new backend footprint to clean. The two earlier failed actual runs remain failed.
+
+[60 exact original records](originals.zip), 142756 ZIP bytes /1090271uncompressed bytes, SHA-256 4424d1ff9314ec5913bc050eff390b51c267a33f99544d6d80b66850ae94dd3e. [Manifest](originals-manifest.json), [archive identity](archive-identity.json); python verify-originals.py.txt verifies all entries without extraction. Scripts inside the archive are inert text. The archive retains H4 checks, both independent reviews, probes, prepared-run observations and original authoring failures.
+
+## Demonstrated issue and minimal correction
+
+EditorBrowser produced emailPresent/passwordPresent booleans. The final live-editor artifact pipeline applies the unchanged common redactor to every event; that redactor protects matching key names, so both values became the string [redacted]. H4 unit cases checked the raw event and missed this later boundary. The diagnostic stayed private but lost the two facts needed to distinguish an emptied form. JudgeA reproduced the exact final pipeline; its probe and REQUEST_CHANGES record are retained.
+
+The successor only renames those two boolean keys to loginIdentifierPresent/loginSecretPresent. It keeps the common redactor byte-identical, never exempts actual credential data, and changes no product asset, shared sync helper, SDK readiness logic, deadline or backend contract.
+
+A new regression serializes JSON.stringify(clean({events:trace})) using the actual common redactor and requires true boolean presence signals while rejecting field/error values in the exported data. The first version failed on absent new names (6PASS/1FAIL); the refined name-independent baseline demonstrates the actual issue directly: expected [true,true], got [[redacted],[redacted]] (6PASS/1FAIL). Both logs and exact baseline test sources are preserved. With the rename, **26tests/four suites PASS**, including all7auth-readiness/allowlist/pipeline cases; zero-warning lint passes. These are synthetic checks, not live acceptance.
+
+Renew affected exact-source verification, shared core checks, requiredCI/CodeQL and both independent audits on the successor. Unchanged checks retain their original head attribution and exact Git equality proof. A fresh real27/27 in both Windows/Ubuntu roles with clean teardown and both formal identical-SHA approvals is still mandatory before merge. No physical iOS or installed-PWA claim is made.

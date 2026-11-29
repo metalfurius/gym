@@ -13,13 +13,13 @@ import { orderOutboxEntries, causalFrontier, outboxOwner, stableOutboxJson, merg
 import { getWeekKeyForDate } from './quick-log.js';
 
 const ACCOUNT_OPERATION_TYPES = new Set([
-    'session.save', 'session.delete', 'quicklog.save', 'preferences.saveWeeklyTarget',
+    'session.save', 'session.delete', 'session.edit', 'quicklog.save', 'preferences.saveWeeklyTarget',
     'preferences.syncWeeklyState', 'routines.fetch',
 ]);
 const isOwnerId = value => typeof value === 'string' && value.trim().length > 0;
 const isWeekKey = validOutboxWeekKey;
 const ACCOUNT_WRITE_TYPES = new Set([
-    'session.save', 'quicklog.save', 'session.delete', 'preferences.saveWeeklyTarget', 'preferences.syncWeeklyState',
+    'session.save', 'quicklog.save', 'session.delete', 'session.edit', 'preferences.saveWeeklyTarget', 'preferences.syncWeeklyState',
 ]);
 
 function weeklyConflictDetails(error) {

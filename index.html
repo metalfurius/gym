@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#2c3e50" />
-    <meta name="gym-release-revision" content="v2.8.8">
+    <meta name="gym-release-revision" content="v2.8.9">
     
     <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -31,6 +31,7 @@
     <link rel="stylesheet" href="css/components/timer.css">
     <link rel="stylesheet" href="css/components/daily-hub.css">
     <link rel="stylesheet" href="css/components/backup-export.css">
+    <link rel="stylesheet" href="css/components/saved-workout-editor.css">
     <link rel="stylesheet" href="css/components/responsive.css">
     
     <link rel="manifest" href="manifest.json">
@@ -257,6 +258,11 @@
             </div>
             
             <div id="history-loading" class="spinner"></div>
+            <section id="saved-workout-pending" aria-labelledby="saved-edit-pending-title" hidden>
+                <h3 id="saved-edit-pending-title" data-i18n="edit.drafts">Borradores pendientes</h3>
+                <p data-i18n="edit.drafts_help">Ediciones locales que esperan confirmación.</p>
+                <ul></ul>
+            </section>
             <ul id="history-list">
                 <!-- Las sesiones se generarán dinámicamente aquí -->
             </ul>            <div id="history-pagination-controls" class="pagination-controls hidden">
@@ -351,7 +357,7 @@
                 <div id="progress-no-data" class="no-data-message hidden">
                     <div class="no-data-icon">&#128200;</div>
                     <h3 data-i18n="progress.no_data_title">Datos insuficientes</h3>
-                    <p data-i18n="progress.no_data_message">Selecciona un ejercicio con al menos 3 entrenamientos registrados para ver tu progreso.</p>
+                    <p data-i18n="progress.no_data_message">Necesitas al menos 3 entrenamientos con datos válidos para la métrica seleccionada.</p>
                 </div>
             </div>
         </section>
@@ -382,6 +388,29 @@
                     Rutina</button>
             </form>
         </section>        <!-- Session Detail Modal -->
+        <dialog id="saved-workout-editor" aria-labelledby="saved-edit-title" aria-describedby="saved-edit-help">
+            <form novalidate>
+                <h2 id="saved-edit-title" data-i18n="edit.title">Editar entrenamiento guardado</h2>
+                <p id="saved-edit-help" data-i18n="edit.help">Solo se cambian los campos que edites.</p>
+                <p data-edit-context></p>
+                <p data-edit-status role="status" aria-live="polite" tabindex="-1"></p>
+                <div data-edit-comparison></div>
+                <fieldset data-edit-fields></fieldset>
+                <div class="saved-edit-actions">
+                    <button class="btn" type="submit" data-edit-save data-i18n="edit.save">Guardar cambios</button>
+                    <button class="btn" type="button" data-edit-review data-i18n="edit.review" hidden>Comparar con el servidor</button>
+                    <button class="btn" type="button" data-edit-close data-i18n="edit.cancel">Cerrar</button>
+                    <button class="btn" type="button" data-edit-copy data-i18n="edit.copy">Seleccionar borrador para copiar</button>
+                    <button class="btn" type="button" data-edit-discard-pending data-i18n="edit.discard_pending" hidden>Mantener servidor y descartar borradores</button>
+                </div>
+                <textarea data-edit-draft readonly data-i18n-aria-label="edit.draft_json" aria-label="Documento e intención del borrador en JSON" hidden></textarea>
+                <section data-edit-discard hidden>
+                    <p data-i18n="edit.discard_prompt">Hay cambios sin guardar. ¿Quieres descartarlos?</p>
+                    <button type="button" class="btn" data-edit-keep data-i18n="edit.keep">Seguir editando</button>
+                    <button type="button" class="btn" data-edit-confirm-discard data-i18n="edit.discard">Descartar cambios sin guardar</button>
+                </section>
+            </form>
+        </dialog>
         <div id="session-detail-modal" class="modal">
             <div class="modal-content">
                 <div class="modal-header">
@@ -394,6 +423,7 @@
                         <h4 data-i18n="history.detail_exercises_done">Ejercicios Realizados</h4>
                     </div>
                     <ul id="session-detail-exercises"></ul>
+                    <button type="button" id="session-detail-edit-btn" class="btn" data-i18n="edit.open" hidden>Editar entrenamiento</button>
                 </div>
             </div>
         </div>    </main>    <footer>

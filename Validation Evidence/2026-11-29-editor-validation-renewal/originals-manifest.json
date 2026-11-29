@@ -1,0 +1,94 @@
+{
+  "sourceHead": "b7fbe7bd0084e1e5a3348c6d9a77cf90c347e8a2",
+  "files": [
+    {
+      "path": "raw/b7-root19-gate-state.json",
+      "bytes": 6036,
+      "sha256": "03f0661d065731be3cac7f0af868de488a3621047e3b7253ebec2a8b6b05724b"
+    },
+    {
+      "path": "raw/b7-full-coverage-summary.json",
+      "bytes": 20118,
+      "sha256": "ebc2873462fcb772461c9f05f824b0fcb1e5c378c5b2d273744237210567e198"
+    },
+    {
+      "path": "raw/b7-full-junit.xml",
+      "bytes": 475210,
+      "sha256": "9db59b84f61c1d62cca5f1cbc3cd0306f3d3a4481810bf16b2f329034206fe4c"
+    },
+    {
+      "path": "raw/b7-codeql-analyses.json",
+      "bytes": 543,
+      "sha256": "b9281db4cc22774b4480f12740081c44fa14e9d633cfec2487c7965e5ca6067e"
+    },
+    {
+      "path": "raw/b7-codeql-six-alerts.json",
+      "bytes": 20092,
+      "sha256": "dac8acdc3842ee619bdbcc4e766ed37c6977344133266314d758941d347603b6"
+    },
+    {
+      "path": "raw/b7-codeql-analysis.sarif.json",
+      "bytes": 582861,
+      "sha256": "f0715ea13842fec36b5844ab432e1bd885a7b96d700f1af948359cf420570d7f"
+    },
+    {
+      "path": "raw/b7-codeql-source-tree.json",
+      "bytes": 452,
+      "sha256": "e9e34ed246834fec02981c9005d9e53ead955e3908f0ed911c1ebf2ae49e05f7"
+    },
+    {
+      "path": "raw/literal-initial-three-fail.txt",
+      "bytes": 3117,
+      "sha256": "0368cb6ca9e133662c78da19bf95b9f6a31cdf465b5d9ae7b192ca186d283c8f"
+    },
+    {
+      "path": "raw/literal-corrected-13-pass.txt",
+      "bytes": 692,
+      "sha256": "fb2caad48369ee4c6325b7b2addb8ac201de048f674e8227da0a5a870a97c8a7"
+    },
+    {
+      "path": "raw/historical-ac5-README.md.txt",
+      "bytes": 3968,
+      "sha256": "bf2760b16135e8810e15cae57ce7843b0d4c3c25fa1fe837af0288579a9233ea",
+      "originalLocalHead": "42d42dfb5e7ead470fcd08699aa3d04b55a12144",
+      "originalPath": "Validation Evidence/2026-11-27-objective6-ac5-renewal/README.md"
+    },
+    {
+      "path": "raw/historical-stack9a-README.md.txt",
+      "bytes": 10122,
+      "sha256": "76428720a3217abc72843d6a0ccf92dc3debc7b6fbd123430eed566a5b192a9c",
+      "originalLocalHead": "42d42dfb5e7ead470fcd08699aa3d04b55a12144",
+      "originalPath": "Validation Evidence/2026-11-27-objective6-stack9a-integration/README.md"
+    },
+    {
+      "path": "raw/literal-native-positive.txt",
+      "bytes": 104,
+      "sha256": "dc1d21c46bd350dc3c6e994a4b3cbf0beea0efa0d5d9770dbf69ba2f7798dbe8"
+    },
+    {
+      "path": "raw/literal-native-negative.txt",
+      "bytes": 300,
+      "sha256": "a320e200429f61b11161dd5d859856ae90d8fc4121a1a3488c2544f770b9cf27"
+    },
+    {
+      "path": "raw/literal-native-positive-result.json",
+      "bytes": 646,
+      "sha256": "f36e4ba858a884508743d14440d56a95b37b30da3af7873ecdfb5919d6afc25e"
+    },
+    {
+      "path": "raw/literal-native-negative-result.json",
+      "bytes": 715,
+      "sha256": "7f595d3f64efd1a3ae35d8b22a2c4c9f7ea4cc1e6906e1129ba989cae4db94a9"
+    },
+    {
+      "path": "raw/b7-read-budget-parity.json",
+      "bytes": 2369,
+      "sha256": "c3e614ac8bf5eea1020271eaab09b2082e7dcefd1cdff1336f9638429c8a9a77"
+    },
+    {
+      "path": "raw/b7-required16-success.json",
+      "bytes": 2538,
+      "sha256": "363b5f4c9e71c5fcd6b52759939d6e69da96e6e27b07ec6f9de1219a0c2382ac"
+    }
+  ]
+}

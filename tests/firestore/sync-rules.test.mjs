@@ -145,7 +145,7 @@ test('activation cannot be batched with an unmarked legacy session or preference
     }
 });
 
-test('fenced sessions require exactly the matching atomic counter for create, edit and delete', async () => {
+test('fenced sessions require matching create/delete counters and reject edits without an edit ledger', async () => {
     const db = userDb('alice');
     await enroll(db, 'alice');
     const session = ref(db, 'alice', 'sesiones_entrenamiento/s1');
@@ -153,11 +153,11 @@ test('fenced sessions require exactly the matching atomic counter for create, ed
     await assertFails(mutate(db, 'alice', 's1', 2, { reps: 8 }));
     await assertSucceeds(mutate(db, 'alice', 's1', 1, { reps: 8, unknown: 'preserved' }));
     await assertFails(setDoc(session, { reps: 9 }, { merge: true }));
-    await assertSucceeds(mutate(db, 'alice', 's1', 2, { reps: 9, unknown: 'preserved' }));
+    await assertFails(mutate(db, 'alice', 's1', 2, { reps: 9, unknown: 'preserved' }));
     await assertFails(deleteDoc(session));
-    await assertSucceeds(mutate(db, 'alice', 's1', 3, null, true));
+    await assertSucceeds(mutate(db, 'alice', 's1', 2, null, true));
     assert.equal((await getDoc(session)).exists(), false);
-    assert.equal((await getDoc(ref(db, 'alice', 'app_data/session_revision'))).data().revision, 3);
+    assert.equal((await getDoc(ref(db, 'alice', 'app_data/session_revision'))).data().revision, 2);
 });
 
 test('a counter cannot advance alone, point at another ID or bless two session writes', async () => {

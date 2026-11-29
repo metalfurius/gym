@@ -1,0 +1,249 @@
+{
+  "schemaVersion": 1,
+  "judge": "A",
+  "model": "GPT-6.1-Sol",
+  "reasoningEffort": "xhigh",
+  "independent": true,
+  "phase": "Independent diagnosis of first failed actual27; no frontend/objective acceptance",
+  "repository": "metalfurius/gym",
+  "pullRequest": 115,
+  "head": "25dee16855666ffad594e3b679ee84de5e9e93a4",
+  "base": "1b2213f3cd00a6784d4d11c2c0d87eb6a0e50664",
+  "tree": "e2c0a1e8058dd9c7cf1ea5835251fc901a227053",
+  "verdict": "REQUEST_CHANGES",
+  "formalApproval": false,
+  "actual27": "EXECUTED AND FAILED, not an acceptance PASS",
+  "signedAtUtc": "2026-11-29T01:29:17.036311+00:00",
+  "findings": [
+    {
+      "id": "QA-ROUTINE-CREATEDAT",
+      "priority": "P2",
+      "blocksActualAcceptance": true,
+      "productEditorRegressionProven": false,
+      "title": "Both authored QA routines omit the field required by the app routine query",
+      "location": {
+        "path": "scripts/live-editor-qa-protocol.mjs",
+        "line": 67,
+        "endLine": 95
+      },
+      "relatedLocations": [
+        {
+          "path": "scripts/live-editor-qa.mjs",
+          "line": 788,
+          "endLine": 791
+        },
+        {
+          "path": "js/app.js",
+          "line": 912
+        },
+        {
+          "path": "scripts/live-editor-qa.mjs",
+          "line": 339,
+          "endLine": 340
+        }
+      ],
+      "cause": "fixturePlan.routine and suggestionRoutine contain name/exercises/qaEditorRun but no createdAt. The runner creates each using the exact data through raw PATCH with exists:false. The app fetches routines with orderBy(createdAt,asc). Firestore excludes documents that lack the ordered field; server metadata createTime does not populate a user field named createdAt.",
+      "effect": "The authored capture routine is absent from day-select. Assigning the absent routineId leaves the select value empty and Start disabled; the first EditorBrowser.press then waits keyboard-control-ready until timeout before sending Input.",
+      "reproduction": {
+        "source": "Exact H2 fixturePlan and actual app modules in an isolated JSDOM/SDK-mock integration probe",
+        "independentQueryOracle": "Narrow documented Firestore field-existence behavior added only in the diagnostic query-result hook; does not pretend the general SDK mock implements the real backend.",
+        "missingFieldControl": "Both exact fixture objects lack createdAt; with missing-field query exclusion, app options exclude routineId and assigning it leaves Start disabled.",
+        "positiveControl": "Adding only a valid createdAt to the two synthetic control routines makes the same app query return them; selecting routineId enables Start and opens the expected routine.",
+        "result": "PASS 7/7: six unchanged upstream selector controls plus one independent missing-field/positive-control case. No live service or native browser used."
+      },
+      "recommendedCorrection": "Correct the QA routine construction with a deterministic valid createdAt field consistent with the app schema; add a regression checking compatibility with the actual ordered routine query. Validate raw created routine data and selector availability before the first capture. Freeze/review the new source and rerun the full paired actual27 with fresh owned profiles/new UUID. Preserve this failed run unchanged."
+    }
+  ],
+  "observedRun": {
+    "runId": "b1257778-d757-465c-bd1c-59492ab124e9",
+    "workflow": 46210241832,
+    "job": 141182110538,
+    "artifact": 15289321914,
+    "artifactZipSha256": "a26d87f64205a5139290025deb7f445b9e760ddaaebe41e105fd08abf3308c71",
+    "zipBytes": 10154,
+    "githubDigestAndExactHeadChecked": true,
+    "extractedBResultTraceExactZipBytes": true,
+    "A": {
+      "status": "failed",
+      "completedPhases": 1,
+      "required": 27,
+      "error": "QA_TIMEOUT:keyboard-control-ready",
+      "nativeInputCommands": 0,
+      "storedRawSnapshots": 8,
+      "images": 0,
+      "cleanupErrors": [
+        {
+          "name": "owned-drafts-fenced-before-cleanup",
+          "error": "QA_PEER_FAILED:A-three-public-captures"
+        },
+        {
+          "name": "UUID-owned-session-public-delete",
+          "error": "EDITOR_QA_PEER_DRAFT_STATE_UNPROVEN"
+        },
+        {
+          "name": "UUID-routines-CAS-only",
+          "error": "EDITOR_QA_ROUTINE_STILL_REFERENCED"
+        },
+        {
+          "name": "peer-final-evidence",
+          "error": "QA_PEER_FAILED:final-private-evidence-ready"
+        }
+      ]
+    },
+    "B": {
+      "status": "failed",
+      "completedPhases": 2,
+      "required": 27,
+      "error": "QA_TIMEOUT:peer-A-three-public-captures-done",
+      "secondPhaseIsStandby": true,
+      "cleanupErrors": [
+        {
+          "name": "peer-final-evidence",
+          "error": "QA_PEER_FAILED:final-private-evidence-ready"
+        }
+      ]
+    },
+    "localization": "The first captures action calls clockAt/reload/assertOwner/field(day-select), then its first keyboard press is start-session-btn. No Input commands anywhere in A and no public-capture raw snapshots prove the keyboard activation was not reached. Therefore this is before Save/edit/CAS, not evidence of a saved-editor transaction failure.",
+    "resourceVersusDomainCleanup": "Original cleanupErrors are NOT globally empty: A intentionally retained domain fixtures when peer/draft safety could not be proved, and both recorded peer-final failure. Neither original result lists a browser/profile/server resource-cleanup failure. No root domain cleanup was performed by this reviewer.",
+    "rootFreshReadOnlyObservation": "Parent separately reported4 retained seed sessions,2 UUID routines,counter70 and raw seed documents equal to original stored authority. This reviewer did not perform a backend read or yet inspect a separate raw post-run snapshot; that report is supporting context only."
+  },
+  "causalAssessment": {
+    "confirmed": "The authored QA fixtures are incompatible with the production routine orderBy query. The source-level omission and its selector/Start consequence are independently reproduced under documented Firestore semantics.",
+    "actualRunConfidence": "High compatibility with the observed real failure: same fixture creation path, first Start readiness timeout, zero Input and no captures. The original real trace records methods/commands without evaluation expression/results or DOM/options/disabled/rect snapshots, so it cannot alone prove that omission was the unique actual cause.",
+    "notEstablished": [
+      "A regression in normal user-created routines or saved-workout editor runtime",
+      "A marker/rules/credential/NoCommit/receipt failure during an edit; no edit was attempted",
+      "A general Chrome timing problem or JSON-literal encoder failure",
+      "Causality from the Linux peer timeout independently of A"
+    ],
+    "rejectedHypotheses": [
+      {
+        "hypothesis": "Fresh auth exposes dashboard before awaited routine initialization",
+        "evidence": "First own actual-app probe expected visible dashboard while routine fetch was held; it observed hidden dashboard and failed1/7. That refutes this particular hypothesis under the control and is retained, not relabelled as a product failure."
+      },
+      {
+        "hypothesis": "QaBrowser.reload can accept the old document in this transport",
+        "evidence": "Withdrawn after inspecting browser-cdp-target.mjs: Page.reload is wrapped with previousLoaderId change and readyState complete checks. Original trace shows context clear/frame navigation before subsequent Runtime.evaluate calls. No reproduction of an old-document reload bug was obtained."
+      }
+    ]
+  },
+  "primarySource": {
+    "title": "Firebase: Order and limit data with Cloud Firestore",
+    "url": "https://firebase.google.com/docs/firestore/query-data/order-limit-data",
+    "verifiedClaim": "Ordering by a field also excludes documents without that field.",
+    "scope": "Official documentation retrieved during this audit; query behavior used for the narrow independent CPU oracle, not a real-emulator or live execution claim."
+  },
+  "nextDiagnostic": [
+    "For the retained run, keep original source/artifacts and fixtures unchanged. Record read-only raw routine fields and a separate new-profile observation of day-select option IDs/value and Start disabled/visibility before any capture. This can complete the causal chain without a workout Save.",
+    "Correct the QA fixture source and add the compatibility regression, then renew frozen-head code/gate/CI reviews and execute a new full Windows/Ubuntu actual27. Earlier failed run remains failed; native/mock success is not a substitute.",
+    "Handle retained UUID fixtures only through a separately justified owned cleanup with proven safe drafts/identity/CAS as applicable. This report grants no backend mutation, reset, backfill or cleanup permission; do not overwrite them to turn the old run into PASS."
+  ],
+  "retainedHarnessFailure": {
+    "script": "createdAt-control-attempt1.test.js.txt",
+    "log": "createdAt-control-probe.txt",
+    "cause": "JSDOM lacks global structuredClone. Diagnostic switched only its JSON-compatible routine-data copy to JSON parse/stringify; original failure retained; source/fixtures/gates/backend unchanged."
+  },
+  "limits": [
+    "No current counterpart failure-audit findings/verdict read or searched.",
+    "No browser/profile/auth store/credential/backend access, source-product edit, GitHub/alert mutation or cleanup action performed. Only own untracked diagnostic copy and external evidence written; tracked H2 remains clean.",
+    "The seven-case control is CPU/JSDOM with SDK mocks and a narrow official query-semantics oracle; it is not actual27, emulator or Chrome acceptance.",
+    "All unchanged root19/16 CI successes remain historical validation of H2, not evidence that this actual27 passed. EDIT01..07 operational acceptance remains incomplete."
+  ],
+  "originalHashes": [
+    {
+      "role": "A",
+      "name": "result.json",
+      "path": "C:/tmp/gym-real-editor-b1257778-d757-465c-bd1c-59492ab124e9/A/result.json",
+      "bytes": 6025,
+      "sha256": "1a9ad7d99eee5ab3fb41e6b36f5e7fe6b3ce5db135d18a36b91725f8df7f7d04"
+    },
+    {
+      "role": "A",
+      "name": "trace.json",
+      "path": "C:/tmp/gym-real-editor-b1257778-d757-465c-bd1c-59492ab124e9/A/trace.json",
+      "bytes": 292606,
+      "sha256": "9f461a085164f3345e04ae1b29ed34673747bbe66d54cf25afe6c1a7b045fd18"
+    },
+    {
+      "role": "B",
+      "name": "result.json",
+      "path": "C:/tmp/gym-real-editor-b1257778-d757-465c-bd1c-59492ab124e9/B-artifact-extracted/role-B/result.json",
+      "bytes": 7776,
+      "sha256": "62b2b8b44d490e7719188699b4bc23881bf1118b5867de270e0f334ac096dacb"
+    },
+    {
+      "role": "B",
+      "name": "trace.json",
+      "path": "C:/tmp/gym-real-editor-b1257778-d757-465c-bd1c-59492ab124e9/B-artifact-extracted/role-B/trace.json",
+      "bytes": 199754,
+      "sha256": "8a41baa71469d74f1317520e2322d538a20bb71c81c17e95503fb89b55e19306"
+    }
+  ],
+  "evidence": [
+    {
+      "path": "C:/tmp/gym-editor-real27-failure-judge-a-b125/createdAt-control-attempt1.test.js.txt",
+      "bytes": 8700,
+      "sha256": "88b32ae788cf2cedcb1edbfd9316c09e319007e1772b5d4953d53af905d3593d"
+    },
+    {
+      "path": "C:/tmp/gym-editor-real27-failure-judge-a-b125/createdAt-control-probe.txt",
+      "bytes": 2456,
+      "sha256": "8c80b8c5a58a3a2a084d83e179a4ec7bad241bddeceada8c7f0e0620d875dc04"
+    },
+    {
+      "path": "C:/tmp/gym-editor-real27-failure-judge-a-b125/createdAt-control-probe2.txt",
+      "bytes": 1702,
+      "sha256": "6309a95908eb7f3429d9d2d1c3147c990d1caf8e70304790161cfbd273cf3220"
+    },
+    {
+      "path": "C:/tmp/gym-editor-real27-failure-judge-a-b125/createdAt-control-success.test.js.txt",
+      "bytes": 8722,
+      "sha256": "f4a3354e606b2ec906b86807d2fd348bd827c5628b648187bdf8cc1a8a7997b9"
+    },
+    {
+      "path": "C:/tmp/gym-editor-real27-failure-judge-a-b125/github-artifact.json",
+      "bytes": 773,
+      "sha256": "35e34a1bbe6247ecf832627b210f6b997cdadc30dcf8e805c4ba5774539c0750"
+    },
+    {
+      "path": "C:/tmp/gym-editor-real27-failure-judge-a-b125/github-workflow.json",
+      "bytes": 12298,
+      "sha256": "63cc6bab4e206788b8a8e193f822141c8479d0fb80c5e0ebdaba63664b6b07d9"
+    },
+    {
+      "path": "C:/tmp/gym-editor-real27-failure-judge-a-b125/originals/A/result.json",
+      "bytes": 6025,
+      "sha256": "1a9ad7d99eee5ab3fb41e6b36f5e7fe6b3ce5db135d18a36b91725f8df7f7d04"
+    },
+    {
+      "path": "C:/tmp/gym-editor-real27-failure-judge-a-b125/originals/A/trace.json",
+      "bytes": 292606,
+      "sha256": "9f461a085164f3345e04ae1b29ed34673747bbe66d54cf25afe6c1a7b045fd18"
+    },
+    {
+      "path": "C:/tmp/gym-editor-real27-failure-judge-a-b125/originals/B/result.json",
+      "bytes": 7776,
+      "sha256": "62b2b8b44d490e7719188699b4bc23881bf1118b5867de270e0f334ac096dacb"
+    },
+    {
+      "path": "C:/tmp/gym-editor-real27-failure-judge-a-b125/originals/B/trace.json",
+      "bytes": 199754,
+      "sha256": "8a41baa71469d74f1317520e2322d538a20bb71c81c17e95503fb89b55e19306"
+    },
+    {
+      "path": "C:/tmp/gym-editor-real27-failure-judge-a-b125/readiness-probe.txt",
+      "bytes": 2554,
+      "sha256": "87b91da8ac0a70d8a1ced6370f090c81c913a6ba973fb09a14f40923b41ee75e"
+    },
+    {
+      "path": "C:/tmp/gym-editor-real27-failure-judge-a-b125/rejected-login-timing-hypothesis.test.js.txt",
+      "bytes": 7907,
+      "sha256": "6c84c5957a2df92462cb1cafcf9a199c4f1e3e9508cb242ade6f103ebc0a5dee"
+    },
+    {
+      "path": "C:/tmp/gym-editor-real27-failure-judge-a-b125/seal.py",
+      "bytes": 11815,
+      "sha256": "047b0d19a47c3404c72ec361fcf950ae58be14624f2baf27741f21d1b7886e31"
+    }
+  ]
+}

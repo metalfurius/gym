@@ -1,0 +1,15 @@
+
+> my-workout-tracker@1.0.2 test
+> node --experimental-vm-modules node_modules/jest/bin/jest.js --runInBand tests/unit/saved-workout-attempt-fences.test.js tests/unit/saved-workout-repository.test.js tests/unit/saved-workout-service.test.js
+
+(node:6960) ExperimentalWarning: VM Modules is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+PASS tests/unit/saved-workout-service.test.js
+PASS tests/unit/saved-workout-attempt-fences.test.js
+PASS tests/unit/saved-workout-repository.test.js
+
+Test Suites: 3 passed, 3 total
+Tests:       26 passed, 26 total
+Snapshots:   0 total
+Time:        1.842 s
+Ran all test suites matching tests/unit/saved-workout-attempt-fences.test.js|tests/unit/saved-workout-repository.test.js|tests/unit/saved-workout-service.test.js.

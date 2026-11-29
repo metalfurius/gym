@@ -1,0 +1,307 @@
+{
+  "sourceSha": "25dee16855666ffad594e3b679ee84de5e9e93a4",
+  "scope": "Diagnostic only; fresh owned profile, actual SDK/backend, no fixture creation, no Start/Save/Delete, public selection only",
+  "startedAt": "2026-11-29T01:24:59.793Z",
+  "observations": [
+    {
+      "attempt": 0,
+      "beforeReload": {
+        "origin": 1795915501411,
+        "ready": "complete",
+        "dashboardVisible": true,
+        "selected": "",
+        "options": [
+          {
+            "value": "",
+            "disabled": false
+          },
+          {
+            "value": "",
+            "disabled": true
+          }
+        ],
+        "startDisabled": true,
+        "startRects": 1
+      },
+      "returned": {
+        "origin": 1795915503907.5,
+        "ready": "complete",
+        "dashboardVisible": true,
+        "selected": "",
+        "options": [
+          {
+            "value": "",
+            "disabled": false
+          },
+          {
+            "value": "",
+            "disabled": true
+          }
+        ],
+        "startDisabled": true,
+        "startRects": 1
+      },
+      "fieldError": null,
+      "afterField": {
+        "origin": 1795915503907.5,
+        "ready": "complete",
+        "dashboardVisible": true,
+        "selected": "",
+        "options": [
+          {
+            "value": "",
+            "disabled": false
+          },
+          {
+            "value": "",
+            "disabled": true
+          }
+        ],
+        "startDisabled": true,
+        "startRects": 1
+      },
+      "newDocument": {
+        "origin": 1795915503907.5,
+        "ready": "complete",
+        "dashboardVisible": true,
+        "selected": "",
+        "options": [
+          {
+            "value": "",
+            "disabled": false
+          },
+          {
+            "value": "",
+            "disabled": true
+          }
+        ],
+        "startDisabled": true,
+        "startRects": 1
+      },
+      "selectedAfterCurrentDocument": {
+        "origin": 1795915503907.5,
+        "ready": "complete",
+        "dashboardVisible": true,
+        "selected": "",
+        "options": [
+          {
+            "value": "",
+            "disabled": false
+          },
+          {
+            "value": "",
+            "disabled": true
+          }
+        ],
+        "startDisabled": true,
+        "startRects": 1
+      },
+      "returnedOldDocument": false,
+      "selectionLostAcrossReload": false
+    },
+    {
+      "attempt": 1,
+      "beforeReload": {
+        "origin": 1795915503907.5,
+        "ready": "complete",
+        "dashboardVisible": true,
+        "selected": "",
+        "options": [
+          {
+            "value": "",
+            "disabled": false
+          },
+          {
+            "value": "",
+            "disabled": true
+          }
+        ],
+        "startDisabled": true,
+        "startRects": 1
+      },
+      "returned": {
+        "origin": 1795915506049.7,
+        "ready": "complete",
+        "dashboardVisible": true,
+        "selected": "",
+        "options": [
+          {
+            "value": "",
+            "disabled": false
+          },
+          {
+            "value": "",
+            "disabled": true
+          }
+        ],
+        "startDisabled": true,
+        "startRects": 1
+      },
+      "fieldError": null,
+      "afterField": {
+        "origin": 1795915506049.7,
+        "ready": "complete",
+        "dashboardVisible": true,
+        "selected": "",
+        "options": [
+          {
+            "value": "",
+            "disabled": false
+          },
+          {
+            "value": "",
+            "disabled": true
+          }
+        ],
+        "startDisabled": true,
+        "startRects": 1
+      },
+      "newDocument": {
+        "origin": 1795915506049.7,
+        "ready": "complete",
+        "dashboardVisible": true,
+        "selected": "",
+        "options": [
+          {
+            "value": "",
+            "disabled": false
+          },
+          {
+            "value": "",
+            "disabled": true
+          }
+        ],
+        "startDisabled": true,
+        "startRects": 1
+      },
+      "selectedAfterCurrentDocument": {
+        "origin": 1795915506049.7,
+        "ready": "complete",
+        "dashboardVisible": true,
+        "selected": "",
+        "options": [
+          {
+            "value": "",
+            "disabled": false
+          },
+          {
+            "value": "",
+            "disabled": true
+          }
+        ],
+        "startDisabled": true,
+        "startRects": 1
+      },
+      "returnedOldDocument": false,
+      "selectionLostAcrossReload": false
+    },
+    {
+      "attempt": 2,
+      "beforeReload": {
+        "origin": 1795915506049.7,
+        "ready": "complete",
+        "dashboardVisible": true,
+        "selected": "",
+        "options": [
+          {
+            "value": "",
+            "disabled": false
+          },
+          {
+            "value": "",
+            "disabled": true
+          }
+        ],
+        "startDisabled": true,
+        "startRects": 1
+      },
+      "returned": {
+        "origin": 1795915507189,
+        "ready": "complete",
+        "dashboardVisible": true,
+        "selected": "",
+        "options": [
+          {
+            "value": "",
+            "disabled": false
+          },
+          {
+            "value": "",
+            "disabled": true
+          }
+        ],
+        "startDisabled": true,
+        "startRects": 1
+      },
+      "fieldError": null,
+      "afterField": {
+        "origin": 1795915507189,
+        "ready": "complete",
+        "dashboardVisible": true,
+        "selected": "",
+        "options": [
+          {
+            "value": "",
+            "disabled": false
+          },
+          {
+            "value": "",
+            "disabled": true
+          }
+        ],
+        "startDisabled": true,
+        "startRects": 1
+      },
+      "newDocument": {
+        "origin": 1795915507189,
+        "ready": "complete",
+        "dashboardVisible": true,
+        "selected": "",
+        "options": [
+          {
+            "value": "",
+            "disabled": false
+          },
+          {
+            "value": "",
+            "disabled": true
+          }
+        ],
+        "startDisabled": true,
+        "startRects": 1
+      },
+      "selectedAfterCurrentDocument": {
+        "origin": 1795915507189,
+        "ready": "complete",
+        "dashboardVisible": true,
+        "selected": "",
+        "options": [
+          {
+            "value": "",
+            "disabled": false
+          },
+          {
+            "value": "",
+            "disabled": true
+          }
+        ],
+        "startDisabled": true,
+        "startRects": 1
+      },
+      "returnedOldDocument": false,
+      "selectionLostAcrossReload": false
+    }
+  ],
+  "before": {
+    "sessionsHash": "d3222aa5df991d444664c6f6bfa4b05ee87a7286bfba14bb55ca6d710268d07f",
+    "counter": "70"
+  },
+  "after": {
+    "sessionsHash": "d3222aa5df991d444664c6f6bfa4b05ee87a7286bfba14bb55ca6d710268d07f",
+    "counter": "70"
+  },
+  "domainSessionsAndCounterUnchanged": true,
+  "status": "observed",
+  "cleanupErrors": [],
+  "completedAt": "2026-11-29T01:25:09.719Z"
+}

@@ -110,6 +110,26 @@ jobs:
       - name: Fail on skipped tests
         run: npm run test:no-skips
 
+      - name: Verify atomic saved edits, keyboard, offline reload and conflicts
+        timeout-minutes: 3
+        run: npm run test:e2e:saved-workout
+        env:
+          BROWSER_SMOKE_EVIDENCE_DIR: ${{ runner.temp }}/gym-saved-workout-smoke/positive
+
+      - name: Verify saved-edit runner rejects raw field loss
+        timeout-minutes: 3
+        run: node scripts/browser-saved-workout-smoke.mjs --verify-negative
+        env:
+          BROWSER_SMOKE_EVIDENCE_DIR: ${{ runner.temp }}/gym-saved-workout-smoke/negative-check
+
+      - name: Upload synthetic saved-workout evidence
+        if: always()
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: saved-workout-browser-${{ github.sha }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/gym-saved-workout-smoke
+          if-no-files-found: error
+
       - name: Run tests with permanent 70% coverage gate
         run: npm run test:coverage:gate
 

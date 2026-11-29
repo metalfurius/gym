@@ -1,0 +1,163 @@
+{
+  "head": "25dee16855666ffad594e3b679ee84de5e9e93a4",
+  "root19": true,
+  "rootRunnerTerminalExit": 0,
+  "required": [
+    {
+      "name": "CodeQL",
+      "state": "SUCCESS",
+      "head": "25dee16855666ffad594e3b679ee84de5e9e93a4",
+      "id": 141177260671
+    },
+    {
+      "name": "Browser / windows-2025 / upgrade-firefox",
+      "state": "SUCCESS",
+      "head": "25dee16855666ffad594e3b679ee84de5e9e93a4",
+      "id": 141176951537
+    },
+    {
+      "name": "Browser / ubuntu-24.04 / counting-chromium",
+      "state": "SUCCESS",
+      "head": "25dee16855666ffad594e3b679ee84de5e9e93a4",
+      "id": 141176951588
+    },
+    {
+      "name": "Prettier Format Check",
+      "state": "SUCCESS",
+      "head": "25dee16855666ffad594e3b679ee84de5e9e93a4",
+      "id": 141176950199
+    },
+    {
+      "name": "ESLint",
+      "state": "SUCCESS",
+      "head": "25dee16855666ffad594e3b679ee84de5e9e93a4",
+      "id": 141176950019
+    },
+    {
+      "name": "Check and Request Tests",
+      "state": "SUCCESS",
+      "head": "25dee16855666ffad594e3b679ee84de5e9e93a4",
+      "id": 141176950022
+    },
+    {
+      "name": "Run Tests",
+      "state": "SUCCESS",
+      "head": "25dee16855666ffad594e3b679ee84de5e9e93a4",
+      "id": 141176950177
+    },
+    {
+      "name": "Browser / windows-2025 / numeric-chromium",
+      "state": "SUCCESS",
+      "head": "25dee16855666ffad594e3b679ee84de5e9e93a4",
+      "id": 141176951581
+    },
+    {
+      "name": "Browser / ubuntu-24.04 / numeric-firefox",
+      "state": "SUCCESS",
+      "head": "25dee16855666ffad594e3b679ee84de5e9e93a4",
+      "id": 141176951395
+    },
+    {
+      "name": "Browser / ubuntu-24.04 / upgrade-firefox",
+      "state": "SUCCESS",
+      "head": "25dee16855666ffad594e3b679ee84de5e9e93a4",
+      "id": 141176951569
+    },
+    {
+      "name": "Firestore rules emulator",
+      "state": "SUCCESS",
+      "head": "25dee16855666ffad594e3b679ee84de5e9e93a4",
+      "id": 141176950305
+    },
+    {
+      "name": "Browser / ubuntu-24.04 / numeric-chromium",
+      "state": "SUCCESS",
+      "head": "25dee16855666ffad594e3b679ee84de5e9e93a4",
+      "id": 141176951562
+    },
+    {
+      "name": "Browser / windows-2025 / numeric-firefox",
+      "state": "SUCCESS",
+      "head": "25dee16855666ffad594e3b679ee84de5e9e93a4",
+      "id": 141176951565
+    },
+    {
+      "name": "Browser / windows-2025 / counting-chromium",
+      "state": "SUCCESS",
+      "head": "25dee16855666ffad594e3b679ee84de5e9e93a4",
+      "id": 141176951570
+    },
+    {
+      "name": "Auto-label PR",
+      "state": "SUCCESS",
+      "head": "25dee16855666ffad594e3b679ee84de5e9e93a4",
+      "id": 141176949920
+    },
+    {
+      "name": "Analyze (javascript)",
+      "state": "SUCCESS",
+      "head": "25dee16855666ffad594e3b679ee84de5e9e93a4",
+      "id": 141176949834
+    }
+  ],
+  "codeql": {
+    "head": "25dee16855666ffad594e3b679ee84de5e9e93a4",
+    "base": "1b2213f3cd00a6784d4d11c2c0d87eb6a0e50664",
+    "analysis": 2270014040,
+    "analyzedMerge": "b1a4f0641ea5c80f9a8ad60163b564c83d72971a",
+    "tree": "e2c0a1e8058dd9c7cf1ea5835251fc901a227053",
+    "parents": [
+      "1b2213f3cd00a6784d4d11c2c0d87eb6a0e50664",
+      "25dee16855666ffad594e3b679ee84de5e9e93a4"
+    ],
+    "error": "",
+    "results": 0,
+    "openPrAlerts": 0,
+    "alerts56through61": [
+      {
+        "number": 56,
+        "prStates": [
+          "fixed"
+        ],
+        "dismissedAt": null
+      },
+      {
+        "number": 57,
+        "prStates": [
+          "fixed"
+        ],
+        "dismissedAt": null
+      },
+      {
+        "number": 58,
+        "prStates": [
+          "fixed"
+        ],
+        "dismissedAt": null
+      },
+      {
+        "number": 59,
+        "prStates": [
+          "fixed"
+        ],
+        "dismissedAt": null
+      },
+      {
+        "number": 60,
+        "prStates": [
+          "fixed"
+        ],
+        "dismissedAt": null
+      },
+      {
+        "number": 61,
+        "prStates": [
+          "fixed"
+        ],
+        "dismissedAt": null
+      }
+    ],
+    "status": "passed"
+  },
+  "status": "gates-ready-awaiting-both-code-audits"
+}

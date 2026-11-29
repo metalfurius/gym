@@ -1,0 +1,1 @@
+{"status":"passed","output":"C:\\tmp\\gym-root-objective6-final-25dee16\\editor-driver-positive","error":null,"cleanupErrors":[]}

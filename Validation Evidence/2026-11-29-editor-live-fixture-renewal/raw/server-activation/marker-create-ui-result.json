@@ -1,0 +1,29 @@
+{
+  "id": 62,
+  "result": {
+    "result": {
+      "type": "object",
+      "value": {
+        "operation": "Approved create-only Add a document UI",
+        "startedAt": "2026-11-29T01:12:15.687Z",
+        "actual": {
+          "documentId": "saved_edit_protocol",
+          "fields": [
+            {
+              "name": "epoch",
+              "type": "string",
+              "value": "gym-saved-edit-v1"
+            },
+            {
+              "name": "version",
+              "type": "int64",
+              "value": "1"
+            }
+          ]
+        },
+        "saveClicked": true
+      }
+    }
+  },
+  "sessionId": "D351C93F1B7211F108BB8E0505189139"
+}

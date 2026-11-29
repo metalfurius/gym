@@ -1,0 +1,5 @@
+
+> my-workout-tracker@1.0.2 test:e2e:saved-workout
+> node scripts/browser-saved-workout-smoke.mjs
+
+[saved-workout-browser] passed; artifacts: C:\tmp\gym-root-objective6-final-25dee16\editor-positive

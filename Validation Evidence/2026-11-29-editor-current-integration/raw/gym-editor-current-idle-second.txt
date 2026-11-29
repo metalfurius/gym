@@ -1,0 +1,17 @@
+
+> my-workout-tracker@1.0.2 test
+> node --experimental-vm-modules node_modules/jest/bin/jest.js --runInBand tests/integration/app-saved-workout-editing.test.js
+
+(node:21844) ExperimentalWarning: VM Modules is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+PASS tests/integration/app-saved-workout-editing.test.js
+  saved editor integrated into the actual application
+    √ saves permitted values atomically from history and refreshes detail without changing counts, dates or raw variants (78 ms)
+    √ repairs an evicted durable Hub snapshot after a certified edit rejection while retaining the exact edit for replay (79 ms)
+    √ shows an owned durable offline overlay and exposes a deleted draft independently of persisted history (148 ms)
+
+Test Suites: 1 passed, 1 total
+Tests:       3 passed, 3 total
+Snapshots:   0 total
+Time:        1.828 s, estimated 6 s
+Ran all test suites matching tests/integration/app-saved-workout-editing.test.js.

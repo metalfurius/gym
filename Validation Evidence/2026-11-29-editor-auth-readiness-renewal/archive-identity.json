@@ -1,0 +1,9 @@
+{
+  "file": "originals.zip",
+  "bytes": 242288,
+  "sha256": "b300d0e52f4273d1147e058046bcb0cf10323b9719fd468212a9e2cacb36cd06",
+  "verifiedEntries": 109,
+  "uncompressedBytes": 2229964.0,
+  "allOriginalBytesMatched": true,
+  "status": "passed"
+}

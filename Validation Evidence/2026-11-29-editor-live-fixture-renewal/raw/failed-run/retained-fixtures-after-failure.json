@@ -1,0 +1,791 @@
+{
+  "sourceSha": "25dee16855666ffad594e3b679ee84de5e9e93a4",
+  "runId": "b1257778-d757-465c-bd1c-59492ab124e9",
+  "observedAt": "2026-11-29T01:21:45.144Z",
+  "readOnly": true,
+  "sessions": [
+    {
+      "name": "projects/gymm-178fb/databases/(default)/documents/users/6WE3vNHVpcSE6vPeku9xowLmrXm2/sesiones_entrenamiento/codex-live-editor-b1257778-d757-465c-bd1c-59492ab124e9-deleted",
+      "fields": {
+        "ejercicios": {
+          "arrayValue": {
+            "values": [
+              {
+                "mapValue": {
+                  "fields": {
+                    "duracion": {
+                      "stringValue": "legacy 5 km"
+                    },
+                    "executionMode": {
+                      "stringValue": "two_hand"
+                    },
+                    "loadType": {
+                      "stringValue": " BODYWEIGHT "
+                    },
+                    "name": {
+                      "stringValue": "QA Invalid Body b1257778-d757-465c-bd1c-59492ab124e9"
+                    },
+                    "notasEjercicio": {
+                      "stringValue": "Original exercise"
+                    },
+                    "objetivoDuracion": {
+                      "stringValue": "3 min goal"
+                    },
+                    "sets": {
+                      "arrayValue": {
+                        "values": [
+                          {
+                            "mapValue": {
+                              "fields": {
+                                "peso": {
+                                  "doubleValue": "5"
+                                },
+                                "pesoTotal": {
+                                  "doubleValue": "77.5"
+                                },
+                                "repeticiones": {
+                                  "integerValue": "8"
+                                },
+                                "reps": {
+                                  "integerValue": "8"
+                                },
+                                "tiempoDescanso": {
+                                  "stringValue": "01:30"
+                                },
+                                "totalWeight": {
+                                  "doubleValue": "77.5"
+                                },
+                                "total_load": {
+                                  "doubleValue": "77.5"
+                                },
+                                "unknown": {
+                                  "stringValue": "set unknown"
+                                },
+                                "weight": {
+                                  "doubleValue": "5"
+                                }
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "tipoCarga": {
+                      "nullValue": null
+                    },
+                    "type": {
+                      "stringValue": "strength"
+                    },
+                    "unknown": {
+                      "integerValue": "9007199254740993"
+                    }
+                  }
+                }
+              },
+              {
+                "mapValue": {
+                  "fields": {
+                    "duration": {
+                      "stringValue": "legacy distance"
+                    },
+                    "name": {
+                      "stringValue": "QA Run b1257778-d757-465c-bd1c-59492ab124e9"
+                    },
+                    "objetivoDuracion": {
+                      "stringValue": "20 min goal"
+                    },
+                    "type": {
+                      "stringValue": "cardio"
+                    },
+                    "unknown": {
+                      "stringValue": "untouched cardio"
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "fecha": {
+          "timestampValue": "2027-01-01T12:00:01.123456Z"
+        },
+        "nombreEntrenamiento": {
+          "stringValue": "Codex Editor QA b1257778-d757-465c-bd1c-59492ab124e9 0"
+        },
+        "notas": {
+          "stringValue": "Original · ES/EN"
+        },
+        "pesoUsuario": {
+          "stringValue": "legacy-invalid"
+        },
+        "qaEditorRun": {
+          "stringValue": "b1257778-d757-465c-bd1c-59492ab124e9"
+        },
+        "routineId": {
+          "stringValue": "codex-live-editor-b1257778-d757-465c-bd1c-59492ab124e9-body"
+        },
+        "sessionId": {
+          "stringValue": "codex-live-editor-b1257778-d757-465c-bd1c-59492ab124e9-deleted"
+        },
+        "unknown": {
+          "mapValue": {
+            "fields": {
+              "bytes": {
+                "bytesValue": "AAE="
+              },
+              "int64": {
+                "integerValue": "9223372036854775807"
+              },
+              "mapAlias": {
+                "mapValue": {
+                  "fields": {
+                    "original": {
+                      "stringValue": "Do not rename · ñ"
+                    }
+                  }
+                }
+              },
+              "nan": {
+                "doubleValue": "NaN"
+              },
+              "negativeInfinity": {
+                "doubleValue": "-Infinity"
+              },
+              "negativeZero": {
+                "doubleValue": "-0"
+              },
+              "positiveInfinity": {
+                "doubleValue": "Infinity"
+              },
+              "reference": {
+                "referenceValue": "projects/gymm-178fb/databases/(default)/documents/users/6WE3vNHVpcSE6vPeku9xowLmrXm2/qa_editor_runs/b1257778-d757-465c-bd1c-59492ab124e9"
+              },
+              "timestamp": {
+                "timestampValue": "2027-01-01T12:00:01.123456Z"
+              }
+            }
+          }
+        },
+        "userId": {
+          "stringValue": "6WE3vNHVpcSE6vPeku9xowLmrXm2"
+        }
+      },
+      "updateTime": "2026-11-29T01:15:39.158494Z",
+      "createTime": "2026-11-29T01:15:39.158494Z"
+    },
+    {
+      "name": "projects/gymm-178fb/databases/(default)/documents/users/6WE3vNHVpcSE6vPeku9xowLmrXm2/sesiones_entrenamiento/codex-live-editor-b1257778-d757-465c-bd1c-59492ab124e9-legacy-0",
+      "fields": {
+        "ejercicios": {
+          "arrayValue": {
+            "values": [
+              {
+                "mapValue": {
+                  "fields": {
+                    "duracion": {
+                      "stringValue": "legacy 5 km"
+                    },
+                    "executionMode": {
+                      "stringValue": "two_hand"
+                    },
+                    "load_type": {
+                      "stringValue": " BODYWEIGHT "
+                    },
+                    "name": {
+                      "stringValue": "QA Editor Pull b1257778-d757-465c-bd1c-59492ab124e9"
+                    },
+                    "notasEjercicio": {
+                      "stringValue": "Original exercise"
+                    },
+                    "objetivoDuracion": {
+                      "stringValue": "3 min goal"
+                    },
+                    "sets": {
+                      "arrayValue": {
+                        "values": [
+                          {
+                            "mapValue": {
+                              "fields": {
+                                "peso": {
+                                  "doubleValue": "1"
+                                },
+                                "pesoTotal": {
+                                  "doubleValue": "73.5"
+                                },
+                                "repeticiones": {
+                                  "integerValue": "8"
+                                },
+                                "reps": {
+                                  "integerValue": "8"
+                                },
+                                "tiempoDescanso": {
+                                  "stringValue": "01:30"
+                                },
+                                "totalWeight": {
+                                  "doubleValue": "73.5"
+                                },
+                                "total_load": {
+                                  "doubleValue": "73.5"
+                                },
+                                "unknown": {
+                                  "stringValue": "set unknown"
+                                },
+                                "weight": {
+                                  "doubleValue": "1"
+                                }
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "type": {
+                      "stringValue": "strength"
+                    },
+                    "unknown": {
+                      "integerValue": "9007199254740993"
+                    }
+                  }
+                }
+              },
+              {
+                "mapValue": {
+                  "fields": {
+                    "duration": {
+                      "stringValue": "legacy distance"
+                    },
+                    "name": {
+                      "stringValue": "QA Run b1257778-d757-465c-bd1c-59492ab124e9"
+                    },
+                    "objetivoDuracion": {
+                      "stringValue": "20 min goal"
+                    },
+                    "type": {
+                      "stringValue": "cardio"
+                    },
+                    "unknown": {
+                      "stringValue": "untouched cardio"
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "fecha": {
+          "timestampValue": "2027-01-01T12:00:02.123456Z"
+        },
+        "nombreEntrenamiento": {
+          "stringValue": "Codex Editor QA b1257778-d757-465c-bd1c-59492ab124e9 1"
+        },
+        "notas": {
+          "stringValue": "Original · ES/EN"
+        },
+        "pesoUsuario": {
+          "doubleValue": "72.5"
+        },
+        "qaEditorRun": {
+          "stringValue": "b1257778-d757-465c-bd1c-59492ab124e9"
+        },
+        "routineId": {
+          "stringValue": "codex-live-editor-b1257778-d757-465c-bd1c-59492ab124e9-body"
+        },
+        "sessionId": {
+          "stringValue": "codex-live-editor-b1257778-d757-465c-bd1c-59492ab124e9-legacy-0"
+        },
+        "unknown": {
+          "mapValue": {
+            "fields": {
+              "bytes": {
+                "bytesValue": "AAE="
+              },
+              "int64": {
+                "integerValue": "9223372036854775807"
+              },
+              "mapAlias": {
+                "mapValue": {
+                  "fields": {
+                    "original": {
+                      "stringValue": "Do not rename · ñ"
+                    }
+                  }
+                }
+              },
+              "nan": {
+                "doubleValue": "NaN"
+              },
+              "negativeInfinity": {
+                "doubleValue": "-Infinity"
+              },
+              "negativeZero": {
+                "doubleValue": "-0"
+              },
+              "positiveInfinity": {
+                "doubleValue": "Infinity"
+              },
+              "reference": {
+                "referenceValue": "projects/gymm-178fb/databases/(default)/documents/users/6WE3vNHVpcSE6vPeku9xowLmrXm2/qa_editor_runs/b1257778-d757-465c-bd1c-59492ab124e9"
+              },
+              "timestamp": {
+                "timestampValue": "2027-01-01T12:00:02.123456Z"
+              }
+            }
+          }
+        },
+        "userId": {
+          "stringValue": "6WE3vNHVpcSE6vPeku9xowLmrXm2"
+        }
+      },
+      "updateTime": "2026-11-29T01:15:39.447855Z",
+      "createTime": "2026-11-29T01:15:39.447855Z"
+    },
+    {
+      "name": "projects/gymm-178fb/databases/(default)/documents/users/6WE3vNHVpcSE6vPeku9xowLmrXm2/sesiones_entrenamiento/codex-live-editor-b1257778-d757-465c-bd1c-59492ab124e9-legacy-1",
+      "fields": {
+        "ejercicios": {
+          "arrayValue": {
+            "values": [
+              {
+                "mapValue": {
+                  "fields": {
+                    "duracion": {
+                      "stringValue": "legacy 5 km"
+                    },
+                    "executionMode": {
+                      "stringValue": "two_hand"
+                    },
+                    "loadType": {
+                      "stringValue": " BODYWEIGHT "
+                    },
+                    "name": {
+                      "stringValue": "QA Editor Pull b1257778-d757-465c-bd1c-59492ab124e9"
+                    },
+                    "notasEjercicio": {
+                      "stringValue": "Original exercise"
+                    },
+                    "objetivoDuracion": {
+                      "stringValue": "3 min goal"
+                    },
+                    "sets": {
+                      "arrayValue": {
+                        "values": [
+                          {
+                            "mapValue": {
+                              "fields": {
+                                "peso": {
+                                  "doubleValue": "3"
+                                },
+                                "pesoTotal": {
+                                  "doubleValue": "75.5"
+                                },
+                                "repeticiones": {
+                                  "integerValue": "8"
+                                },
+                                "reps": {
+                                  "integerValue": "8"
+                                },
+                                "tiempoDescanso": {
+                                  "stringValue": "01:30"
+                                },
+                                "totalWeight": {
+                                  "doubleValue": "75.5"
+                                },
+                                "total_load": {
+                                  "doubleValue": "75.5"
+                                },
+                                "unknown": {
+                                  "stringValue": "set unknown"
+                                },
+                                "weight": {
+                                  "doubleValue": "3"
+                                }
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "tipoCarga": {
+                      "nullValue": null
+                    },
+                    "type": {
+                      "stringValue": "strength"
+                    },
+                    "unknown": {
+                      "integerValue": "9007199254740993"
+                    }
+                  }
+                }
+              },
+              {
+                "mapValue": {
+                  "fields": {
+                    "duration": {
+                      "stringValue": "legacy distance"
+                    },
+                    "name": {
+                      "stringValue": "QA Run b1257778-d757-465c-bd1c-59492ab124e9"
+                    },
+                    "objetivoDuracion": {
+                      "stringValue": "20 min goal"
+                    },
+                    "type": {
+                      "stringValue": "cardio"
+                    },
+                    "unknown": {
+                      "stringValue": "untouched cardio"
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "fecha": {
+          "timestampValue": "2027-01-01T12:00:03.123456Z"
+        },
+        "nombreEntrenamiento": {
+          "stringValue": "Codex Editor QA b1257778-d757-465c-bd1c-59492ab124e9 2"
+        },
+        "notas": {
+          "stringValue": "Original · ES/EN"
+        },
+        "pesoUsuario": {
+          "doubleValue": "72.5"
+        },
+        "qaEditorRun": {
+          "stringValue": "b1257778-d757-465c-bd1c-59492ab124e9"
+        },
+        "routineId": {
+          "stringValue": "codex-live-editor-b1257778-d757-465c-bd1c-59492ab124e9-body"
+        },
+        "sessionId": {
+          "stringValue": "codex-live-editor-b1257778-d757-465c-bd1c-59492ab124e9-legacy-1"
+        },
+        "unknown": {
+          "mapValue": {
+            "fields": {
+              "bytes": {
+                "bytesValue": "AAE="
+              },
+              "int64": {
+                "integerValue": "9223372036854775807"
+              },
+              "mapAlias": {
+                "mapValue": {
+                  "fields": {
+                    "original": {
+                      "stringValue": "Do not rename · ñ"
+                    }
+                  }
+                }
+              },
+              "nan": {
+                "doubleValue": "NaN"
+              },
+              "negativeInfinity": {
+                "doubleValue": "-Infinity"
+              },
+              "negativeZero": {
+                "doubleValue": "-0"
+              },
+              "positiveInfinity": {
+                "doubleValue": "Infinity"
+              },
+              "reference": {
+                "referenceValue": "projects/gymm-178fb/databases/(default)/documents/users/6WE3vNHVpcSE6vPeku9xowLmrXm2/qa_editor_runs/b1257778-d757-465c-bd1c-59492ab124e9"
+              },
+              "timestamp": {
+                "timestampValue": "2027-01-01T12:00:03.123456Z"
+              }
+            }
+          }
+        },
+        "userId": {
+          "stringValue": "6WE3vNHVpcSE6vPeku9xowLmrXm2"
+        }
+      },
+      "updateTime": "2026-11-29T01:15:39.736253Z",
+      "createTime": "2026-11-29T01:15:39.736253Z"
+    },
+    {
+      "name": "projects/gymm-178fb/databases/(default)/documents/users/6WE3vNHVpcSE6vPeku9xowLmrXm2/sesiones_entrenamiento/codex-live-editor-b1257778-d757-465c-bd1c-59492ab124e9-legacy-2",
+      "fields": {
+        "ejercicios": {
+          "arrayValue": {
+            "values": [
+              {
+                "mapValue": {
+                  "fields": {
+                    "duracion": {
+                      "stringValue": "legacy 5 km"
+                    },
+                    "executionMode": {
+                      "stringValue": "two_hand"
+                    },
+                    "load_type": {
+                      "stringValue": " BODYWEIGHT "
+                    },
+                    "name": {
+                      "stringValue": "QA Editor Pull b1257778-d757-465c-bd1c-59492ab124e9"
+                    },
+                    "notasEjercicio": {
+                      "stringValue": "Original exercise"
+                    },
+                    "objetivoDuracion": {
+                      "stringValue": "3 min goal"
+                    },
+                    "sets": {
+                      "arrayValue": {
+                        "values": [
+                          {
+                            "mapValue": {
+                              "fields": {
+                                "peso": {
+                                  "doubleValue": "5"
+                                },
+                                "pesoTotal": {
+                                  "doubleValue": "77.5"
+                                },
+                                "repeticiones": {
+                                  "integerValue": "8"
+                                },
+                                "reps": {
+                                  "integerValue": "8"
+                                },
+                                "tiempoDescanso": {
+                                  "stringValue": "01:30"
+                                },
+                                "totalWeight": {
+                                  "doubleValue": "77.5"
+                                },
+                                "total_load": {
+                                  "doubleValue": "77.5"
+                                },
+                                "unknown": {
+                                  "stringValue": "set unknown"
+                                },
+                                "weight": {
+                                  "doubleValue": "5"
+                                }
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "type": {
+                      "stringValue": "strength"
+                    },
+                    "unknown": {
+                      "integerValue": "9007199254740993"
+                    }
+                  }
+                }
+              },
+              {
+                "mapValue": {
+                  "fields": {
+                    "duration": {
+                      "stringValue": "legacy distance"
+                    },
+                    "name": {
+                      "stringValue": "QA Run b1257778-d757-465c-bd1c-59492ab124e9"
+                    },
+                    "objetivoDuracion": {
+                      "stringValue": "20 min goal"
+                    },
+                    "type": {
+                      "stringValue": "cardio"
+                    },
+                    "unknown": {
+                      "stringValue": "untouched cardio"
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "fecha": {
+          "timestampValue": "2027-01-01T12:00:04.123456Z"
+        },
+        "nombreEntrenamiento": {
+          "stringValue": "Codex Editor QA b1257778-d757-465c-bd1c-59492ab124e9 3"
+        },
+        "notas": {
+          "stringValue": "Original · ES/EN"
+        },
+        "pesoUsuario": {
+          "doubleValue": "72.5"
+        },
+        "qaEditorRun": {
+          "stringValue": "b1257778-d757-465c-bd1c-59492ab124e9"
+        },
+        "routineId": {
+          "stringValue": "codex-live-editor-b1257778-d757-465c-bd1c-59492ab124e9-body"
+        },
+        "sessionId": {
+          "stringValue": "codex-live-editor-b1257778-d757-465c-bd1c-59492ab124e9-legacy-2"
+        },
+        "unknown": {
+          "mapValue": {
+            "fields": {
+              "bytes": {
+                "bytesValue": "AAE="
+              },
+              "int64": {
+                "integerValue": "9223372036854775807"
+              },
+              "mapAlias": {
+                "mapValue": {
+                  "fields": {
+                    "original": {
+                      "stringValue": "Do not rename · ñ"
+                    }
+                  }
+                }
+              },
+              "nan": {
+                "doubleValue": "NaN"
+              },
+              "negativeInfinity": {
+                "doubleValue": "-Infinity"
+              },
+              "negativeZero": {
+                "doubleValue": "-0"
+              },
+              "positiveInfinity": {
+                "doubleValue": "Infinity"
+              },
+              "reference": {
+                "referenceValue": "projects/gymm-178fb/databases/(default)/documents/users/6WE3vNHVpcSE6vPeku9xowLmrXm2/qa_editor_runs/b1257778-d757-465c-bd1c-59492ab124e9"
+              },
+              "timestamp": {
+                "timestampValue": "2027-01-01T12:00:04.123456Z"
+              }
+            }
+          }
+        },
+        "userId": {
+          "stringValue": "6WE3vNHVpcSE6vPeku9xowLmrXm2"
+        }
+      },
+      "updateTime": "2026-11-29T01:15:40.001310Z",
+      "createTime": "2026-11-29T01:15:40.001310Z"
+    }
+  ],
+  "counter": {
+    "name": "projects/gymm-178fb/databases/(default)/documents/users/6WE3vNHVpcSE6vPeku9xowLmrXm2/app_data/session_revision",
+    "fields": {
+      "lastSessionId": {
+        "stringValue": "codex-live-editor-b1257778-d757-465c-bd1c-59492ab124e9-legacy-2"
+      },
+      "revision": {
+        "integerValue": "70"
+      }
+    },
+    "updateTime": "2026-11-29T01:15:40.001310Z",
+    "createTime": "2026-11-27T16:26:30.887509Z"
+  },
+  "routines": [
+    {
+      "id": "codex-live-editor-b1257778-d757-465c-bd1c-59492ab124e9",
+      "document": {
+        "name": "projects/gymm-178fb/databases/(default)/documents/users/6WE3vNHVpcSE6vPeku9xowLmrXm2/routines/codex-live-editor-b1257778-d757-465c-bd1c-59492ab124e9",
+        "fields": {
+          "exercises": {
+            "arrayValue": {
+              "values": [
+                {
+                  "mapValue": {
+                    "fields": {
+                      "executionMode": {
+                        "stringValue": "two_hand"
+                      },
+                      "loadType": {
+                        "stringValue": "external"
+                      },
+                      "name": {
+                        "stringValue": "QA Editor Press b1257778-d757-465c-bd1c-59492ab124e9"
+                      },
+                      "reps": {
+                        "stringValue": "8"
+                      },
+                      "rest": {
+                        "stringValue": "00:30"
+                      },
+                      "sets": {
+                        "integerValue": "1"
+                      },
+                      "type": {
+                        "stringValue": "strength"
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          "name": {
+            "stringValue": "Codex Editor QA b1257778-d757-465c-bd1c-59492ab124e9"
+          },
+          "qaEditorRun": {
+            "stringValue": "b1257778-d757-465c-bd1c-59492ab124e9"
+          }
+        },
+        "updateTime": "2026-11-29T01:15:38.956165Z",
+        "createTime": "2026-11-29T01:15:38.956165Z"
+      }
+    },
+    {
+      "id": "codex-live-editor-b1257778-d757-465c-bd1c-59492ab124e9-body",
+      "document": {
+        "name": "projects/gymm-178fb/databases/(default)/documents/users/6WE3vNHVpcSE6vPeku9xowLmrXm2/routines/codex-live-editor-b1257778-d757-465c-bd1c-59492ab124e9-body",
+        "fields": {
+          "exercises": {
+            "arrayValue": {
+              "values": [
+                {
+                  "mapValue": {
+                    "fields": {
+                      "executionMode": {
+                        "stringValue": "two_hand"
+                      },
+                      "loadType": {
+                        "stringValue": "bodyweight"
+                      },
+                      "name": {
+                        "stringValue": "QA Editor Pull b1257778-d757-465c-bd1c-59492ab124e9"
+                      },
+                      "reps": {
+                        "stringValue": "8"
+                      },
+                      "rest": {
+                        "stringValue": "00:30"
+                      },
+                      "sets": {
+                        "integerValue": "1"
+                      },
+                      "type": {
+                        "stringValue": "strength"
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          "name": {
+            "stringValue": "Codex Editor Body b1257778-d757-465c-bd1c-59492ab124e9"
+          },
+          "qaEditorRun": {
+            "stringValue": "b1257778-d757-465c-bd1c-59492ab124e9"
+          }
+        },
+        "updateTime": "2026-11-29T01:15:39.019212Z",
+        "createTime": "2026-11-29T01:15:39.019212Z"
+      }
+    }
+  ]
+}

@@ -1,0 +1,536 @@
+{
+  "schemaVersion": 1,
+  "createdAt": "2026-11-28T18:25:40.262Z",
+  "scope": "Evidence-only log packaging; no new tests, product changes, services or live Firebase run",
+  "extendsCommit": "585552e5a32b6516adbf2afc7d05dadeaffd0c20",
+  "originalEvidence": {
+    "path": "Validation Evidence/2026-11-28-live-editor-qa-authoring/evidence.json",
+    "gitBlobSha256": "05fb5533609be843bc351ba8ef2a14563f5cc6f858f2c0df3d20706b1e92ad62",
+    "preserved": true,
+    "logReferences": 11
+  },
+  "sourceFingerprint": "3ecf64fe6ca25fc04307a1760ede75583709a16687d4078e8fa5ff58f66c3cf2",
+  "sourceFilesPreserved": 12,
+  "canonicalization": "Log copies only: strict UTF-8; remove leading UTF-8 BOM when present; CRLF/lone CR to LF; remove terminal spaces/tabs per line; remove redundant EOF blank lines while retaining an existing single final newline. Preserve messages, table values, leading indentation, interior line breaks and ANSI sequences; do not append a missing final newline.",
+  "inputsPreservedUnmodified": true,
+  "referencedRawLogs": 11,
+  "supplementaryPostCommitLogs": 5,
+  "canonicalLogs": 16,
+  "entries": [
+    {
+      "raw": {
+        "path": "tmp-editor-allocator-canonical-focused.log",
+        "sha256": "f34e9d6c7ff9ea2d48fd5bb0a461466e585bf6e59176159b12aa046dd9dd4f04",
+        "bytes": 4980,
+        "originalEvidenceHashMatched": true,
+        "preservedUnmodified": true
+      },
+      "canonical": {
+        "path": "Validation Evidence/2026-11-28-live-editor-qa-authoring/logs/tmp-editor-allocator-canonical-focused.txt",
+        "sha256": "828f0e9f244b4a8cc7552a6b15e518c3f8ad506874d0b20b182472cabf16ca16",
+        "bytes": 4921
+      },
+      "transformation": {
+        "encoding": "strict UTF-8",
+        "removedLeadingUtf8Bom": false,
+        "crlfToLf": 59,
+        "loneCrToLf": 0,
+        "terminalPaddingLines": 0,
+        "terminalPaddingBytesRemoved": 0,
+        "redundantEofBlankLinesRemoved": 0,
+        "otherContentChanges": false
+      },
+      "stage": "authoring-WIP-reference",
+      "validatedSourceSha": null,
+      "recordedExit": 0
+    },
+    {
+      "raw": {
+        "path": "tmp-editor-final-full-coverage.log",
+        "sha256": "6aa1edb1656758e9d8250b086f439a7e6395fce1fee7d37a43f29e43432cf801",
+        "bytes": 49429,
+        "originalEvidenceHashMatched": true,
+        "preservedUnmodified": true
+      },
+      "canonical": {
+        "path": "Validation Evidence/2026-11-28-live-editor-qa-authoring/logs/tmp-editor-final-full-coverage.txt",
+        "sha256": "998efe2a2ef5d6339b224147a5dfe099f8e7fb47507729fb36321852859693ec",
+        "bytes": 14206
+      },
+      "transformation": {
+        "encoding": "strict UTF-8",
+        "removedLeadingUtf8Bom": false,
+        "crlfToLf": 190,
+        "loneCrToLf": 0,
+        "terminalPaddingLines": 69,
+        "terminalPaddingBytesRemoved": 35033,
+        "redundantEofBlankLinesRemoved": 0,
+        "otherContentChanges": false
+      },
+      "stage": "authoring-WIP-reference",
+      "validatedSourceSha": null,
+      "recordedExit": 0
+    },
+    {
+      "raw": {
+        "path": "tmp-editor-final-lint.log",
+        "sha256": "5781e5bca89dc89ce4b92a561b8b0927d60d96fd4835698e0ae2a9ceece520a3",
+        "bytes": 74,
+        "originalEvidenceHashMatched": true,
+        "preservedUnmodified": true
+      },
+      "canonical": {
+        "path": "Validation Evidence/2026-11-28-live-editor-qa-authoring/logs/tmp-editor-final-lint.txt",
+        "sha256": "c6b3446a873ec29d25179c417bf533683d776b14fa87ff68b770bcfa3112a94b",
+        "bytes": 69
+      },
+      "transformation": {
+        "encoding": "strict UTF-8",
+        "removedLeadingUtf8Bom": false,
+        "crlfToLf": 4,
+        "loneCrToLf": 0,
+        "terminalPaddingLines": 0,
+        "terminalPaddingBytesRemoved": 0,
+        "redundantEofBlankLinesRemoved": 1,
+        "otherContentChanges": false
+      },
+      "stage": "authoring-WIP-reference",
+      "validatedSourceSha": null,
+      "recordedExit": 0
+    },
+    {
+      "raw": {
+        "path": "tmp-editor-final-no-skips.log",
+        "sha256": "3d452cda51f3972563c3dd5162880aa7bf9666413deda8b62753e675bb2e9706",
+        "bytes": 131,
+        "originalEvidenceHashMatched": true,
+        "preservedUnmodified": true
+      },
+      "canonical": {
+        "path": "Validation Evidence/2026-11-28-live-editor-qa-authoring/logs/tmp-editor-final-no-skips.txt",
+        "sha256": "ad3610f3461b3abebdd85bd73539540a508f4d493db8a966eb9391445d8c897b",
+        "bytes": 126
+      },
+      "transformation": {
+        "encoding": "strict UTF-8",
+        "removedLeadingUtf8Bom": false,
+        "crlfToLf": 5,
+        "loneCrToLf": 0,
+        "terminalPaddingLines": 0,
+        "terminalPaddingBytesRemoved": 0,
+        "redundantEofBlankLinesRemoved": 0,
+        "otherContentChanges": false
+      },
+      "stage": "authoring-WIP-reference",
+      "validatedSourceSha": null,
+      "recordedExit": 0
+    },
+    {
+      "raw": {
+        "path": "tmp-editor-final-release.log",
+        "sha256": "33cbc0510c64b395a6db4a0af97e84cb6b2248dcdc08abb6aa4d8448c7918f11",
+        "bytes": 217,
+        "originalEvidenceHashMatched": true,
+        "preservedUnmodified": true
+      },
+      "canonical": {
+        "path": "Validation Evidence/2026-11-28-live-editor-qa-authoring/logs/tmp-editor-final-release.txt",
+        "sha256": "3f9c3b1a4e621353409ca69cdf055666b6df53e7a1d02f7366a0bb8ec3679380",
+        "bytes": 211
+      },
+      "transformation": {
+        "encoding": "strict UTF-8",
+        "removedLeadingUtf8Bom": false,
+        "crlfToLf": 6,
+        "loneCrToLf": 0,
+        "terminalPaddingLines": 0,
+        "terminalPaddingBytesRemoved": 0,
+        "redundantEofBlankLinesRemoved": 0,
+        "otherContentChanges": false
+      },
+      "stage": "authoring-WIP-reference",
+      "validatedSourceSha": null,
+      "recordedExit": 0
+    },
+    {
+      "raw": {
+        "path": "tmp-editor-freeze-focused.log",
+        "sha256": "526587802bbf2fba8ce9694e1a8c21fe352c4a30844b970db0fb1ffdc8cc0481",
+        "bytes": 1072,
+        "originalEvidenceHashMatched": true,
+        "preservedUnmodified": true
+      },
+      "canonical": {
+        "path": "Validation Evidence/2026-11-28-live-editor-qa-authoring/logs/tmp-editor-freeze-focused.txt",
+        "sha256": "b5c5ee16a6d4099968b7363c25faa6e026ebaac9b77901644dfd0c543e3c5795",
+        "bytes": 1055
+      },
+      "transformation": {
+        "encoding": "strict UTF-8",
+        "removedLeadingUtf8Bom": false,
+        "crlfToLf": 17,
+        "loneCrToLf": 0,
+        "terminalPaddingLines": 0,
+        "terminalPaddingBytesRemoved": 0,
+        "redundantEofBlankLinesRemoved": 0,
+        "otherContentChanges": false
+      },
+      "stage": "authoring-WIP-reference",
+      "validatedSourceSha": null,
+      "recordedExit": 0
+    },
+    {
+      "raw": {
+        "path": "tmp-editor-handoff-focused.log",
+        "sha256": "a3e5ae2804de4d0b1adceb9bac1b2272d81c5f2ffb6b049b9b7dcb0afe127cf3",
+        "bytes": 1088,
+        "originalEvidenceHashMatched": true,
+        "preservedUnmodified": true
+      },
+      "canonical": {
+        "path": "Validation Evidence/2026-11-28-live-editor-qa-authoring/logs/tmp-editor-handoff-focused.txt",
+        "sha256": "a3cb5d1b960f5d8e4e588fc5000f993144ffcebf848168361bf0fbcb1d6ef161",
+        "bytes": 1071
+      },
+      "transformation": {
+        "encoding": "strict UTF-8",
+        "removedLeadingUtf8Bom": false,
+        "crlfToLf": 17,
+        "loneCrToLf": 0,
+        "terminalPaddingLines": 0,
+        "terminalPaddingBytesRemoved": 0,
+        "redundantEofBlankLinesRemoved": 0,
+        "otherContentChanges": false
+      },
+      "stage": "authoring-WIP-reference",
+      "validatedSourceSha": null,
+      "recordedExit": 0
+    },
+    {
+      "raw": {
+        "path": "tmp-editor-handoff-lint.log",
+        "sha256": "5781e5bca89dc89ce4b92a561b8b0927d60d96fd4835698e0ae2a9ceece520a3",
+        "bytes": 74,
+        "originalEvidenceHashMatched": true,
+        "preservedUnmodified": true
+      },
+      "canonical": {
+        "path": "Validation Evidence/2026-11-28-live-editor-qa-authoring/logs/tmp-editor-handoff-lint.txt",
+        "sha256": "c6b3446a873ec29d25179c417bf533683d776b14fa87ff68b770bcfa3112a94b",
+        "bytes": 69
+      },
+      "transformation": {
+        "encoding": "strict UTF-8",
+        "removedLeadingUtf8Bom": false,
+        "crlfToLf": 4,
+        "loneCrToLf": 0,
+        "terminalPaddingLines": 0,
+        "terminalPaddingBytesRemoved": 0,
+        "redundantEofBlankLinesRemoved": 1,
+        "otherContentChanges": false
+      },
+      "stage": "authoring-WIP-reference",
+      "validatedSourceSha": null,
+      "recordedExit": 0
+    },
+    {
+      "raw": {
+        "path": "tmp-editor-native-final-negative.log",
+        "sha256": "3a95074bc8cd4c22124d59a2154dd2740cec813c6cc679d115758358456dedfb",
+        "bytes": 353,
+        "originalEvidenceHashMatched": true,
+        "preservedUnmodified": true
+      },
+      "canonical": {
+        "path": "Validation Evidence/2026-11-28-live-editor-qa-authoring/logs/tmp-editor-native-final-negative.txt",
+        "sha256": "f8ef169ce0963cb13be9339dfff9543a4c5f3463ca1904060f23e0af8c42c836",
+        "bytes": 352
+      },
+      "transformation": {
+        "encoding": "strict UTF-8",
+        "removedLeadingUtf8Bom": false,
+        "crlfToLf": 1,
+        "loneCrToLf": 0,
+        "terminalPaddingLines": 0,
+        "terminalPaddingBytesRemoved": 0,
+        "redundantEofBlankLinesRemoved": 0,
+        "otherContentChanges": false
+      },
+      "stage": "authoring-WIP-reference",
+      "validatedSourceSha": null,
+      "recordedExit": 1
+    },
+    {
+      "raw": {
+        "path": "tmp-editor-native-final-positive.log",
+        "sha256": "791530d40228e268218f735df88a9fec6b94ded313515b8c49a16ee995279e31",
+        "bytes": 157,
+        "originalEvidenceHashMatched": true,
+        "preservedUnmodified": true
+      },
+      "canonical": {
+        "path": "Validation Evidence/2026-11-28-live-editor-qa-authoring/logs/tmp-editor-native-final-positive.txt",
+        "sha256": "125e1a27296dbfc4bd4b6faf19bdfb9f0fedaf94ffb01c5c56bc0b9ef76f6385",
+        "bytes": 156
+      },
+      "transformation": {
+        "encoding": "strict UTF-8",
+        "removedLeadingUtf8Bom": false,
+        "crlfToLf": 1,
+        "loneCrToLf": 0,
+        "terminalPaddingLines": 0,
+        "terminalPaddingBytesRemoved": 0,
+        "redundantEofBlankLinesRemoved": 0,
+        "otherContentChanges": false
+      },
+      "stage": "authoring-WIP-reference",
+      "validatedSourceSha": null,
+      "recordedExit": 0
+    },
+    {
+      "raw": {
+        "path": "tmp-editor-postcommit-full-coverage.log",
+        "sha256": "0a14d6dc9aa5eb9110412e03395b700d74971a088541c12199b19b9c072a6ef6",
+        "bytes": 49411,
+        "originalEvidenceHashMatched": null,
+        "preservedUnmodified": true
+      },
+      "canonical": {
+        "path": "Validation Evidence/2026-11-28-live-editor-qa-authoring/logs/tmp-editor-postcommit-full-coverage.txt",
+        "sha256": "1b810101688a3da130bd2746d2d61ab6db9e456086367855d4e2ae77eac2a068",
+        "bytes": 14188
+      },
+      "transformation": {
+        "encoding": "strict UTF-8",
+        "removedLeadingUtf8Bom": false,
+        "crlfToLf": 190,
+        "loneCrToLf": 0,
+        "terminalPaddingLines": 69,
+        "terminalPaddingBytesRemoved": 35033,
+        "redundantEofBlankLinesRemoved": 0,
+        "otherContentChanges": false
+      },
+      "stage": "post-commit-source-check",
+      "validatedSourceSha": "585552e5a32b6516adbf2afc7d05dadeaffd0c20",
+      "recordedExit": 0
+    },
+    {
+      "raw": {
+        "path": "tmp-editor-postcommit-lint.log",
+        "sha256": "5781e5bca89dc89ce4b92a561b8b0927d60d96fd4835698e0ae2a9ceece520a3",
+        "bytes": 74,
+        "originalEvidenceHashMatched": null,
+        "preservedUnmodified": true
+      },
+      "canonical": {
+        "path": "Validation Evidence/2026-11-28-live-editor-qa-authoring/logs/tmp-editor-postcommit-lint.txt",
+        "sha256": "c6b3446a873ec29d25179c417bf533683d776b14fa87ff68b770bcfa3112a94b",
+        "bytes": 69
+      },
+      "transformation": {
+        "encoding": "strict UTF-8",
+        "removedLeadingUtf8Bom": false,
+        "crlfToLf": 4,
+        "loneCrToLf": 0,
+        "terminalPaddingLines": 0,
+        "terminalPaddingBytesRemoved": 0,
+        "redundantEofBlankLinesRemoved": 1,
+        "otherContentChanges": false
+      },
+      "stage": "post-commit-source-check",
+      "validatedSourceSha": "585552e5a32b6516adbf2afc7d05dadeaffd0c20",
+      "recordedExit": 0
+    },
+    {
+      "raw": {
+        "path": "tmp-editor-postcommit-no-skips.log",
+        "sha256": "3d452cda51f3972563c3dd5162880aa7bf9666413deda8b62753e675bb2e9706",
+        "bytes": 131,
+        "originalEvidenceHashMatched": null,
+        "preservedUnmodified": true
+      },
+      "canonical": {
+        "path": "Validation Evidence/2026-11-28-live-editor-qa-authoring/logs/tmp-editor-postcommit-no-skips.txt",
+        "sha256": "ad3610f3461b3abebdd85bd73539540a508f4d493db8a966eb9391445d8c897b",
+        "bytes": 126
+      },
+      "transformation": {
+        "encoding": "strict UTF-8",
+        "removedLeadingUtf8Bom": false,
+        "crlfToLf": 5,
+        "loneCrToLf": 0,
+        "terminalPaddingLines": 0,
+        "terminalPaddingBytesRemoved": 0,
+        "redundantEofBlankLinesRemoved": 0,
+        "otherContentChanges": false
+      },
+      "stage": "post-commit-source-check",
+      "validatedSourceSha": "585552e5a32b6516adbf2afc7d05dadeaffd0c20",
+      "recordedExit": 0
+    },
+    {
+      "raw": {
+        "path": "tmp-editor-postcommit-release.log",
+        "sha256": "33cbc0510c64b395a6db4a0af97e84cb6b2248dcdc08abb6aa4d8448c7918f11",
+        "bytes": 217,
+        "originalEvidenceHashMatched": null,
+        "preservedUnmodified": true
+      },
+      "canonical": {
+        "path": "Validation Evidence/2026-11-28-live-editor-qa-authoring/logs/tmp-editor-postcommit-release.txt",
+        "sha256": "3f9c3b1a4e621353409ca69cdf055666b6df53e7a1d02f7366a0bb8ec3679380",
+        "bytes": 211
+      },
+      "transformation": {
+        "encoding": "strict UTF-8",
+        "removedLeadingUtf8Bom": false,
+        "crlfToLf": 6,
+        "loneCrToLf": 0,
+        "terminalPaddingLines": 0,
+        "terminalPaddingBytesRemoved": 0,
+        "redundantEofBlankLinesRemoved": 0,
+        "otherContentChanges": false
+      },
+      "stage": "post-commit-source-check",
+      "validatedSourceSha": "585552e5a32b6516adbf2afc7d05dadeaffd0c20",
+      "recordedExit": 0
+    },
+    {
+      "raw": {
+        "path": "tmp-editor-postcommit-validate.log",
+        "sha256": "1556aba5c84d7802ea3574d7049adb8da7ce12c58d18d20ec7092388754d46a0",
+        "bytes": 155,
+        "originalEvidenceHashMatched": null,
+        "preservedUnmodified": true
+      },
+      "canonical": {
+        "path": "Validation Evidence/2026-11-28-live-editor-qa-authoring/logs/tmp-editor-postcommit-validate.txt",
+        "sha256": "300c3d8a9cd13b6e0501b653d4930bf66f2cd8d543c3e1e06f7741133d9655d9",
+        "bytes": 154
+      },
+      "transformation": {
+        "encoding": "strict UTF-8",
+        "removedLeadingUtf8Bom": false,
+        "crlfToLf": 1,
+        "loneCrToLf": 0,
+        "terminalPaddingLines": 0,
+        "terminalPaddingBytesRemoved": 0,
+        "redundantEofBlankLinesRemoved": 0,
+        "otherContentChanges": false
+      },
+      "stage": "post-commit-source-check",
+      "validatedSourceSha": "585552e5a32b6516adbf2afc7d05dadeaffd0c20",
+      "recordedExit": 0
+    },
+    {
+      "raw": {
+        "path": "tmp-live-editor-npm-ci.log",
+        "sha256": "ea4f18e4950af981bac4aa628586d584086b388ad968b557e1025a37d3c51a64",
+        "bytes": 756,
+        "originalEvidenceHashMatched": true,
+        "preservedUnmodified": true
+      },
+      "canonical": {
+        "path": "Validation Evidence/2026-11-28-live-editor-qa-authoring/logs/tmp-live-editor-npm-ci.txt",
+        "sha256": "24570a75db91aa21bb330b0398b9f6d99a55fd6a7dc81c8a2bbe8850cc454aa5",
+        "bytes": 739
+      },
+      "transformation": {
+        "encoding": "strict UTF-8",
+        "removedLeadingUtf8Bom": false,
+        "crlfToLf": 17,
+        "loneCrToLf": 0,
+        "terminalPaddingLines": 0,
+        "terminalPaddingBytesRemoved": 0,
+        "redundantEofBlankLinesRemoved": 0,
+        "otherContentChanges": false
+      },
+      "stage": "authoring-WIP-reference",
+      "validatedSourceSha": null,
+      "recordedExit": 0
+    }
+  ],
+  "canonicalLogSetSha256": "8008c28b0955aea27829c6481608c8fd8d25e7baa3c61cc9108d21365ca4f9b8",
+  "preservedEvidenceFiles": {
+    "Validation Evidence/2026-11-28-live-editor-qa-authoring/evidence.json": {
+      "gitBlobSha256": "05fb5533609be843bc351ba8ef2a14563f5cc6f858f2c0df3d20706b1e92ad62",
+      "bytes": 6993
+    },
+    "Validation Evidence/2026-11-28-live-editor-qa-authoring/native-positive-result.json": {
+      "gitBlobSha256": "b03daa38b19ed304877bde4a32cf6cda1118c4b90e59a3e7d04c6b948683f692",
+      "bytes": 646
+    },
+    "Validation Evidence/2026-11-28-live-editor-qa-authoring/native-positive-trace.json": {
+      "gitBlobSha256": "eb29d0fe9d46d1e65e42ef22f2099157d8ebfbc0cc7b4e746a8b770f6e89114c",
+      "bytes": 99515
+    },
+    "Validation Evidence/2026-11-28-live-editor-qa-authoring/native-negative-result.json": {
+      "gitBlobSha256": "4b066b5073770af3db08e5d259b5fe962fe9458625e0bca085bbad7fa0cc1348",
+      "bytes": 715
+    },
+    "Validation Evidence/2026-11-28-live-editor-qa-authoring/native-negative-trace.json": {
+      "gitBlobSha256": "d5e63e1afafc30084ddfb866f2e27bcb186672f42cfce680f7d3479b986db95a",
+      "bytes": 30313
+    }
+  },
+  "packagingFiles": {
+    "Validation Evidence/2026-11-28-live-editor-qa-authoring/.gitattributes": {
+      "sha256": "0f845756c7d846a35eb8265450948b173ac714c47475d014926ad93fa30cf8cb",
+      "bytes": 30
+    },
+    "Validation Evidence/2026-11-28-live-editor-qa-authoring/README.md": {
+      "sha256": "b336c9174ad62f3fcee17a758737a8d4668fe38ca1b2f36d091adf1d86974633",
+      "bytes": 4099
+    }
+  },
+  "chronology": {
+    "originalValidationOrder": "Full coverage ran on WIP; final snapshot-age guard and runtime-report metadata were rechecked in focused suites. Native probes exercised the same keyboard/copy implementation. Git handoff supplies final commit/clean validation; this file intentionally does not refer to its own commit.",
+    "wipFullCoverage": {
+      "log": "tmp-editor-final-full-coverage.log",
+      "suites": 95,
+      "tests": 1423,
+      "statementsPercent": 84.28,
+      "seconds": 112.867,
+      "cleanShaClaim": false
+    },
+    "focusedFinalGuards": {
+      "logs": [
+        "tmp-editor-handoff-focused.log",
+        "tmp-editor-allocator-canonical-focused.log"
+      ],
+      "suitesAndTests": [
+        {
+          "suites": 5,
+          "tests": 86
+        },
+        {
+          "suites": 1,
+          "tests": 42
+        }
+      ],
+      "cleanShaClaim": false
+    },
+    "postCommitChecks": {
+      "validatedSourceSha": "585552e5a32b6516adbf2afc7d05dadeaffd0c20",
+      "fullCoverage": {
+        "log": "tmp-editor-postcommit-full-coverage.log",
+        "suites": 95,
+        "tests": 1423,
+        "statementsPercent": 84.28,
+        "seconds": 111.217
+      },
+      "guardLogs": [
+        "tmp-editor-postcommit-validate.log",
+        "tmp-editor-postcommit-lint.log",
+        "tmp-editor-postcommit-no-skips.log",
+        "tmp-editor-postcommit-release.log"
+      ],
+      "previouslyExecuted": true,
+      "rerunForThisPackaging": false
+    },
+    "nativeFixture": "WIP local component/native-input/clipboard evidence only; no SDK/Firebase or live two-host acceptance."
+  },
+  "screenshots": "Existing PNGs remain base64 inside unchanged native trace JSON; no standalone PNG added. Scoped attributes keep standalone .png binary.",
+  "open": "Real editor Windows A / Ubuntu B run, final integration/CI and two independent exact-final-SHA acceptance reviews remain open.",
+  "originalEvidenceNormalizationUnchanged": true
+}

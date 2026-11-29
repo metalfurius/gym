@@ -1,0 +1,19 @@
+{
+  "observedAt": "2026-11-29T01:12:21.433Z",
+  "project": "gymm-178fb",
+  "readOnly": true,
+  "exists": true,
+  "document": {
+    "name": "projects/gymm-178fb/databases/(default)/documents/runtime_config/saved_edit_protocol",
+    "fields": {
+      "epoch": {
+        "stringValue": "gym-saved-edit-v1"
+      },
+      "version": {
+        "integerValue": "1"
+      }
+    },
+    "createTime": "2026-11-29T01:12:12.141384Z",
+    "updateTime": "2026-11-29T01:12:12.141384Z"
+  }
+}

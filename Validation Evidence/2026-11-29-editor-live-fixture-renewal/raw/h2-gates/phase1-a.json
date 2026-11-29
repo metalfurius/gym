@@ -1,0 +1,509 @@
+{
+  "schemaVersion": 1,
+  "judge": "A",
+  "model": "GPT-6.1-Sol",
+  "reasoningEffort": "xhigh",
+  "independent": true,
+  "authorOfProduct": false,
+  "phase": "Renewed independent phase1 code audit before actual paired editor acceptance",
+  "repository": "metalfurius/gym",
+  "pullRequest": 115,
+  "head": "25dee16855666ffad594e3b679ee84de5e9e93a4",
+  "base": "1b2213f3cd00a6784d4d11c2c0d87eb6a0e50664",
+  "tree": "e2c0a1e8058dd9c7cf1ea5835251fc901a227053",
+  "verdict": "CODE_AUDIT_READY",
+  "formalApproval": false,
+  "codeBlockingFindings": [],
+  "signedAtUtc": "2026-11-29T01:02:22.219674+00:00",
+  "decision": "No reproducible code blocker found. Full implementation review from the immediately preceding independent audit is renewed through exact Git byte verification, complete successor delta review, fresh CPU and native checks. This is not final objective acceptance or merge approval.",
+  "previousOwnAudit": {
+    "head": "b7fbe7bd0084e1e5a3348c6d9a77cf90c347e8a2",
+    "reportPath": "C:/tmp/gym-acceptance-a-b7fbe7b-evidence/phase1.json",
+    "sha256": "54e62483abb4c9502bd1d338e016c50c5b1e48b35f77f77590253a0c56b4a0a4",
+    "scope": "Prior code audit completed before any historical counterpart observations became available; no current H2 counterpart findings/verdict consulted."
+  },
+  "renewalDelta": {
+    "files": 26,
+    "cachedRuntimeAssets": 93,
+    "all93AndReleaseByteIdenticalToPredecessor": true,
+    "rulesAndEngineWorkflowsDependenciesPriorTestsUnchanged": true,
+    "nodeScriptsChanged": [
+      "scripts/javascript-literal.mjs",
+      "scripts/live-editor-qa-browser.mjs"
+    ],
+    "newUnitFile": "tests/unit/qa-javascript-literal.test.js",
+    "helperCallSites": 23,
+    "reverseTransformationReproducesEntirePredecessorBrowserHelper": true,
+    "otherChanges": "Historical documentation scope/links, inert exact originals and scoped raw binary attributes only. No cached app/source/release change."
+  },
+  "criteria": [
+    {
+      "id": "EDIT-01",
+      "codeReview": "PASS within stated scope",
+      "rationale": "Allowed-path validation, immutable owner/session/date/routine context, exact int64/negative-zero/timestamp wire, whole reps and measured seconds; raw CAS preconditions and one four-write commit.",
+      "finalAcceptance": "PENDING actual Windows A / Ubuntu B27, final evidence and both final exact-H approvals"
+    },
+    {
+      "id": "EDIT-02",
+      "codeReview": "PASS within stated scope",
+      "rationale": "Raw typed baseline is the only write source; unknown session/exercise/set fields and unsupported untouched legacy values preserved; explicit alias/bodyweight derived-total policy and measured-versus-goal distinction.",
+      "finalAcceptance": "PENDING actual Windows A / Ubuntu B27, final evidence and both final exact-H approvals"
+    },
+    {
+      "id": "EDIT-03",
+      "codeReview": "PASS within stated scope",
+      "rationale": "Durable V3 owner queue; immutable edit ID/payload and predecessor chain; all dispatcher errors retain intent; module-private invocation-bound NoCommit evidence clears only current-attempt five-prefix tickets; older unknown fences retained. Own loss/denial/cold receipt probes pass.",
+      "finalAcceptance": "PENDING actual Windows A / Ubuntu B27, final evidence and both final exact-H approvals"
+    },
+    {
+      "id": "EDIT-04",
+      "codeReview": "PASS within stated scope",
+      "rationale": "Atomic session/counter/head/immutable receipt protocol; stale/deleted baselines acquire rejection receipts, never recreate; explicit selected-branch/ancestor resolution and fresh IDs; explicit pending-draft discard requires online fencing.",
+      "finalAcceptance": "PENDING actual Windows A / Ubuntu B27, final evidence and both final exact-H approvals"
+    },
+    {
+      "id": "EDIT-05",
+      "codeReview": "PASS within stated scope",
+      "rationale": "Marked overlays replace matching IDs without increasing persisted counts; History/detail/Progress/Hub/calendar/suggestions invalidation composed with accepted owner/completeness/selection rules; pending overlays prevent outcome finalization. Guarded idle repair includes edits and exact operation receipt recovery.",
+      "finalAcceptance": "PENDING actual Windows A / Ubuntu B27, final evidence and both final exact-H approvals"
+    },
+    {
+      "id": "EDIT-06",
+      "codeReview": "PASS within stated scope",
+      "rationale": "ES/EN translated editor, linked validation, async latest-open and owner ABA guards, dirty-copy/branch selection, Escape/Keep/discard, focus return. Jest/component evidence passes; own native run deliberately deferred by root coordination. Renewed own exact-H2 native driver now passes ES/EN keyboard/copy/validation; corrupt-copy negative genuinely exits1, no cleanup error. Component fixture only, no real SDK/backend claim.",
+      "finalAcceptance": "PENDING actual Windows A / Ubuntu B27, final evidence and both final exact-H approvals"
+    },
+    {
+      "id": "EDIT-07",
+      "codeReview": "PASS within stated scope",
+      "rationale": "Accepted protected 02/03/05 modules verified byte-identical where not composed; reviewed cache/outbox changes preserve all five prefixes and exact immutable operation matching; 238 upstream focused tests plus four own adversarial cases pass; delta lint/diff/release93 pass. Final current-hosted CodeQL/gates and actual27 acceptance remain separate required evidence. H2 renewal independently reran 20 suites/251 cases; all93 runtime/release assets and prior rules/engine/tests/workflows unchanged. Current exact-tree CodeQL2270014040 has zero results and alerts56–61 fixed without dismissals.",
+      "finalAcceptance": "PENDING actual Windows A / Ubuntu B27, final evidence and both final exact-H approvals"
+    }
+  ],
+  "ownChecks": {
+    "newWorktree": "C:/tmp/gym-acceptance-a-25dee16",
+    "trackedSourceClean": true,
+    "nodeVersion": "v24.12.0",
+    "npmCi": "PASS --ignore-scripts; own node_modules only",
+    "jest": {
+      "suites": 20,
+      "tests": 251,
+      "passed": 251,
+      "scope": "Saved editor patch/wire/repository/service/UI/five-fence recovery; actual-app mock REST integration/legacy surfaces; retained NoCommit/cancel/Hub/selection/shared surface regressions; live QA guards/driver; nine new encoder cases; four unchanged own adversarial probes rerun on H2."
+    },
+    "ownAdversarialProbes": {
+      "suites": 1,
+      "tests": 4,
+      "passed": true,
+      "probe": "acceptance-a-saved-edit-races.test.js.txt",
+      "scenarios": [
+        "Actual service/cache/outbox/repository over synthetic REST CAS: server applies, response lost; later same-op read denial clears only new attempt, preserving five older tickets and exact durable payload. Cold replay recovers exact receipt without a second Commit.",
+        "Same complete sequence with malformed applied acknowledgement rather than a 503 response.",
+        "Delayed token acquisition crosses A→B→A: zero fetch dispatch, no server change; NoCommit proof bound to exact invocation and owner.",
+        "Older applied receipt recovered after a later accepted edit returns current newer fields and never reapplies older patch; exactly two commits/revision2."
+      ],
+      "classification": "CPU/Jest, synthetic CAS responses, localStorage-backed test cache; not native IndexedDB/Web Locks, emulator or live Firebase"
+    },
+    "literalProbe": {
+      "status": "passed",
+      "vectors": 10,
+      "includesAll65536Utf16CodeUnits": true,
+      "checks": [
+        "exact JSON parse roundtrip",
+        "exact VM argument roundtrip",
+        "no script/HTML delimiters or Unicode line separators",
+        "no injected statements"
+      ],
+      "scope": "Separate CPU proof of the exact H2 helper; no Chrome/backend/native acceptance"
+    },
+    "deltaLint": "PASS --max-warnings 0",
+    "diffCheck": "PASS full B..H2",
+    "newOriginalManifest": {
+      "entries": 17,
+      "allHashesExactGitBytes": true,
+      "originalHistoricalReadmes": 2,
+      "bothExactOriginalCommitPathGitBytes": true
+    },
+    "localLinks": {
+      "count": 9,
+      "allResolveInFrozenGitTree": true
+    },
+    "native": {
+      "positive": {
+        "result": {
+          "status": "passed",
+          "scope": "local native CDP editor component fixture; no Firebase SDK/account/backend",
+          "live": false,
+          "nodeVersion": "v24.12.0",
+          "platform": "win32",
+          "browserVersion": "Chrome/158.0.8127.36",
+          "startedAt": "2026-11-29T01:00:34.989Z",
+          "finishedAt": "2026-11-29T01:00:36.660Z",
+          "negative": false,
+          "results": [
+            {
+              "language": "es",
+              "linkedErrors": 3,
+              "focusContainment": true,
+              "escapeKeepDiscard": true
+            },
+            {
+              "language": "en",
+              "linkedErrors": 3,
+              "focusContainment": true,
+              "escapeKeepDiscard": true
+            }
+          ],
+          "error": null,
+          "cleanupErrors": []
+        },
+        "resultSha256": "2f6172da8b432f9e389a0d627957d6eed8cba3c3a736ecbc8ae3460b194c795a",
+        "traceSha256": "7978c4bb89e2869009b3c870dbdc2d4b909de0de80e2c6b2820f43e0b34994b8",
+        "browserCloseObserved": true
+      },
+      "negative": {
+        "result": {
+          "status": "failed",
+          "scope": "local native CDP editor component fixture; no Firebase SDK/account/backend",
+          "live": false,
+          "nodeVersion": "v24.12.0",
+          "platform": "win32",
+          "browserVersion": "Chrome/158.0.8127.36",
+          "startedAt": "2026-11-29T01:00:38.149Z",
+          "finishedAt": "2026-11-29T01:00:39.583Z",
+          "negative": true,
+          "results": [
+            {
+              "language": "es",
+              "linkedErrors": 3,
+              "focusContainment": true,
+              "escapeKeepDiscard": true
+            }
+          ],
+          "error": "EDITOR_DRIVER_COPIED_RAW_MISMATCH\n+ actual - expected\n\n+ 'a0bd536b585e221183bea3548c4f26a926f4e0f5839df9b68625ae75348707f9'\n- '611963bc67e2456f90c16eb01baf8905e51542676d02b4c1f50f31683747320f'\n",
+          "cleanupErrors": []
+        },
+        "resultSha256": "1a9781165607651cdb5194855cb9f608b1657fc24400ef5c9aebeeae8b4bc3e7",
+        "traceSha256": "9ca1bc87e8b094f5ebfe364913145ee945a89778001a91979b7be47ad8e9494b",
+        "browserCloseObserved": true
+      }
+    },
+    "nativeExits": {
+      "positiveExit": 0,
+      "negativeExit": 1
+    },
+    "nativeCleanup": {
+      "noCleanupRetries": true,
+      "matchingOwnedChromeProcesses": 0,
+      "remainingNewOwnedProfiles": 0
+    },
+    "chromeSlotReleased": true,
+    "nativeScope": "Fresh owned Chrome158.0.8127.36 profiles against local real editor component with synthetic service boundary; ES/EN keyboard/focus/linked errors/Escape/copy. Not actual Firebase, full real account/device acceptance, installed PWA, Safari/iOS or forced real ACK loss."
+  },
+  "codeql": {
+    "ownApiVerified": true,
+    "analysis": 2270014040,
+    "mergeCommit": "b1a4f0641ea5c80f9a8ad60163b564c83d72971a",
+    "parents": [
+      "1b2213f3cd00a6784d4d11c2c0d87eb6a0e50664",
+      "25dee16855666ffad594e3b679ee84de5e9e93a4"
+    ],
+    "tree": "e2c0a1e8058dd9c7cf1ea5835251fc901a227053",
+    "results": 0,
+    "error": "",
+    "priorAlertDisposition": [
+      {
+        "number": 56,
+        "dismissed_at": null,
+        "instances": [
+          {
+            "ref": "refs/pull/115/merge",
+            "state": "fixed",
+            "historicalInstanceCommit": "a939e1a286363d028196e65e10d264aff2cf500b"
+          }
+        ]
+      },
+      {
+        "number": 57,
+        "dismissed_at": null,
+        "instances": [
+          {
+            "ref": "refs/pull/115/merge",
+            "state": "fixed",
+            "historicalInstanceCommit": "a939e1a286363d028196e65e10d264aff2cf500b"
+          }
+        ]
+      },
+      {
+        "number": 58,
+        "dismissed_at": null,
+        "instances": [
+          {
+            "ref": "refs/pull/115/merge",
+            "state": "fixed",
+            "historicalInstanceCommit": "a939e1a286363d028196e65e10d264aff2cf500b"
+          }
+        ]
+      },
+      {
+        "number": 59,
+        "dismissed_at": null,
+        "instances": [
+          {
+            "ref": "refs/pull/115/merge",
+            "state": "fixed",
+            "historicalInstanceCommit": "a939e1a286363d028196e65e10d264aff2cf500b"
+          }
+        ]
+      },
+      {
+        "number": 60,
+        "dismissed_at": null,
+        "instances": [
+          {
+            "ref": "refs/pull/115/merge",
+            "state": "fixed",
+            "historicalInstanceCommit": "a939e1a286363d028196e65e10d264aff2cf500b"
+          }
+        ]
+      },
+      {
+        "number": 61,
+        "dismissed_at": null,
+        "instances": [
+          {
+            "ref": "refs/pull/115/merge",
+            "state": "fixed",
+            "historicalInstanceCommit": "a939e1a286363d028196e65e10d264aff2cf500b"
+          }
+        ]
+      }
+    ],
+    "note": "Fixed instance commit a939... identifies historical finding source; new analysis b1a4... independently verifies exact B/H2 parents and e2c0... tree with zero results/error. No alert dismissal or suppression performed."
+  },
+  "rootGatesObserved": {
+    "path": "C:/tmp/gym-root-objective6-final-25dee16/gate-state.json",
+    "sha256": "ee53e8ed20b733478f5853be7cf323bd09e230c6c27294cc490c9167768af9b4",
+    "sourceSha": "25dee16855666ffad594e3b679ee84de5e9e93a4",
+    "status": "passed",
+    "groups": 19,
+    "allExpectedExitCodes": true,
+    "scope": "Root-produced frozen-head state inspected independently; own execution is listed separately above. No final 16-required-hosted claim made in this phase."
+  },
+  "retainedReviewerHarnessFailures": [
+    {
+      "script": "renewal-proof-attempt1.py",
+      "log": "renewal-proof-run.txt",
+      "cause": "Reviewer hard-coded 18 renewal originals; the manifest actually has17. All per-original byte/hash checks had passed. Corrected only reviewer count."
+    },
+    {
+      "script": "renewal-proof-attempt2.py",
+      "log": "renewal-proof-run2.txt",
+      "cause": "Reviewer initially assumed only one analysis per PR ref; API correctly retained both old b7 six-result and new H2 zero-result analyses. Corrected reviewer selection by exact new merge SHA; old failure preserved."
+    }
+  ],
+  "remainingBeforeFormalAcceptance": [
+    "Actual paired Windows A / Ubuntu B27 remains NOT RUN. Inspect original real typed documents/intents/operation IDs/receipts/counters/dates, cold/offline/reconnect, real stale edit/delete/account switch, cross-view budgets and strict cleanup on this identical H2.",
+    "Final exact-H full evidence package: 19 groups, separate real rules emulator, read-budget baseline/current outputs, all16 required hosted SUCCESS and current CodeQL linkage. No historical or component mock is a substitute.",
+    "Both distinct independent GPT-6.1-Sol/xhigh final APPROVE verdicts for the same frozen SHA before normal protected merge. New source would invalidate this review."
+  ],
+  "limits": [
+    "No final APPROVE, objective closure, publication or real27 claim.",
+    "No current counterpart findings/verdict read or searched. Predecessor b7 historical findings inside the new root-authored ledger were read only after own b7 audit had concluded.",
+    "No product fix/source edit, real backend write, credential/auth-store read, real/user/retained-profile access, alert mutation or GitHub review/branch mutation beyond own isolated worktree creation. Synthetic owned browser profiles used only for the documented native fixture.",
+    "Only own worktree dependencies/untracked diagnostic test and external files written. All own native browsers/connections/servers closed and new profiles removed; no retry/bypass after any cleanup denial. No cleanup denial occurred."
+  ],
+  "renewalProofSha256": "06d858b6172e7c5f920acce711ff1737a9dda37d5757c03d9f0cf7b46af4adf6",
+  "evidence": [
+    {
+      "path": "C:/tmp/gym-acceptance-a-25dee16-evidence/codeql-56-61-disposition.json",
+      "bytes": 1493,
+      "sha256": "135d194ee8ff524e43e7eaa018281b58343d1722f8a2b48b90136b412d2169c1"
+    },
+    {
+      "path": "C:/tmp/gym-acceptance-a-25dee16-evidence/codeql-56-instances.json",
+      "bytes": 460,
+      "sha256": "abb8ac1b77fda0189f948d15bf6b8112f9141bfe044cacc68b50f2bf0771c8f2"
+    },
+    {
+      "path": "C:/tmp/gym-acceptance-a-25dee16-evidence/codeql-56.json",
+      "bytes": 3469,
+      "sha256": "4050f15c3d4ee667f915d8048994ee8e7023428f6f4c82dc5fab5ff5f2b67225"
+    },
+    {
+      "path": "C:/tmp/gym-acceptance-a-25dee16-evidence/codeql-57-instances.json",
+      "bytes": 462,
+      "sha256": "2822e15659773073be3d0d55f6ef48faf3632358fdf5d2e0b6cdb8c35e7fc6be"
+    },
+    {
+      "path": "C:/tmp/gym-acceptance-a-25dee16-evidence/codeql-57.json",
+      "bytes": 3473,
+      "sha256": "2aad617e2294720e55c023ba0f9f0931d43ff4908092c3b389ceacd961cd9299"
+    },
+    {
+      "path": "C:/tmp/gym-acceptance-a-25dee16-evidence/codeql-58-instances.json",
+      "bytes": 464,
+      "sha256": "f72838e0def501ecde7812f8519763cd782f56cba373b1a54db63638c83b3fda"
+    },
+    {
+      "path": "C:/tmp/gym-acceptance-a-25dee16-evidence/codeql-58.json",
+      "bytes": 3477,
+      "sha256": "b44f5e107cad0e77cfa8ec05c32a1884ad4fcb557bea9c95995541d31355a30b"
+    },
+    {
+      "path": "C:/tmp/gym-acceptance-a-25dee16-evidence/codeql-59-instances.json",
+      "bytes": 464,
+      "sha256": "842381f0c9542754d07fa63ac50ce5011ffc29cdd88313437d7327b19f447df1"
+    },
+    {
+      "path": "C:/tmp/gym-acceptance-a-25dee16-evidence/codeql-59.json",
+      "bytes": 3477,
+      "sha256": "c49abec1e298e4a478e8f19743756cb8e776d05b734fd0e95b0c6c790c778102"
+    },
+    {
+      "path": "C:/tmp/gym-acceptance-a-25dee16-evidence/codeql-60-instances.json",
+      "bytes": 462,
+      "sha256": "e1848bd66299558abd549d2efa66f3ae1b2d5933f9431efb067afe30ebad373b"
+    },
+    {
+      "path": "C:/tmp/gym-acceptance-a-25dee16-evidence/codeql-60.json",
+      "bytes": 3474,
+      "sha256": "55791731ef0b2fc5975204f52d91eea5485d82697978e98ad644af690acbcb65"
+    },
+    {
+      "path": "C:/tmp/gym-acceptance-a-25dee16-evidence/codeql-61-instances.json",
+      "bytes": 463,
+      "sha256": "856e547dddd3eabe6549e87caf5670c225177ef1fa7467ddc6657f217dfdb74f"
+    },
+    {
+      "path": "C:/tmp/gym-acceptance-a-25dee16-evidence/codeql-61.json",
+      "bytes": 3475,
+      "sha256": "3bb5f7efa3a3e4b4095ad376056dfd0a6f7e6f25ed04bd02411caab6056a57ab"
+    },
+    {
+      "path": "C:/tmp/gym-acceptance-a-25dee16-evidence/current-codeql-analyses.json",
+      "bytes": 1088,
+      "sha256": "f549e6996ac306f32ed97a5159ff0ae25e04db90058383cf45b0df8532a459be"
+    },
+    {
+      "path": "C:/tmp/gym-acceptance-a-25dee16-evidence/current-codeql-merge.json",
+      "bytes": 2642,
+      "sha256": "bb88cd9fe624c0bb90cc0354dfed6ebf32389c4ae790454de3d4b7a030734324"
+    },
+    {
+      "path": "C:/tmp/gym-acceptance-a-25dee16-evidence/delta-lint.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "C:/tmp/gym-acceptance-a-25dee16-evidence/focused-251.txt",
+      "bytes": 18923,
+      "sha256": "f3c2865a3f0f96dcd5b86e548ad990663facf303f58b9763e7e11beaf95e6530"
+    },
+    {
+      "path": "C:/tmp/gym-acceptance-a-25dee16-evidence/literal-proof.json",
+      "bytes": 354,
+      "sha256": "3d52b3f6ec79928eb1944ab613a51cb0c69b1b7fb37a291924108e346906fc21"
+    },
+    {
+      "path": "C:/tmp/gym-acceptance-a-25dee16-evidence/literal-proof.mjs",
+      "bytes": 1340,
+      "sha256": "c28cd9b9df8072d0983c485cb446b76fe9ad550179f5b1ced68daf9fd211c015"
+    },
+    {
+      "path": "C:/tmp/gym-acceptance-a-25dee16-evidence/native-exits.json",
+      "bytes": 49,
+      "sha256": "f4eb4ef84339344ff590fdd01af2204b7f5284557ce93b7c53831475dabfb001"
+    },
+    {
+      "path": "C:/tmp/gym-acceptance-a-25dee16-evidence/native-negative/result.json",
+      "bytes": 715,
+      "sha256": "1a9781165607651cdb5194855cb9f608b1657fc24400ef5c9aebeeae8b4bc3e7"
+    },
+    {
+      "path": "C:/tmp/gym-acceptance-a-25dee16-evidence/native-negative/trace.json",
+      "bytes": 30222,
+      "sha256": "9ca1bc87e8b094f5ebfe364913145ee945a89778001a91979b7be47ad8e9494b"
+    },
+    {
+      "path": "C:/tmp/gym-acceptance-a-25dee16-evidence/native-negative-console.txt",
+      "bytes": 353,
+      "sha256": "a41e37428ff59de0ac8107b3a389952993887603eb4b1c875238c70f5264097d"
+    },
+    {
+      "path": "C:/tmp/gym-acceptance-a-25dee16-evidence/native-positive/result.json",
+      "bytes": 646,
+      "sha256": "2f6172da8b432f9e389a0d627957d6eed8cba3c3a736ecbc8ae3460b194c795a"
+    },
+    {
+      "path": "C:/tmp/gym-acceptance-a-25dee16-evidence/native-positive/trace.json",
+      "bytes": 99423,
+      "sha256": "7978c4bb89e2869009b3c870dbdc2d4b909de0de80e2c6b2820f43e0b34994b8"
+    },
+    {
+      "path": "C:/tmp/gym-acceptance-a-25dee16-evidence/native-positive-console.txt",
+      "bytes": 157,
+      "sha256": "7b5d585ba8918a36dc8f8cd6dd2c5d09190760ef8fa3904f623da2defeb1a2c0"
+    },
+    {
+      "path": "C:/tmp/gym-acceptance-a-25dee16-evidence/native-post-cleanup.json",
+      "bytes": 107,
+      "sha256": "a602c2c537ba78d252f1cb0c75050cc01dd3db51fee579ec93546d1cd4a9920e"
+    },
+    {
+      "path": "C:/tmp/gym-acceptance-a-25dee16-evidence/npm-ci.txt",
+      "bytes": 755,
+      "sha256": "fd3d5023ec947c2c17ff61f1ed659e3a67869c2198fd952f5cd650189606324f"
+    },
+    {
+      "path": "C:/tmp/gym-acceptance-a-25dee16-evidence/renewal-proof-attempt1.py",
+      "bytes": 4485,
+      "sha256": "3f8b71444897cad3af4fbbcb6046b774717ec6081c613d0ce948dbed7f1950f7"
+    },
+    {
+      "path": "C:/tmp/gym-acceptance-a-25dee16-evidence/renewal-proof-attempt2.py",
+      "bytes": 4485,
+      "sha256": "f31c57fcf1b6856790ba78d13cac0eaa18d087edbc5823e8df50c6a7f1b62c3d"
+    },
+    {
+      "path": "C:/tmp/gym-acceptance-a-25dee16-evidence/renewal-proof-run.txt",
+      "bytes": 220,
+      "sha256": "9a034684c01a7b4d343cfe89d239e276db3561a512221f203efab5daa3252924"
+    },
+    {
+      "path": "C:/tmp/gym-acceptance-a-25dee16-evidence/renewal-proof-run2.txt",
+      "bytes": 398,
+      "sha256": "31836a30f721561c300d82d60f40b1650612d9f2aca42317c88bb9e38eed0cdc"
+    },
+    {
+      "path": "C:/tmp/gym-acceptance-a-25dee16-evidence/renewal-proof-run3.txt",
+      "bytes": 1104,
+      "sha256": "67cde1a80d833e84898771c6e72807832c83820a754c11ace42622dc12c732f1"
+    },
+    {
+      "path": "C:/tmp/gym-acceptance-a-25dee16-evidence/renewal-proof.json",
+      "bytes": 29834,
+      "sha256": "06d858b6172e7c5f920acce711ff1737a9dda37d5757c03d9f0cf7b46af4adf6"
+    },
+    {
+      "path": "C:/tmp/gym-acceptance-a-25dee16-evidence/renewal-proof.py",
+      "bytes": 4561,
+      "sha256": "95904d7b38dc9db18e2b6dcb7f857e858bdb8a6760cb6e52b019dd416db66bf7"
+    },
+    {
+      "path": "C:/tmp/gym-acceptance-a-25dee16-evidence/root-gate-state-observed.json",
+      "bytes": 6036,
+      "sha256": "ee53e8ed20b733478f5853be7cf323bd09e230c6c27294cc490c9167768af9b4"
+    },
+    {
+      "path": "C:/tmp/gym-acceptance-a-25dee16-evidence/seal-phase1.py",
+      "bytes": 9612,
+      "sha256": "8c6891cf6fac402ec452fe467006cba23ef6405b8e8e3e067fb87eb6ebe39c13"
+    }
+  ],
+  "previousSealedReport": {
+    "path": "C:/tmp/gym-acceptance-a-25dee16-evidence/phase1.json",
+    "sha256": "735965d4bd30b619bdbfada3ea4c6fce56b4369584a20bdc735ce8dcdbc9e107",
+    "reason": "Clarifies profile-access limitation to real/user/retained profiles; fresh synthetic owned native profiles are explicitly documented. No source, verdict or check change."
+  }
+}

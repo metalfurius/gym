@@ -1,0 +1,17 @@
+{
+  "sourceHead": "25dee16855666ffad594e3b679ee84de5e9e93a4",
+  "diagnosticPath": "C:/tmp/gym-real-editor-b1257778-d757-465c-bd1c-59492ab124e9/reload-diagnostic-v1",
+  "actualOriginalFailure": "A timeout before first native Input; all four stored authority sessions unchanged",
+  "rootHypotheses": {
+    "reloadOldDocument": "Refuted in all three real diagnostic reload observations; current transport already enforces new-loader readiness",
+    "routineOptionsAvailable": "Refuted: all three actual reloads showed only empty-valued placeholder/disabled options; requested IDs cannot be selected"
+  },
+  "backendFacts": {
+    "twoRoutinesMissingCreatedAt": true,
+    "fourSessionsUnchanged": true,
+    "counter": "70"
+  },
+  "primaryReference": "https://firebase.google.com/docs/firestore/query-data/order-limit-data",
+  "nextFix": "QA routine fixtures must include createdAt as Timestamp, strict readback/CAS expectations retained; validate public routine option before selecting. No product query or reload transport change.",
+  "cleanupErrors": []
+}

@@ -1,0 +1,64 @@
+{
+  "head": "b7fbe7bd0084e1e5a3348c6d9a77cf90c347e8a2",
+  "baseline": "1b2213f3cd00a6784d4d11c2c0d87eb6a0e50664",
+  "transport": "Controlled actual app modules with mock SDK; not live billing",
+  "fixtures": 5,
+  "phases": 40,
+  "allLabelsAndPhaseCountersIdentical": true,
+  "deltas": [],
+  "rows": [
+    {
+      "fixture": "nonempty",
+      "weeklyQueriesBefore": 2,
+      "weeklyQueriesAfter": 2,
+      "weeklyDocumentsBefore": 6,
+      "weeklyDocumentsAfter": 6
+    },
+    {
+      "fixture": "empty",
+      "weeklyQueriesBefore": 2,
+      "weeklyQueriesAfter": 2,
+      "weeklyDocumentsBefore": 0,
+      "weeklyDocumentsAfter": 0
+    },
+    {
+      "fixture": "old-history-only",
+      "weeklyQueriesBefore": 2,
+      "weeklyQueriesAfter": 2,
+      "weeklyDocumentsBefore": 0,
+      "weeklyDocumentsAfter": 0
+    },
+    {
+      "fixture": "exact-1500",
+      "weeklyQueriesBefore": 2,
+      "weeklyQueriesAfter": 2,
+      "weeklyDocumentsBefore": 3000,
+      "weeklyDocumentsAfter": 3000
+    },
+    {
+      "fixture": "over-1500",
+      "weeklyQueriesBefore": 2,
+      "weeklyQueriesAfter": 2,
+      "weeklyDocumentsBefore": 3002,
+      "weeklyDocumentsAfter": 3002
+    }
+  ],
+  "baselineSource": {
+    "kind": "immutable-git-archive",
+    "commit": "1b2213f3cd00a6784d4d11c2c0d87eb6a0e50664",
+    "appSha256Lf": "0eec650992c9cea13904b261bfc7f88ef4f9071cf5044044edc7be938692a27f",
+    "snapshotHelperSha256Lf": "e1d9cf0fa889ee4bb525392c777072bac2ba4c878e2885f32e98bc14495d7f3f",
+    "measurementHarnessSha256Lf": "ee19338c157ca4dcf11aec9c384d895faad340b343a493740fb695449c188957",
+    "mockFirestoreSha256Lf": "295dc71007c54a5c11720b4b7e04b87e91297c6d32d3f5941ecf1bca539e93c3",
+    "mockStateSha256Lf": "3d790c7e7b023471999a1e89465157a59db82d39e328d7ebe0bc42d6e1da2150"
+  },
+  "candidateSource": {
+    "kind": "worktree",
+    "parentHead": "b7fbe7bd0084e1e5a3348c6d9a77cf90c347e8a2",
+    "appSha256Lf": "e36317919c750a9d3ab5227b63d448ea690fc782281745337e825daf78c66080",
+    "snapshotHelperSha256Lf": "e1d9cf0fa889ee4bb525392c777072bac2ba4c878e2885f32e98bc14495d7f3f",
+    "measurementHarnessSha256Lf": "ee19338c157ca4dcf11aec9c384d895faad340b343a493740fb695449c188957",
+    "mockFirestoreSha256Lf": "295dc71007c54a5c11720b4b7e04b87e91297c6d32d3f5941ecf1bca539e93c3",
+    "mockStateSha256Lf": "3d790c7e7b023471999a1e89465157a59db82d39e328d7ebe0bc42d6e1da2150"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "observedAt": "2026-11-29T01:13:43.527Z",
+  "sourceSha": "25dee16855666ffad594e3b679ee84de5e9e93a4",
+  "runId": "b1257778-d757-465c-bd1c-59492ab124e9",
+  "scope": "Read-only own coordination document; authentication plus two GETs; editor protocol marker verified, no browser/domain/control writes",
+  "exists": false,
+  "roles": {
+    "A": null,
+    "B": null
+  }
+}

@@ -468,7 +468,9 @@ describe('opt-in real QA boundaries (synthetic fixtures; no Firebase calls)', ()
         expect(optIn).toContain(
             "github.event_name == 'workflow_dispatch' && inputs.real_firebase_qa == true && github.ref == 'refs/heads/codex/roadmap-02-history-sync'"
         );
-        expect(workflow.match(/secrets\.GYM_LIVE_QA_CREDENTIALS_JSON/g) || []).toHaveLength(1);
+        // Two separately guarded, explicitly opted-in live jobs now share the
+        // existing fixed-account secret; required browser fixtures receive none.
+        expect(workflow.match(/secrets\.GYM_LIVE_QA_CREDENTIALS_JSON/g) || []).toHaveLength(2);
         expect(optIn).toContain('install-linux-browser-sandbox.mjs');
         expect(optIn).not.toContain('--no-sandbox');
         expect(optIn).toContain('if: always()');

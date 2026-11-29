@@ -1,0 +1,30 @@
+{
+  "head": "25dee16855666ffad594e3b679ee84de5e9e93a4",
+  "base": "1b2213f3cd00a6784d4d11c2c0d87eb6a0e50664",
+  "tree": "e2c0a1e8058dd9c7cf1ea5835251fc901a227053",
+  "bothCodeAuditReady": true,
+  "formalApproval": false,
+  "actual27": "NOT RUN",
+  "root19Terminal0": true,
+  "required16Success": true,
+  "codeqlZeroAndSixFixedNoDismissals": true,
+  "judges": [
+    {
+      "judge": "A",
+      "path": "C:/tmp/gym-acceptance-a-25dee16-evidence/phase1-v2.json",
+      "sha256": "231b17e37025f74b8dbb76f420f0f105eee5e1bd44b17a99f3bbea41fad97e9f",
+      "verdict": "CODE_AUDIT_READY",
+      "model": "GPT-6.1-Sol",
+      "effort": "xhigh"
+    },
+    {
+      "judge": "B",
+      "path": "C:/tmp/gym-acceptance-b-25dee16-results/phase1-review.json",
+      "sha256": "f87555f62515d50c52cf58ffb3afdcade644b4762aab351a142b929c91b76902",
+      "verdict": "CODE_AUDIT_READY",
+      "model": "GPT-6.1-Sol",
+      "effort": "xhigh"
+    }
+  ],
+  "verifiedAt": "2026-11-29T01:05:51.873Z"
+}

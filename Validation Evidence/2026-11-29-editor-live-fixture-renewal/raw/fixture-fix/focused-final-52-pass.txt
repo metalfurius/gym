@@ -1,0 +1,15 @@
+
+> my-workout-tracker@1.0.2 test
+> node --experimental-vm-modules node_modules/jest/bin/jest.js --runInBand tests/unit/live-editor-routine-fixtures.test.js tests/unit/live-editor-qa.test.js tests/unit/live-editor-qa-browser.test.js
+
+(node:12860) ExperimentalWarning: VM Modules is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+PASS tests/unit/live-editor-routine-fixtures.test.js
+PASS tests/unit/live-editor-qa.test.js (8.842 s)
+PASS tests/unit/live-editor-qa-browser.test.js
+
+Test Suites: 3 passed, 3 total
+Tests:       52 passed, 52 total
+Snapshots:   0 total
+Time:        12.924 s, estimated 19 s
+Ran all test suites matching tests/unit/live-editor-routine-fixtures.test.js|tests/unit/live-editor-qa.test.js|tests/unit/live-editor-qa-browser.test.js.

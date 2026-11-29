@@ -1,0 +1,1 @@
+{"status":"passed","output":"C:\\Users\\Fran\\AppData\\Local\\Temp\\gym-live-sync-qa-bb9503e7-62d2-4068-a03c-70b0cc115a6e","error":null,"cleanupErrors":[]}

@@ -1,0 +1,5 @@
+
+> my-workout-tracker@1.0.2 test:e2e:backup
+> node scripts/browser-backup-smoke.mjs --verify-negative
+
+[backup-browser-negative] real runner exit 1 and failed JSON/PNG/trace confirmed

@@ -1,0 +1,5 @@
+
+> my-workout-tracker@1.0.2 test:e2e:saved-workout
+> node scripts/browser-saved-workout-smoke.mjs --verify-negative
+
+[saved-workout-negative] real runner exit 1 and failed JSON/PNG/trace confirmed

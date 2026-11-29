@@ -477,7 +477,7 @@ export class LocalFirstCache {
                 if (error?.code) failure.code = error.code;
                 if (error?.userId) failure.userId = error.userId;
                 if (error?.result) failure.result = error.result;
-                if (mutation?.sessionId && ['create', 'delete'].includes(mutation.kind) && isNoCommitError?.(error) === true) {
+                if (mutation?.sessionId && ['create', 'delete', 'edit'].includes(mutation.kind) && isNoCommitError?.(error) === true) {
                     try {
                         // A no-commit certificate belongs to THIS attempt only.
                         // An older attempt, even for the same intent, may still
@@ -493,12 +493,14 @@ export class LocalFirstCache {
                 // which may have lost their acknowledgements. Different IDs or
                 // kinds keep their independent pending barriers.
                 const matching = new Map(tickets.map(ticket => [this.invalidationKey(ticket), ticket]));
-                if (mutation?.sessionId && ['create', 'delete'].includes(mutation.kind)) {
+                if (mutation?.sessionId && (['create', 'delete'].includes(mutation.kind)
+                    || (mutation.kind === 'edit' && typeof mutation.operationId === 'string' && mutation.operationId.length >= 20))) {
                     for (const entry of await this.invalidationRows()) {
                         const candidate = entry.value;
                         if (candidate?.pending && candidate.kind === 'mutation'
                             && cacheOwnerForPrefix(candidate.prefix) === `user:${userId}`
-                            && candidate.mutation?.sessionId === mutation.sessionId && candidate.mutation?.kind === mutation.kind) matching.set(entry.key, candidate);
+                            && candidate.mutation?.sessionId === mutation.sessionId && candidate.mutation?.kind === mutation.kind
+                            && (mutation.kind !== 'edit' || candidate.mutation.operationId === mutation.operationId)) matching.set(entry.key, candidate);
                     }
                 }
                 for (const ticket of matching.values()) await this.invalidateDurably(ticket.prefix, { exact: ticket.exact, settlePending: ticket });

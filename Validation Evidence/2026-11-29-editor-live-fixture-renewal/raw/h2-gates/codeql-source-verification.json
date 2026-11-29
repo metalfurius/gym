@@ -1,0 +1,59 @@
+{
+  "head": "25dee16855666ffad594e3b679ee84de5e9e93a4",
+  "base": "1b2213f3cd00a6784d4d11c2c0d87eb6a0e50664",
+  "analysis": 2270014040,
+  "analyzedMerge": "b1a4f0641ea5c80f9a8ad60163b564c83d72971a",
+  "tree": "e2c0a1e8058dd9c7cf1ea5835251fc901a227053",
+  "parents": [
+    "1b2213f3cd00a6784d4d11c2c0d87eb6a0e50664",
+    "25dee16855666ffad594e3b679ee84de5e9e93a4"
+  ],
+  "error": "",
+  "results": 0,
+  "openPrAlerts": 0,
+  "alerts56through61": [
+    {
+      "number": 56,
+      "prStates": [
+        "fixed"
+      ],
+      "dismissedAt": null
+    },
+    {
+      "number": 57,
+      "prStates": [
+        "fixed"
+      ],
+      "dismissedAt": null
+    },
+    {
+      "number": 58,
+      "prStates": [
+        "fixed"
+      ],
+      "dismissedAt": null
+    },
+    {
+      "number": 59,
+      "prStates": [
+        "fixed"
+      ],
+      "dismissedAt": null
+    },
+    {
+      "number": 60,
+      "prStates": [
+        "fixed"
+      ],
+      "dismissedAt": null
+    },
+    {
+      "number": 61,
+      "prStates": [
+        "fixed"
+      ],
+      "dismissedAt": null
+    }
+  ],
+  "status": "passed"
+}

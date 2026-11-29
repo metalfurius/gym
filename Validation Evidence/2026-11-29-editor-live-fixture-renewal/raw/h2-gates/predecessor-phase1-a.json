@@ -1,0 +1,299 @@
+{
+  "schemaVersion": 1,
+  "judge": "A",
+  "model": "GPT-6.1-Sol",
+  "reasoningEffort": "xhigh",
+  "independent": true,
+  "authorOfProduct": false,
+  "repository": "metalfurius/gym",
+  "pullRequest": 115,
+  "phase": "Independent phase1 code audit before actual paired editor acceptance",
+  "head": "b7fbe7bd0084e1e5a3348c6d9a77cf90c347e8a2",
+  "base": "1b2213f3cd00a6784d4d11c2c0d87eb6a0e50664",
+  "tree": "4da466e4806ad442d4cf6f57f9ba6838c345b9e2",
+  "verdict": "CODE_AUDIT_READY",
+  "formalApproval": false,
+  "codeBlockingFindings": [],
+  "signedAtUtc": "2026-11-29T00:53:07.506766+00:00",
+  "decision": "No reproducible product-code blocker found in this independent static/CPU audit. This is not final objective acceptance or merge approval. The announced successor changes source and requires renewed exact-head review.",
+  "criteria": [
+    {
+      "id": "EDIT-01",
+      "codeReview": "PASS within stated scope",
+      "rationale": "Allowed-path validation, immutable owner/session/date/routine context, exact int64/negative-zero/timestamp wire, whole reps and measured seconds; raw CAS preconditions and one four-write commit.",
+      "finalAcceptance": "PENDING actual paired27 and final exact-head evidence/reviews"
+    },
+    {
+      "id": "EDIT-02",
+      "codeReview": "PASS within stated scope",
+      "rationale": "Raw typed baseline is the only write source; unknown session/exercise/set fields and unsupported untouched legacy values preserved; explicit alias/bodyweight derived-total policy and measured-versus-goal distinction.",
+      "finalAcceptance": "PENDING actual paired27 and final exact-head evidence/reviews"
+    },
+    {
+      "id": "EDIT-03",
+      "codeReview": "PASS within stated scope",
+      "rationale": "Durable V3 owner queue; immutable edit ID/payload and predecessor chain; all dispatcher errors retain intent; module-private invocation-bound NoCommit evidence clears only current-attempt five-prefix tickets; older unknown fences retained. Own loss/denial/cold receipt probes pass.",
+      "finalAcceptance": "PENDING actual paired27 and final exact-head evidence/reviews"
+    },
+    {
+      "id": "EDIT-04",
+      "codeReview": "PASS within stated scope",
+      "rationale": "Atomic session/counter/head/immutable receipt protocol; stale/deleted baselines acquire rejection receipts, never recreate; explicit selected-branch/ancestor resolution and fresh IDs; explicit pending-draft discard requires online fencing.",
+      "finalAcceptance": "PENDING actual paired27 and final exact-head evidence/reviews"
+    },
+    {
+      "id": "EDIT-05",
+      "codeReview": "PASS within stated scope",
+      "rationale": "Marked overlays replace matching IDs without increasing persisted counts; History/detail/Progress/Hub/calendar/suggestions invalidation composed with accepted owner/completeness/selection rules; pending overlays prevent outcome finalization. Guarded idle repair includes edits and exact operation receipt recovery.",
+      "finalAcceptance": "PENDING actual paired27 and final exact-head evidence/reviews"
+    },
+    {
+      "id": "EDIT-06",
+      "codeReview": "PASS within stated scope",
+      "rationale": "ES/EN translated editor, linked validation, async latest-open and owner ABA guards, dirty-copy/branch selection, Escape/Keep/discard, focus return. Jest/component evidence passes; own native run deliberately deferred by root coordination.",
+      "finalAcceptance": "PENDING actual paired27 and final exact-head evidence/reviews"
+    },
+    {
+      "id": "EDIT-07",
+      "codeReview": "PASS within stated scope",
+      "rationale": "Accepted protected 02/03/05 modules verified byte-identical where not composed; reviewed cache/outbox changes preserve all five prefixes and exact immutable operation matching; 238 upstream focused tests plus four own adversarial cases pass; delta lint/diff/release93 pass. Final current-hosted CodeQL/gates and actual27 acceptance remain separate required evidence.",
+      "finalAcceptance": "PENDING actual paired27 and final exact-head evidence/reviews"
+    }
+  ],
+  "ownChecks": {
+    "newWorktree": "C:/tmp/gym-acceptance-a-b7fbe7b",
+    "trackedSourceClean": true,
+    "changedGitFilesFingerprinted": 102,
+    "npmCi": "PASS npm ci --ignore-scripts, own node_modules only",
+    "upstreamFocused": [
+      {
+        "suites": 9,
+        "tests": 106,
+        "log": "focused-first.txt"
+      },
+      {
+        "suites": 9,
+        "tests": 132,
+        "log": "shared-qa-focused.txt"
+      }
+    ],
+    "independentAdversarial": {
+      "suites": 1,
+      "tests": 4,
+      "passed": true,
+      "probe": "acceptance-a-saved-edit-races.test.js.txt",
+      "scenarios": [
+        "Actual service/cache/outbox/repository over synthetic REST CAS: server applies, response lost; later same-op read denial clears only new attempt, preserving five older tickets and exact durable payload. Cold replay recovers exact receipt without a second Commit.",
+        "Same complete sequence with malformed applied acknowledgement rather than a 503 response.",
+        "Delayed token acquisition crosses A→B→A: zero fetch dispatch, no server change; NoCommit proof bound to exact invocation and owner.",
+        "Older applied receipt recovered after a later accepted edit returns current newer fields and never reapplies older patch; exactly two commits/revision2."
+      ],
+      "classification": "CPU/Jest, synthetic CAS responses, localStorage-backed test cache; not native IndexedDB/Web Locks, emulator or live Firebase"
+    },
+    "total": {
+      "suites": 19,
+      "tests": 242,
+      "passed": 242
+    },
+    "trackedJsMjsDeltaEslint": "PASS --max-warnings 0",
+    "diffCheckExit": 0,
+    "releaseIntegrity": "PASS v2.8.9 / 93 assets; simulated two-build v2.8.9→v2.8.10. No publication action.",
+    "sourceAndArchiveVerification": {
+      "currentRawOriginals": 10,
+      "historicalCanonicalLogs": 16,
+      "historicalSourceGitFingerprints": 12,
+      "historicalEvidenceObjectsUnchanged": 5,
+      "allocatorGit8da62Identical": true,
+      "protectedModulesByteIdentical": [
+        "js/utils/owned-transaction.js",
+        "js/utils/outbox-journal-storage.js",
+        "js/utils/outbox-order.js",
+        "js/utils/durable-outbox.js",
+        "js/utils/account-scope.js",
+        "js/utils/session-mutations.js",
+        "js/utils/daily-hub-snapshot.js",
+        "js/modules/session-manager.js",
+        "js/modules/settings.js",
+        "js/utils/backup-codec.js",
+        "js/utils/backup-repository.js",
+        "js/utils/backup-service.js",
+        "js/modules/backup-application.js",
+        "js/utils/release-updater.js"
+      ],
+      "backendSource": {
+        "bytes": 12878,
+        "sha256": "96c0f5bbbde95808b666c62586ad5caa507f3dfe7007c65d6d4c9f97de24c451",
+        "originalApiBodiesAndReleaseExact": true,
+        "ruleset": "projects/gymm-178fb/rulesets/000a8e44-8c4a-44f2-8c77-7eb222f7aee4",
+        "scope": "Archived readonly observation; no new backend call by this reviewer"
+      }
+    },
+    "nativeTests": "NOT RUN on this head by this reviewer. Root initially owned Chrome, then explicitly deferred old-b7 native because a successor follows. No reviewer browser/server/profile created."
+  },
+  "codeql": {
+    "currentPrInstancesReadIndependently": true,
+    "alerts": [
+      56,
+      57,
+      58,
+      59,
+      60,
+      61
+    ],
+    "stateAtObservation": "open on refs/pull/115/merge a939e1a286363d028196e65e10d264aff2cf500b",
+    "path": "scripts/live-editor-qa-browser.mjs",
+    "lines": [
+      47,
+      65,
+      168,
+      301,
+      387,
+      401
+    ],
+    "sourceContext": "JSON.stringify arguments are interpolated into direct CDP Runtime.evaluate expressions; these six sinks are JavaScript expression contexts, not HTML/script-element insertion.",
+    "triage": "No exploitable injection established in the reviewed paths. Own 12 hostile string vectors ×6 literal contexts (72 Node VM roundtrips) preserve exact values and do not execute payloads. This does not claim a new native-browser security gate or a clean CodeQL analysis.",
+    "rootPlanObserved": "Root announced an isolated explicit literal-encoder successor and renewed analysis without dismissal. Current hosted CI is not claimed globally green; successor must be reviewed and validated anew.",
+    "alertMutationPerformed": false
+  },
+  "externalEvidenceObserved": {
+    "root19": {
+      "path": "C:/tmp/gym-root-objective6-final-b7fbe7b/gate-state.json",
+      "sha256": "03f0661d065731be3cac7f0af868de488a3621047e3b7253ebec2a8b6b05724b",
+      "status": "passed",
+      "groups": 19,
+      "allExitCodesExpected": true,
+      "scope": "Root-run frozen-head gate-state inspected; this is not a reviewer rerun of those gates."
+    },
+    "backend": "Original Rules API CDP wrappers verified separately from contained HTTP bodies; extracted body hashes and 12878-byte LF rules source exactly match Git96c0. No backend access by this reviewer."
+  },
+  "retainedReviewerHarnessFailure": {
+    "file": "static-proof-run.txt",
+    "script": "static-proof-attempt1.py",
+    "cause": "Initial verifier compared whole saved CDP response-wrapper bytes with readback HTTP-body hashes. Original files/manifests were correct. Corrected verifier decodes result.body, preserving both attempt1 script/log; attempt2 passes. No product/evidence file changed."
+  },
+  "requiredBeforeFormalAcceptance": [
+    "Freeze successor full SHA/base/tree; renew this independent review for every source change.",
+    "Current-head 19 root gates, separate actual rules emulator, native positive/negative controls, read-budget baseline/current comparisons, all16 required hosted checks and current CodeQL exact B/H/tree verified.",
+    "Execute authored actual Windows A / Ubuntu B 27-phase protocol on that same frozen source, with original typed documents/intents/IDs/receipts/counts/dates/counters, cold offline/reconnect, conflict/deletion/account switch/cross-view results, strict owned cleanup and preserved failures. No fixture is a replacement.",
+    "Both distinct independent GPT-6.1-Sol/xhigh final APPROVE verdicts on identical frozen source before protected normal merge."
+  ],
+  "limits": [
+    "No final APPROVE, live27, publication, physical iOS or installed-PWA acceptance is inferred.",
+    "No current counterpart findings/verdict read or searched. Closed historical component review-fix documents were allowed context.",
+    "No source fixes, real backend writes, credentials/auth-store reads, browser profile access, alert changes or GitHub mutations. Original dirty user workspace and parent worktrees untouched.",
+    "Only own new worktree, node_modules, untracked probe and external evidence files written; no owned process/server/browser remains."
+  ],
+  "staticProofSha256": "2a1d5bdf03cba49340f9ae7cb8200325c2b69e7957577112438d63f330564799",
+  "evidence": [
+    {
+      "path": "C:/tmp/gym-acceptance-a-b7fbe7b-evidence/acceptance-a-saved-edit-races.test.js.txt",
+      "bytes": 7308,
+      "sha256": "d00e25ec950dfdd46fac871585702dbfb89de5e70117d2f979af223d00397be7"
+    },
+    {
+      "path": "C:/tmp/gym-acceptance-a-b7fbe7b-evidence/cdp-literal-probe.json",
+      "bytes": 463,
+      "sha256": "03da49ea639ac545f5cfc657edcea6b1edcbbeab3f0d04ed62bd742f2618c99e"
+    },
+    {
+      "path": "C:/tmp/gym-acceptance-a-b7fbe7b-evidence/cdp-literal-probe.mjs",
+      "bytes": 1345,
+      "sha256": "b21ade644f4289aec49930d5eda1f536744d8bf6a2a6de24d0724cae6c29d688"
+    },
+    {
+      "path": "C:/tmp/gym-acceptance-a-b7fbe7b-evidence/codeql-56-61-summary.json",
+      "bytes": 3188,
+      "sha256": "2eb4337f45afb64ef4c110d7ee9544778dadb9bc981d9f24985fca0d4414efd5"
+    },
+    {
+      "path": "C:/tmp/gym-acceptance-a-b7fbe7b-evidence/codeql-56-instances.json",
+      "bytes": 459,
+      "sha256": "31b700b50020d3ed55da04002e1b28c33579986d3831724b35b2142397727af2"
+    },
+    {
+      "path": "C:/tmp/gym-acceptance-a-b7fbe7b-evidence/codeql-57-instances.json",
+      "bytes": 461,
+      "sha256": "11e9301e49e6e7404517ab8be2a343dbec6376917af3efbc40f3a80519735453"
+    },
+    {
+      "path": "C:/tmp/gym-acceptance-a-b7fbe7b-evidence/codeql-58-instances.json",
+      "bytes": 463,
+      "sha256": "7a929f331034b7698b09bc649f11822f4dab8eee264e7fe1e5f633bc97fb6b79"
+    },
+    {
+      "path": "C:/tmp/gym-acceptance-a-b7fbe7b-evidence/codeql-59-instances.json",
+      "bytes": 463,
+      "sha256": "d227c2ffef2e4c30f21bafcefa1d5f7e17faa0e6d665206621894ab32dbeb243"
+    },
+    {
+      "path": "C:/tmp/gym-acceptance-a-b7fbe7b-evidence/codeql-60-instances.json",
+      "bytes": 461,
+      "sha256": "9745cda80a3facb96453f12ae12c1b086c0696bb8192b98d6ca2783a97f07a19"
+    },
+    {
+      "path": "C:/tmp/gym-acceptance-a-b7fbe7b-evidence/codeql-61-instances.json",
+      "bytes": 462,
+      "sha256": "7af3d21fa6c8b2d46d325b217b0543df832d369aa69d6a7ff6273c615f1860cb"
+    },
+    {
+      "path": "C:/tmp/gym-acceptance-a-b7fbe7b-evidence/focused-first.txt",
+      "bytes": 1705,
+      "sha256": "5271d712a65cf05134157e121b70ae3e7102724a531961a6db08c58382c73698"
+    },
+    {
+      "path": "C:/tmp/gym-acceptance-a-b7fbe7b-evidence/npm-ci.txt",
+      "bytes": 755,
+      "sha256": "a727c778dc32b3d74767c3e827119a73794d6e52c533a1e00dd21e4122c2f76e"
+    },
+    {
+      "path": "C:/tmp/gym-acceptance-a-b7fbe7b-evidence/own-adversarial-races.txt",
+      "bytes": 1010,
+      "sha256": "c5ea90094e1f08bcf8659ec3fdc8b6b383a323687eadd1e27c501677b2c7ad45"
+    },
+    {
+      "path": "C:/tmp/gym-acceptance-a-b7fbe7b-evidence/root-gate-state-observed.json",
+      "bytes": 6036,
+      "sha256": "03f0661d065731be3cac7f0af868de488a3621047e3b7253ebec2a8b6b05724b"
+    },
+    {
+      "path": "C:/tmp/gym-acceptance-a-b7fbe7b-evidence/seal-phase1.py",
+      "bytes": 10183,
+      "sha256": "f86530032524e26fb9848c47568defacdc84c507f8d7022fa7bbe33c6953912c"
+    },
+    {
+      "path": "C:/tmp/gym-acceptance-a-b7fbe7b-evidence/shared-qa-focused.txt",
+      "bytes": 17366,
+      "sha256": "425fab3f4bfd4335240f2f4dc8e2a5f3d8a239b06da7badb506240f5e5b9b36a"
+    },
+    {
+      "path": "C:/tmp/gym-acceptance-a-b7fbe7b-evidence/static-proof-attempt1.py",
+      "bytes": 3605,
+      "sha256": "d495188d0722e056ae31ce0b4a7dbf5bab96486572b5d0c1d52caebd00da0b88"
+    },
+    {
+      "path": "C:/tmp/gym-acceptance-a-b7fbe7b-evidence/static-proof-run.txt",
+      "bytes": 363,
+      "sha256": "cca183e6f2cb01adfbde0e754d69bfeedff6228c67658457046155a52927a25d"
+    },
+    {
+      "path": "C:/tmp/gym-acceptance-a-b7fbe7b-evidence/static-proof-run2.txt",
+      "bytes": 1178,
+      "sha256": "44d00cd7c11512067ddc0a0f2ec44ae5201077623faac8d3f20f5d3a7bdf9c17"
+    },
+    {
+      "path": "C:/tmp/gym-acceptance-a-b7fbe7b-evidence/static-proof.json",
+      "bytes": 27790,
+      "sha256": "2a1d5bdf03cba49340f9ae7cb8200325c2b69e7957577112438d63f330564799"
+    },
+    {
+      "path": "C:/tmp/gym-acceptance-a-b7fbe7b-evidence/static-proof.py",
+      "bytes": 3853,
+      "sha256": "d8e109d80142bd273682aca5962cd8c1f856cac7d77f67d2861a57a512659ad8"
+    },
+    {
+      "path": "C:/tmp/gym-acceptance-a-b7fbe7b-evidence/tracked-delta-lint.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ]
+}

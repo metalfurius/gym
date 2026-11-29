@@ -1,6 +1,7 @@
 // progress.js - Progress view and charting logic
 
 import { getCurrentUser } from './utils/auth-state.js';
+import { applySavedWorkoutOverlays, hasSavedWorkoutEdits } from './utils/saved-workout-overlays.js';
 import { captureAccountScope, isAccountScopeCurrent } from './utils/account-scope.js';
 import { calendarNow, localDateKey } from './utils/calendar-clock.js';
 import { registerSessionMutationInvalidator } from './utils/session-mutations.js';
@@ -164,7 +165,7 @@ function resolveSetWeightForMetrics(set = {}, loadType = DEFAULT_LOAD_TYPE, fall
         maxFractionDigits: null,
         roundTo: null,
     });
-    return parsedWeight.isValid && parsedWeight.value !== null ? parsedWeight.value : 0;
+    return parsedWeight.isValid && parsedWeight.value !== null ? parsedWeight.value : null;
 }
 
 function isProgressCacheValid() {
@@ -215,8 +216,9 @@ function showDataCompleteness(metadata) {
     const complete = online && metadata.complete === true;
     const element = document.getElementById('progress-data-status');
     if (element) {
-        element.textContent = complete ? '' : t('progress.limited_data', { limit: MAX_PROGRESS_SESSIONS });
-        element.classList.toggle('hidden', complete);
+        const pending = hasSavedWorkoutEdits(getCurrentUser()?.uid);
+        element.textContent = pending ? t('edit.marker_pending') : complete ? '' : t('progress.limited_data', { limit: MAX_PROGRESS_SESSIONS });
+        element.classList.toggle('hidden', complete && !pending);
     }
     const allOption = progressElements.periodSelect?.querySelector('option[value="all"]');
     if (allOption) allOption.textContent = t(complete ? 'progress.period_all' : 'progress.period_available');
@@ -387,7 +389,8 @@ export async function updateChart() {
     try {
         const result = await getExerciseData(selectedExercise, selectedPeriod, now, scope, isCurrent);
         if (!isCurrent()) return;
-        const exerciseData = result.data;
+        const metric = ['weight', 'reps', 'volume'].includes(selectedMetric) ? selectedMetric : 'weight';
+        const exerciseData = (result.data || []).filter(record => Number.isFinite(record[metric]));
         showDataCompleteness(result);
         if (!exerciseData || exerciseData.length < 3) {
             hideChart(); hideStats(); showNoDataMessage(); return;
@@ -425,7 +428,7 @@ async function loadSessionHistoryForProgress(scope, isCurrent) {
     const cached = await localFirstCache.getEntry(cacheKey);
     if (!isCurrent()) throw staleRead();
     const cachedArray = Array.isArray(cached?.value) ? cached.value : cached?.value?.sessions;
-    const fromCache = { sessions: deserializeSessionsFromCache(cachedArray || []).slice(0, MAX_PROGRESS_SESSIONS),
+    const fromCache = { sessions: applySavedWorkoutOverlays(deserializeSessionsFromCache(cachedArray || []).slice(0, MAX_PROGRESS_SESSIONS), scope.userId),
         complete: isProgressOnline() && cached?.metadata?.complete === true && localFirstCache.isFresh(cached, PROGRESS_SESSIONS_CACHE_TTL_MS) };
     if (Array.isArray(cachedArray) && (localFirstCache.isFresh(cached, PROGRESS_SESSIONS_CACHE_TTL_MS) || !isProgressOnline())) {
         sessionCompleteness = fromCache; return fromCache;
@@ -447,7 +450,7 @@ async function loadSessionHistoryForProgress(scope, isCurrent) {
         metadata: { source: 'firestore', ownerId: scope.userId, limit: MAX_PROGRESS_SESSIONS, complete }, ifCurrent: isCurrent,
     });
     if (!isCurrent()) throw staleRead();
-    sessionCompleteness = { sessions, complete };
+    sessionCompleteness = { sessions: applySavedWorkoutOverlays(sessions, scope.userId), complete };
     return sessionCompleteness;
 }
 
@@ -503,9 +506,9 @@ async function getExerciseDataFromSessionHistory(exerciseSelection, period, sess
                         loadType === selectedLoadType &&
                         ejercicio.sets
                     ) {
-                        let maxWeight = Number.NEGATIVE_INFINITY;
-                        let totalVolume = 0;
-                        let maxReps = 0;
+                        let maxWeight = null;
+                        let totalVolume = null;
+                        let maxReps = null;
 
                         ejercicio.sets.forEach(set => {
                             const weight = resolveSetWeightForMetrics(set, loadType, lastKnownBodyweight);
@@ -513,17 +516,17 @@ async function getExerciseDataFromSessionHistory(exerciseSelection, period, sess
                                 min: 0,
                                 max: 1000,
                             });
-                            const reps = repsResult.isValid ? (repsResult.value ?? 0) : 0;
-
-                            if (weight > maxWeight) maxWeight = weight;
-                            if (reps > maxReps) maxReps = reps;
-                            totalVolume += weight * reps;
+                            const reps = repsResult.isValid ? repsResult.value : null;
+                            if (weight !== null) maxWeight = maxWeight === null ? weight : Math.max(maxWeight, weight);
+                            if (reps !== null) maxReps = maxReps === null ? reps : Math.max(maxReps, reps);
+                            if (weight !== null && reps !== null) totalVolume = (totalVolume ?? 0) + weight * reps;
                         });
 
+                        if (maxWeight === null && maxReps === null) return;
                         exerciseData.push({
                             date: sessionDate,
                             sessionId: sessionData.id || sessionData.sessionId || `legacy-${sessionIndex}`,
-                            weight: maxWeight === Number.NEGATIVE_INFINITY ? 0 : maxWeight,
+                            weight: maxWeight,
                             volume: totalVolume,
                             reps: maxReps,
                             sets: ejercicio.sets,
@@ -558,7 +561,11 @@ async function getExerciseDataFromSessionHistory(exerciseSelection, period, sess
         for (const record of filteredData) {
             const current = bySession.get(record.sessionId);
             if (!current) bySession.set(record.sessionId, record);
-            else { current.weight = Math.max(current.weight, record.weight); current.reps = Math.max(current.reps, record.reps); current.volume += record.volume; }
+            else {
+                if (record.weight !== null) current.weight = current.weight === null ? record.weight : Math.max(current.weight, record.weight);
+                if (record.reps !== null) current.reps = current.reps === null ? record.reps : Math.max(current.reps, record.reps);
+                if (record.volume !== null) current.volume = (current.volume ?? 0) + record.volume;
+            }
         }
         return [...bySession.values()];
     } catch (error) {

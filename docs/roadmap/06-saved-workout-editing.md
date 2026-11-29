@@ -1,6 +1,7 @@
 # 6. Correct saved workouts without recreating them
 
-Status: planned feature; **depends on objective 2** account, mutation and conflict foundations. Baseline:
+Status November 29: current integration on accepted/published **v2.8.8**, not published.
+[Current integration and remaining acceptance](../saved-workout-current-integration.md). Depends on objectives 2/3 account, mutation, conflict and snapshot contracts and preserves objective 5 backup fences. Original planning baseline:
 v2.8.3 / `d4c6d0d`. Use the [shared checks and review protocol](README.md).
 
 ## Scope and protected fields

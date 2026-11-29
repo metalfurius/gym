@@ -1,0 +1,1 @@
+{"status":"failed","sourceSha":"25dee16855666ffad594e3b679ee84de5e9e93a4","runId":"b1257778-d757-465c-bd1c-59492ab124e9","role":"A","output":"C:\\tmp\\gym-real-editor-b1257778-d757-465c-bd1c-59492ab124e9\\A"}

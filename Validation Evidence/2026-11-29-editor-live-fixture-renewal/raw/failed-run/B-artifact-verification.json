@@ -1,0 +1,17 @@
+{
+  "artifactId": 15289321914,
+  "workflow": 46210241832,
+  "job": 141182110538,
+  "sourceHead": "25dee16855666ffad594e3b679ee84de5e9e93a4",
+  "bytes": 10154,
+  "sha256": "a26d87f64205a5139290025deb7f445b9e760ddaaebe41e105fd08abf3308c71",
+  "serverReportedDigest": "sha256:a26d87f64205a5139290025deb7f445b9e760ddaaebe41e105fd08abf3308c71",
+  "digestVerifiedBeforeExtraction": true,
+  "expectedEntries": [
+    "browser-install.json",
+    "role-B/result.json",
+    "role-B/trace.json",
+    "sandbox-helper.json"
+  ],
+  "scope": "Failed first actual27 original B artifact"
+}

@@ -74,6 +74,8 @@ import {
 import { initScrollToTop } from './modules/scroll-to-top.js';
 import { initSettings } from './modules/settings.js';
 import { initBackupApplication } from './modules/backup-application.js';
+import { initSavedWorkoutApplication } from './modules/saved-workout-application.js';
+import { applySavedWorkoutOverlays, hasSavedWorkoutEdits } from './utils/saved-workout-overlays.js';
 import { initCalendar, updateCalendarView, hideCalendar, invalidateCalendar } from './modules/calendar.js';
 import {
     setCurrentRoutineForSession,
@@ -110,6 +112,7 @@ export async function loadFirebaseDiagnostics() {
 // Initialize theme manager
 let themeManager = null;
 let backupApplication = null;
+let savedWorkoutApplication = null;
 
 // State
 let currentUserRoutines = [];
@@ -577,8 +580,9 @@ function applyDailyHubCompleteness(complete, user = getCurrentUser()) {
     const verifiedComplete = !user || (offlineManager.checkOnline() && complete === true);
     const status = document.getElementById('daily-hub-data-status');
     if (status) {
-        status.textContent = verifiedComplete ? '' : t('dashboard.limited_data');
-        status.classList.toggle('hidden', verifiedComplete);
+        const pending = hasSavedWorkoutEdits(user?.uid);
+        status.textContent = pending ? t('edit.marker_pending') : verifiedComplete ? '' : t('dashboard.limited_data');
+        status.classList.toggle('hidden', verifiedComplete && !pending);
     }
 }
 
@@ -680,7 +684,7 @@ export async function refreshDailyHub(user, options = {}) {
     const fetchResult = user ? await fetchRecentSessionsForDailyHub(user, { ...options, now, scope, isCurrent })
         : { sessions: [], complete: true };
     if (!isCurrent()) return;
-    if (user && weeklyTargetCacheUserId === user.uid && weeklyTargetLastFetchTimestamp > 0 && !options.skipOutcomeFinalization) {
+    if (user && weeklyTargetCacheUserId === user.uid && weeklyTargetLastFetchTimestamp > 0 && !options.skipOutcomeFinalization && !hasSavedWorkoutEdits(user.uid)) {
         try { await finalizePastWeeklyOutcomes(user, fetchResult, now, isCurrent); }
         catch (error) {
             if (error.code !== 'sync/retry-exhausted' || options.propagateRetryExhaustion || !isCurrent()) throw error;
@@ -700,7 +704,7 @@ export async function refreshDailyHub(user, options = {}) {
     const targetForReferenceWeek = resolveWeeklyTargetForWeek(weeklyPreferenceState, getCurrentWeekKey(now));
     weeklyTargetDays = targetForReferenceWeek;
     applyWeeklyTargetControlValue(targetForReferenceWeek);
-    const state = computeDailyHubState({ sessions: fetchResult.sessions, routines: currentUserRoutines,
+    const state = computeDailyHubState({ sessions: applySavedWorkoutOverlays(fetchResult.sessions, user?.uid), routines: currentUserRoutines,
         selectedRoutineId: dashboardElements.daySelect?.value || '', now,
         weeklyTargetBaselineSessions: weeklyPreferenceState.weeklyTargetBaselineSessions,
         weeklyTargetSessions: weeklyTargetDays, weeklyTargetDays, weeklyTargetsByWeek, weeklyOutcomesByWeek,
@@ -721,7 +725,7 @@ export async function refreshDailyHub(user, options = {}) {
     }
 }
 
-async function refreshPersistedSessionSurfaces({ userId } = {}) {
+async function refreshPersistedSessionSurfaces({ userId, pending = false, kind } = {}) {
     const user = getCurrentUser();
     if (!user || user.uid !== userId) return;
     const scope = captureAccountScope(userId);
@@ -730,9 +734,9 @@ async function refreshPersistedSessionSurfaces({ userId } = {}) {
     hideSessionDetail();
     // Suggestions are derived from bounded persisted history for save, replay
     // and delete alike; never append a deleted or duplicate session locally.
-    await exerciseCache.buildCacheFromHistory(userId, db);
+    if (!(pending && kind === 'edit')) await exerciseCache.buildCacheFromHistory(userId, db);
     if (!isCurrent()) return;
-    exerciseCache.syncWithFirebase(userId, db).catch(error => logger.warn('Could not sync rebuilt suggestions:', error));
+    if (!(pending && kind === 'edit')) exerciseCache.syncWithFirebase(userId, db).catch(error => logger.warn('Could not sync rebuilt suggestions:', error));
     updateCalendarView();
     await refreshDailyHub(user, { forceRefresh: true, skipOutcomeFinalization: true });
     if (!isCurrent()) return;
@@ -749,6 +753,12 @@ export async function initializeAppAfterAuth(user) {
     offlineManager.setActiveUser?.(user?.uid);
     const initializationScope = user ? captureAccountScope(user.uid, { mutations: false }) : null;
     const isCurrent = () => user ? isAccountScopeCurrent(initializationScope, getCurrentUser()?.uid) : !getCurrentUser();
+    if (!savedWorkoutApplication) savedWorkoutApplication = initSavedWorkoutApplication({ projectId: firebaseProjectId });
+    if (user) {
+        try { await savedWorkoutApplication.restore(); }
+        catch (error) { logger.warn('Saved edits remain unavailable until the owned outbox can be read:', error); }
+    }
+    if (!isCurrent()) return;
     ++weeklyPreferenceRequestId; ++dailyHubRequestId;
     invalidateHistoryCache(); resetProgressView(); invalidateCalendar({ resetMonth: true });
     exerciseCache.setUser(user?.uid);
@@ -1774,7 +1784,7 @@ offlineManager.addQueueListener?.(async () => {
         && offlineManager.queueViewVerified && !offlineManager.isProcessing && !offlineManager.executingIds.size
         && !offlineManager.stagedIds.size && !offlineManager.unknownIds.size && !offlineManager.pendingAcknowledgements.size
         && offlineManager.pendingOperations.some(entry => entry.descriptor?.payload?.userId === user.uid
-            && ['session.save', 'quicklog.save', 'session.delete'].includes(entry.descriptor.type));
+            && ['session.save', 'quicklog.save', 'session.delete', 'session.edit'].includes(entry.descriptor.type));
     if (!canRepair()) return;
     try {
         const key = `daily-hub:${user.uid}:weekly`;
@@ -1929,6 +1939,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     // Initialize offline detection
+    if (!savedWorkoutApplication) savedWorkoutApplication = initSavedWorkoutApplication({ projectId: firebaseProjectId });
     offlineManager.init();
 
     // Initialize local-first cache store in the background

@@ -1,4 +1,5 @@
 // --- DOM Elements ---
+import './modules/saved-workout-translations.js';
 import { resetTimerInitialization } from './timer.js';
 import { captureAccountScope, isAccountScopeCurrent, getAccountOwnerId } from './utils/account-scope.js';
 import { logger } from './utils/logger.js';
@@ -567,7 +568,7 @@ export async function renderSessionView(routine, inProgressData = null) {
                     header.className = 'last-workout-header';
                     const titleElement = document.createElement('span');
                     titleElement.className = 'last-workout-title';
-                    titleElement.textContent = `${t('session.last_workout')}${variantSuffix}`;
+                    titleElement.textContent = `${t('session.last_workout')}${variantSuffix}${suggestionsData.pendingEdit ? ` · ${t('edit.marker_pending')}` : ''}`;
                     const timeElement = document.createElement('span');
                     timeElement.className = 'workout-time-ago';
                     timeElement.textContent = timeText;
@@ -1052,6 +1053,14 @@ export function renderHistoryList(sessions) {
         viewBtn.dataset.action = 'view-session';
         actionsEl.appendChild(viewBtn);
 
+        const editBtn = document.createElement('button');
+        editBtn.type = 'button'; editBtn.textContent = t('edit.open'); editBtn.classList.add('session-action-btn');
+        editBtn.dataset.action = 'edit-session'; editBtn.dataset.sessionId = session.id; actionsEl.appendChild(editBtn);
+        if (session.pendingEdit) {
+            const pending = document.createElement('p'); pending.className = 'session-edit-status';
+            pending.textContent = t(session.editConflict ? 'edit.marker_conflict' : 'edit.marker_pending'); li.appendChild(pending);
+        }
+
         const deleteBtn = document.createElement('button');
         deleteBtn.textContent = t('history.delete');
         deleteBtn.classList.add('session-action-btn', 'delete');
@@ -1076,11 +1085,13 @@ export function renderHistoryList(sessions) {
 
 export function showSessionDetail(sessionData) {
     if (!sessionData) return;
+    const editButton = document.getElementById('session-detail-edit-btn');
+    if (editButton) { editButton.dataset.sessionId = sessionData.id; editButton.hidden = !sessionData.id; }
 
     sessionDetailModal.title.textContent =
         sessionData.nombreEntrenamiento || sessionData.diaEntrenamiento || t('history.detail_title');
 
-    const dateInfo = `${formatDate(sessionData.fecha.toDate())}`;
+    const dateInfo = sessionData.fecha?.toDate ? `${formatDate(sessionData.fecha.toDate())}` : t('history.date_unavailable');
     sessionDetailModal.date.textContent = dateInfo;
 
     if (sessionData.pesoUsuario) {
@@ -1091,6 +1102,10 @@ export function showSessionDetail(sessionData) {
     }
 
     sessionDetailModal.exercises.innerHTML = '';
+    if (sessionData.pendingEdit || sessionData.notas) {
+        const notes = document.createElement('li'); notes.textContent = `${sessionData.pendingEdit ? t(sessionData.editConflict ? 'edit.marker_conflict' : 'edit.marker_pending') + ' · ' : ''}${sessionData.notas || ''}`;
+        sessionDetailModal.exercises.appendChild(notes);
+    }
 
     if (sessionData.ejercicios && sessionData.ejercicios.length > 0) {
         sessionData.ejercicios.forEach(ex => {
@@ -1197,6 +1212,9 @@ export function showSessionDetail(sessionData) {
                 });
 
                 exLi.appendChild(setsUl);
+            }
+            if (ex.duracionRegistradaSegundos !== undefined) {
+                const duration = document.createElement('p'); duration.textContent = `${t('edit.recordedDurationSeconds')}: ${ex.duracionRegistradaSegundos}`; exLi.appendChild(duration);
             }
             if (ex.notasEjercicio) {
                 const notesEl = document.createElement('p');

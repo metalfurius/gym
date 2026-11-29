@@ -1,0 +1,91 @@
+#saved-workout-pending[hidden] {
+    display: none !important;
+}
+#saved-workout-editor {
+    width: min(94vw, 54rem);
+    max-height: 90dvh;
+    overflow: auto;
+    margin: auto;
+    border: 1px solid var(--border-color, #526079);
+    border-radius: 12px;
+    padding: 1.25rem;
+    background: var(--card-bg, #172135);
+    color: var(--text-color, #1f2937);
+}
+#saved-workout-editor::backdrop {
+    background: rgb(0 0 0 / 70%);
+}
+#saved-workout-editor [hidden] {
+    display: none !important;
+}
+#saved-workout-editor fieldset {
+    min-width: 0;
+    margin: 1rem 0;
+    padding: 1rem;
+}
+#saved-workout-editor [data-edit-fields] {
+    border: 0;
+    padding: 0;
+}
+#saved-workout-editor input,
+#saved-workout-editor textarea,
+#saved-workout-editor select {
+    width: 100%;
+    box-sizing: border-box;
+    color: inherit;
+    background: var(--input-bg, #0c1525);
+    border: 1px solid var(--border-color, #71819b);
+    border-radius: 4px;
+    padding: 0.6rem;
+}
+#saved-workout-editor .saved-edit-field {
+    margin: 0.5rem 0;
+    min-width: 0;
+}
+#saved-workout-editor .saved-edit-set {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+}
+#saved-workout-editor .saved-edit-error {
+    color: var(--error-color, #b42318);
+    margin: 0.2rem 0;
+}
+#saved-workout-editor [aria-invalid='true'] {
+    border-color: var(--error-color, #b42318);
+}
+#saved-workout-editor :focus-visible {
+    outline: 3px solid var(--accent-color, #9fc7ff);
+    outline-offset: 3px;
+}
+#saved-workout-editor [data-edit-context],
+#saved-workout-editor td {
+    overflow-wrap: anywhere;
+}
+#saved-workout-editor table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 1rem 0;
+}
+#saved-workout-editor td,
+#saved-workout-editor th {
+    text-align: start;
+    border-bottom: 1px solid #71819b;
+    padding: 0.5rem;
+}
+#saved-workout-editor .saved-edit-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin: 1rem 0;
+}
+#saved-workout-editor [data-edit-discard] {
+    border: 2px solid var(--accent-color, #9fc7ff);
+    padding: 1rem;
+}
+@media (max-width: 440px) {
+    #saved-workout-editor .saved-edit-set {
+        grid-template-columns: 1fr;
+        gap: 0;
+    }
+}

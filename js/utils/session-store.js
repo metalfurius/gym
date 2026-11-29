@@ -3,6 +3,7 @@ import { assertMutationOwner, runOwnedTransaction, hasTransactionNoCommitProof }
 import { localFirstCache } from './local-first-cache.js';
 import { captureAccountScope } from './account-scope.js';
 import { firebaseUsageTracker } from './firebase-usage-tracker.js';
+import { isEditReceiptData } from './saved-workout-wire.js';
 
 export function sessionRevisionRef(db, userId) {
     return doc(db, 'users', userId, 'app_data', 'session_revision');
@@ -67,6 +68,13 @@ export async function recoverSessionInvalidations(db, userId) {
     };
     try {
         return await localFirstCache.recoverSessionInvalidations(userId, async mutation => {
+            if (isCurrent() && mutation.kind === 'edit' && typeof mutation.sessionId === 'string'
+                && !mutation.sessionId.includes('/') && /^[a-zA-Z0-9_-]{20,128}$/.test(mutation.operationId || '')) {
+                const receipt = await getDocFromServer(doc(db, 'users', userId, 'session_edits', mutation.operationId));
+                firebaseUsageTracker.trackRead(1, 'sync.editCacheRecovery');
+                return isCurrent() && receipt.metadata?.fromCache !== true && receipt.metadata?.hasPendingWrites !== true
+                    && receipt.exists() && isEditReceiptData(receipt.data(), mutation.sessionId, mutation.operationId);
+            }
             if (!isCurrent() || !['create', 'delete'].includes(mutation.kind)
                 || typeof mutation.sessionId !== 'string' || mutation.sessionId.includes('/')) return false;
             const kinds = mutation.kind === 'create' ? ['create', 'delete'] : ['delete'];

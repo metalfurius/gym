@@ -1,0 +1,37 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs/promises';
+import { canonicalCandidate,startCandidateServer } from 'file:///C:/tmp/gym-roadmap-06-current/scripts/live-sync-qa-browser.mjs';
+import { parseCredentials,redactor } from 'file:///C:/tmp/gym-roadmap-06-current/scripts/live-sync-qa-protocol.mjs';
+import { EditorBrowser } from 'file:///C:/tmp/gym-roadmap-06-current/scripts/live-editor-qa-browser.mjs';
+import { EditorApi,fixturePlan,safeRaw,hash } from 'file:///C:/tmp/gym-roadmap-06-current/scripts/live-editor-qa-protocol.mjs';
+const sha='25dee16855666ffad594e3b679ee84de5e9e93a4',runId='b1257778-d757-465c-bd1c-59492ab124e9',output='C:/tmp/gym-real-editor-b1257778-d757-465c-bd1c-59492ab124e9/reload-diagnostic-v1';
+const credentials=parseCredentials(process.env.GYM_LIVE_QA_CREDENTIALS_JSON,'A');delete process.env.GYM_LIVE_QA_CREDENTIALS_JSON;
+const clean=redactor([credentials.primary.email,credentials.primary.password,credentials.other.email,credentials.other.password]);
+const candidate=canonicalCandidate('C:/tmp/gym-roadmap-06-current',sha);clean.add(candidate.apiKey);
+const signal=AbortSignal.timeout(120000),trace=[],observations=[],cleanupErrors=[];let server,browser,failure;
+const fixture=fixturePlan(runId,{baseCalendarIso:'2026-12-25T12:00:00.000Z',currentCalendarIso:'2027-01-01T12:00:00.000Z'});
+const api=new EditorApi({apiKey:candidate.apiKey,account:credentials.primary,clean,signal,runId,plan:fixture});
+const result={sourceSha:sha,scope:'Diagnostic only; fresh owned profile, actual SDK/backend, no fixture creation, no Start/Save/Delete, public selection only',startedAt:new Date().toISOString(),observations};
+const snapshot=()=>browser.client.evaluate("({origin:performance.timeOrigin,ready:document.readyState,dashboardVisible:!document.getElementById('dashboard-view').classList.contains('hidden'),selected:document.getElementById('day-select').value,options:[...document.getElementById('day-select').options].map(o=>({value:o.value,disabled:o.disabled})),startDisabled:document.getElementById('start-session-btn').disabled,startRects:document.getElementById('start-session-btn').getClientRects().length})");
+try{
+ await api.authenticate();const before=(await api.stableSessions()).map(safeRaw);const counterBefore=safeRaw(await api.owned('app_data/session_revision'));
+ result.before={sessionsHash:hash(before),counter:counterBefore.fields.revision.integerValue};
+ server=await startCandidateServer(candidate);browser=new EditorBrowser({url:server.url,candidate,clean,signal,trace,role:'A',baseCalendarIso:'2026-12-25T12:00:00.000Z'});browser.runId=runId;await browser.initialize();await browser.start();await browser.login(credentials.primary);
+ for(let attempt=0;attempt<3;attempt++){
+  await browser.clockAt(fixture.captures[0].calendarIso);
+  const beforeReload=await snapshot();
+  await browser.reload();
+  const returned=await snapshot();
+  let fieldError=null;try{await browser.field('#day-select',fixture.routineId);}catch(error){fieldError=clean(error.message);}
+  let afterField=null;try{afterField=await snapshot();}catch{}
+  await browser.waitPage('performance.timeOrigin!=='+beforeReload.origin,'diagnostic-new-document');
+  await browser.authenticated();const newDocument=await snapshot();
+  await browser.field('#day-select',fixture.routineId);const selectedAfterCurrentDocument=await snapshot();
+  observations.push({attempt,beforeReload,returned,fieldError,afterField,newDocument,selectedAfterCurrentDocument,returnedOldDocument:returned.origin===beforeReload.origin,selectionLostAcrossReload:afterField?.selected===fixture.routineId&&newDocument.selected!==fixture.routineId});
+ }
+ const after=(await api.stableSessions()).map(safeRaw),counterAfter=safeRaw(await api.owned('app_data/session_revision'));assert.equal(hash(after),hash(before));assert.equal(hash(counterAfter),hash(counterBefore));result.after={sessionsHash:hash(after),counter:counterAfter.fields.revision.integerValue};result.domainSessionsAndCounterUnchanged=true;
+}catch(error){failure=clean(error.message);}
+if(browser){for(const owner of browser.owners){try{await owner.close();browser.closedOwners.add(owner);}catch(e){cleanupErrors.push({name:'browser',message:clean(e.message)});}}for(const connection of browser.connections){try{connection.close();}catch(e){cleanupErrors.push({name:'connection',message:clean(e.message)});}}try{await browser.removeProfile();}catch(e){cleanupErrors.push({name:'profile',message:clean(e.message)});}}
+if(server){try{await server.close();}catch(e){cleanupErrors.push({name:'server',message:clean(e.message)});}}
+Object.assign(result,{status:failure||cleanupErrors.length?'failed':'observed',failure,cleanupErrors,completedAt:new Date().toISOString()});
+await fs.writeFile(output+'/result.json',JSON.stringify(clean(result),null,2)+'\n',{flag:'wx'});await fs.writeFile(output+'/trace.json',JSON.stringify({trace},null,2)+'\n',{flag:'wx'});console.log({status:result.status,failure,observations:observations.map(o=>({attempt:o.attempt,returnedOldDocument:o.returnedOldDocument,selectionLost:o.selectionLostAcrossReload,afterNewStartDisabled:o.newDocument.startDisabled,afterReselectStartDisabled:o.selectedAfterCurrentDocument.startDisabled})),cleanupErrors});if(failure||cleanupErrors.length)process.exitCode=1;

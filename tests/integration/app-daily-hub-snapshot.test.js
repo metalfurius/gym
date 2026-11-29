@@ -195,8 +195,8 @@ describe('actual app Daily Hub snapshot integration', () => {
         const snapshot = await localFirstCache.get(dailyHubSnapshotKey(uid));
         expect(snapshot.generationToken).not.toBe(previousGeneration); expect(snapshot.sessions).toHaveLength(2);
         reads.length = 0; document.getElementById('nav-history').click();
-        await until(() => !!document.querySelector(`#history-list button[data-session-id="${result.data.sessionId}"]`));
-        document.querySelector(`#history-list button[data-session-id="${result.data.sessionId}"]`).click();
+        await until(() => !!document.querySelector(`#history-list button[data-action="delete-session"][data-session-id="${result.data.sessionId}"]`));
+        document.querySelector(`#history-list button[data-action="delete-session"][data-session-id="${result.data.sessionId}"]`).click();
         await until(() => monthCount() === '1');
         expect(weeklyReads()).toBe(1);
         expect((await localFirstCache.get(dailyHubSnapshotKey(uid))).sessions).toHaveLength(1);
