@@ -1,0 +1,17 @@
+
+> my-workout-tracker@1.0.2 test
+> node --experimental-vm-modules node_modules/jest/bin/jest.js --runInBand tests/unit/live-editor-qa.test.js tests/unit/live-editor-qa-browser.test.js tests/unit/live-sync-qa.test.js tests/unit/saved-workout-editor.test.js tests/integration/app-saved-workout-editing.test.js
+
+(node:15328) ExperimentalWarning: VM Modules is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+PASS tests/unit/live-editor-qa.test.js (15.488 s)
+PASS tests/unit/live-editor-qa-browser.test.js
+PASS tests/integration/app-saved-workout-editing.test.js
+PASS tests/unit/saved-workout-editor.test.js
+PASS tests/unit/live-sync-qa.test.js
+
+Test Suites: 5 passed, 5 total
+Tests:       86 passed, 86 total
+Snapshots:   0 total
+Time:        20.07 s
+Ran all test suites matching tests/unit/live-editor-qa.test.js|tests/unit/live-editor-qa-browser.test.js|tests/unit/live-sync-qa.test.js|tests/unit/saved-workout-editor.test.js|tests/integration/app-saved-workout-editing.test.js.

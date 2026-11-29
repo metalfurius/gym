@@ -27,6 +27,8 @@ import { localFirstCache } from '../utils/local-first-cache.js';
 import { firebaseUsageTracker } from '../utils/firebase-usage-tracker.js';
 import { serializeSessionsForCache, deserializeSessionsFromCache } from '../utils/firestore-serialization.js';
 import { t } from '../i18n.js';
+import { applySavedWorkoutOverlays } from '../utils/saved-workout-overlays.js';
+import { openSavedWorkoutEditor } from './saved-workout-application.js';
 
 const HISTORY_PAGE_SIZE = 10;
 const HISTORY_CACHE_TTL_MS = 5 * 60 * 1000;
@@ -44,7 +46,7 @@ let historyDataScope = null;
 function getHistoryCacheKey(userId, page = 1) { return `history:${userId}:page:${page}`; }
 
 export function getSessionsCache() {
-    return ownerId === getCurrentUser()?.uid && isAccountScopeCurrent(historyDataScope, ownerId) ? allSessionsCache : [];
+    return ownerId === getCurrentUser()?.uid && isAccountScopeCurrent(historyDataScope, ownerId) ? applySavedWorkoutOverlays(allSessionsCache, ownerId) : [];
 }
 
 function resetPaginationState() {
@@ -78,7 +80,7 @@ export async function fetchAndRenderHistory(direction = 'initial') {
     if (page === 1 && currentHistoryPageNumber === 1 && direction === 'initial' && allSessionsCache.length
         && isAccountScopeCurrent(historyDataScope, user.uid)
         && Date.now() - lastHistoryFetchTimestamp <= HISTORY_CACHE_TTL_MS) {
-        renderHistoryList(allSessionsCache); updatePaginationButtons();
+        renderHistoryList(applySavedWorkoutOverlays(allSessionsCache, user.uid)); updatePaginationButtons();
         historyElements.loadingSpinner.classList.add('hidden');
         historyElements.paginationControls?.classList.remove('hidden');
         return;
@@ -93,7 +95,7 @@ export async function fetchAndRenderHistory(direction = 'initial') {
                 allSessionsCache = deserializeSessionsFromCache(entry.value.sessions);
                 historyDataScope = scope;
                 currentHistoryPageNumber = page; currentHasNext = entry.value.hasNext === true;
-                renderHistoryList(allSessionsCache); updatePaginationButtons(currentHasNext, true);
+                renderHistoryList(applySavedWorkoutOverlays(allSessionsCache, user.uid)); updatePaginationButtons(currentHasNext, true);
                 toast.info(t('history.cache_notice'));
             } else {
                 historyElements.list.innerHTML = `<li>${t('history.no_connection')}</li>`;
@@ -128,7 +130,7 @@ export async function fetchAndRenderHistory(direction = 'initial') {
         pageCursors[page] = docs.at(-1) || null;
         pageCursors.length = page + 1;
         lastHistoryFetchTimestamp = Date.now();
-        renderHistoryList(sessions); updatePaginationButtons();
+        renderHistoryList(applySavedWorkoutOverlays(sessions, user.uid)); updatePaginationButtons();
         await localFirstCache.set(getHistoryCacheKey(user.uid, page), {
             ownerId: user.uid, sessions: serializeSessionsForCache(sessions), hasNext: currentHasNext,
             complete: page === 1 && !currentHasNext && snapshot.metadata?.fromCache !== true,
@@ -194,12 +196,15 @@ async function viewSessionDetails(sessionId) {
             if (isCurrent()) historyElements.loadingSpinner.classList.add('hidden');
         }
     }
-    if (sessionData && isCurrent()) showSessionDetail(sessionData);
+    if (sessionData && isCurrent()) showSessionDetail(applySavedWorkoutOverlays([sessionData], user.uid)[0]);
 }
 
 async function handleHistoryListClick(event) {
     const user = getCurrentUser();
     if (!user) return;
+
+    const editButton = event.target.closest('button[data-action="edit-session"]');
+    if (editButton) { event.stopPropagation(); await openSavedWorkoutEditor(editButton.dataset.sessionId, editButton); return; }
 
     const targetButton = event.target.closest('button[data-action="delete-session"]');
     const listItem = event.target.closest('li[data-session-id]');
@@ -220,6 +225,8 @@ export function initHistoryManager() {
     if (historyElements.list) {
         addViewListener('history', historyElements.list, 'click', handleHistoryListClick);
     }
+    const editButton = document.getElementById('session-detail-edit-btn');
+    if (editButton) addViewListener('history', editButton, 'click', () => openSavedWorkoutEditor(editButton.dataset.sessionId, editButton));
 
     if (historyElements.prevPageBtn) {
         addViewListener('history', historyElements.prevPageBtn, 'click', () => fetchAndRenderHistory('prev'));

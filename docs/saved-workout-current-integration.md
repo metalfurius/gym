@@ -1,0 +1,29 @@
+# Saved-workout editing on accepted v2.8.8
+
+November 29, 2026: **integration under validation, not accepted or published**. The accepted backup baseline is main `88894e6db108ce263198c8b3e75e32ca840709da`; its documentary closure is separately reviewed in PR #114. Original seven plans and EDIT-01 through EDIT-07 remain unchanged.
+
+## Scope and composition
+
+Port only old objective-5 → objective-6 feature delta `1718ff8..42d42df`, followed by the authored paired QA delta `42d42df..7757295`. Do not import old application ancestry. Current runtime adds the saved editor, raw allowed-path patching, immutable per-operation receipts/heads, conflict/deleted-draft UI, ordered durable offline edits, marked overlays and derived-view refresh. IDs, dates, owner/routine references, unknown aliases and unrelated typed values are protected; measured duration remains distinct from goals.
+
+Four merge conflicts (attributes, app completeness, Progress completeness and npm scripts) were resolved by preserving accepted current foundations and composing editor behavior. Historical evidence attributes were not reintroduced for absent old ledgers. Existing blank/empty/owner-switch selector behavior, shared durable Hub generations, five backup cache groups and known read-retry exclusion remain.
+
+- `session.edit` joins both account ownership and retained-write classification. Every dispatcher error retains its original durable operation/payload; no permanent-error path silently cancels it.
+- Each raw REST attempt receives a fresh invocation object. A module-private WeakMap certifies only errors from that invocation/owner when no Commit could have applied: failure before dispatch or validated matching HTTP/gRPC atomic rejection. Timeout, network failure, malformed acknowledgement/error, 5xx, thrown property flags, and any earlier uncertain/successful Commit keep uncertainty. This is cache cleanup evidence, never intent cancellation. The service passes it to the existing current-attempt cleanup hook.
+- Cache success/recovery matches UID/session/kind **and operation ID** for edits. A different successful operation on the same session cannot clear an older unknown edit; only its exact immutable receipt can settle it. All five protected cache groups remain fenced.
+- The guarded idle Hub repair now includes retained edits, preserving existing verified-owner/online/idle/no-staged/no-executing/no-unknown/no-pending-ACK/missing-durable-snapshot checks. Pending overlays cannot assert complete persisted history or finalize an outcome.
+- Synthetic native editor HTML uses the accepted structural parse5 fixture builder instead of the old regex remover. No security-gate suppression or dependency version change.
+- The repository editor rules now match the separately reviewed deployed backend extension: 12,878 LF bytes, SHA-256 `96c0f5bbbde95808b666c62586ad5caa507f3dfe7007c65d6d4c9f97de24c451`. This port does not redeploy rules. A fresh read-only own-console Rules API observation on November 29 at 00:41:39Z confirms that exact source; original release/source responses and successful owned-target close are retained in the integration ledger.
+
+Firestore documents [Commit atomicity](https://docs.cloud.google.com/firestore/docs/reference/rest/v1/projects.databases.documents/commit); the attempt proof applies only to this raw REST path and does not borrow the SDK transaction certificate.
+
+## Current local observations and retained failures
+
+- npm ci and zero-warning lint passed. Ten new invocation/fence/retention cases plus existing repository/service cases: **26 tests / three suites PASS**.
+- Actual app integration: **three tests PASS**, including public editor save, certified rejection with idle durable Hub repair and retained payload/replay, and offline/deleted draft. Its first run failed because the new test waited for a plural Spanish string while the actual singular translation was correct; the two original failing results remain outside the checkout and will be archived before final freeze. No runtime change was needed for that oracle correction.
+- During initial patch application the shell remained in the previous reviewed worktree. All 47 changed paths were copied to an external recovery directory, then only those known agent-applied paths were restored to exact 8da0f44; the reviewed worktree is clean. The same original patch was applied to this intended new worktree. No user workspace data or accepted commit was changed.
+- Authored paired QA allocator has **identical Git bytes** to reviewed `8da62fa` (working CRLF is not a source change). Branch opt-in changes only the editor QA guard to `codex/roadmap-06-current`; existing browser matrix and sync job must remain unchanged.
+
+Initial full coverage completed with **1,668 tests / 114 suites / 85.37% statements**, terminal exit 0. [Exact original logs and failure provenance](../Validation%20Evidence/2026-11-29-editor-current-integration/README.md). These pre-freeze observations are not final-head acceptance.
+
+All frozen-source gates, native positive/negative controls, read measurements, exact frozen source/required CI, two independent GPT-6.1-Sol xhigh reviews and **actual 27-phase Windows/Ubuntu editor acceptance remain required**. The old [QA authoring ledger](live-editor-qa-authoring-2026-11-28.md) is not a live result. No fixture result proves physical iOS or installed-PWA behavior.

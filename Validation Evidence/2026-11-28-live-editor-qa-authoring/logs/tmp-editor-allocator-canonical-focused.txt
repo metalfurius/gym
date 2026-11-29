@@ -1,0 +1,59 @@
+
+> my-workout-tracker@1.0.2 test
+> node --experimental-vm-modules node_modules/jest/bin/jest.js --runInBand tests/unit/live-editor-qa.test.js
+
+(node:21712) ExperimentalWarning: VM Modules is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+PASS tests/unit/live-editor-qa.test.js (11.464 s)
+  paired editor QA fixture and independent raw oracles (local fixtures, no live backend)
+    √ fixes the two account/project boundaries and separates three public captures from four typed legacy seeds (12 ms)
+    √ uses the exact application hash including keys whose locale ordering differs (11 ms)
+    √ requires the canonical two-field counter, exact owner and an int64 increment in one three-write seed commit (5 ms)
+    √ distinguishes documented microsecond seed normalization from any loss of typed raw data (4 ms)
+    √ validates actual app patch output for legacy bodyweight variant 0 and rejects stale aliases (9 ms)
+    √ validates actual app patch output for legacy bodyweight variant 1 and rejects stale aliases (7 ms)
+    √ validates actual app patch output for legacy bodyweight variant 2 and rejects stale aliases (6 ms)
+    √ validates actual app patch output for legacy bodyweight variant 3 and rejects stale aliases (5 ms)
+    √ fails the full raw oracle when immutable fecha changes despite valid editable values (4 ms)
+    √ fails the full raw oracle when immutable routineId changes despite valid editable values (4 ms)
+    √ fails the full raw oracle when immutable unknown changes despite valid editable values (4 ms)
+    √ requires immutable operation-bound applied/conflict/deleted receipts and canonical create receipts (18 ms)
+    √ encodes a second immutable edit against the first projection with an explicit predecessor (8 ms)
+    √ requires a retained copy to contain the intended raw projection and never labels that projection a server commit (8 ms)
+  editor REST adapter restrictions and complete observations (injected HTTP fixture)
+    √ keeps token only in the fixed HTTPS request and does not double-decode document IDs (2 ms)
+    √ denies foreign reads and arbitrary application writes before transport (2 ms)
+    √ allows only create-only exact fixture routines and version-conditional routine cleanup (1 ms)
+    √ follows every raw page to EOF and requires two equal complete enumerations including empty (13 ms)
+    √ fails closed on cycle pagination (1 ms)
+    √ fails closed on duplicate pagination (1 ms)
+    √ fails closed on token-type pagination
+    √ fails closed on endless-empty pagination (1 ms)
+    √ fails closed on foreign pagination (1 ms)
+    √ refuses to call three changing enumerations stable (2 ms)
+    √ uses a separate editor coordination resource and rejects a peer source/calendar/platform mismatch (3 ms)
+  application telemetry is bounded and separate from QA verification
+    √ counts each new event once even when multiple timestamps/labels coincide, and permits empty fresh results (1 ms)
+    √ rejects dashboard.dailyHub above its real query lookahead ceiling 1501 (1 ms)
+    √ rejects dashboard.dailyHubLatestWorkout above its real query lookahead ceiling 1 (1 ms)
+    √ rejects history.pageFetch above its real query lookahead ceiling 11
+    √ rejects history.sessionDetail above its real query lookahead ceiling 1 (1 ms)
+    √ rejects calendar.minimumBound above its real query lookahead ceiling 10
+    √ rejects calendar.monthlyActivity above its real query lookahead ceiling 1501
+    √ rejects progress.sessionHistoryFallback above its real query lookahead ceiling 301 (1 ms)
+    √ rejects exerciseCache.buildFromHistory above its real query lookahead ceiling 200
+    √ rejects exerciseCache.verifyIntegrity above its real query lookahead ceiling 10 (1 ms)
+    √ does not infer a zero budget after telemetry reset, missing history or ring-buffer overflow (1 ms)
+  operator gates and private final artifacts
+    √ keeps peer dependencies in bounded control metadata and full UI/history only in the private evidence (6 ms)
+    √ keeps late failure artifacts on retained handles after a real directory swap and never overwrites the junction target (4395 ms)
+    √ fixes the causal sequence before A saves, cold restarts before reconnect, and never interprets remote actions (1 ms)
+    √ copies the reviewed retained-fd allocator byte-for-byte and preserves both original job bodies (2 ms)
+    √ returns exit 1 without credentials before starting an owned browser or network request (116 ms)
+    √ reserves private handles before an asynchronous transport failure and writes failed status after independent cleanups (6625 ms)
+
+Test Suites: 1 passed, 1 total
+Tests:       42 passed, 42 total
+Snapshots:   0 total
+Time:        11.558 s
+Ran all test suites matching tests/unit/live-editor-qa.test.js.

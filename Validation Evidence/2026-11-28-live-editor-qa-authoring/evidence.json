@@ -1,0 +1,166 @@
+{
+  "schemaVersion": 1,
+  "createdAt": "2026-11-28T18:02:51.499Z",
+  "scope": "Objective 6 QA tooling authoring; NOT RUN real Firebase acceptance",
+  "liveRun": false,
+  "published": false,
+  "baselineSha": "42d42dfb5e7ead470fcd08699aa3d04b55a12144",
+  "authoringBranch": "codex/roadmap-live-editor-qa",
+  "platform": "win32",
+  "nodeVersion": "v22.23.5",
+  "canonicalSourceEncoding": "UTF-8 LF; SHA-256 per file; source fingerprint over the sorted JSON map",
+  "sourceSha256": {
+    ".github/workflows/browser-gates.yml": "812e3242fc2ca6473e5c2f24899da822551119710f920e10832b9f851f346306",
+    "docs/live-editor-qa-authoring-2026-11-28.md": "3a2aeec974e93cacc2084a18c1d950ad30fae7e63a8b2ca936345867e81d19bb",
+    "docs/live-editor-qa.md": "3a029fc2ca86450b18580a29cdfe6b48ce8cf0d6f2f5f54bc7438e8afdf6879a",
+    "scripts/browser-live-editor-driver-smoke.mjs": "c44961de64bf61b5ce9740be7aa187a6e7e838a8af9449c766fe580c8feb8dad",
+    "scripts/live-editor-qa-browser.mjs": "2786e6f2097da86b25faebbfbd786126e5365d0c666d039dedbdecfa105e3ad7",
+    "scripts/live-editor-qa-protocol.mjs": "39d029328f28809a9b4a0a2694e2580096e7e0fd111d4d8450ec255530118b52",
+    "scripts/live-editor-qa-scenarios.mjs": "afc4149967ff530aa57702b6a9df66cb80dce1fb149a07f1e07d277150d3be05",
+    "scripts/live-editor-qa.mjs": "4fd837f6a068177a85575465820b051ff416f312ee33d3cbe93318840b8f5954",
+    "scripts/live-sync-qa-artifacts.mjs": "b7e4fec5c8a7314e4eff38ea62dea37f4ad080227a56d70743f5a6a30d3a53e6",
+    "tests/unit/live-editor-qa-browser.test.js": "357a782040a78907f6bc8aeb6da3bb1fbd29ccc42a6b49a953aae4957d309365",
+    "tests/unit/live-editor-qa.test.js": "74747de01770c1a914f8a859259a77d2c303a7bca7b58b1897d34bd817ff5170",
+    "tests/unit/live-sync-qa.test.js": "70443292c0ce8a22a170bdf57a238fb9ebd5ebe37bfa6ebc2329941665a36629"
+  },
+  "sourceFingerprint": "3ecf64fe6ca25fc04307a1760ede75583709a16687d4078e8fa5ff58f66c3cf2",
+  "allocator": {
+    "reviewedCommit": "8da62faf1c3609e0be938e926d240839b1d37722",
+    "rawSha256": "b7e4fec5c8a7314e4eff38ea62dea37f4ad080227a56d70743f5a6a30d3a53e6",
+    "byteIdentical": true
+  },
+  "preservedWorkflowBodies": {
+    "browser": "a62d866ea25cf5506169892c265b14141c2b4ea1d19b1c84a77df02255316d96",
+    "realSyncQa": "b82b1c386b994977a93ba794e02981fee33a9b25c4322997e9e1fda3083f16e9"
+  },
+  "gates": [
+    {
+      "command": "npm ci",
+      "exit": 0
+    },
+    {
+      "command": "npm run lint:ratchet",
+      "exit": 0,
+      "warnings": 0
+    },
+    {
+      "command": "npm run test:no-skips",
+      "exit": 0
+    },
+    {
+      "command": "npm run test:coverage:gate",
+      "exit": 0,
+      "suites": 95,
+      "tests": 1423,
+      "statementsPercent": 84.28,
+      "requiredPercent": 70,
+      "seconds": 112.867
+    },
+    {
+      "command": "focused QA/editor/application suites",
+      "exit": 0,
+      "suites": 5,
+      "tests": 86
+    },
+    {
+      "command": "npm run release:check",
+      "exit": 0,
+      "revision": "v2.8.6",
+      "cachedAssets": 93,
+      "twoBuildTemporaryRevision": "v2.8.7",
+      "sourceVersionChanged": false
+    },
+    {
+      "command": "node scripts/browser-live-editor-driver-smoke.mjs",
+      "exit": 0,
+      "browser": "Chrome/158.0.8127.36",
+      "scope": "local component fixture, not SDK/Firebase"
+    },
+    {
+      "command": "node scripts/browser-live-editor-driver-smoke.mjs --negative-corrupt-copy",
+      "exit": 1,
+      "expectedFailure": "EDITOR_DRIVER_COPIED_RAW_MISMATCH",
+      "cleanupErrors": []
+    }
+  ],
+  "validationOrder": "Full coverage ran on WIP; final snapshot-age guard and runtime-report metadata were rechecked in focused suites. Native probes exercised the same keyboard/copy implementation. Git handoff supplies final commit/clean validation; this file intentionally does not refer to its own commit.",
+  "nativeArtifacts": {
+    "native-positive": {
+      "native-positive-result.json": {
+        "sha256": "b03daa38b19ed304877bde4a32cf6cda1118c4b90e59a3e7d04c6b948683f692",
+        "bytes": 646
+      },
+      "native-positive-trace.json": {
+        "sha256": "eb29d0fe9d46d1e65e42ef22f2099157d8ebfbc0cc7b4e746a8b770f6e89114c",
+        "bytes": 99515
+      }
+    },
+    "native-negative": {
+      "native-negative-result.json": {
+        "sha256": "4b066b5073770af3db08e5d259b5fe962fe9458625e0bca085bbad7fa0cc1348",
+        "bytes": 715
+      },
+      "native-negative-trace.json": {
+        "sha256": "d5e63e1afafc30084ddfb866f2e27bcb186672f42cfce680f7d3479b986db95a",
+        "bytes": 30313
+      }
+    }
+  },
+  "logSha256": {
+    "tmp-live-editor-npm-ci.log": {
+      "sha256": "ea4f18e4950af981bac4aa628586d584086b388ad968b557e1025a37d3c51a64",
+      "bytes": 756
+    },
+    "tmp-editor-final-lint.log": {
+      "sha256": "5781e5bca89dc89ce4b92a561b8b0927d60d96fd4835698e0ae2a9ceece520a3",
+      "bytes": 74
+    },
+    "tmp-editor-final-no-skips.log": {
+      "sha256": "3d452cda51f3972563c3dd5162880aa7bf9666413deda8b62753e675bb2e9706",
+      "bytes": 131
+    },
+    "tmp-editor-final-release.log": {
+      "sha256": "33cbc0510c64b395a6db4a0af97e84cb6b2248dcdc08abb6aa4d8448c7918f11",
+      "bytes": 217
+    },
+    "tmp-editor-final-full-coverage.log": {
+      "sha256": "6aa1edb1656758e9d8250b086f439a7e6395fce1fee7d37a43f29e43432cf801",
+      "bytes": 49429
+    },
+    "tmp-editor-freeze-focused.log": {
+      "sha256": "526587802bbf2fba8ce9694e1a8c21fe352c4a30844b970db0fb1ffdc8cc0481",
+      "bytes": 1072
+    },
+    "tmp-editor-native-final-positive.log": {
+      "sha256": "791530d40228e268218f735df88a9fec6b94ded313515b8c49a16ee995279e31",
+      "bytes": 157
+    },
+    "tmp-editor-native-final-negative.log": {
+      "sha256": "3a95074bc8cd4c22124d59a2154dd2740cec813c6cc679d115758358456dedfb",
+      "bytes": 353
+    },
+    "tmp-editor-handoff-focused.log": {
+      "sha256": "a3e5ae2804de4d0b1adceb9bac1b2272d81c5f2ffb6b049b9b7dcb0afe127cf3",
+      "bytes": 1088
+    },
+    "tmp-editor-handoff-lint.log": {
+      "sha256": "5781e5bca89dc89ce4b92a561b8b0927d60d96fd4835698e0ae2a9ceece520a3",
+      "bytes": 74
+    },
+    "tmp-editor-allocator-canonical-focused.log": {
+      "sha256": "f34e9d6c7ff9ea2d48fd5bb0a461466e585bf6e59176159b12aa046dd9dd4f04",
+      "bytes": 4980
+    }
+  },
+  "unexecuted": [
+    "Real paired Windows A / Ubuntu B editor run on final integrated candidate",
+    "New editor runner POSIX actual-swap path in Linux CI",
+    "Actual Firebase typed stored-before/after and receipt/counter/head evidence",
+    "Final objective-3 read-budget comparison after integration",
+    "Both independent exact-final-SHA judge approvals",
+    "Physical iOS/Safari/installed-PWA gates"
+  ],
+  "unchanged": "Application/runtime, source version, dependencies, required browser job and original sync job bodies, existing historical evidence, all other worktrees; no backend/service/secret/push/dispatch action",
+  "workflowYamlParsed": true,
+  "nativeArtifactEncoding": "UTF-8 LF / immutable Git blob bytes. Normalize worktree CRLF before comparing JSON evidence checksums."
+}

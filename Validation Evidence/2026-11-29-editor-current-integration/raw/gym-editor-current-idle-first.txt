@@ -1,0 +1,54 @@
+
+> my-workout-tracker@1.0.2 test
+> node --experimental-vm-modules node_modules/jest/bin/jest.js --runInBand tests/integration/app-saved-workout-editing.test.js
+
+(node:19084) ExperimentalWarning: VM Modules is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+FAIL tests/integration/app-saved-workout-editing.test.js (5.56 s)
+  saved editor integrated into the actual application
+    √ saves permitted values atomically from history and refreshes detail without changing counts, dates or raw variants (83 ms)
+    × repairs an evicted durable Hub snapshot after a certified edit rejection while retaining the exact edit for replay (5011 ms)
+    × shows an owned durable offline overlay and exposes a deleted draft independently of persisted history (73 ms)
+
+  ● saved editor integrated into the actual application › repairs an evicted durable Hub snapshot after a certified edit rejection while retaining the exact edit for replay
+
+    thrown: "Exceeded timeout of 5000 ms for a test.
+    Add a timeout value to this test to increase the timeout, if this is a long-running test. See https://jestjs.io/docs/api#testname-fn-timeout."
+
+      at _getError (node_modules/jest-circus/build/jestAdapterInit.js:1985:12)
+          at Array.map (<anonymous>)
+
+    Cause:
+        thrown: "Exceeded timeout of 5000 ms for a test.
+        Add a timeout value to this test to increase the timeout, if this is a long-running test. See https://jestjs.io/docs/api#testname-fn-timeout."
+
+          132 |         query('#session-detail-modal .modal-close').click();
+          133 |     });
+        > 134 |     it('repairs an evicted durable Hub snapshot after a certified edit rejection while retaining the exact edit for replay', async () => {
+              |     ^
+          135 |         const revision = fixture.revision;
+          136 |         const original = fixture.session;
+          137 |         rejectEditCommits = true;
+
+          at tests/integration/app-saved-workout-editing.test.js:134:5
+          at tests/integration/app-saved-workout-editing.test.js:53:1
+
+  ● saved editor integrated into the actual application › shows an owned durable offline overlay and exposes a deleted draft independently of persisted history
+
+    TypeError: Cannot read properties of null (reading 'textContent')
+
+      172 |         edit('close').click();
+      173 |         expect(fixture.writes).toHaveLength(posts);
+    > 174 |         expect(query('#history-list .session-name').textContent).toBe('Local pending');
+          |                                                    ^
+      175 |         expect(query('#saved-workout-pending').hidden).toBe(false);
+      176 |         expect(query('#daily-hub-data-status').textContent).toBe('Edit pending');
+      177 |         fixture.remote({ remove: true });
+
+      at Object.<anonymous> (tests/integration/app-saved-workout-editing.test.js:174:52)
+
+Test Suites: 1 failed, 1 total
+Tests:       2 failed, 1 passed, 3 total
+Snapshots:   0 total
+Time:        6.749 s
+Ran all test suites matching tests/integration/app-saved-workout-editing.test.js.

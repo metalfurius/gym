@@ -1,0 +1,1177 @@
+{
+  "scope": "local component fixture, not live Firebase",
+  "trace": [
+    {
+      "at": "2026-11-28T17:56:17.478Z",
+      "method": "BrowserProtocol.command",
+      "command": "Browser.getVersion"
+    },
+    {
+      "at": "2026-11-28T17:56:17.497Z",
+      "method": "BrowserProtocol.command",
+      "command": "Target.createTarget"
+    },
+    {
+      "at": "2026-11-28T17:56:17.530Z",
+      "method": "BrowserProtocol.command",
+      "command": "Target.attachToTarget"
+    },
+    {
+      "at": "2026-11-28T17:56:17.540Z",
+      "method": "Target.attachedToTarget"
+    },
+    {
+      "at": "2026-11-28T17:56:17.540Z",
+      "method": "BrowserProtocol.command",
+      "command": "Runtime.enable"
+    },
+    {
+      "at": "2026-11-28T17:56:17.556Z",
+      "method": "Runtime.executionContextCreated"
+    },
+    {
+      "at": "2026-11-28T17:56:17.557Z",
+      "method": "BrowserProtocol.command",
+      "command": "Page.enable"
+    },
+    {
+      "at": "2026-11-28T17:56:17.563Z",
+      "method": "BrowserProtocol.command",
+      "command": "Network.enable"
+    },
+    {
+      "at": "2026-11-28T17:56:17.564Z",
+      "method": "BrowserProtocol.command",
+      "command": "Log.enable"
+    },
+    {
+      "at": "2026-11-28T17:56:17.565Z",
+      "method": "BrowserProtocol.command",
+      "command": "ServiceWorker.enable"
+    },
+    {
+      "at": "2026-11-28T17:56:17.570Z",
+      "method": "BrowserProtocol.command",
+      "command": "Page.setLifecycleEventsEnabled"
+    },
+    {
+      "at": "2026-11-28T17:56:17.571Z",
+      "method": "ServiceWorker.workerRegistrationUpdated"
+    },
+    {
+      "at": "2026-11-28T17:56:17.571Z",
+      "method": "ServiceWorker.workerVersionUpdated"
+    },
+    {
+      "at": "2026-11-28T17:56:17.581Z",
+      "method": "Page.lifecycleEvent"
+    },
+    {
+      "at": "2026-11-28T17:56:17.581Z",
+      "method": "Page.lifecycleEvent"
+    },
+    {
+      "at": "2026-11-28T17:56:17.581Z",
+      "method": "Page.lifecycleEvent"
+    },
+    {
+      "at": "2026-11-28T17:56:17.581Z",
+      "method": "Page.lifecycleEvent"
+    },
+    {
+      "at": "2026-11-28T17:56:17.582Z",
+      "method": "Page.lifecycleEvent"
+    },
+    {
+      "at": "2026-11-28T17:56:17.582Z",
+      "method": "BrowserProtocol.command",
+      "command": "Page.getFrameTree"
+    },
+    {
+      "at": "2026-11-28T17:56:17.587Z",
+      "method": "BrowserProtocol.command",
+      "command": "Runtime.evaluate"
+    },
+    {
+      "at": "2026-11-28T17:56:17.589Z",
+      "method": "BrowserProtocol.command",
+      "command": "Target.getTargetInfo"
+    },
+    {
+      "at": "2026-11-28T17:56:17.589Z",
+      "method": "BrowserTarget.ready"
+    },
+    {
+      "at": "2026-11-28T17:56:17.590Z",
+      "method": "BrowserProtocol.command",
+      "command": "Emulation.setTimezoneOverride"
+    },
+    {
+      "at": "2026-11-28T17:56:17.591Z",
+      "method": "BrowserProtocol.command",
+      "command": "Network.emulateNetworkConditions"
+    },
+    {
+      "at": "2026-11-28T17:56:17.592Z",
+      "method": "BrowserProtocol.command",
+      "command": "Runtime.evaluate"
+    },
+    {
+      "at": "2026-11-28T17:56:17.593Z",
+      "method": "BrowserProtocol.command",
+      "command": "Page.addScriptToEvaluateOnNewDocument"
+    },
+    {
+      "at": "2026-11-28T17:56:17.594Z",
+      "method": "BrowserProtocol.command",
+      "command": "Runtime.evaluate"
+    },
+    {
+      "at": "2026-11-28T17:56:17.595Z",
+      "method": "BrowserProtocol.command",
+      "command": "Page.navigate"
+    },
+    {
+      "at": "2026-11-28T17:56:17.599Z",
+      "method": "Page.frameStartedNavigating"
+    },
+    {
+      "at": "2026-11-28T17:56:17.600Z",
+      "method": "Page.frameStartedLoading"
+    },
+    {
+      "at": "2026-11-28T17:56:17.601Z",
+      "method": "Network.requestWillBeSent"
+    },
+    {
+      "at": "2026-11-28T17:56:17.609Z",
+      "method": "Network.responseReceived"
+    },
+    {
+      "at": "2026-11-28T17:56:17.609Z",
+      "method": "Network.requestWillBeSentExtraInfo"
+    },
+    {
+      "at": "2026-11-28T17:56:17.610Z",
+      "method": "Network.responseReceivedExtraInfo"
+    },
+    {
+      "at": "2026-11-28T17:56:17.610Z",
+      "method": "BrowserProtocol.command",
+      "command": "Page.getFrameTree"
+    },
+    {
+      "at": "2026-11-28T17:56:17.612Z",
+      "method": "Runtime.executionContextsCleared"
+    },
+    {
+      "at": "2026-11-28T17:56:17.614Z",
+      "method": "Page.lifecycleEvent"
+    },
+    {
+      "at": "2026-11-28T17:56:17.618Z",
+      "method": "Runtime.executionContextsCleared"
+    },
+    {
+      "at": "2026-11-28T17:56:17.618Z",
+      "method": "Page.frameNavigated"
+    },
+    {
+      "at": "2026-11-28T17:56:17.622Z",
+      "method": "Network.policyUpdated"
+    },
+    {
+      "at": "2026-11-28T17:56:17.628Z",
+      "method": "Network.dataReceived"
+    },
+    {
+      "at": "2026-11-28T17:56:17.628Z",
+      "method": "Network.requestWillBeSent"
+    },
+    {
+      "at": "2026-11-28T17:56:17.629Z",
+      "method": "Network.requestWillBeSent"
+    },
+    {
+      "at": "2026-11-28T17:56:17.629Z",
+      "method": "Runtime.executionContextCreated"
+    },
+    {
+      "at": "2026-11-28T17:56:17.629Z",
+      "method": "Network.loadingFinished"
+    },
+    {
+      "at": "2026-11-28T17:56:17.629Z",
+      "method": "Network.requestWillBeSent"
+    },
+    {
+      "at": "2026-11-28T17:56:17.629Z",
+      "method": "Network.requestWillBeSent"
+    },
+    {
+      "at": "2026-11-28T17:56:17.630Z",
+      "method": "Network.requestWillBeSent"
+    },
+    {
+      "at": "2026-11-28T17:56:17.630Z",
+      "method": "Network.responseReceived"
+    },
+    {
+      "at": "2026-11-28T17:56:17.630Z",
+      "method": "Network.dataReceived"
+    },
+    {
+      "at": "2026-11-28T17:56:17.630Z",
+      "method": "Network.dataReceived"
+    },
+    {
+      "at": "2026-11-28T17:56:17.631Z",
+      "method": "Network.loadingFinished"
+    },
+    {
+      "at": "2026-11-28T17:56:17.631Z",
+      "method": "Network.responseReceived"
+    },
+    {
+      "at": "2026-11-28T17:56:17.631Z",
+      "method": "Network.dataReceived"
+    },
+    {
+      "at": "2026-11-28T17:56:17.631Z",
+      "method": "Network.dataReceived"
+    },
+    {
+      "at": "2026-11-28T17:56:17.631Z",
+      "method": "Network.loadingFinished"
+    },
+    {
+      "at": "2026-11-28T17:56:17.632Z",
+      "method": "Network.requestWillBeSentExtraInfo"
+    },
+    {
+      "at": "2026-11-28T17:56:17.632Z",
+      "method": "Network.requestWillBeSentExtraInfo"
+    },
+    {
+      "at": "2026-11-28T17:56:17.632Z",
+      "method": "Network.responseReceivedExtraInfo"
+    },
+    {
+      "at": "2026-11-28T17:56:17.632Z",
+      "method": "Network.responseReceivedExtraInfo"
+    },
+    {
+      "at": "2026-11-28T17:56:17.632Z",
+      "method": "Network.requestWillBeSentExtraInfo"
+    },
+    {
+      "at": "2026-11-28T17:56:17.632Z",
+      "method": "Network.requestWillBeSentExtraInfo"
+    },
+    {
+      "at": "2026-11-28T17:56:17.632Z",
+      "method": "Network.responseReceivedExtraInfo"
+    },
+    {
+      "at": "2026-11-28T17:56:17.632Z",
+      "method": "Network.requestWillBeSentExtraInfo"
+    },
+    {
+      "at": "2026-11-28T17:56:17.632Z",
+      "method": "Network.responseReceivedExtraInfo"
+    },
+    {
+      "at": "2026-11-28T17:56:17.635Z",
+      "method": "Network.responseReceivedExtraInfo"
+    },
+    {
+      "at": "2026-11-28T17:56:17.635Z",
+      "method": "ServiceWorker.workerVersionUpdated"
+    },
+    {
+      "at": "2026-11-28T17:56:17.635Z",
+      "method": "ServiceWorker.workerRegistrationUpdated"
+    },
+    {
+      "at": "2026-11-28T17:56:17.635Z",
+      "method": "ServiceWorker.workerVersionUpdated"
+    },
+    {
+      "at": "2026-11-28T17:56:17.635Z",
+      "method": "Network.responseReceived"
+    },
+    {
+      "at": "2026-11-28T17:56:17.635Z",
+      "method": "Network.dataReceived"
+    },
+    {
+      "at": "2026-11-28T17:56:17.635Z",
+      "method": "Network.dataReceived"
+    },
+    {
+      "at": "2026-11-28T17:56:17.636Z",
+      "method": "Network.loadingFinished"
+    },
+    {
+      "at": "2026-11-28T17:56:17.637Z",
+      "method": "Network.responseReceived"
+    },
+    {
+      "at": "2026-11-28T17:56:17.637Z",
+      "method": "Network.dataReceived"
+    },
+    {
+      "at": "2026-11-28T17:56:17.637Z",
+      "method": "Network.dataReceived"
+    },
+    {
+      "at": "2026-11-28T17:56:17.637Z",
+      "method": "Network.loadingFinished"
+    },
+    {
+      "at": "2026-11-28T17:56:17.638Z",
+      "method": "BrowserProtocol.command",
+      "command": "Runtime.evaluate"
+    },
+    {
+      "at": "2026-11-28T17:56:17.638Z",
+      "method": "Network.responseReceived"
+    },
+    {
+      "at": "2026-11-28T17:56:17.638Z",
+      "method": "Network.dataReceived"
+    },
+    {
+      "at": "2026-11-28T17:56:17.638Z",
+      "method": "Network.dataReceived"
+    },
+    {
+      "at": "2026-11-28T17:56:17.638Z",
+      "method": "Network.loadingFinished"
+    },
+    {
+      "at": "2026-11-28T17:56:17.639Z",
+      "method": "Network.requestWillBeSent"
+    },
+    {
+      "at": "2026-11-28T17:56:17.639Z",
+      "method": "Network.requestWillBeSent"
+    },
+    {
+      "at": "2026-11-28T17:56:17.639Z",
+      "method": "Network.requestWillBeSent"
+    },
+    {
+      "at": "2026-11-28T17:56:17.639Z",
+      "method": "Network.requestWillBeSent"
+    },
+    {
+      "at": "2026-11-28T17:56:17.639Z",
+      "method": "Network.responseReceived"
+    },
+    {
+      "at": "2026-11-28T17:56:17.639Z",
+      "method": "Network.dataReceived"
+    },
+    {
+      "at": "2026-11-28T17:56:17.639Z",
+      "method": "Network.dataReceived"
+    },
+    {
+      "at": "2026-11-28T17:56:17.639Z",
+      "method": "Network.loadingFinished"
+    },
+    {
+      "at": "2026-11-28T17:56:17.640Z",
+      "method": "Network.responseReceived"
+    },
+    {
+      "at": "2026-11-28T17:56:17.640Z",
+      "method": "Network.dataReceived"
+    },
+    {
+      "at": "2026-11-28T17:56:17.640Z",
+      "method": "Network.dataReceived"
+    },
+    {
+      "at": "2026-11-28T17:56:17.640Z",
+      "method": "Network.loadingFinished"
+    },
+    {
+      "at": "2026-11-28T17:56:17.640Z",
+      "method": "Network.requestWillBeSent"
+    },
+    {
+      "at": "2026-11-28T17:56:17.640Z",
+      "method": "Network.requestWillBeSent"
+    },
+    {
+      "at": "2026-11-28T17:56:17.640Z",
+      "method": "Network.requestWillBeSent"
+    },
+    {
+      "at": "2026-11-28T17:56:17.640Z",
+      "method": "Network.responseReceived"
+    },
+    {
+      "at": "2026-11-28T17:56:17.640Z",
+      "method": "Network.dataReceived"
+    },
+    {
+      "at": "2026-11-28T17:56:17.640Z",
+      "method": "Network.dataReceived"
+    },
+    {
+      "at": "2026-11-28T17:56:17.640Z",
+      "method": "Network.loadingFinished"
+    },
+    {
+      "at": "2026-11-28T17:56:17.641Z",
+      "method": "ServiceWorker.workerVersionUpdated"
+    },
+    {
+      "at": "2026-11-28T17:56:17.641Z",
+      "method": "ServiceWorker.workerVersionUpdated"
+    },
+    {
+      "at": "2026-11-28T17:56:17.641Z",
+      "method": "Network.requestWillBeSentExtraInfo"
+    },
+    {
+      "at": "2026-11-28T17:56:17.641Z",
+      "method": "Network.requestWillBeSentExtraInfo"
+    },
+    {
+      "at": "2026-11-28T17:56:17.641Z",
+      "method": "Network.requestWillBeSentExtraInfo"
+    },
+    {
+      "at": "2026-11-28T17:56:17.641Z",
+      "method": "Network.requestWillBeSentExtraInfo"
+    },
+    {
+      "at": "2026-11-28T17:56:17.641Z",
+      "method": "Network.responseReceivedExtraInfo"
+    },
+    {
+      "at": "2026-11-28T17:56:17.641Z",
+      "method": "Network.responseReceivedExtraInfo"
+    },
+    {
+      "at": "2026-11-28T17:56:17.641Z",
+      "method": "Network.responseReceivedExtraInfo"
+    },
+    {
+      "at": "2026-11-28T17:56:17.641Z",
+      "method": "Network.responseReceivedExtraInfo"
+    },
+    {
+      "at": "2026-11-28T17:56:17.641Z",
+      "method": "Network.responseReceived"
+    },
+    {
+      "at": "2026-11-28T17:56:17.641Z",
+      "method": "Network.dataReceived"
+    },
+    {
+      "at": "2026-11-28T17:56:17.641Z",
+      "method": "Network.dataReceived"
+    },
+    {
+      "at": "2026-11-28T17:56:17.642Z",
+      "method": "Network.loadingFinished"
+    },
+    {
+      "at": "2026-11-28T17:56:17.642Z",
+      "method": "ServiceWorker.workerVersionUpdated"
+    },
+    {
+      "at": "2026-11-28T17:56:17.642Z",
+      "method": "Network.requestWillBeSentExtraInfo"
+    },
+    {
+      "at": "2026-11-28T17:56:17.642Z",
+      "method": "Network.requestWillBeSentExtraInfo"
+    },
+    {
+      "at": "2026-11-28T17:56:17.642Z",
+      "method": "Network.requestWillBeSentExtraInfo"
+    },
+    {
+      "at": "2026-11-28T17:56:17.642Z",
+      "method": "Network.responseReceivedExtraInfo"
+    },
+    {
+      "at": "2026-11-28T17:56:17.642Z",
+      "method": "Network.responseReceivedExtraInfo"
+    },
+    {
+      "at": "2026-11-28T17:56:17.642Z",
+      "method": "Network.responseReceivedExtraInfo"
+    },
+    {
+      "at": "2026-11-28T17:56:17.642Z",
+      "method": "Network.responseReceived"
+    },
+    {
+      "at": "2026-11-28T17:56:17.642Z",
+      "method": "Network.dataReceived"
+    },
+    {
+      "at": "2026-11-28T17:56:17.642Z",
+      "method": "Network.dataReceived"
+    },
+    {
+      "at": "2026-11-28T17:56:17.642Z",
+      "method": "Network.loadingFinished"
+    },
+    {
+      "at": "2026-11-28T17:56:17.643Z",
+      "method": "Network.responseReceived"
+    },
+    {
+      "at": "2026-11-28T17:56:17.643Z",
+      "method": "Network.dataReceived"
+    },
+    {
+      "at": "2026-11-28T17:56:17.643Z",
+      "method": "Network.dataReceived"
+    },
+    {
+      "at": "2026-11-28T17:56:17.643Z",
+      "method": "Network.loadingFinished"
+    },
+    {
+      "at": "2026-11-28T17:56:17.643Z",
+      "method": "Network.responseReceived"
+    },
+    {
+      "at": "2026-11-28T17:56:17.643Z",
+      "method": "Network.dataReceived"
+    },
+    {
+      "at": "2026-11-28T17:56:17.643Z",
+      "method": "Network.dataReceived"
+    },
+    {
+      "at": "2026-11-28T17:56:17.643Z",
+      "method": "Network.loadingFinished"
+    },
+    {
+      "at": "2026-11-28T17:56:17.645Z",
+      "method": "Page.domContentEventFired"
+    },
+    {
+      "at": "2026-11-28T17:56:17.645Z",
+      "method": "Page.lifecycleEvent"
+    },
+    {
+      "at": "2026-11-28T17:56:17.649Z",
+      "method": "Page.loadEventFired"
+    },
+    {
+      "at": "2026-11-28T17:56:17.649Z",
+      "method": "Page.lifecycleEvent"
+    },
+    {
+      "at": "2026-11-28T17:56:17.649Z",
+      "method": "Page.frameStoppedLoading"
+    },
+    {
+      "at": "2026-11-28T17:56:17.656Z",
+      "method": "ServiceWorker.workerVersionUpdated"
+    },
+    {
+      "at": "2026-11-28T17:56:17.656Z",
+      "method": "ServiceWorker.workerRegistrationUpdated"
+    },
+    {
+      "at": "2026-11-28T17:56:17.656Z",
+      "method": "ServiceWorker.workerVersionUpdated"
+    },
+    {
+      "at": "2026-11-28T17:56:17.656Z",
+      "method": "ServiceWorker.workerVersionUpdated"
+    },
+    {
+      "at": "2026-11-28T17:56:17.657Z",
+      "method": "ServiceWorker.workerVersionUpdated"
+    },
+    {
+      "at": "2026-11-28T17:56:17.657Z",
+      "method": "ServiceWorker.workerVersionUpdated"
+    },
+    {
+      "at": "2026-11-28T17:56:17.663Z",
+      "method": "Page.lifecycleEvent"
+    },
+    {
+      "at": "2026-11-28T17:56:17.664Z",
+      "method": "Page.lifecycleEvent"
+    },
+    {
+      "at": "2026-11-28T17:56:17.664Z",
+      "method": "Page.lifecycleEvent"
+    },
+    {
+      "at": "2026-11-28T17:56:17.695Z",
+      "method": "BrowserProtocol.command",
+      "command": "Page.getFrameTree"
+    },
+    {
+      "at": "2026-11-28T17:56:17.696Z",
+      "method": "BrowserProtocol.command",
+      "command": "Runtime.evaluate"
+    },
+    {
+      "at": "2026-11-28T17:56:17.700Z",
+      "method": "BrowserProtocol.command",
+      "command": "Runtime.evaluate"
+    },
+    {
+      "at": "2026-11-28T17:56:17.701Z",
+      "method": "BrowserProtocol.command",
+      "command": "Runtime.evaluate"
+    },
+    {
+      "at": "2026-11-28T17:56:17.701Z",
+      "method": "BrowserProtocol.command",
+      "command": "Runtime.evaluate"
+    },
+    {
+      "at": "2026-11-28T17:56:17.702Z",
+      "method": "BrowserProtocol.command",
+      "command": "Runtime.evaluate"
+    },
+    {
+      "at": "2026-11-28T17:56:17.703Z",
+      "method": "BrowserProtocol.command",
+      "command": "Runtime.evaluate"
+    },
+    {
+      "at": "2026-11-28T17:56:17.704Z",
+      "method": "BrowserProtocol.command",
+      "command": "Runtime.evaluate"
+    },
+    {
+      "at": "2026-11-28T17:56:17.706Z",
+      "method": "BrowserProtocol.command",
+      "command": "Input.dispatchKeyEvent"
+    },
+    {
+      "at": "2026-11-28T17:56:17.745Z",
+      "method": "BrowserProtocol.command",
+      "command": "Input.dispatchKeyEvent"
+    },
+    {
+      "at": "2026-11-28T17:56:17.749Z",
+      "method": "BrowserProtocol.command",
+      "command": "Runtime.evaluate"
+    },
+    {
+      "at": "2026-11-28T17:56:17.750Z",
+      "method": "BrowserProtocol.command",
+      "command": "Runtime.evaluate"
+    },
+    {
+      "at": "2026-11-28T17:56:17.751Z",
+      "method": "BrowserProtocol.command",
+      "command": "Input.dispatchKeyEvent"
+    },
+    {
+      "at": "2026-11-28T17:56:17.753Z",
+      "method": "BrowserProtocol.command",
+      "command": "Input.dispatchKeyEvent"
+    },
+    {
+      "at": "2026-11-28T17:56:17.754Z",
+      "method": "BrowserProtocol.command",
+      "command": "Runtime.evaluate"
+    },
+    {
+      "at": "2026-11-28T17:56:17.755Z",
+      "method": "BrowserProtocol.command",
+      "command": "Input.dispatchKeyEvent"
+    },
+    {
+      "at": "2026-11-28T17:56:17.756Z",
+      "method": "BrowserProtocol.command",
+      "command": "Input.dispatchKeyEvent"
+    },
+    {
+      "at": "2026-11-28T17:56:17.757Z",
+      "method": "BrowserProtocol.command",
+      "command": "Runtime.evaluate"
+    },
+    {
+      "at": "2026-11-28T17:56:17.759Z",
+      "method": "BrowserProtocol.command",
+      "command": "Runtime.evaluate"
+    },
+    {
+      "at": "2026-11-28T17:56:17.760Z",
+      "method": "BrowserProtocol.command",
+      "command": "Runtime.evaluate"
+    },
+    {
+      "at": "2026-11-28T17:56:17.761Z",
+      "method": "BrowserProtocol.command",
+      "command": "Runtime.evaluate"
+    },
+    {
+      "at": "2026-11-28T17:56:17.762Z",
+      "method": "BrowserProtocol.command",
+      "command": "Input.dispatchKeyEvent"
+    },
+    {
+      "at": "2026-11-28T17:56:17.764Z",
+      "method": "BrowserProtocol.command",
+      "command": "Input.dispatchKeyEvent"
+    },
+    {
+      "at": "2026-11-28T17:56:17.765Z",
+      "method": "BrowserProtocol.command",
+      "command": "Input.insertText"
+    },
+    {
+      "at": "2026-11-28T17:56:17.767Z",
+      "method": "Page.lifecycleEvent"
+    },
+    {
+      "at": "2026-11-28T17:56:17.768Z",
+      "method": "BrowserProtocol.command",
+      "command": "Runtime.evaluate"
+    },
+    {
+      "at": "2026-11-28T17:56:17.769Z",
+      "method": "BrowserProtocol.command",
+      "command": "Runtime.evaluate"
+    },
+    {
+      "at": "2026-11-28T17:56:17.771Z",
+      "method": "BrowserProtocol.command",
+      "command": "Input.dispatchKeyEvent"
+    },
+    {
+      "at": "2026-11-28T17:56:17.776Z",
+      "method": "BrowserProtocol.command",
+      "command": "Input.dispatchKeyEvent"
+    },
+    {
+      "at": "2026-11-28T17:56:17.777Z",
+      "method": "BrowserProtocol.command",
+      "command": "Runtime.evaluate"
+    },
+    {
+      "at": "2026-11-28T17:56:17.778Z",
+      "method": "BrowserProtocol.command",
+      "command": "Runtime.evaluate"
+    },
+    {
+      "at": "2026-11-28T17:56:17.781Z",
+      "method": "BrowserProtocol.command",
+      "command": "Runtime.evaluate"
+    },
+    {
+      "at": "2026-11-28T17:56:17.782Z",
+      "method": "BrowserProtocol.command",
+      "command": "Runtime.evaluate"
+    },
+    {
+      "at": "2026-11-28T17:56:17.783Z",
+      "method": "BrowserProtocol.command",
+      "command": "Runtime.evaluate"
+    },
+    {
+      "at": "2026-11-28T17:56:17.784Z",
+      "method": "BrowserProtocol.command",
+      "command": "Runtime.evaluate"
+    },
+    {
+      "at": "2026-11-28T17:56:17.784Z",
+      "method": "BrowserProtocol.command",
+      "command": "Input.dispatchKeyEvent"
+    },
+    {
+      "at": "2026-11-28T17:56:17.785Z",
+      "method": "BrowserProtocol.command",
+      "command": "Input.dispatchKeyEvent"
+    },
+    {
+      "at": "2026-11-28T17:56:17.785Z",
+      "method": "BrowserProtocol.command",
+      "command": "Input.insertText"
+    },
+    {
+      "at": "2026-11-28T17:56:17.786Z",
+      "method": "BrowserProtocol.command",
+      "command": "Runtime.evaluate"
+    },
+    {
+      "at": "2026-11-28T17:56:17.787Z",
+      "method": "BrowserProtocol.command",
+      "command": "Runtime.evaluate"
+    },
+    {
+      "at": "2026-11-28T17:56:17.788Z",
+      "method": "BrowserProtocol.command",
+      "command": "Input.dispatchKeyEvent"
+    },
+    {
+      "at": "2026-11-28T17:56:17.788Z",
+      "method": "BrowserProtocol.command",
+      "command": "Input.dispatchKeyEvent"
+    },
+    {
+      "at": "2026-11-28T17:56:17.789Z",
+      "method": "BrowserProtocol.command",
+      "command": "Input.insertText"
+    },
+    {
+      "at": "2026-11-28T17:56:17.790Z",
+      "method": "BrowserProtocol.command",
+      "command": "Runtime.evaluate"
+    },
+    {
+      "at": "2026-11-28T17:56:17.791Z",
+      "method": "BrowserProtocol.command",
+      "command": "Runtime.evaluate"
+    },
+    {
+      "at": "2026-11-28T17:56:17.792Z",
+      "method": "BrowserProtocol.command",
+      "command": "Input.dispatchKeyEvent"
+    },
+    {
+      "at": "2026-11-28T17:56:17.796Z",
+      "method": "BrowserProtocol.command",
+      "command": "Input.dispatchKeyEvent"
+    },
+    {
+      "at": "2026-11-28T17:56:17.798Z",
+      "method": "BrowserProtocol.command",
+      "command": "Runtime.evaluate"
+    },
+    {
+      "at": "2026-11-28T17:56:17.799Z",
+      "method": "BrowserProtocol.command",
+      "command": "Runtime.evaluate"
+    },
+    {
+      "at": "2026-11-28T17:56:17.815Z",
+      "method": "BrowserProtocol.command",
+      "command": "Runtime.evaluate"
+    },
+    {
+      "at": "2026-11-28T17:56:17.815Z",
+      "method": "BrowserProtocol.command",
+      "command": "Runtime.evaluate"
+    },
+    {
+      "at": "2026-11-28T17:56:17.816Z",
+      "method": "BrowserProtocol.command",
+      "command": "Runtime.evaluate"
+    },
+    {
+      "at": "2026-11-28T17:56:17.817Z",
+      "method": "BrowserProtocol.command",
+      "command": "Runtime.evaluate"
+    },
+    {
+      "at": "2026-11-28T17:56:17.817Z",
+      "method": "BrowserProtocol.command",
+      "command": "Input.dispatchKeyEvent"
+    },
+    {
+      "at": "2026-11-28T17:56:17.818Z",
+      "method": "BrowserProtocol.command",
+      "command": "Input.dispatchKeyEvent"
+    },
+    {
+      "at": "2026-11-28T17:56:17.819Z",
+      "method": "BrowserProtocol.command",
+      "command": "Input.insertText"
+    },
+    {
+      "at": "2026-11-28T17:56:17.820Z",
+      "method": "BrowserProtocol.command",
+      "command": "Runtime.evaluate"
+    },
+    {
+      "at": "2026-11-28T17:56:17.821Z",
+      "method": "BrowserProtocol.command",
+      "command": "Runtime.evaluate"
+    },
+    {
+      "at": "2026-11-28T17:56:17.822Z",
+      "method": "BrowserProtocol.command",
+      "command": "Input.dispatchKeyEvent"
+    },
+    {
+      "at": "2026-11-28T17:56:17.823Z",
+      "method": "BrowserProtocol.command",
+      "command": "Input.dispatchKeyEvent"
+    },
+    {
+      "at": "2026-11-28T17:56:17.824Z",
+      "method": "BrowserProtocol.command",
+      "command": "Input.insertText"
+    },
+    {
+      "at": "2026-11-28T17:56:17.825Z",
+      "method": "BrowserProtocol.command",
+      "command": "Runtime.evaluate"
+    },
+    {
+      "at": "2026-11-28T17:56:17.826Z",
+      "method": "BrowserProtocol.command",
+      "command": "Runtime.evaluate"
+    },
+    {
+      "at": "2026-11-28T17:56:17.827Z",
+      "method": "BrowserProtocol.command",
+      "command": "Input.dispatchKeyEvent"
+    },
+    {
+      "at": "2026-11-28T17:56:17.830Z",
+      "method": "BrowserProtocol.command",
+      "command": "Input.dispatchKeyEvent"
+    },
+    {
+      "at": "2026-11-28T17:56:17.830Z",
+      "method": "BrowserProtocol.command",
+      "command": "Runtime.evaluate"
+    },
+    {
+      "at": "2026-11-28T17:56:17.831Z",
+      "method": "BrowserProtocol.command",
+      "command": "Runtime.evaluate"
+    },
+    {
+      "at": "2026-11-28T17:56:17.832Z",
+      "method": "BrowserProtocol.command",
+      "command": "Runtime.evaluate"
+    },
+    {
+      "at": "2026-11-28T17:56:17.834Z",
+      "method": "BrowserProtocol.command",
+      "command": "Runtime.evaluate"
+    },
+    {
+      "at": "2026-11-28T17:56:17.835Z",
+      "method": "BrowserProtocol.command",
+      "command": "Runtime.evaluate"
+    },
+    {
+      "at": "2026-11-28T17:56:17.835Z",
+      "method": "BrowserProtocol.command",
+      "command": "Runtime.evaluate"
+    },
+    {
+      "at": "2026-11-28T17:56:17.836Z",
+      "method": "BrowserProtocol.command",
+      "command": "Input.dispatchKeyEvent"
+    },
+    {
+      "at": "2026-11-28T17:56:17.836Z",
+      "method": "BrowserProtocol.command",
+      "command": "Input.dispatchKeyEvent"
+    },
+    {
+      "at": "2026-11-28T17:56:17.837Z",
+      "method": "BrowserProtocol.command",
+      "command": "Input.insertText"
+    },
+    {
+      "at": "2026-11-28T17:56:17.839Z",
+      "method": "BrowserProtocol.command",
+      "command": "Runtime.evaluate"
+    },
+    {
+      "at": "2026-11-28T17:56:17.840Z",
+      "method": "BrowserProtocol.command",
+      "command": "Runtime.evaluate"
+    },
+    {
+      "at": "2026-11-28T17:56:17.841Z",
+      "method": "BrowserProtocol.command",
+      "command": "Input.dispatchKeyEvent"
+    },
+    {
+      "at": "2026-11-28T17:56:17.842Z",
+      "method": "BrowserProtocol.command",
+      "command": "Input.dispatchKeyEvent"
+    },
+    {
+      "at": "2026-11-28T17:56:17.842Z",
+      "method": "BrowserProtocol.command",
+      "command": "Input.insertText"
+    },
+    {
+      "at": "2026-11-28T17:56:17.844Z",
+      "method": "BrowserProtocol.command",
+      "command": "Input.dispatchKeyEvent"
+    },
+    {
+      "at": "2026-11-28T17:56:17.846Z",
+      "method": "BrowserProtocol.command",
+      "command": "Input.dispatchKeyEvent"
+    },
+    {
+      "at": "2026-11-28T17:56:17.847Z",
+      "method": "BrowserProtocol.command",
+      "command": "Runtime.evaluate"
+    },
+    {
+      "at": "2026-11-28T17:56:17.848Z",
+      "method": "BrowserProtocol.command",
+      "command": "Runtime.evaluate"
+    },
+    {
+      "at": "2026-11-28T17:56:17.850Z",
+      "method": "BrowserProtocol.command",
+      "command": "Input.dispatchKeyEvent"
+    },
+    {
+      "at": "2026-11-28T17:56:17.851Z",
+      "method": "BrowserProtocol.command",
+      "command": "Input.dispatchKeyEvent"
+    },
+    {
+      "at": "2026-11-28T17:56:17.852Z",
+      "method": "BrowserProtocol.command",
+      "command": "Runtime.evaluate"
+    },
+    {
+      "at": "2026-11-28T17:56:17.853Z",
+      "method": "BrowserProtocol.command",
+      "command": "Input.dispatchKeyEvent"
+    },
+    {
+      "at": "2026-11-28T17:56:17.854Z",
+      "method": "BrowserProtocol.command",
+      "command": "Input.dispatchKeyEvent"
+    },
+    {
+      "at": "2026-11-28T17:56:17.854Z",
+      "method": "BrowserProtocol.command",
+      "command": "Runtime.evaluate"
+    },
+    {
+      "at": "2026-11-28T17:56:17.855Z",
+      "method": "BrowserProtocol.command",
+      "command": "Runtime.evaluate"
+    },
+    {
+      "at": "2026-11-28T17:56:17.855Z",
+      "method": "BrowserProtocol.command",
+      "command": "Input.dispatchKeyEvent"
+    },
+    {
+      "at": "2026-11-28T17:56:17.857Z",
+      "method": "BrowserProtocol.command",
+      "command": "Input.dispatchKeyEvent"
+    },
+    {
+      "at": "2026-11-28T17:56:17.858Z",
+      "method": "BrowserProtocol.command",
+      "command": "Runtime.evaluate"
+    },
+    {
+      "at": "2026-11-28T17:56:17.858Z",
+      "method": "BrowserProtocol.command",
+      "command": "Runtime.evaluate"
+    },
+    {
+      "at": "2026-11-28T17:56:17.859Z",
+      "method": "BrowserProtocol.command",
+      "command": "Runtime.evaluate"
+    },
+    {
+      "at": "2026-11-28T17:56:17.859Z",
+      "method": "BrowserProtocol.command",
+      "command": "Runtime.evaluate"
+    },
+    {
+      "at": "2026-11-28T17:56:17.860Z",
+      "method": "BrowserProtocol.command",
+      "command": "Input.dispatchKeyEvent"
+    },
+    {
+      "at": "2026-11-28T17:56:17.864Z",
+      "method": "BrowserProtocol.command",
+      "command": "Input.dispatchKeyEvent"
+    },
+    {
+      "at": "2026-11-28T17:56:17.866Z",
+      "method": "BrowserProtocol.command",
+      "command": "Runtime.evaluate"
+    },
+    {
+      "at": "2026-11-28T17:56:17.867Z",
+      "method": "BrowserProtocol.command",
+      "command": "Browser.grantPermissions"
+    },
+    {
+      "at": "2026-11-28T17:56:17.870Z",
+      "method": "BrowserProtocol.command",
+      "command": "Runtime.evaluate"
+    },
+    {
+      "at": "2026-11-28T17:56:17.882Z",
+      "method": "BrowserProtocol.command",
+      "command": "Runtime.evaluate"
+    },
+    {
+      "at": "2026-11-28T17:56:17.883Z",
+      "method": "BrowserProtocol.command",
+      "command": "Runtime.evaluate"
+    },
+    {
+      "at": "2026-11-28T17:56:17.884Z",
+      "method": "BrowserProtocol.command",
+      "command": "Input.dispatchKeyEvent"
+    },
+    {
+      "at": "2026-11-28T17:56:17.893Z",
+      "method": "BrowserProtocol.command",
+      "command": "Input.dispatchKeyEvent"
+    },
+    {
+      "at": "2026-11-28T17:56:17.894Z",
+      "method": "BrowserProtocol.command",
+      "command": "Runtime.evaluate"
+    },
+    {
+      "at": "2026-11-28T17:56:17.895Z",
+      "method": "BrowserProtocol.command",
+      "command": "Input.dispatchKeyEvent"
+    },
+    {
+      "at": "2026-11-28T17:56:17.896Z",
+      "method": "BrowserProtocol.command",
+      "command": "Input.dispatchKeyEvent"
+    },
+    {
+      "at": "2026-11-28T17:56:17.897Z",
+      "method": "BrowserProtocol.command",
+      "command": "Runtime.evaluate"
+    },
+    {
+      "at": "2026-11-28T17:56:17.914Z",
+      "method": "Page.lifecycleEvent"
+    },
+    {
+      "at": "2026-11-28T17:56:17.914Z",
+      "method": "BrowserProtocol.command",
+      "command": "Runtime.evaluate"
+    },
+    {
+      "at": "2026-11-28T17:56:17.916Z",
+      "method": "BrowserProtocol.command",
+      "command": "Browser.close"
+    }
+  ],
+  "images": [],
+  "errors": []
+}

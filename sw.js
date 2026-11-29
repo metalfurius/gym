@@ -1,5 +1,5 @@
 // This value is rewritten by update-version.cjs and is part of the release contract.
-const RELEASE_REVISION = 'v2.8.8';
+const RELEASE_REVISION = 'v2.8.9';
 const CACHE_NAME = `gym-tracker-${RELEASE_REVISION}`;
 const RELEASE_METADATA_PATHS = new Set(['manifest.json', 'release.json']);
 const OPTIONAL_ASSET_TIMEOUT_MS = 5_000;
@@ -21,6 +21,7 @@ const urlsToCache = [
     './css/components/calendar.css',
     './css/components/modal.css',
     './css/components/backup-export.css',
+    './css/components/saved-workout-editor.css',
     './css/components/scroll-to-top.css',
     './css/components/history.css',
     './css/components/routines.css',
@@ -76,6 +77,11 @@ const urlsToCache = [
     './js/utils/backup-repository.js',
     './js/utils/backup-service.js',
     './js/utils/backup-state.js',
+    './js/utils/saved-workout-patch.js',
+    './js/utils/saved-workout-wire.js',
+    './js/utils/saved-workout-repository.js',
+    './js/utils/saved-workout-service.js',
+    './js/utils/saved-workout-overlays.js',
     './js/utils/quick-log.js',
     './js/utils/daily-hub-snapshot.js',
     './js/utils/session-variant-overrides.js',
@@ -84,6 +90,9 @@ const urlsToCache = [
     './js/modules/backup-application.js',
     './js/modules/backup-export-ui.js',
     './js/modules/backup-translations.js',
+    './js/modules/saved-workout-application.js',
+    './js/modules/saved-workout-editor.js',
+    './js/modules/saved-workout-translations.js',
     './js/modules/calendar.js',
     './js/modules/session-manager.js',
     './js/modules/history-manager.js',

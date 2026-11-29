@@ -1,0 +1,23 @@
+{
+  "observedAt": "2026-11-29T00:41:39.989Z",
+  "mode": "Read-only own background Firebase Console; successful fixed-project Rules API bodies, no headers/tokens/auth-store reads/account writes",
+  "project": "gymm-178fb",
+  "httpStatus": 200,
+  "release": {
+    "name": "projects/gymm-178fb/releases/cloud.firestore",
+    "rulesetName": "projects/gymm-178fb/rulesets/000a8e44-8c4a-44f2-8c77-7eb222f7aee4",
+    "createTime": "2025-05-05T09:18:22.472192Z",
+    "updateTime": "2026-11-27T18:02:01.679414Z"
+  },
+  "ruleset": {
+    "name": "projects/gymm-178fb/rulesets/000a8e44-8c4a-44f2-8c77-7eb222f7aee4",
+    "createTime": "2026-11-27T18:02:00.525071Z",
+    "sourceFile": "firestore.rules",
+    "bytes": 12878,
+    "sha256": "96c0f5bbbde95808b666c62586ad5caa507f3dfe7007c65d6d4c9f97de24c451"
+  },
+  "releaseBodySha256": "c561a6de64673f9d276f1f77736a4af00d857702de4ac0d712792fb4122ca81c",
+  "rulesetBodySha256": "baa3cf6e66a082adce3b76a5cc8f92a6ca6723af5bb91d8d90d773a80474da4c",
+  "matchesCurrentRepositoryLF": true,
+  "cleanup": "Owned background target closing; user Chrome stays open"
+}

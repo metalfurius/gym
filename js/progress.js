@@ -1,6 +1,7 @@
 // progress.js - Progress view and charting logic
 
 import { getCurrentUser } from './utils/auth-state.js';
+import { applySavedWorkoutOverlays, hasSavedWorkoutEdits } from './utils/saved-workout-overlays.js';
 import { captureAccountScope, isAccountScopeCurrent } from './utils/account-scope.js';
 import { calendarNow, localDateKey } from './utils/calendar-clock.js';
 import { registerSessionMutationInvalidator } from './utils/session-mutations.js';
@@ -215,8 +216,9 @@ function showDataCompleteness(metadata) {
     const complete = online && metadata.complete === true;
     const element = document.getElementById('progress-data-status');
     if (element) {
-        element.textContent = complete ? '' : t('progress.limited_data', { limit: MAX_PROGRESS_SESSIONS });
-        element.classList.toggle('hidden', complete);
+        const pending = hasSavedWorkoutEdits(getCurrentUser()?.uid);
+        element.textContent = pending ? t('edit.marker_pending') : complete ? '' : t('progress.limited_data', { limit: MAX_PROGRESS_SESSIONS });
+        element.classList.toggle('hidden', complete && !pending);
     }
     const allOption = progressElements.periodSelect?.querySelector('option[value="all"]');
     if (allOption) allOption.textContent = t(complete ? 'progress.period_all' : 'progress.period_available');
@@ -425,7 +427,7 @@ async function loadSessionHistoryForProgress(scope, isCurrent) {
     const cached = await localFirstCache.getEntry(cacheKey);
     if (!isCurrent()) throw staleRead();
     const cachedArray = Array.isArray(cached?.value) ? cached.value : cached?.value?.sessions;
-    const fromCache = { sessions: deserializeSessionsFromCache(cachedArray || []).slice(0, MAX_PROGRESS_SESSIONS),
+    const fromCache = { sessions: applySavedWorkoutOverlays(deserializeSessionsFromCache(cachedArray || []).slice(0, MAX_PROGRESS_SESSIONS), scope.userId),
         complete: isProgressOnline() && cached?.metadata?.complete === true && localFirstCache.isFresh(cached, PROGRESS_SESSIONS_CACHE_TTL_MS) };
     if (Array.isArray(cachedArray) && (localFirstCache.isFresh(cached, PROGRESS_SESSIONS_CACHE_TTL_MS) || !isProgressOnline())) {
         sessionCompleteness = fromCache; return fromCache;
@@ -447,7 +449,7 @@ async function loadSessionHistoryForProgress(scope, isCurrent) {
         metadata: { source: 'firestore', ownerId: scope.userId, limit: MAX_PROGRESS_SESSIONS, complete }, ifCurrent: isCurrent,
     });
     if (!isCurrent()) throw staleRead();
-    sessionCompleteness = { sessions, complete };
+    sessionCompleteness = { sessions: applySavedWorkoutOverlays(sessions, scope.userId), complete };
     return sessionCompleteness;
 }
 

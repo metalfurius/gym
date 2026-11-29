@@ -3,6 +3,7 @@ import { beginAccountSession } from '../../js/utils/account-scope.js';
 import { setCalendarClock } from '../../js/utils/calendar-clock.js';
 import { describe, it, expect, beforeEach, afterEach, jest } from '@jest/globals';
 import { MockTimestamp, __firestoreState, __resetMockFirebase } from '../mocks/firebase-state.js';
+import { fromDbToSessionModel } from '../../js/utils/firestore-serialization.js';
 
 const mockClearByPrefix = jest.fn(() => Promise.resolve());
 const mockGetEntry = jest.fn();
@@ -57,6 +58,7 @@ jest.unstable_mockModule('../../js/utils/firebase-usage-tracker.js', () => ({
 }));
 
 jest.unstable_mockModule('../../js/utils/firestore-serialization.js', () => ({
+    fromDbToSessionModel,
     serializeSessionsForCache: mockSerializeSessionsForCache,
     deserializeSessionsFromCache: mockDeserializeSessionsFromCache,
 }));

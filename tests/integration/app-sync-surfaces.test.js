@@ -76,7 +76,7 @@ describe('shared persisted mutation cross-surface journey', () => {
 
         document.getElementById('nav-history').click();
         await until(() => document.querySelectorAll('#history-list li[data-session-id]').length === 5);
-        document.querySelector(`#history-list button[data-session-id="${captured.id}"]`).click();
+        document.querySelector(`#history-list button[data-action="delete-session"][data-session-id="${captured.id}"]`).click();
         await until(() => sessions().length === 4); await expectCounts(4);
         expect(exerciseCache.getExerciseSuggestions('Bench Press').suggestions.peso).toBe(70);
         document.getElementById('nav-progress').click();

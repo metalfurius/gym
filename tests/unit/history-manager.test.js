@@ -2,6 +2,7 @@ import { beginAccountSession, invalidateSessionReads } from '../../js/utils/acco
 import { __setMockQueryResultHandler, __resetMockFirestoreBehavior } from '../mocks/firebase-firestore.js';
 import { describe, it, expect, beforeEach, afterEach, jest } from '@jest/globals';
 import { __firestoreState, __resetMockFirebase } from '../mocks/firebase-state.js';
+import { fromDbToSessionModel } from '../../js/utils/firestore-serialization.js';
 
 const mockGetCurrentUser = jest.fn();
 const mockRenderHistoryList = jest.fn();
@@ -98,6 +99,7 @@ jest.unstable_mockModule('../../js/utils/firebase-usage-tracker.js', () => ({
 }));
 
 jest.unstable_mockModule('../../js/utils/firestore-serialization.js', () => ({
+    fromDbToSessionModel,
     serializeSessionsForCache: mockSerializeSessionsForCache,
     deserializeSessionsFromCache: mockDeserializeSessionsFromCache
 }));

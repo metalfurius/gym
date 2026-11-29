@@ -182,8 +182,8 @@ describe('actual app independent-review regressions', () => {
         expect(saved.ok).toBe(true);
         const id = saved.data.sessionId;
         document.getElementById('nav-history').click();
-        await until(() => !!document.querySelector(`#history-list button[data-session-id="${id}"]`));
-        document.querySelector(`#history-list button[data-session-id="${id}"]`).click();
+        await until(() => !!document.querySelector(`#history-list button[data-action="delete-session"][data-session-id="${id}"]`));
+        document.querySelector(`#history-list button[data-action="delete-session"][data-session-id="${id}"]`).click();
         await until(() => !__firestoreState.documents.has(`users/A/sesiones_entrenamiento/${id}`));
         await until(() => document.getElementById('daily-hub-month-count').textContent === '0');
         const { fecha, ...data } = saved.data;
@@ -222,12 +222,12 @@ describe('actual app independent-review regressions', () => {
             if (writes.some(write => write.reference.path === path && write.remove)) throw competingSession('A');
         });
         document.getElementById('nav-history').click();
-        await until(() => !!document.querySelector(`#history-list button[data-session-id="${saved.data.sessionId}"]`));
-        document.querySelector(`#history-list button[data-session-id="${saved.data.sessionId}"]`).click();
+        await until(() => !!document.querySelector(`#history-list button[data-action="delete-session"][data-session-id="${saved.data.sessionId}"]`));
+        document.querySelector(`#history-list button[data-action="delete-session"][data-session-id="${saved.data.sessionId}"]`).click();
         await until(() => offlineManager.pendingOperations.some(entry => entry.descriptor?.type === 'session.delete'));
         // The intent is now durable before RPC, so wait for the original UI
         // attempt to finish before reconnect/replay rather than racing its RPC.
-        await until(() => !document.querySelector(`#history-list button[data-session-id="${saved.data.sessionId}"]`)?.disabled);
+        await until(() => !document.querySelector(`#history-list button[data-action="delete-session"][data-session-id="${saved.data.sessionId}"]`)?.disabled);
         await offlineManager.persistQueue();
         expect(__firestoreState.documents.has(path)).toBe(true);
         const queued = offlineManager.pendingOperations.find(entry => entry.descriptor?.type === 'session.delete');

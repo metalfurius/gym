@@ -1,0 +1,55 @@
+{
+  "scope": "Pre-freeze current integration observations; not final-head acceptance",
+  "files": [
+    {
+      "path": "raw/gym-editor-current-npm-ci-initial.txt",
+      "bytes": 755,
+      "sha256": "fd3d5023ec947c2c17ff61f1ed659e3a67869c2198fd952f5cd650189606324f"
+    },
+    {
+      "path": "raw/gym-editor-current-lint-first.txt",
+      "bytes": 74,
+      "sha256": "5781e5bca89dc89ce4b92a561b8b0927d60d96fd4835698e0ae2a9ceece520a3"
+    },
+    {
+      "path": "raw/gym-editor-current-attempt-focused-first.txt",
+      "bytes": 847,
+      "sha256": "4980c884bb7b003b1fd29e342b7b2cc3eccaef9ee0fc5ff8074d68b39732f5dd"
+    },
+    {
+      "path": "raw/gym-editor-current-idle-first.txt",
+      "bytes": 3216,
+      "sha256": "515e4dab4fbce5aaf31f85966a32a9d00dda830c7185be544e4dcaeb7279ffb0"
+    },
+    {
+      "path": "raw/gym-editor-current-idle-second.txt",
+      "bytes": 1045,
+      "sha256": "ef77903faa59a2c74c0341f0f7973b261886da2ab6be8fc444f00a02d2f2651c"
+    },
+    {
+      "path": "raw/gym-editor-current-full-first.txt",
+      "bytes": 131358,
+      "sha256": "1fb1cfb8bb79e64310cd62e6ec0c158e180bcddc75333dacff13b58af90ede29"
+    },
+    {
+      "path": "raw/coverage-summary.json",
+      "bytes": 20118,
+      "sha256": "ebc2873462fcb772461c9f05f824b0fcb1e5c378c5b2d273744237210567e198"
+    },
+    {
+      "path": "raw/junit.xml",
+      "bytes": 475250,
+      "sha256": "93a54287e7d2c3a13d870bee15040d12f22932d37980d36f0e80fe189f28fb78"
+    },
+    {
+      "path": "raw/rules-release-response.json",
+      "bytes": 391,
+      "sha256": "629852d466b73ee6bf18f2076e776730087902fe622d82f463f0b234ad344d63"
+    },
+    {
+      "path": "raw/rules-source-response.json",
+      "bytes": 13986,
+      "sha256": "a4b528ce4adb4d1d58c0d0beb128906463ca894898abfabf086692b3c6e8cdde"
+    }
+  ]
+}
