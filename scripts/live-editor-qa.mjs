@@ -873,6 +873,10 @@ async function run(options, credentials, candidate, artifacts) {
                 /* preserve primary */
             }
         }
+        if (browserStarted) {
+            try { record.failureObservation = await browser.failureObservation(plan); }
+            catch { record.failureObservation = { status: 'unavailable' }; }
+        }
     }
     const cleanupSignal = AbortSignal.timeout(120_000);
     api.signal = cleanupSignal;

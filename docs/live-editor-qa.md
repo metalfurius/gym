@@ -1,6 +1,6 @@
 # Paired real saved-workout editor QA
 
-Objective6 remains **unaccepted and unpublished**. The original authoring base42d42df was not live evidence. Two subsequent real Windows/Ubuntu attempts failed: H2 completed1/27 and2/27; H3 completed0/27 in both roles. [First-run fixture record](../Validation%20Evidence/2026-11-29-editor-live-fixture-renewal/README.md) and [second-run auth-readiness record](../Validation%20Evidence/2026-11-29-editor-auth-readiness-renewal/README.md) retain the originals, limitations and scoped cleanup. Neither attempt is acceptance. Freeze the final integrated source, renew affected verification and both audits, then obtain a new complete real27/27 run.
+Objective6 remains **unaccepted and unpublished**. Three real Windows/Ubuntu attempts have failed: H2 completed1/27 and2/27; H3 completed0/27 in both roles; H5 completed1/27 and2/27 at the first public-capture server check. H4 was prepared but never dispatched. [Current integration and all retained original records](saved-workout-current-integration.md) distinguish each failure, independent diagnosis and scoped cleanup. No result is upgraded to acceptance. Freeze the corrected source, renew gates and both audits, then obtain a new complete real27/27 run.
 
 ## Boundaries and prerequisites
 
@@ -198,3 +198,9 @@ The HTML auth view is initially visible before the initial SDK observer has nece
 A failed login adds only fixed-stage/owner classifications, boolean project/view/error/field/button/network states and a fixed document-ready-state enum to the trace. No account IDs, field values, auth-error text, URLs/headers/console or exception payloads are retained. Diagnostic collection is best effort and never replaces the original failure. Existing timeouts and final acceptance criteria remain unchanged.
 
 Field-presence diagnostics use fixed neutral keys loginIdentifierPresent/loginSecretPresent so the unchanged credential redactor preserves their boolean values. The regression checks the final serialized/redacted artifact, not just the raw event. [Original H4 review and failing pipeline record](../Validation%20Evidence/2026-11-29-editor-auth-redaction-renewal/README.md).
+
+## Fresh capture compatibility and failure observation
+
+Legacy strength routines may omit duration; the QA fixture deliberately retains that case. The actual collector must omit undefined optional goal fields rather than handing undefined to the real SDK. Existing0/blank/null goals remain unchanged and measured duration stays distinct. [Third failed run, real no-Save diagnosis, SDK probes and regression](../Validation%20Evidence/2026-11-29-editor-capture-goals-renewal/README.md).
+
+Before teardown on failure, result.json retains a best-effort failureObservation using the existing all-operation queue metadata snapshot. Its separate form probe runs only for the two owned UUID routines and returns validation booleans and bounded counts, including own undefined goal counts; absent optional goals count zero. Form values/text are excluded. An unavailable observation never masks the primary error or triggers replay, reset or a longer deadline. The original failed H5 run lacked this snapshot, so its particular queue condition remains unproven.

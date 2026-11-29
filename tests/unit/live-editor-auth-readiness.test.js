@@ -13,7 +13,7 @@ async function fixture() {
     const context = dom.getInternalVMContext(), trace = [];
     let release;
     const initial = new Promise(resolve => { release = resolve; });
-    const state = { sdkUser: null, appUser: null, readyCalls: 0 };
+    const state = { sdkUser: null, appUser: null, readyCalls: 0, formReads: 0 };
     const auth = {
         app: { options: { projectId: PROJECT } },
         get currentUser() { return state.sdkUser; },
@@ -21,12 +21,17 @@ async function fixture() {
     };
     const config = new vm.SyntheticModule(['auth'], function () { this.setExport('auth', auth); }, { context });
     const account = new vm.SyntheticModule(['getCurrentUser'], function () { this.setExport('getCurrentUser', () => state.appUser); }, { context });
-    for (const module of [config, account]) { await module.link(() => { throw Error('No dependencies'); }); await module.evaluate(); }
+    const manager = new vm.SyntheticModule(['getCurrentRoutineForSession', 'getSessionFormData'], function () {
+        this.setExport('getCurrentRoutineForSession', () => state.formRoutineId ? { id: state.formRoutineId } : null);
+        this.setExport('getSessionFormData', () => { state.formReads++; return state.formData || {}; });
+    }, { context });
+    for (const module of [config, account, manager]) { await module.link(() => { throw Error('No dependencies'); }); await module.evaluate(); }
     const browser = new EditorBrowser({ role: 'A', trace, signal: AbortSignal.timeout(3000) });
     browser.client = {
         evaluate: source => new vm.Script(source, { importModuleDynamically: async specifier => {
             if (specifier === './js/auth.js' || specifier === './js/utils/auth-state.js') return account;
             if (specifier === './js/firebase-config.js') return config;
+            if (specifier === './js/modules/session-manager.js') return manager;
             throw Error('Unapproved synthetic import');
         } }).runInContext(context),
     };
@@ -144,5 +149,48 @@ describe('editor public-login readiness and allowlisted diagnostics (synthetic o
             for (const value of presence) expect(typeof value).toBe('boolean');
             expect(JSON.stringify(artifact)).not.toMatch(/private-auth-message|synthetic-email|synthetic-password/);
         } finally { parent.mockRestore(); f.dom.window.close(); }
+    });
+
+    it('retains all-operation queue metadata and only owned form validation/undefined-goal flags', async () => {
+        const f = await fixture(), plan = { routineId: 'owned-routine', suggestionRoutineId: 'owned-suggestion' };
+        f.browser.snapshot = async () => ({ owner: 'primary', queue: [{ type: 'session.save', status: 'pending' }], verified: true, staged: 0, unknown: 1, pendingAcks: 0 });
+        f.state.formRoutineId = plan.routineId;
+        f.state.formData = { validation: { isValid: true, errors: [] }, ejercicios: [
+            { nombreEjercicio: 'private-exercise', objetivoDuracion: undefined, objetivoReps: 8, notasEjercicio: 'private-notes' },
+        ] };
+        try {
+            const result = JSON.parse(JSON.stringify(redactor()({ failureObservation: await f.browser.failureObservation(plan) })));
+            expect(result.failureObservation.ui.queue[0].type).toBe('session.save');
+            expect(result.failureObservation.ui.unknown).toBe(1);
+            expect(result.failureObservation.captureForm).toMatchObject({ ownedRoutine: true, validationValid: true, validationErrorCount: 0, exerciseCount: 1, undefinedSetGoals: 0, undefinedRepGoals: 0, undefinedDurationGoals: 1 });
+            expect(JSON.stringify(result)).not.toMatch(/private-exercise|private-notes/);
+            expect(f.state.formReads).toBe(1);
+        } finally { f.release(); f.dom.window.close(); }
+    });
+
+    it('does not read an unrelated routine form during failure observation', async () => {
+        const f = await fixture();
+        f.browser.snapshot = async () => ({ owner: 'primary', queue: [] });
+        f.state.formRoutineId = 'unrelated-routine';
+        f.state.formData = { privateValue: 'must-not-read' };
+        try {
+            const result = await f.browser.failureObservation({ routineId: 'owned', suggestionRoutineId: 'owned-suggestion' });
+            expect(result.captureForm.ownedRoutine).toBe(false);
+            expect(result.captureForm.undefinedDurationGoals).toBeNull();
+            expect(f.state.formReads).toBe(0);
+            expect(JSON.stringify(result)).not.toContain('must-not-read');
+        } finally { f.release(); f.dom.window.close(); }
+    });
+
+    it('keeps a safe queue observation if the form probe is unavailable', async () => {
+        const f = await fixture();
+        f.browser.snapshot = async () => ({ owner: 'primary', queue: [], verified: false });
+        f.browser.client.evaluate = async () => { throw Error('private-probe-error'); };
+        try {
+            const result = await f.browser.failureObservation({ routineId: 'owned', suggestionRoutineId: 'owned-suggestion' });
+            expect(result.ui.verified).toBe(false);
+            expect(result.captureForm).toEqual({ status: 'unavailable' });
+            expect(JSON.stringify(result)).not.toContain('private-probe-error');
+        } finally { f.release(); f.dom.window.close(); }
     });
 });

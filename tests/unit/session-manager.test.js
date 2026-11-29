@@ -296,6 +296,78 @@ describe('Session Manager', () => {
         expect(getCurrentRoutineForSession()).toBeNull();
     });
 
+
+    it.each([['duration'], ['sets'], ['reps'], ['sets', 'reps', 'duration']].map(missing => ({ missing })))(
+        'omits absent optional routine goals from a valid capture: $missing',
+        ({ missing }) => {
+            const exercise = { ...routine.exercises[0] };
+            for (const key of missing) delete exercise[key];
+            const legacy = { ...routine, exercises: [exercise] };
+            setCurrentRoutineForSession(legacy);
+            setupRoutineFormValues();
+            const before = Object.entries(exercise);
+            const form = getSessionFormData();
+            expect(form.validation.isValid).toBe(true);
+            const names = { sets: 'objetivoSets', reps: 'objetivoReps', duration: 'objetivoDuracion' };
+            for (const key of missing) expect(Object.hasOwn(form.ejercicios[0], names[key])).toBe(false);
+            expect(Object.entries(exercise)).toEqual(before);
+        }
+    );
+
+    it('preserves explicit zero, blank and null goal values without inventing measurements', () => {
+        const exercise = { ...routine.exercises[0], sets: 0, reps: '', duration: null };
+        setCurrentRoutineForSession({ ...routine, exercises: [exercise] });
+        setupRoutineFormValues();
+        const captured = getSessionFormData().ejercicios[0];
+        expect(captured).toMatchObject({ objetivoSets: 0, objetivoReps: '', objetivoDuracion: null });
+        expect(captured).not.toHaveProperty('recordedDurationSeconds');
+        expect(captured.sets[0]).toMatchObject({ peso: 80.5, reps: 8 });
+    });
+
+    it('omits explicit undefined optional goals without mutating the source routine', () => {
+        const exercise = { ...routine.exercises[0], sets: undefined, reps: undefined, duration: undefined };
+        setCurrentRoutineForSession({ ...routine, exercises: [exercise] });
+        setupRoutineFormValues();
+        const captured = getSessionFormData().ejercicios[0];
+        for (const key of ['objetivoSets', 'objetivoReps', 'objetivoDuracion']) expect(captured).not.toHaveProperty(key);
+        for (const key of ['sets', 'reps', 'duration']) {
+            expect(Object.hasOwn(exercise, key)).toBe(true);
+            expect(exercise[key]).toBeUndefined();
+        }
+    });
+
+    it('saves the actual legacy QA routine online with the same goal data as durable replay', async () => {
+        const { fixturePlan } = await import('../../scripts/live-editor-qa-protocol.mjs');
+        const { __setMockTransactionBeforeCommit } = await import('../mocks/firebase-firestore.js');
+        const plan = fixturePlan('23f19b4c-5b27-452e-a09d-1e9c20b7df82', {
+            baseCalendarIso: '2027-01-22T12:00:00.000Z', currentCalendarIso: '2027-01-29T12:00:00.000Z',
+        });
+        setCurrentRoutineForSession({ ...plan.routine, id: plan.routineId });
+        setupRoutineFormValues();
+        // This scoped mock models only the SDK's no-undefined boundary; the
+        // retained independent real 11.6.1 parser probes establish that rule.
+        const rejectUndefined = value => {
+            if (value === undefined) throw Object.assign(Error('Unsupported field value: undefined'), { code: 'invalid-argument' });
+            if (value && typeof value === 'object') for (const nested of Object.values(value)) rejectUndefined(nested);
+        };
+        __setMockTransactionBeforeCommit(({ writes }) => {
+            for (const write of writes) if (!write.remove) rejectUndefined(write.value);
+        });
+        try {
+            const result = await saveSessionData();
+            expect(result).toMatchObject({ ok: true, queued: false });
+            const payload = mockExecuteWithOfflineHandling.mock.calls[0][3].payload;
+            const stored = () => [...__firestoreState.documents].filter(([path]) =>
+                path.startsWith('users/' + user.uid + '/sesiones_entrenamiento/'));
+            expect(stored()).toHaveLength(1);
+            expect(stored()[0][1].ejercicios).toEqual(payload.sessionData.ejercicios);
+            expect(stored()[0][1].ejercicios[0]).not.toHaveProperty('objetivoDuracion');
+            const before = JSON.stringify(stored());
+            await sessionSaveReplayHandler(payload);
+            expect(JSON.stringify(stored())).toBe(before);
+        } finally { __setMockTransactionBeforeCommit(null); }
+    });
+
     it('getSessionFormData collects and normalizes strength data', () => {
         setCurrentRoutineForSession(routine);
         document.getElementById('user-weight').value = '75,4';

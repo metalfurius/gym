@@ -46,7 +46,7 @@
     "js/modules/saved-workout-editor.js": "b8ac4d95ad653fe6b544464d6598e2f02a7ff140349e2271e52fde73e7409b4f",
     "js/modules/saved-workout-translations.js": "949faa975e4bb83ddd527d4337e1f1a7f76e41afddad9980d7021281affd9a0a",
     "js/modules/scroll-to-top.js": "109544403dade6bfd1ba0490a6353aa8c784f8c261763004fa52723c326b5481",
-    "js/modules/session-manager.js": "b6127a826ef19ac58229413a6ea69388933a9bbd3a4b06b29c5c9c767920fd6c",
+    "js/modules/session-manager.js": "b8b698fff67d6abef8bd82574c256e2a920b8cf85e3a13726ff6c8efaf810dd9",
     "js/modules/settings.js": "ed8bcedc1e57d63884ceef459316c0f2d8d52dafc64ede3cc3b456e8eed534db",
     "js/progress.js": "683ca8d37391013188fab82c24ad4ade18f5d8ef3bc133746796111cbedf1d9a",
     "js/storage-manager.js": "2cbc62562ffaf2fa01f4b5aaaa32ded1e3cabe18e19524291883adabf6f4f9e7",

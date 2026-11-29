@@ -79,6 +79,34 @@ export class EditorBrowser extends QaBrowser {
         }
         this.trace.push(entry);
     }
+    async failureObservation(plan) {
+        // Use the already reviewed full queue metadata (all operation types),
+        // before teardown can erase the state that made a public step fail.
+        const result = { status: 'available', ui: await this.snapshot() };
+        try {
+            const form = await this.client.evaluate(
+                `(async()=>{const m=await import('./js/modules/session-manager.js');
+                if(!${javascriptLiteral([plan.routineId, plan.suggestionRoutineId])}.includes(m.getCurrentRoutineForSession()?.id))return {ownedRoutine:false};
+                const d=m.getSessionFormData();const es=d.ejercicios||[];
+                const missing=k=>es.filter(e=>Object.hasOwn(e,k)&&e[k]===undefined).length;
+                return {ownedRoutine:true,validationValid:d.validation?.isValid===true,
+                    validationErrorCount:d.validation?.errors?.length||0,exerciseCount:es.length,
+                    undefinedSetGoals:missing('objetivoSets'),undefinedRepGoals:missing('objetivoReps'),
+                    undefinedDurationGoals:missing('objetivoDuracion')};})()`
+            );
+            const count = value => Number.isSafeInteger(value) && value >= 0 && value <= 10000 ? value : null;
+            result.captureForm = {
+                status: 'available',
+                ownedRoutine: form?.ownedRoutine === true,
+                validationValid: form?.validationValid === true,
+            };
+            for (const key of ['validationErrorCount', 'exerciseCount', 'undefinedSetGoals',
+                'undefinedRepGoals', 'undefinedDurationGoals']) result.captureForm[key] = count(form?.[key]);
+        } catch {
+            result.captureForm = { status: 'unavailable' };
+        }
+        return result;
+    }
     async key(name, modifiers = 0) {
         const keys = {
             Enter: ['Enter', 13],
