@@ -3,6 +3,7 @@ import { QaBrowser } from './live-sync-qa-browser.mjs';
 import { javascriptLiteral } from './javascript-literal.mjs';
 import { until } from './live-sync-qa-protocol.mjs';
 import {
+    PROJECT,
     PRIMARY_UID,
     OTHER_UID,
     hash,
@@ -22,6 +23,62 @@ const fieldSelector = ({ field, exerciseIndex, setIndex }) =>
 export { fieldSelector };
 
 export class EditorBrowser extends QaBrowser {
+    async login(account) {
+        let stage = 'initial-auth-state';
+        try {
+            // The HTML auth view is initially visible. Settle the real SDK's
+            // initial observer before it can reset fields that QA just filled.
+            await this.waitPage(
+                `(async()=>{await import('./js/auth.js');const {auth}=await import('./js/firebase-config.js');
+                if(auth.app.options.projectId!==${javascriptLiteral(PROJECT)})throw Error('QA_BROWSER_PROJECT_MISMATCH');
+                await auth.authStateReady();return true;})()`,
+                'editor-initial-auth-state-ready'
+            );
+            stage = 'public-login';
+            await super.login(account);
+        } catch (error) {
+            await this.authFailureDiagnostic(stage);
+            throw error;
+        }
+    }
+    async authFailureDiagnostic(stage) {
+        const entry = {
+            at: new Date().toISOString(),
+            method: 'EditorQa.authFailureDiagnostic',
+            stage: ['initial-auth-state', 'public-login'].includes(stage) ? stage : 'unknown',
+        };
+        try {
+            const observed = await this.client.evaluate(
+                `(async()=>{const {auth}=await import('./js/firebase-config.js');
+                const {getCurrentUser}=await import('./js/utils/auth-state.js');
+                const owner=uid=>!uid?'none':uid===${javascriptLiteral(PRIMARY_UID)}?'primary':uid===${javascriptLiteral(OTHER_UID)}?'other':'unexpected';
+                const visible=id=>{const e=document.getElementById(id);return !!e&&!e.classList.contains('hidden');};
+                return {sdkOwner:owner(auth.currentUser?.uid),appOwner:owner(getCurrentUser()?.uid),
+                    projectMatches:auth.app.options.projectId===${javascriptLiteral(PROJECT)},
+                    authVisible:visible('auth-view'),dashboardVisible:visible('dashboard-view'),
+                    authErrorPresent:!!document.getElementById('auth-error')?.textContent?.trim(),
+                    emailPresent:!!document.getElementById('auth-email')?.value,
+                    passwordPresent:!!document.getElementById('auth-password')?.value,
+                    loginDisabled:!!document.getElementById('login-email-btn')?.disabled,
+                    online:navigator.onLine,readyState:document.readyState};})()`
+            );
+            const owners = ['none', 'primary', 'other', 'unexpected'];
+            entry.status = 'available';
+            for (const key of ['sdkOwner', 'appOwner']) {
+                entry[key] = owners.includes(observed?.[key]) ? observed[key] : 'unavailable';
+            }
+            for (const key of ['projectMatches', 'authVisible', 'dashboardVisible', 'authErrorPresent',
+                'emailPresent', 'passwordPresent', 'loginDisabled', 'online']) {
+                entry[key] = observed?.[key] === true;
+            }
+            entry.readyState = ['loading', 'interactive', 'complete'].includes(observed?.readyState)
+                ? observed.readyState : 'unavailable';
+        } catch {
+            // No exception, console, DOM text, URL, headers or account values.
+            entry.status = 'unavailable';
+        }
+        this.trace.push(entry);
+    }
     async key(name, modifiers = 0) {
         const keys = {
             Enter: ['Enter', 13],

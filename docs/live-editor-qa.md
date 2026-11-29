@@ -1,10 +1,6 @@
 # Paired real saved-workout editor QA
 
-This is **QA authoring, not an executed Firebase acceptance result**. The author has not run `--live`, read
-credentials, dispatched Actions or changed any backend. The authoring base is the local objective-6 candidate
-`42d42dfb5e7ead470fcd08699aa3d04b55a12144`; it is not a claim about a published release. Port this tooling to the
-final integrated 02/03/05/06 candidate, run the shared gates, freeze its SHA and obtain both independent reviews.
-The real Windows A / Ubuntu B run and EDIT-01–07 remain open until their evidence is actually observed.
+Objective6 remains **unaccepted and unpublished**. The original authoring base42d42df was not live evidence. Two subsequent real Windows/Ubuntu attempts failed: H2 completed1/27 and2/27; H3 completed0/27 in both roles. [First-run fixture record](../Validation%20Evidence/2026-11-29-editor-live-fixture-renewal/README.md) and [second-run auth-readiness record](../Validation%20Evidence/2026-11-29-editor-auth-readiness-renewal/README.md) retain the originals, limitations and scoped cleanup. Neither attempt is acceptance. Freeze the final integrated source, renew affected verification and both audits, then obtain a new complete real27/27 run.
 
 ## Boundaries and prerequisites
 
@@ -147,7 +143,7 @@ It rejects aliases, existing files/roots, unsafe POSIX modes/owners, unexpected 
 A late directory swap cannot redirect writes to foreign files. The authoring regressions exercise an actual
 swap where the OS permits it and the Windows kernel's blocked-rename path where open handles prevent it.
 
-`trace.json` holds only method-name CDP metadata, owned raw fixtures/operations/copies and at most eight PNG
+`trace.json` holds method-name CDP metadata, fixed-enum/boolean login-failure diagnostics, owned raw fixtures/operations/copies and at most eight PNG
 screenshots embedded as base64. Screenshots are clipped to the editor dialog, excluding login/account headers;
 no unsafe late screenshot path write is added. Copy grants clipboard permissions only for the owned browser's
 loopback origin, writes a known UUID marker **before any read**, invokes public Copy then native Ctrl+C, compares
@@ -194,3 +190,9 @@ overwritten or upgraded into a new claim.
 Both create-only QA routines must contain createdAt as a Firestore Timestamp, because the public app orders routines by that field. The helper checks the complete typed creation reply, exact document name and timestamp instant/precision, retains original raw authority, and requires an actual enabled matching option plus applied selection and enabled Start. Unchanged body/metadata and updateTime CAS remain mandatory for cleanup. Missing-field fixtures must be excluded by the actual-engine regression query.
 
 The first actual27 on 25dee16 failed before public captures completed; it is not accepted. Its [originals, two independent rejection reviews, scoped postfailure cleanup and regression](../Validation%20Evidence/2026-11-29-editor-live-fixture-renewal/README.md) are retained permanently. Never reuse that UUID or upgrade its status. The next attempt requires a fresh UUID, unused calendar pair, fresh account baseline and renewed exact-source gates/reviews.
+
+## Initial authentication readiness and safe diagnosis
+
+The HTML auth view is initially visible before the initial SDK observer has necessarily settled. EditorBrowser waits for the real Auth.authStateReady promise before delegating the existing public field/click login, avoiding the reproduced initial signed-out form-reset race. This is a helper correction; the cause of the second actual timeout remains unproven. Shared sync tooling and product assets are unchanged.
+
+A failed login adds only fixed-stage/owner classifications, boolean project/view/error/field/button/network states and a fixed document-ready-state enum to the trace. No account IDs, field values, auth-error text, URLs/headers/console or exception payloads are retained. Diagnostic collection is best effort and never replaces the original failure. Existing timeouts and final acceptance criteria remain unchanged.
