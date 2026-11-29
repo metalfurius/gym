@@ -1,0 +1,15 @@
+{
+  "at": "2026-11-29T00:01:58.445Z",
+  "historicalOriginalsVerified": 48,
+  "credentialFieldsFound": 0,
+  "newRelativeLinksChecked": 9,
+  "brokenLinks": [],
+  "focused": {
+    "suites": 4,
+    "tests": 44,
+    "exit": 0
+  },
+  "runtimeAssetsSinceAlignedA727": "Identical bytes and release map; additional changes are Node-only harness/docs/evidence/dev declaration",
+  "all431NonRootLockEntriesUnchanged": true,
+  "fullFrozenHeadGatesAndActualRerunStillRequired": true
+}

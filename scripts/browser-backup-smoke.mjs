@@ -11,6 +11,7 @@ import { promisify } from 'node:util';
 import { browserEvidenceDirectory } from './browser-fixture-runner.mjs';
 import { openSmokeBrowser, removeSmokeProfile, waitForSmoke } from './browser-smoke-driver.mjs';
 import { backupFixtureDocuments } from '../tests/fixtures/backup-rest-fixture.js';
+import { buildBackupFixtureHtml } from './backup-fixture-html.mjs';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
@@ -97,9 +98,7 @@ async function run() {
             let body = await fs.readFile(localPath);
             const extension = path.extname(localPath);
             if (extension === '.html') {
-                body = Buffer.from(String(body).replace(/<link\b[^>]*href="https:[^>]*>/g, '')
-                    .replace(/<script\b[^>]*src="https:[^>]*><\/script>/g, '')
-                    .replace('</head>', `${fixtureBootstrap}</head>`).replace('</body>', `${fixtureControls}</body>`));
+                body = Buffer.from(buildBackupFixtureHtml(String(body), fixtureBootstrap, fixtureControls));
             }
             response.writeHead(200, { 'Content-Type': ({ '.html': 'text/html', '.js': 'application/javascript', '.css': 'text/css', '.json': 'application/json' })[extension] || 'application/octet-stream',
                 'Cache-Control': 'no-store', 'Content-Security-Policy': "default-src 'self' data: blob:; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; connect-src 'self'" });

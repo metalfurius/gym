@@ -1,0 +1,13 @@
+(node:20900) ExperimentalWarning: VM Modules is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+PASS tests/unit/backup-fixture-html.test.js
+  backup fixture document transformation
+    √ selects local resources structurally across attribute syntax and URL forms (21 ms)
+    √ preserves real backup controls and places import-map bootstrap before the application module (92 ms)
+    √ also selects resources inside templates without removing local inline fixture code (5 ms)
+
+Test Suites: 1 passed, 1 total
+Tests:       3 passed, 3 total
+Snapshots:   0 total
+Time:        1.81 s
+Ran all test suites matching tests/unit/backup-fixture-html.test.js.

@@ -70,6 +70,7 @@ function expectedValue(value) {
 }
 function reconcile(file, raw, owner) {
     assert.equal(file.owner.uid, owner);
+    assert.equal(file.appRevision, release.revision);
     assert.equal(file.complete, true);
     assert.equal(file.consistency.atomicSnapshot, false);
     assert.equal(file.consistency.passes, 2);
@@ -193,6 +194,11 @@ try {
     record.ownedWindowBounds = await client.send('Browser.getWindowBounds', { windowId: ownedWindow.windowId });
     await client.send('Page.bringToFront');
     await login('primary');
+    record.shell = await client.evaluate('({revision:document.querySelector("meta[name=gym-release-revision]")?.content,'
+        + 'footer:document.getElementById("app-version-info")?.textContent,'
+        + 'updateNotification:document.getElementById("update-notification")?.textContent||null})');
+    assert.equal(record.shell.revision, release.revision);
+    assert.equal(record.shell.footer, release.revision);
     record.primaryBefore = await readRaw();
     await openSettings('es');
     await prepare(); await wait('!document.getElementById("backup-download").hidden');

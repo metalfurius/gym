@@ -1,0 +1,1134 @@
+{
+  "schemaVersion": 1,
+  "reviewedAt": "2026-11-28T23:51:21.790Z",
+  "verdict": "REQUEST_CHANGES",
+  "phase": 1,
+  "formalApproval": false,
+  "head": "f9c707e3978e71b12e68ba80a1ac31e647eff678",
+  "base": "e652bdeb5d99ce4919d3af2ae1cb2f22d6eb4962",
+  "tree": "c8aab2989cbcfc225d326a3eedf5ba1f0997b16d",
+  "reviewer": {
+    "agent": "acceptance_judge_a",
+    "model": "GPT-6.1-Sol",
+    "reasoningEffort": "xhigh",
+    "independent": true,
+    "implementationAuthor": false,
+    "otherCurrentJudgeVerdictRead": false
+  },
+  "scope": "Initial complete objective05 implementation audit against BACKUP01..07; frozen H is not ready for final acceptance because required coverage fails. No new semantic runtime blocker reproduced beyond validation/evidence defects described below.",
+  "findings": [
+    {
+      "id": "A-F9-1",
+      "priority": 1,
+      "criterion": "BACKUP-07",
+      "title": "Checked-in rejection/cancel regression oracles still require four cache prefixes and fail the coverage gate",
+      "locations": [
+        {
+          "file": "tests/unit/rejected-session-proofs.test.js",
+          "line": 48
+        },
+        {
+          "file": "tests/unit/rejected-session-proofs.test.js",
+          "line": 109
+        },
+        {
+          "file": "tests/unit/rejected-session-proofs.test.js",
+          "line": 200
+        },
+        {
+          "file": "tests/unit/session-cancel-race.test.js",
+          "line": 53
+        },
+        {
+          "file": "tests/unit/session-cancel-race.test.js",
+          "line": 85
+        }
+      ],
+      "repro": "Exact-H own Jest command11suites reproduces21FAIL/156PASS;14 failures in rejected-session-proofs and7 in session-cancel-race. Root full coverage independently records21FAIL/1489PASS and stops before subsequent native/read-budget/upgrade groups.",
+      "cause": "withSessionMutation legitimately adds exact portable-backup:raw:v1:A as fifth owner-scoped barrier; the old oracles still expect4pending/recovered tickets. This is an integration gate defect, not evidence that NoCommit should revert to four prefixes.",
+      "requested": "Update permanent scenarios to assert the five EXACT prefix/exact pairs and immutable per-attempt identities, preserving all intent/receipt/oldunknown/ABA assertions. Renew complete gates on a new frozen head; do not weaken thresholds or skip scenarios.",
+      "independentDiagnostic": "Own untracked diagnostic copies keep original scenarios, assert exact five-prefix sets per barrierId, shared mutation identity and distinct tokens, and update obsolete counts only.33/33PASS, including sibling applied/lostACK and cold replay retaining original intent. These copies are probes, not product/test implementation submitted for merge."
+    }
+  ],
+  "evidenceGaps": [
+    {
+      "criterion": "BACKUP-03/BACKUP-05",
+      "status": "CURRENT_VISUAL_CAPTURE_INCOMPLETE",
+      "detail": "Current real cloud-es PNG visibly truncates summary below first collection at the scrollable modal viewport. JSON/full field reconciliation passes, but screenshot cannot demonstrate all collection counts/as-of/pending lines together. Root already plans capture-only renewal; preserve these original PNGs and rerun exact successor source without claiming this screenshot is complete."
+    },
+    {
+      "criterion": "BACKUP-07",
+      "status": "REQUIRED_GATES_PENDING_NEW_HEAD",
+      "detail": "f9 root gate sequence ends coverage exit1; later groups were NOT RUN there. Own backup native +/- and release PASS do not replace all15exact-head gates/current required hosted CodeQL. A successor, changed tests/capture and refreshed final evidence need renewed independent review."
+    }
+  ],
+  "criteria": [
+    {
+      "id": "BACKUP-01",
+      "code": "PASS_REVIEWED",
+      "evidence": "Lossless raw REST typed codec, exact int64 strings, finite doubles/-0 and special-double strings, nanosecond lexical timestamps, bytes/ref/geo/maps/arrays and aliases/unknown fields reviewed. Rejects unsupported/malformed native values with paths.28codec casesPASS, own actual native typed JSON, historical actual typed-service reconciliation has byte-identical core. Storage precision normalization is disclosed."
+    },
+    {
+      "id": "BACKUP-02",
+      "code": "PASS_REVIEWED",
+      "evidence": "Dedicated owner-scoped REST list follows real cursors through short/empty pages to EOF, stable unique-name order; prefs explicit/missing separate. Two agreeing full manifests required, bounded3passes. Own native synthetic205sessions/103routines pages+downloadPASS. Historical real513 pagination2sessions/3routines with pageSize1/real cursors remains scoped component evidence: all7modules exact513/548/1718. Current realH UI specifically has0sessions/0routines/primarypref1; it is not a current populated multipage UI run."
+    },
+    {
+      "id": "BACKUP-03",
+      "code": "PASS_REVIEWED",
+      "evidence": "Failure/cancel/ABA/repeatedcursor/duplicate IDs/durablefence changes abort without complete file; persistent serverchange returnsincomplete after3. Local alwaysincomplete, missing unknown preference/EOFfalse distinct from cloudempty, originaldataAsOf retained, checksums/counts/chronology validated. UI explicitly observed stability notatomic. Current real screenshot renewal remains pending as above."
+    },
+    {
+      "id": "BACKUP-04",
+      "code": "PASS_REVIEWED",
+      "evidence": "Captured UID+authgeneration includingABA guard every async boundary/download; REST ownerpaths constrained/HTTPcredentials omitted/Bearer token not enumerated or exported. Localrawkeys UID-specific; pending payloads excluded/countscope/currentclientincomplete disclosed. Real currentA/B files independently reconciled and serverrawbefore/after identical; own nativeABAscope/foreign pending exclusionsPASS."
+    },
+    {
+      "id": "BACKUP-05",
+      "code": "PASS_REVIEWED_WITH_VISUAL_RENEWAL_PENDING",
+      "evidence": "Accessible ES/EN controls with real Tab/Enter/ShiftTab downloads, Escape cancel and focus/error/empty/offline/owner clearing reviewed. Own actual native Blob3JSONdownloads with synthetic HTTP205/103 plusnegative omission detectorPASS. Current realH has4downloads ES/EN cloud/local/otherempty, bytehash/rawfield comparisonsPASS; physicaliOS/productionPWA not claimed."
+    },
+    {
+      "id": "BACKUP-06",
+      "code": "PASS_DESIGN_REVIEW",
+      "evidence": "Restore remains design-only, no import-history action. Version/migration/type/resource/owner validation, duplicatekey rejection, dryrun previews and exactdiffs, same-ID equivalent skip/divergent defaultkeep explicitdecision, update-time preconditions, partial progress+stable receipts/idempotence, explicit foreignowner remap, routines-before-sessions/danglingrefs/weeklyrevision+frozenoutcome rules and worked examples are present."
+    },
+    {
+      "id": "BACKUP-07",
+      "code": "BLOCKED_VALIDATION",
+      "evidence": "Accepted02/03 protected13corefiles unchanged byte-for-byte; app only backupinit/routine wrappers; weeklyprefRPC releases backup eviction lock and preserves original transactions; fifthsessionprefix shares ownerlock. Existing two permanent suites fail21oldoracle counts. CurrentH cannot pass common coverage; root15latergroupsnotrun. Own27integrationregressionsand33diagnosticcontractcases pass, but required final gate repair/review remains."
+    }
+  ],
+  "independentChecks": {
+    "npmCi": {
+      "exit": 0,
+      "ownWorktree": true
+    },
+    "focused": {
+      "suites": 11,
+      "passedSuites": 9,
+      "failedSuites": 2,
+      "tests": 177,
+      "passed": 156,
+      "failed": 21,
+      "exit": 1,
+      "source": "f9c707e3978e71b12e68ba80a1ac31e647eff678"
+    },
+    "fivePrefixProbes": {
+      "suites": 2,
+      "tests": 33,
+      "passed": 33,
+      "exit": 0,
+      "sourceRuntime": "f9c707e3978e71b12e68ba80a1ac31e647eff678",
+      "originalTrackedTestsUnchanged": true
+    },
+    "integrationRegressions": {
+      "suites": 4,
+      "tests": 27,
+      "passed": 27,
+      "exit": 0,
+      "cases": "rejected-session-barriers, app-DailyHub-snapshot, app-routine-selection-refresh, app-routine-import"
+    },
+    "native": {
+      "browser": "Chromium158.0.8127.36",
+      "positive": "PASS,3actual synthetic downloads/205sessions103routines/native keyboard/error/cancel/offline/ABA/empty",
+      "negative": "PASS verifier; actual runner childexit1 due204!=205; failedPNG/JSON/trace retained",
+      "firebase": "SDK mocks + loopback HTTP fixture only",
+      "cleanup": "Both launcherexit0, own profilesuWyjoh/GI0mnH removed, CIM0ownedPID, awaitedserverclose, no cleanupError; slot released"
+    },
+    "release": {
+      "command": "node scripts/release-integrity.mjs --two-build",
+      "exit": 0,
+      "revision": "v2.8.8",
+      "cachedAssets": 84,
+      "simulatedNextVersion": "v2.8.9",
+      "published": false
+    },
+    "sourceAndEvidence": {
+      "head": "f9c707e3978e71b12e68ba80a1ac31e647eff678",
+      "base": "e652bdeb5d99ce4919d3af2ae1cb2f22d6eb4962",
+      "tree": "c8aab2989cbcfc225d326a3eedf5ba1f0997b16d",
+      "status": "passed",
+      "sevenModuleComparisons": [
+        {
+          "revision": "51302b951f9c16fee0e2faaaf4bee936d5891cd0",
+          "path": "js/modules/backup-application.js",
+          "sha256": "ff98dce4ccf218663e214d3fcffcfbf61cebc8fc199067391fa8033b41e25636",
+          "identical": true
+        },
+        {
+          "revision": "51302b951f9c16fee0e2faaaf4bee936d5891cd0",
+          "path": "js/modules/backup-export-ui.js",
+          "sha256": "cbedc7c4c6f2ba825c1bde4f3f0acbbf6c2c23768e93f14261f6dfa30949fc12",
+          "identical": true
+        },
+        {
+          "revision": "51302b951f9c16fee0e2faaaf4bee936d5891cd0",
+          "path": "js/modules/backup-translations.js",
+          "sha256": "6fc3b373f78d0f5dcac759e6bd904918bb66fa20f8a8289291daa7af9d884b4a",
+          "identical": true
+        },
+        {
+          "revision": "51302b951f9c16fee0e2faaaf4bee936d5891cd0",
+          "path": "js/utils/backup-codec.js",
+          "sha256": "0cbc933f8f1324305d5a10ef0e52f35e2afb878e0c1d00748627ce3ecabfa769",
+          "identical": true
+        },
+        {
+          "revision": "51302b951f9c16fee0e2faaaf4bee936d5891cd0",
+          "path": "js/utils/backup-repository.js",
+          "sha256": "2ed92ad801844650fe090d27597262025892b0c67f0f27eae5cae2a032a0c344",
+          "identical": true
+        },
+        {
+          "revision": "51302b951f9c16fee0e2faaaf4bee936d5891cd0",
+          "path": "js/utils/backup-service.js",
+          "sha256": "14092d5934e22affe10b016a82573ee3011373f83917470c81bd14e9c82b54d1",
+          "identical": true
+        },
+        {
+          "revision": "51302b951f9c16fee0e2faaaf4bee936d5891cd0",
+          "path": "js/utils/backup-state.js",
+          "sha256": "1c69d0f48408e5dfa9d1683f6c9d9800abb12b59039e7144d613bc4ba54abb7b",
+          "identical": true
+        },
+        {
+          "revision": "548e75c6df016d83875ec88de436739e9e13f71d",
+          "path": "js/modules/backup-application.js",
+          "sha256": "ff98dce4ccf218663e214d3fcffcfbf61cebc8fc199067391fa8033b41e25636",
+          "identical": true
+        },
+        {
+          "revision": "548e75c6df016d83875ec88de436739e9e13f71d",
+          "path": "js/modules/backup-export-ui.js",
+          "sha256": "cbedc7c4c6f2ba825c1bde4f3f0acbbf6c2c23768e93f14261f6dfa30949fc12",
+          "identical": true
+        },
+        {
+          "revision": "548e75c6df016d83875ec88de436739e9e13f71d",
+          "path": "js/modules/backup-translations.js",
+          "sha256": "6fc3b373f78d0f5dcac759e6bd904918bb66fa20f8a8289291daa7af9d884b4a",
+          "identical": true
+        },
+        {
+          "revision": "548e75c6df016d83875ec88de436739e9e13f71d",
+          "path": "js/utils/backup-codec.js",
+          "sha256": "0cbc933f8f1324305d5a10ef0e52f35e2afb878e0c1d00748627ce3ecabfa769",
+          "identical": true
+        },
+        {
+          "revision": "548e75c6df016d83875ec88de436739e9e13f71d",
+          "path": "js/utils/backup-repository.js",
+          "sha256": "2ed92ad801844650fe090d27597262025892b0c67f0f27eae5cae2a032a0c344",
+          "identical": true
+        },
+        {
+          "revision": "548e75c6df016d83875ec88de436739e9e13f71d",
+          "path": "js/utils/backup-service.js",
+          "sha256": "14092d5934e22affe10b016a82573ee3011373f83917470c81bd14e9c82b54d1",
+          "identical": true
+        },
+        {
+          "revision": "548e75c6df016d83875ec88de436739e9e13f71d",
+          "path": "js/utils/backup-state.js",
+          "sha256": "1c69d0f48408e5dfa9d1683f6c9d9800abb12b59039e7144d613bc4ba54abb7b",
+          "identical": true
+        },
+        {
+          "revision": "1718ff8fa433e91d5dfd4c79da6cc3896191c37f",
+          "path": "js/modules/backup-application.js",
+          "sha256": "ff98dce4ccf218663e214d3fcffcfbf61cebc8fc199067391fa8033b41e25636",
+          "identical": true
+        },
+        {
+          "revision": "1718ff8fa433e91d5dfd4c79da6cc3896191c37f",
+          "path": "js/modules/backup-export-ui.js",
+          "sha256": "cbedc7c4c6f2ba825c1bde4f3f0acbbf6c2c23768e93f14261f6dfa30949fc12",
+          "identical": true
+        },
+        {
+          "revision": "1718ff8fa433e91d5dfd4c79da6cc3896191c37f",
+          "path": "js/modules/backup-translations.js",
+          "sha256": "6fc3b373f78d0f5dcac759e6bd904918bb66fa20f8a8289291daa7af9d884b4a",
+          "identical": true
+        },
+        {
+          "revision": "1718ff8fa433e91d5dfd4c79da6cc3896191c37f",
+          "path": "js/utils/backup-codec.js",
+          "sha256": "0cbc933f8f1324305d5a10ef0e52f35e2afb878e0c1d00748627ce3ecabfa769",
+          "identical": true
+        },
+        {
+          "revision": "1718ff8fa433e91d5dfd4c79da6cc3896191c37f",
+          "path": "js/utils/backup-repository.js",
+          "sha256": "2ed92ad801844650fe090d27597262025892b0c67f0f27eae5cae2a032a0c344",
+          "identical": true
+        },
+        {
+          "revision": "1718ff8fa433e91d5dfd4c79da6cc3896191c37f",
+          "path": "js/utils/backup-service.js",
+          "sha256": "14092d5934e22affe10b016a82573ee3011373f83917470c81bd14e9c82b54d1",
+          "identical": true
+        },
+        {
+          "revision": "1718ff8fa433e91d5dfd4c79da6cc3896191c37f",
+          "path": "js/utils/backup-state.js",
+          "sha256": "1c69d0f48408e5dfa9d1683f6c9d9800abb12b59039e7144d613bc4ba54abb7b",
+          "identical": true
+        }
+      ],
+      "protectedAccepted02And03": [
+        "js/utils/daily-hub-snapshot.js",
+        "js/utils/owned-transaction.js",
+        "js/utils/session-store.js",
+        "js/utils/session-mutations.js",
+        "js/modules/session-manager.js",
+        "js/utils/durable-outbox.js",
+        "js/utils/outbox-journal-storage.js",
+        "js/utils/sync-protocol.js",
+        "js/utils/quick-log.js",
+        "js/progress.js",
+        "js/modules/history-manager.js",
+        "js/modules/calendar.js",
+        "js/utils/outbox-order.js"
+      ],
+      "historicalArtifactHashes": [
+        {
+          "path": "Validation Evidence/2026-11-27-objective5-live/concurrent-receipt.json",
+          "sha256": "c46fd1bbe4f5813ec2fc7d7b340806e077ddb0258e84a5e2943a19a7c7477c55"
+        },
+        {
+          "path": "Validation Evidence/2026-11-27-objective5-live/concurrent.json",
+          "sha256": "c5cc0471d580fce8001ab5ddc03ee60f73581f156ccfdc9ead955109459344de"
+        },
+        {
+          "path": "Validation Evidence/2026-11-27-objective5-live/empty-primary-receipt.json",
+          "sha256": "5de0f0f025a4e6b7e9232fb8c7e12e16524ead7c1aeb1b56f68b4ad8ded461e6"
+        },
+        {
+          "path": "Validation Evidence/2026-11-27-objective5-live/empty-primary.json",
+          "sha256": "7afff722588f91d3092eceb5b1e1a567f5bd4109e9be619a74f6e03fff05f63e"
+        },
+        {
+          "path": "Validation Evidence/2026-11-27-objective5-live/fixture-lifecycle.json",
+          "sha256": "6241869d81445740b599d51c3d5c01f19b0a250556ce4635751bc926b4f7424f"
+        },
+        {
+          "path": "Validation Evidence/2026-11-27-objective5-live/independent-reconciliation.json",
+          "sha256": "14898d872e5f085b05bb9772918e9f6e93cd109d0b837fa5d2443c1da84cb844"
+        },
+        {
+          "path": "Validation Evidence/2026-11-27-objective5-live/native-combined-browser.json",
+          "sha256": "d28f94d96b72957499148340026856bc590a8a8035c0a4ff744842202b955734"
+        },
+        {
+          "path": "Validation Evidence/2026-11-27-objective5-live/original-after.json",
+          "sha256": "e64cabdf55e5e70bd3d67f8507ccc9d2bb4da7b902e216830834e1bb12594a43"
+        },
+        {
+          "path": "Validation Evidence/2026-11-27-objective5-live/original-before.json",
+          "sha256": "cfe46667d06f2d2da0e1f4ad17f2b511bd3cf1ef3c4577d466b07616951fa64c"
+        },
+        {
+          "path": "Validation Evidence/2026-11-27-objective5-live/paginated-receipt.json",
+          "sha256": "e9beff8ffacc1ca3356d8843eaa6346616eb7e3936b448d08208c52a7517e04e"
+        },
+        {
+          "path": "Validation Evidence/2026-11-27-objective5-live/paginated.json",
+          "sha256": "3994712f7b679196190cebff2d475fe5664305a2aa5a411c5ddce4bba23d8dc0"
+        },
+        {
+          "path": "Validation Evidence/2026-11-27-backup-live-ui/cloud-en.json",
+          "sha256": "c7776864861920a906c3e68955cad1ebe9a178455dc1968379b5aeddcecfe189"
+        },
+        {
+          "path": "Validation Evidence/2026-11-27-backup-live-ui/cloud-en.png",
+          "sha256": "2f04144791ebda9d6545665434eefe54acf78ae4f044bd8d3ecdbb9e1d6f78bb"
+        },
+        {
+          "path": "Validation Evidence/2026-11-27-backup-live-ui/cloud-es.json",
+          "sha256": "f7bdfaae64f84ee673544f76c0e4594b51f6188cfbdca25bbb749ab0b97f7bdb"
+        },
+        {
+          "path": "Validation Evidence/2026-11-27-backup-live-ui/cloud-es.png",
+          "sha256": "29d68af3fcda4098a24b580e9c1a2255c304b5615223f0c44703f0e91f15b00f"
+        },
+        {
+          "path": "Validation Evidence/2026-11-27-backup-live-ui/local-only-en.json",
+          "sha256": "c4a7178cbca3d74c36ef46a10d7c883fbb4452d3204e4502de87ff3bef7be36c"
+        },
+        {
+          "path": "Validation Evidence/2026-11-27-backup-live-ui/local-only-en.png",
+          "sha256": "e11f2da5bf7ed2d8a42c791502a15d73bf6e3d9be22550ad02733dae6b0dc18e"
+        },
+        {
+          "path": "Validation Evidence/2026-11-27-backup-live-ui/other-empty-en.json",
+          "sha256": "e8c5ab80c63e9ece201439219aa30b744794fcd4d949b7044732467f298a0299"
+        },
+        {
+          "path": "Validation Evidence/2026-11-27-backup-live-ui/other-empty-en.png",
+          "sha256": "8cd4888dab77c6ce7ea096dc326d93f408b9a1b72b68aceec3f00d662427dc22"
+        },
+        {
+          "path": "Validation Evidence/2026-11-27-backup-live-ui/other-server-readback.json",
+          "sha256": "3f52f172b511279f10cdd82ef2a7cf57c0b4ea0c254c8882361af8730b4e56f8"
+        },
+        {
+          "path": "Validation Evidence/2026-11-27-backup-live-ui/primary-after-readback.json",
+          "sha256": "fa24368c6488838ff7903219aa57e67cee64ff20e68958df7d28cec8f1d7b055"
+        },
+        {
+          "path": "Validation Evidence/2026-11-27-backup-live-ui/raw-canonical-manifest.json",
+          "sha256": "bb41688a948262f48413036689ea26e5bf63d7cfa17cc3225edee6c057b9c803"
+        },
+        {
+          "path": "Validation Evidence/2026-11-27-backup-live-ui/raw-server-readback.json",
+          "sha256": "a4f1c242e6c68f5db1d409680ed8ff162b8ebc14cd5df9c4a3d10ffb83505b2e"
+        },
+        {
+          "path": "Validation Evidence/2026-11-27-backup-live-ui/README.md",
+          "sha256": "521da955024b2159a178d3601910aba607916dbe211e6866e0b21406b90336dc"
+        },
+        {
+          "path": "Validation Evidence/2026-11-27-backup-live-ui/result.json",
+          "sha256": "90de8435c9a4978e8e1b27885e8ef69def92e7cd2612c5aab546814db760b850"
+        },
+        {
+          "path": "Validation Evidence/2026-11-27-backup-live-ui/server.json",
+          "sha256": "d451bfebf549996fa5ba9a969582ae455d1b8241ded8183e7ac3bed212faa38d"
+        },
+        {
+          "path": "Validation Evidence/2026-11-27-backup-live-ui/source-comparison.json",
+          "sha256": "2a065170fcfeb5381cb4285af2474ea2c4ec7386b7245af4c240b1c0b2a1e945"
+        },
+        {
+          "path": "Validation Evidence/2026-11-27-backup-live-ui/work-in-progress.json",
+          "sha256": "5feb2173d0d016ccb63fa3b933a361f06639e815f726b6ee3cd72b0f3afd2acf"
+        }
+      ],
+      "currentRealUI": {
+        "source": "f9c707e3978e71b12e68ba80a1ac31e647eff678",
+        "downloads": [
+          {
+            "label": "cloud-es",
+            "source": "cloud",
+            "complete": true,
+            "counts": {
+              "sesiones_entrenamiento": 0,
+              "routines": 0,
+              "user_preferences": 1
+            },
+            "sha256": "5e648bd99bf7389e77f568142ba2b5c697e016c920baac8b4fc73eda131eb35d"
+          },
+          {
+            "label": "cloud-en",
+            "source": "cloud",
+            "complete": true,
+            "counts": {
+              "sesiones_entrenamiento": 0,
+              "routines": 0,
+              "user_preferences": 1
+            },
+            "sha256": "17710a8f6f7b323495cbffd47933b884946ba85eb2a62ddc66662a42aeba8c0b"
+          },
+          {
+            "label": "local-only-en",
+            "source": "local-only",
+            "complete": false,
+            "counts": {
+              "sesiones_entrenamiento": 0,
+              "routines": 0,
+              "user_preferences": 1
+            },
+            "sha256": "dd864a99968e2c343576cbdb9264ec5c814c16f8fbf00aa74673e84f5ad534a6"
+          },
+          {
+            "label": "other-cloud-en",
+            "source": "cloud",
+            "complete": true,
+            "counts": {
+              "sesiones_entrenamiento": 0,
+              "routines": 0,
+              "user_preferences": 0
+            },
+            "sha256": "1ef443107496f2f5aa1df8d9331d215c62e9dbac5b6008e38cda9f6d2d986fb0"
+          }
+        ],
+        "rawPrimaryUnchanged": true,
+        "rawOtherUnchanged": true,
+        "cleanup": [],
+        "scope": "Current empty sessions/routines plus rich primary preferences; no current populated/multipage UI claim"
+      },
+      "explicitPending": [
+        "21checkedin4-prefix oracle failures",
+        "successor exact-H fullgates/CI not supplied",
+        "complete visual screenshot summary capture"
+      ],
+      "noBackendAccessByJudge": true
+    },
+    "codeqlCurrentH": "Not asserted green; must be verified for final successor"
+  },
+  "nonblockingNotes": [
+    {
+      "file": "docs/portable-backup-format.md",
+      "line": 3,
+      "detail": "Opening status paragraph still describes ebd13/provisionalv2.8.6 and remaining02corrections. Current integration record correctly names acceptedv7base/provisionalv8. Mark that introductory paragraph explicitly historical or refresh it so current status is unambiguous."
+    }
+  ],
+  "scopeAndLimits": [
+    "No formalAPPROVE or objective completion on f9. The known oracle/capture corrections change source/evidence head and require renewed review of the same final successor SHA.",
+    "No new semantic product bug reproduced; this report does not treat obsolete4-prefix oracles as runtime NoCommit failure or recommend reverting the fifth prefix.",
+    "Historical real typed pagination and concurrentchange proof is component scoped at513, actual historicalUI at548, and seven modules are exactH. Current realUI scope remains empty sessions/routines/preferences and otheraccountempty; no fabricated current multipage or liveconcurrency claim.",
+    "Native UI/large dataset/heldrequest cancellation/error/ABA proof uses actual browser/storage/downloads but syntheticloopbackREST+SDKmocks. Current real cancellation used declared800msnetworklatency; do not infer forced real backend failure or a physicalseconddevice.",
+    "Own first5prefix probe attempt missed one ternary4expectation; onefailure was retained before correcting only the diagnostic copy.33/33thenPASS. Tracked candidate source/tests never modified.",
+    "No live Firebase service, authstore, personalbrowser, retainedPWAprofile, credentials, alerts or GitHub mutations by this judge. Source review and public official API documentation only; root supplied real artifacts were inspected offline.",
+    "No restore implementation, billing savings, physicaliOS, productionpublication or installed-PWAupgrade acceptance conferred."
+  ],
+  "cleanup": {
+    "ownBrowsersClosed": true,
+    "ownServersClosed": true,
+    "normalOwnProfilesRemoved": true,
+    "cleanupDenied": false,
+    "retainedProfilesAndOldDeniedTempTouched": false,
+    "slotReleased": true,
+    "originalDirtyWorkspaceModified": false,
+    "rootWTModified": false,
+    "ownTrackedSourceClean": true
+  },
+  "references": [
+    {
+      "title": "Firestore REST documents.list",
+      "url": "https://firebase.google.com/docs/firestore/reference/rest/v1/projects.databases.documents/list",
+      "supports": "Stable __name__ ordering, pageToken contract and pageSize may return fewer than requested; no assumedEOF frompagecount."
+    },
+    {
+      "title": "Firestore REST Value",
+      "url": "https://cloud.google.com/firestore/docs/reference/rest/v1/Value",
+      "supports": "Typed union/int64 strings/timestamp storage microsecond normalization and supported value families."
+    }
+  ],
+  "sourceManifest": [
+    {
+      "path": ".github/workflows/test.yml",
+      "bytes": 4465,
+      "sha256": "c41e0bded5610f73b7b91691706dba04a93d919e81b8a711021e244feb9a51d3"
+    },
+    {
+      "path": "Validation Evidence/2026-11-27-backup-live-ui/README.md",
+      "bytes": 3647,
+      "sha256": "521da955024b2159a178d3601910aba607916dbe211e6866e0b21406b90336dc"
+    },
+    {
+      "path": "Validation Evidence/2026-11-27-backup-live-ui/artifact-manifest.json",
+      "bytes": 2471,
+      "sha256": "5b5967fb46b12f62e8ebbf96bb523bbe7464b05456b8b7fff6bd5a4326abc028"
+    },
+    {
+      "path": "Validation Evidence/2026-11-27-backup-live-ui/cloud-en.json",
+      "bytes": 5127,
+      "sha256": "c7776864861920a906c3e68955cad1ebe9a178455dc1968379b5aeddcecfe189"
+    },
+    {
+      "path": "Validation Evidence/2026-11-27-backup-live-ui/cloud-en.png",
+      "bytes": 49123,
+      "sha256": "2f04144791ebda9d6545665434eefe54acf78ae4f044bd8d3ecdbb9e1d6f78bb"
+    },
+    {
+      "path": "Validation Evidence/2026-11-27-backup-live-ui/cloud-es.json",
+      "bytes": 5127,
+      "sha256": "f7bdfaae64f84ee673544f76c0e4594b51f6188cfbdca25bbb749ab0b97f7bdb"
+    },
+    {
+      "path": "Validation Evidence/2026-11-27-backup-live-ui/cloud-es.png",
+      "bytes": 53748,
+      "sha256": "29d68af3fcda4098a24b580e9c1a2255c304b5615223f0c44703f0e91f15b00f"
+    },
+    {
+      "path": "Validation Evidence/2026-11-27-backup-live-ui/local-only-en.json",
+      "bytes": 3785,
+      "sha256": "c4a7178cbca3d74c36ef46a10d7c883fbb4452d3204e4502de87ff3bef7be36c"
+    },
+    {
+      "path": "Validation Evidence/2026-11-27-backup-live-ui/local-only-en.png",
+      "bytes": 47812,
+      "sha256": "e11f2da5bf7ed2d8a42c791502a15d73bf6e3d9be22550ad02733dae6b0dc18e"
+    },
+    {
+      "path": "Validation Evidence/2026-11-27-backup-live-ui/other-empty-en.json",
+      "bytes": 2926,
+      "sha256": "e8c5ab80c63e9ece201439219aa30b744794fcd4d949b7044732467f298a0299"
+    },
+    {
+      "path": "Validation Evidence/2026-11-27-backup-live-ui/other-empty-en.png",
+      "bytes": 49618,
+      "sha256": "8cd4888dab77c6ce7ea096dc326d93f408b9a1b72b68aceec3f00d662427dc22"
+    },
+    {
+      "path": "Validation Evidence/2026-11-27-backup-live-ui/other-server-readback.json",
+      "bytes": 1546,
+      "sha256": "3f52f172b511279f10cdd82ef2a7cf57c0b4ea0c254c8882361af8730b4e56f8"
+    },
+    {
+      "path": "Validation Evidence/2026-11-27-backup-live-ui/primary-after-readback.json",
+      "bytes": 2548,
+      "sha256": "fa24368c6488838ff7903219aa57e67cee64ff20e68958df7d28cec8f1d7b055"
+    },
+    {
+      "path": "Validation Evidence/2026-11-27-backup-live-ui/raw-canonical-manifest.json",
+      "bytes": 3639,
+      "sha256": "bb41688a948262f48413036689ea26e5bf63d7cfa17cc3225edee6c057b9c803"
+    },
+    {
+      "path": "Validation Evidence/2026-11-27-backup-live-ui/raw-server-readback.json",
+      "bytes": 2456,
+      "sha256": "a4f1c242e6c68f5db1d409680ed8ff162b8ebc14cd5df9c4a3d10ffb83505b2e"
+    },
+    {
+      "path": "Validation Evidence/2026-11-27-backup-live-ui/result.json",
+      "bytes": 14451,
+      "sha256": "90de8435c9a4978e8e1b27885e8ef69def92e7cd2612c5aab546814db760b850"
+    },
+    {
+      "path": "Validation Evidence/2026-11-27-backup-live-ui/server.json",
+      "bytes": 310,
+      "sha256": "d451bfebf549996fa5ba9a969582ae455d1b8241ded8183e7ac3bed212faa38d"
+    },
+    {
+      "path": "Validation Evidence/2026-11-27-backup-live-ui/source-comparison.json",
+      "bytes": 1557,
+      "sha256": "2a065170fcfeb5381cb4285af2474ea2c4ec7386b7245af4c240b1c0b2a1e945"
+    },
+    {
+      "path": "Validation Evidence/2026-11-27-backup-live-ui/work-in-progress.json",
+      "bytes": 13386,
+      "sha256": "5feb2173d0d016ccb63fa3b933a361f06639e815f726b6ee3cd72b0f3afd2acf"
+    },
+    {
+      "path": "Validation Evidence/2026-11-27-objective5-live/README.md",
+      "bytes": 6941,
+      "sha256": "b4b301cb154ab04ee2a0c563a4a6f6e94eacc6e5ff144b2a836241485d5abb60"
+    },
+    {
+      "path": "Validation Evidence/2026-11-27-objective5-live/concurrent-receipt.json",
+      "bytes": 3863,
+      "sha256": "c46fd1bbe4f5813ec2fc7d7b340806e077ddb0258e84a5e2943a19a7c7477c55"
+    },
+    {
+      "path": "Validation Evidence/2026-11-27-objective5-live/concurrent.json",
+      "bytes": 17775,
+      "sha256": "c5cc0471d580fce8001ab5ddc03ee60f73581f156ccfdc9ead955109459344de"
+    },
+    {
+      "path": "Validation Evidence/2026-11-27-objective5-live/empty-primary-receipt.json",
+      "bytes": 2318,
+      "sha256": "5de0f0f025a4e6b7e9232fb8c7e12e16524ead7c1aeb1b56f68b4ad8ded461e6"
+    },
+    {
+      "path": "Validation Evidence/2026-11-27-objective5-live/empty-primary.json",
+      "bytes": 2939,
+      "sha256": "7afff722588f91d3092eceb5b1e1a567f5bd4109e9be619a74f6e03fff05f63e"
+    },
+    {
+      "path": "Validation Evidence/2026-11-27-objective5-live/fixture-lifecycle.json",
+      "bytes": 2502,
+      "sha256": "6241869d81445740b599d51c3d5c01f19b0a250556ce4635751bc926b4f7424f"
+    },
+    {
+      "path": "Validation Evidence/2026-11-27-objective5-live/independent-reconciliation.json",
+      "bytes": 912,
+      "sha256": "14898d872e5f085b05bb9772918e9f6e93cd109d0b837fa5d2443c1da84cb844"
+    },
+    {
+      "path": "Validation Evidence/2026-11-27-objective5-live/native-combined-browser.json",
+      "bytes": 7021,
+      "sha256": "d28f94d96b72957499148340026856bc590a8a8035c0a4ff744842202b955734"
+    },
+    {
+      "path": "Validation Evidence/2026-11-27-objective5-live/original-after.json",
+      "bytes": 6740,
+      "sha256": "e64cabdf55e5e70bd3d67f8507ccc9d2bb4da7b902e216830834e1bb12594a43"
+    },
+    {
+      "path": "Validation Evidence/2026-11-27-objective5-live/original-before.json",
+      "bytes": 6740,
+      "sha256": "cfe46667d06f2d2da0e1f4ad17f2b511bd3cf1ef3c4577d466b07616951fa64c"
+    },
+    {
+      "path": "Validation Evidence/2026-11-27-objective5-live/paginated-receipt.json",
+      "bytes": 3030,
+      "sha256": "e9beff8ffacc1ca3356d8843eaa6346616eb7e3936b448d08208c52a7517e04e"
+    },
+    {
+      "path": "Validation Evidence/2026-11-27-objective5-live/paginated.json",
+      "bytes": 17014,
+      "sha256": "3994712f7b679196190cebff2d475fe5664305a2aa5a411c5ddce4bba23d8dc0"
+    },
+    {
+      "path": "Validation Evidence/2026-11-27-objective5-live/source-manifest.json",
+      "bytes": 2477,
+      "sha256": "6bc789c0f808c22b20fd3e60dd8336b96bda6883adc828741a7cdd457c351250"
+    },
+    {
+      "path": "css/components/backup-export.css",
+      "bytes": 1443,
+      "sha256": "c3e29b8391c22c15bf924020ea52135c203d9bb3989d9e0bf70baf7369e89115"
+    },
+    {
+      "path": "docs/portable-backup-format.md",
+      "bytes": 17286,
+      "sha256": "b6e3aed0dfee3c36a5d795e3744f1dcd18b1824562354ced85562c25f416d008"
+    },
+    {
+      "path": "docs/portable-backup-integration.md",
+      "bytes": 2351,
+      "sha256": "cbfbf1db27c3ff05d68a6ffedf4e63e532c72b7983963529d47867519fb4f3b3"
+    },
+    {
+      "path": "docs/roadmap/05-portable-backup.md",
+      "bytes": 6871,
+      "sha256": "93d6873eedac6fc76cb8b9054f89271e60addcd2bb863d9545b653445b5aba81"
+    },
+    {
+      "path": "index.html",
+      "bytes": 33559,
+      "sha256": "1adcaab505d9517fa03e03790dfdabb8f67003eb6eebcbe0e602b3d2d1dfdddf"
+    },
+    {
+      "path": "js/app.js",
+      "bytes": 87898,
+      "sha256": "0eec650992c9cea13904b261bfc7f88ef4f9071cf5044044edc7be938692a27f"
+    },
+    {
+      "path": "js/firebase-config.js",
+      "bytes": 1236,
+      "sha256": "de1e71091d25c866114dc32d93e785deea9972ada37b2f0f75547801f77c7b6e"
+    },
+    {
+      "path": "js/modules/backup-application.js",
+      "bytes": 4228,
+      "sha256": "ff98dce4ccf218663e214d3fcffcfbf61cebc8fc199067391fa8033b41e25636"
+    },
+    {
+      "path": "js/modules/backup-export-ui.js",
+      "bytes": 10185,
+      "sha256": "cbedc7c4c6f2ba825c1bde4f3f0acbbf6c2c23768e93f14261f6dfa30949fc12"
+    },
+    {
+      "path": "js/modules/backup-translations.js",
+      "bytes": 5223,
+      "sha256": "6fc3b373f78d0f5dcac759e6bd904918bb66fa20f8a8289291daa7af9d884b4a"
+    },
+    {
+      "path": "js/utils/account-scope.js",
+      "bytes": 1205,
+      "sha256": "fbad540c0bf83a174fd12480287312b4e4573297fb14ee7f7c92ef2b65054c19"
+    },
+    {
+      "path": "js/utils/backup-codec.js",
+      "bytes": 7759,
+      "sha256": "0cbc933f8f1324305d5a10ef0e52f35e2afb878e0c1d00748627ce3ecabfa769"
+    },
+    {
+      "path": "js/utils/backup-repository.js",
+      "bytes": 4048,
+      "sha256": "2ed92ad801844650fe090d27597262025892b0c67f0f27eae5cae2a032a0c344"
+    },
+    {
+      "path": "js/utils/backup-service.js",
+      "bytes": 14217,
+      "sha256": "14092d5934e22affe10b016a82573ee3011373f83917470c81bd14e9c82b54d1"
+    },
+    {
+      "path": "js/utils/backup-state.js",
+      "bytes": 1002,
+      "sha256": "1c69d0f48408e5dfa9d1683f6c9d9800abb12b59039e7144d613bc4ba54abb7b"
+    },
+    {
+      "path": "js/utils/cache-mutation-lock.js",
+      "bytes": 860,
+      "sha256": "474edf66e802bc6b83e9fd7b1919bc2bae1ebdcb63aa6dc5c1086e6f876754f2"
+    },
+    {
+      "path": "js/utils/local-first-cache.js",
+      "bytes": 26042,
+      "sha256": "39dfc46fe3ff9d1f67850776d928eaadc3c8ab3f1e58919f3b2b52aecd42d4ae"
+    },
+    {
+      "path": "js/utils/offline-manager.js",
+      "bytes": 40672,
+      "sha256": "3ca8209145d2708ee57681eab5d0b43d23f4e848fbb78fa864a92f8f2dd25505"
+    },
+    {
+      "path": "js/utils/weekly-preferences.js",
+      "bytes": 15210,
+      "sha256": "6afa0d3f71a22502985a9bb2491db811df9ebca142c6772b26dbd649247eb615"
+    },
+    {
+      "path": "js/version-manager.js",
+      "bytes": 15696,
+      "sha256": "979e7dc91bde072cc9c14034817ca89a40d42d503da0744d23e424659d128f8d"
+    },
+    {
+      "path": "manifest.json",
+      "bytes": 685,
+      "sha256": "351584dd9fa531a2c04fabe63120c2de6a29fc8433c3aad4498aec551ec730c6"
+    },
+    {
+      "path": "package.json",
+      "bytes": 3812,
+      "sha256": "469d2f8c01c7279968b653776e83e6434ddacfca82443c67e6638ecc53571b86"
+    },
+    {
+      "path": "release.json",
+      "bytes": 8588,
+      "sha256": "536662a10cbd8fcd29ca7e78586d483e9ab5535fe8fc0829fa25abb77f8c82cc"
+    },
+    {
+      "path": "scripts/browser-backup-smoke.mjs",
+      "bytes": 21608,
+      "sha256": "41eef82e5b1ba1365c2acc67e4809e43282e66cc58809f719418e190d88a38b5"
+    },
+    {
+      "path": "scripts/browser-outbox-smoke.mjs",
+      "bytes": 41829,
+      "sha256": "ae8cfd3aa007d8b4a033a5e87693e1e6d4333c5afadd822c2887b74c9d3e332e"
+    },
+    {
+      "path": "scripts/live-backup-qa.mjs",
+      "bytes": 17615,
+      "sha256": "5fdc3b262a82c81810f9d7aedda3f924f30ce2abda86c9a17ad9df2a32eb88e8"
+    },
+    {
+      "path": "sw.js",
+      "bytes": 11303,
+      "sha256": "2bc19894d75e62734397133302e04082a6950b26bd2718e0ad53d48085d0f1c3"
+    },
+    {
+      "path": "tests/README.md",
+      "bytes": 13354,
+      "sha256": "71be8f00183f3e89c3d7434bc67a6c44de84ef243dcb5a98dfa9b9465181d00b"
+    },
+    {
+      "path": "tests/fixtures/backup-rest-fixture.js",
+      "bytes": 1630,
+      "sha256": "9ad68991e8f2e5485bdd8eea5fa62ddfc58f130543cfd54f8e4eb83aa9458c11"
+    },
+    {
+      "path": "tests/integration/app-backup-export.test.js",
+      "bytes": 7216,
+      "sha256": "64b26320f2e869a91090176ac801a9fb1b01c9eb50729ce19d35801f3e5d69f1"
+    },
+    {
+      "path": "tests/unit/backup-application.test.js",
+      "bytes": 9974,
+      "sha256": "b2c43dbb9973bb8c74497399f3e192ab34f2cf342b78a030c29eee31e78eabbb"
+    },
+    {
+      "path": "tests/unit/backup-codec.test.js",
+      "bytes": 6585,
+      "sha256": "a3f2fe28df1c118b614547039aa6c258d0c15d2d354f508885279b019eef8b1d"
+    },
+    {
+      "path": "tests/unit/backup-export-ui.test.js",
+      "bytes": 17006,
+      "sha256": "f8b1eb60715f7e39747ee8a0daa043057c900acb1545c21e508f89111f0794c9"
+    },
+    {
+      "path": "tests/unit/backup-repository.test.js",
+      "bytes": 5798,
+      "sha256": "400be411824867703d33351b346a9f4f9c4d826b728db5353e33b0db276ef540"
+    },
+    {
+      "path": "tests/unit/backup-service.test.js",
+      "bytes": 13917,
+      "sha256": "6db99d2f961b1551e4e9bc8f02ff80fbc3943023227932a24eb05efca488b32c"
+    },
+    {
+      "path": "tests/unit/local-first-cache.test.js",
+      "bytes": 13164,
+      "sha256": "4baa5578a50b41010110a9b132af9a338e1d244ea77c52b33991d40ff80d4183"
+    },
+    {
+      "path": "tests/unit/sync-protocol.test.js",
+      "bytes": 18595,
+      "sha256": "83f87b470cd2bc76b54eeedcf8e276ca4f29ec88a750d1cb6265baaffcff80b9"
+    },
+    {
+      "path": "tests/unit/weekly-preferences.test.js",
+      "bytes": 11930,
+      "sha256": "300868bcf8d0a248504a82a6058383915bada19c410e46cd01b0d125056dbd0d"
+    }
+  ],
+  "artifacts": [
+    {
+      "path": "C:/tmp/gym-acceptance-a-f9c707-npm-ci.txt",
+      "bytes": 755,
+      "sha256": "22ac0f495d3fdc089d81decf328d7e8c9b9ae92de5a8484ff2a910934c923f5c"
+    },
+    {
+      "path": "C:/tmp/gym-acceptance-a-f9c707-focused.json",
+      "bytes": 246692,
+      "sha256": "79156b9d7184e7c9cc045f70072a0197a215d22ec398ffaff3b8188b05efd199"
+    },
+    {
+      "path": "C:/tmp/gym-acceptance-a-f9c707-focused.txt",
+      "bytes": 71595,
+      "sha256": "c6d297654e2a9d96a35a6c7162bea9a9f32fca802f77b0582ccfd09fb8ec370c"
+    },
+    {
+      "path": "C:/tmp/gym-acceptance-a-f9c707-five-prefix-probes.json",
+      "bytes": 25991,
+      "sha256": "1c8fc78898504baa7f030508404b452192b2e99deaf89f819b25c72ba6e57f5e"
+    },
+    {
+      "path": "C:/tmp/gym-acceptance-a-f9c707-five-prefix-probes.txt",
+      "bytes": 19270,
+      "sha256": "ff05b65cb092b7c7dbe7d9e621a2dca140659875a05a59c9d338a6312a42ff2d"
+    },
+    {
+      "path": "C:/tmp/gym-acceptance-a-f9c707-five-prefix-probes-attempt2.json",
+      "bytes": 17938,
+      "sha256": "bb39859c643725355b62bdbcd9810bdba363b52b7e3bc411b420760f935ad2e1"
+    },
+    {
+      "path": "C:/tmp/gym-acceptance-a-f9c707-five-prefix-probes-attempt2.txt",
+      "bytes": 16457,
+      "sha256": "989abb9340d19268bf928ecb6fce759651d97d53ab8326fd7de457a35fffb97e"
+    },
+    {
+      "path": "C:/tmp/gym-acceptance-a-f9c707-regressions.json",
+      "bytes": 14682,
+      "sha256": "758f67f0ed8a015e5657c280d353d0ea8c2493defced955567559968c4904014"
+    },
+    {
+      "path": "C:/tmp/gym-acceptance-a-f9c707-regressions.txt",
+      "bytes": 1213,
+      "sha256": "e195d0250f0181d6d85d4345407eeb7dcff55cb7aad53e2106d0d412926d9e7a"
+    },
+    {
+      "path": "C:/tmp/gym-acceptance-a-f9c707-evidence-checks.json",
+      "bytes": 12354,
+      "sha256": "9bd4ef00f4d21854167ce01bd65ffc8340c4398b71b62a36d444ffc8dba95843"
+    },
+    {
+      "path": "C:/tmp/gym-acceptance-a-f9c707-evidence-checks.txt",
+      "bytes": 118,
+      "sha256": "4cdbeadc169eef0e987c8219b39741c02986b22ba9c2016643cfb5d5fbb4e53d"
+    },
+    {
+      "path": "C:/tmp/gym-acceptance-a-f9c707-native-cleanup.json",
+      "bytes": 329,
+      "sha256": "226ac9afe7f7f9de922fd033e70461697fa798d1c8708ca598bcf65caa183d21"
+    },
+    {
+      "path": "C:/tmp/gym-acceptance-a-f9c707-backup-native.txt",
+      "bytes": 118,
+      "sha256": "831091a633c2c4ddc7192626176edc1fa89f60e94ed955de98843f447ccdb90e"
+    },
+    {
+      "path": "C:/tmp/gym-acceptance-a-f9c707-backup-negative.txt",
+      "bytes": 82,
+      "sha256": "25d1b568164b6e858311b9bef012909742a72dc86cc5932304ea30d275b2f30d"
+    },
+    {
+      "path": "C:/tmp/gym-acceptance-a-f9c707/tests/unit/acceptance-a-five-prefix-rejected-session-proofs.test.js",
+      "bytes": 22493,
+      "sha256": "370aef66faa6ec3d5c2e1399e4ee94503ef9c89a3cc115d7a50d3bd03bc7c64c"
+    },
+    {
+      "path": "C:/tmp/gym-acceptance-a-f9c707/tests/unit/acceptance-a-five-prefix-rejected-session-proofs-attempt2.test.js",
+      "bytes": 22493,
+      "sha256": "38473195e679846eb89db969d48025409752de2c1c30e33f09da9416ebcbd535"
+    },
+    {
+      "path": "C:/tmp/gym-acceptance-a-f9c707/tests/unit/acceptance-a-five-prefix-session-cancel-race.test.js",
+      "bytes": 8396,
+      "sha256": "1de8546b173af8b569f904f6bd8a9776784f214139d72594b8b4b2cc800b30a4"
+    },
+    {
+      "path": "C:/tmp/gym-acceptance-a-f9c707/scripts/acceptance-a-backup-evidence-checks.cjs",
+      "bytes": 4811,
+      "sha256": "dd6b8dda583fe4f64727c250c55a8014ec3203026cfbde58fafa5cd70f9cdd60"
+    },
+    {
+      "path": "C:/tmp/gym-root-objective5-final-f9c707/gate-state.json",
+      "bytes": 1244,
+      "sha256": "dc3e9bb4bb5af01301d704dda5d0bac03b7dc4af2f0f7d601e165b0fc0639698"
+    },
+    {
+      "path": "C:/tmp/gym-root-objective5-final-f9c707/coverage.txt",
+      "bytes": 241525,
+      "sha256": "2379a177bde6ae989a62ecb0736fec38f801f9d1c3a9f0243260ba5ea64d4e13"
+    },
+    {
+      "path": "C:/tmp/gym-acceptance-a-f9c707-backup-native/cancel-en.png",
+      "bytes": 155904,
+      "sha256": "2301b805314c08470ef852f472e7eee84e46349010af2af4a7c38ded2df6f484"
+    },
+    {
+      "path": "C:/tmp/gym-acceptance-a-f9c707-backup-native/complete-en.png",
+      "bytes": 114422,
+      "sha256": "15748a7d0440d29bb901126191115a1826765a46b83854f4c5ebb4b96f0d5c2b"
+    },
+    {
+      "path": "C:/tmp/gym-acceptance-a-f9c707-backup-native/complete-es.png",
+      "bytes": 118562,
+      "sha256": "98f2b021832ec83777bf5ccf29395199598e206cf46a8d6a768da8db8e2a7b2a"
+    },
+    {
+      "path": "C:/tmp/gym-acceptance-a-f9c707-backup-native/downloads/1-gym-backup-cloud-2026-11-28.json",
+      "bytes": 121475,
+      "sha256": "55c9fa1fd51c691606968298b30e21f1af80cf59f322f0912f31f02ae35e1343"
+    },
+    {
+      "path": "C:/tmp/gym-acceptance-a-f9c707-backup-native/downloads/1d58959a-4753-48a3-a435-9bff7ba8f273",
+      "bytes": 2909,
+      "sha256": "399cb2745fcdd0b13d6d51d293660b1fb71b1734165a94cb05a99c0587cd2291"
+    },
+    {
+      "path": "C:/tmp/gym-acceptance-a-f9c707-backup-native/downloads/1ec8ff8f-04a5-4356-8e06-424f6a6ad9f8",
+      "bytes": 120123,
+      "sha256": "6949feac9f69e28184086e86b61b86af4dd7259c6ca1afd35783581d057ba095"
+    },
+    {
+      "path": "C:/tmp/gym-acceptance-a-f9c707-backup-native/downloads/2-gym-backup-local-only-2026-11-28.json",
+      "bytes": 120123,
+      "sha256": "6949feac9f69e28184086e86b61b86af4dd7259c6ca1afd35783581d057ba095"
+    },
+    {
+      "path": "C:/tmp/gym-acceptance-a-f9c707-backup-native/downloads/3-gym-backup-cloud-2026-11-28.json",
+      "bytes": 2909,
+      "sha256": "399cb2745fcdd0b13d6d51d293660b1fb71b1734165a94cb05a99c0587cd2291"
+    },
+    {
+      "path": "C:/tmp/gym-acceptance-a-f9c707-backup-native/downloads/bf65e5a8-2c7d-4855-93f7-71dcf57d3498",
+      "bytes": 121475,
+      "sha256": "55c9fa1fd51c691606968298b30e21f1af80cf59f322f0912f31f02ae35e1343"
+    },
+    {
+      "path": "C:/tmp/gym-acceptance-a-f9c707-backup-native/empty-en-mobile-viewport.png",
+      "bytes": 46089,
+      "sha256": "5bec8a41082c1a34a81b45e94b489cfd5250909b50456ec29d72bda0d11f47e2"
+    },
+    {
+      "path": "C:/tmp/gym-acceptance-a-f9c707-backup-native/empty-en.png",
+      "bytes": 172297,
+      "sha256": "2c5264413cc452554a81f02acadc079eecf89ffbd171d353655964296616e5c3"
+    },
+    {
+      "path": "C:/tmp/gym-acceptance-a-f9c707-backup-native/evidence.json",
+      "bytes": 7021,
+      "sha256": "7e1b049cdfdaefdb1e2abfedee3410aea5c56a09ab280b907cc6eb60afc6b1fd"
+    },
+    {
+      "path": "C:/tmp/gym-acceptance-a-f9c707-backup-native/failure-en.png",
+      "bytes": 158819,
+      "sha256": "bae0c6cecf26a22ef9a0145fcaa2c8bb5a655ce2d52dcbddf16f79a2badec716"
+    },
+    {
+      "path": "C:/tmp/gym-acceptance-a-f9c707-backup-native/local-only-en.png",
+      "bytes": 139905,
+      "sha256": "bd30177d19386c18f0ddeb930fe0eef819e085a2336a21af685f72c4b37c3050"
+    },
+    {
+      "path": "C:/tmp/gym-acceptance-a-f9c707-backup-native/trace.json",
+      "bytes": 653210,
+      "sha256": "bba798a0f29a9d70cf4ea4da556b40df6e3d5385463507d72bb9d3a1b02f9313"
+    },
+    {
+      "path": "C:/tmp/gym-acceptance-a-f9c707-backup-negative/negative/complete-es.png",
+      "bytes": 121814,
+      "sha256": "a4c852c0cf7ac37829cd1bdc78e26cee5efff42abf46533af66723f939f5dedb"
+    },
+    {
+      "path": "C:/tmp/gym-acceptance-a-f9c707-backup-negative/negative/downloads/1-gym-backup-cloud-2026-11-28.json",
+      "bytes": 121103,
+      "sha256": "1aaaa672058933f51434e7f0bce769348eff02cb741571845c7f3f9dd9e2be43"
+    },
+    {
+      "path": "C:/tmp/gym-acceptance-a-f9c707-backup-negative/negative/downloads/148430eb-b276-4822-9112-9e4c956bce2a",
+      "bytes": 121103,
+      "sha256": "1aaaa672058933f51434e7f0bce769348eff02cb741571845c7f3f9dd9e2be43"
+    },
+    {
+      "path": "C:/tmp/gym-acceptance-a-f9c707-backup-negative/negative/evidence.json",
+      "bytes": 7133,
+      "sha256": "c18d29c5bc633ed6e187c44780e68441afe0ff590d6d5665f8fd66cbe0b699b9"
+    },
+    {
+      "path": "C:/tmp/gym-acceptance-a-f9c707-backup-negative/negative/failure.png",
+      "bytes": 119322,
+      "sha256": "eec96c25a07349b95533dca9f46a48d4197389a841813aa2cd9189b584702d6a"
+    },
+    {
+      "path": "C:/tmp/gym-acceptance-a-f9c707-backup-negative/negative/trace.json",
+      "bytes": 615270,
+      "sha256": "c21dd121a221f1ad976ef97afdacb2d1627135756ef7f8738b74ddd70ec37402"
+    },
+    {
+      "path": "C:/tmp/gym-root-objective5-final-f9c707/live-ui-f9c707/cloud-en.json",
+      "bytes": 60930,
+      "sha256": "17710a8f6f7b323495cbffd47933b884946ba85eb2a62ddc66662a42aeba8c0b"
+    },
+    {
+      "path": "C:/tmp/gym-root-objective5-final-f9c707/live-ui-f9c707/cloud-en.png",
+      "bytes": 39662,
+      "sha256": "3f8551670f0a9328e133d0e0917d6a72ca031e1eb7feb1301f2ce0149774a34d"
+    },
+    {
+      "path": "C:/tmp/gym-root-objective5-final-f9c707/live-ui-f9c707/cloud-es.json",
+      "bytes": 60930,
+      "sha256": "5e648bd99bf7389e77f568142ba2b5c697e016c920baac8b4fc73eda131eb35d"
+    },
+    {
+      "path": "C:/tmp/gym-root-objective5-final-f9c707/live-ui-f9c707/cloud-es.png",
+      "bytes": 43396,
+      "sha256": "42329ed95748c0fdc9697a45a0ef90fc82486963f28bbc3c73c42e6c006609ab"
+    },
+    {
+      "path": "C:/tmp/gym-root-objective5-final-f9c707/live-ui-f9c707/downloads/a7f97a18-4502-43d2-854d-78d8f2c9a883",
+      "bytes": 59588,
+      "sha256": "dd864a99968e2c343576cbdb9264ec5c814c16f8fbf00aa74673e84f5ad534a6"
+    },
+    {
+      "path": "C:/tmp/gym-root-objective5-final-f9c707/live-ui-f9c707/downloads/b5982195-53f3-4d27-9a76-52e2e087c586",
+      "bytes": 60930,
+      "sha256": "5e648bd99bf7389e77f568142ba2b5c697e016c920baac8b4fc73eda131eb35d"
+    },
+    {
+      "path": "C:/tmp/gym-root-objective5-final-f9c707/live-ui-f9c707/downloads/e9115b74-db44-443e-9a0e-e1db791e803f",
+      "bytes": 2926,
+      "sha256": "1ef443107496f2f5aa1df8d9331d215c62e9dbac5b6008e38cda9f6d2d986fb0"
+    },
+    {
+      "path": "C:/tmp/gym-root-objective5-final-f9c707/live-ui-f9c707/downloads/fda2df1f-8b2d-48ce-9526-d187153e4fa5",
+      "bytes": 60930,
+      "sha256": "17710a8f6f7b323495cbffd47933b884946ba85eb2a62ddc66662a42aeba8c0b"
+    },
+    {
+      "path": "C:/tmp/gym-root-objective5-final-f9c707/live-ui-f9c707/local-only-en.json",
+      "bytes": 59588,
+      "sha256": "dd864a99968e2c343576cbdb9264ec5c814c16f8fbf00aa74673e84f5ad534a6"
+    },
+    {
+      "path": "C:/tmp/gym-root-objective5-final-f9c707/live-ui-f9c707/local-only-en.png",
+      "bytes": 38099,
+      "sha256": "778c4137bd30be614ffc8a577bac00ac5e3ff753e586c62896be862673a6644d"
+    },
+    {
+      "path": "C:/tmp/gym-root-objective5-final-f9c707/live-ui-f9c707/other-cloud-en.json",
+      "bytes": 2926,
+      "sha256": "1ef443107496f2f5aa1df8d9331d215c62e9dbac5b6008e38cda9f6d2d986fb0"
+    },
+    {
+      "path": "C:/tmp/gym-root-objective5-final-f9c707/live-ui-f9c707/other-cloud-en.png",
+      "bytes": 39708,
+      "sha256": "26e000a6a14a445ea5213889cb5c26a4c0863f0233911e2ec58ae4c2408b8442"
+    },
+    {
+      "path": "C:/tmp/gym-root-objective5-final-f9c707/live-ui-f9c707/result.json",
+      "bytes": 132614,
+      "sha256": "cbe044c94fd71a4f2ccb3b4e119e5d6279707b71a56e588c6266b50a70589dfd"
+    }
+  ]
+}

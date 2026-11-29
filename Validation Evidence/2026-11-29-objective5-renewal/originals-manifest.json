@@ -142,5 +142,149 @@
     "path": "raw/initial-f9-live-ui/result.json",
     "bytes": 132614,
     "sha256": "cbe044c94fd71a4f2ccb3b4e119e5d6279707b71a56e588c6266b50a70589dfd"
+  },
+  {
+    "originalPath": "C:/tmp/gym-acceptance-a-f9c707-phase1.json",
+    "path": "raw/reviews/f9-judge-a-phase1.json",
+    "bytes": 49154,
+    "sha256": "ed436e4ec4cc829bdb9a98ddb54f65cd566938cb0f7b15f77657f9dd76702463"
+  },
+  {
+    "originalPath": "C:/tmp/gym-acceptance-b-backup-f9c707-report/phase1-review.json",
+    "path": "raw/reviews/f9-judge-b-phase1.json",
+    "bytes": 44877,
+    "sha256": "ebb20f1b90a7c9d5c438d963cfe5c82d10c98a7d7d0a9f53b69e840df4b11a70"
+  },
+  {
+    "originalPath": "C:/tmp/gym-root-objective5-final-f9c707/codeql-failed-check.json",
+    "path": "raw/initial-f9/codeql-failed-check.json",
+    "bytes": 2855,
+    "sha256": "78c868056defe5c890022bc701f7b09d4732228b3de5b47a508d45b21a952099"
+  },
+  {
+    "originalPath": "C:/tmp/gym-root-objective5-final-f9c707/codeql-failed-annotations.json",
+    "path": "raw/initial-f9/codeql-failed-annotations.json",
+    "bytes": 456,
+    "sha256": "eebb56ae081a62552ebc89ae5a5013d1849f1f1175bb7ac3f6f1480c4734af5b"
+  },
+  {
+    "originalPath": "C:/tmp/gym-backup-html-parser-focused.txt",
+    "path": "raw/parser-first-oracle-failed.txt",
+    "bytes": 1505,
+    "sha256": "e1b3fec7f076a5f562624bbfeaf46d001995ef5dc937edaf3346dd38f0c5a379"
+  },
+  {
+    "originalPath": "C:/tmp/gym-backup-html-parser-fixed-focused.txt",
+    "path": "raw/parser-three-pass.txt",
+    "bytes": 742,
+    "sha256": "5b83bc69e838eb327997b48b034abd560b8a111015a07265d775906f419f135c"
+  },
+  {
+    "originalPath": "C:/Users/Fran/AppData/Local/Temp/gym-backup-live-aXVNbL/cloud-en-summary.png",
+    "path": "raw/aligned-a727-live-ui/cloud-en-summary.png",
+    "bytes": 15541,
+    "sha256": "d46a14bb6ccbc369343bb8aab482835a06f26274c0263de5b71cacfc808a60c2"
+  },
+  {
+    "originalPath": "C:/Users/Fran/AppData/Local/Temp/gym-backup-live-aXVNbL/cloud-en.json",
+    "path": "raw/aligned-a727-live-ui/cloud-en.json",
+    "bytes": 60930,
+    "sha256": "1ec7c2d13ce4f5bb61ccefcf073ace7d7bb4e8a9108e32a99cdcc25268b6be86"
+  },
+  {
+    "originalPath": "C:/Users/Fran/AppData/Local/Temp/gym-backup-live-aXVNbL/cloud-en.png",
+    "path": "raw/aligned-a727-live-ui/cloud-en.png",
+    "bytes": 54811,
+    "sha256": "47136b9ff8d385ba051de88cfd822db658971c213336d9c0475fbaffe4d19cd5"
+  },
+  {
+    "originalPath": "C:/Users/Fran/AppData/Local/Temp/gym-backup-live-aXVNbL/cloud-es-summary.png",
+    "path": "raw/aligned-a727-live-ui/cloud-es-summary.png",
+    "bytes": 15735,
+    "sha256": "4ad28e69c1f8d666e5aa50f55eb12f8e0a79d1e1b4799ee3a8136c47af6c503a"
+  },
+  {
+    "originalPath": "C:/Users/Fran/AppData/Local/Temp/gym-backup-live-aXVNbL/cloud-es.json",
+    "path": "raw/aligned-a727-live-ui/cloud-es.json",
+    "bytes": 60930,
+    "sha256": "9562f867e04539a6e2ae254528386d303c384a035c5483e281a838c07ede8690"
+  },
+  {
+    "originalPath": "C:/Users/Fran/AppData/Local/Temp/gym-backup-live-aXVNbL/cloud-es.png",
+    "path": "raw/aligned-a727-live-ui/cloud-es.png",
+    "bytes": 62762,
+    "sha256": "7c2ff3dba452786d574520475483d7c29836f06d455285ddc16b38763de535a6"
+  },
+  {
+    "originalPath": "C:/Users/Fran/AppData/Local/Temp/gym-backup-live-aXVNbL/downloads/1d578de9-a182-4a90-9c94-213ea9865028",
+    "path": "raw/aligned-a727-live-ui/downloads/1d578de9-a182-4a90-9c94-213ea9865028",
+    "bytes": 60930,
+    "sha256": "1ec7c2d13ce4f5bb61ccefcf073ace7d7bb4e8a9108e32a99cdcc25268b6be86"
+  },
+  {
+    "originalPath": "C:/Users/Fran/AppData/Local/Temp/gym-backup-live-aXVNbL/downloads/66adaea3-919d-4e77-b2d1-69e5580c80ce",
+    "path": "raw/aligned-a727-live-ui/downloads/66adaea3-919d-4e77-b2d1-69e5580c80ce",
+    "bytes": 2926,
+    "sha256": "023f8e9941ab71ac0d54935d681ba53c907ad2f94b2fd2e34f6be28fe6785336"
+  },
+  {
+    "originalPath": "C:/Users/Fran/AppData/Local/Temp/gym-backup-live-aXVNbL/downloads/b2c239f3-faa3-47a7-9e2f-8463af33caa2",
+    "path": "raw/aligned-a727-live-ui/downloads/b2c239f3-faa3-47a7-9e2f-8463af33caa2",
+    "bytes": 60930,
+    "sha256": "9562f867e04539a6e2ae254528386d303c384a035c5483e281a838c07ede8690"
+  },
+  {
+    "originalPath": "C:/Users/Fran/AppData/Local/Temp/gym-backup-live-aXVNbL/downloads/c7259037-4a75-462d-872f-0c540a275f56",
+    "path": "raw/aligned-a727-live-ui/downloads/c7259037-4a75-462d-872f-0c540a275f56",
+    "bytes": 59588,
+    "sha256": "05ce4f6a83f3e1bc190fb6be2df93589fef8e36099bca13ecdd5b0a51e73cf99"
+  },
+  {
+    "originalPath": "C:/Users/Fran/AppData/Local/Temp/gym-backup-live-aXVNbL/local-only-en-summary.png",
+    "path": "raw/aligned-a727-live-ui/local-only-en-summary.png",
+    "bytes": 15541,
+    "sha256": "d46a14bb6ccbc369343bb8aab482835a06f26274c0263de5b71cacfc808a60c2"
+  },
+  {
+    "originalPath": "C:/Users/Fran/AppData/Local/Temp/gym-backup-live-aXVNbL/local-only-en.json",
+    "path": "raw/aligned-a727-live-ui/local-only-en.json",
+    "bytes": 59588,
+    "sha256": "05ce4f6a83f3e1bc190fb6be2df93589fef8e36099bca13ecdd5b0a51e73cf99"
+  },
+  {
+    "originalPath": "C:/Users/Fran/AppData/Local/Temp/gym-backup-live-aXVNbL/local-only-en.png",
+    "path": "raw/aligned-a727-live-ui/local-only-en.png",
+    "bytes": 53869,
+    "sha256": "bb743c8046da12ccd383f9a7c45d2ebe6329f9a7e4b4fde82f5423ff115c887d"
+  },
+  {
+    "originalPath": "C:/Users/Fran/AppData/Local/Temp/gym-backup-live-aXVNbL/other-cloud-en-summary.png",
+    "path": "raw/aligned-a727-live-ui/other-cloud-en-summary.png",
+    "bytes": 16054,
+    "sha256": "a9247c9d9bea42ca0f8328ea3c23da6c93a77a5e4a3989050af0038f6d2a6438"
+  },
+  {
+    "originalPath": "C:/Users/Fran/AppData/Local/Temp/gym-backup-live-aXVNbL/other-cloud-en.json",
+    "path": "raw/aligned-a727-live-ui/other-cloud-en.json",
+    "bytes": 2926,
+    "sha256": "023f8e9941ab71ac0d54935d681ba53c907ad2f94b2fd2e34f6be28fe6785336"
+  },
+  {
+    "originalPath": "C:/Users/Fran/AppData/Local/Temp/gym-backup-live-aXVNbL/other-cloud-en.png",
+    "path": "raw/aligned-a727-live-ui/other-cloud-en.png",
+    "bytes": 58266,
+    "sha256": "f73f2b95ee2d074502ef3aa7c3c887eb1980b258d8e4d1dab44e8599ec17bb46"
+  },
+  {
+    "originalPath": "C:/Users/Fran/AppData/Local/Temp/gym-backup-live-aXVNbL/result.json",
+    "path": "raw/aligned-a727-live-ui/result.json",
+    "bytes": 134891,
+    "sha256": "96974240fc585126ec4e8a3854e4f5777f22251c5f58095a88ac4095f376aa70"
+  },
+  {
+    "originalPath": "C:/tmp/gym-backup-final-44-focused.txt",
+    "path": "raw/follow-up-44-pass.txt",
+    "bytes": 16120,
+    "sha256": "c2f5e069f847db2a189a3e4d02ecfa5538866c4a8f186bbbeea72ec18beaa8d6"
   }
 ]
