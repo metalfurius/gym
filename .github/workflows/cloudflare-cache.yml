@@ -42,7 +42,7 @@ jobs:
             name: production
         steps:
             - name: Checkout Gym cache-control surface
-              uses: actions/checkout@v6
+              uses: actions/checkout@v7
               with:
                   repository: metalfurius/gym
                   ref: ${{ github.sha }}
@@ -50,7 +50,7 @@ jobs:
 
             - name: Checkout deployed Gym revision
               if: ${{ github.event_name == 'workflow_run' || inputs.target == 'gym' }}
-              uses: actions/checkout@v6
+              uses: actions/checkout@v7
               with:
                   repository: metalfurius/gym
                   ref: ${{ github.event_name == 'workflow_dispatch' && inputs.revision_sha || github.event.workflow_run.head_sha }}
@@ -58,14 +58,14 @@ jobs:
 
             - name: Checkout deployed portfolio revision
               if: ${{ github.event_name == 'workflow_dispatch' && inputs.target == 'portfolio' }}
-              uses: actions/checkout@v6
+              uses: actions/checkout@v7
               with:
                   repository: metalfurius/metalfurius.github.io
                   ref: ${{ inputs.revision_sha }}
                   path: target-portfolio
 
             - name: Setup Node.js
-              uses: actions/setup-node@v6
+              uses: actions/setup-node@v7
               with:
                   node-version: '22'
                   cache: npm
@@ -93,7 +93,7 @@ jobs:
 
             - name: Upload production evidence
               if: always()
-              uses: actions/upload-artifact@v6
+              uses: actions/upload-artifact@v7.0.2
               with:
                   name: canonical-cache-${{ inputs.target || 'gym' }}-${{ inputs.revision_sha || github.event.workflow_run.head_sha }}-control-${{ github.sha }}
                   path: control-plane/production-release-smoke.json
