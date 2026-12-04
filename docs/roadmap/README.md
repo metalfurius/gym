@@ -1,13 +1,14 @@
 # Roadmap execution plans
 
-Status: execution in progress, November 29, 2026. Published main is
-`88894e6db108ce263198c8b3e75e32ca840709da` / **v2.8.8**. Objectives **1, 2, 3 and 5 are accepted and published**
+Status: execution in progress, December 4, 2026. Published main is
+`dd9096ed62f3ffd9d40d1176f46aba47ed9ad0b5` / **v2.8.9**. Objectives **1, 2, 3, 5 and 6 are accepted and published**
 after two independent GPT-6.1-Sol xhigh approvals of each identical final source SHA.
-[Backup source approvals and actual publication](../backup-publication-2026-11-29.md).
+[Editor source approvals and actual publication](../saved-workout-publication-2026-11-29.md).
+[Retained backup acceptance](../backup-publication-2026-11-29.md).
 [Retained v6 → v7 installed journey and P0 closure](../publication-v7-installed-2026-11-29.md) was accepted through PR #112; the old v5 loss and earlier failed attempts remain failed.
 
-Objective **4 remains open for actual Safari/Home Screen PWA evidence**. Objective **6 is the next independent
-implementation** while device access is unavailable, followed by 7; both frontend implementations remain local/unpublished.
+Objective **4 remains open for actual Safari/Home Screen PWA evidence**. Objective **7 is the next independent
+implementation** while device access is unavailable; its old local implementation is not accepted or published.
 [UPGRADE-PLAN.md](../../UPGRADE-PLAN.md) owns active priority. Original criterion IDs and seven individual plans
 remain stable. Their v2.8.3 starting-point descriptions and old local results are historical.
 
@@ -18,7 +19,7 @@ remain stable. Their v2.8.3 starting-point descriptions and old local results ar
 | Done | [Read-optimized Daily Hub](03-read-optimized-daily-hub.md) | Accepted/published v2.8.7 | Both exact-head approvals, AFFA comparison 5 → 2 cycles, persistent snapshot, zero fresh-cache session reads |
 | 4     | [Maintenance and quality](04-maintenance-quality.md)       | Published #107/#109 foundations; actual iOS device     | Compatible maintenance, reproducible browser CI, observed Safari and installed iOS PWA results                  |
 | Done | [Portable backup](05-portable-backup.md)                   | Objective 2 account/completeness rules                 | Accepted/published v2.8.8; exact typed export, honest local-only files and reviewed restore design                               |
-| 6     | [Saved-workout editing](06-saved-workout-editing.md)       | Objective 2 invalidation/conflict foundations          | Same-ID/date corrections, durable offline/reconnect, conflicts, ES/EN keyboard journeys                         |
+| Done | [Saved-workout editing](06-saved-workout-editing.md) | Accepted/published v2.8.9 on objectives 2/3/5 contracts | Both exact-head approvals, actual two-host 27/27, raw/ID/date preservation and verified publication |
 | 7     | [Module boundaries](07-module-boundaries.md)               | Objectives 2/3 contracts; finished behavior from 5/6   | Behavioral parity, unchanged wire/queue contracts, unchanged read ceilings, valid PWA graph                     |
 
 Write all seven plans before beginning implementation. Deliver in this order; while an external gate is open,

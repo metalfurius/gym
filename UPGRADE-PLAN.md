@@ -1,12 +1,13 @@
 # My Workout Tracker - Product and Technical Roadmap
 
-Last reviewed: November 29, 2026
+Last reviewed: December 4, 2026
 
 ## Scope and Status
 
-This is the ordered product and technical backlog. The published baseline is **v2.8.8**, from
-[main at 88894e6](https://github.com/metalfurius/gym/commit/88894e6db108ce263198c8b3e75e32ca840709da).
-Objectives **1, 2, 3 and 5 are accepted and published**, each after two independent GPT-6.1-Sol xhigh approvals of its identical final source SHA.
+This is the ordered product and technical backlog. The published baseline is **v2.8.9**, from
+[main at dd9096e](https://github.com/metalfurius/gym/commit/dd9096ed62f3ffd9d40d1176f46aba47ed9ad0b5).
+Objectives **1, 2, 3, 5 and 6 are accepted and published**, each after two independent GPT-6.1-Sol xhigh approvals of its identical final source SHA.
+[Saved-workout acceptance and publication](docs/saved-workout-publication-2026-11-29.md).
 [Backup acceptance and publication](docs/backup-publication-2026-11-29.md).
 [Installed-v6 → v7 and P0 closure](docs/publication-v7-installed-2026-11-29.md) was accepted through PR #112.
 
@@ -22,11 +23,21 @@ Port useful changes onto current `main` and validate them against the newer rele
 
 ## Verified Baseline
 
+- Version **2.8.9** was published November 29 through protected PR #115, after both independent GPT-6.1-Sol xhigh approvals of source9f2f887. Reviewed/merged trees are identical.
+- Exact-source validation passed **1,711 tests / 117 suites / 85.86% statements**, all 19 root groups, 16 required checks and CodeQL. Both actual Windows/Ubuntu clients completed **27/27**, covering raw-preserving edits, offline chains/cold restart, conflicts/deletion, ES/EN and coherent views.
+- Normal cleanup left zero sessions/routines; the synthetic account counter advanced105→126 without reset. Actual screenshots are not legible visual evidence; keyboard/focus/DOM observations are the accepted scope. No physical iOS or installed-v8→v9 claim.
+- Production purged **96 URLs in four batches**, passed **two 96-response canonical sweeps**, and independently matched 188 non-HTML response hashes to Git. Eight checkpoints bind one successful Pages deployment; all nine main workflows succeeded.
+- The current five-fixture/40-phase read comparison against accepted v8 is identical, with zero fresh-cache session reads. No billing reduction is inferred.
+
+[Editor source, both reviews, criterion results, publication and limitations](docs/saved-workout-publication-2026-11-29.md).
+
+### Retained v8 backup baseline
+
 - Version **2.8.8** was published November 29 UTC through protected PR #113 after two independent GPT-6.1-Sol xhigh approvals of the identical final source SHA. Reviewed and merged trees are identical.
 - Reviewed-source checks passed **1,515 tests / 103 suites / 84.35% statements**, all 15 local gate groups, all 16 required hosted checks and CodeQL. Original failures remain retained.
 - Backup exports exact typed sessions, routines and preferences, with observed-stable complete-cloud and honest local-only/incomplete modes. Four actual-service keyboard downloads and eight cropped images passed; historical populated pagination proof has its explicit composed scope. Restore is **design only**.
 - Actual Cloudflare delivery purged **87 URLs in four batches**, passed **two 87-response canonical sweeps** 5,833 ms apart, and matched the exact successful Pages deployment. All nine main workflows passed.
-- The current 40-phase/five-fixture read comparison against accepted v7 has identical counters and zero fresh-cache session reads. No billing reduction is inferred.
+- The v8 40-phase/five-fixture read comparison against accepted v7 has identical counters and zero fresh-cache session reads. No billing reduction is inferred.
 
 [Backup source, reviews, complete criterion results, publication and limitations](docs/backup-publication-2026-11-29.md).
 
@@ -47,6 +58,7 @@ Earlier dated release and failed-candidate records retain their original results
 
 | Status | Capability                                     | Delivered behavior and evidence                                                                                                                                                                                                                                                                                                                                                                                                                       |
 | ------ | ---------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Done | Correct saved workouts without recreating them | Published v2.8.9 after both exact-head approvals, real two-host 27/27, raw/identity/date preservation and verified delivery. [Evidence](docs/saved-workout-publication-2026-11-29.md). |
 | Done | Portable workout-history backup | Published v2.8.8 after both exact-head approvals, actual-service downloads, unchanged read budgets and verified delivery. Restore design only. [Evidence](docs/backup-publication-2026-11-29.md). |
 | Done | Persistent Daily Hub read optimization | Published v2.8.7 after both exact-head approvals, measured current-main read reduction and verified delivery. [Evidence](docs/publication-v7-installed-2026-11-29.md). |
 | Done | History, progress and durable synchronization | Accepted and published v2.8.6, both exact-head reviews and real two-host 60/60. [Evidence](docs/sync-publication-2026-11-28.md). |
@@ -73,15 +85,13 @@ Implementation plans and criterion IDs for all seven active objectives are in
 **GPT-6.1-Sol xhigh** approvals of its identical final head before merge. A prerequisite merge does not
 close an objective whose required operational/device evidence is still outstanding.
 
-The P0 production objective and portable backup are complete. P1's remaining device gate is highest priority.
-Saved-workout editing may proceed independently while physical iOS access is unavailable, followed by the final
-refactor. No delivery dates are committed.
+Production, sync, Daily Hub, backup and saved-workout editing are complete. P1's remaining physical-device gate is highest priority.
+The final module refactor is the next independent implementation while device access is unavailable. No delivery dates are committed.
 
 | Order | Priority | Improvement | State | Completion condition |
 | --- | --- | --- | --- | --- |
 | 4 | P1 | Maintain dependencies and reproducible quality checks | Published foundations; actual iOS evidence open | Actual Safari and Home Screen PWA offline/preservation/update scenarios pass. |
-| 6 | P2 | Correct saved workouts without recreating them | Local implementation; reviewed server deployed, actual frontend acceptance open | Same ID/date, valid corrections, durable reconnect/conflict safety and coherent views. |
-| 7 | P2 | Separate dashboard, Quick Log and weekly responsibilities | Local implementation; integrate after 5/6 | Behavior, wire/queue contracts, read ceilings and PWA graph preserved. |
+| 7 | P2 | Separate dashboard, Quick Log and weekly responsibilities | Next independent implementation; port old local work onto accepted v2.8.9 | Behavior, wire/queue contracts, read ceilings and PWA graph preserved. |
 
 ### 1. Reliable Production Cache Delivery — Delivered
 
@@ -131,18 +141,11 @@ The [publication record](docs/backup-publication-2026-11-29.md) binds those verd
 actual-service UI, typed pagination proof and production delivery. Restoration is a reviewed design; its
 implementation remains future separately reviewed work. Existing routine import does not restore history.
 
-### 6. Correct Saved Workouts Without Recreating Them
+### 6. Correct Saved Workouts Without Recreating Them — Delivered
 
-History currently offers viewing and deletion. Add a focused edit flow for a saved workout's label, notes,
-weights, repetitions, and durations so a recording error does not require deleting and recreating the session.
-Keep session identity and training date unchanged in the first version; changing historical dates needs a
-separate decision about frozen weekly outcomes. Depend on the cache/invalidation work in priority 2.
+Accepted and published in v2.8.9 through [PR #115](https://github.com/metalfurius/gym/pull/115), after both independent exact-head approvals and actual Windows/Ubuntu27/27. Labels, notes, loads, whole reps and measured durations can be corrected without changing the saved ID/date/routine or rewriting unknown fields and goals. Durable chains, explicit concurrent/deleted conflict review and all dependent views passed the accepted criteria.
 
-Done when the editor validates the same values as session capture, preserves execution/load variants and
-compatibility fields, and refreshes history, progress, and dashboard without duplicating a session. An edit
-must survive reload and reconnection; define conflict handling before enabling concurrent/offline edits.
-Provide ES/EN copy and keyboard-accessible validation. Existing best-record/trend statistics and suggestions
-are already delivered and are not a new feature to build again.
+[Source, typed raw/receipt proofs, independent verdicts and actual publication](docs/saved-workout-publication-2026-11-29.md). Historical failed candidates remain failed; actual PNGs are not used as visual proof. The physical iOS criterion belongs to objective4 and stays open.
 
 ### 7. Smaller Modules
 
