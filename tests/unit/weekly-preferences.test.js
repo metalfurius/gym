@@ -5,6 +5,7 @@ import { beginAccountSession } from '../../js/utils/account-scope.js';
 
 let user = { uid: 'weekly-owner' };
 jest.unstable_mockModule('../../js/auth.js', () => ({ getCurrentUser: () => user }));
+jest.unstable_mockModule('../../js/utils/auth-state.js', () => ({ getCurrentUser: () => user }));
 const { createWeeklyTargetOperation, persistWeeklyTargetOperation, applyOptimisticWeeklyTarget,
     persistWeeklyOutcomes, normalizeWeeklyState } = await import('../../js/utils/weekly-preferences.js');
 const { writeSessionDocument } = await import('../../js/utils/session-store.js');

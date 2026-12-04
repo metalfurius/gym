@@ -1,0 +1,1416 @@
+{
+  "baseline": "51302b951f9c16fee0e2faaaf4bee936d5891cd0",
+  "status": "unpublished-integration-baseline-not-main",
+  "clockIso": "2026-11-27T12:34:56.789Z",
+  "fixtureSha256": "d5181ef56c24fa41ca4277b5bfe51dab570993d0935c80f0b76e6749bb05747e",
+  "sources": {
+    "js/utils/quick-log.js": "9cb5026c714e355b58b3598ecee46cd4302b96daf6f128cdd28a415218077109",
+    "js/i18n.js": "e6f3fd904eee94a43cae1f35ba92c6ef09209d57784be888e583be4bcb19eccb",
+    "js/app.js": "fee2c9ddbcd6e84e2062ed3d44384ad18e20768e8dc1a6afde83bb1bf09e9190",
+    "js/modules/session-manager.js": "f4ba7fe80b566421e39bc497c4de8f6322afcac944423c173d9b6b65764bed7f",
+    "js/utils/offline-manager.js": "3948fcd8e8a6ec4c4084b52bf712a8fe470fe898ac6193563995b4aa9d42c752",
+    "js/utils/durable-outbox.js": "301ad4d6d74eec31a7f207ba163e7a2cec21b385157109dfb83944f2cbd244f0",
+    "js/utils/weekly-preferences.js": "6afa0d3f71a22502985a9bb2491db811df9ebca142c6772b26dbd649247eb615",
+    "js/utils/daily-hub-snapshot.js": "a1050dc448459c584bc1d7ba2f29a67cd672f9493c0543e18f0ee28e5e508fcb",
+    "js/utils/session-store.js": "600dd99b00a4754b8c0b0cfb3b48da8842751ef8d8058cbdc34a544a236ad545",
+    "js/utils/session-mutations.js": "f3ff0bf9e2d7e37fed0b9af01b2b72de2d3d591b5e27eda8c54ff770f5f0f790"
+  },
+  "exports": [
+    "QUICK_LOG_DEFAULT_LABEL",
+    "QUICK_LOG_DEFAULT_NOTE_TITLE_PREFIX",
+    "WEEKLY_STREAK_LOOKBACK_WEEKS",
+    "WEEKLY_TARGET_DEFAULT",
+    "WEEKLY_TARGET_SESSIONS_DEFAULT",
+    "buildQuickLogSessionModel",
+    "buildWeeklyConsistencyTimeline",
+    "computeDailyHubState",
+    "computeWeeklyConsistencyMetrics",
+    "getIsoWeekday",
+    "getPersistedSessionIdentity",
+    "getWeekKeyForDate",
+    "getWeeklyConsistencyWindowStartDate",
+    "normalizeQuickLogDate",
+    "normalizeQuickLogPayload",
+    "normalizeWeeklyTargetDays",
+    "normalizeWeeklyTargetSessions",
+    "splitQuickLogNotes",
+    "toDatetimeLocalValue"
+  ],
+  "cases": [
+    {
+      "zone": "UTC",
+      "language": "es",
+      "name": "notes-multiline",
+      "outputSha256": "09ee1930524f2a3c731e672e77c4e0db6ba0bbe9da4f500b1cb4792513fca6e0"
+    },
+    {
+      "zone": "UTC",
+      "language": "es",
+      "name": "notes-array",
+      "outputSha256": "a1bc323cd75cc671e207877b7cc7ec5fc723053e7d945546eae0b164c91531e7"
+    },
+    {
+      "zone": "UTC",
+      "language": "es",
+      "name": "date-invalid-fallback",
+      "outputSha256": "7fcd59356981c47a73c4ea219a13392bf08dd3b650a757d8da911e5150ffe3aa"
+    },
+    {
+      "zone": "UTC",
+      "language": "es",
+      "name": "date-double-invalid-clock",
+      "outputSha256": "091233fb2cb75a29c426e2d8d9f960d672fd029172f4c6fb2f28d79f50019bb6"
+    },
+    {
+      "zone": "UTC",
+      "language": "es",
+      "name": "date-timestamp",
+      "outputSha256": "961ff961117e7e17b389cc3ee15f359ca9a0e37315abf5c6f03926d0da2e9549"
+    },
+    {
+      "zone": "UTC",
+      "language": "es",
+      "name": "date-number",
+      "outputSha256": "89c40e34605a4088ec31a76674cb3cd8a4c94d081acc8bc9fc0b794fb4599a14"
+    },
+    {
+      "zone": "UTC",
+      "language": "es",
+      "name": "datetime-local",
+      "outputSha256": "2cc33014b8698075836d0c8967e2dfb8c5bb95091261e2c9d8c73e521d7234fd"
+    },
+    {
+      "zone": "UTC",
+      "language": "es",
+      "name": "datetime-default-clock",
+      "outputSha256": "57a47c64865eeb6e0036345b742ef2bdc0a898077701d98dd4bae3b16cd9fa38"
+    },
+    {
+      "zone": "UTC",
+      "language": "es",
+      "name": "payload-local-date",
+      "outputSha256": "2288f0a1850694e52555074eb31e0a380228cdefdc28ba92959eb87f5fffe93c"
+    },
+    {
+      "zone": "UTC",
+      "language": "es",
+      "name": "payload-legacy-date",
+      "outputSha256": "8215524a3115707fe281757e1566fef7aa52ca10cb48fa62d1cbb2a1246f0c30"
+    },
+    {
+      "zone": "UTC",
+      "language": "es",
+      "name": "payload-invalid-date",
+      "outputSha256": "ae12b242fcb8bc0d2051dafd73aa235b9040b129db00a1d3b933dc7166b92ca6"
+    },
+    {
+      "zone": "UTC",
+      "language": "es",
+      "name": "payload-invalid-notes",
+      "outputSha256": "14277474724552fe3785fecf35a5bac02f16b799833c562d27b30d8aa33bdef5"
+    },
+    {
+      "zone": "UTC",
+      "language": "es",
+      "name": "payload-default-clock",
+      "outputSha256": "32bcaf2e2a60095f29476faf4ce38c9bfadaed7dcdb7ce43ff7af5aecee43d28"
+    },
+    {
+      "zone": "UTC",
+      "language": "es",
+      "name": "wire-variant-model",
+      "outputSha256": "0201110519dc8643913eaf7146fdea93d5292da4d992f2fd224cdb90295906fa"
+    },
+    {
+      "zone": "UTC",
+      "language": "es",
+      "name": "wire-fallback-timestamp",
+      "outputSha256": "77c90df1326264eda576a4bf0bdce674c234abafdbe904cc090412b355dd09ab"
+    },
+    {
+      "zone": "UTC",
+      "language": "es",
+      "name": "identity-aliases",
+      "outputSha256": "5a7fba01b4a51696f2aec3da0e34269950449c8df9dbf7ca196eaa7a38abcbf3"
+    },
+    {
+      "zone": "UTC",
+      "language": "es",
+      "name": "target-normalization",
+      "outputSha256": "15779b46415055247794eced4fb89b168567b37925a671a4dbb77e291c29b8fe"
+    },
+    {
+      "zone": "UTC",
+      "language": "es",
+      "name": "weekday-default-clock",
+      "outputSha256": "ef2d127de37b942baad06145e54b0c619a1f22327b2ebbcfbec78f5564afe39d"
+    },
+    {
+      "zone": "UTC",
+      "language": "es",
+      "name": "week-invalid-default-clock",
+      "outputSha256": "860cc931f2746b53b7ef28ab1cbfbfb3340695f47990c74420cbd95368a5e60c"
+    },
+    {
+      "zone": "UTC",
+      "language": "es",
+      "name": "window-default-clock",
+      "outputSha256": "820a3a57752bf6b94515418ca43dff47c0eb3642375e68f4d50130a831628412"
+    },
+    {
+      "zone": "UTC",
+      "language": "es",
+      "name": "window-explicit",
+      "outputSha256": "de96656b36b0e6800ece27efff127a28582bdaba33821555cfa8180882e0cd7b"
+    },
+    {
+      "zone": "UTC",
+      "language": "es",
+      "name": "weekly-mixed-legacy-frozen",
+      "outputSha256": "f874cfc18b67cc536052bed6518c14117796dbb45771c0594b538fbf942d4330"
+    },
+    {
+      "zone": "UTC",
+      "language": "es",
+      "name": "weekly-mixed-metrics",
+      "outputSha256": "bdaa84907f043f76a35d4161cdaa0528541bc62826ef5ef5fdc935b8346e2ac1"
+    },
+    {
+      "zone": "UTC",
+      "language": "es",
+      "name": "weekly-default-clock",
+      "outputSha256": "dc58761d16233f939caed1bca94f56315d8b35d17593f40e7d396309c75320cd"
+    },
+    {
+      "zone": "UTC",
+      "language": "es",
+      "name": "weekly-unfinished-current",
+      "outputSha256": "c368333bf5a9d34b670b18dd5d33fbfaa5d451ef4f4b7f763d7e9e8c9cbf364b"
+    },
+    {
+      "zone": "UTC",
+      "language": "es",
+      "name": "hub-mixed",
+      "outputSha256": "ef3acb1c20435c13d04963b032a6cc3bcfb1e7b0af7fafca3b1d6d048d6689f4"
+    },
+    {
+      "zone": "UTC",
+      "language": "es",
+      "name": "hub-empty-online",
+      "outputSha256": "f36e18fb93e45552e7fdfca437db3d511923dcaa5aaedd0c5e17871f71cc4e5b"
+    },
+    {
+      "zone": "UTC",
+      "language": "es",
+      "name": "hub-empty-offline",
+      "outputSha256": "d1821120b4dd568a1650505b79aff1f277f247d3a12b56f4ee42ec1fbd11aa39"
+    },
+    {
+      "zone": "UTC",
+      "language": "es",
+      "name": "hub-offline-queued",
+      "outputSha256": "f6dcdccc5582f569e2173f123c7604a4e548bd3ea9a415437593756a727d9da1"
+    },
+    {
+      "zone": "UTC",
+      "language": "es",
+      "name": "hub-default-clock",
+      "outputSha256": "f36e18fb93e45552e7fdfca437db3d511923dcaa5aaedd0c5e17871f71cc4e5b"
+    },
+    {
+      "zone": "UTC",
+      "language": "es",
+      "name": "calendar-2026-03-29T00:30:00Z",
+      "outputSha256": "11308886236688ff0710ea7e71a1920db6661cd56ebdc3c1a527bf2d8f7c93de"
+    },
+    {
+      "zone": "UTC",
+      "language": "es",
+      "name": "calendar-2026-03-29T01:30:00Z",
+      "outputSha256": "62971799ca896c797da8fe522f046dd278f2361fa2497754662573c0636573af"
+    },
+    {
+      "zone": "UTC",
+      "language": "es",
+      "name": "calendar-2026-03-29T22:30:00Z",
+      "outputSha256": "982e2c98232693759a0247bbff46ec40e8cee8f81bb8d24358cb8f09d3c97c18"
+    },
+    {
+      "zone": "UTC",
+      "language": "es",
+      "name": "calendar-2026-03-30T00:00:00Z",
+      "outputSha256": "2d0fc23834e9164324a9c6b3581ffc85216def830f9a7a218c2d1cf67f48cce9"
+    },
+    {
+      "zone": "UTC",
+      "language": "es",
+      "name": "calendar-2026-10-25T00:30:00Z",
+      "outputSha256": "25b378c755a0ae7bc1a5e1f2e5800ade9d4f45b546186a1b02f1aa554f6a3fde"
+    },
+    {
+      "zone": "UTC",
+      "language": "es",
+      "name": "calendar-2026-10-25T01:30:00Z",
+      "outputSha256": "78b7dd08e87d1b79fcaad4adbff51d65b3154606425746b47e6677601e7da66d"
+    },
+    {
+      "zone": "UTC",
+      "language": "es",
+      "name": "calendar-2026-10-25T23:30:00Z",
+      "outputSha256": "1ae05772a35b24b37d8e73e0e7557cc61ea5c33ab587ecd00d6fda57a75dea17"
+    },
+    {
+      "zone": "UTC",
+      "language": "es",
+      "name": "calendar-2026-12-31T23:30:00Z",
+      "outputSha256": "1a04e7e826b6389382e53a9d6245ce4f805758e906d282480aaa089bca0fca2b"
+    },
+    {
+      "zone": "UTC",
+      "language": "en",
+      "name": "notes-multiline",
+      "outputSha256": "09ee1930524f2a3c731e672e77c4e0db6ba0bbe9da4f500b1cb4792513fca6e0"
+    },
+    {
+      "zone": "UTC",
+      "language": "en",
+      "name": "notes-array",
+      "outputSha256": "a1bc323cd75cc671e207877b7cc7ec5fc723053e7d945546eae0b164c91531e7"
+    },
+    {
+      "zone": "UTC",
+      "language": "en",
+      "name": "date-invalid-fallback",
+      "outputSha256": "7fcd59356981c47a73c4ea219a13392bf08dd3b650a757d8da911e5150ffe3aa"
+    },
+    {
+      "zone": "UTC",
+      "language": "en",
+      "name": "date-double-invalid-clock",
+      "outputSha256": "091233fb2cb75a29c426e2d8d9f960d672fd029172f4c6fb2f28d79f50019bb6"
+    },
+    {
+      "zone": "UTC",
+      "language": "en",
+      "name": "date-timestamp",
+      "outputSha256": "961ff961117e7e17b389cc3ee15f359ca9a0e37315abf5c6f03926d0da2e9549"
+    },
+    {
+      "zone": "UTC",
+      "language": "en",
+      "name": "date-number",
+      "outputSha256": "89c40e34605a4088ec31a76674cb3cd8a4c94d081acc8bc9fc0b794fb4599a14"
+    },
+    {
+      "zone": "UTC",
+      "language": "en",
+      "name": "datetime-local",
+      "outputSha256": "2cc33014b8698075836d0c8967e2dfb8c5bb95091261e2c9d8c73e521d7234fd"
+    },
+    {
+      "zone": "UTC",
+      "language": "en",
+      "name": "datetime-default-clock",
+      "outputSha256": "57a47c64865eeb6e0036345b742ef2bdc0a898077701d98dd4bae3b16cd9fa38"
+    },
+    {
+      "zone": "UTC",
+      "language": "en",
+      "name": "payload-local-date",
+      "outputSha256": "cdfd00ca34dcf4febfb832e3f71432a89d8ee79f7b9a07afa4896b5fe28190db"
+    },
+    {
+      "zone": "UTC",
+      "language": "en",
+      "name": "payload-legacy-date",
+      "outputSha256": "250f9520c65851f6e244a50990db214c92ce8ffa09e02d8616e659a1ec414f09"
+    },
+    {
+      "zone": "UTC",
+      "language": "en",
+      "name": "payload-invalid-date",
+      "outputSha256": "38a4965cd7e6c94c6004633d18165d30e3c792c237fff68705b0e3a32b3d2d35"
+    },
+    {
+      "zone": "UTC",
+      "language": "en",
+      "name": "payload-invalid-notes",
+      "outputSha256": "14277474724552fe3785fecf35a5bac02f16b799833c562d27b30d8aa33bdef5"
+    },
+    {
+      "zone": "UTC",
+      "language": "en",
+      "name": "payload-default-clock",
+      "outputSha256": "1b6cb01121f25cfe3dcbd3f7f15fbc32b6d52e6915f16d0b5609a9e96aba02cd"
+    },
+    {
+      "zone": "UTC",
+      "language": "en",
+      "name": "wire-variant-model",
+      "outputSha256": "0201110519dc8643913eaf7146fdea93d5292da4d992f2fd224cdb90295906fa"
+    },
+    {
+      "zone": "UTC",
+      "language": "en",
+      "name": "wire-fallback-timestamp",
+      "outputSha256": "77c90df1326264eda576a4bf0bdce674c234abafdbe904cc090412b355dd09ab"
+    },
+    {
+      "zone": "UTC",
+      "language": "en",
+      "name": "identity-aliases",
+      "outputSha256": "5a7fba01b4a51696f2aec3da0e34269950449c8df9dbf7ca196eaa7a38abcbf3"
+    },
+    {
+      "zone": "UTC",
+      "language": "en",
+      "name": "target-normalization",
+      "outputSha256": "15779b46415055247794eced4fb89b168567b37925a671a4dbb77e291c29b8fe"
+    },
+    {
+      "zone": "UTC",
+      "language": "en",
+      "name": "weekday-default-clock",
+      "outputSha256": "ef2d127de37b942baad06145e54b0c619a1f22327b2ebbcfbec78f5564afe39d"
+    },
+    {
+      "zone": "UTC",
+      "language": "en",
+      "name": "week-invalid-default-clock",
+      "outputSha256": "860cc931f2746b53b7ef28ab1cbfbfb3340695f47990c74420cbd95368a5e60c"
+    },
+    {
+      "zone": "UTC",
+      "language": "en",
+      "name": "window-default-clock",
+      "outputSha256": "820a3a57752bf6b94515418ca43dff47c0eb3642375e68f4d50130a831628412"
+    },
+    {
+      "zone": "UTC",
+      "language": "en",
+      "name": "window-explicit",
+      "outputSha256": "de96656b36b0e6800ece27efff127a28582bdaba33821555cfa8180882e0cd7b"
+    },
+    {
+      "zone": "UTC",
+      "language": "en",
+      "name": "weekly-mixed-legacy-frozen",
+      "outputSha256": "f874cfc18b67cc536052bed6518c14117796dbb45771c0594b538fbf942d4330"
+    },
+    {
+      "zone": "UTC",
+      "language": "en",
+      "name": "weekly-mixed-metrics",
+      "outputSha256": "bdaa84907f043f76a35d4161cdaa0528541bc62826ef5ef5fdc935b8346e2ac1"
+    },
+    {
+      "zone": "UTC",
+      "language": "en",
+      "name": "weekly-default-clock",
+      "outputSha256": "dc58761d16233f939caed1bca94f56315d8b35d17593f40e7d396309c75320cd"
+    },
+    {
+      "zone": "UTC",
+      "language": "en",
+      "name": "weekly-unfinished-current",
+      "outputSha256": "c368333bf5a9d34b670b18dd5d33fbfaa5d451ef4f4b7f763d7e9e8c9cbf364b"
+    },
+    {
+      "zone": "UTC",
+      "language": "en",
+      "name": "hub-mixed",
+      "outputSha256": "ad7b5a045269f02dae298687c07036e7fde61b6accfe49adac93395f99f80c85"
+    },
+    {
+      "zone": "UTC",
+      "language": "en",
+      "name": "hub-empty-online",
+      "outputSha256": "ecedf49a3ed0dfbc563a3794ee8b4b61579c5d7795668871011d808a24255db3"
+    },
+    {
+      "zone": "UTC",
+      "language": "en",
+      "name": "hub-empty-offline",
+      "outputSha256": "27b73b903d1c5ef8ac4acb3961d98c52fd827d11a6e39da43a916b94c88b9d21"
+    },
+    {
+      "zone": "UTC",
+      "language": "en",
+      "name": "hub-offline-queued",
+      "outputSha256": "abf1baace82cd3126ff52da1c52ee25c5cd7446a4bf452bb1887ce7ee3330553"
+    },
+    {
+      "zone": "UTC",
+      "language": "en",
+      "name": "hub-default-clock",
+      "outputSha256": "ecedf49a3ed0dfbc563a3794ee8b4b61579c5d7795668871011d808a24255db3"
+    },
+    {
+      "zone": "UTC",
+      "language": "en",
+      "name": "calendar-2026-03-29T00:30:00Z",
+      "outputSha256": "11308886236688ff0710ea7e71a1920db6661cd56ebdc3c1a527bf2d8f7c93de"
+    },
+    {
+      "zone": "UTC",
+      "language": "en",
+      "name": "calendar-2026-03-29T01:30:00Z",
+      "outputSha256": "62971799ca896c797da8fe522f046dd278f2361fa2497754662573c0636573af"
+    },
+    {
+      "zone": "UTC",
+      "language": "en",
+      "name": "calendar-2026-03-29T22:30:00Z",
+      "outputSha256": "982e2c98232693759a0247bbff46ec40e8cee8f81bb8d24358cb8f09d3c97c18"
+    },
+    {
+      "zone": "UTC",
+      "language": "en",
+      "name": "calendar-2026-03-30T00:00:00Z",
+      "outputSha256": "2d0fc23834e9164324a9c6b3581ffc85216def830f9a7a218c2d1cf67f48cce9"
+    },
+    {
+      "zone": "UTC",
+      "language": "en",
+      "name": "calendar-2026-10-25T00:30:00Z",
+      "outputSha256": "25b378c755a0ae7bc1a5e1f2e5800ade9d4f45b546186a1b02f1aa554f6a3fde"
+    },
+    {
+      "zone": "UTC",
+      "language": "en",
+      "name": "calendar-2026-10-25T01:30:00Z",
+      "outputSha256": "78b7dd08e87d1b79fcaad4adbff51d65b3154606425746b47e6677601e7da66d"
+    },
+    {
+      "zone": "UTC",
+      "language": "en",
+      "name": "calendar-2026-10-25T23:30:00Z",
+      "outputSha256": "1ae05772a35b24b37d8e73e0e7557cc61ea5c33ab587ecd00d6fda57a75dea17"
+    },
+    {
+      "zone": "UTC",
+      "language": "en",
+      "name": "calendar-2026-12-31T23:30:00Z",
+      "outputSha256": "1a04e7e826b6389382e53a9d6245ce4f805758e906d282480aaa089bca0fca2b"
+    },
+    {
+      "zone": "Europe/Paris",
+      "language": "es",
+      "name": "notes-multiline",
+      "outputSha256": "09ee1930524f2a3c731e672e77c4e0db6ba0bbe9da4f500b1cb4792513fca6e0"
+    },
+    {
+      "zone": "Europe/Paris",
+      "language": "es",
+      "name": "notes-array",
+      "outputSha256": "a1bc323cd75cc671e207877b7cc7ec5fc723053e7d945546eae0b164c91531e7"
+    },
+    {
+      "zone": "Europe/Paris",
+      "language": "es",
+      "name": "date-invalid-fallback",
+      "outputSha256": "7fcd59356981c47a73c4ea219a13392bf08dd3b650a757d8da911e5150ffe3aa"
+    },
+    {
+      "zone": "Europe/Paris",
+      "language": "es",
+      "name": "date-double-invalid-clock",
+      "outputSha256": "091233fb2cb75a29c426e2d8d9f960d672fd029172f4c6fb2f28d79f50019bb6"
+    },
+    {
+      "zone": "Europe/Paris",
+      "language": "es",
+      "name": "date-timestamp",
+      "outputSha256": "961ff961117e7e17b389cc3ee15f359ca9a0e37315abf5c6f03926d0da2e9549"
+    },
+    {
+      "zone": "Europe/Paris",
+      "language": "es",
+      "name": "date-number",
+      "outputSha256": "89c40e34605a4088ec31a76674cb3cd8a4c94d081acc8bc9fc0b794fb4599a14"
+    },
+    {
+      "zone": "Europe/Paris",
+      "language": "es",
+      "name": "datetime-local",
+      "outputSha256": "fc39f12c21e327460ae1a8a921ed53c6bb545faff3d641779e60e0c805c608e5"
+    },
+    {
+      "zone": "Europe/Paris",
+      "language": "es",
+      "name": "datetime-default-clock",
+      "outputSha256": "acae496dbebebaac8c1bc402ed9e15a62aae7dae865ff4cc7e6d747e84de4ed1"
+    },
+    {
+      "zone": "Europe/Paris",
+      "language": "es",
+      "name": "payload-local-date",
+      "outputSha256": "bbc3de6a800981a3584e783f7b8c84db22689538c9846a9c2039637ab5210d74"
+    },
+    {
+      "zone": "Europe/Paris",
+      "language": "es",
+      "name": "payload-legacy-date",
+      "outputSha256": "8215524a3115707fe281757e1566fef7aa52ca10cb48fa62d1cbb2a1246f0c30"
+    },
+    {
+      "zone": "Europe/Paris",
+      "language": "es",
+      "name": "payload-invalid-date",
+      "outputSha256": "ae12b242fcb8bc0d2051dafd73aa235b9040b129db00a1d3b933dc7166b92ca6"
+    },
+    {
+      "zone": "Europe/Paris",
+      "language": "es",
+      "name": "payload-invalid-notes",
+      "outputSha256": "14277474724552fe3785fecf35a5bac02f16b799833c562d27b30d8aa33bdef5"
+    },
+    {
+      "zone": "Europe/Paris",
+      "language": "es",
+      "name": "payload-default-clock",
+      "outputSha256": "32bcaf2e2a60095f29476faf4ce38c9bfadaed7dcdb7ce43ff7af5aecee43d28"
+    },
+    {
+      "zone": "Europe/Paris",
+      "language": "es",
+      "name": "wire-variant-model",
+      "outputSha256": "0201110519dc8643913eaf7146fdea93d5292da4d992f2fd224cdb90295906fa"
+    },
+    {
+      "zone": "Europe/Paris",
+      "language": "es",
+      "name": "wire-fallback-timestamp",
+      "outputSha256": "77c90df1326264eda576a4bf0bdce674c234abafdbe904cc090412b355dd09ab"
+    },
+    {
+      "zone": "Europe/Paris",
+      "language": "es",
+      "name": "identity-aliases",
+      "outputSha256": "5a7fba01b4a51696f2aec3da0e34269950449c8df9dbf7ca196eaa7a38abcbf3"
+    },
+    {
+      "zone": "Europe/Paris",
+      "language": "es",
+      "name": "target-normalization",
+      "outputSha256": "15779b46415055247794eced4fb89b168567b37925a671a4dbb77e291c29b8fe"
+    },
+    {
+      "zone": "Europe/Paris",
+      "language": "es",
+      "name": "weekday-default-clock",
+      "outputSha256": "ef2d127de37b942baad06145e54b0c619a1f22327b2ebbcfbec78f5564afe39d"
+    },
+    {
+      "zone": "Europe/Paris",
+      "language": "es",
+      "name": "week-invalid-default-clock",
+      "outputSha256": "860cc931f2746b53b7ef28ab1cbfbfb3340695f47990c74420cbd95368a5e60c"
+    },
+    {
+      "zone": "Europe/Paris",
+      "language": "es",
+      "name": "window-default-clock",
+      "outputSha256": "5bba04d0abbc4e5b11756d0adc0b24b6b469618653b02afed993c6030c60cdf9"
+    },
+    {
+      "zone": "Europe/Paris",
+      "language": "es",
+      "name": "window-explicit",
+      "outputSha256": "edf935c89cd5c5e0deaaf37be6833bb4974c02794cef40ac2c9872d2296a0749"
+    },
+    {
+      "zone": "Europe/Paris",
+      "language": "es",
+      "name": "weekly-mixed-legacy-frozen",
+      "outputSha256": "3b5c8fc284919f13a36df9d8a4488250a25d22aaaf62bf14bb6b33ec4225dc63"
+    },
+    {
+      "zone": "Europe/Paris",
+      "language": "es",
+      "name": "weekly-mixed-metrics",
+      "outputSha256": "bdaa84907f043f76a35d4161cdaa0528541bc62826ef5ef5fdc935b8346e2ac1"
+    },
+    {
+      "zone": "Europe/Paris",
+      "language": "es",
+      "name": "weekly-default-clock",
+      "outputSha256": "dc58761d16233f939caed1bca94f56315d8b35d17593f40e7d396309c75320cd"
+    },
+    {
+      "zone": "Europe/Paris",
+      "language": "es",
+      "name": "weekly-unfinished-current",
+      "outputSha256": "c368333bf5a9d34b670b18dd5d33fbfaa5d451ef4f4b7f763d7e9e8c9cbf364b"
+    },
+    {
+      "zone": "Europe/Paris",
+      "language": "es",
+      "name": "hub-mixed",
+      "outputSha256": "9469020704325e9ab075565f582234fbb0ce485d612463a5bbbbfa75fa52fdbc"
+    },
+    {
+      "zone": "Europe/Paris",
+      "language": "es",
+      "name": "hub-empty-online",
+      "outputSha256": "f36e18fb93e45552e7fdfca437db3d511923dcaa5aaedd0c5e17871f71cc4e5b"
+    },
+    {
+      "zone": "Europe/Paris",
+      "language": "es",
+      "name": "hub-empty-offline",
+      "outputSha256": "d1821120b4dd568a1650505b79aff1f277f247d3a12b56f4ee42ec1fbd11aa39"
+    },
+    {
+      "zone": "Europe/Paris",
+      "language": "es",
+      "name": "hub-offline-queued",
+      "outputSha256": "97e0c922703fda41bf36e631b51c7d74b9892e9bba209b4a38967e6c98f4cf90"
+    },
+    {
+      "zone": "Europe/Paris",
+      "language": "es",
+      "name": "hub-default-clock",
+      "outputSha256": "f36e18fb93e45552e7fdfca437db3d511923dcaa5aaedd0c5e17871f71cc4e5b"
+    },
+    {
+      "zone": "Europe/Paris",
+      "language": "es",
+      "name": "calendar-2026-03-29T00:30:00Z",
+      "outputSha256": "4cfe3ff28a7f814359030fdd50a2c26b22182c328733f8c1618fdaa7627bdd1c"
+    },
+    {
+      "zone": "Europe/Paris",
+      "language": "es",
+      "name": "calendar-2026-03-29T01:30:00Z",
+      "outputSha256": "9ecf59aadfb669dabc340945bbc8919c6250f57f1c536c4249fcbef24fd1a88e"
+    },
+    {
+      "zone": "Europe/Paris",
+      "language": "es",
+      "name": "calendar-2026-03-29T22:30:00Z",
+      "outputSha256": "050184600bb0bfdd285cbd7e1378c6522e842d6aaa2ba85b585b93e7df65660f"
+    },
+    {
+      "zone": "Europe/Paris",
+      "language": "es",
+      "name": "calendar-2026-03-30T00:00:00Z",
+      "outputSha256": "53b1738276b11dcf95c9d2171b2760749dd1aa692afffd68ffb1d0f0660ec2d0"
+    },
+    {
+      "zone": "Europe/Paris",
+      "language": "es",
+      "name": "calendar-2026-10-25T00:30:00Z",
+      "outputSha256": "53a151f2f1dc062d6d4bcfa1040a2c555c580c8402c13f4151bd1cbca0869121"
+    },
+    {
+      "zone": "Europe/Paris",
+      "language": "es",
+      "name": "calendar-2026-10-25T01:30:00Z",
+      "outputSha256": "53a151f2f1dc062d6d4bcfa1040a2c555c580c8402c13f4151bd1cbca0869121"
+    },
+    {
+      "zone": "Europe/Paris",
+      "language": "es",
+      "name": "calendar-2026-10-25T23:30:00Z",
+      "outputSha256": "27ee172e5d2c53eec754b654c105e1d154115de797bf578bd1108e4da88091b3"
+    },
+    {
+      "zone": "Europe/Paris",
+      "language": "es",
+      "name": "calendar-2026-12-31T23:30:00Z",
+      "outputSha256": "910f59729afa422e4e2787a049b2cabbe8aea76aa4a75af41afa2c16f706ee56"
+    },
+    {
+      "zone": "Europe/Paris",
+      "language": "en",
+      "name": "notes-multiline",
+      "outputSha256": "09ee1930524f2a3c731e672e77c4e0db6ba0bbe9da4f500b1cb4792513fca6e0"
+    },
+    {
+      "zone": "Europe/Paris",
+      "language": "en",
+      "name": "notes-array",
+      "outputSha256": "a1bc323cd75cc671e207877b7cc7ec5fc723053e7d945546eae0b164c91531e7"
+    },
+    {
+      "zone": "Europe/Paris",
+      "language": "en",
+      "name": "date-invalid-fallback",
+      "outputSha256": "7fcd59356981c47a73c4ea219a13392bf08dd3b650a757d8da911e5150ffe3aa"
+    },
+    {
+      "zone": "Europe/Paris",
+      "language": "en",
+      "name": "date-double-invalid-clock",
+      "outputSha256": "091233fb2cb75a29c426e2d8d9f960d672fd029172f4c6fb2f28d79f50019bb6"
+    },
+    {
+      "zone": "Europe/Paris",
+      "language": "en",
+      "name": "date-timestamp",
+      "outputSha256": "961ff961117e7e17b389cc3ee15f359ca9a0e37315abf5c6f03926d0da2e9549"
+    },
+    {
+      "zone": "Europe/Paris",
+      "language": "en",
+      "name": "date-number",
+      "outputSha256": "89c40e34605a4088ec31a76674cb3cd8a4c94d081acc8bc9fc0b794fb4599a14"
+    },
+    {
+      "zone": "Europe/Paris",
+      "language": "en",
+      "name": "datetime-local",
+      "outputSha256": "fc39f12c21e327460ae1a8a921ed53c6bb545faff3d641779e60e0c805c608e5"
+    },
+    {
+      "zone": "Europe/Paris",
+      "language": "en",
+      "name": "datetime-default-clock",
+      "outputSha256": "acae496dbebebaac8c1bc402ed9e15a62aae7dae865ff4cc7e6d747e84de4ed1"
+    },
+    {
+      "zone": "Europe/Paris",
+      "language": "en",
+      "name": "payload-local-date",
+      "outputSha256": "5de416e2bf276652785346e453b5888c6d2dde39c9a18a86e8f8d49823ef4517"
+    },
+    {
+      "zone": "Europe/Paris",
+      "language": "en",
+      "name": "payload-legacy-date",
+      "outputSha256": "250f9520c65851f6e244a50990db214c92ce8ffa09e02d8616e659a1ec414f09"
+    },
+    {
+      "zone": "Europe/Paris",
+      "language": "en",
+      "name": "payload-invalid-date",
+      "outputSha256": "38a4965cd7e6c94c6004633d18165d30e3c792c237fff68705b0e3a32b3d2d35"
+    },
+    {
+      "zone": "Europe/Paris",
+      "language": "en",
+      "name": "payload-invalid-notes",
+      "outputSha256": "14277474724552fe3785fecf35a5bac02f16b799833c562d27b30d8aa33bdef5"
+    },
+    {
+      "zone": "Europe/Paris",
+      "language": "en",
+      "name": "payload-default-clock",
+      "outputSha256": "1b6cb01121f25cfe3dcbd3f7f15fbc32b6d52e6915f16d0b5609a9e96aba02cd"
+    },
+    {
+      "zone": "Europe/Paris",
+      "language": "en",
+      "name": "wire-variant-model",
+      "outputSha256": "0201110519dc8643913eaf7146fdea93d5292da4d992f2fd224cdb90295906fa"
+    },
+    {
+      "zone": "Europe/Paris",
+      "language": "en",
+      "name": "wire-fallback-timestamp",
+      "outputSha256": "77c90df1326264eda576a4bf0bdce674c234abafdbe904cc090412b355dd09ab"
+    },
+    {
+      "zone": "Europe/Paris",
+      "language": "en",
+      "name": "identity-aliases",
+      "outputSha256": "5a7fba01b4a51696f2aec3da0e34269950449c8df9dbf7ca196eaa7a38abcbf3"
+    },
+    {
+      "zone": "Europe/Paris",
+      "language": "en",
+      "name": "target-normalization",
+      "outputSha256": "15779b46415055247794eced4fb89b168567b37925a671a4dbb77e291c29b8fe"
+    },
+    {
+      "zone": "Europe/Paris",
+      "language": "en",
+      "name": "weekday-default-clock",
+      "outputSha256": "ef2d127de37b942baad06145e54b0c619a1f22327b2ebbcfbec78f5564afe39d"
+    },
+    {
+      "zone": "Europe/Paris",
+      "language": "en",
+      "name": "week-invalid-default-clock",
+      "outputSha256": "860cc931f2746b53b7ef28ab1cbfbfb3340695f47990c74420cbd95368a5e60c"
+    },
+    {
+      "zone": "Europe/Paris",
+      "language": "en",
+      "name": "window-default-clock",
+      "outputSha256": "5bba04d0abbc4e5b11756d0adc0b24b6b469618653b02afed993c6030c60cdf9"
+    },
+    {
+      "zone": "Europe/Paris",
+      "language": "en",
+      "name": "window-explicit",
+      "outputSha256": "edf935c89cd5c5e0deaaf37be6833bb4974c02794cef40ac2c9872d2296a0749"
+    },
+    {
+      "zone": "Europe/Paris",
+      "language": "en",
+      "name": "weekly-mixed-legacy-frozen",
+      "outputSha256": "3b5c8fc284919f13a36df9d8a4488250a25d22aaaf62bf14bb6b33ec4225dc63"
+    },
+    {
+      "zone": "Europe/Paris",
+      "language": "en",
+      "name": "weekly-mixed-metrics",
+      "outputSha256": "bdaa84907f043f76a35d4161cdaa0528541bc62826ef5ef5fdc935b8346e2ac1"
+    },
+    {
+      "zone": "Europe/Paris",
+      "language": "en",
+      "name": "weekly-default-clock",
+      "outputSha256": "dc58761d16233f939caed1bca94f56315d8b35d17593f40e7d396309c75320cd"
+    },
+    {
+      "zone": "Europe/Paris",
+      "language": "en",
+      "name": "weekly-unfinished-current",
+      "outputSha256": "c368333bf5a9d34b670b18dd5d33fbfaa5d451ef4f4b7f763d7e9e8c9cbf364b"
+    },
+    {
+      "zone": "Europe/Paris",
+      "language": "en",
+      "name": "hub-mixed",
+      "outputSha256": "e0cb7df736cfa4a7d2c296ede5c1202117527d313531b78df5f93dadc07677d8"
+    },
+    {
+      "zone": "Europe/Paris",
+      "language": "en",
+      "name": "hub-empty-online",
+      "outputSha256": "ecedf49a3ed0dfbc563a3794ee8b4b61579c5d7795668871011d808a24255db3"
+    },
+    {
+      "zone": "Europe/Paris",
+      "language": "en",
+      "name": "hub-empty-offline",
+      "outputSha256": "27b73b903d1c5ef8ac4acb3961d98c52fd827d11a6e39da43a916b94c88b9d21"
+    },
+    {
+      "zone": "Europe/Paris",
+      "language": "en",
+      "name": "hub-offline-queued",
+      "outputSha256": "2818dab7731219d237d85c9959806da9d471794236c6bdb7e6ef7ae8a51050b4"
+    },
+    {
+      "zone": "Europe/Paris",
+      "language": "en",
+      "name": "hub-default-clock",
+      "outputSha256": "ecedf49a3ed0dfbc563a3794ee8b4b61579c5d7795668871011d808a24255db3"
+    },
+    {
+      "zone": "Europe/Paris",
+      "language": "en",
+      "name": "calendar-2026-03-29T00:30:00Z",
+      "outputSha256": "4cfe3ff28a7f814359030fdd50a2c26b22182c328733f8c1618fdaa7627bdd1c"
+    },
+    {
+      "zone": "Europe/Paris",
+      "language": "en",
+      "name": "calendar-2026-03-29T01:30:00Z",
+      "outputSha256": "9ecf59aadfb669dabc340945bbc8919c6250f57f1c536c4249fcbef24fd1a88e"
+    },
+    {
+      "zone": "Europe/Paris",
+      "language": "en",
+      "name": "calendar-2026-03-29T22:30:00Z",
+      "outputSha256": "050184600bb0bfdd285cbd7e1378c6522e842d6aaa2ba85b585b93e7df65660f"
+    },
+    {
+      "zone": "Europe/Paris",
+      "language": "en",
+      "name": "calendar-2026-03-30T00:00:00Z",
+      "outputSha256": "53b1738276b11dcf95c9d2171b2760749dd1aa692afffd68ffb1d0f0660ec2d0"
+    },
+    {
+      "zone": "Europe/Paris",
+      "language": "en",
+      "name": "calendar-2026-10-25T00:30:00Z",
+      "outputSha256": "53a151f2f1dc062d6d4bcfa1040a2c555c580c8402c13f4151bd1cbca0869121"
+    },
+    {
+      "zone": "Europe/Paris",
+      "language": "en",
+      "name": "calendar-2026-10-25T01:30:00Z",
+      "outputSha256": "53a151f2f1dc062d6d4bcfa1040a2c555c580c8402c13f4151bd1cbca0869121"
+    },
+    {
+      "zone": "Europe/Paris",
+      "language": "en",
+      "name": "calendar-2026-10-25T23:30:00Z",
+      "outputSha256": "27ee172e5d2c53eec754b654c105e1d154115de797bf578bd1108e4da88091b3"
+    },
+    {
+      "zone": "Europe/Paris",
+      "language": "en",
+      "name": "calendar-2026-12-31T23:30:00Z",
+      "outputSha256": "910f59729afa422e4e2787a049b2cabbe8aea76aa4a75af41afa2c16f706ee56"
+    },
+    {
+      "zone": "America/Los_Angeles",
+      "language": "es",
+      "name": "notes-multiline",
+      "outputSha256": "09ee1930524f2a3c731e672e77c4e0db6ba0bbe9da4f500b1cb4792513fca6e0"
+    },
+    {
+      "zone": "America/Los_Angeles",
+      "language": "es",
+      "name": "notes-array",
+      "outputSha256": "a1bc323cd75cc671e207877b7cc7ec5fc723053e7d945546eae0b164c91531e7"
+    },
+    {
+      "zone": "America/Los_Angeles",
+      "language": "es",
+      "name": "date-invalid-fallback",
+      "outputSha256": "7fcd59356981c47a73c4ea219a13392bf08dd3b650a757d8da911e5150ffe3aa"
+    },
+    {
+      "zone": "America/Los_Angeles",
+      "language": "es",
+      "name": "date-double-invalid-clock",
+      "outputSha256": "091233fb2cb75a29c426e2d8d9f960d672fd029172f4c6fb2f28d79f50019bb6"
+    },
+    {
+      "zone": "America/Los_Angeles",
+      "language": "es",
+      "name": "date-timestamp",
+      "outputSha256": "961ff961117e7e17b389cc3ee15f359ca9a0e37315abf5c6f03926d0da2e9549"
+    },
+    {
+      "zone": "America/Los_Angeles",
+      "language": "es",
+      "name": "date-number",
+      "outputSha256": "89c40e34605a4088ec31a76674cb3cd8a4c94d081acc8bc9fc0b794fb4599a14"
+    },
+    {
+      "zone": "America/Los_Angeles",
+      "language": "es",
+      "name": "datetime-local",
+      "outputSha256": "158a0bfae9fa9fe75679705be90db671739e4c1a768c1cb30d065e731d9ef3c3"
+    },
+    {
+      "zone": "America/Los_Angeles",
+      "language": "es",
+      "name": "datetime-default-clock",
+      "outputSha256": "bb13b92236f2c9c7722c840bd2aaccf41ba1e7de9d0d2028e0fda362883d1581"
+    },
+    {
+      "zone": "America/Los_Angeles",
+      "language": "es",
+      "name": "payload-local-date",
+      "outputSha256": "1a4d8d910b266e860e877c305637b55134ae442d61e34874563dedf714fcd5ce"
+    },
+    {
+      "zone": "America/Los_Angeles",
+      "language": "es",
+      "name": "payload-legacy-date",
+      "outputSha256": "8215524a3115707fe281757e1566fef7aa52ca10cb48fa62d1cbb2a1246f0c30"
+    },
+    {
+      "zone": "America/Los_Angeles",
+      "language": "es",
+      "name": "payload-invalid-date",
+      "outputSha256": "ae12b242fcb8bc0d2051dafd73aa235b9040b129db00a1d3b933dc7166b92ca6"
+    },
+    {
+      "zone": "America/Los_Angeles",
+      "language": "es",
+      "name": "payload-invalid-notes",
+      "outputSha256": "14277474724552fe3785fecf35a5bac02f16b799833c562d27b30d8aa33bdef5"
+    },
+    {
+      "zone": "America/Los_Angeles",
+      "language": "es",
+      "name": "payload-default-clock",
+      "outputSha256": "32bcaf2e2a60095f29476faf4ce38c9bfadaed7dcdb7ce43ff7af5aecee43d28"
+    },
+    {
+      "zone": "America/Los_Angeles",
+      "language": "es",
+      "name": "wire-variant-model",
+      "outputSha256": "0201110519dc8643913eaf7146fdea93d5292da4d992f2fd224cdb90295906fa"
+    },
+    {
+      "zone": "America/Los_Angeles",
+      "language": "es",
+      "name": "wire-fallback-timestamp",
+      "outputSha256": "77c90df1326264eda576a4bf0bdce674c234abafdbe904cc090412b355dd09ab"
+    },
+    {
+      "zone": "America/Los_Angeles",
+      "language": "es",
+      "name": "identity-aliases",
+      "outputSha256": "5a7fba01b4a51696f2aec3da0e34269950449c8df9dbf7ca196eaa7a38abcbf3"
+    },
+    {
+      "zone": "America/Los_Angeles",
+      "language": "es",
+      "name": "target-normalization",
+      "outputSha256": "15779b46415055247794eced4fb89b168567b37925a671a4dbb77e291c29b8fe"
+    },
+    {
+      "zone": "America/Los_Angeles",
+      "language": "es",
+      "name": "weekday-default-clock",
+      "outputSha256": "ef2d127de37b942baad06145e54b0c619a1f22327b2ebbcfbec78f5564afe39d"
+    },
+    {
+      "zone": "America/Los_Angeles",
+      "language": "es",
+      "name": "week-invalid-default-clock",
+      "outputSha256": "860cc931f2746b53b7ef28ab1cbfbfb3340695f47990c74420cbd95368a5e60c"
+    },
+    {
+      "zone": "America/Los_Angeles",
+      "language": "es",
+      "name": "window-default-clock",
+      "outputSha256": "942b49d313d06bb47d8e154b9f40367ad38c583e073f3a4eb605a2baffe0c47b"
+    },
+    {
+      "zone": "America/Los_Angeles",
+      "language": "es",
+      "name": "window-explicit",
+      "outputSha256": "51bbd7ae8a214a977f612942eb7618fba2b59b16e6e73259a4a9d544d4b0cdbe"
+    },
+    {
+      "zone": "America/Los_Angeles",
+      "language": "es",
+      "name": "weekly-mixed-legacy-frozen",
+      "outputSha256": "8509811320f8c384d981089328ea34183d3c858eeb4b127320dfaac630af33b2"
+    },
+    {
+      "zone": "America/Los_Angeles",
+      "language": "es",
+      "name": "weekly-mixed-metrics",
+      "outputSha256": "bdaa84907f043f76a35d4161cdaa0528541bc62826ef5ef5fdc935b8346e2ac1"
+    },
+    {
+      "zone": "America/Los_Angeles",
+      "language": "es",
+      "name": "weekly-default-clock",
+      "outputSha256": "dc58761d16233f939caed1bca94f56315d8b35d17593f40e7d396309c75320cd"
+    },
+    {
+      "zone": "America/Los_Angeles",
+      "language": "es",
+      "name": "weekly-unfinished-current",
+      "outputSha256": "c368333bf5a9d34b670b18dd5d33fbfaa5d451ef4f4b7f763d7e9e8c9cbf364b"
+    },
+    {
+      "zone": "America/Los_Angeles",
+      "language": "es",
+      "name": "hub-mixed",
+      "outputSha256": "fa9c86eed1ae606ad4359c84353685f0f23a50b62b76601832dc908bf249b2dc"
+    },
+    {
+      "zone": "America/Los_Angeles",
+      "language": "es",
+      "name": "hub-empty-online",
+      "outputSha256": "f36e18fb93e45552e7fdfca437db3d511923dcaa5aaedd0c5e17871f71cc4e5b"
+    },
+    {
+      "zone": "America/Los_Angeles",
+      "language": "es",
+      "name": "hub-empty-offline",
+      "outputSha256": "d1821120b4dd568a1650505b79aff1f277f247d3a12b56f4ee42ec1fbd11aa39"
+    },
+    {
+      "zone": "America/Los_Angeles",
+      "language": "es",
+      "name": "hub-offline-queued",
+      "outputSha256": "4315758b8abc2e64a0c8a9ae6ce4c44b28fbe2211c46ded6f3645476651deec9"
+    },
+    {
+      "zone": "America/Los_Angeles",
+      "language": "es",
+      "name": "hub-default-clock",
+      "outputSha256": "f36e18fb93e45552e7fdfca437db3d511923dcaa5aaedd0c5e17871f71cc4e5b"
+    },
+    {
+      "zone": "America/Los_Angeles",
+      "language": "es",
+      "name": "calendar-2026-03-29T00:30:00Z",
+      "outputSha256": "09badaf419245f378a9a1a7b5de04ee8b355c2ef4c61c8d316e7578433c24db8"
+    },
+    {
+      "zone": "America/Los_Angeles",
+      "language": "es",
+      "name": "calendar-2026-03-29T01:30:00Z",
+      "outputSha256": "c2a8ff85c3d90b3c38ee08c1fc56f75199d489d7ba32a583a0af51c5a74c73b9"
+    },
+    {
+      "zone": "America/Los_Angeles",
+      "language": "es",
+      "name": "calendar-2026-03-29T22:30:00Z",
+      "outputSha256": "defbffc35a8749ddc48aa4f7815c7dbbbe2ce9892158454e2233d228cdc95e6b"
+    },
+    {
+      "zone": "America/Los_Angeles",
+      "language": "es",
+      "name": "calendar-2026-03-30T00:00:00Z",
+      "outputSha256": "eab79c35500bb847529ffcba5293d17dcda35db563a7c336ca99770b1a7b5eef"
+    },
+    {
+      "zone": "America/Los_Angeles",
+      "language": "es",
+      "name": "calendar-2026-10-25T00:30:00Z",
+      "outputSha256": "b441fc9919aa11ac741d50fe2c5b5c3da0561d8d943d43fcd3dff498f38094c9"
+    },
+    {
+      "zone": "America/Los_Angeles",
+      "language": "es",
+      "name": "calendar-2026-10-25T01:30:00Z",
+      "outputSha256": "9075ef1c31977273348be6d3c47c5fd264ef774902623483dd01189d4ee4344a"
+    },
+    {
+      "zone": "America/Los_Angeles",
+      "language": "es",
+      "name": "calendar-2026-10-25T23:30:00Z",
+      "outputSha256": "1cd140c978b665f9ed150817e7cc5483b5d6d97351103918e7c7195aa48eb18a"
+    },
+    {
+      "zone": "America/Los_Angeles",
+      "language": "es",
+      "name": "calendar-2026-12-31T23:30:00Z",
+      "outputSha256": "be7b9ba421ca855dfb84db6b69fb6d53bd3f2b8fb8a353f8bfaf6965f27e6c08"
+    },
+    {
+      "zone": "America/Los_Angeles",
+      "language": "en",
+      "name": "notes-multiline",
+      "outputSha256": "09ee1930524f2a3c731e672e77c4e0db6ba0bbe9da4f500b1cb4792513fca6e0"
+    },
+    {
+      "zone": "America/Los_Angeles",
+      "language": "en",
+      "name": "notes-array",
+      "outputSha256": "a1bc323cd75cc671e207877b7cc7ec5fc723053e7d945546eae0b164c91531e7"
+    },
+    {
+      "zone": "America/Los_Angeles",
+      "language": "en",
+      "name": "date-invalid-fallback",
+      "outputSha256": "7fcd59356981c47a73c4ea219a13392bf08dd3b650a757d8da911e5150ffe3aa"
+    },
+    {
+      "zone": "America/Los_Angeles",
+      "language": "en",
+      "name": "date-double-invalid-clock",
+      "outputSha256": "091233fb2cb75a29c426e2d8d9f960d672fd029172f4c6fb2f28d79f50019bb6"
+    },
+    {
+      "zone": "America/Los_Angeles",
+      "language": "en",
+      "name": "date-timestamp",
+      "outputSha256": "961ff961117e7e17b389cc3ee15f359ca9a0e37315abf5c6f03926d0da2e9549"
+    },
+    {
+      "zone": "America/Los_Angeles",
+      "language": "en",
+      "name": "date-number",
+      "outputSha256": "89c40e34605a4088ec31a76674cb3cd8a4c94d081acc8bc9fc0b794fb4599a14"
+    },
+    {
+      "zone": "America/Los_Angeles",
+      "language": "en",
+      "name": "datetime-local",
+      "outputSha256": "158a0bfae9fa9fe75679705be90db671739e4c1a768c1cb30d065e731d9ef3c3"
+    },
+    {
+      "zone": "America/Los_Angeles",
+      "language": "en",
+      "name": "datetime-default-clock",
+      "outputSha256": "bb13b92236f2c9c7722c840bd2aaccf41ba1e7de9d0d2028e0fda362883d1581"
+    },
+    {
+      "zone": "America/Los_Angeles",
+      "language": "en",
+      "name": "payload-local-date",
+      "outputSha256": "97c2112819a385943b7dff633318dc3b6e0d9a848880436ee3dc82f903f363d1"
+    },
+    {
+      "zone": "America/Los_Angeles",
+      "language": "en",
+      "name": "payload-legacy-date",
+      "outputSha256": "250f9520c65851f6e244a50990db214c92ce8ffa09e02d8616e659a1ec414f09"
+    },
+    {
+      "zone": "America/Los_Angeles",
+      "language": "en",
+      "name": "payload-invalid-date",
+      "outputSha256": "38a4965cd7e6c94c6004633d18165d30e3c792c237fff68705b0e3a32b3d2d35"
+    },
+    {
+      "zone": "America/Los_Angeles",
+      "language": "en",
+      "name": "payload-invalid-notes",
+      "outputSha256": "14277474724552fe3785fecf35a5bac02f16b799833c562d27b30d8aa33bdef5"
+    },
+    {
+      "zone": "America/Los_Angeles",
+      "language": "en",
+      "name": "payload-default-clock",
+      "outputSha256": "1b6cb01121f25cfe3dcbd3f7f15fbc32b6d52e6915f16d0b5609a9e96aba02cd"
+    },
+    {
+      "zone": "America/Los_Angeles",
+      "language": "en",
+      "name": "wire-variant-model",
+      "outputSha256": "0201110519dc8643913eaf7146fdea93d5292da4d992f2fd224cdb90295906fa"
+    },
+    {
+      "zone": "America/Los_Angeles",
+      "language": "en",
+      "name": "wire-fallback-timestamp",
+      "outputSha256": "77c90df1326264eda576a4bf0bdce674c234abafdbe904cc090412b355dd09ab"
+    },
+    {
+      "zone": "America/Los_Angeles",
+      "language": "en",
+      "name": "identity-aliases",
+      "outputSha256": "5a7fba01b4a51696f2aec3da0e34269950449c8df9dbf7ca196eaa7a38abcbf3"
+    },
+    {
+      "zone": "America/Los_Angeles",
+      "language": "en",
+      "name": "target-normalization",
+      "outputSha256": "15779b46415055247794eced4fb89b168567b37925a671a4dbb77e291c29b8fe"
+    },
+    {
+      "zone": "America/Los_Angeles",
+      "language": "en",
+      "name": "weekday-default-clock",
+      "outputSha256": "ef2d127de37b942baad06145e54b0c619a1f22327b2ebbcfbec78f5564afe39d"
+    },
+    {
+      "zone": "America/Los_Angeles",
+      "language": "en",
+      "name": "week-invalid-default-clock",
+      "outputSha256": "860cc931f2746b53b7ef28ab1cbfbfb3340695f47990c74420cbd95368a5e60c"
+    },
+    {
+      "zone": "America/Los_Angeles",
+      "language": "en",
+      "name": "window-default-clock",
+      "outputSha256": "942b49d313d06bb47d8e154b9f40367ad38c583e073f3a4eb605a2baffe0c47b"
+    },
+    {
+      "zone": "America/Los_Angeles",
+      "language": "en",
+      "name": "window-explicit",
+      "outputSha256": "51bbd7ae8a214a977f612942eb7618fba2b59b16e6e73259a4a9d544d4b0cdbe"
+    },
+    {
+      "zone": "America/Los_Angeles",
+      "language": "en",
+      "name": "weekly-mixed-legacy-frozen",
+      "outputSha256": "8509811320f8c384d981089328ea34183d3c858eeb4b127320dfaac630af33b2"
+    },
+    {
+      "zone": "America/Los_Angeles",
+      "language": "en",
+      "name": "weekly-mixed-metrics",
+      "outputSha256": "bdaa84907f043f76a35d4161cdaa0528541bc62826ef5ef5fdc935b8346e2ac1"
+    },
+    {
+      "zone": "America/Los_Angeles",
+      "language": "en",
+      "name": "weekly-default-clock",
+      "outputSha256": "dc58761d16233f939caed1bca94f56315d8b35d17593f40e7d396309c75320cd"
+    },
+    {
+      "zone": "America/Los_Angeles",
+      "language": "en",
+      "name": "weekly-unfinished-current",
+      "outputSha256": "c368333bf5a9d34b670b18dd5d33fbfaa5d451ef4f4b7f763d7e9e8c9cbf364b"
+    },
+    {
+      "zone": "America/Los_Angeles",
+      "language": "en",
+      "name": "hub-mixed",
+      "outputSha256": "9b4377bd32f3a6ec645daf0a782936ec55e4cfd0d5e6a4dd15f049bae35c6833"
+    },
+    {
+      "zone": "America/Los_Angeles",
+      "language": "en",
+      "name": "hub-empty-online",
+      "outputSha256": "ecedf49a3ed0dfbc563a3794ee8b4b61579c5d7795668871011d808a24255db3"
+    },
+    {
+      "zone": "America/Los_Angeles",
+      "language": "en",
+      "name": "hub-empty-offline",
+      "outputSha256": "27b73b903d1c5ef8ac4acb3961d98c52fd827d11a6e39da43a916b94c88b9d21"
+    },
+    {
+      "zone": "America/Los_Angeles",
+      "language": "en",
+      "name": "hub-offline-queued",
+      "outputSha256": "6063ec6af8ba5675d42a3aa17e77333632e4ae1d7a403e723af50930e1574e32"
+    },
+    {
+      "zone": "America/Los_Angeles",
+      "language": "en",
+      "name": "hub-default-clock",
+      "outputSha256": "ecedf49a3ed0dfbc563a3794ee8b4b61579c5d7795668871011d808a24255db3"
+    },
+    {
+      "zone": "America/Los_Angeles",
+      "language": "en",
+      "name": "calendar-2026-03-29T00:30:00Z",
+      "outputSha256": "09badaf419245f378a9a1a7b5de04ee8b355c2ef4c61c8d316e7578433c24db8"
+    },
+    {
+      "zone": "America/Los_Angeles",
+      "language": "en",
+      "name": "calendar-2026-03-29T01:30:00Z",
+      "outputSha256": "c2a8ff85c3d90b3c38ee08c1fc56f75199d489d7ba32a583a0af51c5a74c73b9"
+    },
+    {
+      "zone": "America/Los_Angeles",
+      "language": "en",
+      "name": "calendar-2026-03-29T22:30:00Z",
+      "outputSha256": "defbffc35a8749ddc48aa4f7815c7dbbbe2ce9892158454e2233d228cdc95e6b"
+    },
+    {
+      "zone": "America/Los_Angeles",
+      "language": "en",
+      "name": "calendar-2026-03-30T00:00:00Z",
+      "outputSha256": "eab79c35500bb847529ffcba5293d17dcda35db563a7c336ca99770b1a7b5eef"
+    },
+    {
+      "zone": "America/Los_Angeles",
+      "language": "en",
+      "name": "calendar-2026-10-25T00:30:00Z",
+      "outputSha256": "b441fc9919aa11ac741d50fe2c5b5c3da0561d8d943d43fcd3dff498f38094c9"
+    },
+    {
+      "zone": "America/Los_Angeles",
+      "language": "en",
+      "name": "calendar-2026-10-25T01:30:00Z",
+      "outputSha256": "9075ef1c31977273348be6d3c47c5fd264ef774902623483dd01189d4ee4344a"
+    },
+    {
+      "zone": "America/Los_Angeles",
+      "language": "en",
+      "name": "calendar-2026-10-25T23:30:00Z",
+      "outputSha256": "1cd140c978b665f9ed150817e7cc5483b5d6d97351103918e7c7195aa48eb18a"
+    },
+    {
+      "zone": "America/Los_Angeles",
+      "language": "en",
+      "name": "calendar-2026-12-31T23:30:00Z",
+      "outputSha256": "be7b9ba421ca855dfb84db6b69fb6d53bd3f2b8fb8a353f8bfaf6965f27e6c08"
+    }
+  ],
+  "constants": {
+    "QUICK_LOG_DEFAULT_LABEL": "Quick Log",
+    "QUICK_LOG_DEFAULT_NOTE_TITLE_PREFIX": "Nota",
+    "WEEKLY_STREAK_LOOKBACK_WEEKS": 52,
+    "WEEKLY_TARGET_DEFAULT": 3,
+    "WEEKLY_TARGET_SESSIONS_DEFAULT": 3
+  }
+}

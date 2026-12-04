@@ -774,7 +774,7 @@ export async function saveSessionData(onSuccess) {
 
             // Load diagnostics on Firestore errors
             if (error.message?.includes('Failed to fetch') || error.message?.includes('ERR_BLOCKED_BY_CLIENT')) {
-                const { loadFirebaseDiagnostics } = await import('../app.js');
+                const { loadFirebaseDiagnostics } = await import('../utils/firebase-diagnostics-loader.js');
                 loadFirebaseDiagnostics();
             }
         }
@@ -865,7 +865,7 @@ export async function saveQuickLogEntry(quickLogInput = {}, onSuccess, options =
         toast.error(t('quicklog.save_error'));
 
         if (error.message?.includes('Failed to fetch') || error.message?.includes('ERR_BLOCKED_BY_CLIENT')) {
-            const { loadFirebaseDiagnostics } = await import('../app.js');
+            const { loadFirebaseDiagnostics } = await import('../utils/firebase-diagnostics-loader.js');
             loadFirebaseDiagnostics();
         }
 

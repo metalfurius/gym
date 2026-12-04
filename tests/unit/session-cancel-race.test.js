@@ -9,6 +9,7 @@ import { expectSessionCacheFences } from '../utils/session-cache-fences.js';
 import { LocalFirstCache, localFirstCache } from '../../js/utils/local-first-cache.js';
 let user = { uid: 'A' };
 jest.unstable_mockModule('../../js/auth.js', () => ({ getCurrentUser: () => user }));
+jest.unstable_mockModule('../../js/utils/auth-state.js', () => ({ getCurrentUser: () => user }));
 const { writeSessionDocument } = await import('../../js/utils/session-store.js');
 const make = (type, handler) => {
     const q = new OfflineManager({ outbox: new DurableOutbox(new LocalFirstCache()) }); q.setActiveUser('A');

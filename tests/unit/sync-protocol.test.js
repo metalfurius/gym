@@ -6,6 +6,7 @@ import { seedSyncProtocol } from '../utils/sync-protocol-fixture.js';
 
 let user;
 jest.unstable_mockModule('../../js/auth.js', () => ({ getCurrentUser: () => user }));
+jest.unstable_mockModule('../../js/utils/auth-state.js', () => ({ getCurrentUser: () => user }));
 const { verifyAccountSyncProtocol } = await import('../../js/utils/sync-protocol.js');
 const { persistWeeklyOutcomes, normalizeWeeklyState } = await import('../../js/utils/weekly-preferences.js');
 const { writeSessionDocument, recoverSessionInvalidations } = await import('../../js/utils/session-store.js');

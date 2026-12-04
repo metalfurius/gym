@@ -2,6 +2,7 @@
 
 import { createServer } from 'node:http';
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs/promises';
 import os from 'node:os';
@@ -26,6 +27,9 @@ const UPDATE_MESSAGE_KEY = 'gym-tracker-update-message-seen';
 const RELEASE_A = 'v2.7.0';
 const RELEASE_B = 'v2.7.1';
 const RELEASE_B_VERSION = '2.7.1';
+// Optional source comparison retains the existing fixture revisions and oracles.
+const BASELINE_SHA = process.env.UPGRADE_SMOKE_BASELINE_SHA || '';
+if (BASELINE_SHA && !/^[a-f\d]{40}$/.test(BASELINE_SHA)) throw new Error('UPGRADE_SMOKE_BASELINE_SHA requires a full immutable SHA');
 const BOOTSTRAP_DELAY_MS = Number(process.env.UPGRADE_SMOKE_BOOTSTRAP_DELAY_MS || 0);
 const NEGATIVE_CASE = process.env.UPGRADE_SMOKE_NEGATIVE_CASE || '';
 const evidenceDirectory = path.resolve(process.env.UPGRADE_SMOKE_EVIDENCE_DIR ||
@@ -165,7 +169,19 @@ async function createReleases() {
     try {
         const releaseADirectory = path.join(temporaryDirectory, 'release-a');
         const releaseBDirectory = path.join(temporaryDirectory, 'release-b');
-        await copyRelease(releaseADirectory);
+        if (BASELINE_SHA) {
+            await fs.mkdir(releaseADirectory);
+            const archive = execFileSync('git', ['archive', BASELINE_SHA,
+                'assets', 'css', 'js', 'index.html', 'manifest.json', 'release.json', 'sw.js', 'scripts', 'update-version.cjs'],
+            { cwd: ROOT, maxBuffer: 30_000_000, windowsHide: true });
+            execFileSync('tar', ['-xf', '-', '-C', releaseADirectory], { input: archive, windowsHide: true });
+        } else await copyRelease(releaseADirectory);
+        const sourceInputs = { baselineSha: BASELINE_SHA || null,
+            candidateSha: execFileSync('git', ['rev-parse', 'HEAD'], { cwd: ROOT, encoding: 'utf8' }).trim(),
+            baselineAppSha256Lf: createHash('sha256').update((await fs.readFile(path.join(releaseADirectory, 'js/app.js'), 'utf8')).replace(/\r\n?/g, '\n')).digest('hex'),
+            candidateAppSha256Lf: createHash('sha256').update((await fs.readFile(path.join(ROOT, 'js/app.js'), 'utf8')).replace(/\r\n?/g, '\n')).digest('hex'),
+            baselineRelease: JSON.parse(await fs.readFile(path.join(releaseADirectory, 'release.json'), 'utf8')),
+            candidateRelease: JSON.parse(await fs.readFile(path.join(ROOT, 'release.json'), 'utf8')) };
         execFileSync(process.execPath, [path.join(releaseADirectory, 'update-version.cjs'), '2.7.0'], {
             cwd: releaseADirectory,
             stdio: 'pipe',
@@ -179,7 +195,8 @@ async function createReleases() {
             timeout: 20_000,
             windowsHide: true,
         });
-        await fs.cp(releaseADirectory, releaseBDirectory, { recursive: true });
+        if (BASELINE_SHA) await copyRelease(releaseBDirectory);
+        else await fs.cp(releaseADirectory, releaseBDirectory, { recursive: true });
         execFileSync(process.execPath, [path.join(releaseBDirectory, 'update-version.cjs'), RELEASE_B_VERSION], {
             cwd: releaseBDirectory,
             stdio: 'pipe',
@@ -193,7 +210,7 @@ async function createReleases() {
             timeout: 20_000,
             windowsHide: true,
         });
-        return { temporaryDirectory, releaseADirectory, releaseBDirectory };
+        return { temporaryDirectory, releaseADirectory, releaseBDirectory, sourceInputs };
     } catch (error) {
         await removeOwnedTemp(temporaryDirectory, 'gym-pwa-upgrade-');
         throw error;
@@ -436,6 +453,8 @@ export async function runUpgradeSmoke({
     try {
         stage('build-isolated-releases');
         releases = await createReleases();
+        evidence.sourceInputs = releases.sourceInputs;
+        evidence.fixtureScope = 'Native service-worker/cache upgrade with preserved synthetic workout; fixture shell, not authenticated production UI';
         const metadataA = JSON.parse(await fs.readFile(path.join(releases.releaseADirectory, 'release.json'), 'utf8'));
         const metadataB = JSON.parse(await fs.readFile(path.join(releases.releaseBDirectory, 'release.json'), 'utf8'));
         browserProfile = await fs.mkdtemp(path.join(os.tmpdir(), 'gym-pwa-chrome-profile-'));

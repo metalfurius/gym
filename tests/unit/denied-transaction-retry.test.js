@@ -8,6 +8,7 @@ import { localFirstCache } from '../../js/utils/local-first-cache.js';
 
 let user;
 jest.unstable_mockModule('../../js/auth.js', () => ({ getCurrentUser: () => user }));
+jest.unstable_mockModule('../../js/utils/auth-state.js', () => ({ getCurrentUser: () => user }));
 const { writeSessionDocument } = await import('../../js/utils/session-store.js');
 const { createWeeklyTargetOperation, persistWeeklyTargetOperation, persistWeeklyOutcomes, normalizeWeeklyState } = await import('../../js/utils/weekly-preferences.js');
 const uid = 'denied-owner';

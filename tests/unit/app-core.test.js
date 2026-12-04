@@ -17,6 +17,7 @@ jest.unstable_mockModule('../../js/auth.js', () => ({
     getCurrentUser: jest.fn(() => createMockUser()),
     handleLogout: jest.fn(),
 }));
+jest.unstable_mockModule('../../js/utils/auth-state.js', () => ({ getCurrentUser: jest.fn(() => createMockUser()) }));
 
 jest.unstable_mockModule('../../js/ui.js', () => ({
     showView: jest.fn(),
