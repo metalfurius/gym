@@ -1,10 +1,15 @@
 # 4. Maintain dependencies and reproduce quality checks
 
-Status: partial. Browser infrastructure #107 and maintenance #109 are merged; v2.8.5 is published at
-`fd82d8080007c19426a47a17cddb3428ea6ab59d`. Superseded PRs #67/#70 are closed. Automated QA-01/02/03/04/06
-scope passes; **QA-05 is not run and remains open**. A physical iOS device and an installed Home Screen app
-are hard dependencies for final mobile evidence. [Publication and criterion record](../maintenance-evidence-2026-11-27.md).
-The starting point below describes the original v2.8.3 baseline. Use the [shared review protocol](README.md).
+Status: **partial; physical iOS criterion QA-05 deferred by the owner on December 4, 2026**.
+The owner requested: “No se puede eso, ignoralo de momento”. [Decision and resumption condition](../ios-physical-validation-deferral-2026-12-04.md).
+Automated QA-01/02/03/04/06 foundations are accepted and published through #107/#109; superseded #67/#70
+are closed. **QA-05 remains not run, not passed, and outside the current delivery scope.** Full physical-device
+acceptance is not claimed. If resumed, a physical iOS device and installed Home Screen app remain required;
+the original ordered steps and all six criteria below are unchanged.
+
+The earlier maintenance publication was v2.8.5 at `fd82d8080007c19426a47a17cddb3428ea6ab59d`; the current
+application is v2.8.10. [Original publication and criterion record](../maintenance-evidence-2026-11-27.md).
+The starting-point descriptions below refer to the original v2.8.3 plan. Use the [shared protocol](README.md).
 
 ## Starting point and boundaries
 

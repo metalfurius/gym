@@ -82,11 +82,13 @@ Planning docs:
 - Saved-workout editing remains delivered: original ID/date, typed raw/legacy/goal preservation, durable offline chains and explicit conflict/deletion handling. Its accepted actual Windows/Ubuntu 27/27 evidence is retained; no new backend run is claimed. [Editor evidence](docs/saved-workout-publication-2026-11-29.md).
 - Portable backup remains delivered in v2.8.8; restoration remains **design only**. [Backup evidence](docs/backup-publication-2026-11-29.md). Accepted v6 sync (real 60/60 on both hosts), persistent Daily Hub and their account/read contracts remain intact.
 - Objective 1's accepted retained installed-v6→v7 journey remains unchanged. [Evidence](docs/publication-v7-installed-2026-11-29.md). The module-upgrade proof uses actual Git source revisions with a synthetic shell/labels; no authenticated production-origin installed-client or physical iOS result is claimed.
-- Maintenance and Linux/Windows browser foundations are published. **Actual Safari/Home Screen PWA acceptance remains open.**
+- Maintenance and Linux/Windows browser foundations are published. **Physical iOS validation is deferred at the owner’s request**, not run or approved. [Decision](docs/ios-physical-validation-deferral-2026-12-04.md).
 
-### Next Priority
+### Current Delivery Scope
 
-1. **P1:** complete actual Safari/Home Screen PWA acceptance on a real device. The December 4 local inventory found no connected Apple device or available inspection bridge; QA-05 remains not run.
+No active work remains in the agreed delivery scope. On December 4 the owner explicitly postponed QA-05
+(Safari/Home Screen PWA on a physical iOS device). Its original acceptance scenarios remain recorded for a
+future resumption; objective 4 stays partial with physical validation deferred.
 
 Acceptance criteria, evidence, and deferred work live in [UPGRADE-PLAN.md](UPGRADE-PLAN.md).
 Individual implementation plans and the two-judge merge gate live in [docs/roadmap/README.md](docs/roadmap/README.md).
