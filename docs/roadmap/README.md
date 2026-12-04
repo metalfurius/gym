@@ -1,6 +1,6 @@
 # Roadmap execution plans
 
-Status: execution in progress, December 4, 2026. Published main is
+Status: current delivery scope complete; physical iOS validation owner-deferred, December 4, 2026. Published runtime source is
 `14770d04d37ff2b31da4879e6ec2b599ec986172` / **v2.8.10**. Objectives **1, 2, 3, 5, 6 and 7 are accepted and published**
 after two independent GPT-6.1-Sol xhigh approvals of each identical final source SHA.
 [Module source approvals, parity and actual publication](../module-boundaries-publication-2026-12-04.md).
@@ -8,8 +8,9 @@ after two independent GPT-6.1-Sol xhigh approvals of each identical final source
 [Retained backup acceptance](../backup-publication-2026-11-29.md).
 [Retained v6 → v7 installed journey and P0 closure](../publication-v7-installed-2026-11-29.md) was accepted through PR #112; the old v5 loss and earlier failed attempts remain failed.
 
-Objective **4 is the only remaining open objective: actual Safari/Home Screen PWA evidence**.
-The December 4 local inventory found no connected Apple device or available inspection bridge; QA-05 remains not run.
+Objective **4 remains partial, with physical Safari/Home Screen PWA criterion QA-05 explicitly deferred by the
+owner on December 4**. It is not run or approved and is outside the current delivery scope; no active work
+remains in that scope. [Decision and resumption condition](../ios-physical-validation-deferral-2026-12-04.md).
 The old unaccepted module branch was not merged wholesale; its useful delta was renewed on accepted v9 and
 approved/published as the exact source linked above.
 [UPGRADE-PLAN.md](../../UPGRADE-PLAN.md) owns active priority. Original criterion IDs and seven individual plans
@@ -20,7 +21,7 @@ remain stable. Their v2.8.3 starting-point descriptions and old local results ar
 | Done | [Production delivery](01-production-delivery.md)           | Actual v7 deployment/purge/two sweeps and retained v6 → v7 journey     | Successful real purge, repeated canonical coherence, preserved workout through update/offline/reconnect         |
 | Done | [History, progress and sync](02-history-progress-sync.md) | Accepted/published v2.8.6 | Both same-SHA final reviews, actual Windows/Ubuntu 60/60, identical merged tree and verified publication |
 | Done | [Read-optimized Daily Hub](03-read-optimized-daily-hub.md) | Accepted/published v2.8.7 | Both exact-head approvals, AFFA comparison 5 → 2 cycles, persistent snapshot, zero fresh-cache session reads |
-| 4     | [Maintenance and quality](04-maintenance-quality.md)       | Published #107/#109 foundations; actual iOS device     | Compatible maintenance, reproducible browser CI, observed Safari and installed iOS PWA results                  |
+| Deferred | [Maintenance and quality](04-maintenance-quality.md) | Published #107/#109 foundations; QA-05 owner-deferred | Original physical Safari/Home Screen PWA evidence remains required if resumed; not run or approved. |
 | Done | [Portable backup](05-portable-backup.md)                   | Objective 2 account/completeness rules                 | Accepted/published v2.8.8; exact typed export, honest local-only files and reviewed restore design                               |
 | Done | [Saved-workout editing](06-saved-workout-editing.md) | Accepted/published v2.8.9 on objectives 2/3/5 contracts | Both exact-head approvals, actual two-host 27/27, raw/ID/date preservation and verified publication |
 | Done | [Module boundaries](07-module-boundaries.md) | Accepted/published v2.8.10 preserving objectives 2/3/5/6 | Both exact-head approvals, 228 pure/11 typed/40 read phases, native offline update and verified publication |
@@ -85,6 +86,11 @@ be reviewed as such. Existing dated files under `Validation Evidence/` remain hi
    and README. Remove an objective from the active queue only after all its completion criteria are met and both
    judges have reviewed the complete evidence. A release check, deploy success and user-observed update are separate results.
 
+Owner scope exception, December 4: QA-05 is explicitly postponed rather than accepted. It may leave the
+active queue under the [recorded owner decision](../ios-physical-validation-deferral-2026-12-04.md), with its
+original criteria and not-run status retained. This does not close objective 4 in full or waive another gate;
+the two-judge merge protocol still applies to this documentary scope change.
+
 Main-only production workflow changes have a real verification dependency: a narrowly declared **prerequisite**
 implementation PR may receive both judges' approval and merge before that new workflow can run on `main`.
 Its scope and pending live criteria must be explicit. This is permission to merge that prerequisite, **not** to
@@ -96,7 +102,7 @@ device never becomes a passing manual test.
 
 - Cloudflare: a new zone-scoped account token is verified, the production secret is updated, and the real
   workflow repaired rule order, purged 64 URLs and passed two canonical sweeps on v2.8.4 and v2.8.5. Credentials are absent
-  from the evidence. The later actual v6 → v7 installed journey and PR #112 close objective 1. Objective 4 physical iOS evidence remains open.
+  from the evidence. The later actual v6 → v7 installed journey and PR #112 close objective 1. Objective 4 physical iOS evidence remains not run and owner-deferred.
 - Real devices/accounts: retain or obtain a designated test account, two independent devices for sync evidence,
   a previously installed client for production upgrades, and an actual iOS device for Safari/Home Screen PWA
   evidence. Record unavailable access as a dependency and keep the corresponding criteria open.

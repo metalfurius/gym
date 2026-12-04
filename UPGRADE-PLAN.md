@@ -29,7 +29,7 @@ Port useful changes onto current `main` and validate them against the newer rele
 - Four pure cores and two application managers preserve the 19-export facade, current ownership, conflict/receipt, queue and completeness contracts. All five full read scenarios / 40 phases equal accepted v9, with zero extra fresh-cache reads; no billing claim.
 - The 100-asset PWA graph includes all seven new modules. The native immutable-source update preserves a synthetic workout and offline restart; its fixture shell/labels remain explicit, with separate actual-app Hub offline loading. No authenticated production-origin installed-client or physical iOS claim.
 - Production purged **103 URLs in five batches** and passed **two 103-response canonical sweeps**; 202 non-HTML response hashes match Git. Nine checkpoints bind one successful Pages deployment and all nine original main workflows succeeded.
-- **Only objective 4 remains open:** actual Safari and Home Screen PWA evidence. The December 4 local inventory found no connected Apple device or available inspection bridge; QA-05 remains not run.
+- **Objective 4 is partial with QA-05 deferred by the owner on December 4.** Physical Safari/Home Screen PWA validation remains not run, and its criteria are unchanged. It is outside the current delivery scope. [Decision and resumption condition](docs/ios-physical-validation-deferral-2026-12-04.md).
 
 [Module sources, both reviews, criterion results, publication and limitations](docs/module-boundaries-publication-2026-12-04.md).
 
@@ -99,11 +99,12 @@ Implementation plans and criterion IDs for all seven original objectives are in
 close an objective whose required operational/device evidence is still outstanding.
 
 Production, sync, Daily Hub, backup, saved-workout editing and module boundaries are complete.
-P1's physical-device gate is the only remaining active objective. No delivery dates are committed.
+No active work remains in the agreed delivery scope. The owner explicitly deferred the physical iOS criterion
+on December 4; it stays unexecuted and is retained for a future resumption. No delivery dates are committed.
 
 | Order | Priority | Improvement | State | Completion condition |
 | --- | --- | --- | --- | --- |
-| 4 | P1 | Maintain dependencies and reproducible quality checks | Published foundations; actual iOS evidence open | Actual Safari and Home Screen PWA offline/preservation/update scenarios pass. |
+| 4 | Deferred by owner | Maintain dependencies and reproducible quality checks | Published automated foundations; physical iOS QA-05 not run and postponed | If resumed, execute the original actual Safari/Home Screen PWA scenarios. |
 
 ### 1. Reliable Production Cache Delivery — Delivered
 
@@ -141,8 +142,9 @@ normal/delayed Chromium upgrade, app/offline checks and actual rules emulator al
 Formatting remains advisory and `merge-ready` is not a delivered command. Eighteen moderate audit findings
 remain documented; zero high/critical were reported in the application tooling audit.
 
-Still required: actual mobile Safari and Home Screen PWA scenarios, including offline cold start, preserved
-workout and old-installed-to-new update. No physical iOS result has been observed. See the
+Deferred by the owner on December 4: actual mobile Safari and Home Screen PWA scenarios, including offline
+cold start, preserved workout and old-installed-to-new update. These remain required if physical validation is
+resumed; no physical iOS result has been observed. See the
 [criterion-by-criterion record](docs/maintenance-evidence-2026-11-27.md). Keep coverage at or above 70%.
 
 ### 5. Portable Workout-History Backup — Delivered
@@ -157,7 +159,7 @@ implementation remains future separately reviewed work. Existing routine import 
 
 Accepted and published in v2.8.9 through [PR #115](https://github.com/metalfurius/gym/pull/115), after both independent exact-head approvals and actual Windows/Ubuntu27/27. Labels, notes, loads, whole reps and measured durations can be corrected without changing the saved ID/date/routine or rewriting unknown fields and goals. Durable chains, explicit concurrent/deleted conflict review and all dependent views passed the accepted criteria.
 
-[Source, typed raw/receipt proofs, independent verdicts and actual publication](docs/saved-workout-publication-2026-11-29.md). Historical failed candidates remain failed; actual PNGs are not used as visual proof. The physical iOS criterion belongs to objective4 and stays open.
+[Source, typed raw/receipt proofs, independent verdicts and actual publication](docs/saved-workout-publication-2026-11-29.md). Historical failed candidates remain failed; actual PNGs are not used as visual proof. The physical iOS criterion belongs to objective 4 and is owner-deferred, not run or approved.
 
 ### 7. Smaller Modules — Delivered
 
@@ -176,7 +178,7 @@ parity, native update/Hub evidence, failed initial diagnostics and the actual pr
   statistics, previous-workout suggestions, accessible chart alternatives, and the recent numeric/target fixes.
   Their follow-ups belong to the specific items above.
 - **Reclassified:** Linux/Windows Chromium/Firefox browser CI is delivered. Physical mobile coverage remains
-  open. PWA update, public cache delivery and the retained v6 → v7 installed-client journey have passing evidence; the separate physical iOS gate remains open.
+  open. PWA update, public cache delivery and the retained v6 → v7 installed-client journey have passing evidence; the separate physical iOS gate remains unexecuted and owner-deferred.
 - **Deferred:** optional personal challenges until the core flow is reliable and a concrete user need is defined.
   Social sharing, leaderboards, and competitive mechanics have no implementation commitment.
 - **Deferred:** nutrition and broader body-composition/goal schemas. Reconsider only with a concrete use case,
