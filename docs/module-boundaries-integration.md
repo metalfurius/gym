@@ -1,5 +1,12 @@
 # Application responsibility extraction
 
+**Subsequent accepted publication:** objective 7 is accepted and published as v2.8.10 through PR #119.
+[Both exact-source approvals, completed criteria, final evidence and actual deployment](module-boundaries-publication-2026-12-04.md).
+
+The implementation note below is retained as its **pre-review historical checkpoint**. Its candidate/pending
+statements describe when it was authored; they are not the current publication status. Initial failures and
+synthetic/live limits remain unchanged.
+
 Status: current implementation renewal, December 4, 2026; not accepted or published. Immutable accepted baseline:
 `6f927ce3e58e4617ac613aefa857688dae439a17` / v2.8.9. The original seven plans and MOD-01 through MOD-06 remain
 unchanged in [plan 7](roadmap/07-module-boundaries.md). The previous local objective-7 candidate

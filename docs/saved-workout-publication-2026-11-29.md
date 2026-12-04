@@ -1,6 +1,6 @@
 # Saved-workout editing acceptance and v2.8.9 publication
 
-Published November 29, 2026 UTC; publication evidence independently reconciled December 4. **Objective 6 is accepted and published.** Objective 4 physical iOS and objective 7 module boundaries remain open.
+Published November 29, 2026 UTC; publication evidence independently reconciled December 4. **Objective 6 is accepted and published.** This record captures its PR #118 closure. Objective 7 was subsequently [accepted and published as v2.8.10](module-boundaries-publication-2026-12-04.md); objective 4 physical iOS remains open.
 
 ## Reviewed source and normal merge
 

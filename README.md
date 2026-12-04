@@ -76,17 +76,17 @@ Planning docs:
 
 ### Published Baseline (reviewed December 4, 2026)
 
-- Published version: **2.8.9**, released November 29 through protected [PR #115](https://github.com/metalfurius/gym/pull/115), after two independent GPT-6.1-Sol xhigh approvals of the identical final source. **1,711 tests / 117 suites / 85.86% statements**, all 19 local groups, 16 required hosted checks and CodeQL passed.
-- Saved-workout editing is delivered: same ID/date, typed raw/legacy/goal preservation, durable offline chains, explicit conflict/deletion review and ES/EN keyboard validation. Both actual Windows/Ubuntu clients passed **27/27 phases**, with clean teardown. [Acceptance, publication and evidence limits](docs/saved-workout-publication-2026-11-29.md).
-- Actual v9 delivery purged **96 URLs in four batches** and passed **two 96-response canonical sweeps**, with 188 non-HTML hashes independently matched to Git. All nine main workflows succeeded. Current five-fixture/40-phase reads equal accepted v8; no billing claim.
-- Portable backup remains delivered in v2.8.8; restoration remains **design only**. [Backup evidence](docs/backup-publication-2026-11-29.md). Accepted v6 sync (real 60/60 on both hosts), persistent Daily Hub and their account/read contracts remain prerequisites.
-- Objective 1's accepted retained installed-v6→v7 update/offline/reconnect journey remains unchanged. [Evidence](docs/publication-v7-installed-2026-11-29.md). No separate installed-v8→v9 journey is claimed.
-- Maintenance and Linux/Windows browser foundations are published. **Actual Safari/Home Screen PWA acceptance remains open**; the module refactor is the next independent implementation.
+- Published version: **2.8.10**, released December 4 through protected [PR #119](https://github.com/metalfurius/gym/pull/119), after two independent GPT-6.1-Sol xhigh approvals of the identical final source. **1,723 tests / 120 suites / 85.98% statements**, all 20 local groups, 16 required hosted checks and CodeQL passed.
+- Objective 7 is delivered: explicit Quick Log/weekly/Hub calculation and application boundaries preserve behavior, wire/queue contracts and read ceilings. Seven new modules install in the 100-asset PWA graph. [Acceptance, publication and evidence limits](docs/module-boundaries-publication-2026-12-04.md).
+- Actual v10 delivery purged **103 URLs in five batches** and passed **two 103-response canonical sweeps**, with 202 non-HTML hashes independently matched to Git. All nine main workflows succeeded. Five complete read scenarios / 40 phases equal accepted v9; no billing claim.
+- Saved-workout editing remains delivered: original ID/date, typed raw/legacy/goal preservation, durable offline chains and explicit conflict/deletion handling. Its accepted actual Windows/Ubuntu 27/27 evidence is retained; no new backend run is claimed. [Editor evidence](docs/saved-workout-publication-2026-11-29.md).
+- Portable backup remains delivered in v2.8.8; restoration remains **design only**. [Backup evidence](docs/backup-publication-2026-11-29.md). Accepted v6 sync (real 60/60 on both hosts), persistent Daily Hub and their account/read contracts remain intact.
+- Objective 1's accepted retained installed-v6→v7 journey remains unchanged. [Evidence](docs/publication-v7-installed-2026-11-29.md). The module-upgrade proof uses actual Git source revisions with a synthetic shell/labels; no authenticated production-origin installed-client or physical iOS result is claimed.
+- Maintenance and Linux/Windows browser foundations are published. **Actual Safari/Home Screen PWA acceptance remains open.**
 
-### Next Priorities
+### Next Priority
 
-1. **P1:** complete actual Safari/Home Screen PWA acceptance when a real device is available.
-2. **P2:** integrate and publish the module-boundary refactor on accepted v2.8.9, retaining behavior, wire/queue contracts and read ceilings; proceed independently while device access is unavailable.
+1. **P1:** complete actual Safari/Home Screen PWA acceptance on a real device. The December 4 local inventory found no connected Apple device or available inspection bridge; QA-05 remains not run.
 
 Acceptance criteria, evidence, and deferred work live in [UPGRADE-PLAN.md](UPGRADE-PLAN.md).
 Individual implementation plans and the two-judge merge gate live in [docs/roadmap/README.md](docs/roadmap/README.md).
