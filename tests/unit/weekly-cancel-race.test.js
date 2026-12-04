@@ -8,6 +8,7 @@ import { OfflineManager } from '../../js/utils/offline-manager.js';
 import { DurableOutbox } from '../../js/utils/durable-outbox.js';
 import { LocalFirstCache } from '../../js/utils/local-first-cache.js';
 jest.unstable_mockModule('../../js/auth.js', () => ({ getCurrentUser: () => ({ uid: 'A' }) }));
+jest.unstable_mockModule('../../js/utils/auth-state.js', () => ({ getCurrentUser: () => ({ uid: 'A' }) }));
 const { createWeeklyTargetOperation, persistWeeklyTargetOperation, normalizeWeeklyState, persistWeeklyOutcomes } = await import('../../js/utils/weekly-preferences.js');
 const path = 'users/A/app_data/user_preferences', week = '2026-11-23';
 const state = () => normalizeWeeklyState(__firestoreState.documents.get(path) || {});

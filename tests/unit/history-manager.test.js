@@ -41,6 +41,7 @@ jest.unstable_mockModule('../../js/firebase-config.js', () => ({
 jest.unstable_mockModule('../../js/auth.js', () => ({
     getCurrentUser: mockGetCurrentUser
 }));
+jest.unstable_mockModule('../../js/utils/auth-state.js', () => ({ getCurrentUser: mockGetCurrentUser }));
 
 jest.unstable_mockModule('../../js/ui.js', () => ({
     historyElements,

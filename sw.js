@@ -1,5 +1,5 @@
 // This value is rewritten by update-version.cjs and is part of the release contract.
-const RELEASE_REVISION = 'v2.8.9';
+const RELEASE_REVISION = 'v2.8.10';
 const CACHE_NAME = `gym-tracker-${RELEASE_REVISION}`;
 const RELEASE_METADATA_PATHS = new Set(['manifest.json', 'release.json']);
 const OPTIONAL_ASSET_TIMEOUT_MS = 5_000;
@@ -83,6 +83,13 @@ const urlsToCache = [
     './js/utils/saved-workout-service.js',
     './js/utils/saved-workout-overlays.js',
     './js/utils/quick-log.js',
+    './js/utils/quick-log-capture.js',
+    './js/utils/weekly-consistency.js',
+    './js/utils/daily-hub-state.js',
+    './js/utils/session-calculation-inputs.js',
+    './js/utils/firebase-diagnostics-loader.js',
+    './js/modules/daily-hub-manager.js',
+    './js/modules/weekly-preferences-manager.js',
     './js/utils/daily-hub-snapshot.js',
     './js/utils/session-variant-overrides.js',
     './js/modules/scroll-to-top.js',

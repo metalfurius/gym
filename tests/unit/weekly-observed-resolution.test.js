@@ -9,6 +9,7 @@ import { LocalFirstCache } from '../../js/utils/local-first-cache.js';
 
 let user = { uid: 'A' };
 jest.unstable_mockModule('../../js/auth.js', () => ({ getCurrentUser: () => user }));
+jest.unstable_mockModule('../../js/utils/auth-state.js', () => ({ getCurrentUser: () => user }));
 const { createWeeklyTargetOperation, persistWeeklyTargetOperation, normalizeWeeklyState } = await import('../../js/utils/weekly-preferences.js');
 const week = '2026-11-16', path = 'users/A/app_data/user_preferences';
 const state = () => normalizeWeeklyState(__firestoreState.documents.get(path) || {});

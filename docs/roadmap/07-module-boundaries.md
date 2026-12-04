@@ -1,8 +1,12 @@
 # 7. Separate application responsibilities
 
-Status: planned refactor. Baseline: v2.8.3 / `d4c6d0d`, to be rebased on the completed behavior from preceding
-objectives. Depends on objective 2 contracts and objective 3's measured read budget. Preserve export/editor behavior
-from objectives 5/6. Use the [shared checks and review protocol](README.md).
+Status: implementation renewal in progress, December 4, 2026. Current accepted baseline:
+`6f927ce3e58e4617ac613aefa857688dae439a17` / published **v2.8.9** (including the objective-6 documentary closure).
+The v2.8.3 / `d4c6d0d` starting point was the original planning baseline. The older local objective-7 branch is
+unaccepted and unpublished; only its feature delta is being integrated onto current main. Preserve objectives
+2/3 ownership/read contracts and all accepted backup/editor behavior from 5/6. Use the
+[shared checks and review protocol](README.md) and [current integration record](../module-boundaries-integration.md).
+The six completion criteria below are unchanged. No objective completion or judge approval is claimed.
 
 ## Scope and boundaries
 

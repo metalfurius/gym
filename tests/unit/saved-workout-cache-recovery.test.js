@@ -5,6 +5,7 @@ import { localFirstCache } from '../../js/utils/local-first-cache.js';
 import { __firestoreState } from '../mocks/firebase-state.js';
 
 jest.unstable_mockModule('../../js/auth.js', () => ({ getCurrentUser }));
+jest.unstable_mockModule('../../js/utils/auth-state.js', () => ({ getCurrentUser }));
 const { recoverSessionInvalidations } = await import('../../js/utils/session-store.js');
 
 const first = { sessionId: 'same-session', kind: 'edit', operationId: 'edit-unknown-first-operation' };

@@ -1,5 +1,5 @@
 import { runTransaction, getDocFromServer } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js';
-import { getCurrentUser } from '../auth.js';
+import { getCurrentUser } from './auth-state.js';
 import { captureAccountScope, isAccountScopeCurrent } from './account-scope.js';
 import { firebaseUsageTracker } from './firebase-usage-tracker.js';
 import { isSyncProtocolPolicy, syncProtocolGlobalRef, syncProtocolUserRef } from './sync-protocol-contract.js';

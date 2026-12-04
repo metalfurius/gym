@@ -12,6 +12,7 @@ import { firebaseUsageTracker } from '../../js/utils/firebase-usage-tracker.js';
 
 let user = { uid: 'A' };
 jest.unstable_mockModule('../../js/auth.js', () => ({ getCurrentUser: () => user }));
+jest.unstable_mockModule('../../js/utils/auth-state.js', () => ({ getCurrentUser: () => user }));
 const { writeSessionDocument, recoverSessionInvalidations } = await import('../../js/utils/session-store.js');
 const denied = () => Object.assign(new Error('Missing or insufficient permissions'), { code: 'permission-denied' });
 const counter = () => __firestoreState.documents.get('users/A/app_data/session_revision').revision;

@@ -4,7 +4,7 @@
  */
 
 import { db, firebaseProjectId } from './firebase-config.js';
-import { collection, addDoc, Timestamp, query, orderBy, where, limit, getDoc, getDocs, doc, setDoc, deleteDoc, writeBatch } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js';
+import { collection, addDoc, Timestamp, query, orderBy, getDocs, doc, setDoc, deleteDoc, writeBatch } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js';
 import { getCurrentUser, handleLogout } from './auth.js';
 import {
     showView, formatDate, populateDaySelector,
@@ -37,15 +37,8 @@ import { exerciseCache } from './exercise-cache.js';
 import { logger } from './utils/logger.js';
 import { beginAccountSession, captureAccountScope, isAccountScopeCurrent, getAccountOwnerId } from './utils/account-scope.js';
 import { calendarNow } from './utils/calendar-clock.js';
-import { sessionRevisionRef, recoverSessionInvalidations } from './utils/session-store.js';
+import { recoverSessionInvalidations } from './utils/session-store.js';
 import { registerSessionMutationInvalidator } from './utils/session-mutations.js';
-import { verifyAccountSyncProtocol } from './utils/sync-protocol.js';
-import { DailyHubSnapshotCache, DAILY_HUB_SESSION_LIMIT } from './utils/daily-hub-snapshot.js';
-import {
-    normalizeWeeklyTargets as normalizeWeeklyTargetsByWeekState,
-    normalizeWeeklyState, createWeeklyTargetOperation, applyOptimisticWeeklyTarget,
-    persistWeeklyTargetOperation, persistWeeklyOutcomes, resolveWeeklyTargetForWeek,
-} from './utils/weekly-preferences.js';
 import { toast } from './utils/notifications.js';
 import { offlineManager } from './utils/offline-manager.js';
 import { addViewListener, cleanupViewListeners } from './utils/event-manager.js';
@@ -62,17 +55,14 @@ import {
     pendingRoutineImportJson,
 } from './utils/routine-import.js';
 import {
-    buildWeeklyConsistencyTimeline,
-    computeDailyHubState,
-    getWeekKeyForDate,
     normalizeWeeklyTargetDays,
-    normalizeWeeklyTargetSessions,
-    WEEKLY_STREAK_LOOKBACK_WEEKS,
     WEEKLY_TARGET_DEFAULT,
     toDatetimeLocalValue
 } from './utils/quick-log.js';
 import { initScrollToTop } from './modules/scroll-to-top.js';
 import { initSettings } from './modules/settings.js';
+import { createWeeklyPreferencesManager } from './modules/weekly-preferences-manager.js';
+import { createDailyHubManager } from './modules/daily-hub-manager.js';
 import { initBackupApplication } from './modules/backup-application.js';
 import { initSavedWorkoutApplication } from './modules/saved-workout-application.js';
 import { applySavedWorkoutOverlays, hasSavedWorkoutEdits } from './utils/saved-workout-overlays.js';
@@ -96,18 +86,8 @@ import {
     invalidateHistoryCache
 } from './modules/history-manager.js';
 
-// Conditional loading of firebase diagnostics
-let diagnosticsLoaded = false;
-export async function loadFirebaseDiagnostics() {
-    if (diagnosticsLoaded) return;
-    try {
-        await import('./firebase-diagnostics.js');
-        diagnosticsLoaded = true;
-        logger.info('Firebase diagnostics loaded due to connection issues');
-    } catch (error) {
-        logger.warn('Could not load firebase diagnostics:', error);
-    }
-}
+import { loadFirebaseDiagnostics } from './utils/firebase-diagnostics-loader.js';
+export { loadFirebaseDiagnostics };
 
 // Initialize theme manager
 let themeManager = null;
@@ -127,9 +107,6 @@ const routineImportUi = {
     statusKind: '',
 };
 const ROUTINES_CACHE_TTL_MS = 10 * 60 * 1000;
-const USER_PREFERENCES_CACHE_TTL_MS = 10 * 60 * 1000;
-const dailyHubSnapshotCache = new DailyHubSnapshotCache({ getOwnerId: getAccountOwnerId,
-    captureScope: captureAccountScope, isScopeCurrent: isAccountScopeCurrent, clock: calendarNow });
 function withRoutineBackupMutation(userId, operation) {
     const scope = captureAccountScope(userId, { mutations: false });
     return localFirstCache.withBackupMutation(userId, () => {
@@ -137,19 +114,29 @@ function withRoutineBackupMutation(userId, operation) {
         return operation();
     });
 }
-let weeklyTargetDays = WEEKLY_TARGET_DEFAULT;
-let weeklyTargetsByWeek = {};
-let weeklyOutcomesByWeek = {};
-let weeklyTargetCacheUserId = null;
-let weeklyTargetLastFetchTimestamp = 0;
-let weeklyPreferenceState = {};
-let weeklyPreferenceRequestId = 0;
-let dailyHubRequestId = 0;
-
-registerSessionMutationInvalidator(({ userId }) => {
-    dailyHubSnapshotCache.invalidate(userId, { durable: false });
-    if (getCurrentUser()?.uid === userId) ++dailyHubRequestId;
+const weeklyPreferencesManager = createWeeklyPreferencesManager({
+    db, getUser: getCurrentUser, captureScope: captureAccountScope, isScopeCurrent: isAccountScopeCurrent,
+    cache: localFirstCache, queue: offlineManager, calendarNow, elapsedNow: () => Date.now(),
+    trackRead: (count, label) => firebaseUsageTracker.trackRead(count, label), logger, toast, t,
+    renderControl: applyWeeklyTargetControlValue, renderConflicts: renderWeeklyConflictNotice,
+    showSaving: showLoading, hideSaving: hideLoading, hasPendingEdits: hasSavedWorkoutEdits,
+    refreshDailyHub: (...args) => dailyHubManager.refresh(...args),
+    invalidateDailyHub: () => dailyHubManager.invalidateRequest(),
 });
+const dailyHubManager = createDailyHubManager({
+    db, getUser: getCurrentUser, getOwnerId: getAccountOwnerId,
+    captureScope: captureAccountScope, isScopeCurrent: isAccountScopeCurrent,
+    calendarNow, elapsedNow: () => Date.now(), cache: localFirstCache, queue: offlineManager, logger,
+    trackRead: (count, label) => firebaseUsageTracker.trackRead(count, label),
+    getHistorySessions: getSessionsCache, getRoutines: () => currentUserRoutines,
+    getSelectedRoutineId: () => dashboardElements.daySelect?.value || '',
+    weeklyPreferences: weeklyPreferencesManager, applySavedWorkoutOverlays,
+    canRender: () => !!dashboardElements.dailyHubMonthCount,
+    render: renderDailyHubResult, renderState: applyDailyHubState, renderSyncState: applyDailyHubSyncState,
+    renderCompleteness: applyDailyHubCompleteness,
+});
+
+registerSessionMutationInvalidator(({ userId }) => dailyHubManager.invalidateSession(userId));
 
 function getWeeklyTargetSelectElement() {
     return document.getElementById('weekly-target-days-select');
@@ -159,224 +146,16 @@ function getWeeklyTargetSaveButtonElement() {
     return document.getElementById('weekly-target-save-btn');
 }
 
-function getUserPreferencesDocRef(userId) {
-    return doc(db, 'users', userId, 'app_data', 'user_preferences');
-}
-
-function getUserPreferencesCacheKey(userId) {
-    return `user-preferences:${userId}`;
-}
-
-function weeklyState() {
-    return { ...weeklyPreferenceState, weeklyTargetDays, weeklyTargetSessions: weeklyTargetDays,
-        weeklyTargetsByWeek, weeklyOutcomesByWeek };
-}
-
-function applyWeeklyTargetState(state = {}) {
-    const normalized = normalizeWeeklyState(state);
-    weeklyPreferenceState = normalized;
-    weeklyTargetsByWeek = normalized.weeklyTargetsByWeek;
-    weeklyOutcomesByWeek = normalized.weeklyOutcomesByWeek;
-    weeklyTargetDays = resolveWeeklyTargetForWeek(normalized, getCurrentWeekKey(calendarNow()));
-    weeklyTargetLastFetchTimestamp = Date.now();
-    applyWeeklyTargetControlValue(weeklyTargetDays);
-    updateWeeklyConflictNotice();
-}
-
-function updateWeeklyConflictNotice() {
+function renderWeeklyConflictNotice(count) {
     const status = document.getElementById('weekly-target-conflict-status');
     if (!status) return;
-    const count = offlineManager.getConflictCount?.() || 0;
     status.textContent = count ? t('settings.weekly_goal_conflict') : '';
     status.classList.toggle('hidden', count === 0);
-}
-
-function overlayQueuedWeeklyTargets(state, excludeOperationId = null) {
-    let next = state;
-    for (const entry of offlineManager.getOrderedPendingOperations()) {
-        const payload = entry.descriptor?.payload;
-        if (!['conflict', 'blocked', 'quarantined', 'unowned'].includes(entry.status) && entry.descriptor?.type === 'preferences.saveWeeklyTarget'
-            && payload?.userId === getCurrentUser()?.uid && payload.weekKey && payload.weekRecord
-            && payload.operationId !== excludeOperationId
-            && (next.weeklyTargetsByWeek?.[payload.weekKey]?.revision || 0) <= (payload.baseRevision ?? -1)) {
-            next = applyOptimisticWeeklyTarget(payload, next);
-        }
-    }
-    return next;
 }
 
 function applyWeeklyTargetControlValue(value) {
     const element = getWeeklyTargetSelectElement();
     if (element) element.value = `${normalizeWeeklyTargetDays(value, WEEKLY_TARGET_DEFAULT)}`;
-}
-
-function getCurrentWeekKey(now = calendarNow()) { return getWeekKeyForDate(now); }
-
-async function cacheWeeklyTargetState(userId, state = {}, updatedAtIso = state.updatedAtIso, ifCurrent = null) {
-    await localFirstCache.set(getUserPreferencesCacheKey(userId), {
-        ...normalizeWeeklyState(state), ownerId: userId,
-        ...(updatedAtIso ? { updatedAtIso } : {}),
-    }, { metadata: { source: 'preferences', ownerId: userId }, ...(ifCurrent ? { ifCurrent } : {}) });
-}
-
-async function readWeeklyTargetStateFromCache(userId) {
-    try {
-        const entry = await localFirstCache.getEntry(getUserPreferencesCacheKey(userId));
-        const value = entry?.value;
-        if (!value || (value.ownerId && value.ownerId !== userId)) return null;
-        return normalizeWeeklyState(value);
-    } catch (error) {
-        logger.warn('Could not read cached weekly target:', error);
-        return null;
-    }
-}
-
-async function persistWeeklyTargetPreference(userId, payload) {
-    const scope = captureAccountScope(userId, { mutations: false });
-    const isCurrent = () => isAccountScopeCurrent(scope, getCurrentUser()?.uid);
-    try {
-        const result = await persistWeeklyTargetOperation(db, payload);
-        try {
-            if (isCurrent() && (result.state.preferencesRevision || 0) >= (weeklyPreferenceState.preferencesRevision || 0)) {
-                const next = overlayQueuedWeeklyTargets(result.state, payload.operationId);
-                applyWeeklyTargetState(next); weeklyTargetCacheUserId = userId;
-                await cacheWeeklyTargetState(userId, next, next.updatedAtIso, isCurrent);
-            }
-        } catch (error) { logger.warn('Weekly target accepted; presentation refresh deferred:', error); }
-        return result;
-    } catch (error) {
-        if (error.code === 'sync/conflict' && isCurrent()) {
-            if ((error.result.state.preferencesRevision || 0) >= (weeklyPreferenceState.preferencesRevision || 0)) {
-                try { await cacheWeeklyTargetState(userId, error.result.state, error.result.state.updatedAtIso, isCurrent); }
-                catch (cacheError) { logger.warn('Could not cache acknowledged conflict state:', cacheError); }
-                if (isCurrent()) { applyWeeklyTargetState(error.result.state); weeklyTargetCacheUserId = userId; }
-            }
-            toast.warning(t('settings.weekly_goal_conflict'));
-        }
-        throw error;
-    }
-}
-
-async function fetchWeeklyTargetPreference(user, options = {}) {
-    const request = ++weeklyPreferenceRequestId;
-    if (!user) {
-        applyWeeklyTargetState({}); weeklyTargetCacheUserId = null; weeklyTargetLastFetchTimestamp = 0;
-        return weeklyTargetDays;
-    }
-    const scope = captureAccountScope(user.uid);
-    const isCurrent = () => request === weeklyPreferenceRequestId && isAccountScopeCurrent(scope, getCurrentUser()?.uid);
-    if (!isCurrent()) return WEEKLY_TARGET_DEFAULT;
-    if (weeklyTargetCacheUserId !== user.uid) {
-        applyWeeklyTargetState({}); weeklyTargetCacheUserId = user.uid; weeklyTargetLastFetchTimestamp = 0;
-    }
-    try { await offlineManager.restorePersistedQueue?.(); }
-    catch (error) {
-        if (isCurrent()) logger.warn('Could not verify queued weekly targets:', error);
-        return weeklyTargetDays;
-    }
-    if (!isCurrent()) return WEEKLY_TARGET_DEFAULT;
-    if (!options.forceRefresh && weeklyTargetLastFetchTimestamp > 0
-        && Date.now() - weeklyTargetLastFetchTimestamp <= USER_PREFERENCES_CACHE_TTL_MS) {
-        const fetchedAt = weeklyTargetLastFetchTimestamp;
-        applyWeeklyTargetState(overlayQueuedWeeklyTargets(weeklyState()));
-        weeklyTargetLastFetchTimestamp = fetchedAt;
-        return weeklyTargetDays;
-    }
-    const cached = await readWeeklyTargetStateFromCache(user.uid);
-    if (!isCurrent()) return WEEKLY_TARGET_DEFAULT;
-    if (!offlineManager.checkOnline()) {
-        applyWeeklyTargetState(overlayQueuedWeeklyTargets(cached || weeklyState()));
-        return weeklyTargetDays;
-    }
-    try {
-        const snapshot = await getDoc(getUserPreferencesDocRef(user.uid));
-        if (!isCurrent()) return WEEKLY_TARGET_DEFAULT;
-        firebaseUsageTracker.trackRead(snapshot.exists() ? 1 : 0, 'preferences.weeklyTarget.read');
-        let next = normalizeWeeklyState(snapshot.exists() ? snapshot.data() : {});
-        await offlineManager.restorePersistedQueue?.();
-        if (!isCurrent()) return WEEKLY_TARGET_DEFAULT;
-        next = overlayQueuedWeeklyTargets(next);
-        if (isCurrent()) applyWeeklyTargetState(next);
-        try { await cacheWeeklyTargetState(user.uid, next, next.updatedAtIso, isCurrent); }
-        catch (error) { logger.warn('Weekly target loaded; advisory cache refresh deferred:', error); }
-    } catch (error) {
-        if (!isCurrent()) return WEEKLY_TARGET_DEFAULT;
-        logger.warn('Could not load weekly target preference:', error);
-        if (cached) applyWeeklyTargetState(overlayQueuedWeeklyTargets(cached));
-    }
-    return weeklyTargetDays;
-}
-
-async function saveWeeklyTargetPreference(targetDaysValue, options = {}) {
-    const user = getCurrentUser();
-    if (!user) { toast.error(t('settings.weekly_goal_requires_login')); return { ok: false, reason: 'unauthenticated' }; }
-    const scope = captureAccountScope(user.uid, { mutations: false });
-    const isCurrent = () => isAccountScopeCurrent(scope, getCurrentUser()?.uid);
-    ++weeklyPreferenceRequestId;
-    ++dailyHubRequestId;
-    const now = calendarNow();
-    const weekKey = getCurrentWeekKey(now);
-    const target = normalizeWeeklyTargetSessions(targetDaysValue, WEEKLY_TARGET_DEFAULT);
-    const triggerButton = options.triggerButton || null;
-    let queueId = null; let intentCommitted = false; let accepted = false;
-    showLoading(triggerButton, t('common.saving'));
-    try {
-        // The journal is authoritative for local intent; the preferences cache
-        // is advisory and may have failed independently after a committed save.
-        await offlineManager.restorePersistedQueue?.();
-        if (!isCurrent()) return { ok: false, reason: 'owner-changed' };
-        const base = overlayQueuedWeeklyTargets(weeklyState());
-        const payload = createWeeklyTargetOperation(user.uid, weekKey, target, base.weeklyTargetsByWeek[weekKey], now.toISOString());
-        const next = applyOptimisticWeeklyTarget(payload, base);
-        const descriptor = { type: 'preferences.saveWeeklyTarget', payload,
-            observedWeeklyConflictIds: offlineManager.getObservedWeeklyConflictIds(user.uid, weekKey) };
-        // Persist the immutable intent before acknowledging an offline save or
-        // starting a network request. An ambiguous commit is safe to replay.
-        queueId = offlineManager.queueOperation(null, t('settings.weekly_goal_save_offline'), { descriptor });
-        offlineManager.executingIds.add(queueId);
-        await offlineManager.persistQueue?.();
-        intentCommitted = true;
-        if (!isCurrent()) return { ok: true, queued: true };
-        applyWeeklyTargetState(next); weeklyTargetCacheUserId = user.uid;
-        await cacheWeeklyTargetState(user.uid, next, payload.updatedAtIso, isCurrent);
-        if (!offlineManager.checkOnline() || !offlineManager.canExecuteOperation(queueId)) {
-            await refreshDailyHub(user);
-            if (isCurrent()) toast.info(t('settings.weekly_goal_saved_queued'));
-            return { ok: true, queued: true };
-        }
-        try {
-            await persistWeeklyTargetPreference(user.uid, payload);
-            accepted = true;
-            await offlineManager.acknowledgeOperation?.(queueId);
-            updateWeeklyConflictNotice();
-        } catch (error) {
-            if (error.code === 'sync/conflict') {
-                await offlineManager.markConflict?.(queueId, error);
-                updateWeeklyConflictNotice();
-                if (isCurrent()) await refreshDailyHub(user);
-                return { ok: false, reason: 'conflict' };
-            }
-            // A rejection belongs to this dispatch. Another client may already
-            // have applied the same operation; retain it for receipt replay and
-            // atomic acknowledgement of its observed conflicts.
-            return { ok: true, queued: true };
-        }
-        if (isCurrent()) {
-            await refreshDailyHub(user);
-            if (isCurrent()) toast.success(t('settings.weekly_goal_saved'));
-        }
-        return { ok: true, queued: false };
-    } catch (error) {
-        if (accepted || (queueId && (intentCommitted || offlineManager.unknownIds.has(queueId)))) {
-            if (isCurrent()) logger.warn('Weekly target retained; presentation/acknowledgement deferred:', error);
-            return { ok: true, queued: !accepted };
-        }
-        if (isCurrent()) { logger.error('Error saving weekly target preference:', error); toast.error(t('settings.weekly_goal_save_error')); }
-        return { ok: false, reason: 'error', error };
-    } finally {
-        if (queueId) offlineManager.executingIds.delete(queueId);
-        if (isCurrent()) hideLoading(triggerButton);
-    }
 }
 
 function setupWeeklyTargetSettingsControls() {
@@ -387,10 +166,10 @@ function setupWeeklyTargetSettingsControls() {
         return;
     }
 
-    applyWeeklyTargetControlValue(weeklyTargetDays);
+    applyWeeklyTargetControlValue(weeklyPreferencesManager.getTarget());
 
     weeklyTargetSaveButtonElement.addEventListener('click', async () => {
-        await saveWeeklyTargetPreference(weeklyTargetSelectElement.value, {
+        await weeklyPreferencesManager.save(weeklyTargetSelectElement.value, {
             triggerButton: weeklyTargetSaveButtonElement
         });
     });
@@ -586,129 +365,11 @@ function applyDailyHubCompleteness(complete, user = getCurrentUser()) {
     }
 }
 
-async function fetchRecentSessionsForDailyHub(user, options = {}) {
-    const scope = options.scope || captureAccountScope(user?.uid);
-    const history = () => isAccountScopeCurrent(scope, getCurrentUser()?.uid) ? getSessionsCache() : [];
-    const incomplete = () => {
-        const sessions = history();
-        return { sessions, latestWorkout: null, complete: false, limited: true, canFinalize: false,
-            source: sessions.length ? 'available-history' : 'none', cacheState: 'absent', weeklyWindowTruncated: true };
-    };
-    if (!user) return incomplete();
-    try {
-        const result = await dailyHubSnapshotCache.load({ userId: user.uid, forceRefresh: options.forceRefresh === true,
-            now: options.now || calendarNow(), online: offlineManager.checkOnline(), fetcher: fetchDailyHubSessionsFromServer });
-        if (['absent', 'invalid'].includes(result.cacheState) && !result.sessions.length && !result.latestWorkout) {
-            const sessions = history();
-            return { ...result, sessions, source: sessions.length ? 'available-history' : result.source };
-        }
-        return { ...result, sessions: result.sessions.length ? result.sessions : result.latestWorkout ? [result.latestWorkout] : [] };
-    } catch (error) {
-        if (isAccountScopeCurrent(scope, getCurrentUser()?.uid)) logger.warn('Could not refresh daily hub sessions:', error);
-        return incomplete();
-    }
-}
-
-async function fetchDailyHubSessionsFromServer({ userId, window, isCurrent }) {
-    const stale = () => ({ sessions: [], latestWorkout: null, complete: false, source: 'superseded' });
-    const authoritative = snapshot => snapshot.metadata?.fromCache !== true && snapshot.metadata?.hasPendingWrites !== true;
-    if (!isCurrent()) return stale();
-    applyDailyHubCompleteness(false, getCurrentUser());
-    const protocolProof = await verifyAccountSyncProtocol(db, userId);
-    if (!isCurrent()) return stale();
-    const revisionBefore = await getDoc(sessionRevisionRef(db, userId));
-    firebaseUsageTracker.trackRead(1, 'dashboard.dailyHubRevision');
-    if (!isCurrent()) return stale();
-    const sessionsRef = collection(db, 'users', userId, 'sesiones_entrenamiento');
-    const snapshot = await getDocs(query(sessionsRef,
-        where('fecha', '>=', Timestamp.fromDate(new Date(window.windowStartIso))), orderBy('fecha', 'desc'), limit(DAILY_HUB_SESSION_LIMIT + 1)));
-    // A delivered response incurred reads even if its subscriber was superseded.
-    firebaseUsageTracker.trackRead(snapshot.docs.length || 1, 'dashboard.dailyHub');
-    if (!isCurrent()) return stale();
-    const truncated = snapshot.docs.length > DAILY_HUB_SESSION_LIMIT;
-    const sessions = snapshot.docs.slice(0, DAILY_HUB_SESSION_LIMIT).map(item => ({ ...item.data(), id: item.id }));
-    let latestWorkout = null; let latestAuthoritative = true;
-    if (!sessions.length) {
-        const latest = await getDocs(query(sessionsRef, orderBy('fecha', 'desc'), limit(1)));
-        firebaseUsageTracker.trackRead(latest.docs.length || 1, 'dashboard.dailyHubLatestWorkout');
-        if (!isCurrent()) return stale();
-        latestAuthoritative = authoritative(latest);
-        latestWorkout = latest.docs[0] ? { ...latest.docs[0].data(), id: latest.docs[0].id } : null;
-    }
-    const revisionAfter = await getDoc(sessionRevisionRef(db, userId));
-    firebaseUsageTracker.trackRead(1, 'dashboard.dailyHubRevision');
-    if (!isCurrent()) return stale();
-    const revision = revisionAfter.data()?.revision;
-    const complete = !!protocolProof && !truncated && latestAuthoritative && Number.isSafeInteger(revision) && revision >= 0
-        && revisionBefore.exists() && revision === revisionBefore.data()?.revision && authoritative(snapshot)
-        && authoritative(revisionBefore) && authoritative(revisionAfter);
-    const server = authoritative(snapshot) && latestAuthoritative && authoritative(revisionBefore) && authoritative(revisionAfter);
-    return { sessions, latestWorkout, complete, weeklyWindowTruncated: truncated,
-        sessionRevision: Number.isSafeInteger(revision) && revision >= 0 ? revision : 0,
-        windowStartIso: window.windowStartIso, source: server ? 'server' : 'firestore-cache', protocolProof,
-        canFinalize: complete && offlineManager.checkOnline() };
-}
-
-async function finalizePastWeeklyOutcomes(user, fetchResult, now, isCurrent) {
-    if (!user || !fetchResult.canFinalize || !fetchResult.sessions.length || !offlineManager.checkOnline() || !isCurrent()) return;
-    const expectedTargets = normalizeWeeklyTargetsByWeekState(weeklyTargetsByWeek);
-    const targetForReferenceWeek = resolveWeeklyTargetForWeek(weeklyPreferenceState, getCurrentWeekKey(now));
-    const timelineResult = buildWeeklyConsistencyTimeline({ sessions: fetchResult.sessions, now,
-        weeklyTargetDays: targetForReferenceWeek, weeklyTargetBaselineSessions: weeklyPreferenceState.weeklyTargetBaselineSessions,
-        weeklyTargetsByWeek: expectedTargets, weeklyOutcomesByWeek, lookbackWeeks: WEEKLY_STREAK_LOOKBACK_WEEKS });
-    const outcomes = {};
-    timelineResult.timeline.forEach(entry => {
-        if (!entry.isCurrentWeek && !entry.isFrozen) { outcomes[entry.weekKey] = {
-            targetSessions: entry.targetSessions, targetDays: entry.targetSessions,
-            sessionCount: entry.sessionCount, activeSessions: entry.sessionCount, activeDays: entry.activeDays,
-            met: entry.met, lockedAtIso: now.toISOString(),
-        }; }
-    });
-    if (!Object.keys(outcomes).length || !isCurrent()) return;
-    const result = await persistWeeklyOutcomes(db, user.uid, outcomes, expectedTargets,
-        { complete: true, nowIso: now.toISOString(), sessionRevision: fetchResult.sessionRevision, protocolProof: fetchResult.protocolProof });
-    if (!isCurrent() || !result?.changed) return;
-    const next = overlayQueuedWeeklyTargets(result.state);
-    await cacheWeeklyTargetState(user.uid, next, next.updatedAtIso, isCurrent);
-    if (isCurrent()) applyWeeklyTargetState(next);
-}
-
 export async function refreshDailyHub(user, options = {}) {
-    const request = ++dailyHubRequestId;
-    const scope = user ? captureAccountScope(user.uid) : null;
-    const isCurrent = () => request === dailyHubRequestId && (user
-        ? isAccountScopeCurrent(scope, getCurrentUser()?.uid) : !getCurrentUser());
-    if (!isCurrent()) return;
-    if (!dashboardElements.dailyHubMonthCount) return;
-    const now = options.now instanceof Date ? new Date(options.now) : calendarNow();
-    const fetchResult = user ? await fetchRecentSessionsForDailyHub(user, { ...options, now, scope, isCurrent })
-        : { sessions: [], complete: true };
-    if (!isCurrent()) return;
-    if (user && weeklyTargetCacheUserId === user.uid && weeklyTargetLastFetchTimestamp > 0 && !options.skipOutcomeFinalization && !hasSavedWorkoutEdits(user.uid)) {
-        try { await finalizePastWeeklyOutcomes(user, fetchResult, now, isCurrent); }
-        catch (error) {
-            if (error.code !== 'sync/retry-exhausted' || options.propagateRetryExhaustion || !isCurrent()) throw error;
-            // Persist only a recompute intent; stale outcomes/completeness
-            // snapshots must never be replayed as an accepted frozen result.
-            const alreadyQueued = offlineManager.pendingOperations.some(entry => entry.descriptor?.type === 'preferences.syncWeeklyState'
-                && entry.descriptor.payload?.userId === user.uid);
-            if (!alreadyQueued) {
-                offlineManager.queueOperation(null, t('offline.queued_when_online'), {
-                    descriptor: { type: 'preferences.syncWeeklyState', payload: { userId: user.uid } },
-                });
-            }
-            await offlineManager.persistQueue();
-        }
-        if (!isCurrent()) return;
-    }
-    const targetForReferenceWeek = resolveWeeklyTargetForWeek(weeklyPreferenceState, getCurrentWeekKey(now));
-    weeklyTargetDays = targetForReferenceWeek;
-    applyWeeklyTargetControlValue(targetForReferenceWeek);
-    const state = computeDailyHubState({ sessions: applySavedWorkoutOverlays(fetchResult.sessions, user?.uid), routines: currentUserRoutines,
-        selectedRoutineId: dashboardElements.daySelect?.value || '', now,
-        weeklyTargetBaselineSessions: weeklyPreferenceState.weeklyTargetBaselineSessions,
-        weeklyTargetSessions: weeklyTargetDays, weeklyTargetDays, weeklyTargetsByWeek, weeklyOutcomesByWeek,
-        isOnline: offlineManager.checkOnline(), pendingCount: offlineManager.getPendingCount() });
+    return dailyHubManager.refresh(user, options);
+}
+
+function renderDailyHubResult({ state, fetchResult, user }) {
     applyDailyHubState(state);
     applyDailyHubCompleteness(fetchResult.complete === true && fetchResult.limited !== true, user);
     const snapshotStatus = document.getElementById('daily-hub-snapshot-status');
@@ -759,17 +420,15 @@ export async function initializeAppAfterAuth(user) {
         catch (error) { logger.warn('Saved edits remain unavailable until the owned outbox can be read:', error); }
     }
     if (!isCurrent()) return;
-    ++weeklyPreferenceRequestId; ++dailyHubRequestId;
+    weeklyPreferencesManager.resetRuntime();
+    dailyHubManager.resetRuntime();
     invalidateHistoryCache(); resetProgressView(); invalidateCalendar({ resetMonth: true });
     exerciseCache.setUser(user?.uid);
     currentUserRoutines = [];
-    dailyHubSnapshotCache.resetRuntime();
     for (const id of ['daily-hub-data-status', 'daily-hub-snapshot-status']) {
         const status = document.getElementById(id);
         if (status) { status.textContent = ''; status.classList.add('hidden'); }
     }
-    weeklyPreferenceState = {}; weeklyTargetCacheUserId = null; weeklyTargetLastFetchTimestamp = 0;
-    weeklyTargetsByWeek = {}; weeklyOutcomesByWeek = {}; weeklyTargetDays = WEEKLY_TARGET_DEFAULT;
     setCurrentRoutineForSession(null);
     sessionElements.form.reset();
     sessionElements.exerciseList.replaceChildren();
@@ -780,9 +439,7 @@ export async function initializeAppAfterAuth(user) {
     hideSessionDetail(); hideCalendar();
     historyElements.list.innerHTML = `<li>${t('common.loading')}</li>`;
     manageRoutinesElements.list.innerHTML = `<li>${t('common.loading')}</li>`;
-    applyDailyHubState(computeDailyHubState({ sessions: [], routines: [], now: calendarNow(),
-        weeklyTargetDays, weeklyTargetsByWeek, weeklyOutcomesByWeek, isOnline: offlineManager.checkOnline(),
-        pendingCount: offlineManager.getPendingCount() }));
+    dailyHubManager.renderEmpty();
     if (routineImportUi.userId && routineImportUi.userId !== user?.uid) {
         closeRoutineImport({ force: true, restoreFocus: false });
     }
@@ -814,7 +471,7 @@ export async function initializeAppAfterAuth(user) {
         dashboardElements.currentDate.textContent = formatDate(calendarNow());
         // Routine loading refreshes the hub and may persist completed weeks.
         // Load the saved target first so that refresh cannot overwrite it with defaults.
-        await fetchWeeklyTargetPreference(user, { forceRefresh: true });
+        await weeklyPreferencesManager.fetch(user, { forceRefresh: true });
         if (!isCurrent()) return;
         // One authoritative auth refresh observes another client's mutations.
         // Routine/presentation initialization then reuses that same snapshot.
@@ -855,23 +512,9 @@ export async function initializeAppAfterAuth(user) {
         manageRoutinesElements.list.innerHTML = `<li id="routines-loading">${t('routines.loading', { default: t('common.loading') })}</li>`;
         hideCalendar();
 
-        weeklyTargetDays = WEEKLY_TARGET_DEFAULT;
-        weeklyTargetsByWeek = {};
-        weeklyOutcomesByWeek = {};
-        weeklyTargetCacheUserId = null;
-        weeklyTargetLastFetchTimestamp = 0;
-        applyWeeklyTargetControlValue(weeklyTargetDays);
+        applyWeeklyTargetControlValue(weeklyPreferencesManager.getTarget());
         setQuickLogDateTimeToNow();
-        applyDailyHubState(computeDailyHubState({
-            sessions: [],
-            routines: [],
-            now: calendarNow(),
-            weeklyTargetDays,
-            weeklyTargetsByWeek,
-            weeklyOutcomesByWeek,
-            isOnline: offlineManager.checkOnline(),
-            pendingCount: offlineManager.getPendingCount()
-        }));
+        dailyHubManager.renderEmpty();
     }
 }
 
@@ -1017,31 +660,8 @@ offlineManager.registerOperationHandler('routines.fetch', async (payload) => {
     await refreshUserRoutinesFromFirestore(currentUser);
 });
 
-offlineManager.registerOperationHandler('preferences.saveWeeklyTarget', async payload => {
-    if (!payload?.userId) throw new Error('Invalid queued weekly target payload');
-    if (getCurrentUser()?.uid !== payload.userId) {
-        const error = new Error('Weekly target owner is not signed in'); error.code = 'sync/owner-changed'; throw error;
-    }
-    // Old descriptors retain their original timestamp and get a stable receipt
-    // ID; unknown bases conflict instead of trusting device wall clocks.
-    const normalized = payload.weekKey && payload.weekRecord ? payload : {
-        ...payload, weekKey: getCurrentWeekKey(new Date(payload.updatedAtIso)),
-        weekRecord: { targetDays: payload.weeklyTargetDays, savesUsed: 1, updatedAtIso: payload.updatedAtIso },
-    };
-    await persistWeeklyTargetPreference(payload.userId, normalized);
-    if (getCurrentUser()?.uid === payload.userId) await refreshDailyHub(getCurrentUser());
-});
-
-offlineManager.registerOperationHandler('preferences.syncWeeklyState', async payload => {
-    if (getCurrentUser()?.uid !== payload?.userId) {
-        const error = new Error('Weekly state owner is not signed in'); error.code = 'sync/owner-changed'; throw error;
-    }
-    // Legacy derived snapshots have no completeness/revision proof. They are
-    // intentionally recomputed from a fresh bounded query, never copied over a
-    // newer target or frozen outcome. The original target timestamps survive.
-    await fetchWeeklyTargetPreference(getCurrentUser(), { forceRefresh: true });
-    await refreshDailyHub(getCurrentUser(), { forceRefresh: true, propagateRetryExhaustion: true });
-});
+// Both manager instances exist before handlers can replay after authentication.
+weeklyPreferencesManager.initialize();
 
 // --- View-specific listener setup ---
 
@@ -1750,7 +1370,7 @@ offlineManager.addListener(async isOnline => {
     if (isOnline && user) {
         await recoverSessionInvalidations(db, user.uid);
         if (!isAccountScopeCurrent(scope, getCurrentUser()?.uid)) return;
-        await fetchWeeklyTargetPreference(user, { forceRefresh: true });
+        await weeklyPreferencesManager.fetch(user, { forceRefresh: true });
         if (!isAccountScopeCurrent(scope, getCurrentUser()?.uid)) return;
         invalidateHistoryCache(); invalidateCalendar();
         await Promise.all([invalidateProgressCache(user.uid), localFirstCache.clearByPrefix(`calendar:${user.uid}:`)]);
@@ -1763,20 +1383,19 @@ offlineManager.addListener(async isOnline => {
         if (!views.progress.classList.contains('hidden')) { await loadExerciseList(); await updateChart(); }
     }
     if (user && !isAccountScopeCurrent(scope, getCurrentUser()?.uid)) return;
-    updateWeeklyConflictNotice();
+    weeklyPreferencesManager.updateConflictNotice();
     await refreshDailyHub(user, { forceRefresh: true }).catch((error) => {
         logger.warn('Could not refresh daily hub after connectivity change:', error);
     });
 });
 
 offlineManager.addQueueListener?.(async () => {
-    updateWeeklyConflictNotice();
+    weeklyPreferencesManager.updateConflictNotice();
     // An ACK can precede the session publisher. It changes queue presentation,
     // not the session generation. Accepted mutations refresh through their shared
     // publisher; an idle rejected attempt may need the targeted repair below.
     // Preference producers already recompute their own state.
-    applyDailyHubSyncState(computeDailyHubState({ sessions: [], now: calendarNow(),
-        isOnline: offlineManager.checkOnline(), pendingCount: offlineManager.getPendingCount() }));
+    dailyHubManager.refreshSyncState();
     const user = getCurrentUser();
     if (!user) return;
     const scope = captureAccountScope(user.uid);

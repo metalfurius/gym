@@ -62,7 +62,7 @@ export async function handleEmailSignup(event) {
     } catch (error) {
         displayAuthError(getFriendlyAuthErrorMessage(error));
         if (error.message && (error.message.includes('Failed to fetch') || error.message.includes('ERR_BLOCKED_BY_CLIENT'))) {
-            import('./app.js').then(module => {
+            import('./utils/firebase-diagnostics-loader.js').then(module => {
                 if (module.loadFirebaseDiagnostics) {
                     module.loadFirebaseDiagnostics();
                 }
@@ -93,7 +93,7 @@ export async function handleEmailLogin(event) {
     } catch (error) {
         displayAuthError(getFriendlyAuthErrorMessage(error));
         if (error.message && (error.message.includes('Failed to fetch') || error.message.includes('ERR_BLOCKED_BY_CLIENT'))) {
-            import('./app.js').then(module => {
+            import('./utils/firebase-diagnostics-loader.js').then(module => {
                 if (module.loadFirebaseDiagnostics) {
                     module.loadFirebaseDiagnostics();
                 }
