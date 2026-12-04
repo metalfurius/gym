@@ -1,0 +1,16 @@
+from pathlib import Path
+import json,hashlib,zipfile,io,stat
+root=Path(__file__).parent
+identity=json.loads((root/'archive-identity.json').read_text(encoding='utf-8')); files=json.loads((root/'originals-manifest.json').read_text(encoding='utf-8'))['files']
+b=(root/'originals.zip').read_bytes(); assert len(b)==identity['bytes'] and hashlib.sha256(b).hexdigest()==identity['sha256']
+with zipfile.ZipFile(io.BytesIO(b)) as z:
+ assert len(z.infolist())==identity['entries']==len(files)
+ assert set(z.namelist())=={x['path'] for x in files}
+ for item in files:
+  value=z.read(item['path']); assert len(value)==item['bytes'] and hashlib.sha256(value).hexdigest()==item['sha256'],item['path']
+ meta=json.loads(z.read('production/artifact-metadata.json')); config=json.loads(z.read('production/publication-config.json')); artifact=next(x for x in meta['artifacts'] if x['id']==config['artifactId'])
+ nested=z.read('production/artifact.zip'); assert len(nested)==artifact['size_in_bytes'] and 'sha256:'+hashlib.sha256(nested).hexdigest()==artifact['digest']
+ with zipfile.ZipFile(io.BytesIO(nested)) as a:
+  assert a.namelist()==['production-release-smoke.json']
+  assert a.read('production-release-smoke.json')==z.read('production/artifact-extracted/production-release-smoke.json')
+ print(json.dumps({'status':'passed','entries':len(files),'originalBytes':sum(x['bytes'] for x in files),'productionArtifactDigestAndSingleEntry':'passed'}))

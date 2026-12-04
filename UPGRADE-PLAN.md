@@ -4,9 +4,10 @@ Last reviewed: December 4, 2026
 
 ## Scope and Status
 
-This is the ordered product and technical backlog. The published baseline is **v2.8.9**, from
-[main at dd9096e](https://github.com/metalfurius/gym/commit/dd9096ed62f3ffd9d40d1176f46aba47ed9ad0b5).
-Objectives **1, 2, 3, 5 and 6 are accepted and published**, each after two independent GPT-6.1-Sol xhigh approvals of its identical final source SHA.
+This is the ordered product and technical backlog. The published baseline is **v2.8.10**, from
+[main at 14770d0](https://github.com/metalfurius/gym/commit/14770d04d37ff2b31da4879e6ec2b599ec986172).
+Objectives **1, 2, 3, 5, 6 and 7 are accepted and published**, each after two independent GPT-6.1-Sol xhigh approvals of its identical final source SHA.
+[Module-boundary acceptance and publication](docs/module-boundaries-publication-2026-12-04.md).
 [Saved-workout acceptance and publication](docs/saved-workout-publication-2026-11-29.md).
 [Backup acceptance and publication](docs/backup-publication-2026-11-29.md).
 [Installed-v6 → v7 and P0 closure](docs/publication-v7-installed-2026-11-29.md) was accepted through PR #112.
@@ -22,6 +23,17 @@ In particular, read optimization commit `9a6d883` and the proposed `merge-ready`
 Port useful changes onto current `main` and validate them against the newer release, counting, and preference contracts.
 
 ## Verified Baseline
+
+- Version **2.8.10** was published December 4 through protected PR #119 after both independent GPT-6.1-Sol xhigh approvals of source `5e28b59eb123bdb9494970e59718faaa4f178f1e`. Reviewed and merged trees are identical.
+- All **20 local groups**, **1,723 tests / 120 suites / 85.98% statements**, 16 required hosted checks and exact-tree CodeQL passed. Both judges independently reproduced typed/read parity and static checks; judge B also reran the full suite.
+- Four pure cores and two application managers preserve the 19-export facade, current ownership, conflict/receipt, queue and completeness contracts. All five full read scenarios / 40 phases equal accepted v9, with zero extra fresh-cache reads; no billing claim.
+- The 100-asset PWA graph includes all seven new modules. The native immutable-source update preserves a synthetic workout and offline restart; its fixture shell/labels remain explicit, with separate actual-app Hub offline loading. No authenticated production-origin installed-client or physical iOS claim.
+- Production purged **103 URLs in five batches** and passed **two 103-response canonical sweeps**; 202 non-HTML response hashes match Git. Nine checkpoints bind one successful Pages deployment and all nine original main workflows succeeded.
+- **Only objective 4 remains open:** actual Safari and Home Screen PWA evidence. The December 4 local inventory found no connected Apple device or available inspection bridge; QA-05 remains not run.
+
+[Module sources, both reviews, criterion results, publication and limitations](docs/module-boundaries-publication-2026-12-04.md).
+
+### Retained v9 editor baseline
 
 - Version **2.8.9** was published November 29 through protected PR #115, after both independent GPT-6.1-Sol xhigh approvals of source9f2f887. Reviewed/merged trees are identical.
 - Exact-source validation passed **1,711 tests / 117 suites / 85.86% statements**, all 19 root groups, 16 required checks and CodeQL. Both actual Windows/Ubuntu clients completed **27/27**, covering raw-preserving edits, offline chains/cold restart, conflicts/deletion, ES/EN and coherent views.
@@ -58,6 +70,7 @@ Earlier dated release and failed-candidate records retain their original results
 
 | Status | Capability                                     | Delivered behavior and evidence                                                                                                                                                                                                                                                                                                                                                                                                                       |
 | ------ | ---------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Done | Separate application and calculation responsibilities | Published v2.8.10 after both exact-head approvals, unchanged typed/read contracts, offline module update and verified delivery. [Evidence](docs/module-boundaries-publication-2026-12-04.md). |
 | Done | Correct saved workouts without recreating them | Published v2.8.9 after both exact-head approvals, real two-host 27/27, raw/identity/date preservation and verified delivery. [Evidence](docs/saved-workout-publication-2026-11-29.md). |
 | Done | Portable workout-history backup | Published v2.8.8 after both exact-head approvals, actual-service downloads, unchanged read budgets and verified delivery. Restore design only. [Evidence](docs/backup-publication-2026-11-29.md). |
 | Done | Persistent Daily Hub read optimization | Published v2.8.7 after both exact-head approvals, measured current-main read reduction and verified delivery. [Evidence](docs/publication-v7-installed-2026-11-29.md). |
@@ -80,18 +93,17 @@ Historical November 28 follow-up: the same-intent cancellation races and cached 
 
 ## Next Improvements, in Priority Order
 
-Implementation plans and criterion IDs for all seven active objectives are in
+Implementation plans and criterion IDs for all seven original objectives are in
 [the execution index](docs/roadmap/README.md). Each implementation PR must receive two independent
 **GPT-6.1-Sol xhigh** approvals of its identical final head before merge. A prerequisite merge does not
 close an objective whose required operational/device evidence is still outstanding.
 
-Production, sync, Daily Hub, backup and saved-workout editing are complete. P1's remaining physical-device gate is highest priority.
-The final module refactor is the next independent implementation while device access is unavailable. No delivery dates are committed.
+Production, sync, Daily Hub, backup, saved-workout editing and module boundaries are complete.
+P1's physical-device gate is the only remaining active objective. No delivery dates are committed.
 
 | Order | Priority | Improvement | State | Completion condition |
 | --- | --- | --- | --- | --- |
 | 4 | P1 | Maintain dependencies and reproducible quality checks | Published foundations; actual iOS evidence open | Actual Safari and Home Screen PWA offline/preservation/update scenarios pass. |
-| 7 | P2 | Separate dashboard, Quick Log and weekly responsibilities | Next independent implementation; port old local work onto accepted v2.8.9 | Behavior, wire/queue contracts, read ceilings and PWA graph preserved. |
 
 ### 1. Reliable Production Cache Delivery — Delivered
 
@@ -147,12 +159,14 @@ Accepted and published in v2.8.9 through [PR #115](https://github.com/metalfuriu
 
 [Source, typed raw/receipt proofs, independent verdicts and actual publication](docs/saved-workout-publication-2026-11-29.md). Historical failed candidates remain failed; actual PNGs are not used as visual proof. The physical iOS criterion belongs to objective4 and stays open.
 
-### 7. Smaller Modules
+### 7. Smaller Modules — Delivered
 
-Move Quick Log parsing, Daily Hub assembly, weekly calculations, and preference persistence out of the main
-application orchestrator into explicit modules. Preserve the Firestore and queue contracts, including the
-legacy field aliases. Keep this refactor separate from product behavior changes and update the PWA asset manifest
-when modules change. Measure against the read budget established in priority 3.
+Accepted and published in v2.8.10 through [PR #119](https://github.com/metalfurius/gym/pull/119).
+Both independent GPT-6.1-Sol/xhigh judges approved identical source `5e28b59eb123bdb9494970e59718faaa4f178f1e`
+and MOD-01 through MOD-06. Four pure calculation cores, two owned application managers and the compatibility
+facade preserve wire/queue behavior, read ceilings and offline module loading. The
+[publication record](docs/module-boundaries-publication-2026-12-04.md) retains before/after ownership, exact
+parity, native update/Hub evidence, failed initial diagnostics and the actual production artifact.
 
 ## Deferred or Retired Work
 

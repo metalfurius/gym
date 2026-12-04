@@ -1,12 +1,14 @@
 # 7. Separate application responsibilities
 
-Status: implementation renewal in progress, December 4, 2026. Current accepted baseline:
-`6f927ce3e58e4617ac613aefa857688dae439a17` / published **v2.8.9** (including the objective-6 documentary closure).
-The v2.8.3 / `d4c6d0d` starting point was the original planning baseline. The older local objective-7 branch is
-unaccepted and unpublished; only its feature delta is being integrated onto current main. Preserve objectives
-2/3 ownership/read contracts and all accepted backup/editor behavior from 5/6. Use the
-[shared checks and review protocol](README.md) and [current integration record](../module-boundaries-integration.md).
-The six completion criteria below are unchanged. No objective completion or judge approval is claimed.
+Status: **accepted and published in v2.8.10**, December 4, 2026. Both independent GPT-6.1-Sol/xhigh judges
+approved final source `5e28b59eb123bdb9494970e59718faaa4f178f1e`, MOD-01 through MOD-06, before protected
+[PR #119](https://github.com/metalfurius/gym/pull/119). The merged tree is identical; actual deployment, purge,
+canonical hashes and all nine main workflows passed. [Complete acceptance/publication record](../module-boundaries-publication-2026-12-04.md).
+
+The implementation baseline was accepted v2.8.9 / `6f927ce3e58e4617ac613aefa857688dae439a17`.
+The original v2.8.3 planning baseline and old unaccepted local module branch are historical. The ordered plan
+and all six completion criteria below are retained unchanged; their starting-point descriptions precede extraction.
+Physical iOS objective 4 remains open. Use the [shared protocol](README.md).
 
 ## Scope and boundaries
 
