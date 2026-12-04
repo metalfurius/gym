@@ -10,6 +10,7 @@ A modern, responsive workout tracking web app with session management, routine c
 ## Features
 
 - Comprehensive workout management (routines, sessions, history)
+- Saved-workout editing with durable offline changes and explicit conflict/deletion handling
 - Multiple views: Dashboard, Session, History, Routine Management, Progress
 - Dashboard Daily Hub with quick today stats and sync status
 - Weekly consistency streaks in Daily Hub (current streak, best streak, this-week progress)
@@ -73,21 +74,19 @@ Planning docs:
 - [docs/browser-quality-gates.md](docs/browser-quality-gates.md) - isolated, pinned Chromium/Firefox smoke commands and CI matrix
 - [docs/eslint-10-migration.md](docs/eslint-10-migration.md) - major linter migration rationale and acceptance boundary
 
-### Published Baseline (November 29, 2026)
+### Published Baseline (reviewed December 4, 2026)
 
-- Published version: **2.8.8**, with **1,515 passing tests / 103 suites / 84.35% statements** on its reviewed source. Both independent GPT-6.1-Sol xhigh judges approved the identical final SHA before normal protected merge.
-- Portable backup is delivered: exact typed own-account sessions, routines and preferences; complete-cloud versus local-only/incomplete downloads; ES/EN keyboard UI. Restoration has a reviewed **design only**. [Backup acceptance and publication](docs/backup-publication-2026-11-29.md).
-- History/Progress/sync correctness remains accepted from v6's actual **60/60 phases on Windows and Ubuntu**. Weekly target changes persist across login and retain offline intent through retry/conflict resolution.
-- Daily Hub persistent per-user snapshots retain measured weekly-query cycles **5 → 2**, zero extra fresh-cache session reads, and durable account/invalidation fences. Backup's 40-phase comparison against accepted v7 shows unchanged read counts.
-- Actual v8 delivery passed an **87-URL purge and two 87-response canonical sweeps**, with non-HTML hashes checked against the reviewed Git source. All nine main workflows succeeded.
-- Objective 1 is accepted through PR #112: the retained installed-v6 → v7 journey preserved the original capture through update/offline/reconnect and produced one exact server session. [Evidence and scheduling limitations](docs/publication-v7-installed-2026-11-29.md). Earlier failures remain failed.
-- Maintenance #109 and eight required Linux/Windows browser checks remain published. **Actual Safari/Home Screen PWA acceptance remains open**.
+- Published version: **2.8.9**, released November 29 through protected [PR #115](https://github.com/metalfurius/gym/pull/115), after two independent GPT-6.1-Sol xhigh approvals of the identical final source. **1,711 tests / 117 suites / 85.86% statements**, all 19 local groups, 16 required hosted checks and CodeQL passed.
+- Saved-workout editing is delivered: same ID/date, typed raw/legacy/goal preservation, durable offline chains, explicit conflict/deletion review and ES/EN keyboard validation. Both actual Windows/Ubuntu clients passed **27/27 phases**, with clean teardown. [Acceptance, publication and evidence limits](docs/saved-workout-publication-2026-11-29.md).
+- Actual v9 delivery purged **96 URLs in four batches** and passed **two 96-response canonical sweeps**, with 188 non-HTML hashes independently matched to Git. All nine main workflows succeeded. Current five-fixture/40-phase reads equal accepted v8; no billing claim.
+- Portable backup remains delivered in v2.8.8; restoration remains **design only**. [Backup evidence](docs/backup-publication-2026-11-29.md). Accepted v6 sync (real 60/60 on both hosts), persistent Daily Hub and their account/read contracts remain prerequisites.
+- Objective 1's accepted retained installed-v6→v7 update/offline/reconnect journey remains unchanged. [Evidence](docs/publication-v7-installed-2026-11-29.md). No separate installed-v8→v9 journey is claimed.
+- Maintenance and Linux/Windows browser foundations are published. **Actual Safari/Home Screen PWA acceptance remains open**; the module refactor is the next independent implementation.
 
 ### Next Priorities
 
 1. **P1:** complete actual Safari/Home Screen PWA acceptance when a real device is available.
-2. **P2:** correct saved workouts while preserving session identity/date and durable offline conflict safety; continue independently while device access is unavailable.
-3. **P2:** separate dashboard, Quick Log and weekly responsibilities after editing, retaining accepted behavior and read ceilings.
+2. **P2:** integrate and publish the module-boundary refactor on accepted v2.8.9, retaining behavior, wire/queue contracts and read ceilings; proceed independently while device access is unavailable.
 
 Acceptance criteria, evidence, and deferred work live in [UPGRADE-PLAN.md](UPGRADE-PLAN.md).
 Individual implementation plans and the two-judge merge gate live in [docs/roadmap/README.md](docs/roadmap/README.md).

@@ -1,0 +1,25 @@
+from pathlib import Path
+import hashlib
+import json
+import zipfile
+
+root = Path(__file__).resolve().parent
+identity = json.loads((root / "archive-identity.json").read_text(encoding="utf-8-sig"))
+manifest = json.loads((root / "originals-manifest.json").read_text(encoding="utf-8"))
+archive = (root / identity["file"]).read_bytes()
+assert len(archive) == identity["bytes"]
+assert hashlib.sha256(archive).hexdigest() == identity["sha256"]
+expected = {entry["path"]: entry for entry in manifest["files"]}
+assert len(expected) == len(manifest["files"])
+with zipfile.ZipFile(root / identity["file"]) as zipped:
+    assert sorted(zipped.namelist()) == sorted(expected)
+    for name, entry in expected.items():
+        data = zipped.read(name)
+        assert len(data) == entry["bytes"], name
+        assert hashlib.sha256(data).hexdigest() == entry["sha256"], name
+print(json.dumps({"status": "passed", "verifiedEntries": len(expected), "archiveSha256": identity["sha256"]}))
+
+with zipfile.ZipFile(root / identity['file']) as zipped:
+    assert hashlib.sha256(zipped.read('actual/B-artifact.zip')).hexdigest() == '1cb0f819869259138062a58f4ae5c1f971fb503cbffa098f9090fcd0c7dc0344'
+    assert hashlib.sha256(zipped.read('production/artifact.zip')).hexdigest() == '6fbcc7b41157b44fb9df4d219fb4473c8ebecc9b80db0dfc908f267be42cc266'
+print('Both original nested GitHub artifact digests verified')

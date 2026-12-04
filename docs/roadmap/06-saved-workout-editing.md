@@ -1,12 +1,13 @@
 # 6. Correct saved workouts without recreating them
 
-Status November 29: current integration on accepted/published **v2.8.8**, not published.
-[Current integration and remaining acceptance](../saved-workout-current-integration.md). Depends on objectives 2/3 account, mutation, conflict and snapshot contracts and preserves objective 5 backup fences. Original planning baseline:
+Status reviewed December 4: **accepted and published in v2.8.9** through PR #115, after both independent exact-head approvals and actual Windows/Ubuntu27/27.
+[Acceptance, all criterion results and actual publication](../saved-workout-publication-2026-11-29.md).
+[Historical integration checkpoints](../saved-workout-current-integration.md). Depends on objectives 2/3 account, mutation, conflict and snapshot contracts and preserves objective 5 backup fences. Original planning baseline:
 v2.8.3 / `d4c6d0d`. Use the [shared checks and review protocol](README.md).
 
 ## Scope and protected fields
 
-History currently supports details and deletion. Add an editor for saved label, notes, weights, whole repetitions
+At the original planning baseline, History supported details and deletion. The plan was to add an editor for saved label, notes, weights, whole repetitions
 and recorded durations. Firestore document ID, `sessionId`, owner, routine identity and original training date
 are immutable. Editing never creates another session, moves weeks, changes a routine definition or silently
 recomputes a frozen historical outcome. Suggestions/statistics already exist; refresh them rather than rebuilding them.

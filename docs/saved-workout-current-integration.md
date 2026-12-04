@@ -1,6 +1,8 @@
-# Saved-workout editing on accepted v2.8.8
+# Saved-workout editing: accepted source and historical integration
 
-November 29, 2026: **integration under validation, not accepted or published**. The accepted backup baseline is main `88894e6db108ce263198c8b3e75e32ca840709da`; its documentary closure is separately reviewed in PR #114. Original seven plans and EDIT-01 through EDIT-07 remain unchanged.
+**Accepted and published in v2.8.9**, November 29, 2026; publication reconciled December4. Both independent GPT-6.1-Sol/xhigh judges approved source9f2f887 before protected PR115 merged dd9096e with the identical tree. Actual Windows/Ubuntu27/27, all source gates and canonical production checks passed. [Full acceptance, criterion scope and publication](saved-workout-publication-2026-11-29.md).
+
+The sections below retain historical integration and failed-candidate checkpoints from accepted v2.8.8. Their as-of pending/failure statements are not current status and are not rewritten as passes. The original seven plans and EDIT-01 through EDIT-07 remain stable; physical iOS is still separate.
 
 ## Scope and composition
 
