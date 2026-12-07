@@ -17,14 +17,14 @@ jobs:
             # Checkout the base branch (safe) to get the labeler config
             - name: Checkout base branch
               if: ${{ github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.user.login != 'dependabot[bot]' }}
-              uses: actions/checkout@v6
+              uses: actions/checkout@v7
               with:
                   ref: ${{ github.event.pull_request.base.ref }}
                   persist-credentials: false
 
             - name: Label PR based on file changes
               if: ${{ github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.user.login != 'dependabot[bot]' }}
-              uses: actions/labeler@v6
+              uses: actions/labeler@v7
               with:
                   repo-token: '${{ secrets.GITHUB_TOKEN }}'
                   configuration-path: .github/labeler.yml
