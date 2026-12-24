@@ -26,14 +26,12 @@
 - Risk notes:
 - Follow-up items:
 
-## Version Bump Keyword (merge commit)
+## Release metadata
 
-<!-- The version workflow reads commit keywords on push to main. -->
-<!-- Include one keyword in the merge/squash commit: [patch], [minor], or [major]. -->
+<!-- Follow CONTRIBUTING.md and docs/commit-versioning.md. Keywords do not bump versions automatically. -->
 
-- [ ] [patch] (fixes, docs, tests, maintenance)
-- [ ] [minor] (new backward-compatible feature)
-- [ ] [major] (breaking change)
+- [ ] Docs/tooling only: product version unchanged, or reason documented
+- [ ] Cached product assets changed: release owner prepared and verified the complete release contract
 
 ## Required Gate Status
 
@@ -67,3 +65,13 @@
 ## Screenshots (if applicable)
 
 ## Additional Notes
+
+<!-- project-knowledge:start -->
+## Knowledge impact
+
+- New record: `.knowledge/changes/<id>.json`
+- Impact: `update` with local docs changed, or `none` with a concrete reason.
+- Evidence and limits:
+- [ ] No private content, credentials or production data in the record.
+- [ ] Product checks and any stricter review policy preserved.
+<!-- project-knowledge:end -->
