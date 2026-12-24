@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "contractVersion": 1,
+  "repository": "metalfurius/gym",
+  "hub": "metalfurius/project-knowledge",
+  "role": "source",
+  "lifecycle": "active",
+  "privacy": "standard",
+  "documents": [
+    "README.md",
+    ".knowledge/README.md",
+    "CONTRIBUTING.md",
+    "TESTING-PLAN.md",
+    "UPGRADE-PLAN.md",
+    "docs/roadmap/README.md"
+  ]
+}

@@ -51,3 +51,11 @@ candidate. See [docs/commit-versioning.md](docs/commit-versioning.md).
 Tooling/docs-only changes do not need a product version bump. Changed cached JS/CSS/HTML/assets still require
 fresh release metadata and release checks, even when their behavior is unchanged. Keep generated metadata
 with the final reviewed source. Never claim an unmerged asset or its hash is already published.
+
+<!-- project-knowledge:start -->
+## Knowledge delivery
+
+Follow [.knowledge/README.md](.knowledge/README.md). Each manual PR adds an immutable change record,
+updates affected authoritative documentation or explains why no knowledge changed, and passes knowledge-impact.
+This requirement supplements existing product checks and does not waive them.
+<!-- project-knowledge:end -->
