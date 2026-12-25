@@ -211,3 +211,37 @@ asset-hash, and response-stability checks still run unchanged.
 
 The installed-client smoke waits for both the replacement controller and application-level session
 restoration before checking offline and reconnect behavior.
+
+### Taskify canonical delivery control plane (2026-12-25)
+
+The owner requested reliable unattended Taskify updates before its next web features. The existing
+[cache workflow](.github/workflows/cloudflare-cache.yml) adds a fixed `tasks` target for
+`metalfurius/Tasks` at case-sensitive `https://codeoverdose.es/Tasks/`, consuming its reviewed
+`site-revision.json` and `taskify-release` HTML marker. This is delivery tooling, not a Gym product
+release: Gym's cached runtime and revision remain unchanged.
+
+At minutes 17 and 47 each hour, the existing production environment checks current Tasks main and the
+latest successful Pages deployment of that **exact SHA/deployment ID**. It checks out target data only,
+never executes Tasks scripts, independently validates the complete local runtime asset and exact
+query-reference graph, and tries two canonical sweeps first. If already current, it writes
+`mutation: skipped-already-current` evidence and does not read/use the Cloudflare token or change any rule.
+Only a confirmed HTML/metadata/MIME/hash disagreement triggers the fixed Tasks rule reconciliation and
+URL-only batches of at most 25; transport, authorization, redirect, missing response and superseded-deploy
+failures do not trigger mutation. Both bare asset paths and actual version-query references are covered.
+The final two complete sweeps must match checked-out HTML/metadata, exact non-HTML hashes and MIME types,
+with deployment guards before policy mutation, each purge batch, each sweep and success.
+
+All cache targets share one non-cancelling concurrency group so scheduled Tasks delivery cannot race
+Gym/portfolio rule ordering. Per-rule POST/PATCH preserves other rules and restricts any new rule to
+`/Tasks/`; no zone-wide purge, token transfer, expanded permission, backend or user data change is used.
+The existing read-only GitHub token can inspect public Tasks metadata; the existing Cloudflare credential
+remains in Gym's production environment, not in Tasks. A fixed manual `tasks` dispatch is also available
+with full current commit and expected revision. Scheduled Actions can be delayed: this is bounded eventual
+reconciliation, not an instantaneous push hook or a guarantee of exact completion time.
+
+The Tasks contract PR must land before this control-plane integration. Before declaring delivery,
+two independent final-SHA reviews and all checks are required in both repositories, followed by
+actual scheduled/dispatch success and canonical verification. Synthetic tests and CI do not establish
+that the production token has the required capability or that an installed Android client updated.
+Already-open/browser-cached Taskify clients need a separate safe client-updater slice; no Taskify service
+worker or private data caching is added here.

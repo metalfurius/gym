@@ -305,3 +305,38 @@ describe('Cloudflare cache control', () => {
         expect(fetchMock).not.toHaveBeenCalled();
     });
 });
+
+describe('fixed Taskify cache scope', () => {
+    const metadata = { schemaVersion: 1, application: 'taskify', entrypoint: 'index.html', basePath: '/Tasks/',
+        revision: 'taskify-' + 'a'.repeat(64),
+        assets: Object.fromEntries(['index.html', 'manifest.json', 'styles.css', 'src/index.js', 'src/components/ui/installPrompt.js'].map(name => [name, 'b'.repeat(64)])),
+        requests: ['src/index.js?v=fixture'],
+    };
+    it('adds only the Tasks rule, preserves existing rules, and purges bare plus actual query URLs', async () => {
+        const existing = [targetRule(), portfolioRule()];
+        const { fetchMock, requests, getRules } = makeFetch({ rules: existing });
+        const beforePolicy = jest.fn(async () => {});
+        const result = await execute({ target: 'tasks', metadata, token: 'synthetic-token', beforePolicy,
+            request: (token, requestPath, options) => {
+                const url = 'https://api.cloudflare.com/client/v4' + requestPath;
+                return fetchMock(url, options).then(response => response.json()).then(payload => {
+                    if (!payload.success) throw new Error('mock request failed');
+                    return payload.result;
+                });
+            } });
+        expect(beforePolicy).toHaveBeenCalledTimes(1);
+        expect(result.urls.every(url => url.startsWith('https://codeoverdose.es/Tasks/'))).toBe(true);
+        expect(result.urls).toContain('https://codeoverdose.es/Tasks/src/index.js?v=fixture');
+        expect(getRules().slice(0, 2)).toEqual(existing);
+        expect(getRules()[2].expression).toBe('(http.host eq "codeoverdose.es" and starts_with(http.request.uri.path, "/Tasks/"))');
+        const writes = requests.filter(item => item.method !== 'GET');
+        expect(writes.some(item => item.method === 'PATCH')).toBe(false);
+        expect(writes.filter(item => item.url.pathname.endsWith('/purge_cache')).every(item => !Object.hasOwn(JSON.parse(item.options.body), 'purge_everything'))).toBe(true);
+    });
+    it('refuses paths outside Tasks and unbounded queries before contacting Cloudflare', async () => {
+        const request = jest.fn();
+        await expect(execute({ target: 'tasks', metadata: { ...metadata, requests: ['../gym/index.html'] }, token: 'synthetic', request })).rejects.toThrow('scope');
+        await expect(execute({ target: 'tasks', metadata: { ...metadata, requests: ['src/index.js?v=x&x=y'] }, token: 'synthetic', request })).rejects.toThrow('scope');
+        expect(request).not.toHaveBeenCalled();
+    });
+});
