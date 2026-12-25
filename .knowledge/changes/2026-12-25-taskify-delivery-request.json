@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "id": "2026-12-25-taskify-delivery-request",
+  "date": "2026-12-25",
+  "impact": "update",
+  "summary": "Adds a reviewed fixed Tasks release-request marker and main/path-filtered read-first push handoff independent of delayed cron, preserving all scoped deployment and cache guards.",
+  "documents": [
+    "README.md",
+    "TESTING-PLAN.md"
+  ],
+  "evidence": [
+    ".github/workflows/cloudflare-cache.yml",
+    "config/taskify-delivery.json",
+    "scripts/taskify-delivery-request.mjs",
+    "tests/unit/taskify-delivery-request.test.js"
+  ]
+}

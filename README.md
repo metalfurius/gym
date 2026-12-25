@@ -220,8 +220,16 @@ The owner requested reliable unattended Taskify updates before its next web feat
 `site-revision.json` and `taskify-release` HTML marker. This is delivery tooling, not a Gym product
 release: Gym's cached runtime and revision remain unchanged.
 
-At minutes 17 and 47 each hour, the existing production environment checks current Tasks main and the
-latest successful Pages deployment of that **exact SHA/deployment ID**. It checks out target data only,
+The existing production environment reconciles Tasks through two independent entry paths:
+
+- A main-branch push that includes the cache workflow and/or
+  [config/taskify-delivery.json](config/taskify-delivery.json) starts a deterministic delivery request.
+  The reviewed request pins the fixed Tasks repository, full commit and expected immutable revision;
+  it must still equal current Tasks main. This bootstrap/release handoff does not depend on cron.
+- At minutes 17 and 47 each hour, scheduled catch-up independently resolves current Tasks main,
+  ignoring any older request marker. Schedules may be delayed or dropped by GitHub.
+
+Both paths require the latest successful Pages deployment of that **exact SHA/deployment ID**. The workflow checks out target data only,
 never executes Tasks scripts, independently validates the complete local runtime asset and exact
 query-reference graph, and tries two canonical sweeps first. If already current, it writes
 `mutation: skipped-already-current` evidence and does not read/use the Cloudflare token or change any rule.
@@ -236,12 +244,26 @@ Gym/portfolio rule ordering. Per-rule POST/PATCH preserves other rules and restr
 `/Tasks/`; no zone-wide purge, token transfer, expanded permission, backend or user data change is used.
 The existing read-only GitHub token can inspect public Tasks metadata; the existing Cloudflare credential
 remains in Gym's production environment, not in Tasks. A fixed manual `tasks` dispatch is also available
-with full current commit and expected revision. Scheduled Actions can be delayed: this is bounded eventual
-reconciliation, not an instantaneous push hook or a guarantee of exact completion time.
+with full current commit and expected revision.
+
+For each later Tasks publication, Max prepares a normal Gym PR updating only the fixed request plus its
+new knowledge record after the Tasks SHA/revision and Pages deployment are known. Two independent
+same-head reviews and green CI still precede merge; no manual login, YAML churn, cross-repository token,
+repository-dispatch service or user command is required. A request with a different repository, extra
+fields, malformed identity or a superseded SHA fails before any delivery; the declared revision must
+then match checked-out metadata before any mutation. A stale marker is not a rollback instruction.
+
+This is an explicit reviewed cross-repository handoff, not a webhook from Tasks: a Tasks merge alone
+does not trigger the Gym workflow. If no handoff PR is merged, only scheduled catch-up observes that
+release. The marker/workflow push and cron are both read-first, Tasks-only operations; existing explicit
+Gym/portfolio dispatch and Gym Create Release routing remain unchanged. GitHub Actions itself may still
+queue or fail a run, so an accepted merge is not a guarantee of completion time. Skip annotations must
+not be used on delivery-request commits. See [GitHub trigger filters](https://docs.github.com/en/actions/how-tos/write-workflows/choose-when-workflows-run/trigger-a-workflow)
+and [schedule limitations](https://docs.github.com/en/actions/how-tos/troubleshoot-workflows).
 
 The Tasks contract PR must land before this control-plane integration. Before declaring delivery,
 two independent final-SHA reviews and all checks are required in both repositories, followed by
-actual scheduled/dispatch success and canonical verification. Synthetic tests and CI do not establish
+actual push/scheduled/dispatch success and canonical verification. Synthetic tests and CI do not establish
 that the production token has the required capability or that an installed Android client updated.
 Already-open/browser-cached Taskify clients need a separate safe client-updater slice; no Taskify service
 worker or private data caching is added here.
