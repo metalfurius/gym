@@ -76,9 +76,13 @@ npm test -- tests/unit/taskify-delivery-request.test.js tests/unit/taskify-relea
 
 The new cases validate the fixed request schema, exact current-main binding, independent cron
 resolution, explicit manual revision, failure propagation, and the actual workflow's main/path filters,
-job/checkout/target/read-first expressions. Existing delivery regressions retain full asset/query
-verification, two coherent sweeps, skipped mutation when current, and fail-closed transport/superseded
+job/checkout/target/delivery-mode expressions. Explicit push is purge-and-verify even if its sampled
+edge is fresh; cron alone is read-first. The release-delivery fixture asserts fixed-target mutation
+before the first sweep, two post-purge sweeps, expected-revision/Pages/deployment guards, and no policy
+write on a superseded release. Existing regressions retain full asset/query verification, two coherent
+sweeps, scheduled skipped mutation when its sample is current, and fail-closed transport/superseded
 behavior. These are synthetic tests, not evidence that GitHub emitted a production event or that a
 Cloudflare token worked. Publication acceptance still needs the main-only run artifact bound to its
-control/target SHAs plus actual canonical readback; installed Android and already-open-client updating
-remain separate, unverified gates.
+control/target SHAs, confirmed fixed rule/purge for reviewed release handoff, and independent canonical
+readback; a single runner's fresh edge sample cannot establish cross-edge freshness. Installed Android
+and already-open-client updating remain separate, unverified gates.

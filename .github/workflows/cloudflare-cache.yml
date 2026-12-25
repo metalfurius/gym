@@ -122,7 +122,7 @@ jobs:
                   CLOUDFLARE_CACHE_API_TOKEN: ${{ secrets.CLOUDFLARE_CACHE_API_TOKEN }}
                   CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
                   CLOUDFLARE_CACHE_TARGET: ${{ (github.event_name == 'schedule' || github.event_name == 'push') && 'tasks' || inputs.target || 'gym' }}
-                  CLOUDFLARE_RECONCILE_IF_NEEDED: ${{ (github.event_name == 'schedule' || github.event_name == 'push') && '1' || '0' }}
+                  CLOUDFLARE_RECONCILE_IF_NEEDED: ${{ github.event_name == 'schedule' && '1' || '0' }}
                   CLOUDFLARE_EXPECTED_REVISION: ${{ steps.taskify.outputs.revision || inputs.expected_revision || '' }}
                   PRODUCTION_SMOKE_EVIDENCE_PATH: production-release-smoke.json
                   PRODUCTION_SMOKE_RETRY_COUNT: '6'
