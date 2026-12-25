@@ -160,7 +160,8 @@ it('workflow serializes all zone-policy writers and polls only public Tasks with
     expect(workflow).toContain("cron: '17,47 * * * *'");
     expect(workflow).toContain('group: canonical-cache-production\n');
     expect(workflow).toContain('CLOUDFLARE_RECONCILE_IF_NEEDED:');
-    expect(workflow).toContain('/repos/metalfurius/Tasks/git/ref/heads/main');
+    const resolver = await fs.readFile(new URL('../../scripts/taskify-delivery-request.mjs', import.meta.url), 'utf8');
+    expect(resolver).toContain('/repos/metalfurius/Tasks/git/ref/heads/main');
     expect(workflow).toContain('persist-credentials: false');
     expect(workflow).not.toContain('contents: write');
     expect(workflow).not.toContain('purge_everything');

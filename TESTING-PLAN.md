@@ -62,3 +62,23 @@ capture/details/suggestion checks, latest-strength deletion/fallback, and measur
 one applied/one conflict receipt. Its measurement limits are explicit in the linked protocol.
 QA-05 and objective 4 remain open until the actual Safari
 and installed Home Screen PWA scenarios in the [objective plan](docs/roadmap/04-maintenance-quality.md) pass.
+
+
+## Taskify delivery-request regression (2026-12-25)
+
+The fixed Tasks delivery path is tooling-only; no Gym runtime/version change is required. Alongside
+all existing gates, the hosted full Jest suite runs `tests/unit/taskify-delivery-request.test.js`.
+Its focused command is:
+
+```sh
+npm test -- tests/unit/taskify-delivery-request.test.js tests/unit/taskify-release-delivery.test.js tests/unit/production-cache-delivery.test.js tests/unit/github-pages-deployment.test.js --runInBand
+```
+
+The new cases validate the fixed request schema, exact current-main binding, independent cron
+resolution, explicit manual revision, failure propagation, and the actual workflow's main/path filters,
+job/checkout/target/read-first expressions. Existing delivery regressions retain full asset/query
+verification, two coherent sweeps, skipped mutation when current, and fail-closed transport/superseded
+behavior. These are synthetic tests, not evidence that GitHub emitted a production event or that a
+Cloudflare token worked. Publication acceptance still needs the main-only run artifact bound to its
+control/target SHAs plus actual canonical readback; installed Android and already-open-client updating
+remain separate, unverified gates.

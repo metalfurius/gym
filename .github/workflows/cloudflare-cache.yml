@@ -20,6 +20,11 @@ on:
                 description: Expected immutable application revision from the selected target manifest
                 required: true
                 type: string
+    push:
+        branches: [main]
+        paths:
+            - '.github/workflows/cloudflare-cache.yml'
+            - 'config/taskify-delivery.json'
     schedule:
         - cron: '17,47 * * * *'
     workflow_run:
@@ -38,7 +43,7 @@ concurrency:
 jobs:
     purge-and-verify:
         name: Purge Cloudflare and verify release
-        if: ${{ (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && (inputs.target == 'gym' || inputs.target == 'portfolio' || inputs.target == 'tasks')) || (github.event_name == 'schedule' && github.ref == 'refs/heads/main') || (github.event_name == 'workflow_run' && github.event.workflow_run.head_branch == 'main' && github.event.workflow_run.conclusion == 'success') }}
+        if: ${{ (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && (inputs.target == 'gym' || inputs.target == 'portfolio' || inputs.target == 'tasks')) || ((github.event_name == 'schedule' || github.event_name == 'push') && github.ref == 'refs/heads/main') || (github.event_name == 'workflow_run' && github.event.workflow_run.head_branch == 'main' && github.event.workflow_run.conclusion == 'success') }}
         runs-on: ubuntu-latest
         timeout-minutes: 25
         environment:
@@ -52,7 +57,7 @@ jobs:
                   path: control-plane
 
             - name: Checkout deployed Gym revision
-              if: ${{ github.event_name == 'workflow_run' || inputs.target == 'gym' }}
+              if: ${{ github.event_name == 'workflow_run' || (github.event_name == 'workflow_dispatch' && inputs.target == 'gym') }}
               uses: actions/checkout@v6
               with:
                   repository: metalfurius/gym
@@ -69,24 +74,26 @@ jobs:
 
             - name: Resolve fixed Taskify main revision
               id: taskify
-              if: ${{ github.event_name == 'schedule' || inputs.target == 'tasks' }}
+              if: ${{ github.event_name == 'schedule' || github.event_name == 'push' || inputs.target == 'tasks' }}
               working-directory: control-plane
               run: |
                   node --input-type=module <<'NODE'
                   import fs from 'node:fs/promises';
-                  import { githubRequest, validateSha } from './scripts/github-pages-deployment.mjs';
-                  const main = await githubRequest('/repos/metalfurius/Tasks/git/ref/heads/main');
-                  const sha = process.env.REQUESTED_TASKIFY_SHA || main.object.sha;
-                  validateSha(sha);
-                  if (sha !== main.object.sha) throw new Error('Requested Taskify deployment is no longer main');
-                  await fs.appendFile(process.env.GITHUB_OUTPUT, 'sha=' + sha + '\n');
+                  import { resolveTaskifyDeliveryRequest } from './scripts/taskify-delivery-request.mjs';
+                  const result = await resolveTaskifyDeliveryRequest({
+                      eventName: process.env.GITHUB_EVENT_NAME,
+                      requestedSha: process.env.REQUESTED_TASKIFY_SHA,
+                      expectedRevision: process.env.REQUESTED_TASKIFY_REVISION,
+                  });
+                  await fs.appendFile(process.env.GITHUB_OUTPUT, 'sha=' + result.sha + '\nrevision=' + result.revision + '\n');
                   NODE
               env:
                   GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
                   REQUESTED_TASKIFY_SHA: ${{ inputs.target == 'tasks' && inputs.revision_sha || '' }}
+                  REQUESTED_TASKIFY_REVISION: ${{ inputs.target == 'tasks' && inputs.expected_revision || '' }}
 
             - name: Checkout exact Taskify revision as data only
-              if: ${{ github.event_name == 'schedule' || inputs.target == 'tasks' }}
+              if: ${{ github.event_name == 'schedule' || github.event_name == 'push' || inputs.target == 'tasks' }}
               uses: actions/checkout@v6
               with:
                   repository: metalfurius/Tasks
@@ -114,9 +121,9 @@ jobs:
                   DEPLOYMENT_TARGET_SHA: ${{ steps.taskify.outputs.sha || inputs.revision_sha || github.event.workflow_run.head_sha }}
                   CLOUDFLARE_CACHE_API_TOKEN: ${{ secrets.CLOUDFLARE_CACHE_API_TOKEN }}
                   CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
-                  CLOUDFLARE_CACHE_TARGET: ${{ github.event_name == 'schedule' && 'tasks' || inputs.target || 'gym' }}
-                  CLOUDFLARE_RECONCILE_IF_NEEDED: ${{ github.event_name == 'schedule' && '1' || '0' }}
-                  CLOUDFLARE_EXPECTED_REVISION: ${{ inputs.expected_revision || '' }}
+                  CLOUDFLARE_CACHE_TARGET: ${{ (github.event_name == 'schedule' || github.event_name == 'push') && 'tasks' || inputs.target || 'gym' }}
+                  CLOUDFLARE_RECONCILE_IF_NEEDED: ${{ (github.event_name == 'schedule' || github.event_name == 'push') && '1' || '0' }}
+                  CLOUDFLARE_EXPECTED_REVISION: ${{ steps.taskify.outputs.revision || inputs.expected_revision || '' }}
                   PRODUCTION_SMOKE_EVIDENCE_PATH: production-release-smoke.json
                   PRODUCTION_SMOKE_RETRY_COUNT: '6'
                   PRODUCTION_SMOKE_RETRY_DELAY_MS: '5000'
@@ -126,6 +133,6 @@ jobs:
               if: always()
               uses: actions/upload-artifact@v6
               with:
-                  name: canonical-cache-${{ github.event_name == 'schedule' && 'tasks' || inputs.target || 'gym' }}-${{ steps.taskify.outputs.sha || inputs.revision_sha || github.event.workflow_run.head_sha }}-control-${{ github.sha }}
+                  name: canonical-cache-${{ (github.event_name == 'schedule' || github.event_name == 'push') && 'tasks' || inputs.target || 'gym' }}-${{ steps.taskify.outputs.sha || inputs.revision_sha || github.event.workflow_run.head_sha }}-control-${{ github.sha }}
                   path: control-plane/production-release-smoke.json
                   if-no-files-found: ignore
