@@ -108,7 +108,7 @@ describe('actual cache-workflow event routing', () => {
         const source = await fs.readFile(workflowUrl, 'utf8');
         const push = source.split('    push:\n')[1].split('    schedule:\n')[0];
         expect(push).toContain('branches: [main]');
-        expect([...push.matchAll(/            - '([^']+)'/g)].map(match => match[1])).toEqual([
+        expect([...push.matchAll(/ {12}- '([^']+)'/g)].map(match => match[1])).toEqual([
             '.github/workflows/cloudflare-cache.yml', 'config/taskify-delivery.json',
         ]);
         expect(source).toContain("cron: '17,47 * * * *'");
