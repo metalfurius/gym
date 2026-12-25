@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 
 import crypto from 'node:crypto';
+import { validateTaskifyMetadata, taskifyUrls } from './taskify-release.mjs';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import process from 'node:process';
@@ -27,6 +28,20 @@ const PORTFOLIO_MEDIA_PATHS = [
 ];
 
 const TARGET_CONFIGS = {
+    tasks: {
+        targetDirectory: 'target-tasks',
+        baseUrl: 'https://codeoverdose.es/Tasks/',
+        metadataFile: 'site-revision.json',
+        fixedPaths: ['', 'index.html', 'site-revision.json'],
+        cacheRule: {
+            ref: 'taskify-canonical-cache-policy-v1',
+            description: 'Bypass Cloudflare caching for Taskify canonical delivery',
+            expression: '(http.host eq "codeoverdose.es" and starts_with(http.request.uri.path, "/Tasks/"))',
+            action: 'set_cache_settings',
+            action_parameters: { cache: false },
+            enabled: true,
+        },
+    },
     gym: {
         targetDirectory: 'target-gym',
         baseUrl: 'https://codeoverdose.es/gym/',
@@ -125,6 +140,7 @@ function validatePortfolioRevision(siteRevision, expectedRevision) {
 }
 
 function validateTargetMetadata(target, metadata, expectedRevision) {
+    if (target === 'tasks') return validateTaskifyMetadata(metadata, expectedRevision);
     if (target === 'portfolio') return validatePortfolioRevision(metadata, expectedRevision);
     if (!metadata || typeof metadata !== 'object' || !metadata.assets || typeof metadata.assets !== 'object') {
         fail('release.json does not contain a usable asset manifest');
@@ -147,7 +163,9 @@ async function readTargetMetadata(target) {
 function toCanonicalUrls(target, metadata) {
     const config = TARGET_CONFIGS[target];
     const paths = new Set(config.fixedPaths);
-    if (target === 'gym') {
+    if (target === 'tasks') {
+        taskifyUrls(metadata).forEach(asset => paths.add(asset));
+    } else if (target === 'gym') {
         Object.keys(metadata.assets).forEach(asset => paths.add(asset));
     } else {
         paths.add(metadata.assets.css.path);
@@ -163,7 +181,7 @@ function toCanonicalUrls(target, metadata) {
             fail(`${target} release asset is not a relative path: ${relativePath}`);
         }
         const url = new URL(relativePath, base);
-        if (url.origin !== base.origin || url.search || url.hash || !url.pathname.startsWith(base.pathname)) {
+        if (url.origin !== base.origin || (url.search && target !== 'tasks') || url.hash || !url.pathname.startsWith(base.pathname)) {
             fail(`${target} release asset escapes the fixed purge scope: ${relativePath}`);
         }
         return url.toString();
@@ -351,6 +369,7 @@ export async function execute({
     token = null,
     request = cloudflareRequest,
     beforePurge = async () => {},
+    beforePolicy = async () => {},
 } = {}) {
     target = getTarget(target);
     if (!process.argv.includes('--validate-and-purge') && request === cloudflareRequest) {
@@ -367,6 +386,7 @@ export async function execute({
     const zone = await resolveZone(cacheToken, request);
     const accountId = resolveAccountId(zone.accountId);
     const verification = await verifyAccountToken(cacheToken, accountId, request);
+    await beforePolicy();
     const policy = await reconcileCachePolicy(target, cacheToken, zone.id, request);
     const purgeIds = await purgeUrls(cacheToken, zone.id, urls, request, beforePurge);
     const manifest = crypto.createHash('sha256').update(JSON.stringify(targetMetadata)).digest('hex').slice(0, 12);

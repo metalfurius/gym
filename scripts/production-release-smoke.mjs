@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 
 import crypto from 'node:crypto';
+import { readTaskifyTarget, validateTaskifyResponses, taskifyUrls } from './taskify-release.mjs';
 import fs from 'node:fs/promises';
 import { createServer } from 'node:net';
 import os from 'node:os';
@@ -14,6 +15,7 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SMOKE_TARGET = process.env.PRODUCTION_SMOKE_TARGET || 'gym';
 const GYM_PUBLIC_BASE_URL = 'https://codeoverdose.es/gym/';
 const PORTFOLIO_PUBLIC_BASE_URL = 'https://codeoverdose.es/';
+const TASKIFY_PUBLIC_BASE_URL = 'https://codeoverdose.es/Tasks/';
 const RETRY_COUNT = Number(process.env.PRODUCTION_SMOKE_RETRY_COUNT || 12);
 const RETRY_DELAY_MS = Number(process.env.PRODUCTION_SMOKE_RETRY_DELAY_MS || 5_000);
 const SWEEP_INTERVAL_MS = Number(process.env.PRODUCTION_SMOKE_SWEEP_INTERVAL_MS || RETRY_DELAY_MS);
@@ -183,7 +185,8 @@ function getExpectedAssets(release) {
 
 function canonicalUrl(base, relativePath) {
     const url = new URL(relativePath, base);
-    if (url.search || url.hash || url.origin !== base.origin || !url.pathname.startsWith(base.pathname) ||
+    const taskifyQuery = base.pathname === '/Tasks/' && /^\?v=[A-Za-z0-9_-]+$/.test(url.search);
+    if ((url.search && !taskifyQuery) || url.hash || url.origin !== base.origin || !url.pathname.startsWith(base.pathname) ||
         (relativePath && (/^[a-z][a-z\d+.-]*:/i.test(relativePath) || relativePath.startsWith('/')))) {
         fail('config', `asset escapes the canonical scope: ${relativePath}`);
     }
@@ -221,7 +224,7 @@ function selectedHeaders(responseOrHeaders) {
 
 function browserHeaders(base, relativePath) {
     const document = relativePath === '' || relativePath === 'index.html';
-    const extension = path.extname(relativePath).toLowerCase();
+    const extension = path.extname(relativePath.split('?')[0]).toLowerCase();
     let accept = 'image/avif,image/webp,image/apng,image/svg+xml,image/*,*/*;q=0.8';
     let fetchDest = 'image';
     if (document) {
@@ -472,7 +475,7 @@ async function waitForChromePageTarget(remotePort, base, getProcessError) {
 }
 
 function revisionSelector(target) {
-    return target === 'portfolio' ? 'meta[name="codeoverdose:revision"]' : 'meta[name="gym-release-revision"]';
+    return target === 'tasks' ? 'meta[name="taskify-release"]' : target === 'portfolio' ? 'meta[name="codeoverdose:revision"]' : 'meta[name="gym-release-revision"]';
 }
 
 const BROWSER_FETCH_FUNCTION = `async function(requestedUrl) {
@@ -987,7 +990,7 @@ function responseEvidence(assets, revision, verdict = 'passed') {
 
 export async function runSmoke({
     target = SMOKE_TARGET,
-    targetRoot = target === 'gym' ? ROOT : path.resolve(ROOT, '..', 'target-portfolio'),
+    targetRoot = target === 'gym' ? ROOT : path.resolve(ROOT, '..', target === 'tasks' ? 'target-tasks' : 'target-portfolio'),
     expectedRevision = process.env.CLOUDFLARE_EXPECTED_REVISION || '',
     evidencePath = process.env.PRODUCTION_SMOKE_EVIDENCE_PATH,
     readSweep = readProductionWithChallengeFallback,
@@ -999,11 +1002,11 @@ export async function runSmoke({
 } = {}) {
     // Delete any previous passed file before doing work, including configuration checks.
     if (evidencePath) await fs.rm(evidencePath, { force: true });
-    if (!['gym', 'portfolio'].includes(target)) fail('config', 'PRODUCTION_SMOKE_TARGET must be gym or portfolio');
+    if (!['gym', 'portfolio', 'tasks'].includes(target)) fail('config', 'PRODUCTION_SMOKE_TARGET must be gym, portfolio or tasks');
     if (!Number.isInteger(retryCount) || retryCount < 2 || !Number.isFinite(intervalMs) || intervalMs <= 0) {
         fail('config', 'at least two sweep attempts and a positive sweep interval are required');
     }
-    const base = normalizeBaseUrl(target === 'gym' ? GYM_PUBLIC_BASE_URL : PORTFOLIO_PUBLIC_BASE_URL);
+    const base = normalizeBaseUrl(target === 'tasks' ? TASKIFY_PUBLIC_BASE_URL : target === 'gym' ? GYM_PUBLIC_BASE_URL : PORTFOLIO_PUBLIC_BASE_URL);
     let release;
     let expectedAssets;
     let validate;
@@ -1013,6 +1016,14 @@ export async function runSmoke({
         const checkedOutIndexHtml = normalizeText(await fs.readFile(path.join(targetRoot, 'index.html')));
         const checkedOutWorker = await fs.readFile(path.join(targetRoot, 'sw.js'));
         validate = assets => validateRelease(release, assets, checkedOutIndexHtml, checkedOutWorker);
+    } else if (target === 'tasks') {
+        const local = await readTaskifyTarget(targetRoot);
+        release = local.metadata;
+        expectedAssets = taskifyUrls(release);
+        validate = assets => {
+            try { return validateTaskifyResponses(local, assets, normalizeShellHtml); }
+            catch (error) { error.taskifyMismatch = true; throw error; }
+        };
     } else {
         const local = await readPortfolioTarget(targetRoot);
         release = local.siteRevision;

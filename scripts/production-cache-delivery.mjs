@@ -9,6 +9,7 @@ import { promisify } from 'node:util';
 import { execute } from './cloudflare-cache-control.mjs';
 import { createDeploymentGuard, DELIVERY_TARGETS, validateSha } from './github-pages-deployment.mjs';
 import { runSmoke } from './production-release-smoke.mjs';
+import { readTaskifyTarget, TASKIFY_REVISION } from './taskify-release.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const execFileAsync = promisify(execFile);
@@ -26,6 +27,7 @@ export async function deliverProductionCache({
     targetRoot = null,
     evidencePath = process.env.PRODUCTION_SMOKE_EVIDENCE_PATH,
     getHead = readHead,
+    reconcileIfNeeded = process.env.CLOUDFLARE_RECONCILE_IF_NEEDED === '1',
     guard = null,
     purge = execute,
     smoke = runSmoke,
@@ -35,14 +37,15 @@ export async function deliverProductionCache({
     const evidence = { status: 'failed', target, targetSha, controlSha, checks: [] };
     try {
         const config = DELIVERY_TARGETS[target];
-        if (!config) throw new Error('delivery target must be gym or portfolio');
+        if (!config) throw new Error('delivery target must be gym, portfolio or tasks');
         validateSha(targetSha);
         validateSha(controlSha, 'control-plane SHA');
         targetRoot ||= path.resolve(controlRoot, '..', config.directory);
         if ((await getHead(controlRoot)) !== controlSha) throw new Error('control-plane checkout does not match its immutable SHA');
         if ((await getHead(targetRoot)) !== targetSha) throw new Error('target checkout does not match the intended deployment SHA');
-        const metadata = JSON.parse(await fs.readFile(path.join(targetRoot, config.metadataFile), 'utf8'));
-        const revisionPattern = target === 'gym' ? /^v\d+\.\d+\.\d+$/ : /^[a-f0-9]{12}-[a-f0-9]{12}$/;
+        const metadata = target === 'tasks' ? (await readTaskifyTarget(targetRoot)).metadata :
+            JSON.parse(await fs.readFile(path.join(targetRoot, config.metadataFile), 'utf8'));
+        const revisionPattern = target === 'tasks' ? TASKIFY_REVISION : target === 'gym' ? /^v\d+\.\d+\.\d+$/ : /^[a-f0-9]{12}-[a-f0-9]{12}$/;
         if (typeof metadata.revision !== 'string' || !revisionPattern.test(metadata.revision)) {
             throw new Error('target manifest has no immutable application revision');
         }
@@ -61,11 +64,32 @@ export async function deliverProductionCache({
             evidence.checks.push({ stage, ...deployment });
         };
         evidence.checks.push({ stage: 'ready', ...(await guard.waitUntilReady()) });
+        if (reconcileIfNeeded) {
+            if (target !== 'tasks') throw new Error('read-first reconciliation is restricted to the fixed Taskify target');
+            try {
+                evidence.canonical = await smoke({
+                    target, targetRoot, expectedRevision, evidencePath: null, retryCount: 2,
+                    beforeSweep: () => recordCheck('before-readonly-sweep'),
+                });
+            } catch (error) {
+                if (!error.taskifyMismatch) throw error;
+                evidence.reconciliationReason = error.message;
+            }
+            if (evidence.canonical) {
+                await recordCheck('before-success');
+                evidence.status = 'passed';
+                evidence.mutation = 'skipped-already-current';
+                evidence.completedAt = new Date(now()).toISOString();
+                if (evidencePath) await fs.writeFile(evidencePath, `${JSON.stringify(evidence, null, 2)}\n`, 'utf8');
+                return evidence;
+            }
+        }
         evidence.purge = await purge({
             target,
             expectedRevision,
             metadata,
             beforePurge: () => recordCheck('before-purge-batch'),
+            ...(target === 'tasks' ? { beforePolicy: () => recordCheck('before-cache-policy') } : {}),
         });
         evidence.canonical = await smoke({
             target,

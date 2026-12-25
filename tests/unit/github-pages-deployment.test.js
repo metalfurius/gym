@@ -89,3 +89,9 @@ describe('exact GitHub Pages deployment readiness', () => {
         expect(() => createDeploymentGuard({ target: 'other', targetSha: SHA })).toThrow('target must be');
     });
 });
+
+it('Taskify uses its fixed case-sensitive public repository and the identical deployment freshness guard', async () => {
+    const { guard, requests } = fixture({ target: 'tasks' });
+    await expect(guard.waitUntilReady()).resolves.toMatchObject({ repository: 'metalfurius/Tasks' });
+    expect(requests.every(value => value.startsWith('/repos/metalfurius/Tasks/'))).toBe(true);
+});

@@ -1,6 +1,7 @@
 import process from 'node:process';
 
 export const DELIVERY_TARGETS = {
+    tasks: { repository: 'metalfurius/Tasks', directory: 'target-tasks', metadataFile: 'site-revision.json' },
     gym: { repository: 'metalfurius/gym', directory: 'target-gym', metadataFile: 'release.json' },
     portfolio: { repository: 'metalfurius/metalfurius.github.io', directory: 'target-portfolio', metadataFile: 'site-revision.json' },
 };
@@ -33,7 +34,7 @@ export async function githubRequest(requestPath, token = process.env.GITHUB_TOKE
 
 export function createDeploymentGuard({ target, targetSha, request = githubRequest, now = Date.now } = {}) {
     const config = DELIVERY_TARGETS[target];
-    if (!config) fail('target must be gym or portfolio');
+    if (!config) fail('target must be gym, portfolio or tasks');
     validateSha(targetSha);
     const prefix = `/repos/${config.repository}`;
     let readyDeploymentId = null;

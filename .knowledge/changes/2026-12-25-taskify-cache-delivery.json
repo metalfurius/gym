@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "id": "2026-12-25-taskify-cache-delivery",
+  "date": "2026-12-25",
+  "impact": "update",
+  "summary": "Extends existing delivery control plane with fixed Tasks target, read-first scheduled reconciliation and exact asset/query verification.",
+  "documents": [
+    "README.md"
+  ],
+  "evidence": [
+    ".github/workflows/cloudflare-cache.yml",
+    "scripts/taskify-release.mjs",
+    "tests/unit/taskify-release-delivery.test.js"
+  ]
+}
