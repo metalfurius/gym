@@ -123,7 +123,7 @@ describe('actual cache-workflow event routing', () => {
         expect(source).toContain("revision=' + result.revision");
     });
 
-    it.each(['push', 'schedule'])('%s uses only Tasks data checkout, read-first target and exact output revision', async eventName => {
+    it.each(['push', 'schedule'])('%s uses only Tasks checkout and exact revision, with read-first mode restricted to cron', async eventName => {
         const source = await fs.readFile(workflowUrl, 'utf8');
         const env = step(source, 'Wait for exact Pages deployment, purge, and verify canonical delivery');
         const ctx = context(eventName);
@@ -133,7 +133,7 @@ describe('actual cache-workflow event routing', () => {
         expect(evaluate(expression(step(source, 'Checkout deployed Gym revision'), 'if'), ctx)).toBe(false);
         expect(evaluate(expression(step(source, 'Checkout deployed portfolio revision'), 'if'), ctx)).toBe(false);
         expect(evaluate(expression(env, 'CLOUDFLARE_CACHE_TARGET'), ctx)).toBe('tasks');
-        expect(evaluate(expression(env, 'CLOUDFLARE_RECONCILE_IF_NEEDED'), ctx)).toBe('1');
+        expect(evaluate(expression(env, 'CLOUDFLARE_RECONCILE_IF_NEEDED'), ctx)).toBe(eventName === 'schedule' ? '1' : '0');
         expect(evaluate(expression(env, 'DEPLOYMENT_TARGET_SHA'), ctx)).toBe(SHA);
         expect(evaluate(expression(env, 'CLOUDFLARE_EXPECTED_REVISION'), ctx)).toBe(REVISION);
         expect(evaluate(expression(step(source, 'Checkout exact Taskify revision as data only'), 'ref'), ctx)).toBe(SHA);

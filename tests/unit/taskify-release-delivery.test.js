@@ -135,6 +135,62 @@ it('scheduled reconciliation is read-only when two sweeps already match, without
     expect(guard.assertCurrent).toHaveBeenCalledTimes(3);
 });
 
+it('explicit reviewed release handoff invalidates bounded Tasks cache even if its sampled edge would be fresh', async () => {
+    const { options, metadata, readSweep, purge } = await fixture();
+    const calls = [];
+    purge.mockImplementation(async request => {
+        // A fresh local POP must not skip this release's invalidation before post-purge sweeps.
+        expect(readSweep).not.toHaveBeenCalled();
+        expect(request).toMatchObject({ target: 'tasks', expectedRevision: metadata.revision, metadata });
+        await request.beforePolicy();
+        calls.push('policy');
+        await request.beforePurge();
+        calls.push('purge');
+        return { purgeIds: ['fixture'] };
+    });
+    const result = await deliverProductionCache({
+        ...options, expectedRevision: metadata.revision, reconcileIfNeeded: false,
+    });
+    expect(calls).toEqual(['policy', 'purge']);
+    expect(purge).toHaveBeenCalledTimes(1);
+    expect(result.status).toBe('passed');
+    expect(result.mutation).not.toBe('skipped-already-current');
+    expect(result.purge.purgeIds).toEqual(['fixture']);
+    expect(readSweep).toHaveBeenCalledTimes(2);
+    expect(result.canonical.sweeps).toHaveLength(2);
+    expect(result.checks.map(check => check.stage)).toEqual([
+        'ready', 'before-cache-policy', 'before-purge-batch',
+        'before-canonical-sweep', 'before-canonical-sweep', 'before-success',
+    ]);
+});
+
+it('explicit release handoff fails closed on wrong revision or non-current deployment before cache writes', async () => {
+    const { options, metadata, purge, guard, readSweep } = await fixture();
+    await expect(deliverProductionCache({
+        ...options, expectedRevision: 'taskify-' + '0'.repeat(64), reconcileIfNeeded: false,
+    })).rejects.toThrow('expected revision');
+    expect(purge).not.toHaveBeenCalled();
+    expect(guard.waitUntilReady).not.toHaveBeenCalled();
+
+    guard.waitUntilReady.mockRejectedValueOnce(new Error('matching Pages deployment unavailable'));
+    const explicit = { ...options, expectedRevision: metadata.revision, reconcileIfNeeded: false };
+    await expect(deliverProductionCache(explicit)).rejects.toThrow('matching Pages deployment unavailable');
+    expect(purge).not.toHaveBeenCalled();
+    expect(readSweep).not.toHaveBeenCalled();
+
+    const mutations = [];
+    purge.mockImplementationOnce(async request => {
+        await request.beforePolicy();
+        mutations.push('policy');
+        await request.beforePurge();
+        mutations.push('purge');
+    });
+    guard.assertCurrent.mockRejectedValueOnce(new Error('superseded before policy'));
+    await expect(deliverProductionCache(explicit)).rejects.toThrow('superseded before policy');
+    expect(mutations).toEqual([]);
+    expect(readSweep).not.toHaveBeenCalled();
+});
+
 it('reconciles a confirmed stale response once, guarding policy, purge batches and final sweeps', async () => {
     const { options, mutations, purge } = await fixture();
     const old = assets => { assets[''].buffer = Buffer.from('old entry'); };

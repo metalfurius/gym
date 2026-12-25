@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "id": "2026-12-25-taskify-handoff-purge",
+  "date": "2026-12-25",
+  "impact": "update",
+  "summary": "Separates reviewed Taskify release invalidation from read-first scheduled catch-up after a successful sampled sweep coexisted with a stale canonical edge.",
+  "documents": [
+    "README.md",
+    "TESTING-PLAN.md"
+  ],
+  "evidence": [
+    ".github/workflows/cloudflare-cache.yml",
+    "tests/unit/taskify-delivery-request.test.js",
+    "tests/unit/taskify-release-delivery.test.js"
+  ]
+}

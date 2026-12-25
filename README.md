@@ -229,15 +229,29 @@ The existing production environment reconciles Tasks through two independent ent
 - At minutes 17 and 47 each hour, scheduled catch-up independently resolves current Tasks main,
   ignoring any older request marker. Schedules may be delayed or dropped by GitHub.
 
-Both paths require the latest successful Pages deployment of that **exact SHA/deployment ID**. The workflow checks out target data only,
-never executes Tasks scripts, independently validates the complete local runtime asset and exact
-query-reference graph, and tries two canonical sweeps first. If already current, it writes
-`mutation: skipped-already-current` evidence and does not read/use the Cloudflare token or change any rule.
-Only a confirmed HTML/metadata/MIME/hash disagreement triggers the fixed Tasks rule reconciliation and
-URL-only batches of at most 25; transport, authorization, redirect, missing response and superseded-deploy
-failures do not trigger mutation. Both bare asset paths and actual version-query references are covered.
-The final two complete sweeps must match checked-out HTML/metadata, exact non-HTML hashes and MIME types,
-with deployment guards before policy mutation, each purge batch, each sweep and success.
+Both paths require the latest successful Pages deployment of that **exact SHA/deployment ID**. The
+workflow checks out target data only, never executes Tasks scripts, and independently validates the
+complete local runtime asset and exact query-reference graph before cache mutation.
+
+A reviewed marker/workflow push performs the fixed Tasks rule reconciliation and bounded URL-only
+purge once for that run, even if a particular CDN edge would already serve the current revision.
+A fresh sample from one edge is not proof that every edge is fresh: on December 25, the
+[first push handoff](https://github.com/metalfurius/gym/actions/runs/51790614115) passed both sweeps
+and skipped mutation while independent canonical requests still returned stale HTML. Push handoff
+therefore uses the existing explicit delivery path, not the scheduled read-first optimization.
+
+Scheduled catch-up still tries two canonical sweeps first. A locally current sample writes
+`mutation: skipped-already-current` without reading/using the Cloudflare token or changing any rule;
+it is not a zone-wide freshness attestation or a substitute for a reviewed release handoff. Only a
+confirmed HTML/metadata/MIME/hash disagreement triggers scheduled mutation; transport, authorization,
+redirect, missing response and superseded-deploy failures do not initiate scheduled mutation.
+
+Every mutation verifies the fixed Tasks rule and purges URL-only batches of at most 25, covering both
+bare asset paths and actual version-query references. The final two complete sweeps must match
+checked-out HTML/metadata, exact non-HTML hashes and MIME types, with deployment guards before policy
+mutation, each purge batch, each sweep and success. A failure of the post-purge smoke is a failed
+delivery, not a rollback or proof that no mutation occurred. A successful purge and the workflow's
+two sweeps still require independent canonical readback before accepting publication.
 
 All cache targets share one non-cancelling concurrency group so scheduled Tasks delivery cannot race
 Gym/portfolio rule ordering. Per-rule POST/PATCH preserves other rules and restricts any new rule to
@@ -255,9 +269,10 @@ then match checked-out metadata before any mutation. A stale marker is not a rol
 
 This is an explicit reviewed cross-repository handoff, not a webhook from Tasks: a Tasks merge alone
 does not trigger the Gym workflow. If no handoff PR is merged, only scheduled catch-up observes that
-release. The marker/workflow push and cron are both read-first, Tasks-only operations; existing explicit
-Gym/portfolio dispatch and Gym Create Release routing remain unchanged. GitHub Actions itself may still
-queue or fail a run, so an accepted merge is not a guarantee of completion time. Skip annotations must
+release. The marker/workflow push and cron are both Tasks-only operations; the former explicitly reconciles
+and purges, the latter reads first. Existing Gym/portfolio dispatch and Gym Create Release routing
+remain unchanged. GitHub Actions itself may still queue or fail a run, so an accepted merge is not a
+guarantee of completion time. Skip annotations must
 not be used on delivery-request commits. See [GitHub trigger filters](https://docs.github.com/en/actions/how-tos/write-workflows/choose-when-workflows-run/trigger-a-workflow)
 and [schedule limitations](https://docs.github.com/en/actions/how-tos/troubleshoot-workflows).
 
