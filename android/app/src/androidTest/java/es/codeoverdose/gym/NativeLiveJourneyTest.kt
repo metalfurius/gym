@@ -124,13 +124,17 @@ class NativeLiveJourneyTest {
         waitFor{app.database.pending(uid).isEmpty()}
         compose.waitUntil(30000){compose.onAllNodesWithText("Continuar entrenamiento").fetchSemanticsNodes().isNotEmpty()}
         scrollTo("Continuar entrenamiento");tap("Continuar entrenamiento")
-        // The measured duration changes while the UI and database advance.
-        // Match the single clickable duration, not one sampled second's text.
+        // Lazy scrolling searches descendants before their semantics are merged.
+        // Find the exercise text first, then its single merged rest control.
         val restButton=hasClickAction() and SemanticsMatcher("clickable rest duration") { node ->
             node.config.getOrNull(SemanticsProperties.Text)?.any { Regex("\\d+:\\d{2}").matches(it.text) }==true
         }
-        compose.onNode(hasScrollToIndexAction()).performScrollToNode(restButton)
-        compose.onNode(restButton).performScrollTo().performClick()
+        try {
+            compose.onNode(hasScrollToIndexAction()).performScrollToNode(hasText("APK strength QA",substring=true))
+            compose.onNode(restButton).performScrollTo().performClick()
+        } catch(failure:AssertionError) {
+            throw AssertionError("Rest control unavailable after scrolling to its exercise:\n${compose.onRoot().printToString()}",failure)
+        }
         compose.onNode(hasSetTextAction() and hasText("Duración, segundos")).performTextReplacement("60")
         tap("Iniciar descanso")
         val next=app.timer.state()!!;val due=next.startEpoch+60000
