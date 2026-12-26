@@ -160,6 +160,69 @@ class EditorRecreationTest {
             assertEquals(str(capture),vm.app.database.draft("owner")?.get("captureId"))
         }
     }
+    @Test @Config(qualifiers="w320dp-h640dp-port-mdpi")
+    fun `Home resume stays exposed under an active offline snackbar with large text`() {
+        val originalScale=org.robolectric.RuntimeEnvironment.getFontScale()
+        try {
+            org.robolectric.RuntimeEnvironment.setFontScale(1.5f)
+            recreateActivity()
+            letInitialOfflineNoticeFinish()
+            assertEquals(320,compose.activity.resources.configuration.screenWidthDp)
+            assertEquals(320f,compose.onRoot().fetchSemanticsNode().boundsInRoot.width/compose.density.density,0.5f)
+            assertEquals(1.5f,compose.density.fontScale,0.001f)
+            compose.onNodeWithText("Rutinas").performClick()
+            compose.waitUntil(5000){compose.onAllNodesWithText("Tus rutinas").fetchSemanticsNodes().isNotEmpty()}
+            compose.onNodeWithText("Tus rutinas").assertIsDisplayed()
+            compose.onNode(hasScrollToIndexAction()).performScrollToNode(hasText("Entrenar"))
+            compose.onNodeWithText("Entrenar").performScrollTo().assertIsDisplayed().performClick()
+            val bodyweight=hasSetTextAction() and hasText("Peso corporal, kg (opcional)")
+            compose.waitUntil(5000){compose.onAllNodesWithText("Entrenamiento").fetchSemanticsNodes().isNotEmpty()}
+            compose.onNodeWithText("Entrenamiento").assertIsDisplayed()
+            compose.onNode(hasScrollToIndexAction()).performScrollToNode(hasText("Peso corporal, kg (opcional)"))
+            compose.onNode(bodyweight).performScrollTo().assertIsDisplayed().performTextReplacement("70")
+            var capture=""
+            compose.runOnIdle {
+                val vm=androidx.lifecycle.ViewModelProvider(compose.activity)[GymViewModel::class.java]
+                capture=vm.app.database.draft("owner")!!.getValue("captureId").jsonPrimitive.content
+            }
+            compose.onNodeWithContentDescription("Volver").performClick()
+            val notice="Sin conexión. Tus cambios se conservan en este dispositivo."
+            compose.runOnIdle {
+                androidx.lifecycle.ViewModelProvider(compose.activity)[GymViewModel::class.java].message(notice)
+            }
+            val dismiss=SemanticsMatcher.keyIsDefined(androidx.compose.ui.semantics.SemanticsActions.Dismiss)
+            compose.waitUntil(5000){compose.onAllNodes(dismiss).fetchSemanticsNodes().isNotEmpty()}
+            compose.onNodeWithText("Hoy").assertIsSelected()
+            compose.onNodeWithText(notice).assertIsDisplayed()
+            val resume=compose.onNodeWithText("Continuar entrenamiento").assertIsDisplayed().assertIsEnabled()
+            val bounds=resume.fetchSemanticsNode().boundsInRoot
+            val viewport=compose.onNode(hasScrollToIndexAction()).fetchSemanticsNode().boundsInRoot
+            assertTrue(bounds.width>0 && bounds.height>0 && bounds.left>=viewport.left && bounds.right<=viewport.right &&
+                bounds.top>=viewport.top && bounds.bottom<=viewport.bottom)
+            val overlays=compose.onAllNodes(dismiss).fetchSemanticsNodes().map { it.boundsInRoot }
+            assertTrue(overlays.isNotEmpty())
+            assertTrue(overlays.none { it.width>0 && it.height>0 && it.contains(bounds.center) })
+            val layouts=mutableListOf<androidx.compose.ui.text.TextLayoutResult>()
+            resume.performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.GetTextLayoutResult) { it(layouts) }
+            assertTrue(layouts.isNotEmpty())
+            assertTrue(layouts.none { it.hasVisualOverflow })
+            // One real Resume touch while the notice is still visible. No scroll
+            // or test-only dismissal is used to expose this primary action.
+            compose.onNodeWithText(notice).assertIsDisplayed()
+            resume.performTouchInput { click(center) }
+            compose.waitUntil(5000){compose.onAllNodesWithText("Entrenamiento").fetchSemanticsNodes().isNotEmpty()}
+            compose.onNodeWithText("Entrenamiento").assertIsDisplayed()
+            compose.onNode(bodyweight).performScrollTo().assertIsDisplayed()
+                .assert(SemanticsMatcher.expectValue(androidx.compose.ui.semantics.SemanticsProperties.EditableText,
+                    androidx.compose.ui.text.AnnotatedString("70")))
+            compose.runOnIdle {
+                val vm=androidx.lifecycle.ViewModelProvider(compose.activity)[GymViewModel::class.java]
+                assertEquals("session",vm.editors.screen.value)
+                assertEquals(str(capture),vm.state.draft?.get("captureId"))
+                assertEquals(str(capture),vm.app.database.draft("owner")?.get("captureId"))
+            }
+        } finally { org.robolectric.RuntimeEnvironment.setFontScale(originalScale) }
+    }
     @Test fun `save completion after recreation leaves one new routine intent`() {
         val queued=CountDownLatch(1);val release=CountDownLatch(1)
         compose.runOnIdle {

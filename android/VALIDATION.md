@@ -21,8 +21,9 @@ CAS son acotados y no convierten un rechazo de permisos en éxito.
 
 El recorrido manual con código Kotlin real y editor JS real ha completado
 **17/17 fases contra Firebase real**, con credenciales privadas y datos
-sintéticos. La regresión nativa completa pasa **46 pruebas en 7 suites**, sin
-fallos, errores ni omisiones; lint y assembleRelease también pasan.
+sintéticos. La preparación anterior de la corrección completó **46 pruebas
+en 7 suites**, sin fallos, errores ni omisiones, además de lint y
+assembleRelease. Ese resultado no sustituye los del head final actual.
 
 La ejecución instalada [51991931139](https://github.com/metalfurius/gym/actions/runs/51991931139),
 del commit `a54282547a64ec7d1fc592360f8b05c3bf27b592`, ha comprobado el alta
@@ -142,15 +143,27 @@ antes de pulsar, tras comprobar las coordenadas, sin atribuirlo a pérdida
 del borrador ni a un fallo de navegación. La alarma fría pasó otra vez
 (95 ms; 105.575 ms con proceso ausente).
 
-La siguiente ejecución realizará, solo si el punto está cubierto, un único
-gesto normal hacia arriba desde una zona libre de la lista. Mantiene después
-los mismos límites de 5 s, foco, visibilidad y punto de pulsación libre, una
-única pulsación real y los requisitos de captura, valor 70, segundo aviso
-y sincronización. No descarta el aviso desde código ni modifica el estado
-de navegación. La nueva regresión sintética local descubre primero el botón
-a través de la LazyColumn, después de comprobar Inicio y la captura.
+La ejecución del head `fc58c44f2e5cd0f31511cbde73e31f1ba40a2e9d`,
+[52022727983](https://github.com/metalfurius/gym/actions/runs/52022727983),
+comprobó la alarma fría offline (88 ms; 108.937 ms con proceso ausente). Un
+único gesto normal descubrió el botón, pero sus coordenadas aún variaron
+antes del toque: la prueba volvió a detenerse sin pulsar. La captura, cuenta,
+foco y Activity se conservaron. Esa evidencia no acredita navegación ni las
+fases posteriores, ni distingue por sí sola inercia de scroll de una recarga
+de la disposición mientras cambia el estado de sincronización.
 
-Este resultado es también una mejora de producto pendiente: el primer corte
-de pulido colocará la acción de entrenamiento antes de las métricas
-secundarias y reducirá el ruido y las obstrucciones de avisos transitorios.
-No se introduce ese rediseño en el presente corte de fiabilidad.
+La corrección de usabilidad coloca la acción principal de Inicio justo
+después de la fecha, seguida del aviso de sincronización, antes de las
+métricas secundarias. Conserva textos, callback, estado offline y todas las
+funciones. Su altura mínima de 56 dp permite crecer con texto grande sin
+recortarlo. No es un cambio de temática ni modifica datos o servicios.
+
+El recorrido instalado exige ahora el botón inicialmente visible, sin
+scroll para descubrirlo. Mantiene los límites originales de 5 s para foco,
+visibilidad y estabilidad geométrica, un único toque físico libre de
+obstrucciones, 15 s para el destino/captura y la comprobación del valor 70,
+el segundo aviso y el recorrido web. La nueva regresión local sintética usa
+320 dp y fuente al 150 %, comprueba el aviso offline realmente visible,
+texto sin recorte y toque real a la misma captura sin descartar el aviso.
+Las nuevas pruebas y artefactos siguen pendientes del head final; no se
+presenta la ejecución fallida como una aprobación ni como aceptación física.

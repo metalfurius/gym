@@ -139,6 +139,9 @@ private val LightColors=lightColorScheme(primary=Color(0xFF3B6D24),onPrimary=Col
     val month=s.confirmed.count { sessionDate(it)?.let { date -> YearMonth.from(date)==YearMonth.from(today) && date<=today }==true }
     LazyColumn(contentPadding=PaddingValues(20.dp),verticalArrangement=Arrangement.spacedBy(20.dp)) {
         item { Text(today.format(DateTimeFormatter.ofPattern("EEEE, d MMMM",Locale.forLanguageTag(s.language))).replaceFirstChar { it.titlecase() },color=MaterialTheme.colorScheme.onSurfaceVariant) }
+        // Keep the workout action above asynchronous status and secondary metrics.
+        item { Button(onClick=onStart,modifier=Modifier.fillMaxWidth().heightIn(min=56.dp)) { Icon(Icons.Default.PlayArrow,null);Spacer(Modifier.width(8.dp));Text(if(s.draft!=null) l("Continuar entrenamiento","Resume workout") else l("Empezar entrenamiento","Start workout"),fontWeight=FontWeight.Bold) } }
+        item { SyncNotice(vm) }
         item {
             Card(shape=RoundedCornerShape(28.dp),colors=CardDefaults.cardColors(containerColor=MaterialTheme.colorScheme.primary)) {
                 Column(Modifier.fillMaxWidth().padding(24.dp),verticalArrangement=Arrangement.spacedBy(12.dp)) {
@@ -157,8 +160,6 @@ private val LightColors=lightColorScheme(primary=Color(0xFF3B6D24),onPrimary=Col
             Panel(Modifier.weight(1f)) { Text(l("ESTE MES","THIS MONTH"),fontSize=10.sp,color=MaterialTheme.colorScheme.onSurfaceVariant);Text("$month",fontSize=28.sp,fontWeight=FontWeight.Bold) }
             Panel(Modifier.weight(1f)) { Text(l("RACHA SEMANAL","WEEKLY STREAK"),fontSize=10.sp,color=MaterialTheme.colorScheme.onSurfaceVariant);Text("${stats.currentStreak}",fontSize=28.sp,fontWeight=FontWeight.Bold) }
         } }
-        item { SyncNotice(vm) }
-        item { Button(onClick=onStart,modifier=Modifier.fillMaxWidth().height(56.dp)) { Icon(Icons.Default.PlayArrow,null);Spacer(Modifier.width(8.dp));Text(if(s.draft!=null) l("Continuar entrenamiento","Resume workout") else l("Empezar entrenamiento","Start workout"),fontWeight=FontWeight.Bold) } }
         item { OutlinedButton(onClick=onQuick,modifier=Modifier.fillMaxWidth().height(48.dp)) { Icon(Icons.Default.Add,null);Text(l("Registro rápido","Quick Log"),Modifier.padding(start=8.dp)) } }
         item { SectionTitle(l("Últimos entrenamientos","Recent workouts"),action={ TextButton(onClick=onHistory) { Text(l("Ver todos","See all")) } }) }
         if(s.sessions.isEmpty()) item { EmptyState(l("Tu próximo paso empieza aquí","Your next step starts here"),l("Elige una rutina o añade un registro rápido.","Choose a routine or add a quick log.")) }

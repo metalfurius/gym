@@ -90,6 +90,8 @@ The owner-approved extension is **native Android (Kotlin/Jetpack Compose)** alon
 
 Implementation is in progress. The first new capability is configurable between-set rest notifications with offline/locked-screen validation. No APK acceptance, real-device alarm result or cross-client delivery is claimed yet. [Objective 8 scope, stages and criteria](docs/roadmap/08-android-native.md).
 
+The native Home places Start/Resume first, before sync status and secondary metrics; offline feedback remains visible. The primary control may grow above its 56 dp minimum for large text. A synthetic 320 dp / 150% active-snackbar regression and the full installed journey remain required before acceptance. [Pilot evidence and limits](android/VALIDATION.md).
+
 Published v2.8.10 and its accepted original objectives remain the web baseline. Physical iOS validation is still owner-deferred, not passed or reopened by Android work.
 
 ### Quality Baseline and Remaining Enforcement Work
