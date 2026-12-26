@@ -29,6 +29,11 @@ android {
     kotlinOptions { jvmTarget = "17" }
     testOptions { unitTests.isIncludeAndroidResources = true }
     testBuildType = providers.gradleProperty("gym.qaBuildType").getOrElse("debug")
+    if (providers.gradleProperty("gym.qaSigning").orNull == "emulator") {
+        signingConfigs.getByName("debug").storeFile = file(
+            providers.environmentVariable("GYM_QA_KEYSTORE").get()
+        )
+    }
     buildTypes {
         release {
             isMinifyEnabled = false

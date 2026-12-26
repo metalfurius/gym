@@ -10,7 +10,7 @@ test_apk=android/app/build/outputs/apk/androidTest/release/app-release-androidTe
 candidate=android/app/build/outputs/apk/release/app-release.apk
 baseline="$private/baseline.apk"
 "$build_tools/zipalign" -f -P 16 4 "$GYM_BASELINE_UNSIGNED_APK" "$private/baseline-aligned.apk"
-"$build_tools/apksigner" sign --ks "$HOME/.android/debug.keystore" --ks-key-alias androiddebugkey --ks-pass pass:android --out "$baseline" "$private/baseline-aligned.apk"
+"$build_tools/apksigner" sign --ks "${GYM_QA_KEYSTORE:?Explicit ephemeral QA key required}" --ks-key-alias androiddebugkey --ks-pass pass:android --out "$baseline" "$private/baseline-aligned.apk"
 adb install "$baseline"
 adb install "$test_apk"
 python3 - "$baseline" "$candidate" "$test_apk" "$build_tools/apksigner" "$evidence/apk-metadata.json" <<'PY'
@@ -76,6 +76,12 @@ import json,re,subprocess,sys,time
 fixture=json.load(open(sys.argv[1]));due=fixture['dueEpoch'];end=time.monotonic()+150
 assert fixture['email'].startswith('gym-android-pilot-') and fixture['email'].endswith('@example.invalid')
 while time.monotonic()<end:
+    now=int(subprocess.check_output(['adb','shell','date','+%s'],text=True).strip())*1000
+    p=subprocess.run(['adb','shell','pidof','es.codeoverdose.gym'],capture_output=True,text=True)
+    if p.stdout.strip() and now<due-2000:
+        process=json.load(open(sys.argv[3]));process['unexpectedEarlyPid']=[int(x) for x in p.stdout.split()]
+        json.dump(process,open(sys.argv[3],'w'))
+        raise SystemExit('Target process restarted before the alarm delivery window; cold condition not established')
     text=subprocess.check_output(['adb','shell','dumpsys','notification','--noredact'],text=True)
     active=re.search(r'^  Notification List:\s*\n(.*?)(?=^  \S|\Z)',text,re.M|re.S)
     blocks=active.group(1).split('NotificationRecord(')[1:] if active else []
