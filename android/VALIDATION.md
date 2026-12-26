@@ -118,3 +118,17 @@ La prueba ahora exige el destino real visible y la misma captura conservada
 antes de buscar el control; no modifica la navegación ni los datos desde el test.
 Los resultados finales se deben verificar sobre el nuevo head, sin reutilizar
 una aprobación anterior ni presentar este ajuste como un resultado pasado.
+
+La ejecución de diagnóstico del head `26dfc216368acfba8c0572a437b4ae1da58b7597`,
+[52019207105](https://github.com/metalfurius/gym/actions/runs/52019207105),
+comprobó de nuevo la alarma fría offline (59 ms; 109.197 ms con proceso ausente),
+pero no estableció en 15 s la condición compuesta de navegación/captura/campo
+visible. No permite identificar cuál de sus predicados falló ni afirmar que
+Inicio fuese todavía la pantalla actual. La nueva instrumentación separa
+destino y captura de la visibilidad del campo tras desplazamiento normal,
+registra el motivo preciso y exige que la única pulsación real no esté cubierta
+por un snackbar. No aumenta tiempos ni omite la comprobación del valor 70.
+Una regresión local sintética adicional cubre reanudar la captura guardada
+desde Inicio tras recarga y recreación. Sus resultados quedan pendientes de
+la nueva ejecución; no se presenta como causa del fallo una hipótesis sin
+evidencia de la interfaz real.

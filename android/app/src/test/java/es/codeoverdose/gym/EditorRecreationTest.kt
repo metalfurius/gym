@@ -109,6 +109,47 @@ class EditorRecreationTest {
         recreateActivity()
         compose.onNodeWithText("Tus rutinas").assertExists()
     }
+    @Test fun `preserved draft resumes from Home after reload and recreation`() {
+        compose.onNodeWithText("Rutinas").performClick()
+        compose.waitUntil(5000){compose.onAllNodesWithText("Entrenar").fetchSemanticsNodes().isNotEmpty()}
+        compose.onNodeWithText("Entrenar").performScrollTo().performClick()
+        val bodyweight=hasSetTextAction() and hasText("Peso corporal, kg (opcional)")
+        compose.waitUntil(5000){compose.onAllNodes(bodyweight).fetchSemanticsNodes().isNotEmpty()}
+        compose.onNode(bodyweight).performScrollTo().performTextReplacement("70")
+        var capture=""
+        compose.runOnIdle {
+            val vm=androidx.lifecycle.ViewModelProvider(compose.activity)[GymViewModel::class.java]
+            capture=vm.app.database.draft("owner")!!.getValue("captureId").jsonPrimitive.content
+        }
+        compose.onNodeWithContentDescription("Volver").performClick()
+        recreateActivity()
+        letInitialOfflineNoticeFinish()
+        compose.onNodeWithText("Continuar entrenamiento").performScrollTo().assertIsDisplayed()
+            .performTouchInput { click(center) }
+        compose.waitUntil(5000){compose.onAllNodesWithText("Entrenamiento").fetchSemanticsNodes().isNotEmpty()}
+        compose.onNodeWithText("Entrenamiento").assertIsDisplayed()
+        compose.onNode(bodyweight).performScrollTo().assertIsDisplayed()
+            .assert(SemanticsMatcher.expectValue(androidx.compose.ui.semantics.SemanticsProperties.EditableText,
+                androidx.compose.ui.text.AnnotatedString("70")))
+        compose.runOnIdle {
+            val vm=androidx.lifecycle.ViewModelProvider(compose.activity)[GymViewModel::class.java]
+            assertEquals("session",vm.editors.screen.value)
+            assertEquals(str(capture),vm.state.draft?.get("captureId"))
+            vm.refresh()
+        }
+        letInitialOfflineNoticeFinish()
+        recreateActivity()
+        letInitialOfflineNoticeFinish()
+        compose.onNodeWithText("Entrenamiento").assertIsDisplayed()
+        compose.onNode(bodyweight).performScrollTo().assertIsDisplayed()
+            .assert(SemanticsMatcher.expectValue(androidx.compose.ui.semantics.SemanticsProperties.EditableText,
+                androidx.compose.ui.text.AnnotatedString("70")))
+        compose.runOnIdle {
+            val vm=androidx.lifecycle.ViewModelProvider(compose.activity)[GymViewModel::class.java]
+            assertEquals("session",vm.editors.screen.value)
+            assertEquals(str(capture),vm.app.database.draft("owner")?.get("captureId"))
+        }
+    }
     @Test fun `save completion after recreation leaves one new routine intent`() {
         val queued=CountDownLatch(1);val release=CountDownLatch(1)
         compose.runOnIdle {

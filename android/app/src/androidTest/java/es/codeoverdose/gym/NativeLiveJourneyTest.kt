@@ -9,6 +9,7 @@ import android.provider.Settings
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.text.AnnotatedString
 import androidx.lifecycle.Lifecycle
@@ -125,34 +126,95 @@ class NativeLiveJourneyTest {
         compose.waitUntil(30000){compose.onAllNodesWithText("Continuar entrenamiento").fetchSemanticsNodes().isNotEmpty()}
         val resume=compose.onNodeWithText("Continuar entrenamiento")
         resume.performScrollTo()
-        var priorResumeBounds:androidx.compose.ui.geometry.Rect?=null
-        compose.waitUntil(5000) {
-            runCatching {
-                resume.assertIsDisplayed().assertIsEnabled()
-                val bounds=resume.fetchSemanticsNode().boundsInRoot
-                val viewport=compose.onNode(hasScrollToIndexAction()).fetchSemanticsNode().boundsInRoot
-                check(bounds.width>0 && bounds.height>0 && bounds.left>=viewport.left && bounds.right<=viewport.right &&
-                    bounds.top>=viewport.top && bounds.bottom<=viewport.bottom)
-                val settled=bounds==priorResumeBounds
-                priorResumeBounds=bounds
-                settled
-            }.getOrDefault(false)
+        val dismissOverlay=SemanticsMatcher.keyIsDefined(SemanticsActions.Dismiss)
+        fun hitEvidence():JsonObject {
+            val bounds=resume.fetchSemanticsNode().boundsInRoot
+            val overlays=compose.onAllNodes(dismissOverlay).fetchSemanticsNodes().map { it.boundsInRoot }
+            var resumed=false;var focused=false
+            compose.runOnIdle {
+                resumed=compose.activity.lifecycle.currentState==Lifecycle.State.RESUMED
+                focused=compose.activity.hasWindowFocus()
+            }
+            return obj("buttonBounds" to str(bounds.toString()),
+                "dismissOverlayBounds" to JsonArray(overlays.map { str(it.toString()) }),
+                "buttonCenterCovered" to JsonPrimitive(overlays.any { it.width>0 && it.height>0 && it.contains(bounds.center) }),
+                "activityResumed" to JsonPrimitive(resumed),"windowFocused" to JsonPrimitive(focused))
         }
-        resume.performTouchInput { click(center) }
-        // A click only dispatches navigation; do not start scrolling the old
-        // Home LazyColumn while the session's composition is being installed.
-        // Observe the actual destination and the same preserved capture, without
-        // setting navigation or changing the persisted workout from the test.
-        compose.waitUntil(15000) {
+        val initialHitEvidence=hitEvidence()
+        fun navigationFailure(stage:String,failure:Throwable):AssertionError {
+            var state="unavailable"
             runCatching {
-                compose.onNodeWithText("Entrenamiento").assertIsDisplayed()
-                compose.onNode(hasSetTextAction() and hasText("Peso corporal, kg (opcional)")).assertIsDisplayed()
                 compose.runOnIdle {
-                    check(model().editors.screen.value=="session")
-                    check(model().state.draft?.get("captureId")==str(capture))
+                    val vm=model()
+                    state="screen=${vm.editors.screen.value}, ownerMatches=${vm.editors.owner==uid}, " +
+                        "accountMatches=${vm.state.account?.uid==uid}, captureMatches=${vm.state.draft?.get("captureId")==str(capture)}, " +
+                        "draftPresent=${vm.state.draft!=null}, lifecycle=${compose.activity.lifecycle.currentState}, " +
+                        "windowFocused=${compose.activity.hasWindowFocus()}"
                 }
-                true
-            }.getOrDefault(false)
+            }.onFailure { state="Activity diagnostic unavailable: ${it.javaClass.simpleName}" }
+            val tree=runCatching { compose.onRoot().printToString() }
+                .getOrElse { "Root diagnostic unavailable: ${it.javaClass.simpleName}" }
+            val currentHit=runCatching { hitEvidence().toString() }
+                .getOrElse { "Hit diagnostic unavailable: ${it.javaClass.simpleName}" }
+            return AssertionError("$stage; $state; initialHit=$initialHitEvidence; currentHit=$currentHit\n$tree",failure)
+        }
+        var priorResumeBounds:androidx.compose.ui.geometry.Rect?=null
+        var preflightFailure:Throwable?=null
+        try {
+            compose.waitUntil(5000) {
+                runCatching {
+                    resume.assertIsDisplayed().assertIsEnabled()
+                    val bounds=resume.fetchSemanticsNode().boundsInRoot
+                    val viewport=compose.onNode(hasScrollToIndexAction()).fetchSemanticsNode().boundsInRoot
+                    check(bounds.width>0 && bounds.height>0 && bounds.left>=viewport.left && bounds.right<=viewport.right &&
+                        bounds.top>=viewport.top && bounds.bottom<=viewport.bottom) { "Resume is not fully in its viewport" }
+                    val hit=hitEvidence()
+                    check(hit.getValue("activityResumed").jsonPrimitive.boolean) { "Activity is not resumed" }
+                    check(hit.getValue("windowFocused").jsonPrimitive.boolean) { "Activity window is not focused" }
+                    check(!hit.getValue("buttonCenterCovered").jsonPrimitive.boolean) { "A dismissible overlay covers the actual Resume hit point" }
+                    val settled=bounds==priorResumeBounds
+                    priorResumeBounds=bounds
+                    settled
+                }.onFailure { preflightFailure=it }.getOrDefault(false)
+            }
+        } catch(failure:Throwable) {
+            throw navigationFailure("Resume preflight failed; last=${preflightFailure?.message}",failure)
+        }
+        val acceptedHitEvidence=hitEvidence()
+        if(!acceptedHitEvidence.getValue("activityResumed").jsonPrimitive.boolean ||
+            !acceptedHitEvidence.getValue("windowFocused").jsonPrimitive.boolean ||
+            acceptedHitEvidence.getValue("buttonCenterCovered").jsonPrimitive.boolean ||
+            resume.fetchSemanticsNode().boundsInRoot!=priorResumeBounds) {
+            throw navigationFailure("Resume hit point changed before the single touch: $acceptedHitEvidence",
+                IllegalStateException("Resume hit point is no longer usable"))
+        }
+        // One ordinary physical tap, only after its real hit point is usable.
+        // Never set navigation or change the preserved workout from this test.
+        resume.performTouchInput { click(center) }
+        var destinationFailure:Throwable?=null
+        var navigationStage="destination"
+        try {
+            compose.waitUntil(15000) {
+                runCatching {
+                    compose.runOnIdle {
+                        check(compose.activity.lifecycle.currentState==Lifecycle.State.RESUMED) { "Activity is not resumed after Resume" }
+                        check(model().editors.screen.value=="session") { "Destination is not session" }
+                        check(model().state.draft?.get("captureId")==str(capture)) { "Destination does not contain the preserved capture" }
+                    }
+                    compose.onNodeWithText("Entrenamiento").assertIsDisplayed()
+                    true
+                }.onFailure { destinationFailure=it }.getOrDefault(false)
+            }
+            destinationFailure=null
+            navigationStage="preserved bodyweight layout/value"
+            // This field follows the rest banner and may be below the fold.
+            // Scroll normally, then verify its actual preserved editable value.
+            compose.onNode(hasScrollToIndexAction()).performScrollToNode(hasText("Peso corporal, kg (opcional)"))
+            compose.onNode(hasSetTextAction() and hasText("Peso corporal, kg (opcional)"))
+                .performScrollTo().assertIsDisplayed()
+                .assert(SemanticsMatcher.expectValue(SemanticsProperties.EditableText,AnnotatedString("70")))
+        } catch(failure:Throwable) {
+            throw navigationFailure("Resume $navigationStage failed; last=${destinationFailure?.message}; acceptedHit=$acceptedHitEvidence",failure)
         }
         // Lazy scrolling searches descendants before their semantics are merged.
         // Find the exercise text first, then its single merged rest control.
@@ -193,7 +255,9 @@ class NativeLiveJourneyTest {
         check(hash(encodeFields(session.fields))==expectedHash){"Full typed session differs from the frozen offline intent"}
         check(session.fields["ejercicios"].values()[0].fields()["sets"].values()[0].fields().double("peso")==12.5)
         val report=obj("baselineVersion" to JsonPrimitive(1),"candidateVersion" to JsonPrimitive(2),"preservedDraftAndQueue" to JsonPrimitive(true),
-            "coldOfflineAlarmLateMs" to JsonPrimitive(late),"repeatedOfflineAlarmLateMs" to JsonPrimitive(second.postTime-due),"secondAlarmProcess" to str("warm-instrumented"),"fullTypedOfflineIntentMatched" to JsonPrimitive(true),"savedAndSynchronized" to JsonPrimitive(true))
+            "coldOfflineAlarmLateMs" to JsonPrimitive(late),"repeatedOfflineAlarmLateMs" to JsonPrimitive(second.postTime-due),"secondAlarmProcess" to str("warm-instrumented"),"fullTypedOfflineIntentMatched" to JsonPrimitive(true),"savedAndSynchronized" to JsonPrimitive(true),
+            "resumeInitialHit" to initialHitEvidence,"resumeAcceptedHit" to acceptedHitEvidence,
+            "singlePhysicalResumeTap" to JsonPrimitive(true),"resumeDestinationAndPreservedBodyweightVerified" to JsonPrimitive(true))
         File(app.filesDir,"native-live-qa-result.json").writeText(report.toString())
     }
     @Test fun verifyWebEditAndCleanup() {
