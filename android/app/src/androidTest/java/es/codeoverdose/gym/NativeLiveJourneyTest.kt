@@ -66,7 +66,10 @@ class NativeLiveJourneyTest {
         compose.onNodeWithText("Crear una cuenta").assertExists()
         compose.onNode(hasSetTextAction() and hasText("Correo electrónico")).performScrollTo().performTextInput(email)
         compose.onNode(hasSetTextAction() and hasText("Contraseña")).performScrollTo().performTextInput(password)
-        device.pressBack()
+        compose.activityRule.scenario.onActivity { activity ->
+            activity.getSystemService(android.view.inputmethod.InputMethodManager::class.java)
+                .hideSoftInputFromWindow(activity.window.decorView.windowToken,0)
+        }
         compose.onNodeWithText("Crear cuenta").performScrollTo().performClick()
         waitFor{app.auth.account!=null || (!model().state.busy && model().state.message!=null)}
         check(app.auth.account!=null){"Synthetic signup failed: ${model().state.message}"}
