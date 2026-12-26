@@ -31,8 +31,8 @@ real, el 403 de la 0.1, el borrador y la cola offline, la actualización a códi
 El proceso permaneció ausente durante 108.893 ms antes del aviso: la alarma
 llegó **91 ms después del objetivo**, sin red, con pantalla apagada y Doze
 forzado. Se usaron APK release y una misma clave efímera, separada de la firma
-personal. Esta ejecución se detuvo después al seleccionar un texto de descanso
-que cambiaba cada segundo; no acredita el segundo aviso ni el recorrido web.
+personal. Esta ejecución se detuvo después al localizar el botón de descanso
+por su texto exacto; no acredita el segundo aviso ni el recorrido web.
 
 El selector se ha corregido sin cambiar el código de la app. El recorrido
 completo y sus informes redactados se registran en las
