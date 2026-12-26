@@ -21,9 +21,45 @@ CAS son acotados y no convierten un rechazo de permisos en éxito.
 
 El recorrido manual con código Kotlin real y editor JS real ha completado
 **17/17 fases contra Firebase real**, con credenciales privadas y datos
-sintéticos. Los APK 0.1.1/versionCode 2, el recorrido instalado y las nuevas
-revisiones están en validación. La evidencia histórica de 0.1 que figura debajo
-se conserva; no se interpreta como aceptación de la corrección.
+sintéticos. La regresión nativa completa pasa **46 pruebas en 7 suites**, sin
+fallos, errores ni omisiones; lint y assembleRelease también pasan.
+
+La ejecución instalada [51991931139](https://github.com/metalfurius/gym/actions/runs/51991931139),
+del commit `a54282547a64ec7d1fc592360f8b05c3bf27b592`, ha comprobado el alta
+real, el 403 de la 0.1, el borrador y la cola offline, la actualización a código
+2 con autenticación/datos conservados y la sincronización inicial corregida.
+El proceso permaneció ausente durante 108.893 ms antes del aviso: la alarma
+llegó **91 ms después del objetivo**, sin red, con pantalla apagada y Doze
+forzado. Se usaron APK release y una misma clave efímera, separada de la firma
+personal. Esta ejecución se detuvo después al seleccionar un texto de descanso
+que cambiaba cada segundo; no acredita el segundo aviso ni el recorrido web.
+
+El selector se ha corregido sin cambiar el código de la app. El recorrido
+completo y sus informes redactados se registran en la ejecución
+[51993128920](https://github.com/metalfurius/gym/actions/runs/51993128920),
+del commit `2b2bf519f630b9bb923343c801257f06a3c174a1`. El resultado de Actions
+y sus artefactos son la evidencia de cada fase; un paso fallido no acredita
+los posteriores. La segunda alarma se mide con instrumentación activa y no
+se presenta como otra entrega desde proceso frío.
+
+El emulador es API 36: estos resultados no acreditan el Pixel 10a con Android
+17 indicado por el propietario. Permanecen abiertas las mediciones físicas y
+los casos de permisos, reinicio y demás condiciones del protocolo. Las dos
+revisiones independientes deben referirse al mismo head final del PR.
+
+## APK personal de la corrección
+
+APK `0.1.1-pilot`, versionCode 2, minSdk 26 y targetSdk 35. Tamaño: 11.807.158 bytes.
+SHA-256: `72d19b99fb365c2f92ad974ece3f1eee603d6d80f90e1fb76507a9b588aa947d`.
+Firma v2/v3 y alineado de 16 KiB verificados. Mantiene el certificado de 0.1:
+`8c92ae3e5eccea1326bffac2fde54bc9b1772e2faf955ca8bcc40fe1cd52bdee`.
+La actualización debe instalarse sobre 0.1 sin desinstalar ni borrar datos.
+La clave y la contraseña permanecen fuera de Git.
+
+## Evidencia histórica de 0.1
+
+Los resultados siguientes corresponden a la preparación inicial de 0.1;
+no sustituyen los de la corrección ni la aceptación física pendiente.
 
 | Comprobación | Evidencia disponible / estado |
 | --- | --- |
