@@ -106,12 +106,18 @@ adb shell wm dismiss-keyguard
 run_phase verifyUpgradeAndSync
 adb root
 adb wait-for-device
+adb pull /data/user/0/es.codeoverdose.gym/files/native-live-qa-expected.json "$evidence/frozen-offline-intent.json"
 session_id=$(python3 - "$private/account.json" <<'PY'
 import json,sys,uuid
 value=json.load(open(sys.argv[1]))['capture'];uuid.UUID(value);print(value)
 PY
 )
 node android/live-qa/web-peer.mjs "$private/account.json" read "$session_id" > "$evidence/web-read.json"
+python3 - "$evidence/frozen-offline-intent.json" "$evidence/web-read.json" <<'PY'
+import json,sys
+expected=json.load(open(sys.argv[1]));actual=json.load(open(sys.argv[2]))
+assert actual['fieldsHash']==expected['fieldsHash'],'Web readback differs from the complete frozen offline intent'
+PY
 node android/live-qa/web-peer.mjs "$private/account.json" edit "$session_id" 'Web APK QA' > "$evidence/web-edit.json"
 run_phase verifyWebEditAndCleanup
 adb root

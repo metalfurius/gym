@@ -22,6 +22,7 @@ import org.junit.*
 import org.junit.runner.RunWith
 import java.io.File
 import java.time.Instant
+import java.time.temporal.ChronoUnit
 import java.util.UUID
 
 /** Explicit manual tier on installed release APKs. Creates only synthetic QA
@@ -124,14 +125,28 @@ class NativeLiveJourneyTest {
         waitFor(75000){app.getSystemService(NotificationManager::class.java).activeNotifications.any{it.id==42 && it.postTime>=due}}
         val second=app.getSystemService(NotificationManager::class.java).activeNotifications.single{it.id==42}
         check(second.postTime-due in 0..5000){"Repeated offline alarm exceeded the five-second target"}
-        device.wakeUp();shell("wm dismiss-keyguard");offline(false)
+        device.wakeUp();shell("wm dismiss-keyguard")
         compose.activityRule.scenario.moveToState(Lifecycle.State.RESUMED)
+        compose.mainClock.advanceTimeBy(6000);compose.waitForIdle();SystemClock.sleep(4500)
         scrollTo("Guardar entrenamiento");tap("Guardar entrenamiento")
+        waitFor{app.database.pending(uid).any{it.kind=="session.create"&&it.entity==capture}}
+        check(app.database.draft(uid)!!.getValue("submitted").jsonPrimitive.boolean)
+        val queued=app.database.pending(uid).single{it.kind=="session.create"&&it.entity==capture}
+        val expected=queued.payload.getValue("fields").jsonObject.let{fields->
+            // Firestore stores Timestamp values at microsecond precision.
+            fields.with("fecha" to timestamp(Instant.parse(requireNotNull(fields["fecha"].scalar())).truncatedTo(ChronoUnit.MICROS)))
+        }
+        val expectedHash=hash(encodeFields(expected))
+        File(app.filesDir,"native-live-qa-expected.json").writeText(obj("captureId" to str(capture),"fieldsHash" to str(expectedHash),"fields" to encodeFields(expected)).toString())
+        offline(false)
+        compose.waitUntil(45000){compose.onAllNodesWithContentDescription("Sincronizar").fetchSemanticsNodes().isNotEmpty()}
+        compose.onNodeWithContentDescription("Sincronizar").performClick()
         waitFor{app.database.pending(uid).isEmpty()&&app.database.draft(uid)==null}
         val session=app.repository.sessions(uid,false).single{it.id==capture}
+        check(hash(encodeFields(session.fields))==expectedHash){"Full typed session differs from the frozen offline intent"}
         check(session.fields["ejercicios"].values()[0].fields()["sets"].values()[0].fields().double("peso")==12.5)
         val report=obj("baselineVersion" to JsonPrimitive(1),"candidateVersion" to JsonPrimitive(2),"preservedDraftAndQueue" to JsonPrimitive(true),
-            "coldOfflineAlarmLateMs" to JsonPrimitive(late),"repeatedOfflineAlarmLateMs" to JsonPrimitive(second.postTime-due),"secondAlarmProcess" to str("warm-instrumented"),"savedAndSynchronized" to JsonPrimitive(true))
+            "coldOfflineAlarmLateMs" to JsonPrimitive(late),"repeatedOfflineAlarmLateMs" to JsonPrimitive(second.postTime-due),"secondAlarmProcess" to str("warm-instrumented"),"fullTypedOfflineIntentMatched" to JsonPrimitive(true),"savedAndSynchronized" to JsonPrimitive(true))
         File(app.filesDir,"native-live-qa-result.json").writeText(report.toString())
     }
     @Test fun verifyWebEditAndCleanup() {
