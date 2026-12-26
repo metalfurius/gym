@@ -123,8 +123,13 @@ class NativeLiveJourneyTest {
         waitFor{app.database.pending(uid).isEmpty()}
         compose.waitUntil(30000){compose.onAllNodesWithText("Continuar entrenamiento").fetchSemanticsNodes().isNotEmpty()}
         scrollTo("Continuar entrenamiento");tap("Continuar entrenamiento")
-        val restLabel=app.database.draft(uid)!!.getValue("exercises").jsonArray[0].jsonObject.getValue("sets").jsonArray[0].jsonObject.getValue("rest").jsonPrimitive.content
-        compose.onNode(hasText(restLabel) and hasClickAction()).performScrollTo().performClick()
+        // The measured duration changes while the UI and database advance.
+        // Match the single clickable duration, not one sampled second's text.
+        val restButton=hasClickAction() and SemanticsMatcher("clickable rest duration") { node ->
+            node.config.getOrNull(SemanticsProperties.Text)?.any { Regex("\\d+:\\d{2}").matches(it.text) }==true
+        }
+        compose.onNode(hasScrollToIndexAction()).performScrollToNode(restButton)
+        compose.onNode(restButton).performScrollTo().performClick()
         compose.onNode(hasSetTextAction() and hasText("Duración, segundos")).performTextReplacement("60")
         tap("Iniciar descanso")
         val next=app.timer.state()!!;val due=next.startEpoch+60000
