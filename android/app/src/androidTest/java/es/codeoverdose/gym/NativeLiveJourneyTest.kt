@@ -123,7 +123,37 @@ class NativeLiveJourneyTest {
         compose.onNodeWithContentDescription("Sincronizar").performClick()
         waitFor{app.database.pending(uid).isEmpty()}
         compose.waitUntil(30000){compose.onAllNodesWithText("Continuar entrenamiento").fetchSemanticsNodes().isNotEmpty()}
-        scrollTo("Continuar entrenamiento");tap("Continuar entrenamiento")
+        val resume=compose.onNodeWithText("Continuar entrenamiento")
+        resume.performScrollTo()
+        var priorResumeBounds:androidx.compose.ui.geometry.Rect?=null
+        compose.waitUntil(5000) {
+            runCatching {
+                resume.assertIsDisplayed().assertIsEnabled()
+                val bounds=resume.fetchSemanticsNode().boundsInRoot
+                val viewport=compose.onNode(hasScrollToIndexAction()).fetchSemanticsNode().boundsInRoot
+                check(bounds.width>0 && bounds.height>0 && bounds.left>=viewport.left && bounds.right<=viewport.right &&
+                    bounds.top>=viewport.top && bounds.bottom<=viewport.bottom)
+                val settled=bounds==priorResumeBounds
+                priorResumeBounds=bounds
+                settled
+            }.getOrDefault(false)
+        }
+        resume.performTouchInput { click(center) }
+        // A click only dispatches navigation; do not start scrolling the old
+        // Home LazyColumn while the session's composition is being installed.
+        // Observe the actual destination and the same preserved capture, without
+        // setting navigation or changing the persisted workout from the test.
+        compose.waitUntil(15000) {
+            runCatching {
+                compose.onNodeWithText("Entrenamiento").assertIsDisplayed()
+                compose.onNode(hasSetTextAction() and hasText("Peso corporal, kg (opcional)")).assertIsDisplayed()
+                compose.runOnIdle {
+                    check(model().editors.screen.value=="session")
+                    check(model().state.draft?.get("captureId")==str(capture))
+                }
+                true
+            }.getOrDefault(false)
+        }
         // Lazy scrolling searches descendants before their semantics are merged.
         // Find the exercise text first, then its single merged rest control.
         val restButton=hasClickAction() and SemanticsMatcher("clickable rest duration") { node ->

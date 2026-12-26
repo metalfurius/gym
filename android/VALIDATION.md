@@ -104,3 +104,17 @@ Clave y contraseña se conservan fuera de Git; no se adjuntan al repositorio.
 La preparación y firma de este artefacto no acreditan instalación, publicación
 ni aceptación física. El código de aplicación coincide con `2a464e5`; los
 cambios posteriores de preparación afectan a pruebas, documentación y firma.
+
+## Recuperación del recorrido instalado
+
+La ejecución del head `c19ff9b45bf65752f1e77db5dc2bf04ae64ebc3a`,
+[51995105000](https://github.com/metalfurius/gym/actions/runs/51995105000),
+volvió a comprobar la actualización conservando borrador/cola y una alarma
+offline desde proceso ausente durante 109.432 ms, con 79 ms de retraso.
+El recorrido se detuvo después: el árbol de interfaz todavía mostraba Inicio
+al buscar el ejercicio inmediatamente después de pulsar «Continuar
+entrenamiento». Esta evidencia no acredita el segundo aviso ni las fases web.
+La prueba ahora exige el destino real visible y la misma captura conservada
+antes de buscar el control; no modifica la navegación ni los datos desde el test.
+Los resultados finales se deben verificar sobre el nuevo head, sin reutilizar
+una aprobación anterior ni presentar este ajuste como un resultado pasado.
