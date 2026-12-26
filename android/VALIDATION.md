@@ -132,3 +132,25 @@ Una regresión local sintética adicional cubre reanudar la captura guardada
 desde Inicio tras recarga y recreación. Sus resultados quedan pendientes de
 la nueva ejecución; no se presenta como causa del fallo una hipótesis sin
 evidencia de la interfaz real.
+
+El diagnóstico del head `88f954044930b56f53e9bc66e089a5f95a2d54c4`,
+[52021006621](https://github.com/metalfurius/gym/actions/runs/52021006621),
+ya identifica la obstrucción real: Inicio conservaba la cuenta y captura
+correctas, con Activity reanudada y foco de ventana, pero el snackbar offline
+cubría el centro del botón «Continuar entrenamiento». La prueba se detuvo
+antes de pulsar, tras comprobar las coordenadas, sin atribuirlo a pérdida
+del borrador ni a un fallo de navegación. La alarma fría pasó otra vez
+(95 ms; 105.575 ms con proceso ausente).
+
+La siguiente ejecución realizará, solo si el punto está cubierto, un único
+gesto normal hacia arriba desde una zona libre de la lista. Mantiene después
+los mismos límites de 5 s, foco, visibilidad y punto de pulsación libre, una
+única pulsación real y los requisitos de captura, valor 70, segundo aviso
+y sincronización. No descarta el aviso desde código ni modifica el estado
+de navegación. La nueva regresión sintética local descubre primero el botón
+a través de la LazyColumn, después de comprobar Inicio y la captura.
+
+Este resultado es también una mejora de producto pendiente: el primer corte
+de pulido colocará la acción de entrenamiento antes de las métricas
+secundarias y reducirá el ruido y las obstrucciones de avisos transitorios.
+No se introduce ese rediseño en el presente corte de fiabilidad.

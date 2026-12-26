@@ -158,6 +158,28 @@ class NativeLiveJourneyTest {
                 .getOrElse { "Hit diagnostic unavailable: ${it.javaClass.simpleName}" }
             return AssertionError("$stage; $state; initialHit=$initialHitEvidence; currentHit=$currentHit\n$tree",failure)
         }
+        val revealScrollApplied=initialHitEvidence.getValue("buttonCenterCovered").jsonPrimitive.boolean
+        if(revealScrollApplied) {
+            // The real snackbar can overlap a button that is inside the list's
+            // viewport. Reveal its hit point by one ordinary upward gesture;
+            // never dismiss the message or invoke navigation from the test.
+            try {
+                check(initialHitEvidence.getValue("activityResumed").jsonPrimitive.boolean &&
+                    initialHitEvidence.getValue("windowFocused").jsonPrimitive.boolean) { "Cannot scroll an unfocused Activity" }
+                val list=compose.onNode(hasScrollToIndexAction())
+                val viewport=list.fetchSemanticsNode().boundsInRoot
+                val start=androidx.compose.ui.geometry.Offset(viewport.center.x,viewport.top+viewport.height*.60f)
+                val end=androidx.compose.ui.geometry.Offset(viewport.center.x,viewport.top+viewport.height*.35f)
+                val overlays=compose.onAllNodes(dismissOverlay).fetchSemanticsNodes().map { it.boundsInRoot }
+                check(overlays.none { it.contains(start) || it.contains(end) }) { "Reveal gesture would begin in an overlay" }
+                list.performTouchInput {
+                    swipe(start=androidx.compose.ui.geometry.Offset(center.x,height*.60f),
+                        end=androidx.compose.ui.geometry.Offset(center.x,height*.35f),durationMillis=300)
+                }
+            } catch(failure:Throwable) {
+                throw navigationFailure("Resume reveal scroll failed",failure)
+            }
+        }
         var priorResumeBounds:androidx.compose.ui.geometry.Rect?=null
         var preflightFailure:Throwable?=null
         try {
@@ -257,6 +279,7 @@ class NativeLiveJourneyTest {
         val report=obj("baselineVersion" to JsonPrimitive(1),"candidateVersion" to JsonPrimitive(2),"preservedDraftAndQueue" to JsonPrimitive(true),
             "coldOfflineAlarmLateMs" to JsonPrimitive(late),"repeatedOfflineAlarmLateMs" to JsonPrimitive(second.postTime-due),"secondAlarmProcess" to str("warm-instrumented"),"fullTypedOfflineIntentMatched" to JsonPrimitive(true),"savedAndSynchronized" to JsonPrimitive(true),
             "resumeInitialHit" to initialHitEvidence,"resumeAcceptedHit" to acceptedHitEvidence,
+            "resumeRevealScrollApplied" to JsonPrimitive(revealScrollApplied),
             "singlePhysicalResumeTap" to JsonPrimitive(true),"resumeDestinationAndPreservedBodyweightVerified" to JsonPrimitive(true))
         File(app.filesDir,"native-live-qa-result.json").writeText(report.toString())
     }

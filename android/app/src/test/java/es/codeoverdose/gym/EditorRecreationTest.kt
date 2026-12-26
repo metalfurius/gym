@@ -124,6 +124,16 @@ class EditorRecreationTest {
         compose.onNodeWithContentDescription("Volver").performClick()
         recreateActivity()
         letInitialOfflineNoticeFinish()
+        compose.onNodeWithText("Hoy").assertIsSelected()
+        compose.runOnIdle {
+            val vm=androidx.lifecycle.ViewModelProvider(compose.activity)[GymViewModel::class.java]
+            assertEquals("home",vm.editors.screen.value)
+            assertEquals(str(capture),vm.state.draft?.get("captureId"))
+            assertEquals(str(capture),vm.app.database.draft("owner")?.get("captureId"))
+        }
+        // The primary action can be below the initially composed Home items.
+        // Discover it through the actual LazyColumn before using its node.
+        compose.onNode(hasScrollToIndexAction()).performScrollToNode(hasText("Continuar entrenamiento"))
         compose.onNodeWithText("Continuar entrenamiento").performScrollTo().assertIsDisplayed()
             .performTouchInput { click(center) }
         compose.waitUntil(5000){compose.onAllNodesWithText("Entrenamiento").fetchSemanticsNodes().isNotEmpty()}
