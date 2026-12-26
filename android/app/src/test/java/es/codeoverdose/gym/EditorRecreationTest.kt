@@ -1,0 +1,135 @@
+package es.codeoverdose.gym
+
+import androidx.compose.ui.test.*
+import androidx.compose.ui.test.junit4.AndroidComposeTestRule
+import androidx.test.core.app.ApplicationProvider
+import androidx.test.ext.junit.rules.ActivityScenarioRule
+import es.codeoverdose.gym.data.*
+import kotlinx.serialization.json.*
+import org.junit.*
+import org.junit.Assert.*
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import java.time.Instant
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
+
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk=[28],application=EditorRecreationTest.EditorApplication::class)
+class EditorRecreationTest {
+    class EditorApplication:GymApplication() {
+        override fun createAuth()=AuthStore(object:CredentialVault {
+            override fun read()=Account("owner","test@example.invalid","emulator-only","test",Long.MAX_VALUE)
+            override fun write(value:Account){};override fun clear(){}
+        })
+        // These UI journeys never contact the production project.
+        override fun createCloud(auth:AuthStore)=CloudClient(auth,"demo-gym-sync","http://127.0.0.1:1/v1")
+        override fun createDatabase():GymDatabase {
+            deleteDatabase("gym-native-v1.db")
+            return GymDatabase(this).also { db ->
+                db.local("language","es")
+                db.replace("owner","routines",listOf(WireDocument("projects/demo-gym-sync/databases/(default)/documents/users/owner/routines/routine",
+                    obj("name" to text("Rutina original"),"exercises" to arrayValue(listOf(mapValue(obj("name" to text("Sentadilla"),"type" to text("strength"),"sets" to int(1)))))),"2026-12-01T10:00:00Z")),true)
+                db.replace("owner","sessions",listOf(WireDocument("projects/demo-gym-sync/databases/(default)/documents/users/owner/sesiones_entrenamiento/session",
+                    obj("userId" to text("owner"),"sessionId" to text("session"),"nombreEntrenamiento" to text("Sesión original"),"fecha" to timestamp(Instant.now()),"ejercicios" to arrayValue(emptyList())),"2026-12-01T10:00:00Z")),true)
+            }
+        }
+    }
+    // ActivityScenario matches lifecycle callbacks against its launch Intent.
+    // Use the real notification filter from the start so setIntent(gym.rest)
+    // in onNewIntent still lets Scenario observe the recreated Activity.
+    private val nativeRule=ActivityScenarioRule<MainActivity>(
+        android.content.Intent(ApplicationProvider.getApplicationContext(),MainActivity::class.java).setAction("gym.rest")
+            .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK or android.content.Intent.FLAG_ACTIVITY_SINGLE_TOP))
+    @get:Rule val compose=AndroidComposeTestRule(nativeRule) { rule ->
+        var current:MainActivity?=null;rule.scenario.onActivity{current=it};requireNotNull(current)
+    }
+    @Before fun letInitialOfflineNoticeFinish() {
+        lateinit var vm:GymViewModel
+        compose.runOnIdle {vm=androidx.lifecycle.ViewModelProvider(compose.activity)[GymViewModel::class.java]}
+        compose.waitUntil(5000){!vm.state.syncing}
+        compose.waitForIdle()
+        // These journeys intentionally have no server. Let the ordinary
+        // transient offline snackbar finish before injecting touch gestures.
+        compose.mainClock.advanceTimeBy(5000)
+        compose.waitForIdle()
+    }
+    private fun recreateActivity() {
+        compose.waitForIdle()
+        compose.mainClock.advanceTimeBy(1000)
+        compose.waitForIdle()
+        // ActivityScenario drains the Android looper itself. Freeze Compose's
+        // virtual frame clock while it does so, including active progress ripples.
+        val previous=compose.mainClock.autoAdvance;compose.mainClock.autoAdvance=false
+        try {compose.activityRule.scenario.recreate()} finally {compose.mainClock.autoAdvance=previous}
+        compose.waitForIdle()
+    }
+    @Test fun `existing routine baseline and unsaved form survive Activity recreation`() {
+        compose.onNodeWithText("Rutinas").performClick()
+        compose.waitUntil(5000){compose.onAllNodesWithContentDescription("Editar rutina").fetchSemanticsNodes().isNotEmpty()}
+        compose.onNodeWithContentDescription("Editar rutina").performClick()
+        compose.onNode(hasSetTextAction() and hasText("Rutina original")).performTextReplacement("Rutina tras rotar")
+        recreateActivity()
+        compose.onNode(hasSetTextAction() and hasText("Rutina tras rotar")).assertExists()
+        compose.runOnIdle {
+            val vm=androidx.lifecycle.ViewModelProvider(compose.activity)[GymViewModel::class.java]
+            assertEquals("routine",vm.editors.selection.value!!.id)
+        }
+    }
+    @Test fun `saved session correction text survives Activity recreation`() {
+        compose.onNodeWithText("Historial").performClick()
+        compose.waitUntil(5000){compose.onAllNodesWithText("Sesión original").fetchSemanticsNodes().isNotEmpty()}
+        compose.onNodeWithText("Sesión original").performScrollTo().performClick()
+        compose.onNodeWithText("Corregir").performScrollTo().performClick()
+        compose.onNode(hasSetTextAction() and hasText("Sesión original")).performTextReplacement("Corrección tras rotar")
+        recreateActivity()
+        compose.onNodeWithText("Corregir entrenamiento").assertExists()
+        compose.onNode(hasSetTextAction() and hasText("Corrección tras rotar")).assertExists()
+    }
+    @Test fun `repeated alarm clicks route once per event and rotation preserves later navigation`() {
+        var capture=""
+        compose.runOnIdle {
+            val vm=androidx.lifecycle.ViewModelProvider(compose.activity)[GymViewModel::class.java]
+            vm.start(vm.app.repository.routines("owner").single())
+            capture=vm.app.database.draft("owner")!!.getValue("captureId").jsonPrimitive.content
+        }
+        repeat(2) {
+            compose.activityRule.scenario.onActivity {
+                val intent=android.content.Intent(it,MainActivity::class.java).setAction("gym.rest")
+                    .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK or android.content.Intent.FLAG_ACTIVITY_SINGLE_TOP).putExtra("capture",capture)
+                androidx.test.platform.app.InstrumentationRegistry.getInstrumentation().callActivityOnNewIntent(it,intent)
+            }
+            compose.waitUntil(5000){compose.onAllNodesWithText("Entrenamiento").fetchSemanticsNodes().isNotEmpty()}
+            compose.onNodeWithText("Entrenamiento").assertExists()
+            compose.onNodeWithContentDescription("Volver").performClick()
+        }
+        compose.onNodeWithText("Rutinas").performClick()
+        compose.onNodeWithText("Tus rutinas").assertExists()
+        recreateActivity()
+        compose.onNodeWithText("Tus rutinas").assertExists()
+    }
+    @Test fun `save completion after recreation leaves one new routine intent`() {
+        val queued=CountDownLatch(1);val release=CountDownLatch(1)
+        compose.runOnIdle {
+            val vm=androidx.lifecycle.ViewModelProvider(compose.activity)[GymViewModel::class.java]
+            vm.app.repository.onQueued={queued.countDown();check(release.await(30,TimeUnit.SECONDS))}
+        }
+        try {
+            compose.onNodeWithText("Rutinas").performClick()
+            compose.onNodeWithContentDescription("Crear rutina").performClick()
+            compose.onNode(hasSetTextAction() and hasText("Nombre de la rutina")).performTextInput("Nueva persistente")
+            compose.onNode(hasSetTextAction() and hasText("Nombre del ejercicio")).performTextInput("Sentadilla")
+            compose.onNode(hasScrollToIndexAction()).performScrollToNode(hasText("Guardar rutina"))
+            compose.onNodeWithText("Guardar rutina").performClick()
+            assertTrue(queued.await(10,TimeUnit.SECONDS))
+            recreateActivity()
+            release.countDown()
+            compose.waitUntil(5000){compose.onAllNodesWithText("Tus rutinas").fetchSemanticsNodes().isNotEmpty()}
+            compose.runOnIdle {
+                val vm=androidx.lifecycle.ViewModelProvider(compose.activity)[GymViewModel::class.java]
+                assertEquals(1,vm.app.database.pending("owner").count{it.kind=="routine.save"})
+            }
+        } finally {release.countDown()}
+    }
+}
