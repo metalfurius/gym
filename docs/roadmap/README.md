@@ -1,5 +1,7 @@
 # Roadmap execution plans
 
+**Active extension:** [8. Native Android and permanent web/PWA](08-android-native.md) — approved scope, implementation in progress, no acceptance claimed. Existing delivered objectives and the deferred physical iOS gate retain their status.
+
 Status: current delivery scope complete; physical iOS validation owner-deferred, December 4, 2026. Published runtime source is
 `14770d04d37ff2b31da4879e6ec2b599ec986172` / **v2.8.10**. Objectives **1, 2, 3, 5, 6 and 7 are accepted and published**
 after two independent GPT-6.1-Sol xhigh approvals of each identical final source SHA.
@@ -10,7 +12,7 @@ after two independent GPT-6.1-Sol xhigh approvals of each identical final source
 
 Objective **4 remains partial, with physical Safari/Home Screen PWA criterion QA-05 explicitly deferred by the
 owner on December 4**. It is not run or approved and is outside the current delivery scope; no active work
-remains in that scope. [Decision and resumption condition](../ios-physical-validation-deferral-2026-12-04.md).
+remains in that original scope. Objective 8 extends it with separately reviewed Android work. [Decision and resumption condition](../ios-physical-validation-deferral-2026-12-04.md).
 The old unaccepted module branch was not merged wholesale; its useful delta was renewed on accepted v9 and
 approved/published as the exact source linked above.
 [UPGRADE-PLAN.md](../../UPGRADE-PLAN.md) owns active priority. Original criterion IDs and seven individual plans
@@ -25,6 +27,7 @@ remain stable. Their v2.8.3 starting-point descriptions and old local results ar
 | Done | [Portable backup](05-portable-backup.md)                   | Objective 2 account/completeness rules                 | Accepted/published v2.8.8; exact typed export, honest local-only files and reviewed restore design                               |
 | Done | [Saved-workout editing](06-saved-workout-editing.md) | Accepted/published v2.8.9 on objectives 2/3/5 contracts | Both exact-head approvals, actual two-host 27/27, raw/ID/date preservation and verified publication |
 | Done | [Module boundaries](07-module-boundaries.md) | Accepted/published v2.8.10 preserving objectives 2/3/5/6 | Both exact-head approvals, 228 pure/11 typed/40 read phases, native offline update and verified publication |
+| In progress | [Native Android + web/PWA](08-android-native.md) | Existing account, receipt, conflict, typed-wire and release contracts | Signed APK, cross-client/offline compatibility, actual Android rest alarms, preserved-state update and two final-head reviews |
 
 Write all seven plans before beginning implementation. Deliver in this order; while an external gate is open,
 independent preparation or implementation may continue without describing the blocked objective as delivered.

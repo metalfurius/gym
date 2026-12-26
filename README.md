@@ -86,13 +86,11 @@ Planning docs:
 
 ### Current Delivery Scope
 
-No active work remains in the agreed delivery scope. On December 4 the owner explicitly postponed QA-05
-(Safari/Home Screen PWA on a physical iOS device). Its original acceptance scenarios remain recorded for a
-future resumption; objective 4 stays partial with physical validation deferred.
+The owner-approved extension is **native Android (Kotlin/Jetpack Compose)** alongside the permanently maintained PC web and PWA clients. Shared saved sessions, routines and account preferences must remain compatible in both directions. Drafts and rest timers remain device-local. Initial distribution is a personally installed signed APK; Google Play is future scope.
 
-Acceptance criteria, evidence, and deferred work live in [UPGRADE-PLAN.md](UPGRADE-PLAN.md).
-Individual implementation plans and the two-judge merge gate live in [docs/roadmap/README.md](docs/roadmap/README.md).
-The expired six-week schedule has been retired; nutrition and social/competitive features remain deferred.
+Implementation is in progress. The first new capability is configurable between-set rest notifications with offline/locked-screen validation. No APK acceptance, real-device alarm result or cross-client delivery is claimed yet. [Objective 8 scope, stages and criteria](docs/roadmap/08-android-native.md).
+
+Published v2.8.10 and its accepted original objectives remain the web baseline. Physical iOS validation is still owner-deferred, not passed or reopened by Android work.
 
 ### Quality Baseline and Remaining Enforcement Work
 

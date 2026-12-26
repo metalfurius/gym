@@ -1,0 +1,45 @@
+package es.codeoverdose.gym
+
+import android.Manifest
+import android.content.Intent
+import android.net.Uri
+import android.os.Build
+import android.os.Bundle
+import android.provider.Settings
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
+import androidx.activity.viewModels
+import androidx.compose.runtime.*
+import es.codeoverdose.gym.ui.GymApp
+
+class MainActivity : ComponentActivity() {
+    private val model: GymViewModel by viewModels()
+    var requestedCapture by mutableStateOf<String?>(null); private set
+    var requestedEvent by mutableLongStateOf(0L); private set
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState);enableEdgeToEdge()
+        requestedCapture=intent?.getStringExtra("capture");requestedEvent++
+        setContent { GymApp(model,requestedCapture,requestedEvent,
+            requestNotifications={ if(Build.VERSION.SDK_INT>=33) requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS),33) },
+            requestExact={ if(Build.VERSION.SDK_INT>=31) startActivity(Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM,Uri.parse("package:$packageName"))) },
+            exportFile={ name,data -> runCatching{model.prepareExport(name,data);createDocument.launch(name)}.onFailure{model.message(it.message)} },
+            importRoutines={ importDocument.launch(arrayOf("application/json","text/plain")) }) }
+    }
+    private val createDocument=registerForActivityResult(androidx.activity.result.contract.ActivityResultContracts.CreateDocument("application/json")) { uri ->
+        model.completeExport(uri)
+    }
+    private val importDocument=registerForActivityResult(androidx.activity.result.contract.ActivityResultContracts.OpenDocument()) { uri ->
+        if(uri!=null) runCatching {
+            contentResolver.openInputStream(uri)?.bufferedReader()?.use { reader ->
+                val chars=CharArray(4*1024*1024+1);var used=0
+                while(used<chars.size) { val count=reader.read(chars,used,chars.size-used);if(count<0) break;used+=count }
+                require(used<=4*1024*1024) { "El archivo supera 4 MiB" };String(chars,0,used)
+            } ?: error("No se pudo abrir el archivo")
+        }.onSuccess { model.importRoutines(it) }.onFailure { model.message(it.message) }
+    }
+    override fun onNewIntent(intent: Intent) { super.onNewIntent(intent);setIntent(intent);requestedCapture=intent.getStringExtra("capture");requestedEvent++ }
+    override fun onResume() { super.onResume();if(model.state.account!=null) {
+        runCatching { (application as GymApplication).timer.restore() }.onFailure { model.message(it.message) };model.refresh()
+    } }
+}

@@ -20,6 +20,7 @@ The executable contract is [package.json](package.json), [jest.config.js](jest.c
 | Firefox upgrade, numeric in both browsers, Chromium counting | [Browser Gates](.github/workflows/browser-gates.yml), eight Linux/Windows jobs | Real assertions, pinned browser archives, negative runner and evidence artifacts |
 | `node scripts/live-sync-qa.mjs --validate-run ...` / `--live ...` | Browser Gates, separate explicit manual/branch/boolean opt-in Ubuntu B job; paired Windows A run by root | [47-phase real Firebase protocol](docs/live-sync-qa.md); clean identical SHA/calendar and both complete artifacts required; separate from eight fixture jobs |
 | CodeQL | [CodeQL](.github/workflows/codeql.yml) | Hosted security analysis; there is no equivalent npm script |
+| Native Kotlin contracts, Robolectric, Firestore interoperability, Android lint and APK builds | [Android native](.github/workflows/android.yml); commands in [android/README.md](android/README.md) | Real local rules engine and existing JS editor; no production/device acceptance inferred |
 | `npm run format:check` | [Format Check](.github/workflows/format-check.yml) | Advisory: workflow reports warnings without failing for formatting differences |
 
 Browser environment variables, installation, timeouts and artifact commands are in

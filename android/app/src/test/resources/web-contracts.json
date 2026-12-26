@@ -1,0 +1,1318 @@
+{
+  "source": "accepted-web-contracts",
+  "values": [
+    {
+      "inputJson": "{\"zero\":{\"doubleValue\":-0},\"large\":{\"doubleValue\":1e23},\"tiny\":{\"doubleValue\":5e-324},\"maxInt\":{\"integerValue\":\"9223372036854775807\"},\"time\":{\"timestampValue\":\"2026-12-20T10:11:12.123456789Z\"}}",
+      "encoded": {
+        "large": {
+          "doubleValue": "1e+23"
+        },
+        "maxInt": {
+          "integerValue": "9223372036854775807"
+        },
+        "time": {
+          "timestampValue": "2026-12-20T10:11:12.123456789Z"
+        },
+        "tiny": {
+          "doubleValue": "5e-324"
+        },
+        "zero": {
+          "doubleValue": "-0"
+        }
+      },
+      "hash": "0e5454aed877c6c9f4846b6abf0eeea0306a381cbdbcead0f19b6be8f26ac768"
+    },
+    {
+      "inputJson": "{\"unknown\":{\"mapValue\":{\"fields\":{\"2\":{\"stringValue\":\"two\"},\"10\":{\"stringValue\":\"ten\"},\"01\":{\"stringValue\":\"zero-one\"},\"4294967294\":{\"booleanValue\":true},\"4294967295\":{\"nullValue\":null},\"__proto__\":{\"stringValue\":\"retained\"}}}},\"special\":{\"doubleValue\":\"NaN\"},\"literal\":{\"stringValue\":\"\\u0000é\\n東京\"}}",
+      "encoded": {
+        "literal": {
+          "stringValue": "\u0000é\n東京"
+        },
+        "special": {
+          "doubleValue": "NaN"
+        },
+        "unknown": {
+          "mapValue": {
+            "fields": {
+              "2": {
+                "stringValue": "two"
+              },
+              "10": {
+                "stringValue": "ten"
+              },
+              "4294967294": {
+                "booleanValue": true
+              },
+              "01": {
+                "stringValue": "zero-one"
+              },
+              "4294967295": {
+                "nullValue": null
+              },
+              "__proto__": {
+                "stringValue": "retained"
+              }
+            }
+          }
+        }
+      },
+      "hash": "e79d13cc1412822d6c37a21f4134d913b84f859d3218bb2c145f06bcddfa1ef0"
+    },
+    {
+      "inputJson": "{\"geo\":{\"geoPointValue\":{\"longitude\":-0.0,\"latitude\":45.12345}},\"array\":{\"arrayValue\":{\"values\":[{\"referenceValue\":\"projects/test/databases/(default)/documents/a/literal%2Fid\"},{\"bytesValue\":\"SGVsbG8\"},{\"doubleValue\":\"-Infinity\"},{\"mapValue\":{}}]}}}",
+      "encoded": {
+        "array": {
+          "arrayValue": {
+            "values": [
+              {
+                "referenceValue": "projects/test/databases/(default)/documents/a/literal%2Fid"
+              },
+              {
+                "bytesValue": "SGVsbG8"
+              },
+              {
+                "doubleValue": "-Infinity"
+              },
+              {
+                "mapValue": {}
+              }
+            ]
+          }
+        },
+        "geo": {
+          "geoPointValue": {
+            "latitude": "45.12345",
+            "longitude": "-0"
+          }
+        }
+      },
+      "hash": "6dbe1f8794c67b7a7d4b510054a281e6e6a86c7621c20f0e2ce416d45f279133"
+    }
+  ],
+  "edits": [
+    {
+      "document": {
+        "name": "projects/test/databases/(default)/documents/users/owner/sesiones_entrenamiento/session-1",
+        "fields": {
+          "ejercicios": {
+            "arrayValue": {
+              "values": [
+                {
+                  "mapValue": {
+                    "fields": {
+                      "modoEjecucion": {
+                        "stringValue": "two_hand"
+                      },
+                      "nombreEjercicio": {
+                        "stringValue": "Sentadilla"
+                      },
+                      "objetivoReps": {
+                        "stringValue": "8-12"
+                      },
+                      "objetivoSets": {
+                        "integerValue": "3"
+                      },
+                      "sets": {
+                        "arrayValue": {
+                          "values": [
+                            {
+                              "mapValue": {
+                                "fields": {
+                                  "peso": {
+                                    "doubleValue": "10.25"
+                                  },
+                                  "pesoTotal": {
+                                    "doubleValue": "80.5"
+                                  },
+                                  "repeticiones": {
+                                    "stringValue": "8"
+                                  },
+                                  "reps": {
+                                    "integerValue": "8"
+                                  },
+                                  "tiempoDescanso": {
+                                    "stringValue": "01:30"
+                                  },
+                                  "unknownSet": {
+                                    "integerValue": "9223372036854775806"
+                                  },
+                                  "weight": {
+                                    "stringValue": "10,25"
+                                  }
+                                }
+                              }
+                            }
+                          ]
+                        }
+                      },
+                      "tipoCarga": {
+                        "stringValue": "bodyweight"
+                      },
+                      "tipoEjercicio": {
+                        "stringValue": "strength"
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          "fecha": {
+            "timestampValue": "2026-12-19T11:12:13.123456Z"
+          },
+          "nombreEntrenamiento": {
+            "stringValue": "Original"
+          },
+          "pesoUsuario": {
+            "doubleValue": "70.25"
+          },
+          "routineId": {
+            "stringValue": "routine-1"
+          },
+          "sessionId": {
+            "stringValue": "session-1"
+          },
+          "unknown": {
+            "mapValue": {
+              "fields": {
+                "2": {
+                  "stringValue": "two"
+                },
+                "10": {
+                  "stringValue": "ten"
+                },
+                "4294967294": {
+                  "booleanValue": true
+                },
+                "01": {
+                  "stringValue": "zero-one"
+                },
+                "4294967295": {
+                  "nullValue": null
+                },
+                "__proto__": {
+                  "stringValue": "retained"
+                }
+              }
+            }
+          },
+          "userId": {
+            "stringValue": "owner"
+          }
+        },
+        "updateTime": "2026-12-20T10:11:12.123456789Z",
+        "createTime": "2026-12-19T10:11:12Z"
+      },
+      "changes": [
+        {
+          "field": "label",
+          "value": "Corregido"
+        },
+        {
+          "field": "notes",
+          "value": "  nota conservada\n"
+        }
+      ],
+      "payload": {
+        "version": 1,
+        "userId": "owner",
+        "sessionId": "session-1",
+        "operationId": "edit-operation-00000000000001",
+        "predecessorOperationId": null,
+        "baseline": {
+          "name": "projects/test/databases/(default)/documents/users/owner/sesiones_entrenamiento/session-1",
+          "fields": {
+            "ejercicios": {
+              "arrayValue": {
+                "values": [
+                  {
+                    "mapValue": {
+                      "fields": {
+                        "modoEjecucion": {
+                          "stringValue": "two_hand"
+                        },
+                        "nombreEjercicio": {
+                          "stringValue": "Sentadilla"
+                        },
+                        "objetivoReps": {
+                          "stringValue": "8-12"
+                        },
+                        "objetivoSets": {
+                          "integerValue": "3"
+                        },
+                        "sets": {
+                          "arrayValue": {
+                            "values": [
+                              {
+                                "mapValue": {
+                                  "fields": {
+                                    "peso": {
+                                      "doubleValue": "10.25"
+                                    },
+                                    "pesoTotal": {
+                                      "doubleValue": "80.5"
+                                    },
+                                    "repeticiones": {
+                                      "stringValue": "8"
+                                    },
+                                    "reps": {
+                                      "integerValue": "8"
+                                    },
+                                    "tiempoDescanso": {
+                                      "stringValue": "01:30"
+                                    },
+                                    "unknownSet": {
+                                      "integerValue": "9223372036854775806"
+                                    },
+                                    "weight": {
+                                      "stringValue": "10,25"
+                                    }
+                                  }
+                                }
+                              }
+                            ]
+                          }
+                        },
+                        "tipoCarga": {
+                          "stringValue": "bodyweight"
+                        },
+                        "tipoEjercicio": {
+                          "stringValue": "strength"
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            },
+            "fecha": {
+              "timestampValue": "2026-12-19T11:12:13.123456Z"
+            },
+            "nombreEntrenamiento": {
+              "stringValue": "Original"
+            },
+            "pesoUsuario": {
+              "doubleValue": "70.25"
+            },
+            "routineId": {
+              "stringValue": "routine-1"
+            },
+            "sessionId": {
+              "stringValue": "session-1"
+            },
+            "unknown": {
+              "mapValue": {
+                "fields": {
+                  "2": {
+                    "stringValue": "two"
+                  },
+                  "10": {
+                    "stringValue": "ten"
+                  },
+                  "4294967294": {
+                    "booleanValue": true
+                  },
+                  "01": {
+                    "stringValue": "zero-one"
+                  },
+                  "4294967295": {
+                    "nullValue": null
+                  },
+                  "__proto__": {
+                    "stringValue": "retained"
+                  }
+                }
+              }
+            },
+            "userId": {
+              "stringValue": "owner"
+            }
+          },
+          "updateTime": "2026-12-20T10:11:12.123456789Z",
+          "createTime": "2026-12-19T10:11:12Z"
+        },
+        "changes": [
+          {
+            "field": "label",
+            "value": "Corregido"
+          },
+          {
+            "field": "notes",
+            "value": "  nota conservada\n"
+          }
+        ],
+        "proof": []
+      },
+      "intentHash": "d58d065ff29f1a81b93fc40f35f50bd80151ae55534f1fb900263aa4951d4b3f",
+      "projectedFields": {
+        "ejercicios": {
+          "arrayValue": {
+            "values": [
+              {
+                "mapValue": {
+                  "fields": {
+                    "modoEjecucion": {
+                      "stringValue": "two_hand"
+                    },
+                    "nombreEjercicio": {
+                      "stringValue": "Sentadilla"
+                    },
+                    "objetivoReps": {
+                      "stringValue": "8-12"
+                    },
+                    "objetivoSets": {
+                      "integerValue": "3"
+                    },
+                    "sets": {
+                      "arrayValue": {
+                        "values": [
+                          {
+                            "mapValue": {
+                              "fields": {
+                                "peso": {
+                                  "doubleValue": "10.25"
+                                },
+                                "pesoTotal": {
+                                  "doubleValue": "80.5"
+                                },
+                                "repeticiones": {
+                                  "stringValue": "8"
+                                },
+                                "reps": {
+                                  "integerValue": "8"
+                                },
+                                "tiempoDescanso": {
+                                  "stringValue": "01:30"
+                                },
+                                "unknownSet": {
+                                  "integerValue": "9223372036854775806"
+                                },
+                                "weight": {
+                                  "stringValue": "10,25"
+                                }
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "tipoCarga": {
+                      "stringValue": "bodyweight"
+                    },
+                    "tipoEjercicio": {
+                      "stringValue": "strength"
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "fecha": {
+          "timestampValue": "2026-12-19T11:12:13.123456Z"
+        },
+        "nombreEntrenamiento": {
+          "stringValue": "Corregido"
+        },
+        "notas": {
+          "stringValue": "  nota conservada\n"
+        },
+        "pesoUsuario": {
+          "doubleValue": "70.25"
+        },
+        "routineId": {
+          "stringValue": "routine-1"
+        },
+        "sessionId": {
+          "stringValue": "session-1"
+        },
+        "unknown": {
+          "mapValue": {
+            "fields": {
+              "2": {
+                "stringValue": "two"
+              },
+              "10": {
+                "stringValue": "ten"
+              },
+              "4294967294": {
+                "booleanValue": true
+              },
+              "01": {
+                "stringValue": "zero-one"
+              },
+              "4294967295": {
+                "nullValue": null
+              },
+              "__proto__": {
+                "stringValue": "retained"
+              }
+            }
+          }
+        },
+        "userId": {
+          "stringValue": "owner"
+        }
+      },
+      "afterHash": "44dc820c388d225eea593f2e01a66d90dab176b58c2fb0b432d27cf3f62d5a80"
+    },
+    {
+      "document": {
+        "name": "projects/test/databases/(default)/documents/users/owner/sesiones_entrenamiento/session-1",
+        "fields": {
+          "ejercicios": {
+            "arrayValue": {
+              "values": [
+                {
+                  "mapValue": {
+                    "fields": {
+                      "modoEjecucion": {
+                        "stringValue": "two_hand"
+                      },
+                      "nombreEjercicio": {
+                        "stringValue": "Sentadilla"
+                      },
+                      "objetivoReps": {
+                        "stringValue": "8-12"
+                      },
+                      "objetivoSets": {
+                        "integerValue": "3"
+                      },
+                      "sets": {
+                        "arrayValue": {
+                          "values": [
+                            {
+                              "mapValue": {
+                                "fields": {
+                                  "peso": {
+                                    "doubleValue": "10.25"
+                                  },
+                                  "pesoTotal": {
+                                    "doubleValue": "80.5"
+                                  },
+                                  "repeticiones": {
+                                    "stringValue": "8"
+                                  },
+                                  "reps": {
+                                    "integerValue": "8"
+                                  },
+                                  "tiempoDescanso": {
+                                    "stringValue": "01:30"
+                                  },
+                                  "unknownSet": {
+                                    "integerValue": "9223372036854775806"
+                                  },
+                                  "weight": {
+                                    "stringValue": "10,25"
+                                  }
+                                }
+                              }
+                            }
+                          ]
+                        }
+                      },
+                      "tipoCarga": {
+                        "stringValue": "bodyweight"
+                      },
+                      "tipoEjercicio": {
+                        "stringValue": "strength"
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          "fecha": {
+            "timestampValue": "2026-12-19T11:12:13.123456Z"
+          },
+          "nombreEntrenamiento": {
+            "stringValue": "Original"
+          },
+          "pesoUsuario": {
+            "doubleValue": "70.25"
+          },
+          "routineId": {
+            "stringValue": "routine-1"
+          },
+          "sessionId": {
+            "stringValue": "session-1"
+          },
+          "unknown": {
+            "mapValue": {
+              "fields": {
+                "2": {
+                  "stringValue": "two"
+                },
+                "10": {
+                  "stringValue": "ten"
+                },
+                "4294967294": {
+                  "booleanValue": true
+                },
+                "01": {
+                  "stringValue": "zero-one"
+                },
+                "4294967295": {
+                  "nullValue": null
+                },
+                "__proto__": {
+                  "stringValue": "retained"
+                }
+              }
+            }
+          },
+          "userId": {
+            "stringValue": "owner"
+          }
+        },
+        "updateTime": "2026-12-20T10:11:12.123456789Z",
+        "createTime": "2026-12-19T10:11:12Z"
+      },
+      "changes": [
+        {
+          "field": "weight",
+          "exerciseIndex": 0,
+          "setIndex": 0,
+          "value": "-12,25"
+        },
+        {
+          "field": "reps",
+          "exerciseIndex": 0,
+          "setIndex": 0,
+          "value": "10"
+        }
+      ],
+      "payload": {
+        "version": 1,
+        "userId": "owner",
+        "sessionId": "session-1",
+        "operationId": "edit-operation-00000000000001",
+        "predecessorOperationId": null,
+        "baseline": {
+          "name": "projects/test/databases/(default)/documents/users/owner/sesiones_entrenamiento/session-1",
+          "fields": {
+            "ejercicios": {
+              "arrayValue": {
+                "values": [
+                  {
+                    "mapValue": {
+                      "fields": {
+                        "modoEjecucion": {
+                          "stringValue": "two_hand"
+                        },
+                        "nombreEjercicio": {
+                          "stringValue": "Sentadilla"
+                        },
+                        "objetivoReps": {
+                          "stringValue": "8-12"
+                        },
+                        "objetivoSets": {
+                          "integerValue": "3"
+                        },
+                        "sets": {
+                          "arrayValue": {
+                            "values": [
+                              {
+                                "mapValue": {
+                                  "fields": {
+                                    "peso": {
+                                      "doubleValue": "10.25"
+                                    },
+                                    "pesoTotal": {
+                                      "doubleValue": "80.5"
+                                    },
+                                    "repeticiones": {
+                                      "stringValue": "8"
+                                    },
+                                    "reps": {
+                                      "integerValue": "8"
+                                    },
+                                    "tiempoDescanso": {
+                                      "stringValue": "01:30"
+                                    },
+                                    "unknownSet": {
+                                      "integerValue": "9223372036854775806"
+                                    },
+                                    "weight": {
+                                      "stringValue": "10,25"
+                                    }
+                                  }
+                                }
+                              }
+                            ]
+                          }
+                        },
+                        "tipoCarga": {
+                          "stringValue": "bodyweight"
+                        },
+                        "tipoEjercicio": {
+                          "stringValue": "strength"
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            },
+            "fecha": {
+              "timestampValue": "2026-12-19T11:12:13.123456Z"
+            },
+            "nombreEntrenamiento": {
+              "stringValue": "Original"
+            },
+            "pesoUsuario": {
+              "doubleValue": "70.25"
+            },
+            "routineId": {
+              "stringValue": "routine-1"
+            },
+            "sessionId": {
+              "stringValue": "session-1"
+            },
+            "unknown": {
+              "mapValue": {
+                "fields": {
+                  "2": {
+                    "stringValue": "two"
+                  },
+                  "10": {
+                    "stringValue": "ten"
+                  },
+                  "4294967294": {
+                    "booleanValue": true
+                  },
+                  "01": {
+                    "stringValue": "zero-one"
+                  },
+                  "4294967295": {
+                    "nullValue": null
+                  },
+                  "__proto__": {
+                    "stringValue": "retained"
+                  }
+                }
+              }
+            },
+            "userId": {
+              "stringValue": "owner"
+            }
+          },
+          "updateTime": "2026-12-20T10:11:12.123456789Z",
+          "createTime": "2026-12-19T10:11:12Z"
+        },
+        "changes": [
+          {
+            "field": "weight",
+            "exerciseIndex": 0,
+            "setIndex": 0,
+            "value": "-12,25"
+          },
+          {
+            "field": "reps",
+            "exerciseIndex": 0,
+            "setIndex": 0,
+            "value": "10"
+          }
+        ],
+        "proof": [
+          {
+            "index": 0,
+            "sets": [
+              0
+            ]
+          }
+        ]
+      },
+      "intentHash": "c808b6dd946a055437fc66e360ebba620c11534684dc404162618a9f682fcd80",
+      "projectedFields": {
+        "ejercicios": {
+          "arrayValue": {
+            "values": [
+              {
+                "mapValue": {
+                  "fields": {
+                    "modoEjecucion": {
+                      "stringValue": "two_hand"
+                    },
+                    "nombreEjercicio": {
+                      "stringValue": "Sentadilla"
+                    },
+                    "objetivoReps": {
+                      "stringValue": "8-12"
+                    },
+                    "objetivoSets": {
+                      "integerValue": "3"
+                    },
+                    "sets": {
+                      "arrayValue": {
+                        "values": [
+                          {
+                            "mapValue": {
+                              "fields": {
+                                "peso": {
+                                  "doubleValue": "-12.2"
+                                },
+                                "pesoTotal": {
+                                  "doubleValue": "58.1"
+                                },
+                                "repeticiones": {
+                                  "integerValue": "10"
+                                },
+                                "reps": {
+                                  "integerValue": "10"
+                                },
+                                "tiempoDescanso": {
+                                  "stringValue": "01:30"
+                                },
+                                "unknownSet": {
+                                  "integerValue": "9223372036854775806"
+                                },
+                                "weight": {
+                                  "doubleValue": "-12.2"
+                                }
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "tipoCarga": {
+                      "stringValue": "bodyweight"
+                    },
+                    "tipoEjercicio": {
+                      "stringValue": "strength"
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "fecha": {
+          "timestampValue": "2026-12-19T11:12:13.123456Z"
+        },
+        "nombreEntrenamiento": {
+          "stringValue": "Original"
+        },
+        "pesoUsuario": {
+          "doubleValue": "70.25"
+        },
+        "routineId": {
+          "stringValue": "routine-1"
+        },
+        "sessionId": {
+          "stringValue": "session-1"
+        },
+        "unknown": {
+          "mapValue": {
+            "fields": {
+              "2": {
+                "stringValue": "two"
+              },
+              "10": {
+                "stringValue": "ten"
+              },
+              "4294967294": {
+                "booleanValue": true
+              },
+              "01": {
+                "stringValue": "zero-one"
+              },
+              "4294967295": {
+                "nullValue": null
+              },
+              "__proto__": {
+                "stringValue": "retained"
+              }
+            }
+          }
+        },
+        "userId": {
+          "stringValue": "owner"
+        }
+      },
+      "afterHash": "0b8a156d22764de6f0c3a4cf3454bb71b9e67a886003e0ee1db5fc7e816ebf68"
+    },
+    {
+      "document": {
+        "name": "projects/test/databases/(default)/documents/users/owner/sesiones_entrenamiento/session-1",
+        "fields": {
+          "ejercicios": {
+            "arrayValue": {
+              "values": [
+                {
+                  "mapValue": {
+                    "fields": {
+                      "modoEjecucion": {
+                        "stringValue": "two_hand"
+                      },
+                      "nombreEjercicio": {
+                        "stringValue": "Sentadilla"
+                      },
+                      "objetivoReps": {
+                        "stringValue": "8-12"
+                      },
+                      "objetivoSets": {
+                        "integerValue": "3"
+                      },
+                      "sets": {
+                        "arrayValue": {
+                          "values": [
+                            {
+                              "mapValue": {
+                                "fields": {
+                                  "peso": {
+                                    "doubleValue": "10.25"
+                                  },
+                                  "pesoTotal": {
+                                    "doubleValue": "80.5"
+                                  },
+                                  "repeticiones": {
+                                    "stringValue": "8"
+                                  },
+                                  "reps": {
+                                    "integerValue": "8"
+                                  },
+                                  "tiempoDescanso": {
+                                    "stringValue": "01:30"
+                                  },
+                                  "unknownSet": {
+                                    "integerValue": "9223372036854775806"
+                                  },
+                                  "weight": {
+                                    "stringValue": "10,25"
+                                  }
+                                }
+                              }
+                            }
+                          ]
+                        }
+                      },
+                      "tipoCarga": {
+                        "stringValue": "bodyweight"
+                      },
+                      "tipoEjercicio": {
+                        "stringValue": "strength"
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          "fecha": {
+            "timestampValue": "2026-12-19T11:12:13.123456Z"
+          },
+          "nombreEntrenamiento": {
+            "stringValue": "Original"
+          },
+          "pesoUsuario": {
+            "doubleValue": "70.25"
+          },
+          "routineId": {
+            "stringValue": "routine-1"
+          },
+          "sessionId": {
+            "stringValue": "session-1"
+          },
+          "unknown": {
+            "mapValue": {
+              "fields": {
+                "2": {
+                  "stringValue": "two"
+                },
+                "10": {
+                  "stringValue": "ten"
+                },
+                "4294967294": {
+                  "booleanValue": true
+                },
+                "01": {
+                  "stringValue": "zero-one"
+                },
+                "4294967295": {
+                  "nullValue": null
+                },
+                "__proto__": {
+                  "stringValue": "retained"
+                }
+              }
+            }
+          },
+          "userId": {
+            "stringValue": "owner"
+          }
+        },
+        "updateTime": "2026-12-20T10:11:12.123456789Z",
+        "createTime": "2026-12-19T10:11:12Z"
+      },
+      "changes": [
+        {
+          "field": "exerciseNotes",
+          "exerciseIndex": 0,
+          "value": "Técnica"
+        },
+        {
+          "field": "recordedDurationSeconds",
+          "exerciseIndex": 0,
+          "value": "90"
+        }
+      ],
+      "payload": {
+        "version": 1,
+        "userId": "owner",
+        "sessionId": "session-1",
+        "operationId": "edit-operation-00000000000001",
+        "predecessorOperationId": null,
+        "baseline": {
+          "name": "projects/test/databases/(default)/documents/users/owner/sesiones_entrenamiento/session-1",
+          "fields": {
+            "ejercicios": {
+              "arrayValue": {
+                "values": [
+                  {
+                    "mapValue": {
+                      "fields": {
+                        "modoEjecucion": {
+                          "stringValue": "two_hand"
+                        },
+                        "nombreEjercicio": {
+                          "stringValue": "Sentadilla"
+                        },
+                        "objetivoReps": {
+                          "stringValue": "8-12"
+                        },
+                        "objetivoSets": {
+                          "integerValue": "3"
+                        },
+                        "sets": {
+                          "arrayValue": {
+                            "values": [
+                              {
+                                "mapValue": {
+                                  "fields": {
+                                    "peso": {
+                                      "doubleValue": "10.25"
+                                    },
+                                    "pesoTotal": {
+                                      "doubleValue": "80.5"
+                                    },
+                                    "repeticiones": {
+                                      "stringValue": "8"
+                                    },
+                                    "reps": {
+                                      "integerValue": "8"
+                                    },
+                                    "tiempoDescanso": {
+                                      "stringValue": "01:30"
+                                    },
+                                    "unknownSet": {
+                                      "integerValue": "9223372036854775806"
+                                    },
+                                    "weight": {
+                                      "stringValue": "10,25"
+                                    }
+                                  }
+                                }
+                              }
+                            ]
+                          }
+                        },
+                        "tipoCarga": {
+                          "stringValue": "bodyweight"
+                        },
+                        "tipoEjercicio": {
+                          "stringValue": "strength"
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            },
+            "fecha": {
+              "timestampValue": "2026-12-19T11:12:13.123456Z"
+            },
+            "nombreEntrenamiento": {
+              "stringValue": "Original"
+            },
+            "pesoUsuario": {
+              "doubleValue": "70.25"
+            },
+            "routineId": {
+              "stringValue": "routine-1"
+            },
+            "sessionId": {
+              "stringValue": "session-1"
+            },
+            "unknown": {
+              "mapValue": {
+                "fields": {
+                  "2": {
+                    "stringValue": "two"
+                  },
+                  "10": {
+                    "stringValue": "ten"
+                  },
+                  "4294967294": {
+                    "booleanValue": true
+                  },
+                  "01": {
+                    "stringValue": "zero-one"
+                  },
+                  "4294967295": {
+                    "nullValue": null
+                  },
+                  "__proto__": {
+                    "stringValue": "retained"
+                  }
+                }
+              }
+            },
+            "userId": {
+              "stringValue": "owner"
+            }
+          },
+          "updateTime": "2026-12-20T10:11:12.123456789Z",
+          "createTime": "2026-12-19T10:11:12Z"
+        },
+        "changes": [
+          {
+            "field": "exerciseNotes",
+            "exerciseIndex": 0,
+            "value": "Técnica"
+          },
+          {
+            "field": "recordedDurationSeconds",
+            "exerciseIndex": 0,
+            "value": "90"
+          }
+        ],
+        "proof": [
+          {
+            "index": 0,
+            "sets": []
+          }
+        ]
+      },
+      "intentHash": "602bab3fbca978ba94482989c79f0a1ff9bd82765d4b0daca0bb78a91c1c8025",
+      "projectedFields": {
+        "ejercicios": {
+          "arrayValue": {
+            "values": [
+              {
+                "mapValue": {
+                  "fields": {
+                    "duracionRegistradaSegundos": {
+                      "integerValue": "90"
+                    },
+                    "modoEjecucion": {
+                      "stringValue": "two_hand"
+                    },
+                    "nombreEjercicio": {
+                      "stringValue": "Sentadilla"
+                    },
+                    "notasEjercicio": {
+                      "stringValue": "Técnica"
+                    },
+                    "objetivoReps": {
+                      "stringValue": "8-12"
+                    },
+                    "objetivoSets": {
+                      "integerValue": "3"
+                    },
+                    "sets": {
+                      "arrayValue": {
+                        "values": [
+                          {
+                            "mapValue": {
+                              "fields": {
+                                "peso": {
+                                  "doubleValue": "10.25"
+                                },
+                                "pesoTotal": {
+                                  "doubleValue": "80.5"
+                                },
+                                "repeticiones": {
+                                  "stringValue": "8"
+                                },
+                                "reps": {
+                                  "integerValue": "8"
+                                },
+                                "tiempoDescanso": {
+                                  "stringValue": "01:30"
+                                },
+                                "unknownSet": {
+                                  "integerValue": "9223372036854775806"
+                                },
+                                "weight": {
+                                  "stringValue": "10,25"
+                                }
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "tipoCarga": {
+                      "stringValue": "bodyweight"
+                    },
+                    "tipoEjercicio": {
+                      "stringValue": "strength"
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "fecha": {
+          "timestampValue": "2026-12-19T11:12:13.123456Z"
+        },
+        "nombreEntrenamiento": {
+          "stringValue": "Original"
+        },
+        "pesoUsuario": {
+          "doubleValue": "70.25"
+        },
+        "routineId": {
+          "stringValue": "routine-1"
+        },
+        "sessionId": {
+          "stringValue": "session-1"
+        },
+        "unknown": {
+          "mapValue": {
+            "fields": {
+              "2": {
+                "stringValue": "two"
+              },
+              "10": {
+                "stringValue": "ten"
+              },
+              "4294967294": {
+                "booleanValue": true
+              },
+              "01": {
+                "stringValue": "zero-one"
+              },
+              "4294967295": {
+                "nullValue": null
+              },
+              "__proto__": {
+                "stringValue": "retained"
+              }
+            }
+          }
+        },
+        "userId": {
+          "stringValue": "owner"
+        }
+      },
+      "afterHash": "4476985e286281036c518d366da5905c8b0b306cc160069bb60e4976263cfd41"
+    }
+  ],
+  "weekly": [
+    {
+      "input": {
+        "now": "2026-12-23T12:00:00Z",
+        "weeklyTargetSessions": 3,
+        "dates": [
+          "2026-12-21T10:00:00Z",
+          "2026-12-21T15:00:00Z",
+          "2026-12-22T10:00:00Z"
+        ]
+      },
+      "expected": {
+        "weeklyTargetSessions": 3,
+        "weeklyProgressSessions": 3,
+        "weeklyProgressLabel": "3/3",
+        "weeklyProgressMet": true,
+        "weeklyTargetDays": 3,
+        "weeklyProgressDays": 3,
+        "currentWeeklyStreak": 1,
+        "bestWeeklyStreak": 1
+      }
+    },
+    {
+      "input": {
+        "now": "2026-12-23T12:00:00Z",
+        "weeklyTargetSessions": 3,
+        "dates": [
+          "2026-12-14T10:00:00Z",
+          "2026-12-15T10:00:00Z",
+          "2026-12-16T10:00:00Z",
+          "2026-12-21T10:00:00Z"
+        ]
+      },
+      "expected": {
+        "weeklyTargetSessions": 3,
+        "weeklyProgressSessions": 1,
+        "weeklyProgressLabel": "1/3",
+        "weeklyProgressMet": false,
+        "weeklyTargetDays": 3,
+        "weeklyProgressDays": 1,
+        "currentWeeklyStreak": 1,
+        "bestWeeklyStreak": 1
+      }
+    },
+    {
+      "input": {
+        "now": "2026-12-23T12:00:00Z",
+        "weeklyTargetSessions": 2,
+        "weeklyTargetsByWeek": {
+          "2026-12-14": {
+            "targetSessions": 2
+          }
+        },
+        "weeklyOutcomesByWeek": {
+          "2026-12-14": {
+            "sessionCount": 2,
+            "activeDays": 1,
+            "met": true
+          }
+        },
+        "dates": []
+      },
+      "expected": {
+        "weeklyTargetSessions": 2,
+        "weeklyProgressSessions": 0,
+        "weeklyProgressLabel": "0/2",
+        "weeklyProgressMet": false,
+        "weeklyTargetDays": 2,
+        "weeklyProgressDays": 0,
+        "currentWeeklyStreak": 1,
+        "bestWeeklyStreak": 1
+      }
+    }
+  ],
+  "invalid": [
+    {
+      "booleanValue": "true"
+    },
+    {
+      "integerValue": "9223372036854775808"
+    },
+    {
+      "timestampValue": "0000-01-01T00:00:00Z"
+    },
+    {
+      "timestampValue": "2026-01-01T23:59:60Z"
+    },
+    {
+      "bytesValue": "!"
+    },
+    {
+      "referenceValue": "users/foreign"
+    },
+    {
+      "doubleValue": "1e-9999"
+    },
+    {
+      "arrayValue": {
+        "unknown": []
+      }
+    }
+  ]
+}

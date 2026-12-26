@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "id": "2026-12-26-android-native",
+  "date": "2026-12-26",
+  "impact": "update",
+  "summary": "Añade un piloto Android nativo sobre los contratos de Gym, mantiene web/PWA y documenta la aceptación cruzada y física todavía abierta.",
+  "documents": [
+    "README.md",
+    "TESTING-PLAN.md",
+    "UPGRADE-PLAN.md",
+    "docs/roadmap/README.md"
+  ],
+  "evidence": [
+    "android/README.md",
+    "android/VALIDATION.md",
+    ".github/workflows/android.yml"
+  ]
+}
