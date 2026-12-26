@@ -35,12 +35,12 @@ personal. Esta ejecución se detuvo después al seleccionar un texto de descanso
 que cambiaba cada segundo; no acredita el segundo aviso ni el recorrido web.
 
 El selector se ha corregido sin cambiar el código de la app. El recorrido
-completo y sus informes redactados se registran en la ejecución
-[51993128920](https://github.com/metalfurius/gym/actions/runs/51993128920),
-del commit `2b2bf519f630b9bb923343c801257f06a3c174a1`. El resultado de Actions
-y sus artefactos son la evidencia de cada fase; un paso fallido no acredita
-los posteriores. La segunda alarma se mide con instrumentación activa y no
-se presenta como otra entrega desde proceso frío.
+completo y sus informes redactados se registran en las
+[ejecuciones manuales de Browser Gates](https://github.com/metalfurius/gym/actions/workflows/browser-gates.yml?query=event%3Aworkflow_dispatch+branch%3Acodex%2Fandroid-native-app).
+Cada artefacto identifica el commit, los APK y el dispositivo de su ejecución.
+El resultado de Actions y sus artefactos son la evidencia de cada fase; un
+paso fallido no acredita los posteriores. La segunda alarma se mide con
+instrumentación activa y no se presenta como otra entrega desde proceso frío.
 
 El emulador es API 36: estos resultados no acreditan el Pixel 10a con Android
 17 indicado por el propietario. Permanecen abiertas las mediciones físicas y
