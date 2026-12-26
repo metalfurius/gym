@@ -13,6 +13,18 @@ baseline="$private/baseline.apk"
 "$build_tools/apksigner" sign --ks "$HOME/.android/debug.keystore" --ks-key-alias androiddebugkey --ks-pass pass:android --out "$baseline" "$private/baseline-aligned.apk"
 adb install "$baseline"
 adb install "$test_apk"
+python3 - "$baseline" "$candidate" "$test_apk" "$build_tools/apksigner" "$evidence/apk-metadata.json" <<'PY'
+import hashlib,json,os,re,subprocess,sys
+result={'workflowSha':os.environ['GITHUB_SHA'],'workflowRun':os.environ['GITHUB_RUN_ID'],'artifacts':{}}
+for label,path in zip(['baseline','candidate','instrumentation'],sys.argv[1:4]):
+    check=subprocess.check_output([sys.argv[4],'verify','--print-certs',path],text=True)
+    cert=re.search(r'Signer #1 certificate SHA-256 digest: ([a-f0-9]{64})',check).group(1)
+    result['artifacts'][label]={'sha256':hashlib.sha256(open(path,'rb').read()).hexdigest(),'certificateSha256':cert}
+assert len({x['certificateSha256'] for x in result['artifacts'].values()})==1
+result['device']={key:subprocess.check_output(['adb','shell','getprop',prop],text=True).strip() for key,prop in [('api','ro.build.version.sdk'),('release','ro.build.version.release'),('fingerprint','ro.build.fingerprint')]}
+assert result['device']['api']=='36'
+json.dump(result,open(sys.argv[5],'w'),indent=2)
+PY
 adb shell pm grant es.codeoverdose.gym android.permission.POST_NOTIFICATIONS
 adb shell appops set es.codeoverdose.gym SCHEDULE_EXACT_ALARM allow
 run_phase() {
@@ -45,17 +57,30 @@ adb wait-for-device
 adb pull /data/user/0/es.codeoverdose.gym/files/native-live-qa-fixture.json "$private/account.json"
 chmod 600 "$private/account.json"
 adb install -r "$candidate"
+adb shell pidof es.codeoverdose.gym > "$evidence/pid-before-kill.txt" || true
 adb shell am kill es.codeoverdose.gym
+python3 - "$evidence/process-observation.json" <<'PY'
+import json,subprocess,sys,time
+end=time.monotonic()+10
+while time.monotonic()<end:
+    p=subprocess.run(['adb','shell','pidof','es.codeoverdose.gym'],capture_output=True,text=True)
+    if not p.stdout.strip():
+        json.dump({'absentAfterKill':True},open(sys.argv[1],'w'));break
+    time.sleep(.2)
+else:raise SystemExit('Target process still running after normal am kill')
+PY
 adb shell dumpsys battery unplug
 adb shell dumpsys deviceidle force-idle
-python3 - "$private/account.json" "$evidence/cold-alarm.json" <<'PY'
+python3 - "$private/account.json" "$evidence/cold-alarm.json" "$evidence/process-observation.json" <<'PY'
 import json,re,subprocess,sys,time
 fixture=json.load(open(sys.argv[1]));due=fixture['dueEpoch'];end=time.monotonic()+150
 assert fixture['email'].startswith('gym-android-pilot-') and fixture['email'].endswith('@example.invalid')
 while time.monotonic()<end:
     text=subprocess.check_output(['adb','shell','dumpsys','notification','--noredact'],text=True)
-    for block in text.split('NotificationRecord(')[1:]:
-        if 'pkg=es.codeoverdose.gym' not in block[:500] or not re.search(r'\bid=42\b',block[:500]):continue
+    active=re.search(r'^  Notification List:\s*\n(.*?)(?=^  \S|\Z)',text,re.M|re.S)
+    blocks=active.group(1).split('NotificationRecord(')[1:] if active else []
+    for block in blocks:
+        if not re.search(r'\bpkg=es\.codeoverdose\.gym(?:\s|,|\))',block[:500]) or not re.search(r'\bid=42\b',block[:500]):continue
         # NotificationRecord.dump on current Android exposes mUpdateTimeMs,
         # initialized from StatusBarNotification.postTime (creation can be older).
         field='mUpdateTimeMs'
@@ -65,6 +90,11 @@ while time.monotonic()<end:
         if stamp and int(stamp.group(1))>=due:
             result={'package':'es.codeoverdose.gym','id':42,'sourceField':field,'postTime':int(stamp.group(1)),'lateMs':int(stamp.group(1))-due}
             assert 0<=result['lateMs']<=5000,'Cold alarm missed timing target'
+            p=subprocess.run(['adb','shell','pidof','es.codeoverdose.gym'],capture_output=True,text=True)
+            assert p.stdout.strip(),'No target process observed after cold alarm'
+            process=json.load(open(sys.argv[3]));assert process['absentAfterKill']
+            process['pidAfterAlarm']=[int(x) for x in p.stdout.split()]
+            json.dump(process,open(sys.argv[3],'w'))
             json.dump(result,open(sys.argv[2],'w'));raise SystemExit(0)
     time.sleep(1)
 raise SystemExit('No cold offline notification delivered after APK upgrade')

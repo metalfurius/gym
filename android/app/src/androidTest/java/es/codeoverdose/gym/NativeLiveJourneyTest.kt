@@ -3,6 +3,9 @@ package es.codeoverdose.gym
 import android.app.NotificationManager
 import android.content.Context
 import android.os.SystemClock
+import android.net.ConnectivityManager
+import android.net.NetworkCapabilities
+import android.provider.Settings
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.semantics.SemanticsProperties
@@ -32,11 +35,20 @@ class NativeLiveJourneyTest {
     private val fixtureFile get()=File(app.filesDir,"native-live-qa-fixture.json")
     private fun model()=ViewModelProvider(compose.activity)[GymViewModel::class.java]
     private fun fixture()=json.parseToJsonElement(fixtureFile.readText()).jsonObject
-    private fun shell(command:String){instrumentation.uiAutomation.executeShellCommand(command).close()}
+    private fun shell(command:String):String=android.os.ParcelFileDescriptor.AutoCloseInputStream(instrumentation.uiAutomation.executeShellCommand(command)).bufferedReader().use{it.readText()}
     private fun waitFor(timeout:Long=45000,condition:()->Boolean){val end=SystemClock.elapsedRealtime()+timeout;while(!condition()){check(SystemClock.elapsedRealtime()<end){"Native live QA timed out"};SystemClock.sleep(250)}}
     private fun tap(text:String){compose.onNodeWithText(text).performClick()}
     private fun scrollTo(text:String){compose.onNode(hasScrollToIndexAction()).performScrollToNode(hasText(text))}
-    private fun offline(value:Boolean){shell("cmd connectivity airplane-mode ${if(value)"enable" else "disable"}");shell("svc wifi ${if(value)"disable" else "enable"}");SystemClock.sleep(1500)}
+    private fun offline(value:Boolean){
+        shell("cmd connectivity airplane-mode ${if(value)"enable" else "disable"}");shell("svc wifi ${if(value)"disable" else "enable"}")
+        val manager=app.getSystemService(ConnectivityManager::class.java)
+        waitFor(30000){
+            val airplane=Settings.Global.getInt(app.contentResolver,Settings.Global.AIRPLANE_MODE_ON,0)
+            if(value)airplane==1 && manager.activeNetwork==null
+            else airplane==0 && manager.getNetworkCapabilities(manager.activeNetwork)?.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED)==true
+        }
+        if(value)check(shell("cmd wifi status").contains("disabled",ignoreCase=true))
+    }
     @Before fun consentAndLanguage(){
         check(InstrumentationRegistry.getArguments().getString("gymLiveQa")=="isolated-gymm-178fb")
         check(BuildConfig.FIREBASE_PROJECT=="gymm-178fb")
@@ -66,6 +78,7 @@ class NativeLiveJourneyTest {
         compose.onNode(hasSetTextAction() and hasText("Series")).performTextReplacement("1")
         scrollTo("Guardar rutina");tap("Guardar rutina")
         compose.waitUntil(30000){compose.onAllNodesWithText("Tus rutinas").fetchSemanticsNodes().isNotEmpty()}
+        compose.mainClock.advanceTimeBy(6000);compose.waitForIdle();SystemClock.sleep(4500)
         val routine=app.database.pending(uid).single{it.kind=="routine.save"}.entity
         scrollTo("Entrenar");tap("Entrenar")
         compose.waitUntil(30000){compose.onAllNodesWithText("Peso corporal, kg (opcional)").fetchSemanticsNodes().isNotEmpty()}
@@ -97,6 +110,7 @@ class NativeLiveJourneyTest {
         check(late in 0..5000){"Cold offline alarm exceeded the five-second target"}
         check(app.timer.state()!!.notified)
         offline(false)
+        compose.waitUntil(45000){compose.onAllNodesWithContentDescription("Sincronizar").fetchSemanticsNodes().isNotEmpty()}
         compose.onNodeWithContentDescription("Sincronizar").performClick()
         waitFor{app.database.pending(uid).isEmpty()}
         compose.waitUntil(30000){compose.onAllNodesWithText("Continuar entrenamiento").fetchSemanticsNodes().isNotEmpty()}
@@ -117,7 +131,7 @@ class NativeLiveJourneyTest {
         val session=app.repository.sessions(uid,false).single{it.id==capture}
         check(session.fields["ejercicios"].values()[0].fields()["sets"].values()[0].fields().double("peso")==12.5)
         val report=obj("baselineVersion" to JsonPrimitive(1),"candidateVersion" to JsonPrimitive(2),"preservedDraftAndQueue" to JsonPrimitive(true),
-            "coldOfflineAlarmLateMs" to JsonPrimitive(late),"repeatedOfflineAlarmLateMs" to JsonPrimitive(second.postTime-due),"savedAndSynchronized" to JsonPrimitive(true))
+            "coldOfflineAlarmLateMs" to JsonPrimitive(late),"repeatedOfflineAlarmLateMs" to JsonPrimitive(second.postTime-due),"secondAlarmProcess" to str("warm-instrumented"),"savedAndSynchronized" to JsonPrimitive(true))
         File(app.filesDir,"native-live-qa-result.json").writeText(report.toString())
     }
     @Test fun verifyWebEditAndCleanup() {
