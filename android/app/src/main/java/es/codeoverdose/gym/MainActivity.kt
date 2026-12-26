@@ -19,7 +19,8 @@ class MainActivity : ComponentActivity() {
     var requestedEvent by mutableLongStateOf(0L); private set
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState);enableEdgeToEdge()
-        requestedCapture=intent?.getStringExtra("capture");requestedEvent++
+        requestedCapture=if(savedInstanceState?.containsKey("rest.capture")==true)savedInstanceState.getString("rest.capture") else intent?.getStringExtra("capture")
+        requestedEvent=savedInstanceState?.getLong("rest.event") ?: 1L
         setContent { GymApp(model,requestedCapture,requestedEvent,
             requestNotifications={ if(Build.VERSION.SDK_INT>=33) requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS),33) },
             requestExact={ if(Build.VERSION.SDK_INT>=31) startActivity(Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM,Uri.parse("package:$packageName"))) },
@@ -39,6 +40,7 @@ class MainActivity : ComponentActivity() {
         }.onSuccess { model.importRoutines(it) }.onFailure { model.message(it.message) }
     }
     override fun onNewIntent(intent: Intent) { super.onNewIntent(intent);setIntent(intent);requestedCapture=intent.getStringExtra("capture");requestedEvent++ }
+    override fun onSaveInstanceState(outState:Bundle){outState.putLong("rest.event",requestedEvent);outState.putString("rest.capture",requestedCapture);super.onSaveInstanceState(outState)}
     override fun onResume() { super.onResume();if(model.state.account!=null) {
         runCatching { (application as GymApplication).timer.restore() }.onFailure { model.message(it.message) };model.refresh()
     } }

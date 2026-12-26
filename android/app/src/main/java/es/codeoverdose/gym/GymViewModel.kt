@@ -22,6 +22,8 @@ data class PreparedExport(val name:String,val data:String,val scope:OwnerScope,v
 
 class GymViewModel(application: Application) : AndroidViewModel(application) {
     val app=application as GymApplication
+    val editors=EditorState()
+    var handledRestEvent:Long?=null
     var state by mutableStateOf(GymState(account=app.auth.account,
         language=app.database.local("language") ?: if(Locale.getDefault().language=="es") "es" else "en",
         dark=app.database.local("theme")!="light")); private set
@@ -103,7 +105,7 @@ class GymViewModel(application: Application) : AndroidViewModel(application) {
         preparedExport=null;preparedGeneration=null
         syncJob?.cancel(); app.timer.cancel(uid)
         app.database.saveDraft(uid,null);app.auth.logout();++readVersion
-        routineImportPreview=null;state=GymState(language=state.language,dark=state.dark)
+        routineImportPreview=null;editors.clear();editors.owner=null;state=GymState(language=state.language,dark=state.dark)
         } catch(failure:Exception) { message(copy("No se pudo cerrar la sesión. Inténtalo de nuevo.","Could not sign out. Please try again.")) }
     }
     fun language(value: String) { require(value in listOf("es","en")); app.database.local("language",value);state=state.copy(language=value) }

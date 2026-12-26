@@ -151,9 +151,13 @@ class RestTimer(private val context: Context, private val auth: AuthStore, priva
     @Synchronized fun reconcileClock() {
         val current=state() ?: return
         if(auth.account?.uid!=current.owner)return
+        val next=current.copy(accumulated=elapsed(current),startElapsed=SystemClock.elapsedRealtime(),startEpoch=System.currentTimeMillis(),boot=boot())
+        // Re-anchor epoch as well as the OS alarm: a later reboot must not use
+        // the wall-clock anchor from before the user's clock adjustment.
+        persist(next)
         // A clock-change broadcast must not consume a due alarm as a stale UI reopen.
-        if(current.running && !current.notified) {
-            if(remaining(current)<=100)due(current.generation) else schedule(current)
+        if(next.running && !next.notified) {
+            if(remaining(next)<=100)due(next.generation) else schedule(next)
         }
     }
 }

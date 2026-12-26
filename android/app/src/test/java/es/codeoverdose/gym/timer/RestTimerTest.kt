@@ -85,4 +85,15 @@ class RestTimerTest {
         assertTrue(timer.state()!!.notified)
         assertNotNull(Shadows.shadowOf(app.getSystemService(NotificationManager::class.java)).getNotification(42))
     }
+    @Test fun `clock jump followed by reboot uses reanchored epoch and preserves elapsed rest`() {
+        for(jump in listOf(-3600000L,3600000L)) {
+            timer.start(auth.scope(),db.draft("owner")!!.getValue("captureId").jsonPrimitive.content,0,0,180)
+            ShadowSystemClock.advanceBy(Duration.ofSeconds(30))
+            val current=timer.state()!!
+            db.local("rest.active",current.copy(startEpoch=current.startEpoch+jump).raw().toString())
+            timer.reconcileClock();val anchored=timer.state()!!
+            assertEquals(140000L,anchored.remaining(10,anchored.startEpoch+10000,anchored.boot+1))
+            assertEquals(current.generation,anchored.generation)
+        }
+    }
 }

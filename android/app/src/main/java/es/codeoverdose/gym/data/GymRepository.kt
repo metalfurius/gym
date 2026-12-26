@@ -126,8 +126,8 @@ class GymRepository(val auth: AuthStore, val local: GymDatabase, private val clo
                     }
                     "session.edit" -> {
                         val result = commitEdit(scope, operation.payload)
-                        if (result != "applied") throw IntentConflict(if (result == "deleted") "El entrenamiento se eliminó en otro cliente" else "El entrenamiento cambió en otro cliente; revisa el cambio")
                         val current = cloud.get(scope, "sesiones_entrenamiento/${operation.entity}"); scope.check()
+                        if (result != "applied") throw IntentConflict(if (result == "deleted") "El entrenamiento se eliminó en otro cliente" else "El entrenamiento cambió en otro cliente; revisa el cambio",current)
                         auth.withScope(scope) { local.acknowledge(operation, current, "sessions") }
                     }
                     "routine.save", "routine.delete" -> {
@@ -137,14 +137,21 @@ class GymRepository(val auth: AuthStore, val local: GymDatabase, private val clo
                     }
                     "target.change" -> {
                         val status = mutateTarget(scope, operation)
-                        if (status == "conflict") throw IntentConflict("El objetivo semanal cambió en otro cliente. Revisa el valor actual.")
                         val current = cloud.get(scope, "app_data/user_preferences"); scope.check()
+                        if (status == "conflict") throw IntentConflict("El objetivo semanal cambió en otro cliente. Revisa el valor actual.",current)
                         auth.withScope(scope) { local.acknowledge(operation, current, "preferences") }
                     }
                     else -> error("Tipo de operación no compatible")
                 }
             } catch (changed: OwnerChanged) { throw changed }
-            catch (conflict: IntentConflict) { scope.check(); local.stateOperation(operation.id, scope.uid, "conflict", conflict.message) }
+            catch (conflict: IntentConflict) {
+                auth.withScope(scope) { local.atomic {
+                    val kind=when(operation.kind){"session.edit"->"sessions";"target.change"->"preferences";else->"routines"}
+                    local.putDocument(scope.uid,kind,conflict.current,if(kind=="preferences")"user_preferences" else operation.entity)
+                    local.invalidateBackup(scope.uid)
+                    local.stateOperation(operation.id,scope.uid,"conflict",conflict.message)
+                } }
+            }
             catch (failure: Exception) {
                 scope.check()
                 val state = if (failure is ApiFailure && failure.retryable) "pending" else "blocked"
@@ -303,6 +310,9 @@ class GymRepository(val auth: AuthStore, val local: GymDatabase, private val clo
         set(path,state,current); set(receiptPath,fields.with("revision" to int((record?.long("revision") ?: 0)+1)),null); "applied"
     }
     private suspend fun finalizeWeeks(scope: OwnerScope, sessions: List<WireDocument>, observed: WireDocument?, observedRevision: Long) {
+        // Match the web: observing a new empty account must not freeze its past
+        // before the owner has saved their first (possibly backdated) workout.
+        if(sessions.isEmpty())return
         val expected = normalizedPreferences(observed?.fields ?: obj()); val stats = WorkoutMetrics.weekly(sessions,expected)
         val candidates = stats.timeline.filter { !it.current && !it.frozen }
         if (candidates.isEmpty()) return

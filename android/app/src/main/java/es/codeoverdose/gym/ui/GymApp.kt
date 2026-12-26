@@ -38,12 +38,18 @@ private val LightColors=lightColorScheme(primary=Color(0xFF3B6D24),onPrimary=Col
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable fun GymApp(vm: GymViewModel,requestedCapture: String?,requestedEvent: Long,requestNotifications: ()->Unit,requestExact: ()->Unit,
     exportFile: (String,String)->Unit,importRoutines: ()->Unit) {
-    val state=vm.state;var screen by rememberSaveable { mutableStateOf("home") };var quick by remember { mutableStateOf(false) }
-    var selected by remember { mutableStateOf<WireDocument?>(null) };var editor by remember { mutableStateOf(false) }
+    val state=vm.state;var screen by rememberSaveable { mutableStateOf("home") };var quick by vm.editors.quickVisible
+    var selected by vm.editors.selection;var editor by vm.editors.sessionVisible
     val l: (String,String)->String = vm::copy
     val snackbar=remember { SnackbarHostState() }
-    LaunchedEffect(state.account?.uid) { screen="home";selected=null;editor=false;quick=false }
-    LaunchedEffect(requestedEvent,state.account?.uid,state.draft?.get("captureId")) { if(requestedCapture!=null && requestedCapture==state.draft?.get("captureId").contentOrNull()) screen="session" }
+    LaunchedEffect(state.account?.uid) { if(vm.editors.owner!=state.account?.uid) {
+        screen="home";vm.editors.clear();quick=false;vm.editors.owner=state.account?.uid
+    } }
+    LaunchedEffect(requestedEvent,state.account?.uid,state.draft?.get("captureId")) {
+        if(requestedCapture!=null && requestedCapture==state.draft?.get("captureId").contentOrNull() && vm.handledRestEvent!=requestedEvent) {
+            screen="session";vm.handledRestEvent=requestedEvent
+        }
+    }
     LaunchedEffect(state.message) { state.message?.let { snackbar.showSnackbar(it);vm.message(null) } }
     MaterialTheme(colorScheme=if(state.dark) DarkColors else LightColors,shapes=Shapes(medium=RoundedCornerShape(20.dp),large=RoundedCornerShape(28.dp))) {
         Surface(Modifier.fillMaxSize(),color=MaterialTheme.colorScheme.background) {
@@ -66,10 +72,10 @@ private val LightColors=lightColorScheme(primary=Color(0xFF3B6D24),onPrimary=Col
                     Box(Modifier.padding(padding).fillMaxSize()) {
                         when(screen) {
                             "home" -> HomeScreen(vm,onStart={ screen=if(state.draft!=null) "session" else "routines" },onQuick={ quick=true },onHistory={ screen="history" })
-                            "routines" -> RoutinesScreen(vm,onStart={ routine -> if(state.draft==null) vm.start(routine);screen="session" },onEdit={ selected=it;screen="routine-edit" },onAdd={ selected=null;screen="routine-edit" },exportFile=exportFile,importRoutines=importRoutines)
+                            "routines" -> RoutinesScreen(vm,onStart={ routine -> if(state.draft==null) vm.start(routine);screen="session" },onEdit={ vm.editors.routine(it);screen="routine-edit" },onAdd={ vm.editors.routine(null);screen="routine-edit" },exportFile=exportFile,importRoutines=importRoutines)
                             "routine-edit" -> RoutineEditor(vm,selected,onDone={ screen="routines" })
                             "session" -> SessionScreen(vm,requestNotifications,requestExact,onDone={ screen="home" })
-                            "history" -> HistoryScreen(vm,onEdit={ selected=it;editor=true })
+                            "history" -> HistoryScreen(vm,onEdit=vm.editors::session)
                             "progress" -> ProgressScreen(vm)
                             "settings" -> SettingsScreen(vm,requestNotifications,requestExact,exportFile)
                         }

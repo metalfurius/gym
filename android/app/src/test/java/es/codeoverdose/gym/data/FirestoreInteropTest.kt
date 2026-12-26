@@ -146,6 +146,15 @@ class FirestoreInteropTest {
         assertEquals(4L,record.long("targetSessions"));assertEquals("new",record.string("futureMetadata"))
         assertEquals(bool(true),record["newlyAdded"].fields()["retained"])
     }
+    @Test fun `empty account never freezes past before its first backdated workout`()=runBlocking {
+        val scope=auth.scope();repo.refresh(scope)
+        assertTrue(cloud.get(scope,"app_data/user_preferences")!!.fields["weeklyOutcomesByWeek"].fields().isEmpty())
+        val past=LocalDate.now().minusWeeks(1);val id=newId()
+        repo.queueSession(scope,id,Capture.quick(uid,"First backdated workout","",past.atTime(12,0).atZone(java.time.ZoneId.systemDefault()).toInstant(),id))
+        repo.refresh(scope)
+        val previous=cloud.get(scope,"app_data/user_preferences")!!.fields["weeklyOutcomesByWeek"].fields()[weekKey(past)].fields()
+        assertEquals(1L,previous.long("sessionCount"))
+    }
     @Test fun `foreign owner cannot read authenticated native sessions`()=runBlocking {
         val current=created()
         // Direct global path does not inherit the current user's collection scope.

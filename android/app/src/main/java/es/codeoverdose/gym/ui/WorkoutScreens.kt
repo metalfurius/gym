@@ -18,6 +18,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import es.codeoverdose.gym.GymViewModel
+import es.codeoverdose.gym.RoutineExerciseForm
 import es.codeoverdose.gym.data.*
 import es.codeoverdose.gym.domain.*
 import kotlinx.coroutines.delay
@@ -61,14 +62,11 @@ private fun loads(l:(String,String)->String)=listOf("external" to l("Carga exter
         confirmButton={ TextButton(onClick={ vm.deleteRoutine(routine);deleting=null }) { Text(l("Eliminar","Delete")) } },dismissButton={ TextButton(onClick={ deleting=null }) { Text(l("Cancelar","Cancel")) } }) }
 }
 
-private data class ExerciseForm(val raw: JsonObject=obj(),val name:String="",val type:String="strength",val sets:String="3",val reps:String="",val duration:String="",val notes:String="",val mode:String="two_hand",val load:String="external")
 @Composable fun RoutineEditor(vm:GymViewModel,baseline:WireDocument?,onDone:()->Unit) {
     val l:(String,String)->String=vm::copy
-    var name by remember(baseline?.id) { mutableStateOf(baseline?.fields?.string("name").orEmpty()) }
-    var rows by remember(baseline?.id) { mutableStateOf(baseline?.fields?.get("exercises").values().map { value ->
-        val f=value.fields();ExerciseForm(f,f.string("name"),f.string("type","strength"),f.string("sets","3"),f.string("reps"),f.string("duration"),f.string("notes"),f.string("executionMode","two_hand"),f.string("loadType","external"))
-    }.ifEmpty { listOf(ExerciseForm()) }) }
-    fun update(index:Int,change:(ExerciseForm)->ExerciseForm) { if(!vm.state.busy)rows=rows.mapIndexed { at,row -> if(at==index) change(row) else row } }
+    var name by vm.editors.routineName
+    var rows by vm.editors.routineRows
+    fun update(index:Int,change:(RoutineExerciseForm)->RoutineExerciseForm) { if(!vm.state.busy)rows=rows.mapIndexed { at,row -> if(at==index) change(row) else row } }
     LazyColumn(contentPadding=PaddingValues(20.dp),verticalArrangement=Arrangement.spacedBy(16.dp)) {
         item { OutlinedTextField(name,{ name=it },enabled=!vm.state.busy,label={ Text(l("Nombre de la rutina","Routine name")) },modifier=Modifier.fillMaxWidth(),singleLine=true) }
         itemsIndexed(rows) { index,row -> Panel {
@@ -85,7 +83,7 @@ private data class ExerciseForm(val raw: JsonObject=obj(),val name:String="",val
             } else OutlinedTextField(row.duration,{ value->update(index){it.copy(duration=value)} },enabled=!vm.state.busy,label={ Text(l("Objetivo de duración","Duration goal")) },modifier=Modifier.fillMaxWidth())
             OutlinedTextField(row.notes,{ value->update(index){it.copy(notes=value)} },enabled=!vm.state.busy,label={ Text(l("Notas","Notes")) },modifier=Modifier.fillMaxWidth())
         } }
-        item { OutlinedButton(onClick={ rows=rows+ExerciseForm() },modifier=Modifier.fillMaxWidth(),enabled=rows.size<100&&!vm.state.busy) { Icon(Icons.Default.Add,null);Text(l("Añadir ejercicio","Add exercise")) } }
+        item { OutlinedButton(onClick={ rows=rows+RoutineExerciseForm() },modifier=Modifier.fillMaxWidth(),enabled=rows.size<100&&!vm.state.busy) { Icon(Icons.Default.Add,null);Text(l("Añadir ejercicio","Add exercise")) } }
         item { Button(onClick={ runCatching {
             require(name.trim().isNotEmpty() && rows.all { it.name.trim().isNotEmpty() }) { l("Da un nombre a la rutina y a cada ejercicio","Name the routine and every exercise") }
             val exercises=rows.map { row ->

@@ -97,7 +97,7 @@ import java.util.Locale
 }
 
 @Composable fun SessionEditor(vm:GymViewModel,document:WireDocument,onClose:()->Unit) {
-    val l:(String,String)->String=vm::copy;var changes by remember(document.id){mutableStateOf<Map<String,JsonObject>>(emptyMap())}
+    val l:(String,String)->String=vm::copy;var changes by vm.editors.changes
     fun change(field:String,original:String,value:String,exercise:Int?=null,set:Int?=null) {
         val key="$field:$exercise:$set"
         changes=changes.toMutableMap().apply {
