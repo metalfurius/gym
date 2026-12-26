@@ -44,9 +44,10 @@ actualizar. La pérdida de la clave impide actualizar la instalación existente.
 No se publica en Play desde esta rama.
 
 El script `sign-personal.sh KEYSTORE PASSWORD_FILE UNSIGNED_APK OUTPUT_APK`
-realiza alineado, firma y verificación usando el alias `gym-personal`, sin
+realiza alineado a 16 KiB, firma y verificación usando el alias `gym-personal`, sin
 imprimir la contraseña. No sobrescribe un artefacto existente. Guarda la clave
-y su contraseña fuera de este repositorio y conserva una copia privada.
+y su contraseña fuera de este repositorio y conserva una copia privada. La
+clave personal preparada usa la misma contraseña para el almacén y la clave.
 
 ## Datos y uso
 

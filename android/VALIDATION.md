@@ -10,13 +10,14 @@ de CI deben asociarse al commit revisado; esta hoja no acredita una publicación
 | Web: app, offline, no-skips, lint | Ejecuciones locales pasadas sobre la base web conservada; repetir lint si cambia tooling JS |
 | Web: cobertura completa | 122 suites, 1.765 tests; sentencias 86,02 %, gate ≥70 % pasado |
 | Web: contrato de release | Verificado v2.8.10 y dos builds deterministas; no se cambian assets cacheados |
-| Android: dominio, SQLite, auth, HTTP y temporizador | Primera ejecución de 26 pruebas sin fallos/omitidas; suite ampliada pendiente de cierre |
-| Android↔editor web con reglas Firestore reales locales | Suite implementada; ejecución y correcciones en curso; no equivale a Firebase real |
-| Android lint y APK | Compilación debug previa y lint pasados; build final firmado pendiente |
-| UI instalada y actualización con datos intactos | Pendiente; emulador sin KVM tuvo limitación de recursos durante arranque |
+| Android: suite completa | 45 pruebas, 0 fallos, 0 errores y 0 omitidas en 7 suites; ejecución local completa pasada |
+| Android↔editor web con reglas Firestore reales locales | 11 casos pasados: cola/replay, edición, conflictos, metadatos, backup, borrado y aislamiento; no equivale a Firebase real |
+| UI y recreación | 4 recorridos Compose/ActivityScenario pasados: edición de rutina, corrección, avisos repetidos y guardar durante recreación sin duplicar; simulación Robolectric API 28 |
+| Android lint y APK | lintDebug y lintVitalRelease pasados; assembleRelease pasado; APK personal firmado y alineado a 16 KiB verificado |
+| UI instalada y actualización con datos intactos | Pendiente de dispositivo; emulador sin KVM tuvo limitación de recursos durante arranque |
 | Pixel 10a y alarmas repetidas offline/bloqueo/Doze | Pendiente de acceso al dispositivo, versión Android y mediciones |
 | Cuenta real Android↔PC/PWA | Pendiente; no se han usado datos ni credenciales de producción en las pruebas locales |
-| Dos jueces independientes sobre el mismo head final | Pendiente; la supervisión iterativa no sustituye estas aprobaciones |
+| Dos jueces independientes sobre el mismo head final | Requeridos en la propuesta #130, referidos al SHA exacto; la supervisión iterativa no los sustituye |
 
 La suite local cruzada utiliza el cliente REST Kotlin, SQLite, el editor JS
 existente y las reglas del repositorio sin relajarlas. Comprueba guardado y
@@ -36,3 +37,14 @@ Pruebas físicas adicionales: revocar permiso, pausar/reanudar, sustituir,
 cancelar, pulsar el aviso más de una vez, eliminar proceso, reiniciar, cambiar
 reloj y actualizar el APK con la misma clave, conservando borrador y outbox.
 Force-stop y No molestar mantienen las restricciones de Android.
+
+## Artefacto personal preparado
+
+APK `0.1.0-pilot`, versionCode 1, minSdk 26 y targetSdk 35. Tamaño: 11.807.158 bytes.
+SHA-256: `862e32756f23779f7ec1e78fec3f024f51081d43287236760590873cbc63aa2b`.
+Firma v2/v3 verificada, certificado RSA 3072; huella SHA-256 del certificado:
+`8c92ae3e5eccea1326bffac2fde54bc9b1772e2faf955ca8bcc40fe1cd52bdee`.
+Clave y contraseña se conservan fuera de Git; no se adjuntan al repositorio.
+La preparación y firma de este artefacto no acreditan instalación, publicación
+ni aceptación física. El código de aplicación coincide con `2a464e5`; los
+cambios posteriores de preparación afectan a pruebas, documentación y firma.

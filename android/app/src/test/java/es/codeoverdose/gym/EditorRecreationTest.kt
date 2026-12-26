@@ -1,7 +1,9 @@
 package es.codeoverdose.gym
 
 import androidx.compose.ui.test.*
-import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.junit4.AndroidComposeTestRule
+import androidx.test.core.app.ApplicationProvider
+import androidx.test.ext.junit.rules.ActivityScenarioRule
 import es.codeoverdose.gym.data.*
 import kotlinx.serialization.json.*
 import org.junit.*
@@ -34,13 +36,41 @@ class EditorRecreationTest {
             }
         }
     }
-    @get:Rule val compose=createAndroidComposeRule<MainActivity>()
+    // ActivityScenario matches lifecycle callbacks against its launch Intent.
+    // Use the real notification filter from the start so setIntent(gym.rest)
+    // in onNewIntent still lets Scenario observe the recreated Activity.
+    private val nativeRule=ActivityScenarioRule<MainActivity>(
+        android.content.Intent(ApplicationProvider.getApplicationContext(),MainActivity::class.java).setAction("gym.rest")
+            .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK or android.content.Intent.FLAG_ACTIVITY_SINGLE_TOP))
+    @get:Rule val compose=AndroidComposeTestRule(nativeRule) { rule ->
+        var current:MainActivity?=null;rule.scenario.onActivity{current=it};requireNotNull(current)
+    }
+    @Before fun letInitialOfflineNoticeFinish() {
+        lateinit var vm:GymViewModel
+        compose.runOnIdle {vm=androidx.lifecycle.ViewModelProvider(compose.activity)[GymViewModel::class.java]}
+        compose.waitUntil(5000){!vm.state.syncing}
+        compose.waitForIdle()
+        // These journeys intentionally have no server. Let the ordinary
+        // transient offline snackbar finish before injecting touch gestures.
+        compose.mainClock.advanceTimeBy(5000)
+        compose.waitForIdle()
+    }
+    private fun recreateActivity() {
+        compose.waitForIdle()
+        compose.mainClock.advanceTimeBy(1000)
+        compose.waitForIdle()
+        // ActivityScenario drains the Android looper itself. Freeze Compose's
+        // virtual frame clock while it does so, including active progress ripples.
+        val previous=compose.mainClock.autoAdvance;compose.mainClock.autoAdvance=false
+        try {compose.activityRule.scenario.recreate()} finally {compose.mainClock.autoAdvance=previous}
+        compose.waitForIdle()
+    }
     @Test fun `existing routine baseline and unsaved form survive Activity recreation`() {
         compose.onNodeWithText("Rutinas").performClick()
         compose.waitUntil(5000){compose.onAllNodesWithContentDescription("Editar rutina").fetchSemanticsNodes().isNotEmpty()}
         compose.onNodeWithContentDescription("Editar rutina").performClick()
         compose.onNode(hasSetTextAction() and hasText("Rutina original")).performTextReplacement("Rutina tras rotar")
-        compose.activityRule.scenario.recreate()
+        recreateActivity()
         compose.onNode(hasSetTextAction() and hasText("Rutina tras rotar")).assertExists()
         compose.runOnIdle {
             val vm=androidx.lifecycle.ViewModelProvider(compose.activity)[GymViewModel::class.java]
@@ -53,7 +83,7 @@ class EditorRecreationTest {
         compose.onNodeWithText("Sesión original").performScrollTo().performClick()
         compose.onNodeWithText("Corregir").performScrollTo().performClick()
         compose.onNode(hasSetTextAction() and hasText("Sesión original")).performTextReplacement("Corrección tras rotar")
-        compose.activityRule.scenario.recreate()
+        recreateActivity()
         compose.onNodeWithText("Corregir entrenamiento").assertExists()
         compose.onNode(hasSetTextAction() and hasText("Corrección tras rotar")).assertExists()
     }
@@ -66,14 +96,17 @@ class EditorRecreationTest {
         }
         repeat(2) {
             compose.activityRule.scenario.onActivity {
-                androidx.test.platform.app.InstrumentationRegistry.getInstrumentation().callActivityOnNewIntent(it,android.content.Intent().putExtra("capture",capture))
+                val intent=android.content.Intent(it,MainActivity::class.java).setAction("gym.rest")
+                    .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK or android.content.Intent.FLAG_ACTIVITY_SINGLE_TOP).putExtra("capture",capture)
+                androidx.test.platform.app.InstrumentationRegistry.getInstrumentation().callActivityOnNewIntent(it,intent)
             }
             compose.waitUntil(5000){compose.onAllNodesWithText("Entrenamiento").fetchSemanticsNodes().isNotEmpty()}
             compose.onNodeWithText("Entrenamiento").assertExists()
             compose.onNodeWithContentDescription("Volver").performClick()
         }
         compose.onNodeWithText("Rutinas").performClick()
-        compose.activityRule.scenario.recreate()
+        compose.onNodeWithText("Tus rutinas").assertExists()
+        recreateActivity()
         compose.onNodeWithText("Tus rutinas").assertExists()
     }
     @Test fun `save completion after recreation leaves one new routine intent`() {
@@ -90,7 +123,7 @@ class EditorRecreationTest {
             compose.onNode(hasScrollToIndexAction()).performScrollToNode(hasText("Guardar rutina"))
             compose.onNodeWithText("Guardar rutina").performClick()
             assertTrue(queued.await(10,TimeUnit.SECONDS))
-            compose.activityRule.scenario.recreate()
+            recreateActivity()
             release.countDown()
             compose.waitUntil(5000){compose.onAllNodesWithText("Tus rutinas").fetchSemanticsNodes().isNotEmpty()}
             compose.runOnIdle {
