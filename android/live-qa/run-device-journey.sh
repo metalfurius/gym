@@ -58,15 +58,20 @@ adb pull /data/user/0/es.codeoverdose.gym/files/native-live-qa-fixture.json "$pr
 chmod 600 "$private/account.json"
 adb install -r "$candidate"
 adb shell pidof es.codeoverdose.gym > "$evidence/pid-before-kill.txt" || true
-adb shell am kill es.codeoverdose.gym
-python3 - "$evidence/process-observation.json" <<'PY'
+python3 - "$evidence/process-observation.json" "$private/account.json" <<'PY'
 import json,subprocess,sys,time
-end=time.monotonic()+10
+due=json.load(open(sys.argv[2]))['dueEpoch'];end=time.monotonic()+45;attempts=0
 while time.monotonic()<end:
+    # Package replacement receivers can briefly keep the process important.
+    # Normal am kill only kills eligible background processes; never force-stop.
+    subprocess.run(['adb','shell','am','kill','es.codeoverdose.gym'],check=True,capture_output=True)
+    attempts+=1;time.sleep(.3)
     p=subprocess.run(['adb','shell','pidof','es.codeoverdose.gym'],capture_output=True,text=True)
     if not p.stdout.strip():
-        json.dump({'absentAfterKill':True},open(sys.argv[1],'w'));break
-    time.sleep(.2)
+        now=int(subprocess.check_output(['adb','shell','date','+%s'],text=True).strip())*1000
+        assert due-now>=15000,'Insufficient cold observation window before alarm'
+        json.dump({'absentAfterKill':True,'normalKillAttempts':attempts,'coldWindowMs':due-now},open(sys.argv[1],'w'));break
+    time.sleep(.7)
 else:raise SystemExit('Target process still running after normal am kill')
 PY
 adb shell dumpsys battery unplug
