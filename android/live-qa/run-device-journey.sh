@@ -36,6 +36,11 @@ run_phase() {
     adb wait-for-device
     adb pull /data/user/0/es.codeoverdose.gym/files/native-live-qa-fixture.json "$private/account.json" > /dev/null
     chmod 600 "$private/account.json"
+    # This report contains only synthetic booleans, timing and UI geometry.
+    # Keep completed phases even when a later installed assertion fails.
+    if adb shell test -f /data/user/0/es.codeoverdose.gym/files/native-live-qa-progress.json; then
+        adb pull /data/user/0/es.codeoverdose.gym/files/native-live-qa-progress.json "$evidence/progress-$method.json" > /dev/null
+    fi
     python3 - "$private/account.json" "$raw" "$log" <<'PY'
 import json,re,sys
 config=json.load(open(sys.argv[1]));text=open(sys.argv[2]).read()

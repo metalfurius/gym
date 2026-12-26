@@ -205,7 +205,21 @@ class EditorRecreationTest {
             val layouts=mutableListOf<androidx.compose.ui.text.TextLayoutResult>()
             resume.performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.GetTextLayoutResult) { it(layouts) }
             assertTrue(layouts.isNotEmpty())
-            assertTrue(layouts.none { it.hasVisualOverflow })
+            val labelLayouts=mutableListOf<androidx.compose.ui.text.TextLayoutResult>()
+            val label=compose.onNode(hasText("Continuar entrenamiento") and
+                SemanticsMatcher.keyIsDefined(androidx.compose.ui.semantics.SemanticsActions.GetTextLayoutResult),useUnmergedTree=true)
+            label.performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.GetTextLayoutResult) { it(labelLayouts) }
+            fun layoutEvidence(results:List<androidx.compose.ui.text.TextLayoutResult>)=results.joinToString { result ->
+                "text=${result.layoutInput.text.text}, size=${result.size}, constraints=${result.layoutInput.constraints}, " +
+                    "fontSize=${result.layoutInput.style.fontSize}, lineHeight=${result.layoutInput.style.lineHeight}, " +
+                    "density=${result.layoutInput.density.density}, fontScale=${result.layoutInput.density.fontScale}, " +
+                    "lines=${result.lineCount}, widthOverflow=${result.didOverflowWidth}, heightOverflow=${result.didOverflowHeight}, " +
+                    "paragraph=${result.multiParagraph.width}x${result.multiParagraph.height}, " +
+                    "lineBounds=${(0 until result.lineCount).map { line -> listOf(result.getLineLeft(line),result.getLineTop(line),result.getLineRight(line),result.getLineBottom(line)) }}"
+            }
+            assertTrue("Workout action text overflow; button=$bounds, viewport=$viewport, label=${label.fetchSemanticsNode().boundsInRoot}; " +
+                "merged=${layoutEvidence(layouts)}; unmerged=${layoutEvidence(labelLayouts)}\n${compose.onRoot().printToString()}",
+                layouts.none { it.hasVisualOverflow })
             // One real Resume touch while the notice is still visible. No scroll
             // or test-only dismissal is used to expose this primary action.
             compose.onNodeWithText(notice).assertIsDisplayed()

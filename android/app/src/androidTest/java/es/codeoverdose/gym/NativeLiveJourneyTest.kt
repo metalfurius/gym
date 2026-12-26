@@ -216,6 +216,12 @@ class NativeLiveJourneyTest {
         } catch(failure:Throwable) {
             throw navigationFailure("Resume $navigationStage failed; last=${destinationFailure?.message}; acceptedHit=$acceptedHitEvidence",failure)
         }
+        val progressFile=File(app.filesDir,"native-live-qa-progress.json")
+        var phaseProgress=obj("stage" to str("resume-verified"),"candidateVersion" to JsonPrimitive(2),
+            "coldOfflineAlarmLateMs" to JsonPrimitive(late),"singlePhysicalResumeTap" to JsonPrimitive(true),
+            "resumeHomeScrolled" to JsonPrimitive(false),"resumeDestinationAndPreservedBodyweightVerified" to JsonPrimitive(true),
+            "resumeInitialHit" to initialHitEvidence,"resumeAcceptedHit" to acceptedHitEvidence)
+        progressFile.writeText(phaseProgress.toString())
         // Lazy scrolling searches descendants before their semantics are merged.
         // Find the exercise text first, then its single merged rest control.
         val restButton=hasClickAction() and SemanticsMatcher("clickable rest duration") { node ->
@@ -234,8 +240,41 @@ class NativeLiveJourneyTest {
         waitFor(75000){app.getSystemService(NotificationManager::class.java).activeNotifications.any{it.id==42 && it.postTime>=due}}
         val second=app.getSystemService(NotificationManager::class.java).activeNotifications.single{it.id==42}
         check(second.postTime-due in 0..5000){"Repeated offline alarm exceeded the five-second target"}
+        phaseProgress=phaseProgress.with("stage" to str("repeated-alarm-verified"),
+            "repeatedOfflineAlarmLateMs" to JsonPrimitive(second.postTime-due),"secondAlarmProcess" to str("warm-instrumented"))
+        progressFile.writeText(phaseProgress.toString())
         device.wakeUp();shell("wm dismiss-keyguard")
-        compose.activityRule.scenario.moveToState(Lifecycle.State.RESUMED)
+        // Waking the display leaves Launcher foreground after pressHome. Use
+        // the app's registered launcher entry, not a synthetic lifecycle setter.
+        // No capture extras or task-clearing flags are injected.
+        val launcherResult=shell("am start -W -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -n es.codeoverdose.gym/.MainActivity")
+        try {
+            check(launcherResult.contains("Status: ok") && !launcherResult.contains("Error",ignoreCase=true)) { "Launcher entry failed: $launcherResult" }
+            waitFor(15000){device.currentPackageName==app.packageName}
+            compose.waitUntil(15000) {
+                runCatching {
+                    compose.runOnIdle {
+                        check(compose.activity.lifecycle.currentState==Lifecycle.State.RESUMED && compose.activity.hasWindowFocus())
+                        val acceptedIntent=compose.activity.intent
+                        check(acceptedIntent.action==android.content.Intent.ACTION_MAIN &&
+                            acceptedIntent.hasCategory(android.content.Intent.CATEGORY_LAUNCHER) &&
+                            acceptedIntent.component?.className==MainActivity::class.java.name && !acceptedIntent.hasExtra("capture"))
+                        check(model().editors.screen.value=="session")
+                        check(model().state.account?.uid==uid && model().state.draft?.get("captureId")==str(capture))
+                    }
+                    compose.onNodeWithText("Entrenamiento").assertIsDisplayed()
+                    true
+                }.getOrDefault(false)
+            }
+            compose.onNode(hasScrollToIndexAction()).performScrollToNode(hasText("Peso corporal, kg (opcional)"))
+            compose.onNode(hasSetTextAction() and hasText("Peso corporal, kg (opcional)"))
+                .performScrollTo().assertIsDisplayed()
+                .assert(SemanticsMatcher.expectValue(SemanticsProperties.EditableText,AnnotatedString("70")))
+        } catch(failure:Throwable) {
+            throw navigationFailure("Launcher re-entry failed; currentPackage=${device.currentPackageName}; result=$launcherResult",failure)
+        }
+        phaseProgress=phaseProgress.with("stage" to str("launcher-reopened"),"launcherReentryVerified" to JsonPrimitive(true))
+        progressFile.writeText(phaseProgress.toString())
         compose.mainClock.advanceTimeBy(6000);compose.waitForIdle();SystemClock.sleep(4500)
         scrollTo("Guardar entrenamiento");tap("Guardar entrenamiento")
         waitFor{app.database.pending(uid).any{it.kind=="session.create"&&it.entity==capture}}
@@ -257,7 +296,7 @@ class NativeLiveJourneyTest {
         val report=obj("baselineVersion" to JsonPrimitive(1),"candidateVersion" to JsonPrimitive(2),"preservedDraftAndQueue" to JsonPrimitive(true),
             "coldOfflineAlarmLateMs" to JsonPrimitive(late),"repeatedOfflineAlarmLateMs" to JsonPrimitive(second.postTime-due),"secondAlarmProcess" to str("warm-instrumented"),"fullTypedOfflineIntentMatched" to JsonPrimitive(true),"savedAndSynchronized" to JsonPrimitive(true),
             "resumeInitialHit" to initialHitEvidence,"resumeAcceptedHit" to acceptedHitEvidence,
-            "resumeHomeScrolled" to JsonPrimitive(false),
+            "resumeHomeScrolled" to JsonPrimitive(false),"launcherReentryVerified" to JsonPrimitive(true),
             "singlePhysicalResumeTap" to JsonPrimitive(true),"resumeDestinationAndPreservedBodyweightVerified" to JsonPrimitive(true))
         File(app.filesDir,"native-live-qa-result.json").writeText(report.toString())
     }

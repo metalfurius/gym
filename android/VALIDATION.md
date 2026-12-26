@@ -167,3 +167,31 @@ el segundo aviso y el recorrido web. La nueva regresión local sintética usa
 texto sin recorte y toque real a la misma captura sin descartar el aviso.
 Las nuevas pruebas y artefactos siguen pendientes del head final; no se
 presenta la ejecución fallida como una aprobación ni como aceptación física.
+
+La suite del head `055301fa0c3896fcfa91ebfbf5b321df11d32355`,
+[52024669155](https://github.com/metalfurius/gym/actions/runs/52024669155),
+completó las 47 regresiones anteriores, pero falló en la nueva comprobación
+de texto sin desbordamiento a 320 dp y fuente al 150 %. La anchura real,
+fuente, visibilidad del aviso y punto de toque libre sí se verificaron. No
+se omite el requisito: el diagnóstico registra tamaño, restricciones,
+párrafo y líneas del texto fusionado y no fusionado para distinguir una
+limitación de medidas de un recorte real antes de modificar el diseño.
+
+El recorrido instalado de ese mismo head,
+[52024731610](https://github.com/metalfurius/gym/actions/runs/52024731610),
+comprobó el botón inicialmente visible sin scroll, un toque físico y la
+misma captura con valor 70. La alarma fría llegó a los 99 ms después del
+objetivo tras 106.973 ms con proceso ausente. También superó la comprobación
+de la segunda alarma offline con instrumentación activa, pero no conservó
+su desfase exacto en el artefacto porque el informe final era posterior.
+Falló al intentar forzar `ActivityScenario.moveToState(RESUMED)` desde Inicio
+del sistema tras apagar/encender pantalla. No se acreditan guardado ni web.
+
+La prueba usa ahora la entrada registrada MAIN/LAUNCHER de la app, sin extras
+de captura ni flags que borren la tarea, y comprueba paquete en primer plano,
+Activity reanudada/con foco, sesión/cuenta/captura y valor 70 antes de guardar.
+No equivale a una pulsación física del icono ni del aviso; sí ejerce la entrada
+normal y sus callbacks reales en lugar de fijar el estado del ciclo de vida.
+Se conservan los límites de alarmas y las fases de sincronización/web. Los
+informes parciales solo contienen geometría, fases, tiempos y booleanos
+sintéticos y sobreviven a un fallo posterior; no sustituyen el éxito completo.
