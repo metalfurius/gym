@@ -150,7 +150,7 @@ class FirestoreInteropTest {
         val scope=auth.scope();repo.refresh(scope)
         assertTrue(cloud.get(scope,"app_data/user_preferences")!!.fields["weeklyOutcomesByWeek"].fields().isEmpty())
         val past=LocalDate.now().minusWeeks(1);val id=newId()
-        repo.queueSession(scope,id,Capture.quick(uid,"First backdated workout","",past.atTime(12,0).atZone(java.time.ZoneId.systemDefault()).toInstant(),id))
+        repo.queueSession(scope,id,Capture.quick(uid,"First backdated workout","Synthetic first workout note",past.atTime(12,0).atZone(java.time.ZoneId.systemDefault()).toInstant(),id))
         repo.refresh(scope)
         val previous=cloud.get(scope,"app_data/user_preferences")!!.fields["weeklyOutcomesByWeek"].fields()[weekKey(past)].fields()
         assertEquals(1L,previous.long("sessionCount"))

@@ -10,6 +10,8 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import java.time.Instant
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
 
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk=[28],application=EditorRecreationTest.EditorApplication::class)
@@ -48,8 +50,8 @@ class EditorRecreationTest {
     @Test fun `saved session correction text survives Activity recreation`() {
         compose.onNodeWithText("Historial").performClick()
         compose.waitUntil(5000){compose.onAllNodesWithText("Sesión original").fetchSemanticsNodes().isNotEmpty()}
-        compose.onNodeWithText("Sesión original").performClick()
-        compose.onNodeWithText("Corregir").performClick()
+        compose.onNodeWithText("Sesión original").performScrollTo().performClick()
+        compose.onNodeWithText("Corregir").performScrollTo().performClick()
         compose.onNode(hasSetTextAction() and hasText("Sesión original")).performTextReplacement("Corrección tras rotar")
         compose.activityRule.scenario.recreate()
         compose.onNodeWithText("Corregir entrenamiento").assertExists()
@@ -63,7 +65,9 @@ class EditorRecreationTest {
             capture=vm.app.database.draft("owner")!!.getValue("captureId").jsonPrimitive.content
         }
         repeat(2) {
-            compose.activityRule.scenario.onActivity { it.onNewIntent(android.content.Intent().putExtra("capture",capture)) }
+            compose.activityRule.scenario.onActivity {
+                androidx.test.platform.app.InstrumentationRegistry.getInstrumentation().callActivityOnNewIntent(it,android.content.Intent().putExtra("capture",capture))
+            }
             compose.waitUntil(5000){compose.onAllNodesWithText("Entrenamiento").fetchSemanticsNodes().isNotEmpty()}
             compose.onNodeWithText("Entrenamiento").assertExists()
             compose.onNodeWithContentDescription("Volver").performClick()
@@ -71,5 +75,28 @@ class EditorRecreationTest {
         compose.onNodeWithText("Rutinas").performClick()
         compose.activityRule.scenario.recreate()
         compose.onNodeWithText("Tus rutinas").assertExists()
+    }
+    @Test fun `save completion after recreation leaves one new routine intent`() {
+        val queued=CountDownLatch(1);val release=CountDownLatch(1)
+        compose.runOnIdle {
+            val vm=androidx.lifecycle.ViewModelProvider(compose.activity)[GymViewModel::class.java]
+            vm.app.repository.onQueued={queued.countDown();check(release.await(30,TimeUnit.SECONDS))}
+        }
+        try {
+            compose.onNodeWithText("Rutinas").performClick()
+            compose.onNodeWithContentDescription("Crear rutina").performClick()
+            compose.onNode(hasSetTextAction() and hasText("Nombre de la rutina")).performTextInput("Nueva persistente")
+            compose.onNode(hasSetTextAction() and hasText("Nombre del ejercicio")).performTextInput("Sentadilla")
+            compose.onNode(hasScrollToIndexAction()).performScrollToNode(hasText("Guardar rutina"))
+            compose.onNodeWithText("Guardar rutina").performClick()
+            assertTrue(queued.await(10,TimeUnit.SECONDS))
+            compose.activityRule.scenario.recreate()
+            release.countDown()
+            compose.waitUntil(5000){compose.onAllNodesWithText("Tus rutinas").fetchSemanticsNodes().isNotEmpty()}
+            compose.runOnIdle {
+                val vm=androidx.lifecycle.ViewModelProvider(compose.activity)[GymViewModel::class.java]
+                assertEquals(1,vm.app.database.pending("owner").count{it.kind=="routine.save"})
+            }
+        } finally {release.countDown()}
     }
 }

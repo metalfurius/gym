@@ -38,7 +38,7 @@ private val LightColors=lightColorScheme(primary=Color(0xFF3B6D24),onPrimary=Col
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable fun GymApp(vm: GymViewModel,requestedCapture: String?,requestedEvent: Long,requestNotifications: ()->Unit,requestExact: ()->Unit,
     exportFile: (String,String)->Unit,importRoutines: ()->Unit) {
-    val state=vm.state;var screen by rememberSaveable { mutableStateOf("home") };var quick by vm.editors.quickVisible
+    val state=vm.state;var screen by vm.editors.screen;var quick by vm.editors.quickVisible
     var selected by vm.editors.selection;var editor by vm.editors.sessionVisible
     val l: (String,String)->String = vm::copy
     val snackbar=remember { SnackbarHostState() }
