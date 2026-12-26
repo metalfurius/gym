@@ -21,33 +21,30 @@ class CloudClient(private val auth: AuthStore, projectId:String=BuildConfig.FIRE
         scope.check()
         val token = auth.token(scope)
         scope.check()
-        val result = try { Http.send(method, endpoint.trimEnd('/')+"/$resource", body, token) }
+        val result = try { try { Http.send(method, endpoint.trimEnd('/')+"/$resource", body, token) }
         catch (failure: ApiFailure) {
             if (failure.status != 401) throw failure
             val renewed = auth.token(scope, force = true); scope.check()
             Http.send(method, endpoint.trimEnd('/')+"/$resource", body, renewed)
+        } } catch(failure:ApiFailure) {
+            if(failure.status!=403)throw failure
+            val operation=when {
+                resource.endsWith(":commit")->"sincronizar los cambios"
+                resource.endsWith(":runQuery") && body?.toString()?.contains("sesiones_entrenamiento")==true->"cargar el historial"
+                resource.endsWith(":runQuery")->"cargar las rutinas"
+                "/runtime_config/" in resource || "/app_data/sync_protocol" in resource || "/app_data/session_revision" in resource->"comprobar la sincronización"
+                "/app_data/user_preferences" in resource->"cargar los ajustes"
+                else->"cargar los datos guardados"
+            }
+            throw ApiFailure(failure.status,failure.rpc,"No se pudo $operation: el servidor denegó el acceso. Tus datos locales se conservan.")
         }
         scope.check(); result
     }
-    suspend fun get(scope: OwnerScope, path: String, transaction: String? = null, global: Boolean = false): WireDocument? {
+    suspend fun get(scope: OwnerScope, path: String, global: Boolean = false): WireDocument? {
         val resource = if (global) "$documents/${encoded(path)}" else "$documents/users/${encoded(scope.uid)}/${encoded(path)}"
         return try {
             val expected = if (global) "$documents/$path" else name(scope, path)
-            val raw = if(transaction==null) request(scope,"GET",resource).jsonObject else {
-                // BatchGet carries the transaction bytes in JSON and works with
-                // both the production REST API and the actual local rules engine.
-                val response=request(scope,"POST","$documents:batchGet",obj("documents" to JsonArray(listOf(str(expected))),"transaction" to str(transaction))) as? JsonArray
-                    ?: error("Invalid transactional read acknowledgement")
-                require(response.size==1)
-                val result=response.single().jsonObject
-                Instant.parse(requireNotNull(result["readTime"].contentOrNull()))
-                if(result["missing"]!=null) {
-                    require(result["missing"].contentOrNull()==expected && result["found"]==null)
-                    return null
-                }
-                require(result["missing"]==null)
-                result.getValue("found").jsonObject
-            }
+            val raw=request(scope,"GET",resource).jsonObject
             require(raw["name"].contentOrNull() == expected && (raw["fields"] == null || raw["fields"] is JsonObject)) { "Invalid document acknowledgement" }
             Instant.parse(requireNotNull(raw["updateTime"].contentOrNull()))
             encodeFields(raw["fields"].objectOrEmpty())
@@ -79,8 +76,8 @@ class CloudClient(private val auth: AuthStore, projectId:String=BuildConfig.FIRE
         } while (cursor != null)
         return result
     }
-    suspend fun commit(scope: OwnerScope, writes: List<JsonObject>, transaction: String? = null): JsonObject {
-        val body = obj("writes" to JsonArray(writes)).let { if (transaction == null) it else it.with("transaction" to str(transaction)) }
+    suspend fun commit(scope: OwnerScope, writes: List<JsonObject>): JsonObject {
+        val body = obj("writes" to JsonArray(writes))
         val raw = request(scope, "POST", "$documents:commit", body).jsonObject
         Instant.parse(requireNotNull(raw["commitTime"].contentOrNull()))
         val results = raw["writeResults"] as? JsonArray ?: if (writes.isEmpty()) JsonArray(emptyList()) else error("Missing commit acknowledgement")
@@ -90,32 +87,45 @@ class CloudClient(private val auth: AuthStore, projectId:String=BuildConfig.FIRE
         }
         return raw
     }
-    inner class Transaction(val scope: OwnerScope, val id: String) {
+    inner class Transaction(val scope: OwnerScope) {
         val writes = mutableListOf<JsonObject>()
-        suspend fun get(path: String, global: Boolean = false) = this@CloudClient.get(scope, path, id, global)
+        private val reads=linkedMapOf<String,WireDocument?>()
+        suspend fun get(path:String,global:Boolean=false):WireDocument? {
+            check(writes.isEmpty()) { "Read all transaction documents before writing" }
+            val name=if(global)"$documents/$path" else name(scope,path)
+            if(!reads.containsKey(name))reads[name]=this@CloudClient.get(scope,path,global)
+            return reads[name]
+        }
         fun set(path: String, fields: JsonObject, current: WireDocument?, masks: List<String>? = null) {
             writes += write(name(scope, path), fields, current, masks)
         }
         fun delete(path: String, current: WireDocument) {
             writes += obj("delete" to str(name(scope, path)), "currentDocument" to obj("updateTime" to str(requireNotNull(current.updateTime))))
         }
+        fun commitWrites():List<JsonObject> {
+            val written=writes.map{it["update"].objectOrEmpty()["name"].contentOrNull() ?: requireNotNull(it["delete"].contentOrNull())}.toSet()
+            // Firebase client transactions are optimistic. Verify EVERY read
+            // not written, including missing documents and the session counter
+            // read during weekly finalization. The server checks them atomically
+            // with the writes, just as the web SDK's VerifyMutation does.
+            return writes+reads.filterKeys{it !in written}.map{(name,document)->
+                obj("verify" to str(name),"currentDocument" to (document?.let{obj("updateTime" to str(requireNotNull(it.updateTime)))} ?: obj("exists" to JsonPrimitive(false))))
+            }
+        }
     }
     suspend fun <T> transaction(scope: OwnerScope, block: suspend Transaction.() -> T): T {
         repeat(5) { attempt ->
-            val id = request(scope, "POST", "$documents:beginTransaction", obj("options" to obj("readWrite" to obj()))).jsonObject.getValue("transaction").jsonPrimitive.content
             try {
-                val tx = Transaction(scope, id)
+                scope.check();val tx = Transaction(scope)
                 val result = tx.block(); scope.check()
-                if(tx.writes.isEmpty()) {
-                    // A verified read-only/no-op result has no writes to acknowledge.
-                    // Release its transaction rather than expecting a Commit timestamp
-                    // from an empty commit (the local engine correctly returns {}).
-                    request(scope,"POST","$documents:rollback",obj("transaction" to str(id)))
-                } else commit(scope,tx.writes,id)
+                val writes=tx.commitWrites()
+                if(writes.isNotEmpty())commit(scope,writes)
                 scope.check(); return result
             } catch (failure: Exception) {
-                runCatching { request(scope, "POST", "$documents:rollback", obj("transaction" to str(id))) }
-                if (failure is ApiFailure && (failure.status == 409 || failure.rpc == "ABORTED") && attempt < 4) return@repeat
+                if(failure is ApiFailure && (failure.status==409 || failure.rpc in setOf("ABORTED","FAILED_PRECONDITION","ALREADY_EXISTS"))) {
+                    if(attempt<4)return@repeat
+                    throw ApiFailure(409,"ABORTED","Hay cambios simultáneos. El intento original sigue guardado para reintentar.")
+                }
                 throw failure
             }
         }

@@ -1,0 +1,64 @@
+name: Installed Android live QA
+on:
+    workflow_call:
+permissions:
+    contents: read
+    actions: read
+jobs:
+    installed:
+        runs-on: ubuntu-24.04
+        timeout-minutes: 30
+        env:
+            GYM_DEVICE_QA_EVIDENCE: ${{ runner.temp }}/gym-native-evidence
+        steps:
+            - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+            - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+              with:
+                  node-version: '24'
+            - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
+              with:
+                  distribution: temurin
+                  java-version: '21'
+            - uses: android-actions/setup-android@9fc6c4e9069bf8d3d10b2204b1fb8f6ef7065407 # v3
+              with:
+                  packages: 'platform-tools platforms;android-35 build-tools;35.0.0'
+                  log-accepted-android-sdk-licenses: false
+            - name: Fetch verified unsigned 0.1 baseline from its passed run
+              env:
+                  GH_TOKEN: ${{ github.token }}
+              run: |
+                  mkdir -p "$RUNNER_TEMP/gym-native-baseline"
+                  gh api repos/metalfurius/gym/actions/artifacts/17900966294/zip > "$RUNNER_TEMP/gym-native-baseline.zip"
+                  echo '64b5de437ff973b6271f44ece40c43e6d26c26bdc30c819cb7980b43a2b395fa  '"$RUNNER_TEMP/gym-native-baseline.zip" | sha256sum --check
+                  unzip -q "$RUNNER_TEMP/gym-native-baseline.zip" -d "$RUNNER_TEMP/gym-native-baseline"
+                  echo "GYM_BASELINE_UNSIGNED_APK=$RUNNER_TEMP/gym-native-baseline/outputs/apk/release/app-release-unsigned.apk" >> "$GITHUB_ENV"
+            - name: Build actual release candidate and instrumentation with an ephemeral emulator key
+              working-directory: android
+              run: |
+                  ./gradlew -Pgym.qaBuildType=release -Pgym.qaSigning=emulator assembleRelease assembleReleaseAndroidTest --console=plain
+                  ./gradlew --stop
+            - name: Enable KVM on the disposable test runner
+              run: |
+                  echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-gym-kvm.rules
+                  sudo udevadm control --reload-rules
+                  sudo udevadm trigger --name-match=kvm
+            - name: Installed APK with isolated real Firebase account
+              uses: reactivecircus/android-emulator-runner@4c44018e59b437e86cdfc41da381398f93ed8808 # v2
+              with:
+                  api-level: 36
+                  target: google_apis
+                  arch: x86_64
+                  profile: pixel_2
+                  ram-size: 2048M
+                  cores: 2
+                  disable-animations: true
+                  emulator-boot-timeout: 300
+                  emulator-options: -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -camera-back none
+                  script: ./android/live-qa/run-device-journey.sh
+            - name: Upload redacted installed-app evidence
+              if: always()
+              uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+              with:
+                  name: native-installed-live-${{ github.sha }}-${{ github.run_attempt }}
+                  path: ${{ runner.temp }}/gym-native-evidence
+                  if-no-files-found: warn

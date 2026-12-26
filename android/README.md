@@ -1,7 +1,7 @@
 # Gym Android
 
 Cliente Kotlin/Jetpack Compose, `es.codeoverdose.gym`, Android 8 o posterior
-(API 26), compilación y destino API 35. Versión inicial `0.1.0-pilot`, código 1.
+(API 26), compilación y destino API 35. Versión `0.1.1-pilot`, código 2.
 Comparte las cuentas Firebase y los contratos existentes con web/PC/PWA. La web
 sigue siendo un cliente permanente. El alcance aprobado está en
 [objetivo 8](../docs/roadmap/08-android-native.md).
@@ -33,6 +33,51 @@ y una dirección loopback. Los tokens sintéticos solo sirven en el emulador.
 Robolectric cubre además fallos de disco, carreras de autenticación y entrega
 del temporizador. Estas pruebas no acreditan Firebase real, PWA ni Pixel físico.
 El workflow [Android](../.github/workflows/android.yml) reproduce estos comandos.
+
+## Pruebas reales autorizadas del piloto
+
+La 0.1 falló al entrar porque `BeginTransaction` devuelve 403 con un token
+Firebase de cliente en el servicio real, aunque el emulador lo admite. La
+0.1.1 usa el mismo mecanismo optimista del SDK web: lecturas normales, Commit
+atómico, precondiciones y `verify` para cada documento leído y no escrito,
+incluidas ausencias y el contador de sesiones. No se cambian las reglas.
+
+La prueba manual de servicio está separada de la suite normal. Requiere una
+cuenta sintética dedicada, identificada por `gym-android-pilot-…@example.invalid`,
+configuración privada fuera de Git y consentimiento explícito. No acepta
+credenciales de administrador ni usa datos de una cuenta personal. El archivo
+contiene email/password/uid/createdAt; nunca debe adjuntarse a logs ni al PR.
+
+```sh
+cd android
+./gradlew --init-script live-qa/enable.gradle \
+  -Pgym.liveQaConsent=isolated-gymm-178fb \
+  -Pgym.liveQaConfig=/ruta/privada/account.json \
+  -Pgym.liveQaOutput=/ruta/privada/nuevo-resultado \
+  testDebugUnitTest --console=plain
+```
+
+Los 17 pasos pasan por AuthStore/CloudClient/SQLite reales y el repositorio JS
+existente contra `gymm-178fb`: primer y segundo acceso, token, rutinas, captura
+de fuerza/cardio, cola reabierta, ediciones en ambos sentidos, conflictos,
+objetivos, backup, aislamiento y borrado con tombstone. El resultado solo
+incluye nombres de fase; las credenciales quedan en el mecanismo privado.
+Este recorrido no se presenta como una prueba del APK instalado.
+
+El recorrido de APK instalado se activa manualmente desde **Browser Gates**,
+en la rama `codex/android-native-app`, con `android_native_qa=true`. Usa un
+emulador API 36 acelerado, crea su propia cuenta sintética, instala la 0.1 del
+artefacto histórico verificado y actualiza a 0.1.1. Ambos APK se firman con una
+clave efímera del runner; la firma personal no se envía a GitHub. Comprueba
+borrador/cola/autenticación conservados, alarma offline desde proceso frío,
+dos descansos consecutivos y sincronización/edición con el cliente web real.
+Los registros se capturan primero en un directorio privado y se redactan antes
+de adjuntarlos. No se publica el archivo de credenciales del dispositivo.
+
+Estas comprobaciones se ejecutan solo con la autorización expresa para QA real;
+push, PR y los ocho casos originales de navegador mantienen sus condiciones.
+Una prueba API 36 no acredita el Pixel 10a con Android 17. Las pruebas físicas
+siguen separadas y el objetivo permanece en curso hasta su aceptación.
 
 Los APK se generan en `app/build/outputs/apk/`. El debug utiliza una firma de
 desarrollo; el release queda sin firmar. La distribución personal debe usar

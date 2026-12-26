@@ -5,6 +5,26 @@ Fecha de preparación: 2026-12-26. Base de la rama:
 El objetivo 8 permanece **en curso**. Los resultados de la rama y los artefactos
 de CI deben asociarse al commit revisado; esta hoja no acredita una publicación.
 
+## Incidencia real de 0.1 y corrección 0.1.1
+
+El propietario informó un rechazo de servidor inmediatamente después del login
+en un Pixel 10a con Android 17. Se reprodujo con una cuenta de pruebas nueva:
+login correcto, GET de política global 200, GET de política propia inexistente
+404 y consulta de rutinas 200, frente a `BeginTransaction` 403
+`PERMISSION_DENIED`. Los Commit `verify` de una lectura existente y de una
+ausencia devolvieron 200 con el mismo tipo de token Firebase de cliente.
+
+La corrección usa transacciones optimistas completas como el SDK web. Verifica
+todo el conjunto leído, no solo los documentos escritos; en particular conserva
+el cerrojo de `session_revision` al congelar resultados semanales. Los reintentos
+CAS son acotados y no convierten un rechazo de permisos en éxito.
+
+El recorrido manual con código Kotlin real y editor JS real ha completado
+**17/17 fases contra Firebase real**, con credenciales privadas y datos
+sintéticos. Los APK 0.1.1/versionCode 2, el recorrido instalado y las nuevas
+revisiones están en validación. La evidencia histórica de 0.1 que figura debajo
+se conserva; no se interpreta como aceptación de la corrección.
+
 | Comprobación | Evidencia disponible / estado |
 | --- | --- |
 | Web: app, offline, no-skips, lint | Ejecuciones locales pasadas sobre la base web conservada; repetir lint si cambia tooling JS |

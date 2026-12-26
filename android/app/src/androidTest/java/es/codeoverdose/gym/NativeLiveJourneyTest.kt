@@ -1,0 +1,143 @@
+package es.codeoverdose.gym
+
+import android.app.NotificationManager
+import android.content.Context
+import android.os.SystemClock
+import androidx.compose.ui.test.*
+import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.text.AnnotatedString
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.ViewModelProvider
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
+import androidx.test.uiautomator.UiDevice
+import es.codeoverdose.gym.data.*
+import kotlinx.coroutines.runBlocking
+import kotlinx.serialization.json.*
+import org.junit.*
+import org.junit.runner.RunWith
+import java.io.File
+import java.time.Instant
+import java.util.UUID
+
+/** Explicit manual tier on installed release APKs. Creates only synthetic QA
+ * accounts; ordinary CI never dispatches this production-service journey. */
+@RunWith(AndroidJUnit4::class)
+class NativeLiveJourneyTest {
+    @get:Rule val compose=createAndroidComposeRule<MainActivity>()
+    private val instrumentation get()=InstrumentationRegistry.getInstrumentation()
+    private val app get()=instrumentation.targetContext.applicationContext as GymApplication
+    private val device get()=UiDevice.getInstance(instrumentation)
+    private val fixtureFile get()=File(app.filesDir,"native-live-qa-fixture.json")
+    private fun model()=ViewModelProvider(compose.activity)[GymViewModel::class.java]
+    private fun fixture()=json.parseToJsonElement(fixtureFile.readText()).jsonObject
+    private fun shell(command:String){instrumentation.uiAutomation.executeShellCommand(command).close()}
+    private fun waitFor(timeout:Long=45000,condition:()->Boolean){val end=SystemClock.elapsedRealtime()+timeout;while(!condition()){check(SystemClock.elapsedRealtime()<end){"Native live QA timed out"};SystemClock.sleep(250)}}
+    private fun tap(text:String){compose.onNodeWithText(text).performClick()}
+    private fun scrollTo(text:String){compose.onNode(hasScrollToIndexAction()).performScrollToNode(hasText(text))}
+    private fun offline(value:Boolean){shell("cmd connectivity airplane-mode ${if(value)"enable" else "disable"}");shell("svc wifi ${if(value)"disable" else "enable"}");SystemClock.sleep(1500)}
+    @Before fun consentAndLanguage(){
+        check(InstrumentationRegistry.getArguments().getString("gymLiveQa")=="isolated-gymm-178fb")
+        check(BuildConfig.FIREBASE_PROJECT=="gymm-178fb")
+        compose.runOnIdle{model().language("es")}
+    }
+    @Test fun prepareBaseline() {
+        check(androidx.core.content.pm.PackageInfoCompat.getLongVersionCode(app.packageManager.getPackageInfo(app.packageName,0))==1L)
+        check(app.auth.account==null)
+        val email="gym-android-pilot-${UUID.randomUUID().toString().replace("-","")}@example.invalid"
+        val password=UUID.randomUUID().toString()+UUID.randomUUID().toString()
+        // The host can redact assertion output even if typing/login fails.
+        fixtureFile.writeText(obj("email" to str(email),"password" to str(password),"createdAt" to str(Instant.now().toString())).toString())
+        tap("Crear cuenta")
+        compose.onNode(hasSetTextAction() and hasText("Correo electrónico")).performTextInput(email)
+        compose.onNode(hasSetTextAction() and hasText("Contraseña")).performTextInput(password)
+        tap("Crear cuenta")
+        waitFor{app.auth.account!=null};compose.waitUntil(45000){compose.onAllNodesWithText("Rutinas").fetchSemanticsNodes().isNotEmpty()}
+        val uid=app.auth.account!!.uid
+        // Reproduce the shipped 0.1 failure in the actual installed binary.
+        val failure=runCatching{runBlocking{app.repository.refresh(app.auth.scope())}}.exceptionOrNull()
+        check(failure is ApiFailure && failure.status==403)
+        compose.mainClock.advanceTimeBy(6000);compose.waitForIdle()
+        offline(true)
+        tap("Rutinas");compose.onNodeWithContentDescription("Crear rutina").performClick()
+        compose.onNode(hasSetTextAction() and hasText("Nombre de la rutina")).performTextInput("APK device QA")
+        compose.onNode(hasSetTextAction() and hasText("Nombre del ejercicio")).performTextInput("APK strength QA")
+        compose.onNode(hasSetTextAction() and hasText("Series")).performTextReplacement("1")
+        scrollTo("Guardar rutina");tap("Guardar rutina")
+        compose.waitUntil(30000){compose.onAllNodesWithText("Tus rutinas").fetchSemanticsNodes().isNotEmpty()}
+        val routine=app.database.pending(uid).single{it.kind=="routine.save"}.entity
+        scrollTo("Entrenar");tap("Entrenar")
+        compose.waitUntil(30000){compose.onAllNodesWithText("Peso corporal, kg (opcional)").fetchSemanticsNodes().isNotEmpty()}
+        compose.onNode(hasSetTextAction() and hasText("Peso corporal, kg (opcional)")).performTextReplacement("70")
+        val blank=hasSetTextAction() and SemanticsMatcher.expectValue(SemanticsProperties.EditableText,AnnotatedString(""))
+        compose.onAllNodes(blank)[0].performTextReplacement("12,5")
+        compose.onAllNodes(blank)[0].performTextReplacement("8")
+        compose.onNode(hasText("00:00") and hasClickAction()).performScrollTo().performClick()
+        compose.onNode(hasSetTextAction() and hasText("Duración, segundos")).performTextReplacement("120")
+        tap("Iniciar descanso")
+        val rest=app.timer.state()!!;check(rest.scheduled)
+        fixtureFile.writeText(obj("email" to str(email),"password" to str(password),"uid" to str(uid),"createdAt" to str(Instant.now().toString()),
+            "routine" to str(routine),"capture" to str(rest.capture),"dueEpoch" to JsonPrimitive(rest.startEpoch+120000)).toString())
+        device.pressHome();device.sleep()
+    }
+    @Test fun verifyUpgradeAndSync() {
+        check(androidx.core.content.pm.PackageInfoCompat.getLongVersionCode(app.packageManager.getPackageInfo(app.packageName,0))==2L)
+        val f=fixture();val uid=f.getValue("uid").jsonPrimitive.content
+        check(f.getValue("email").jsonPrimitive.content.startsWith("gym-android-pilot-"));check(app.auth.account?.uid==uid)
+        val capture=f.getValue("capture").jsonPrimitive.content
+        val draft=app.database.draft(uid)!!;check(draft["captureId"]==str(capture))
+        val set=draft.getValue("exercises").jsonArray[0].jsonObject.getValue("sets").jsonArray[0].jsonObject
+        check(set["weight"]==str("12,5") && set["reps"]==str("8"))
+        check(app.database.pending(uid).any{it.kind=="routine.save"})
+        // The host observes the cold notification before starting this second
+        // instrumentation process (which may clear notifications on startup).
+        val observed=json.parseToJsonElement(File("/data/local/tmp/gym-cold-alarm-observed.json").readText()).jsonObject
+        val late=observed.getValue("postTime").jsonPrimitive.long-f.getValue("dueEpoch").jsonPrimitive.long
+        check(late in 0..5000){"Cold offline alarm exceeded the five-second target"}
+        check(app.timer.state()!!.notified)
+        offline(false)
+        compose.onNodeWithContentDescription("Sincronizar").performClick()
+        waitFor{app.database.pending(uid).isEmpty()}
+        compose.waitUntil(30000){compose.onAllNodesWithText("Continuar entrenamiento").fetchSemanticsNodes().isNotEmpty()}
+        scrollTo("Continuar entrenamiento");tap("Continuar entrenamiento")
+        val restLabel=app.database.draft(uid)!!.getValue("exercises").jsonArray[0].jsonObject.getValue("sets").jsonArray[0].jsonObject.getValue("rest").jsonPrimitive.content
+        compose.onNode(hasText(restLabel) and hasClickAction()).performScrollTo().performClick()
+        compose.onNode(hasSetTextAction() and hasText("Duración, segundos")).performTextReplacement("60")
+        tap("Iniciar descanso")
+        val next=app.timer.state()!!;val due=next.startEpoch+60000
+        offline(true);device.pressHome();device.sleep()
+        waitFor(75000){app.getSystemService(NotificationManager::class.java).activeNotifications.any{it.id==42 && it.postTime>=due}}
+        val second=app.getSystemService(NotificationManager::class.java).activeNotifications.single{it.id==42}
+        check(second.postTime-due in 0..5000){"Repeated offline alarm exceeded the five-second target"}
+        device.wakeUp();shell("wm dismiss-keyguard");offline(false)
+        compose.activityRule.scenario.moveToState(Lifecycle.State.RESUMED)
+        scrollTo("Guardar entrenamiento");tap("Guardar entrenamiento")
+        waitFor{app.database.pending(uid).isEmpty()&&app.database.draft(uid)==null}
+        val session=app.repository.sessions(uid,false).single{it.id==capture}
+        check(session.fields["ejercicios"].values()[0].fields()["sets"].values()[0].fields().double("peso")==12.5)
+        val report=obj("baselineVersion" to JsonPrimitive(1),"candidateVersion" to JsonPrimitive(2),"preservedDraftAndQueue" to JsonPrimitive(true),
+            "coldOfflineAlarmLateMs" to JsonPrimitive(late),"repeatedOfflineAlarmLateMs" to JsonPrimitive(second.postTime-due),"savedAndSynchronized" to JsonPrimitive(true))
+        File(app.filesDir,"native-live-qa-result.json").writeText(report.toString())
+    }
+    @Test fun verifyWebEditAndCleanup() {
+        val f=fixture();val uid=f.getValue("uid").jsonPrimitive.content;val capture=f.getValue("capture").jsonPrimitive.content
+        check(app.auth.account?.uid==uid)
+        waitFor{app.repository.sessions(uid,false).any{it.id==capture && it.fields.string("nombreEntrenamiento")=="Web APK QA"}}
+        tap("Historial");compose.onNodeWithText("Web APK QA").performScrollTo().performClick()
+        compose.onNodeWithText("Corregir").performScrollTo().performClick()
+        compose.onNode(hasSetTextAction() and hasText("Web APK QA")).performTextReplacement("APK final QA")
+        tap("Guardar cambios")
+        waitFor{app.database.pending(uid).isEmpty() && app.repository.sessions(uid,false).any{it.id==capture&&it.fields.string("nombreEntrenamiento")=="APK final QA"}}
+        // Only this newly created account and its recorded fixtures are touched.
+        runBlocking {
+            app.repository.deleteSession(app.auth.scope(),capture);app.repository.sync(app.auth.scope())
+            val routine=app.repository.routines(uid,false).single{it.id==f.getValue("routine").jsonPrimitive.content}
+            app.repository.deleteRoutine(app.auth.scope(),routine);app.repository.sync(app.auth.scope())
+        }
+        check(app.database.pending(uid).isEmpty())
+        val result=File(app.filesDir,"native-live-qa-result.json")
+        result.writeText(json.parseToJsonElement(result.readText()).jsonObject.with("webEditRoundTrip" to JsonPrimitive(true),"fixtureCleanup" to JsonPrimitive(true)).toString())
+        app.auth.logout()
+    }
+}

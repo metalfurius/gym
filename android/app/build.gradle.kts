@@ -15,8 +15,8 @@ android {
         applicationId = "es.codeoverdose.gym"
         minSdk = 26
         targetSdk = 35
-        versionCode = 1
-        versionName = "0.1.0-pilot"
+        versionCode = 2
+        versionName = "0.1.1-pilot"
         buildConfigField("String", "FIREBASE_PROJECT", "\"${webValue("projectId")}\"")
         buildConfigField("String", "FIREBASE_API_KEY", "\"${webValue("apiKey")}\"")
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
@@ -28,10 +28,12 @@ android {
     }
     kotlinOptions { jvmTarget = "17" }
     testOptions { unitTests.isIncludeAndroidResources = true }
+    testBuildType = providers.gradleProperty("gym.qaBuildType").getOrElse("debug")
     buildTypes {
         release {
             isMinifyEnabled = false
             // A personal release is signed externally; no signing secrets are in Git.
+            if(providers.gradleProperty("gym.qaSigning").orNull=="emulator") signingConfig=signingConfigs.getByName("debug")
         }
     }
     packaging { resources.excludes += "/META-INF/{AL2.0,LGPL2.1}" }
@@ -68,4 +70,9 @@ dependencies {
     testImplementation("com.squareup.okhttp3:mockwebserver:4.12.0")
     testImplementation(composeBom)
     testImplementation("androidx.compose.ui:ui-test-junit4")
+    androidTestImplementation(composeBom)
+    androidTestImplementation("androidx.compose.ui:ui-test-junit4")
+    androidTestImplementation("androidx.test:runner:1.6.2")
+    androidTestImplementation("androidx.test.ext:junit:1.2.1")
+    androidTestImplementation("androidx.test.uiautomator:uiautomator:2.3.0")
 }

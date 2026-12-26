@@ -7,6 +7,11 @@ on:
         branches: [main]
     workflow_dispatch:
         inputs:
+            android_native_qa:
+                description: Explicit installed Android release QA with a newly created isolated Firebase test account
+                type: boolean
+                required: false
+                default: false
             real_firebase_qa:
                 description: Run role B of the explicitly coordinated real Firebase acceptance
                 type: boolean
@@ -32,6 +37,12 @@ permissions:
     contents: read
 
 jobs:
+    android-native-live:
+        if: github.event_name == 'workflow_dispatch' && inputs.android_native_qa == true && github.ref == 'refs/heads/codex/android-native-app'
+        uses: ./.github/workflows/android-live-qa.yml
+        permissions:
+            contents: read
+            actions: read
     browser:
         name: Browser / ${{ matrix.os }} / ${{ matrix.case }}
         runs-on: ${{ matrix.os }}
