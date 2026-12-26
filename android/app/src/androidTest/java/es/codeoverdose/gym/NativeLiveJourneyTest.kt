@@ -62,11 +62,15 @@ class NativeLiveJourneyTest {
         val password=UUID.randomUUID().toString()+UUID.randomUUID().toString()
         // The host can redact assertion output even if typing/login fails.
         fixtureFile.writeText(obj("email" to str(email),"password" to str(password),"createdAt" to str(Instant.now().toString())).toString())
-        tap("Crear cuenta")
-        compose.onNode(hasSetTextAction() and hasText("Correo electrónico")).performTextInput(email)
-        compose.onNode(hasSetTextAction() and hasText("Contraseña")).performTextInput(password)
-        tap("Crear cuenta")
-        waitFor{app.auth.account!=null};compose.waitUntil(45000){compose.onAllNodesWithText("Rutinas").fetchSemanticsNodes().isNotEmpty()}
+        compose.onNodeWithText("Crear cuenta").performScrollTo().performClick()
+        compose.onNodeWithText("Crear una cuenta").assertExists()
+        compose.onNode(hasSetTextAction() and hasText("Correo electrónico")).performScrollTo().performTextInput(email)
+        compose.onNode(hasSetTextAction() and hasText("Contraseña")).performScrollTo().performTextInput(password)
+        device.pressBack()
+        compose.onNodeWithText("Crear cuenta").performScrollTo().performClick()
+        waitFor{app.auth.account!=null || (!model().state.busy && model().state.message!=null)}
+        check(app.auth.account!=null){"Synthetic signup failed: ${model().state.message}"}
+        compose.waitUntil(45000){compose.onAllNodesWithText("Rutinas").fetchSemanticsNodes().isNotEmpty()}
         val uid=app.auth.account!!.uid
         // Reproduce the shipped 0.1 failure in the actual installed binary.
         val failure=runCatching{runBlocking{app.repository.refresh(app.auth.scope())}}.exceptionOrNull()
