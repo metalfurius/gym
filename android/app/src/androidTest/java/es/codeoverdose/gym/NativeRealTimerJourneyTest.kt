@@ -52,6 +52,14 @@ class NativeRealTimerJourneyTest {
     private data class Tree(val windowId:Int,val rootBounds:Rect,val nodes:List<Node>,val windows:List<Window>)
     private data class UiTimer(val remaining:Long,val rowRemaining:Long?,val measured:Long,val status:String,
         val pinBounds:Rect,val rowBounds:Rect?,val listBounds:Rect)
+    private class ActiveRootUnavailable(val present:Boolean,val appPackage:Boolean,val expectedWindowMatches:Boolean):
+        IllegalStateException("Actual app accessibility window not active")
+    private enum class RevealReadiness { SCOPE_LOST, ACTIVITY_NOT_READY, ACTIVE_ROOT_NOT_READY, APP_WINDOW_NOT_READY, SWIPE_CANDIDATE }
+    private data class RevealContext(val sameOwner:Boolean,val sameCapture:Boolean,val session:Boolean,val resumed:Boolean,
+        val focused:Boolean,val decorReady:Boolean,val decorBounds:Rect,val gestureInsets:androidx.core.graphics.Insets?) {
+        val scoped get()=sameOwner && sameCapture && session
+        val ready get()=scoped && resumed && focused && decorReady
+    }
     private var observeHomeRoot=false
     private var homeRootReceipt:JsonObject?=null
     private fun <T> onMain(block:(MainActivity,GymViewModel)->T):T {
@@ -86,17 +94,19 @@ class NativeRealTimerJourneyTest {
     // it; do not inspect keyboard text. All screenshots are same-owned workout.
     private fun appRoot(imeAllowed:Boolean,expectedWindow:Int?=null):AccessibilityNodeInfo {
         val active=automation.rootInActiveWindow
+        val matches=active?.packageName?.toString()==app.packageName
+        val windowMatches=active!=null && (expectedWindow==null || active.windowId==expectedWindow)
         if(observeHomeRoot){
-            val matches=active?.packageName?.toString()==app.packageName
             val rect=if(matches)Rect().also{r->active?.getBoundsInScreen(r)} else null
             // No traversal or strings from a non-app active window.
             homeRootReceipt=obj("activeRootPresent" to JsonPrimitive(active!=null),"activeRootIsApp" to JsonPrimitive(matches),
                 "activeAppRootBounds" to (rect?.let(::bounds)?:JsonNull),
                 "activeAppRootVisible" to JsonPrimitive(matches && active?.isVisibleToUser==true))
         }
-        if(active?.packageName?.toString()==app.packageName && (expectedWindow==null || active.windowId==expectedWindow))return active
+        if(active!=null && matches && windowMatches)return active
+        val present=active!=null
         active?.recycle()
-        check(imeAllowed){"Actual app accessibility window not active"}
+        if(!imeAllowed)throw ActiveRootUnavailable(present,matches,windowMatches)
         val roots=mutableListOf<AccessibilityNodeInfo>()
         for(window in automation.windows){
             try {
@@ -212,6 +222,34 @@ class NativeRealTimerJourneyTest {
             "matchedLabelCount" to JsonPrimitive(matches.size),"knownLabelCandidates" to JsonArray(candidates),
             "alternativeStartPresent" to JsonPrimitive(all.any{it.text=="Empezar entrenamiento"||it.desc=="Empezar entrenamiento"}),
             "englishResumePresent" to JsonPrimitive(all.any{it.text=="Resume workout"||it.desc=="Resume workout"}))
+    }
+    private fun rowReadinessShape(t:Tree?,set:Int):JsonObject {
+        check(set in 0..2)
+        val expected="Ejercicio 1, Serie "+(set+1)+", Control descanso"
+        val series="Serie "+(set+1)
+        val spaces=Regex("\\s+")
+        fun exact(value:String?)=value==expected
+        fun normalized(value:String?)=value?.trim()?.replace(spaces," ")==expected
+        fun contains(value:String?)=value?.contains(expected)==true
+        fun hasSeries(value:String?)=value?.contains(series)==true
+        fun hasVerb(value:String?)=value?.let{v->listOf("Control descanso","Iniciar descanso","Pausar","Reanudar","Finalizar").any{v.contains(it)}}==true
+        fun matched(n:Node)=listOf(n.text,n.desc,n.hint).any{exact(it)||normalized(it)||contains(it)||hasSeries(it)||hasVerb(it)}
+        fun flags(n:Node)=obj("depth" to JsonPrimitive(n.path.size),"rect" to bounds(n.rect),
+            "visible" to JsonPrimitive(n.visible),"enabled" to JsonPrimitive(n.enabled),"clickable" to JsonPrimitive(n.clickable),
+            "actionClick" to JsonPrimitive(n.actionClick),"editable" to JsonPrimitive(n.editable),"scrollable" to JsonPrimitive(n.scrollable))
+        val all=t?.nodes.orEmpty();val matches=all.filter(::matched)
+        val candidates=matches.take(8).map{n->
+            val ancestors=all.filter{it.path.size<n.path.size && n.path.take(it.path.size)==it.path}.sortedByDescending{it.path.size}.take(6)
+            flags(n).with("exactText" to JsonPrimitive(exact(n.text)),"exactDescription" to JsonPrimitive(exact(n.desc)),
+                "exactHint" to JsonPrimitive(exact(n.hint)),"normalizedText" to JsonPrimitive(normalized(n.text)),
+                "normalizedDescription" to JsonPrimitive(normalized(n.desc)),"normalizedHint" to JsonPrimitive(normalized(n.hint)),
+                "containsText" to JsonPrimitive(contains(n.text)),"containsDescription" to JsonPrimitive(contains(n.desc)),
+                "containsHint" to JsonPrimitive(contains(n.hint)),"knownSeries" to JsonPrimitive(listOf(n.text,n.desc,n.hint).any(::hasSeries)),
+                "knownRestVerb" to JsonPrimitive(listOf(n.text,n.desc,n.hint).any(::hasVerb)),
+                "ancestors" to JsonArray(ancestors.map{a->flags(a).with("containsLabelBounds" to JsonPrimitive(contained(n.rect,a.rect)))}))
+        }
+        return obj("set" to JsonPrimitive(set),"exactDescriptionCount" to JsonPrimitive(all.count{exact(it.desc)}),
+            "matchedContextCount" to JsonPrimitive(matches.size),"candidates" to JsonArray(candidates))
     }
     private fun label(value:String):(Node)->Boolean={n->n.desc==value || n.text==value}
     private fun rowControl(set:Int):(Node)->Boolean={n->n.desc=="Ejercicio 1, Serie "+(set+1)+", Control descanso"}
@@ -401,27 +439,113 @@ class NativeRealTimerJourneyTest {
                     "sameFreshPathsAndGeometry" to JsonPrimitive(true),"actualViewportAnd48dp" to JsonPrimitive(true)))
             }
         }
-        fun reveal(predicate:(Node)->Boolean,forward:Boolean=true){
-            // Normal scrolling to the intended exercise/set, never to the pinned
-            // countdown. No repeated target tap or forced navigation.
+        val revealProofs=mutableListOf<JsonElement>()
+        fun reveal(predicate:(Node)->Boolean,forward:Boolean=true,expectedRow:Int?=null){
+            // Seven existing gesture/settle slots, bounded by one real
+            // deadline. A transient absent/foreign root or lost focus consumes
+            // a slot without interaction; no alternate window or dismissal.
+            val started=SystemClock.elapsedRealtime();val deadline=started+5000L
             var observed:Tree?=null
+            val attempts=mutableListOf<JsonElement>()
+            var swipes=0
+            var adjustedSwipes=0
+            var readinessSlots=0
+            fun context()=onMain { a,vm->
+                val decor=a.window.decorView
+                val attached=decor.isAttachedToWindow && decor.isShown && decor.width>0 && decor.height>0
+                val rect=if(attached)IntArray(2).let{xy->decor.getLocationOnScreen(xy);Rect(xy[0],xy[1],xy[0]+decor.width,xy[1]+decor.height)}else Rect()
+                RevealContext(vm.state.account?.uid==uid && app.auth.account?.uid==uid,
+                    vm.state.draft?.get("captureId")==str(capture) && app.database.draft(uid)?.get("captureId")==str(capture),
+                    vm.editors.screen.value=="session",a.lifecycle.currentState==Lifecycle.State.RESUMED,a.hasWindowFocus(),attached,rect,
+                    ViewCompat.getRootWindowInsets(decor)?.getInsets(WindowInsetsCompat.Type.systemGestures()))
+            }
+            fun receipt(slot:Int,kind:RevealReadiness,c:RevealContext,vararg extra:Pair<String,JsonElement>) {
+                val insets=c.gestureInsets
+                attempts+=obj("slot" to JsonPrimitive(slot),"kind" to str(kind.name),
+                    "elapsedMs" to JsonPrimitive(SystemClock.elapsedRealtime()-started),"swipes" to JsonPrimitive(swipes),
+                    "sameOwner" to JsonPrimitive(c.sameOwner),"sameCapture" to JsonPrimitive(c.sameCapture),
+                    "screenSession" to JsonPrimitive(c.session),"resumed" to JsonPrimitive(c.resumed),"focused" to JsonPrimitive(c.focused),
+                    "decorReady" to JsonPrimitive(c.decorReady),"decorBounds" to bounds(c.decorBounds),
+                    "systemGestureInsets" to (insets?.let{JsonArray(listOf(it.left,it.top,it.right,it.bottom).map{v->JsonPrimitive(v)})}?:JsonNull),*extra)
+            }
+            fun settle(){
+                check(deadline-SystemClock.elapsedRealtime()>=300L){"Shared reveal deadline exhausted"}
+                SystemClock.sleep(300)
+            }
             try {
-                repeat(7){
-                    val t=tree();observed=t;val list=t.listViewport()
+                repeat(7){slot->
+                    check(SystemClock.elapsedRealtime()<deadline){"Shared reveal deadline exhausted"}
+                    val c=context()
+                    if(!c.scoped){receipt(slot,RevealReadiness.SCOPE_LOST,c);error("Workout scope changed during reveal")}
+                    if(!c.ready){readinessSlots++;receipt(slot,RevealReadiness.ACTIVITY_NOT_READY,c);settle();return@repeat}
+                    val t=try{tree()}catch(e:ActiveRootUnavailable){
+                        readinessSlots++
+                        receipt(slot,RevealReadiness.ACTIVE_ROOT_NOT_READY,c,"rootPresent" to JsonPrimitive(e.present),
+                            "rootIsApp" to JsonPrimitive(e.appPackage),"expectedWindowMatches" to JsonPrimitive(e.expectedWindowMatches))
+                        // A null/foreign root is not a license to click/scroll
+                        // another app or window. Wait only this existing slot.
+                        settle();return@repeat
+                    }
+                    observed=t
+                    val own=t.windows.singleOrNull{it.id==t.windowId}
+                    if(own==null || !own.active || !own.focused || own.type!=AccessibilityWindowInfo.TYPE_APPLICATION){
+                        readinessSlots++
+                        receipt(slot,RevealReadiness.APP_WINDOW_NOT_READY,c,"windowPresent" to JsonPrimitive(own!=null),
+                            "windowActive" to JsonPrimitive(own?.active==true),"windowFocused" to JsonPrimitive(own?.focused==true))
+                        settle();return@repeat
+                    }
+                    val list=t.listViewport()
+                    check(contained(list,t.rootBounds)){"Workout list outside app root"}
                     val found=t.action(predicate)
-                    if(found!=null && contained(found.rect,list) && found.rect.width()/density>=48f && found.rect.height()/density>=48f)return
-                    check(owned())
-                    val x=list.left+(10*density).toInt();val margin=(18*density).toInt()
+                    if(found!=null && contained(found.rect,list) && found.rect.width()/density>=48f && found.rect.height()/density>=48f){
+                        check(owned() && SystemClock.elapsedRealtime()<deadline)
+                        if((adjustedSwipes>0 || readinessSlots>0) && revealProofs.size<12){
+                            revealProofs+=obj("actualSwipes" to JsonPrimitive(swipes),"adjustedSwipes" to JsonPrimitive(adjustedSwipes),
+                                "readinessSlots" to JsonPrimitive(readinessSlots),"elapsedMs" to JsonPrimitive(SystemClock.elapsedRealtime()-started),
+                                "expectedRow" to (expectedRow?.let{JsonPrimitive(it)}?:JsonNull),"attempts" to JsonArray(attempts))
+                            // Keep safe receipts in the existing report; the
+                            // next original record/failure persists them.
+                            report=report.with("revealProofs" to JsonArray(revealProofs.toList()))
+                        }
+                        return
+                    }
+                    val originalX=list.left+(10*density).toInt();val margin=(18*density).toInt()
                     check(list.height()>2*margin+24)
                     val down=if(found!=null && found.rect.top<=list.top)false else if(found!=null && found.rect.bottom>=list.bottom)true else forward
                     val from=if(down)list.bottom-margin else list.top+margin
                     val to=if(down)list.top+margin else list.bottom-margin
+                    val inset=c.gestureInsets
+                    val leftSafe=c.decorBounds.left+(inset?.left?:0)
+                    val rightSafe=c.decorBounds.right-(inset?.right?:0)
+                    // Change the old left-gutter point only when measured
+                    // platform gesture insets prove it is inside the region.
+                    val x=if(inset!=null && originalX<leftSafe)leftSafe+kotlin.math.ceil(2*density.toDouble()).toInt() else originalX
+                    val adjusted=x!=originalX
+                    val path=Rect(x-1,minOf(from,to),x+2,maxOf(from,to)+1)
+                    val endpointsClear=t.nodes.none{it.visible && it.enabled && (it.clickable||it.actionClick||it.editable) &&
+                        (it.rect.contains(x,from)||it.rect.contains(x,to))}
+                    val higherClear=t.windows.none{it.layer>own.layer && it.id!=own.id && Rect.intersects(it.rect,path)}
+                    val overlayClear=t.nodes.none{it.visible && it.dismissable && Rect.intersects(it.rect,path)}
+                    receipt(slot,RevealReadiness.SWIPE_CANDIDATE,c,"listBounds" to bounds(list),"originalX" to JsonPrimitive(originalX),
+                        "actualX" to JsonPrimitive(x),"fromY" to JsonPrimitive(from),"toY" to JsonPrimitive(to),
+                        "adjustedForGestureInsets" to JsonPrimitive(adjusted),"matches" to JsonPrimitive(t.nodes.count(predicate)),
+                        "startEndClear" to JsonPrimitive(endpointsClear),"higherWindowClear" to JsonPrimitive(higherClear),
+                        "dismissibleOverlayClear" to JsonPrimitive(overlayClear))
+                    check(contained(path,list) && contained(path,t.rootBounds) && higherClear && overlayClear)
+                    if(inset!=null)check(x>=leftSafe && x<rightSafe && from>=c.decorBounds.top+inset.top && to>=c.decorBounds.top+inset.top &&
+                        from<c.decorBounds.bottom-inset.bottom && to<c.decorBounds.bottom-inset.bottom){"Actual swipe point inside a system gesture region"}
+                    if(adjusted)check(endpointsClear){"Gesture-safe interior endpoints overlap an actionable control"}
+                    check(owned() && deadline-SystemClock.elapsedRealtime()>=300L){"Workout not ready within shared reveal deadline"}
                     check(device.swipe(x,from,x,to,24)){"Actual list drag failed"}
-                    SystemClock.sleep(300)
+                    swipes++
+                    if(adjusted)adjustedSwipes++
+                    settle()
                 }
                 error("Actual workout action not reachable after bounded user scroll")
             }catch(e:Throwable){
-                runCatching{record("control-readiness-failed","controlReadiness" to controlFailureShape(observed,predicate,ControlReadiness.LIST_REVEAL))}
+                runCatching{record("control-readiness-failed","controlReadiness" to controlFailureShape(observed,predicate,ControlReadiness.LIST_REVEAL),
+                    "revealReadiness" to obj("elapsedMs" to JsonPrimitive(SystemClock.elapsedRealtime()-started),"actualSwipes" to JsonPrimitive(swipes),
+                        "attempts" to JsonArray(attempts),"expectedRow" to (expectedRow?.let{rowReadinessShape(observed,it)}?:JsonNull)))}
                 throw e
             }
         }
@@ -528,7 +652,7 @@ class NativeRealTimerJourneyTest {
         }
         val directPins=mutableListOf<JsonElement>()
         fun direct(set:Int,duration:Long,previous:String?=null,forward:Boolean=true):RestState {
-            reveal(rowControl(set),forward)
+            reveal(rowControl(set),forward,expectedRow=set)
             val low=SystemClock.elapsedRealtime();click(rowControl(set),listTarget=true);val raw=current(set,duration,previous);val high=SystemClock.elapsedRealtime()
             check(raw.startElapsed in low..high && raw.accumulated==0L)
             check(tree().nodes.none{it.visible && (it.text=="Guardar e iniciar" || it.text=="Duración, segundos")})
@@ -556,7 +680,7 @@ class NativeRealTimerJourneyTest {
             waitReal{owned()};waitReal{runCatching{tree().nodes.any{it.visible && it.text=="Entrenamiento"}}.getOrDefault(false)}
             record("real-window-prepared","ordinaryRecomposerVenue" to JsonPrimitive(true),"samePreparedCapture" to JsonPrimitive(true))
             val one=direct(0,12)
-            reveal(rowControl(0),forward=true)
+            reveal(rowControl(0),forward=true,expectedRow=0)
             var previous:Long?=null;var previousSample=0L;var lastChange=SystemClock.elapsedRealtime()
             val distinct=mutableSetOf<Long>();val deadline=SystemClock.elapsedRealtime()+8000L
             while(distinct.size<5) {

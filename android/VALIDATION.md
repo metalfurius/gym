@@ -890,3 +890,32 @@ interacción ni se solicita otro árbol. La ordinaria del mismo b86973
 52110856390/art17976773697 tuvo 71/71 sin omitidas, ambas Crono y Home
 completaron etapas, 10 workflows y ocho casos navegador verdes. Falta
 verificar el recorrido de tiempo real, sin presumir un resultado.
+
+
+El candidato [52113440233](https://github.com/metalfurius/gym/actions/runs/52113440233)
+head b71dcb5d8d6330ec616570800f5b07d18f2132e0, artefacto 17977997851,
+ZIP1426316 SHA-256 99699087c5c4f95c7ed55831a523676319b92180dc4110e46bc21fa990526dc3,
+CRC válido, conservó las seis invocaciones previas y confirmó el toque
+físico único de Home, padre inmediato real, viewport/48dp y mismo borrador
+en recomposer normal. El primer revelado de serie falló antes de pulsar
+descanso: al solicitar la siguiente raíz activa, esta no estaba disponible
+para la app (appRoot:99, tree:113, reveal:410, direct:531). Último árbol
+válido: 28 nodos, root 320×640 activo/en foco, viewport único y cero
+coincidencias exactas del control. No se distingue raíz ausente/externa
+ni se ha observado el reloj o un defecto causal de gesto.
+El revelado conserva siete slots, espera 300ms por slot e impone un único
+límite monótono 5s, sin aumentar gestos. Una raíz ausente/externa tipada,
+Activity o ventana propia sin foco usa solo el slot natural sin tocar
+ni recorrer interfaces externas; pérdida de dueño/captura/pantalla falla.
+Para un gesto real se requieren app activa/en foco, list/root contenidos,
+ruta sin solapamientos externos ni dismissible, misma captura, y se
+ajusta el antiguo punto de borde solo si los insets reales del sistema
+prueban que está en zona gestual y el punto interior no pisa controles.
+Recibo al fallo de hasta siete slots con estados/insets/rectángulos y
+coincidencias exactas/contextuales por booleanos (no etiquetas libres ni
+datos ajenos); también se conserva en memoria y posteriormente en el
+recibo existente la prueba acotada de revelados recuperados o ajustados
+que realmente alcancen el control. No cambia el selector de serie, periodo del reloj, límites
+de muestras, producto o fases anteriores. La ordinaria 52113324011
+art17977024664 tuvo 71/71, 10 workflows y ocho casos navegador verdes,
+APK unsigned idéntico. La prueba temporal sigue pendiente.
