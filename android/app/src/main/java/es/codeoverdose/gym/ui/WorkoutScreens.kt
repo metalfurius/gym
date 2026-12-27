@@ -42,6 +42,9 @@ import es.codeoverdose.gym.RoutineExerciseForm
 import es.codeoverdose.gym.data.*
 import es.codeoverdose.gym.domain.*
 import es.codeoverdose.gym.timer.*
+import es.codeoverdose.gym.ui.RestAnchorTracePoint as AnchorPoint
+import es.codeoverdose.gym.ui.RestAnchorTraceReason as AnchorReason
+import kotlinx.coroutines.CancellationException
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import android.view.View
@@ -139,9 +142,12 @@ private data class RestAnchorWindow(val width:Int,val height:Int,val x:Int,val y
     val systemAndCutout:androidx.core.graphics.Insets,val view:View,val token:IBinder,val epoch:Any)
 private data class StartRestAnchor(val target:RestTarget,val row:RestAnchorPosition,val frame:RestAnchorFrame,val window:RestAnchorWindow)
 private data class ArmedRestAnchor(val candidate:StartRestAnchor,val restGeneration:String)
-private fun unclippedRestBounds(position:RestAnchorPosition):RestAnchorRect?=position.coordinates?.takeIf{it.isAttached}?.let{coords->
+private fun unclippedRestBounds(position:RestAnchorPosition,reject:(AnchorReason)->Unit):RestAnchorRect? {
+    val coords=position.coordinates?:run{reject(AnchorReason.COORDINATES_MISSING);return null}
+    if(!coords.isAttached){reject(AnchorReason.COORDINATES_DETACHED);return null}
     val origin=coords.positionInRoot();val size=coords.size
-    RestAnchorRect(origin.x,origin.y,origin.x+size.width,origin.y+size.height).takeIf{it.valid()}
+    val rect=RestAnchorRect(origin.x,origin.y,origin.x+size.width,origin.y+size.height)
+    return rect.takeIf{it.valid()}?:run{reject(AnchorReason.COORDINATES_INVALID);null}
 }
 
 @Composable fun SessionScreen(vm:GymViewModel,requestNotifications:()->Unit,requestExact:()->Unit,onDone:()->Unit) {
@@ -166,13 +172,34 @@ private fun unclippedRestBounds(position:RestAnchorPosition):RestAnchorRect?=pos
     var pinnedHeight by remember(owner,generation,capture){mutableIntStateOf(0)}
     val anchorMargin=with(LocalDensity.current){kotlin.math.ceil(4.dp.toPx()).toInt()}
     val minimumTarget=with(LocalDensity.current){48.dp.toPx()}
+    // A generic optional observation seam. Ordinary/release Application has
+    // no sink: no trace data is retained, logged or transmitted.
+    val anchorTraceSink=vm.app as? RestAnchorTraceSink
+    fun trace(point:AnchorPoint,reason:AnchorReason,part:RestAnchorTracePart?=null,knownList:RestAnchorRect?=null,
+        frame:RestAnchorFrame?=null,previous:RestAnchorFrame?=null,window:RestAnchorWindow?=null,
+        viewportWidth:Int?=null,viewportHeight:Int?=null,sameView:Boolean?=null,sameToken:Boolean?=null,sameEpoch:Boolean?=null,
+        accepted:Boolean?=null,newGeneration:Boolean?=null,pin:Int?=null,margin:Int?=null,minimum:Float?=null,
+        requested:Float?=null,consumed:Float?=null,partialFrame:RestAnchorTraceFrame?=null) {
+        anchorTraceSink?.let{sink->runCatching{
+            sink.recordRestAnchorTrace(RestAnchorTraceEvent(point,reason,part,knownList?.traceRect(),frame?.traceFrame()?:partialFrame,
+                previous?.traceFrame(),window?.let{RestAnchorTraceWindow(it.x,it.y,it.width,it.height,it.orientation,it.density,it.fontScale,
+                    it.systemAndCutout.left,it.systemAndCutout.top,it.systemAndCutout.right,it.systemAndCutout.bottom)},
+                viewportWidth,viewportHeight,sameView,sameToken,sameEpoch,accepted,newGeneration,pin,margin,minimum,requested,consumed))
+        }}
+    }
     // A lost focus/pause invalidates even an already consumed in-flight
     // hint: resuming the same view/token must not replay an old correction.
     DisposableEffect(lifecycle,view,pendingAnchor) {
+        fun invalidate(reason:AnchorReason){pendingAnchor.invalidate();trace(AnchorPoint.INVALIDATION,reason)}
         val lifecycleObserver=LifecycleEventObserver{_,event->
-            if(event==Lifecycle.Event.ON_PAUSE || event==Lifecycle.Event.ON_STOP || event==Lifecycle.Event.ON_DESTROY)pendingAnchor.invalidate()
+            when(event){
+                Lifecycle.Event.ON_PAUSE->invalidate(AnchorReason.LIFECYCLE_PAUSE)
+                Lifecycle.Event.ON_STOP->invalidate(AnchorReason.LIFECYCLE_STOP)
+                Lifecycle.Event.ON_DESTROY->invalidate(AnchorReason.LIFECYCLE_DESTROY)
+                else->Unit
+            }
         }
-        val focusListener=ViewTreeObserver.OnWindowFocusChangeListener{focused->if(!focused)pendingAnchor.invalidate()}
+        val focusListener=ViewTreeObserver.OnWindowFocusChangeListener{focused->if(!focused)invalidate(AnchorReason.FOCUS_LOST)}
         fun unbindFocus(){
             pendingAnchor.focusTree?.takeIf{it.isAlive}?.removeOnWindowFocusChangeListener(focusListener)
             pendingAnchor.focusTree=null
@@ -183,82 +210,156 @@ private fun unclippedRestBounds(position:RestAnchorPosition):RestAnchorRect?=pos
             if(view.isAttachedToWindow && tree.isAlive){tree.addOnWindowFocusChangeListener(focusListener);pendingAnchor.focusTree=tree}
         }
         val attachment=object:View.OnAttachStateChangeListener{
-            override fun onViewAttachedToWindow(v:View){pendingAnchor.invalidate();bindFocus()}
-            override fun onViewDetachedFromWindow(v:View){pendingAnchor.invalidate();unbindFocus()}
+            override fun onViewAttachedToWindow(v:View){invalidate(AnchorReason.VIEW_ATTACHED);bindFocus()}
+            override fun onViewDetachedFromWindow(v:View){invalidate(AnchorReason.VIEW_DETACHED);unbindFocus()}
         }
         lifecycle.addObserver(lifecycleObserver);view.addOnAttachStateChangeListener(attachment);bindFocus()
         onDispose {
-            pendingAnchor.invalidate();unbindFocus();view.removeOnAttachStateChangeListener(attachment);lifecycle.removeObserver(lifecycleObserver)
+            invalidate(AnchorReason.DISPOSED);unbindFocus();view.removeOnAttachStateChangeListener(attachment);lifecycle.removeObserver(lifecycleObserver)
         }
     }
-    fun anchorWindow():RestAnchorWindow? {
-        if(lifecycle.currentState!=Lifecycle.State.RESUMED || !view.isAttachedToWindow || !view.isShown || !view.hasWindowFocus() || view.width<=0 || view.height<=0)return null
-        if(pendingAnchor.focusTree!==view.viewTreeObserver || pendingAnchor.focusTree?.isAlive!=true)return null
-        val token=view.windowToken?:return null
-        val insets=ViewCompat.getRootWindowInsets(view)?:return null
-        if(insets.isVisible(WindowInsetsCompat.Type.ime()))return null
+    fun anchorWindow(point:AnchorPoint):RestAnchorWindow? {
+        fun no(reason:AnchorReason):RestAnchorWindow?{trace(point,reason);return null}
+        if(lifecycle.currentState!=Lifecycle.State.RESUMED)return no(AnchorReason.NOT_RESUMED)
+        if(!view.isAttachedToWindow)return no(AnchorReason.VIEW_DETACHED)
+        if(!view.isShown)return no(AnchorReason.VIEW_HIDDEN)
+        if(!view.hasWindowFocus())return no(AnchorReason.WINDOW_UNFOCUSED)
+        if(view.width<=0 || view.height<=0)return no(AnchorReason.WINDOW_EMPTY)
+        if(pendingAnchor.focusTree!==view.viewTreeObserver || pendingAnchor.focusTree?.isAlive!=true)return no(AnchorReason.FOCUS_OBSERVER_INVALID)
+        val token=view.windowToken?:return no(AnchorReason.TOKEN_MISSING)
+        val insets=ViewCompat.getRootWindowInsets(view)?:return no(AnchorReason.INSETS_MISSING)
+        if(insets.isVisible(WindowInsetsCompat.Type.ime()))return no(AnchorReason.IME_VISIBLE)
         val config=view.resources.configuration;val xy=IntArray(2);view.getLocationOnScreen(xy)
         return RestAnchorWindow(view.width,view.height,xy[0],xy[1],config.orientation,config.densityDpi,config.fontScale,
             insets.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()),view,token,pendingAnchor.windowEpoch)
+            .also{trace(point,AnchorReason.OK,window=it)}
     }
-    fun sameAnchorWindow(expected:RestAnchorWindow):Boolean {
-        val actual=anchorWindow()?:return false
-        return actual.view===expected.view && actual.token===expected.token && actual==expected
+    fun sameAnchorWindow(expected:RestAnchorWindow,point:AnchorPoint):Boolean {
+        val actual=anchorWindow(point)?:return false
+        val sameView=actual.view===expected.view;val sameToken=actual.token===expected.token
+        val same=sameView && sameToken && actual==expected
+        if(!same)trace(point,AnchorReason.WINDOW_CHANGED,window=actual,sameView=sameView,sameToken=sameToken,sameEpoch=actual.epoch===expected.epoch)
+        return same
     }
-    fun anchorFrame(row:RestAnchorPosition):RestAnchorFrame? {
-        val viewport=unclippedRestBounds(listPosition)?:return null
-        val control=unclippedRestBounds(row)?:return null
+    fun anchorFrame(row:RestAnchorPosition,point:AnchorPoint):RestAnchorFrame? {
+        val viewport=unclippedRestBounds(listPosition){trace(point,it,part=RestAnchorTracePart.LIST)}?:return null
+        val control=unclippedRestBounds(row){trace(point,it,part=RestAnchorTracePart.ROW,knownList=viewport)}?:return null
         val actual=listState.layoutInfo.viewportSize
-        if(kotlin.math.abs(actual.width-viewport.width)>1f || kotlin.math.abs(actual.height-viewport.height)>1f)return null
+        if(kotlin.math.abs(actual.width-viewport.width)>1f || kotlin.math.abs(actual.height-viewport.height)>1f){
+            trace(point,AnchorReason.VIEWPORT_SIZE_MISMATCH,viewportWidth=actual.width,viewportHeight=actual.height,
+                partialFrame=if(anchorTraceSink!=null)RestAnchorTraceFrame(control.traceRect(),viewport.traceRect(),null,null) else null)
+            return null
+        }
         return RestAnchorFrame(control,viewport,listState.firstVisibleItemIndex,listState.firstVisibleItemScrollOffset)
+            .also{trace(point,AnchorReason.OK,frame=it,viewportWidth=actual.width,viewportHeight=actual.height)}
     }
-    fun scopeCurrent(target:RestTarget):Boolean=vm.app.auth.isCurrent(target.owner,target.ownerGeneration) &&
-        vm.state.account?.uid==target.owner && vm.state.ownerGeneration==target.ownerGeneration && vm.state.draft?.get("captureId").contentOrNull()==target.capture &&
-        vm.editors.screen.value=="session"
+    fun scopeCurrent(target:RestTarget,point:AnchorPoint):Boolean {
+        fun no(reason:AnchorReason):Boolean{trace(point,reason);return false}
+        if(!vm.app.auth.isCurrent(target.owner,target.ownerGeneration))return no(AnchorReason.AUTH_SCOPE)
+        if(vm.state.account?.uid!=target.owner)return no(AnchorReason.VM_OWNER)
+        if(vm.state.ownerGeneration!=target.ownerGeneration)return no(AnchorReason.VM_GENERATION)
+        if(vm.state.draft?.get("captureId").contentOrNull()!=target.capture)return no(AnchorReason.VM_CAPTURE)
+        if(vm.editors.screen.value!="session")return no(AnchorReason.SCREEN)
+        trace(point,AnchorReason.OK);return true
+    }
     fun captureAnchor(action:RestAction,row:RestAnchorPosition):StartRestAnchor? {
-        if(action.operation!=RestOperation.START || action.observed!=null || vm.state.rest!=null || listState.isScrollInProgress || !scopeCurrent(action.target))return null
-        val window=anchorWindow()?:return null;val frame=anchorFrame(row)?:return null
-        if(!frame.row.inside(frame.list) || frame.row.width<minimumTarget || frame.row.height<minimumTarget)return null
+        fun no(reason:AnchorReason):StartRestAnchor?{trace(AnchorPoint.CAPTURE,reason);return null}
+        if(action.operation!=RestOperation.START)return no(AnchorReason.WRONG_OPERATION)
+        if(action.observed!=null)return no(AnchorReason.OBSERVED_REST)
+        if(vm.state.rest!=null)return no(AnchorReason.EXISTING_REST)
+        if(listState.isScrollInProgress)return no(AnchorReason.LIST_SCROLLING)
+        if(!scopeCurrent(action.target,AnchorPoint.CAPTURE_SCOPE))return null
+        val window=anchorWindow(AnchorPoint.CAPTURE_WINDOW)?:return null
+        val frame=anchorFrame(row,AnchorPoint.CAPTURE_FRAME)?:return null
+        if(!frame.row.inside(frame.list)){
+            trace(AnchorPoint.CAPTURE,AnchorReason.BOUNDS_NOT_FULL,frame=frame);return null
+        }
+        if(frame.row.width<minimumTarget || frame.row.height<minimumTarget){
+            trace(AnchorPoint.CAPTURE,AnchorReason.TARGET_TOO_SMALL,frame=frame,minimum=minimumTarget);return null
+        }
+        trace(AnchorPoint.CAPTURE,AnchorReason.OK,frame=frame,minimum=minimumTarget)
         return StartRestAnchor(action.target,row,frame,window)
     }
     fun admitRestAction(action:RestAction,candidate:StartRestAnchor?):Boolean {
         // Snapshot is only a visual hint for an already-visible exact row.
         // A stale/offscreen/IME/dialog/list-change hint never blocks the
         // actual timer action and can never seek an unrelated row.
-        val valid=candidate?.takeIf{it.target==action.target && vm.state.rest==null && scopeCurrent(action.target) &&
-            !listState.isScrollInProgress && sameAnchorWindow(it.window) && anchorFrame(it.row)==it.frame}
+        fun admissible(value:StartRestAnchor):Boolean {
+            fun no(reason:AnchorReason):Boolean{trace(AnchorPoint.ADMIT,reason);return false}
+            if(value.target!=action.target)return no(AnchorReason.TARGET_CHANGED)
+            if(vm.state.rest!=null)return no(AnchorReason.EXISTING_REST)
+            if(!scopeCurrent(action.target,AnchorPoint.ADMIT_SCOPE))return false
+            if(listState.isScrollInProgress)return no(AnchorReason.LIST_SCROLLING)
+            if(!sameAnchorWindow(value.window,AnchorPoint.ADMIT_WINDOW))return false
+            val currentFrame=anchorFrame(value.row,AnchorPoint.ADMIT_FRAME)
+            if(currentFrame!=value.frame){
+                trace(AnchorPoint.ADMIT,AnchorReason.FRAME_CHANGED,frame=currentFrame,previous=value.frame);return false
+            }
+            return true
+        }
+        if(candidate==null)trace(AnchorPoint.ADMIT,AnchorReason.NO_CANDIDATE)
+        val valid=candidate?.takeIf(::admissible)
         val accepted=vm.restAction(action)
         val generation=acceptedRestAnchorGeneration(action,accepted,vm.state.rest,vm.state.account?.uid,vm.state.ownerGeneration,
             vm.state.draft?.get("captureId").contentOrNull())
-        if(valid!=null && generation!=null && scopeCurrent(action.target)) {
+        trace(AnchorPoint.ADMIT,if(accepted)AnchorReason.OK else AnchorReason.ACTION_REJECTED,accepted=accepted,newGeneration=generation!=null)
+        if(valid!=null && generation!=null && scopeCurrent(action.target,AnchorPoint.ARM_SCOPE)) {
             pendingAnchor.armed=ArmedRestAnchor(valid,generation)
             pinnedHeight=0;armedGeneration=generation
-        }
+            trace(AnchorPoint.ARM,AnchorReason.ARMED,frame=valid.frame,newGeneration=true)
+        }else trace(AnchorPoint.ARM,when {valid==null->AnchorReason.NO_CANDIDATE;generation==null->AnchorReason.NEW_GENERATION_MISSING;else->AnchorReason.AUTH_SCOPE})
         return accepted
     }
     LaunchedEffect(armedGeneration,active?.generation,pinnedHeight) {
-        val armed=pendingAnchor.armed?:return@LaunchedEffect
+        val armed=pendingAnchor.armed?:run{trace(AnchorPoint.EFFECT,AnchorReason.NO_ARM,pin=pinnedHeight);return@LaunchedEffect}
         val target=armed.candidate.target
-        fun exactScope():Boolean {
-            val current=vm.state.rest?:return false
-            return scopeCurrent(target) && sameRestAnchorTarget(target,current,vm.state.account?.uid,vm.state.ownerGeneration,
-                vm.state.draft?.get("captureId").contentOrNull()) && current.generation==armed.restGeneration &&
-                current.running && !current.notified && current.accumulated==0L && !vm.app.timer.sample(current).expired
+        fun exactScope(point:AnchorPoint):Boolean {
+            fun no(reason:AnchorReason):Boolean{trace(point,reason);return false}
+            val current=vm.state.rest?:return no(AnchorReason.REST_ABSENT)
+            if(!scopeCurrent(target,point))return false
+            if(!sameRestAnchorTarget(target,current,vm.state.account?.uid,vm.state.ownerGeneration,
+                    vm.state.draft?.get("captureId").contentOrNull()))return no(AnchorReason.REST_TARGET_CHANGED)
+            if(current.generation!=armed.restGeneration)return no(AnchorReason.REST_GENERATION_CHANGED)
+            if(!current.running)return no(AnchorReason.REST_PAUSED)
+            if(current.notified)return no(AnchorReason.REST_NOTIFIED)
+            if(current.accumulated!=0L)return no(AnchorReason.REST_ACCUMULATED)
+            if(vm.app.timer.sample(current).expired)return no(AnchorReason.REST_EXPIRED)
+            trace(point,AnchorReason.OK);return true
         }
-        if(active?.generation!=armed.restGeneration || !exactScope()){pendingAnchor.armed=null;return@LaunchedEffect}
-        if(pinnedHeight<=0)return@LaunchedEffect
+        if(active?.generation!=armed.restGeneration){
+            trace(AnchorPoint.EFFECT,AnchorReason.ACTIVE_GENERATION_CHANGED);pendingAnchor.armed=null;return@LaunchedEffect
+        }
+        if(!exactScope(AnchorPoint.EFFECT_SCOPE)){pendingAnchor.armed=null;return@LaunchedEffect}
+        if(pinnedHeight<=0){trace(AnchorPoint.EFFECT,AnchorReason.PIN_NOT_MEASURED,pin=pinnedHeight);return@LaunchedEffect}
         // Consume once before any suspension or movement. If the frame/layout
         // changes, user input wins, or the row detaches, simply skip; no retry
         // is armed by a tick, restore, pause, restart or window recreation.
         pendingAnchor.armed=null
-        withFrameNanos{}
-        if(!exactScope() || listState.isScrollInProgress || !sameAnchorWindow(armed.candidate.window))return@LaunchedEffect
-        val after=anchorFrame(armed.candidate.row)?:return@LaunchedEffect
-        val correction=restAnchorScroll(armed.candidate.frame,after,pinnedHeight,anchorMargin)?:return@LaunchedEffect
-        listState.scroll(MutatePriority.Default){
-            if(exactScope() && sameAnchorWindow(armed.candidate.window) && anchorFrame(armed.candidate.row)==after)
-                scrollBy(correction)
-        }
+        trace(AnchorPoint.EFFECT,AnchorReason.CONSUMED_HINT,pin=pinnedHeight)
+        try{withFrameNanos{}}catch(e:CancellationException){trace(AnchorPoint.AFTER_FRAME,AnchorReason.FRAME_CANCELLED);throw e}
+        trace(AnchorPoint.AFTER_FRAME,AnchorReason.FRAME_RESUMED)
+        if(!exactScope(AnchorPoint.AFTER_FRAME_SCOPE))return@LaunchedEffect
+        if(listState.isScrollInProgress){trace(AnchorPoint.AFTER_FRAME,AnchorReason.LIST_SCROLLING);return@LaunchedEffect}
+        if(!sameAnchorWindow(armed.candidate.window,AnchorPoint.AFTER_FRAME_WINDOW))return@LaunchedEffect
+        val after=anchorFrame(armed.candidate.row,AnchorPoint.AFTER_FRAME)?:return@LaunchedEffect
+        val reject:((AnchorReason)->Unit)?=if(anchorTraceSink!=null) {
+            {reason:AnchorReason->
+                trace(AnchorPoint.CORRECTION,reason,frame=after,previous=armed.candidate.frame,pin=pinnedHeight,margin=anchorMargin)
+            }
+        }else null
+        val correction=restAnchorScroll(armed.candidate.frame,after,pinnedHeight,anchorMargin,reject)?:return@LaunchedEffect
+        trace(AnchorPoint.CORRECTION,AnchorReason.OK,frame=after,previous=armed.candidate.frame,pin=pinnedHeight,margin=anchorMargin,requested=correction)
+        try{
+            listState.scroll(MutatePriority.Default){
+                if(exactScope(AnchorPoint.SCROLL_SCOPE) && sameAnchorWindow(armed.candidate.window,AnchorPoint.SCROLL_WINDOW)){
+                    val currentFrame=anchorFrame(armed.candidate.row,AnchorPoint.SCROLL_FRAME)
+                    if(currentFrame==after){
+                        val consumed=scrollBy(correction)
+                        trace(AnchorPoint.SCROLL,AnchorReason.SCROLL_CONSUMED,requested=correction,consumed=consumed)
+                    }else trace(AnchorPoint.SCROLL,AnchorReason.FRAME_CHANGED,frame=currentFrame,previous=after)
+                }
+            }
+        }catch(e:CancellationException){trace(AnchorPoint.SCROLL,AnchorReason.SCROLL_CANCELLED,requested=correction);throw e}
     }
     LaunchedEffect(active,lifecycle) {
         if(active!=null)lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED){
@@ -270,7 +371,7 @@ private fun unclippedRestBounds(position:RestAnchorPosition):RestAnchorRect?=pos
     }
     val activeTarget=active?.let{target(it.exercise,it.set)}
     Column(Modifier.fillMaxSize()) {
-        if(active!=null && activeTarget!=null)Box(Modifier.fillMaxWidth().onSizeChanged{pinnedHeight=it.height}) {
+        if(active!=null && activeTarget!=null)Box(Modifier.fillMaxWidth().onSizeChanged{pinnedHeight=it.height;trace(AnchorPoint.PIN_HEIGHT,AnchorReason.PIN_MEASURED,pin=it.height)}) {
             RestBanner(vm,active,reading,activeTarget,enabled=!s.busy,
                 onAdjust={prompt=RestPrompt(RestAction(activeTarget,active.fence(),RestOperation.RESTART),active.duration,false)},
                 onDefault={prompt=RestPrompt(null,s.restDefaultDuration,false)})

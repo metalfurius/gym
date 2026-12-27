@@ -3,6 +3,9 @@ package es.codeoverdose.gym
 import android.content.Context
 import android.net.ConnectivityManager
 import es.codeoverdose.gym.data.*
+import es.codeoverdose.gym.ui.RestAnchorTraceSink
+import es.codeoverdose.gym.ui.RestAnchorTraceEvent
+import es.codeoverdose.gym.ui.RestAnchorTraceSnapshot
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import java.net.HttpURLConnection
@@ -90,7 +93,24 @@ private class LocalTimerWire(private val context:Context):AuthTransport {
     }
 }
 
-class LocalTimerApplication:GymApplication() {
+class LocalTimerApplication:GymApplication(),RestAnchorTraceSink {
+    private var traceArmed=false
+    private val anchorTrace=ArrayList<RestAnchorTraceEvent>(32)
+    private var omittedAnchorEvents=0
+    @Synchronized override fun beginRestAnchorTrace(){
+        check(BuildConfig.LOCAL_TIMER_QA && packageName=="es.codeoverdose.gym.timerqa" && !traceArmed)
+        anchorTrace.clear();omittedAnchorEvents=0;traceArmed=true
+    }
+    @Synchronized override fun recordRestAnchorTrace(event:RestAnchorTraceEvent){
+        if(!traceArmed || anchorTrace.lastOrNull()==event)return
+        if(anchorTrace.size<32)anchorTrace.add(event)
+        else {anchorTrace[31]=event;omittedAnchorEvents++}
+    }
+    @Synchronized override fun endRestAnchorTrace():RestAnchorTraceSnapshot {
+        check(traceArmed)
+        traceArmed=false
+        return RestAnchorTraceSnapshot(anchorTrace.toList(),omittedAnchorEvents).also{anchorTrace.clear();omittedAnchorEvents=0}
+    }
     private val wire by lazy{LocalTimerWire(this)}
     override fun createAuth():AuthStore {
         check(BuildConfig.DEBUG && BuildConfig.LOCAL_TIMER_QA && BuildConfig.BUILD_TYPE=="timerLocalQa" && packageName=="es.codeoverdose.gym.timerqa" &&

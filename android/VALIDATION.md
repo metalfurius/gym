@@ -1392,3 +1392,53 @@ cerrado si faltan/están dañados (un exit nozero original no se altera).
 No cambia APK fuente,
 runner, dependencia, worker, reglas, cuentas, reloj, pruebas o gates
 ordinario/release/servicio. Nueva revisión requiere ambos gates exactos.
+
+### Anchor todavía sin corrección real: diagnóstico de la rama exacta
+
+Exact head `ec4686f15b833420d9eee0d8c995a66d7116225b`, tree
+`e0dcd978432a71292b127f9fee14d4b9a046cb13`, ordinario run52166092116
+job161310017735 artifact17998183270 ZIP29.075.580 SHA256
+`b761a9f79c707ce99068865d5bcfd9c7e17cef12fa604a1105c0f03655a1b395`,
+CRC OK, 13 suites, 76/76 únicas, 0 fail/error/skip, diez workflows
+ordinarios verdes. APK unsigned11.837.099 SHA256
+`c24da97c8889a5aacca3e63de2a27fdb1b0e46d6c86fdbd443898e416bbc63bf`.
+Local run52166092094 job161310017768 artifact17998921639 ZIP184.914 SHA256
+`fe00d14b81d841b060cd3acf7d3d76aaa1ee648228ba8cf921ef290b996f42bb`
+CRC OK. Nuevo receipt package gradleExit0, cuatro APKs válidos/CRC/hash,
+release coincide con ordinario, 298636ms; no determina causa anterior.
+Aislamiento/guardas/Auth demo/red local/fixture/lector peer/layout/teardown
+todos OK. Normal pre row[90,1673,990,1820] / list[0,210,1080,1857], 248ms
+estable, un DOWN/UP real manejado y default12 raw/VM, pin363ms (139 tras
+raw/VM); la nueva espera sin swipe falla con anchorAfterStart=null.
+Captura real del mismo entrenamiento: pin00:07 y medido00:05, campos
+de la serie visibles pero botón de descanso completamente fuera de viewport.
+No se ha aplicado la compensación observable; no se sabe todavía qué
+guard exacta la rechazó. No se puede afirmar detach del nodo.
+Normal restaurado con todas las guardas exactas. Compacto inicial
+list[0,80,320,616] estable232ms, primer arrastre real x160/y440→200
+804ms alcanza label[34,584,286,616] y padre[34,584,286,640] recortado por
+abajo; segundo corrector x160/y557→437 745ms, siguientes slots Activity
+CREATED/foreground no app/foco ausente, mismo owner/captura, ningún tap
+ni sample. No inferir causa del gesto de sistema ni modificar carriles
+en esta revisión. No se declara correcto el anchor, ni gate completo.
+
+Nuevo diagnóstico estrictamente pasivo: interfaz tipada opcional común,
+GymApplication ordinaria/release no la implementa ni registra nada.
+Solo la variante local aislada implementa recorder efímero en memoria,
+armado justo antes de la única pulsación física después de sus guardas
+de ownership/capture/fixture/list/action/focus. Max32 eventos de enums
+fijos, geometría numérica/booleanos, dedup consecutivo, primer31/último
++ conteo de omitidos. No IDs, labels, texto, token, objetos de ventana,
+excepción, DB, reloj, archivo de producto ni red. No timer/scroll/guard
+modificado: se registran ramas de la misma evaluación, ventana/epoch/
+foco/IME, scopes/generación nueva booleano, layout row/list no recortado,
+viewportSize/índice/offset, arm/altura pin/entrada/consumo/frame, rechazo
+puro/corrección calculada, cancelación/invalidación y retorno de scrollBy.
+Misma lectura monotónica original; ninguna lectura extra al reloj ni
+gesto/layout forzado. Se conserva el último árbol de app ya observado
+al no resolver control, no raw UI ni consulta adicional, con forma segura
+de contexto/rectángulos. El report existente recibe trace de esta única
+acción (o vacío si no llegó al callback) y se desarma en finally, preserva
+fallo original. Si el caso local fuera verde se exige trace no vacío.
+No nuevas cuentas reales; mismos deadlines, gestos, pruebas, 4dp/48dp,
+muestras y fases, ordinario/local pendientes de revisión y ejecución.

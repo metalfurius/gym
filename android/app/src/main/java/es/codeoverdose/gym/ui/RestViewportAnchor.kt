@@ -29,21 +29,30 @@ internal fun acceptedRestAnchorGeneration(action:RestAction,accepted:Boolean,res
 /** Minimal positive physical-pixel compensation only when the newly inserted
  * pin is proven to be the reason the previously fully visible row now clips
  * below the same list. Never seek a row or scroll an already visible one. */
-internal fun restAnchorScroll(before:RestAnchorFrame,after:RestAnchorFrame,pinHeight:Int,marginPx:Int):Float? {
-    if(pinHeight<=0 || marginPx<=0 || before.index!=after.index || before.offset!=after.offset ||
-        before.index<0 || before.offset<0 || !before.row.inside(before.list) || !after.row.valid() || !after.list.valid())return null
+internal fun restAnchorScroll(before:RestAnchorFrame,after:RestAnchorFrame,pinHeight:Int,marginPx:Int,
+    reject:((RestAnchorTraceReason)->Unit)?=null):Float? {
+    fun none(reason:RestAnchorTraceReason):Float? { reject?.invoke(reason);return null }
+    if(pinHeight<=0 || marginPx<=0)return none(RestAnchorTraceReason.INVALID_PIN_MARGIN)
+    if(before.index!=after.index || before.offset!=after.offset)return none(RestAnchorTraceReason.LIST_POSITION_CHANGED)
+    if(before.index<0 || before.offset<0 || !before.row.inside(before.list))return none(RestAnchorTraceReason.INVALID_BEFORE)
+    if(!after.row.valid() || !after.list.valid())return none(RestAnchorTraceReason.INVALID_AFTER)
     fun close(a:Float,b:Float)=abs(a-b)<=1f
     val displacement=after.list.top-before.list.top
-    if(!close(before.list.left,after.list.left) || !close(before.list.right,after.list.right) || !close(before.list.bottom,after.list.bottom) ||
-        !close(displacement,pinHeight.toFloat()) || !close(before.list.height-after.list.height,pinHeight.toFloat()) ||
-        !close(before.row.left,after.row.left) || !close(before.row.right,after.row.right) ||
-        after.row.left<after.list.left || after.row.right>after.list.right || after.row.top<after.list.top)return null
+    if(!close(before.list.left,after.list.left) || !close(before.list.right,after.list.right) || !close(before.list.bottom,after.list.bottom))
+        return none(RestAnchorTraceReason.LIST_WIDTH_BOTTOM_CHANGED)
+    if(!close(displacement,pinHeight.toFloat()) || !close(before.list.height-after.list.height,pinHeight.toFloat()))
+        return none(RestAnchorTraceReason.PIN_DISPLACEMENT_CHANGED)
+    if(!close(before.row.left,after.row.left) || !close(before.row.right,after.row.right))
+        return none(RestAnchorTraceReason.ROW_WIDTH_CHANGED)
+    if(after.row.left<after.list.left || after.row.right>after.list.right || after.row.top<after.list.top)
+        return none(RestAnchorTraceReason.ROW_OUTSIDE)
     val rowDisplacement=after.row.top-before.row.top
-    if(!close(rowDisplacement,displacement) || after.row.bottom<=after.list.bottom ||
-        after.row.height>after.list.height-2*marginPx)return null
+    if(!close(rowDisplacement,displacement))return none(RestAnchorTraceReason.ROW_DISPLACEMENT_CHANGED)
+    if(after.row.bottom<=after.list.bottom)return none(RestAnchorTraceReason.ALREADY_VISIBLE)
+    if(after.row.height>after.list.height-2*marginPx)return none(RestAnchorTraceReason.ROW_TOO_TALL)
     val requested=ceil(after.row.bottom-after.list.bottom+marginPx).toFloat()
     val growth=maxOf(0f,after.row.height-before.row.height)
     if(requested<=0f || requested>rowDisplacement+growth+marginPx+1f ||
-        after.row.top-requested<after.list.top+marginPx-1f)return null
+        after.row.top-requested<after.list.top+marginPx-1f)return none(RestAnchorTraceReason.UNSAFE_CORRECTION)
     return requested
 }

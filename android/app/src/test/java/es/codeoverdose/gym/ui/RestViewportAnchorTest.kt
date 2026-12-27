@@ -23,14 +23,18 @@ class RestViewportAnchorTest {
     @Test fun `already visible interior row never moves when the pin appears`() {
         val interiorBefore=before.copy(row=RestAnchorRect(34f,201f,286f,312f))
         val interiorAfter=after.copy(row=RestAnchorRect(34f,329f,286f,440f))
-        assertNull(restAnchorScroll(interiorBefore,interiorAfter,128,4))
+        var reason:RestAnchorTraceReason?=null
+        assertNull(restAnchorScroll(interiorBefore,interiorAfter,128,4){reason=it})
+        assertEquals(RestAnchorTraceReason.ALREADY_VISIBLE,reason)
         val normal=RestAnchorFrame(RestAnchorRect(90f,900f,990f,1047f),RestAnchorRect(0f,100f,1080f,1856f),1,220)
         val normalAfter=normal.copy(row=normal.row.copy(top=1060f,bottom=1207f),list=normal.list.copy(top=260f))
         assertNull(restAnchorScroll(normal,normalAfter,160,11))
     }
     @Test fun `no correction for initially clipped or unrelated movement configuration or user scroll`() {
         assertNull(restAnchorScroll(before.copy(row=before.row.copy(bottom=640f)),after,128,4))
-        assertNull(restAnchorScroll(before,after.copy(index=4),128,4))
+        var reason:RestAnchorTraceReason?=null
+        assertNull(restAnchorScroll(before,after.copy(index=4),128,4){reason=it})
+        assertEquals(RestAnchorTraceReason.LIST_POSITION_CHANGED,reason)
         assertNull(restAnchorScroll(before,after.copy(offset=125),128,4))
         assertNull(restAnchorScroll(before,after.copy(list=after.list.copy(right=319f-4)),128,4))
         assertNull(restAnchorScroll(before,after.copy(list=after.list.copy(bottom=590f)),128,4))
