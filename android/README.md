@@ -1,7 +1,7 @@
 # Gym Android
 
 Cliente Kotlin/Jetpack Compose, `es.codeoverdose.gym`, Android 8 o posterior
-(API 26), compilación y destino API 35. Versión `0.1.2-pilot`, código 3.
+(API 26), compilación y destino API 35. Candidato `0.1.4-pilot`, código 5 (pendiente de gates y firma).
 Comparte las cuentas Firebase y los contratos existentes con web/PC/PWA. La web
 sigue siendo un cliente permanente. El alcance aprobado está en
 [objetivo 8](../docs/roadmap/08-android-native.md).
@@ -65,7 +65,7 @@ incluye nombres de fase; las credenciales quedan en el mecanismo privado.
 Este recorrido no se presenta como una prueba del APK instalado.
 
 El recorrido de APK instalado se activa manualmente desde **Browser Gates**,
-en la rama `codex/android-native-crono`, con `android_native_qa=true` y
+en la rama `codex/android-native-rest-flow`, con `android_native_qa=true` y
 `real_firebase_qa=false`, `real_editor_qa=false`. Este modo explícito ejecuta
 solo el recorrido nativo: los ocho fixtures de navegador no se duplican y
 figuran como no aplicables, no como aprobados. Las ejecuciones normales de PR
@@ -73,7 +73,7 @@ y push siguen exigiendo los ocho, igual que el manual predeterminado, otra
 rama o una combinación con otra opción QA. El gate nativo conserva su rama y
 autorización exactas. Usa un
 emulador API 36 acelerado, crea su propia cuenta sintética, instala la 0.1 del
-artefacto histórico verificado y actualiza a 0.1.3. Ambos APK se firman con una
+artefacto histórico verificado y actualiza al candidato 0.1.4. Ambos APK se firman con una
 clave efímera del runner; la firma personal no se envía a GitHub. Comprueba
 borrador/cola/autenticación conservados, alarma offline desde proceso frío,
 dos descansos consecutivos y sincronización/edición con el cliente web real.
@@ -105,7 +105,7 @@ se restauran y verifican; fallar la restauración detiene el recorrido.
 
 La [evidencia fijada del piloto 0.1.1](evidence/2026-12-27-pilot-reliability.md)
 no acepta automáticamente un candidato posterior. Las comprobaciones del
-nuevo SHA deben incluir la suite y los cinco recorridos instalados completos.
+nuevo SHA deben incluir la suite y los siete recorridos lógicos instalados completos (ocho invocaciones).
 La firma personal sigue siendo un paso separado, con la misma identidad
 existente; no se sustituye su clave para resolver un bloqueo de acceso.
 
@@ -187,3 +187,47 @@ la sesión original y antes de su round-trip web; confirma, pausa, reanuda y
 cancela el descanso y descarta solo ese nuevo borrador. La prueba ordinaria
 EN/claro todavía es obligatoria. El APK 0.1.3-pilot (código 4) solo podrá
 distribuirse con firma personal verificada y las pruebas pertinentes.
+
+### Descanso normal: contador visible y predeterminado
+
+En Crono el descanso es una acción explícita de cada serie, no se inicia al
+escribir. Ajustes permite fijar una duración predeterminada de 1 a 86400
+segundos por cuenta **en este dispositivo**, con migración única desde el
+último valor histórico válido (`rest.duration`). Si todavía no existe,
+el primer descanso pide configurarlo y abre el temporizador. El nuevo
+`rest.default.duration` usa la tabla local de settings existente, sin cambio
+de esquema o sincronización cloud. Un toque en otra serie usa el predeterminado:
+conservar lo medido en la anterior, reiniciar la nueva. Repetir el toque de
+la serie activa pausa o reanuda; si ya cumplió el tiempo, finaliza. Opciones
+permite reiniciar/ajustar solo ese descanso o cancelarlo, y cambiar el
+predeterminado para los siguientes, nunca alterar el objetivo activo
+implícitamente. Un toque duplicado/desfasado no cambia una generación nueva.
+
+El contador permanece en un espacio reservado fuera de la lista de
+entrenamiento: no cubre campos ni obliga a volver arriba. Muestra segundos
+restantes por techo y medidos por suelo desde una lectura monotónica común a
+la serie activa y el arco; tras cero sigue el descanso medido hasta finalizar o
+iniciar otra serie. No hay escritura por tick. Tras desbloquear/reabrir, el
+mismo descanso válido sigue avanzando: la lectura se suspende fuera de
+RESUMED y se actualiza inmediatamente al volver. Si la vuelta normal ocurre
+hasta cinco segundos pasado el plazo de una generación programada del mismo
+arranque, se recupera por su mismo camino de aviso y el receptor posterior no
+lo duplica. El bit de programación persistido no prueba que Android conserve
+la alarma; una vuelta más tardía, reinicio/actualización o un estado no
+programado vencido se consume sin repetir un aviso obsoleto. El receptor
+normal puede llegar tarde si Android no concede alarmas exactas. El reloj de pared solo interviene en recuperación tras cambio
+de arranque. No cambia el contrato de alarma exacta ni sus permisos.
+
+Eliminar una serie no activa no detiene el reloj; solo una eliminación
+válida de la propia serie cancela su alarma. Guardar un entrenamiento valida
+y encola su última intención con las medidas reales en una única transacción
+local; un fallo de validación, cola, borrador o cierre del timer no consume
+el descanso. Se conserva el ID y la cola original, y las acciones Android
+solo ocurren tras el commit correspondiente. No se modifica web/PWA, su
+modelo de contador ni el backend.
+
+El gate nuevo se ejecuta en la misma cuenta sintética de las fases anteriores:
+320 dp/150 %, tres series distintas, segundos reales observados, pausa,
+vuelta a la app, alerta, duración predeterminada/override, texto ancho,
+persistencia y guardado, comparación web y eliminación exacta de la sesión
+adicional. La aceptación del Pixel físico y firma personal siguen independientes.

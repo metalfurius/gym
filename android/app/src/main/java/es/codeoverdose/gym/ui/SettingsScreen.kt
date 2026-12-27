@@ -24,6 +24,7 @@ import java.time.format.DateTimeFormatter
     var target by remember(weekly.current.target){mutableIntStateOf(weekly.current.target)}
     var notifications by remember{mutableStateOf(vm.app.timer.notificationsAllowed())};var exact by remember{mutableStateOf(vm.app.timer.exactAllowed())}
     var logout by remember{mutableStateOf(false)}
+    var editRestDefault by remember(s.account?.uid,s.ownerGeneration){mutableStateOf(false)}
     LaunchedEffect(Unit){while(true){notifications=vm.app.timer.notificationsAllowed();exact=vm.app.timer.exactAllowed();delay(1000)}}
     LazyColumn(contentPadding=PaddingValues(20.dp),verticalArrangement=Arrangement.spacedBy(18.dp)) {
         item{SectionTitle(l("A tu manera","Make it yours"),s.account?.email)}
@@ -38,6 +39,12 @@ import java.time.format.DateTimeFormatter
             Row(verticalAlignment=Alignment.CenterVertically){OutlinedButton(onClick={target--},enabled=target>1){Text("−")};Text("$target",fontSize=28.sp,modifier=Modifier.padding(horizontal=24.dp));OutlinedButton(onClick={target++},enabled=target<7){Text("+")}}
             Button(onClick={vm.target(target)},enabled=!s.busy){Text(l("Guardar objetivo","Save target"))}
             Text(l("Se sincroniza con la web y conserva los resultados históricos.","Syncs to the web and preserves historical outcomes."),fontSize=12.sp,color=MaterialTheme.colorScheme.onSurfaceVariant)
+        }}
+        item{Panel{
+            Text(l("Descanso predeterminado","Default rest"),fontWeight=FontWeight.Bold)
+            Text(s.restDefaultDuration?.let{elapsedText(it)} ?: l("Sin configurar","Not configured"),style=cronoDigits(28))
+            Text(l("Para esta cuenta en este dispositivo. Se usa al iniciar cada descanso; no cambia el que esté en curso.","For this account on this device. Used when starting each rest; does not change an active rest."),fontSize=12.sp,color=MaterialTheme.colorScheme.onSurfaceVariant)
+            OutlinedButton(onClick={editRestDefault=true},enabled=!s.busy && s.ownerGeneration!=null,modifier=Modifier.fillMaxWidth().heightIn(min=48.dp)){Text(l("Editar predeterminado","Edit default"))}
         }}
         item{Panel{
             Text(l("Avisos de descanso","Rest alerts"),fontWeight=FontWeight.Bold)
@@ -68,5 +75,12 @@ import java.time.format.DateTimeFormatter
         item{Text("Gym Android · ${BuildConfig.VERSION_NAME}",fontSize=12.sp,color=MaterialTheme.colorScheme.onSurfaceVariant)}
         item{OutlinedButton(onClick={logout=true},modifier=Modifier.fillMaxWidth()){Text(l("Cerrar sesión","Sign out"))}}
     }
+    if(editRestDefault)RestDurationDialog(l,RestDurationMode.DEFAULT,s.restDefaultDuration,requestNotifications,requestExact,notifications,exact,
+        onDismiss={editRestDefault=false},onConfirm={duration->
+            val owner=s.account?.uid;val generation=s.ownerGeneration
+            val changed=owner!=null && generation!=null && vm.restDefault(owner,generation,duration)
+            if(changed)editRestDefault=false
+            changed
+        })
     if(logout)AlertDialog(onDismissRequest={logout=false},title={Text(l("¿Cerrar sesión?","Sign out?"))},text={Text(l("El borrador activo y el descanso se cierran. Los envíos pendientes se conservan para esta cuenta y no se envían bajo otra.","The active draft and rest are cleared. Pending submissions remain owned by this account and cannot be sent under another account."))},confirmButton={TextButton(onClick={vm.logout();logout=false}){Text(l("Cerrar sesión","Sign out"))}},dismissButton={TextButton(onClick={logout=false}){Text(l("Cancelar","Cancel"))}})
 }

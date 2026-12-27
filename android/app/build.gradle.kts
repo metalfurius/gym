@@ -15,8 +15,8 @@ android {
         applicationId = "es.codeoverdose.gym"
         minSdk = 26
         targetSdk = 35
-        versionCode = 4
-        versionName = "0.1.3-pilot"
+        versionCode = 5
+        versionName = "0.1.4-pilot"
         buildConfigField("String", "FIREBASE_PROJECT", "\"${webValue("projectId")}\"")
         buildConfigField("String", "FIREBASE_API_KEY", "\"${webValue("apiKey")}\"")
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"

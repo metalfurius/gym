@@ -7,7 +7,7 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import es.codeoverdose.gym.data.*
 import es.codeoverdose.gym.domain.*
-import es.codeoverdose.gym.timer.RestState
+import es.codeoverdose.gym.timer.*
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.serialization.json.*
@@ -17,6 +17,7 @@ import java.util.Locale
 data class GymState(val account: Account?=null,val routines: List<WireDocument> = emptyList(),val sessions: List<WireDocument> = emptyList(),
     val confirmed: List<WireDocument> = emptyList(),val preferences: JsonObject=obj(),val draft: JsonObject?=null,
     val pending: List<PendingOperation> = emptyList(),val complete: Boolean=false,val observed: Long=0,val rest: RestState?=null,
+    val ownerGeneration:Long?=null,val restDefaultDuration:Long?=null,
     val busy: Boolean=false,val syncing: Boolean=false,val message: String?=null,val language: String="es",val dark: Boolean=true)
 data class PreparedExport(val name:String,val data:String,val scope:OwnerScope,val dataGeneration:Long)
 
@@ -47,7 +48,7 @@ class GymViewModel(application: Application) : AndroidViewModel(application) {
             val loaded=withContext(Dispatchers.IO) {
                 scope.check()
                 val snapshot=app.database.snapshot(scope.uid,"sessions")
-                GymState(account=account,routines=app.repository.routines(scope.uid),sessions=app.repository.sessions(scope.uid),
+                GymState(account=account,ownerGeneration=scope.generation,restDefaultDuration=app.timer.defaultDuration(scope),routines=app.repository.routines(scope.uid),sessions=app.repository.sessions(scope.uid),
                     confirmed=app.repository.sessions(scope.uid,false),preferences=app.repository.preferences(scope.uid),draft=app.database.draft(scope.uid),
                     pending=app.database.pending(scope.uid),complete=snapshot.complete,observed=snapshot.observedAt,rest=app.timer.state()?.takeIf { it.owner==scope.uid })
             }
@@ -100,11 +101,10 @@ class GymViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
     fun logout() {
-        val uid=app.auth.account?.uid ?: return
+        val scope=runCatching{app.auth.scope()}.getOrNull() ?: return
         try {
         preparedExport=null;preparedGeneration=null
-        syncJob?.cancel(); app.timer.cancel(uid)
-        app.database.saveDraft(uid,null);app.auth.logout();++readVersion
+        syncJob?.cancel();check(app.timer.discard(scope,null,logout=true));++readVersion
         routineImportPreview=null;editors.clear();editors.owner=null;state=GymState(language=state.language,dark=state.dark)
         } catch(failure:Exception) { message(copy("No se pudo cerrar la sesión. Inténtalo de nuevo.","Could not sign out. Please try again.")) }
     }
@@ -128,9 +128,12 @@ class GymViewModel(application: Application) : AndroidViewModel(application) {
     fun addSet(exercise: Int) = draftChange { Capture.editExercise(it,exercise) { ex ->
         val sets=ex.getValue("sets").jsonArray;require(sets.size<20);ex.with("sets" to JsonArray(sets+Capture.blankSet()))
     } }
-    fun removeSet(exercise: Int,index: Int) {
-        app.timer.cancel(app.auth.account?.uid)
-        draftChange { Capture.editExercise(it,exercise) { ex -> val sets=ex.getValue("sets").jsonArray;require(sets.size>1);ex.with("sets" to JsonArray(sets.filterIndexed { i,_ -> i!=index })) } }
+    fun removeSet(target:RestTarget) {
+        if(state.busy)return
+        runCatching {
+            val scope=scopeFor(target) ?: return
+            if(app.timer.removeLast(scope,target.capture,target.exercise,target.set))publishRestMutation(scope)
+        }.onFailure{message(it.message)}
     }
     fun previous(exercise: Int) {
         val draft=state.draft ?: return; val ex=draft.getValue("exercises").jsonArray[exercise].jsonObject
@@ -145,20 +148,23 @@ class GymViewModel(application: Application) : AndroidViewModel(application) {
             };target.with("sets" to JsonArray(rows))
         } }
     }
-    fun discardDraft() {
-        if(state.busy)return
-        val scope=app.auth.scope()
-        require(app.database.draft(scope.uid)?.get("submitted")?.jsonPrimitive?.booleanOrNull!=true) { "El guardado pendiente debe verificarse antes de descartar" }
-        app.timer.cancel(scope.uid);app.auth.withScope(scope) { app.database.saveDraft(scope.uid,null) };reload()
+    fun discardDraft():Boolean {
+        if(state.busy)return false
+        val scope=app.auth.scope();val capture=state.draft?.get("captureId").contentOrNull()
+        if(state.account?.uid!=scope.uid || state.ownerGeneration!=scope.generation)return false
+        return runCatching {
+            app.timer.discard(scope,capture).also{if(it)publishRestMutation(scope)}
+        }.onFailure{message(it.message)}.getOrDefault(false)
     }
-    fun saveCapture(after: () -> Unit) = task({ scope ->
-        app.timer.cancel(scope.uid)
-        val draft=app.database.draft(scope.uid) ?: error("No hay entrenamiento activo")
-        require(draft["submitted"]?.jsonPrimitive?.booleanOrNull!=true) { "El guardado anterior sigue pendiente. Conserva su identidad y sincroniza." }
-        val fields=Capture.session(draft,fallbackBodyweight=app.database.setting(scope.uid,"bodyweight").toDoubleOrNull())
-        app.repository.queueSession(scope,draft.getValue("captureId").jsonPrimitive.content,fields,draft)
-        fields["pesoUsuario"].scalar()?.let { value -> runCatching { app.auth.withScope(scope) { app.database.setting(scope.uid,"bodyweight",value,true) } } }
-    },after)
+    fun saveCapture(after: () -> Unit) {
+        val capture=state.draft?.get("captureId").contentOrNull() ?: return
+        val owner=state.account?.uid ?: return;val generation=state.ownerGeneration ?: return
+        task({ scope ->
+            require(scope.uid==owner && scope.generation==generation)
+            val fields=app.repository.queueCapture(scope,capture,app.timer)
+            fields["pesoUsuario"].scalar()?.let { value -> runCatching { app.auth.withScope(scope) { app.database.setting(scope.uid,"bodyweight",value,true) } } }
+        },after)
+    }
     fun quick(label: String,notes: String,date: Instant,after: () -> Unit) = task({ scope ->
         val id=newId();app.repository.queueSession(scope,id,Capture.quick(scope.uid,label,notes,date,id))
     },after)
@@ -169,16 +175,37 @@ class GymViewModel(application: Application) : AndroidViewModel(application) {
     fun target(value: Int) = task({ app.repository.changeTarget(it,value) })
     fun retry() = task({ app.repository.retry(it) })
     fun discardOperation(id: String) = task({ app.repository.dismissConflict(it,id) })
-    fun rest(exercise: Int,set: Int,duration: Long) {
-        if(state.busy)return
-        try { val scope=app.auth.scope();val capture=state.draft?.get("captureId").contentOrNull() ?: return
-            app.timer.start(scope,capture,exercise,set,duration);reload()
-        } catch (failure: Exception) { message(failure.message) }
+    private fun scopeFor(target:RestTarget):OwnerScope?=runCatching{app.auth.scope()}.getOrNull()?.takeIf {
+        it.uid==target.owner && it.generation==target.ownerGeneration
     }
-    private fun timerAction(action:()->Unit){if(!state.busy)runCatching{action();reload()}.onFailure{message(it.message)}}
-    fun pauseRest()=timerAction{app.timer.pause(app.auth.scope())}
-    fun resumeRest()=timerAction{app.timer.resume(app.auth.scope())}
-    fun cancelRest()=timerAction{app.timer.cancel(app.auth.account?.uid)}
+    /** Publish the local timer/draft immediately, not after a full history
+     * reload, so the new normal-flow counter starts as soon as the tap commits.
+     * A previous asynchronous read cannot replace this newer state. */
+    private fun publishRestMutation(scope:OwnerScope) {
+        if(!app.auth.isCurrent(scope.uid,scope.generation))return
+        ++readVersion
+        val draft=app.database.draft(scope.uid)
+        val rest=app.timer.state()?.takeIf{it.owner==scope.uid && it.capture==draft?.get("captureId").contentOrNull()}
+        val default=app.timer.defaultDuration(scope)
+        if(app.auth.isCurrent(scope.uid,scope.generation))state=state.copy(draft=draft,rest=rest,restDefaultDuration=default)
+        reload()
+    }
+    fun restAction(action:RestAction):Boolean {
+        if(state.busy)return false
+        val scope=scopeFor(action.target) ?: return false
+        return runCatching {
+            app.timer.apply(scope,action).also{if(it)publishRestMutation(scope) else reload()}
+        }.onFailure{message(it.message)}.getOrDefault(false)
+    }
+    fun restDefault(owner:String,generation:Long,duration:Long):Boolean {
+        if(state.busy)return false
+        val scope=runCatching{app.auth.scope()}.getOrNull()?.takeIf{it.uid==owner && it.generation==generation} ?: return false
+        return runCatching {
+            app.timer.setDefault(scope,duration)
+            if(app.auth.isCurrent(scope.uid,scope.generation)){++readVersion;state=state.copy(restDefaultDuration=duration);reload()}
+            true
+        }.onFailure{message(it.message)}.getOrDefault(false)
+    }
     fun exportRoutines():String {
         val scope=app.auth.scope()
         return app.auth.withScope(scope) {

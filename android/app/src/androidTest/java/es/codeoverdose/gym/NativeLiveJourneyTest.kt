@@ -44,6 +44,124 @@ class NativeLiveJourneyTest {
     private fun waitFor(timeout:Long=45000,condition:()->Boolean){val end=SystemClock.elapsedRealtime()+timeout;while(!condition()){check(SystemClock.elapsedRealtime()<end){"Native live QA timed out"};SystemClock.sleep(250)}}
     private fun tap(text:String){compose.onNodeWithText(text).performClick()}
     private fun scrollTo(text:String){compose.onNode(hasScrollToIndexAction()).performScrollToNode(hasText(text))}
+    /** Select the actual Activity-owned root of the target, not an arbitrary
+     * global root. Text-field handles/popups may have separate semantics
+     * roots. They are checked conservatively in real screen coordinates. */
+    private fun activityTouchBounds(node:SemanticsNodeInteraction,viewport:Boolean=true,minSize:Boolean=true):androidx.compose.ui.geometry.Rect {
+        node.assertIsDisplayed().assertIsEnabled()
+        val target=node.fetchSemanticsNode()
+        val b=target.boundsInRoot
+        val root=target.root as? ViewRootForTest ?: error("Target has no Android ViewRootForTest")
+        val roots=compose.onAllNodes(isRoot()).fetchSemanticsNodes()
+        val activityRoot=roots.single{it.root===root}
+        fun contained(bounds:androidx.compose.ui.geometry.Rect,within:androidx.compose.ui.geometry.Rect)=
+            bounds.width>0 && bounds.height>0 && bounds.left>=within.left && bounds.top>=within.top && bounds.right<=within.right && bounds.bottom<=within.bottom
+        check(contained(b,activityRoot.boundsInRoot)){"Control outside Activity root: $b / ${activityRoot.boundsInRoot}"}
+        if(minSize)check(b.width/compose.density.density>=48f && b.height/compose.density.density>=48f){"Control below 48dp: $b"}
+        if(viewport) {
+            val list=compose.onAllNodes(hasScrollToIndexAction()).fetchSemanticsNodes().single{it.root===root}
+            check(contained(b,list.boundsInRoot)){"Control outside own list: $b / ${list.boundsInRoot}"}
+        }
+        val dismiss=compose.onAllNodes(SemanticsMatcher.keyIsDefined(SemanticsActions.Dismiss)).fetchSemanticsNodes()
+        compose.runOnUiThread {
+            val activity=compose.activity
+            val view=root.view
+            fun visible(v:android.view.View)=v.isAttachedToWindow && v.isShown && v.windowVisibility==android.view.View.VISIBLE
+            fun screen(local:androidx.compose.ui.geometry.Rect,v:android.view.View):androidx.compose.ui.geometry.Rect {
+                check(visible(v) && v.width>0 && v.height>0){"Unknown shown-root geometry: ${v.javaClass.name}"}
+                val xy=IntArray(2){Int.MIN_VALUE};v.getLocationOnScreen(xy)
+                check(xy.none{it==Int.MIN_VALUE}){"Unknown shown-root origin: ${v.javaClass.name}"}
+                return androidx.compose.ui.geometry.Rect(local.left+xy[0],local.top+xy[1],local.right+xy[0],local.bottom+xy[1])
+            }
+            fun viewBounds(v:android.view.View)=screen(androidx.compose.ui.geometry.Rect(0f,0f,v.width.toFloat(),v.height.toFloat()),v)
+            check(visible(view) && view.parent!=null && view.rootView===activity.window.decorView.rootView && root.isLifecycleInResumedState)
+            check(activity.hasWindowFocus() && activity.lifecycle.currentState==androidx.lifecycle.Lifecycle.State.RESUMED){"Activity not focused/resumed"}
+            val targetScreen=screen(b,view)
+            check(contained(targetScreen,viewBounds(view))){"Target outside actual root view: $targetScreen"}
+            for(other in roots.filter{it.root!==root}) {
+                val foreign=other.root as? ViewRootForTest ?: error("Unknown other root; cannot prove touch coverage")
+                val otherView=foreign.view
+                val active=visible(otherView)
+                // Full actual shown view rectangle is conservative even if
+                // part of the other window is clipped by the display.
+                val composeBounds=if(active)viewBounds(otherView) else null
+                val foreignWindow=otherView.rootView
+                val actual=if(active && foreignWindow!==activity.window.decorView.rootView) {
+                    val windowBounds=viewBounds(foreignWindow)
+                    check(contained(requireNotNull(composeBounds),windowBounds)){"Foreign Compose root outside its actual window"}
+                    windowBounds
+                } else composeBounds
+                println("Activity touch extra root view=${otherView.javaClass.name} windowRoot=${otherView.rootView.javaClass.name} parent=${otherView.parent?.javaClass?.name} attached=${otherView.isAttachedToWindow} shown=${otherView.isShown} focus=${otherView.hasWindowFocus()} windowCoverage=$actual composeBounds=$composeBounds semanticBounds=${other.boundsInRoot} target=$targetScreen")
+                check(actual==null || !actual.contains(targetScreen.center)){"Other actual root intercepts Activity touch: $actual / $targetScreen"}
+            }
+            for(overlay in dismiss) {
+                val overlayRoot=overlay.root as? ViewRootForTest ?: error("Unknown Dismiss root")
+                if(visible(overlayRoot.view)) {
+                    val actual=screen(overlay.boundsInRoot,overlayRoot.view)
+                    check(!actual.contains(targetScreen.center)){"Dismiss overlay intercepts Activity touch: $actual"}
+                }
+            }
+            if(model().editors.screen.value=="session") {
+                val owner=app.auth.account?.uid ?: error("Missing synthetic owner")
+                val capture=model().state.draft?.get("captureId").contentOrNull() ?: error("Missing active capture")
+                check(model().state.account?.uid==owner && app.database.draft(owner)?.get("captureId")==str(capture))
+            }
+        }
+        val final=node.fetchSemanticsNode()
+        check(final.root===root && final.boundsInRoot==b){"Target root/geometry changed before its single touch"}
+        return b
+    }
+    private fun actualTouch(node:SemanticsNodeInteraction,viewport:Boolean=true,minSize:Boolean=true):androidx.compose.ui.geometry.Rect {
+        if(viewport)node.performScrollTo()
+        val b=activityTouchBounds(node,viewport,minSize)
+        node.performTouchInput{click(center)};compose.waitForIdle()
+        return b
+    }
+    private fun chooseRestMenu(text:String){
+        actualTouch(compose.onNodeWithContentDescription(if(model().state.language=="es")"Opciones de descanso" else "Rest options"),viewport=false)
+        val item=compose.onNodeWithText(text).assertIsDisplayed().assertIsEnabled()
+        val node=item.fetchSemanticsNode();val bounds=node.boundsInRoot
+        val root=compose.onAllNodes(isRoot()).fetchSemanticsNodes().single{it.root===node.root}
+        val popup=(node.root as ViewRootForTest).view
+        check(popup.isAttachedToWindow && popup.isShown && popup.rootView!==compose.activity.window.decorView.rootView)
+        check(bounds.width/compose.density.density>=48f && bounds.height/compose.density.density>=48f &&
+            bounds.left>=root.boundsInRoot.left && bounds.top>=root.boundsInRoot.top && bounds.right<=root.boundsInRoot.right && bounds.bottom<=root.boundsInRoot.bottom)
+        compose.runOnIdle{check(popup.hasWindowFocus()){"Rest options popup is not focused"}}
+        item.performTouchInput{click(center)};compose.waitForIdle()
+    }
+    private data class DurationReceipt(val field:androidx.compose.ui.geometry.Rect,val confirm:androidx.compose.ui.geometry.Rect)
+    private fun setRestDialog(seconds:Long,confirmText:String,english:Boolean=false,beforeConfirm:()->Unit={}):DurationReceipt {
+        val matcher=SemanticsMatcher.keyIsDefined(SemanticsProperties.IsDialog)
+        val dialog=compose.onNode(matcher).fetchSemanticsNode();val view=(dialog.root as ViewRootForTest).view
+        val field=compose.onNode(hasSetTextAction() and hasText(if(english)"Duration, seconds" else "Duración, segundos")).assertIsDisplayed().assertIsEnabled()
+        fun contained(b:androidx.compose.ui.geometry.Rect,root:androidx.compose.ui.geometry.Rect)=b.width>0 && b.height>0 &&
+            b.left>=root.left && b.top>=root.top && b.right<=root.right && b.bottom<=root.bottom
+        val fb=field.fetchSemanticsNode().boundsInRoot
+        check(field.fetchSemanticsNode().root===dialog.root && contained(fb,dialog.boundsInRoot) && fb.width/compose.density.density>=48f && fb.height/compose.density.density>=48f)
+        compose.runOnIdle{check(view.hasWindowFocus())}
+        field.performTouchInput{click(center)};field.assertIsFocused().performTextReplacement(seconds.toString())
+        field.assert(SemanticsMatcher.expectValue(SemanticsProperties.EditableText,AnnotatedString(seconds.toString())))
+        compose.runOnIdle{view.context.getSystemService(android.view.inputmethod.InputMethodManager::class.java).hideSoftInputFromWindow(view.windowToken,0)}
+        compose.waitUntil(5000){compose.runOnUiThread{androidx.core.view.ViewCompat.getRootWindowInsets(view)?.isVisible(androidx.core.view.WindowInsetsCompat.Type.ime())==false}}
+        val latest=compose.onNode(matcher).fetchSemanticsNode()
+        val confirm=compose.onNodeWithText(confirmText).assertIsDisplayed().assertIsEnabled()
+        val cb=confirm.fetchSemanticsNode().boundsInRoot
+        check(latest.root===dialog.root && confirm.fetchSemanticsNode().root===dialog.root && contained(cb,latest.boundsInRoot) &&
+            cb.width/compose.density.density>=48f && cb.height/compose.density.density>=48f)
+        compose.runOnIdle{check(view.hasWindowFocus())}
+        beforeConfirm()
+        confirm.performTouchInput{click(center)}
+        compose.waitUntil(5000){compose.runOnUiThread{!view.isAttachedToWindow} && compose.onAllNodes(matcher).fetchSemanticsNodes().isEmpty()}
+        return DurationReceipt(fb,cb)
+    }
+    private fun editDefaultOnSettings(uid:String,seconds:Long,english:Boolean=false){
+        check(compose.runOnUiThread{model().editors.screen.value=="settings" && model().state.account?.uid==uid})
+        scrollTo(if(english)"Default rest" else "Descanso predeterminado")
+        actualTouch(compose.onNodeWithText(if(english)"Edit default" else "Editar predeterminado"))
+        setRestDialog(seconds,if(english)"Save default" else "Guardar predeterminado",english)
+        compose.waitUntil(5000){app.database.setting(uid,"rest.default.duration")==seconds.toString() &&
+            compose.runOnUiThread{model().state.restDefaultDuration==seconds}}
+    }
     private fun offline(value:Boolean){
         shell("cmd connectivity airplane-mode ${if(value)"enable" else "disable"}");shell("svc wifi ${if(value)"disable" else "enable"}")
         val manager=app.getSystemService(ConnectivityManager::class.java)
@@ -130,56 +248,9 @@ class NativeLiveJourneyTest {
         check(BuildConfig.FIREBASE_PROJECT=="gymm-178fb")
         compose.runOnIdle{model().language("es")}
     }
-    @Test fun prepareBaseline() {
-        check(installedVersionCode()==1L)
-        check(app.auth.account==null)
-        val email="gym-android-pilot-${UUID.randomUUID().toString().replace("-","")}@example.invalid"
-        val password=UUID.randomUUID().toString()+UUID.randomUUID().toString()
-        // The host can redact assertion output even if typing/login fails.
-        fixtureFile.writeText(obj("email" to str(email),"password" to str(password),"createdAt" to str(Instant.now().toString())).toString())
-        compose.onNodeWithText("Crear cuenta").performScrollTo().performClick()
-        compose.onNodeWithText("Crear una cuenta").assertExists()
-        compose.onNode(hasSetTextAction() and hasText("Correo electrónico")).performScrollTo().performTextInput(email)
-        compose.onNode(hasSetTextAction() and hasText("Contraseña")).performScrollTo().performTextInput(password)
-        compose.activityRule.scenario.onActivity { activity ->
-            activity.getSystemService(android.view.inputmethod.InputMethodManager::class.java)
-                .hideSoftInputFromWindow(activity.window.decorView.windowToken,0)
-        }
-        compose.onNodeWithText("Crear cuenta").performScrollTo().performClick()
-        waitFor{app.auth.account!=null || (!model().state.busy && model().state.message!=null)}
-        check(app.auth.account!=null){"Synthetic signup failed: ${model().state.message}"}
-        compose.waitUntil(45000){compose.onAllNodesWithText("Rutinas").fetchSemanticsNodes().isNotEmpty()}
-        val uid=app.auth.account!!.uid
-        // Reproduce the shipped 0.1 failure in the actual installed binary.
-        val failure=runCatching{runBlocking{app.repository.refresh(app.auth.scope())}}.exceptionOrNull()
-        check(failure is ApiFailure && failure.status==403)
-        compose.mainClock.advanceTimeBy(6000);compose.waitForIdle()
-        offline(true)
-        tap("Rutinas");compose.onNodeWithContentDescription("Crear rutina").performClick()
-        compose.onNode(hasSetTextAction() and hasText("Nombre de la rutina")).performTextInput("APK device QA")
-        compose.onNode(hasSetTextAction() and hasText("Nombre del ejercicio")).performTextInput("APK strength QA")
-        compose.onNode(hasSetTextAction() and hasText("Series")).performTextReplacement("1")
-        scrollTo("Guardar rutina");tap("Guardar rutina")
-        compose.waitUntil(30000){compose.onAllNodesWithText("Tus rutinas").fetchSemanticsNodes().isNotEmpty()}
-        compose.mainClock.advanceTimeBy(6000);compose.waitForIdle();SystemClock.sleep(4500)
-        val routine=app.database.pending(uid).single{it.kind=="routine.save"}.entity
-        scrollTo("Entrenar");tap("Entrenar")
-        compose.waitUntil(30000){compose.onAllNodesWithText("Peso corporal, kg (opcional)").fetchSemanticsNodes().isNotEmpty()}
-        compose.onNode(hasSetTextAction() and hasText("Peso corporal, kg (opcional)")).performTextReplacement("70")
-        val blank=hasSetTextAction() and SemanticsMatcher.expectValue(SemanticsProperties.EditableText,AnnotatedString(""))
-        compose.onAllNodes(blank)[0].performTextReplacement("12,5")
-        compose.onAllNodes(blank)[0].performTextReplacement("8")
-        compose.onNode(hasText("00:00") and hasClickAction()).performScrollTo().performClick()
-        compose.onNode(hasSetTextAction() and hasText("Duración, segundos")).performTextReplacement("120")
-        tap("Iniciar descanso")
-        val rest=app.timer.state()!!;check(rest.scheduled)
-        fixtureFile.writeText(obj("email" to str(email),"password" to str(password),"uid" to str(uid),"createdAt" to str(Instant.now().toString()),
-            "routine" to str(routine),"capture" to str(rest.capture),"dueEpoch" to JsonPrimitive(rest.startEpoch+120000)).toString())
-        device.pressHome();device.sleep()
-    }
     @Test fun verifyCompactChrome()=verifyChrome(compact=true)
     private fun verifyChrome(compact:Boolean) {
-        check(installedVersionCode()==4L)
+        check(installedVersionCode()==5L)
         val f=fixture();val uid=f.getValue("uid").jsonPrimitive.content;val capture=f.getValue("capture").jsonPrimitive.content
         check(app.auth.account?.uid==uid && f.getValue("email").jsonPrimitive.content.startsWith("gym-android-pilot-"))
         offline(true)
@@ -388,7 +459,7 @@ class NativeLiveJourneyTest {
             "captureAndTypedValuesPreserved" to JsonPrimitive(true),"bodyweightSeparate" to JsonPrimitive(true)).toString())
     }
     @Test fun verifyCompactHomeEntry() {
-        check(installedVersionCode()==4L)
+        check(installedVersionCode()==5L)
         val f=fixture();val uid=f.getValue("uid").jsonPrimitive.content;val capture=f.getValue("capture").jsonPrimitive.content
         check(app.auth.account?.uid==uid && f.getValue("email").jsonPrimitive.content.startsWith("gym-android-pilot-"))
         offline(true)
@@ -495,7 +566,7 @@ class NativeLiveJourneyTest {
         verifyCronoSetInputs(compact=true,uid=uid,capture=capture)
     }
     @Test fun verifyUpgradeAndSync() {
-        check(installedVersionCode()==4L)
+        check(installedVersionCode()==5L)
         val f=fixture();val uid=f.getValue("uid").jsonPrimitive.content
         check(f.getValue("email").jsonPrimitive.content.startsWith("gym-android-pilot-"));check(app.auth.account?.uid==uid)
         val capture=f.getValue("capture").jsonPrimitive.content
@@ -617,54 +688,34 @@ class NativeLiveJourneyTest {
             "resumeInitialHit" to initialHitEvidence,"resumeAcceptedHit" to acceptedHitEvidence)
         progressFile.writeText(phaseProgress.toString())
         verifyCronoSetInputs(compact=false,uid=uid,capture=capture)
-        // Lazy scrolling searches descendants before their semantics are merged.
-        // Find the exercise text first, then its single merged rest control.
-        val restButton=hasClickAction() and SemanticsMatcher("clickable rest duration") { node ->
-            node.config.getOrNull(SemanticsProperties.Text)?.any { Regex("\\d+:\\d{2}").matches(it.text) }==true
-        }
-        try {
-            compose.onNode(hasScrollToIndexAction()).performScrollToNode(hasText("APK strength QA",substring=true))
-            val control=compose.onNode(restButton).performScrollTo().assertIsDisplayed().assertIsEnabled()
-            val bounds=control.fetchSemanticsNode().boundsInRoot
-            check(bounds.width/compose.density.density>=48f && bounds.height/compose.density.density>=48f)
-            check(compose.onAllNodes(dismissOverlay).fetchSemanticsNodes().none{it.boundsInRoot.contains(bounds.center)})
-            control.performTouchInput{click(center)}
-        } catch(failure:AssertionError) {
-            throw AssertionError("Rest control unavailable after scrolling to its exercise:\n${compose.onRoot().printToString()}",failure)
-        }
-        val duration=compose.onNode(hasSetTextAction() and hasText("Duración, segundos")).performScrollTo().assertIsDisplayed()
-        duration.performTouchInput{click(center)};duration.assertIsFocused().performTextReplacement("60")
-        duration.assert(SemanticsMatcher.expectValue(SemanticsProperties.EditableText,AnnotatedString("60")))
-        // A Material Dialog owns its own window, not the Activity token.
-        val dialogView=(duration.fetchSemanticsNode().root as ViewRootForTest).view
-        compose.runOnIdle{dialogView.context.getSystemService(android.view.inputmethod.InputMethodManager::class.java)
-            .hideSoftInputFromWindow(dialogView.windowToken,0)}
-        compose.waitUntil(5000){var hidden=false;compose.runOnIdle{hidden=androidx.core.view.ViewCompat.getRootWindowInsets(dialogView)
-            ?.isVisible(androidx.core.view.WindowInsetsCompat.Type.ime())==false};hidden}
-        val confirm=compose.onNodeWithText("Iniciar descanso").assertIsDisplayed().assertIsEnabled()
-        val confirmBounds=confirm.fetchSemanticsNode().boundsInRoot
+        // The historical alarm has already completed. Finish that exact
+        // generation normally, choose the account-local default in Settings
+        // once, then the next row starts it in one real tap.
+        val previousGeneration=app.timer.state()!!.generation
+        actualTouch(compose.onNodeWithContentDescription("Finalizar descanso"),viewport=false)
+        compose.waitUntil(5000){app.timer.state()==null && compose.runOnUiThread{model().state.rest==null}}
+        actualTouch(compose.onNodeWithContentDescription("Volver"),viewport=false)
+        actualTouch(compose.onNodeWithText("Ajustes"),viewport=false)
+        editDefaultOnSettings(uid,60)
+        actualTouch(compose.onNodeWithText("Hoy"),viewport=false)
+        actualTouch(compose.onNodeWithText("Continuar entrenamiento"),viewport=false)
+        compose.waitUntil(5000){sameWorkout(uid,capture)}
+        scrollTo("1. APK strength QA")
+        val restButton=compose.onNode(hasClickAction() and hasContentDescription("Ejercicio 1, Serie 1, Control descanso"))
+        actualTouch(restButton)
         val dialogMatcher=SemanticsMatcher.keyIsDefined(SemanticsProperties.IsDialog)
-        val dialogNode=compose.onNode(dialogMatcher).fetchSemanticsNode();val dialog=dialogNode.boundsInRoot
-        check(confirm.fetchSemanticsNode().root==dialogNode.root)
-        check(confirmBounds.width/compose.density.density>=48f && confirmBounds.height/compose.density.density>=48f){"Rest confirm target below 48dp: $confirmBounds"}
-        check(confirmBounds.left>=dialog.left && confirmBounds.right<=dialog.right && confirmBounds.top>=dialog.top && confirmBounds.bottom<=dialog.bottom){"Rest confirm $confirmBounds clipped by dialog $dialog"}
-        compose.runOnIdle{check(dialogView.hasWindowFocus()){ "Rest confirmation dialog is not focused" }}
-        val previousGeneration=app.timer.state()?.generation
-        confirm.performTouchInput{click(center)}
-        try {compose.waitUntil(5000){
-            val persisted=app.timer.state()
-            var published=false;compose.runOnIdle{published=model().state.rest?.generation==persisted?.generation}
-            persisted?.let{it.duration==60L && it.generation!=previousGeneration && it.running && it.owner==uid && it.capture==capture}==true &&
-                published && compose.onAllNodes(dialogMatcher).fetchSemanticsNodes().isEmpty()
-        }} catch(failure:Throwable) {
-            val persisted=app.timer.state();val tree=runCatching{compose.onNode(dialogMatcher).printToString()}
-                .getOrElse{runCatching{compose.onRoot().printToString()}.getOrDefault("No stable root")}
-            throw AssertionError("Second real rest confirmation did not establish new timer: bounds=$confirmBounds dialog=$dialog duration=${persisted?.duration} running=${persisted?.running} samePreviousGeneration=${persisted?.generation==previousGeneration} message=${model().state.message}\n$tree",failure)
+        compose.waitUntil(5000){
+            val persisted=app.timer.state();persisted!=null && persisted.duration==60L && persisted.generation!=previousGeneration &&
+                persisted.running && persisted.owner==uid && persisted.capture==capture &&
+                compose.runOnUiThread{model().state.rest?.generation==persisted.generation} &&
+                compose.onAllNodes(dialogMatcher).fetchSemanticsNodes().isEmpty()
         }
         val next=app.timer.state()!!;val due=next.startEpoch+60000
         // Capture the new actual running gauge in the existing second rest.
         // Do not start a third alarm, reset its clock or change the deadline.
-        scrollTo("Descanso en curso");compose.onNodeWithText("Descanso en curso").performScrollTo().assertIsDisplayed()
+        // No forced scroll: the real counter belongs to the reserved screen slot.
+        compose.onNodeWithText("Descanso en curso").assertIsDisplayed()
+        compose.onNodeWithTag("rest-pinned-counter").assertIsDisplayed()
         val gauge=compose.onNodeWithContentDescription("Descanso restante").assertIsDisplayed()
         val fraction=gauge.fetchSemanticsNode().config[SemanticsProperties.ProgressBarRangeInfo].current
         check(fraction>0f && fraction<=1f && app.timer.state()?.generation==next.generation)
@@ -740,7 +791,7 @@ class NativeLiveJourneyTest {
      * gates and the original saved session, before its unchanged web roundtrip.
      * No second account or saved workout, and no change to original alarm timing. */
     @Test fun verifyNormalEnglishCrono() {
-        check(installedVersionCode()==4L)
+        check(installedVersionCode()==5L)
         check(compose.activity.resources.configuration.screenWidthDp>=360 && kotlin.math.abs(compose.density.fontScale-1f)<.001f)
         val f=fixture();val uid=f.getValue("uid").jsonPrimitive.content
         val originalCapture=f.getValue("capture").jsonPrimitive.content;val routine=f.getValue("routine").jsonPrimitive.content
@@ -750,8 +801,9 @@ class NativeLiveJourneyTest {
         compose.runOnIdle{check(model().app===app && model().state.account?.uid==uid && model().state.account?.email==fixtureEmail)}
         check(app.database.draft(uid)==null && app.timer.state()==null && app.database.pending(uid).isEmpty())
         val beforeDuration=app.database.setting(uid,"rest.duration")
+        val beforeDefault=app.database.setting(uid,"rest.default.duration")
         val beforeLanguage=app.database.local("language");val beforeTheme=app.database.local("theme")
-        check(beforeLanguage=="es" && beforeTheme=="dark" && beforeDuration=="60")
+        check(beforeLanguage=="es" && beforeTheme=="dark" && beforeDuration=="60" && beforeDefault=="60")
         val expectedFile=File(app.filesDir,"native-live-qa-expected.json")
         val expectedBytes=expectedFile.readBytes()
         val expected=json.parseToJsonElement(expectedFile.readText()).jsonObject.getValue("fieldsHash").jsonPrimitive.content
@@ -772,18 +824,7 @@ class NativeLiveJourneyTest {
             b.width>0 && b.height>0 && b.left>=within.left && b.top>=within.top && b.right<=within.right && b.bottom<=within.bottom
         fun target(node:SemanticsNodeInteraction,viewport:Boolean=true,minSize:Boolean=true):androidx.compose.ui.geometry.Rect {
             if(viewport)node.performScrollTo()
-            node.assertIsDisplayed().assertIsEnabled()
-            val b=node.fetchSemanticsNode().boundsInRoot
-            val root=compose.onRoot().fetchSemanticsNode().boundsInRoot
-            check(contained(b,root)) { "Control outside Activity root: $b / $root" }
-            if(minSize)check(b.width/compose.density.density>=48f && b.height/compose.density.density>=48f){"Control below 48dp: $b"}
-            if(viewport) {
-                val list=compose.onNode(hasScrollToIndexAction()).fetchSemanticsNode().boundsInRoot
-                check(contained(b,list)){"Control outside list: $b / $list"}
-            }
-            check(compose.onAllNodes(dismiss).fetchSemanticsNodes().none{it.boundsInRoot.contains(b.center)})
-            compose.runOnIdle{check(compose.activity.hasWindowFocus() && compose.activity.lifecycle.currentState==Lifecycle.State.RESUMED)}
-            return b
+            return activityTouchBounds(node,viewport,minSize)
         }
         fun touch(node:SemanticsNodeInteraction,viewport:Boolean=true,minSize:Boolean=true):androidx.compose.ui.geometry.Rect {
             val b=target(node,viewport,minSize);node.performTouchInput{click(center)};compose.waitForIdle();return b
@@ -824,6 +865,7 @@ class NativeLiveJourneyTest {
             scrollTo("Idioma: Español");touch(compose.onNodeWithText("Idioma: Español"),minSize=false)
             selectLanguage("English")
             compose.runOnIdle{check(model().state.language=="en" && !model().state.dark)}
+            editDefaultOnSettings(uid,45,english=true)
             touch(compose.onNodeWithText("Routines"),false)
             scrollTo("Train");val trainBounds=touch(compose.onNodeWithText("Train"))
             val body=compose.onNode(hasSetTextAction() and hasText("Bodyweight, kg (optional)"))
@@ -974,41 +1016,31 @@ class NativeLiveJourneyTest {
                 "interactiveWindowsFlagsRestored" to JsonPrimitive(true),"backForVisibleIme" to JsonPrimitive(backForIme),
                 "backDownInjected" to (backDownInjected?.let{JsonPrimitive(it)} ?: JsonNull),
                 "backUpInjected" to (backUpInjected?.let{JsonPrimitive(it)} ?: JsonNull),"actualFieldTextBounds" to JsonObject(platformFields.mapValues{str(it.value)}))
-            val rest=compose.onNode(hasText("00:00") and hasClickAction())
-            // Opening exactly once, with the real target visible and unoccluded.
-            val restBounds=target(rest);rest.performTouchInput{click(center)}
-            record("rest-open-tapped","restRowBounds" to str(restBounds.toString()))
-            val initial=compose.onNode(dialogMatcher).fetchSemanticsNode()
-            val dialogView=(initial.root as ViewRootForTest).view
-            val duration=compose.onNode(hasSetTextAction() and hasText("Duration, seconds")).assertIsDisplayed().assertIsEnabled()
-            check(duration.fetchSemanticsNode().root==initial.root)
-            val durationBounds=duration.fetchSemanticsNode().boundsInRoot
-            check(contained(durationBounds,initial.boundsInRoot) && durationBounds.width/compose.density.density>=48f && durationBounds.height/compose.density.density>=48f)
-            compose.runOnIdle{check(dialogView.hasWindowFocus())}
-            duration.performTouchInput{click(center)};duration.assertIsFocused().performTextReplacement("45")
-            duration.assert(SemanticsMatcher.expectValue(SemanticsProperties.EditableText,AnnotatedString("45")));hideIme(duration)
-            val dialog=compose.onNode(dialogMatcher).fetchSemanticsNode()
-            val confirm=compose.onNodeWithText("Start rest").assertIsDisplayed().assertIsEnabled()
-            val confirmBounds=confirm.fetchSemanticsNode().boundsInRoot
-            check(confirm.fetchSemanticsNode().root==dialog.root && dialog.root==initial.root && contained(confirmBounds,dialog.boundsInRoot))
-            check(confirmBounds.width/compose.density.density>=48f && confirmBounds.height/compose.density.density>=48f)
-            compose.runOnIdle{check(dialogView.hasWindowFocus())}
-            image("dialog")
-            record("dialog-ready","actualDialogFocused" to JsonPrimitive(true),"durationBounds" to str(durationBounds.toString()),"confirmBounds" to str(confirmBounds.toString()))
-            confirm.performTouchInput{click(center)}
+            val rest=compose.onNode(hasContentDescription("Exercise 1, Set 1, Rest control") and hasClickAction())
+            val restBounds=touch(rest)
+            compose.waitUntil(5000){app.timer.state()?.let{it.duration==45L && it.running && it.capture==capture && it.owner==uid}==true &&
+                compose.runOnUiThread{model().state.rest?.generation==app.timer.state()?.generation}}
+            compose.onNode(dialogMatcher).assertDoesNotExist()
+            compose.onNodeWithTag("rest-pinned-counter").assertIsDisplayed()
+            val directGeneration=app.timer.state()!!.generation
+            record("direct-rest-tapped","restRowBounds" to str(restBounds.toString()),"directDefaultStart" to JsonPrimitive(true))
+            // Retain actual focused/typed/confirmed modal coverage through the
+            // real explicit override, not a modal shown for every new rest.
+            chooseRestMenu("Change this rest duration")
+            val receipt=setRestDialog(45,"Restart",english=true){image("dialog")}
+            record("dialog-ready","actualDialogFocused" to JsonPrimitive(true),"durationBounds" to str(receipt.field.toString()),"confirmBounds" to str(receipt.confirm.toString()))
             var condition=""
-            fun restMatches(running:Boolean,previous:String?=null,closed:Boolean=false):Boolean=compose.runOnUiThread {
+            fun restMatches(running:Boolean,previous:String?=null):Boolean=compose.runOnUiThread {
                 val p=app.timer.state();val v=model().state.rest
-                condition="persisted=${p!=null}, owner=${p?.owner==uid}, capture=${p?.capture==capture}, running=${p?.running}, vmMatches=${p!=null && v?.generation==p.generation}, detached=${!dialogView.isAttachedToWindow}"
+                condition="persisted=${p!=null}, owner=${p?.owner==uid}, capture=${p?.capture==capture}, running=${p?.running}, vmMatches=${p!=null && v?.generation==p.generation}"
                 p!=null && p.owner==uid && p.capture==capture && p.running==running && p.duration==45L &&
                     v!=null && v.generation==p.generation && v.running==running && v.duration==45L && v.owner==uid && v.capture==capture &&
-                    (previous==null || p.generation!=previous) && (!closed || !dialogView.isAttachedToWindow)
+                    (previous==null || p.generation!=previous)
             }
-            fun awaitRest(running:Boolean,previous:String?=null,closed:Boolean=false) {
-                try{compose.waitUntil(5000){restMatches(running,previous,closed)}}catch(e:Throwable){throw AssertionError("EN rest failed: $condition",e)}
+            fun awaitRest(running:Boolean,previous:String?=null) {
+                try{compose.waitUntil(5000){restMatches(running,previous)}}catch(e:Throwable){throw AssertionError("EN rest failed: $condition",e)}
             }
-            awaitRest(true,closed=true);compose.onNode(dialogMatcher).assertDoesNotExist()
-            compose.onNode(hasScrollToIndexAction()).performScrollToIndex(1)
+            awaitRest(true,directGeneration);compose.onNode(dialogMatcher).assertDoesNotExist()
             compose.onNodeWithText("Rest in progress").assertIsDisplayed()
             val gauge=compose.onNodeWithContentDescription("Remaining rest").assertIsDisplayed()
             fun fraction()=gauge.fetchSemanticsNode().config[SemanticsProperties.ProgressBarRangeInfo].current
@@ -1016,16 +1048,15 @@ class NativeLiveJourneyTest {
             val expectedFraction=es.codeoverdose.gym.ui.cronoRestFraction(app.timer.remaining(running),running.duration)
             check(actual>0f && actual<=1f && kotlin.math.abs(actual-expectedFraction)<=.08f)
             image("running");record("running","rawAndVmTimerVerified" to JsonPrimitive(true),"actualFraction" to JsonPrimitive(actual),"sampledFraction" to JsonPrimitive(expectedFraction))
-            val toggle=compose.onNodeWithContentDescription("Pause or resume")
-            touch(toggle);awaitRest(false);compose.onNodeWithText("Rest paused").assertIsDisplayed()
+            touch(compose.onNodeWithContentDescription("Pause rest"),viewport=false);awaitRest(false);compose.onNodeWithText("Rest paused").assertIsDisplayed()
             val pausedFraction=fraction();val pausedRemaining=app.timer.remaining(app.timer.state()!!)
             check(kotlin.math.abs(pausedFraction-es.codeoverdose.gym.ui.cronoRestFraction(pausedRemaining,45L))<=.08f)
             SystemClock.sleep(1100);compose.mainClock.advanceTimeBy(1000);compose.waitForIdle()
             check(kotlin.math.abs(pausedFraction-fraction())<=.0001f && app.timer.remaining(app.timer.state()!!)==pausedRemaining)
             image("paused");record("paused","pausedStableRealSecond" to JsonPrimitive(true))
-            touch(toggle);awaitRest(true,running.generation);compose.onNodeWithText("Rest in progress").assertIsDisplayed()
+            touch(compose.onNodeWithContentDescription("Resume rest"),viewport=false);awaitRest(true,running.generation);compose.onNodeWithText("Rest in progress").assertIsDisplayed()
             check(!app.timer.state()!!.notified)
-            touch(compose.onNodeWithContentDescription("Cancel rest"))
+            chooseRestMenu("Cancel rest")
             compose.waitUntil(5000){compose.runOnUiThread{app.timer.state()==null && model().state.rest==null}}
             compose.waitUntil(5000){app.getSystemService(NotificationManager::class.java).activeNotifications.none{it.id==41 || it.id==42}}
             preservedFields();body.performScrollTo().assertIsDisplayed().assert(SemanticsMatcher.expectValue(SemanticsProperties.EditableText,AnnotatedString("70")))
@@ -1070,12 +1101,301 @@ class NativeLiveJourneyTest {
                 check(app.timer.state()==null && app.database.draft(uid)==null)
                 if(failure!=null)compose.runOnUiThread{model().language("es");model().dark(true)}
                 app.database.setting(uid,"rest.duration",beforeDuration,true)
-                check(app.database.setting(uid,"rest.duration")==beforeDuration && app.database.local("language")==beforeLanguage && app.database.local("theme")==beforeTheme)
+                app.database.setting(uid,"rest.default.duration",beforeDefault,true)
+                check(app.database.setting(uid,"rest.default.duration")==beforeDefault && app.database.setting(uid,"rest.duration")==beforeDuration && app.database.local("language")==beforeLanguage && app.database.local("theme")==beforeTheme)
                 check(app.database.pending(uid).isEmpty() && app.repository.sessions(uid,false).associate{it.id to hash(encodeFields(it.fields))}==recordedSessions && expectedFile.readBytes().contentEquals(expectedBytes))
             }catch(cleanup:Throwable){if(failure!=null)failure!!.addSuppressed(cleanup) else throw cleanup}
             finally {try{offline(false)}catch(network:Throwable){if(failure!=null)failure!!.addSuppressed(network) else throw network}}
         }
         record("verified","restDurationRestored" to JsonPrimitive(true),"originalSavedSessionAndQueueUnchanged" to JsonPrimitive(true),"networkRestored" to JsonPrimitive(true))
+    }
+    /** Real normal-flow proof at 320dp/150%, with no scroll-to-banner or
+     * fake-clock advancement. The prior six logical phases remain required.
+     * Only the existing synthetic QA account and one distinct new capture. */
+    @Test fun verifyTimerMultiSet() {
+        check(installedVersionCode()==5L && compose.activity.resources.configuration.screenWidthDp==320)
+        check(kotlin.math.abs(compose.density.fontScale-1.5f)<.001f)
+        val f=fixture();val uid=f.getValue("uid").jsonPrimitive.content
+        val original=f.getValue("capture").jsonPrimitive.content;val routine=f.getValue("routine").jsonPrimitive.content
+        check(app.auth.account?.uid==uid && app.auth.account?.email==f["email"].contentOrNull() && f["email"].contentOrNull()!!.startsWith("gym-android-pilot-"))
+        val originalFile=File(app.filesDir,"native-live-qa-expected.json");val frozenOriginal=originalFile.readBytes()
+        val originalHash=json.parseToJsonElement(originalFile.readText()).jsonObject["fieldsHash"].contentOrNull()!!
+        fun confirmed()=app.repository.sessions(uid,false).associate{it.id to hash(encodeFields(it.fields))}
+        check(confirmed()==mapOf(original to originalHash) && app.repository.routines(uid,false).single().id==routine)
+        check(app.database.draft(uid)==null && app.timer.state()==null && app.database.pending(uid).isEmpty())
+        val priorDefault=app.database.setting(uid,"rest.default.duration");val priorLast=app.database.setting(uid,"rest.duration")
+        check(priorDefault=="60" && priorLast=="60" && app.database.local("language")=="es" && app.database.local("theme")=="dark")
+        val reportFile=File(app.filesDir,"native-live-qa-timer-multi.json")
+        var report=obj("stage" to str("preflight"),"screenWidthDp" to JsonPrimitive(320),"fontScale" to JsonPrimitive(compose.density.fontScale),
+            "originalSessionVerified" to JsonPrimitive(true),"testProcess" to JsonPrimitive(android.os.Process.myPid()))
+        fun record(stage:String,vararg entries:Pair<String,JsonElement>){report=report.with("stage" to str(stage),*entries);reportFile.writeText(report.toString())}
+        record("preflight")
+        var newCapture:String?=null
+        var failure:Throwable?=null
+        fun nodeFor(set:Int)=compose.onNode(hasClickAction() and hasContentDescription("Ejercicio 1, Serie ${set+1}, Control descanso"))
+        fun draft()=checkNotNull(app.database.draft(uid))
+        fun row(set:Int)=draft().getValue("exercises").jsonArray[0].jsonObject.getValue("sets").jsonArray[set].jsonObject
+        fun waitCurrent(set:Int,duration:Long,previous:String?=null):es.codeoverdose.gym.timer.RestState {
+            compose.waitUntil(5000){
+                val r=app.timer.state()
+                r!=null && r.owner==uid && r.capture==newCapture && r.exercise==0 && r.set==set && r.duration==duration &&
+                    r.running && (previous==null || r.generation!=previous) &&
+                    compose.runOnUiThread{model().state.rest?.generation==r.generation && model().state.rest?.running==true}
+            }
+            return checkNotNull(app.timer.state())
+        }
+        fun readText(tag:String):String {
+            val text=compose.onNodeWithTag(tag,useUnmergedTree=true).assertIsDisplayed()
+            val n=text.fetchSemanticsNode()
+            val value=n.config[SemanticsProperties.Text].single().text
+            val layouts=mutableListOf<androidx.compose.ui.text.TextLayoutResult>()
+            text.performSemanticsAction(SemanticsActions.GetTextLayoutResult){it(layouts)}
+            check(layouts.isNotEmpty() && layouts.all{!it.hasVisualOverflow && !it.isLineEllipsized(it.lineCount-1) && it.getLineEnd(it.lineCount-1,true)==value.length}){"Counter text did not fit its actual layout"}
+            val root=compose.onAllNodes(isRoot()).fetchSemanticsNodes().single{it.root===n.root}
+            val b=n.boundsInRoot;val viewport=root.boundsInRoot
+            check(b.width>0 && b.height>0 && b.left>=viewport.left && b.top>=viewport.top && b.right<=viewport.right && b.bottom<=viewport.bottom)
+            check(layouts.all{b.width>=it.size.width-.5f && b.height>=it.size.height-.5f}){"Actual counter layout is clipped"}
+            return value
+        }
+        fun parseTime(value:String):Long {
+            check(Regex("[0-9]{2,}:[0-9]{2}").matches(value))
+            val pair=value.split(":")
+            return pair[0].toLong()*60+pair[1].toLong().also{check(it in 0..59)}
+        }
+        fun pinned()=parseTime(readText("rest-pinned-counter"))
+        fun measured():Long {
+            val text=readText("rest-pinned-measured")
+            check(text.startsWith("Medido: "))
+            return parseTime(text.removePrefix("Medido: ").substringBefore(" · "))
+        }
+        fun screenshot(name:String) {
+            val capture=checkNotNull(newCapture);check(sameWorkout(uid,capture))
+            committedWorkoutFrame(SystemClock.elapsedRealtime()+5000L,uid,capture)
+            check(device.takeScreenshot(File(app.filesDir,"native-live-qa-timer-$name.png")))
+        }
+        fun direct(set:Int,duration:Long,previous:String?=null):es.codeoverdose.gym.timer.RestState {
+            val before=SystemClock.elapsedRealtime()
+            actualTouch(nodeFor(set))
+            val current=waitCurrent(set,duration,previous)
+            val after=SystemClock.elapsedRealtime()
+            check(current.startElapsed in before..after && current.accumulated==0L)
+            compose.onNode(SemanticsMatcher.keyIsDefined(SemanticsProperties.IsDialog)).assertDoesNotExist()
+            // This must be visible immediately after a normal row touch,
+            // without scrolling to a banner, even if the row moved below it.
+            compose.onNodeWithTag("rest-pinned-counter").assertIsDisplayed();pinned()
+            return current
+        }
+        fun hideIme(view:android.view.View) {
+            compose.runOnIdle{view.context.getSystemService(android.view.inputmethod.InputMethodManager::class.java).hideSoftInputFromWindow(view.windowToken,0)}
+            compose.waitUntil(5000){compose.runOnUiThread{androidx.core.view.ViewCompat.getRootWindowInsets(view)?.isVisible(androidx.core.view.WindowInsetsCompat.Type.ime())==false}}
+        }
+        fun typed(set:Int,load:Boolean,value:String,proveIme:Boolean=false) {
+            val label="Ejercicio 1, Serie ${set+1}, "+if(load)"Carga kg" else "Repeticiones"
+            val field=compose.onNode(hasSetTextAction() and hasContentDescription(label))
+            actualTouch(field);field.assertIsFocused().performTextReplacement(value)
+            field.assert(SemanticsMatcher.expectValue(SemanticsProperties.EditableText,AnnotatedString(value)))
+            val view=(field.fetchSemanticsNode().root as ViewRootForTest).view
+            if(proveIme) {
+                compose.waitUntil(5000){compose.runOnUiThread{androidx.core.view.ViewCompat.getRootWindowInsets(view)?.isVisible(androidx.core.view.WindowInsetsCompat.Type.ime())==true}}
+                compose.onNodeWithTag("rest-pinned-counter").assertIsDisplayed();pinned()
+            }
+            hideIme(view)
+            compose.waitUntil(5000){row(set)[if(load)"weight" else "reps"]==str(value)}
+        }
+        val samples=mutableListOf<JsonElement>()
+        try {
+            offline(true);compose.mainClock.advanceTimeBy(5000);compose.waitForIdle()
+            compose.waitUntil(5000){compose.onAllNodes(SemanticsMatcher.keyIsDefined(SemanticsActions.Dismiss)).fetchSemanticsNodes().isEmpty()}
+            actualTouch(compose.onNodeWithText("Ajustes"),viewport=false)
+            editDefaultOnSettings(uid,86400)
+            actualTouch(compose.onNodeWithText("Rutinas"),viewport=false)
+            scrollTo("Entrenar");actualTouch(compose.onNodeWithText("Entrenar"))
+            val initial=draft();val capture=initial["captureId"].contentOrNull()!!;newCapture=capture
+            check(capture!=original && initial["userId"]==str(uid) && initial["routineId"]==str(routine) && initial["submitted"]==JsonPrimitive(false))
+            compose.waitUntil(5000){sameWorkout(uid,capture)}
+            scrollTo("1. APK strength QA")
+            actualTouch(compose.onNodeWithText("+ Serie"));actualTouch(compose.onNodeWithText("+ Serie"))
+            check(draft().getValue("exercises").jsonArray[0].jsonObject.getValue("sets").jsonArray.size==3)
+            for(set in 0..2){typed(set,true,(12+set).toString());typed(set,false,(8+set).toString())}
+            // Worst supported counter width at real compact large font.
+            val long=direct(0,86400)
+            val longText=readText("rest-pinned-counter");check(longText.length>=7 && parseTime(longText) in 86390..86400)
+            compose.onNodeWithContentDescription("Pausar descanso").assertIsDisplayed()
+            val longPrimary=activityTouchBounds(compose.onNodeWithContentDescription("Pausar descanso"),viewport=false)
+            val longOptions=activityTouchBounds(compose.onNodeWithContentDescription("Opciones de descanso"),viewport=false)
+            screenshot("long")
+            chooseRestMenu("Cambiar predeterminado")
+            setRestDialog(12,"Guardar predeterminado")
+            compose.waitUntil(5000){app.database.setting(uid,"rest.default.duration")=="12"}
+            check(app.timer.state()?.let{it.generation==long.generation && it.duration==86400L}==true)
+            chooseRestMenu("Cancelar descanso")
+            compose.waitUntil(5000){app.timer.state()==null && compose.runOnUiThread{model().state.rest==null}}
+            record("long-and-default-verified","longCounterTextFit" to JsonPrimitive(true),"defaultEditDidNotChangeActiveRest" to JsonPrimitive(true))
+
+            val one=direct(0,12)
+            check(activityTouchBounds(compose.onNodeWithContentDescription("Pausar descanso"),viewport=false)==longPrimary &&
+                activityTouchBounds(compose.onNodeWithContentDescription("Opciones de descanso"),viewport=false)==longOptions){"Counter digit count moved the pinned controls"}
+            record("fixed-width-verified","counterWidthKeepsControlsStable" to JsonPrimitive(true))
+            // The user can scroll the active row into view; the pinned counter
+            // stays visible. No navigation to the countdown itself.
+            nodeFor(0).performScrollTo().assertIsDisplayed()
+            compose.onNodeWithTag("rest-row-counter-0-0",useUnmergedTree=true).assertIsDisplayed()
+            val distinct=mutableSetOf<Long>();var previous:Long?=null;var previousSample=0L;var lastChange=SystemClock.elapsedRealtime()
+            val deadline=SystemClock.elapsedRealtime()+8000L
+            while(distinct.size<5){
+                check(SystemClock.elapsedRealtime()<deadline){"Fewer than four real second transitions"}
+                val low=SystemClock.elapsedRealtime();val shown=pinned()
+                val rowShown=parseTime(readText("rest-row-counter-0-0"))
+                val high=SystemClock.elapsedRealtime()
+                val minimum=((one.duration*1000-(high-one.startElapsed)).coerceAtLeast(0)+999)/1000
+                val maximum=((one.duration*1000-(low-one.startElapsed)).coerceAtLeast(0)+999)/1000
+                check(shown in (minimum-1).coerceAtLeast(0)..(maximum+1) && kotlin.math.abs(shown-rowShown)<=1)
+                if(previous!=null){
+                    check(high-previousSample<=1500){"Real UI sampling cadence exceeded 1.5 seconds"}
+                    check(previous!!-shown in 0..1){"Counter jumped or increased during normal rest"}
+                    if(shown!=previous){lastChange=high}else check(high-lastChange<=1500){"Visible counter plateaued"}
+                }
+                check(shown>0 && app.timer.state()?.generation==one.generation)
+                samples+=obj("sampleElapsedMs" to JsonPrimitive(high-one.startElapsed),"visibleRemaining" to JsonPrimitive(shown),
+                    "visibleActiveRowRemaining" to JsonPrimitive(rowShown),"expectedMin" to JsonPrimitive(minimum),"expectedMax" to JsonPrimitive(maximum))
+                distinct+=shown;previous=shown;previousSample=high
+                if(distinct.size<5)SystemClock.sleep(250)
+            }
+            screenshot("running");record("ticking-verified","sampledSeconds" to JsonArray(samples),"distinctVisibleSeconds" to JsonPrimitive(distinct.size),"noScrollToBanner" to JsonPrimitive(true))
+            // Same row, not an isolated VM/button test: pause and resume.
+            actualTouch(nodeFor(0))
+            compose.waitUntil(5000){app.timer.state()?.running==false && compose.runOnUiThread{model().state.rest?.running==false}}
+            val stopped=checkNotNull(app.timer.state());val paused=pinned();val pausedMeasured=measured()
+            SystemClock.sleep(2200);compose.waitForIdle()
+            check(pinned()==paused && measured()==pausedMeasured && app.timer.state()==stopped)
+            screenshot("paused")
+            actualTouch(nodeFor(0));val resumed=waitCurrent(0,12,one.generation)
+            check(resumed.accumulated==stopped.accumulated)
+            val due=resumed.startEpoch+(resumed.duration*1000-resumed.accumulated)
+            waitFor(18000){app.timer.state()?.notified==true && app.getSystemService(NotificationManager::class.java).activeNotifications.any{it.id==42&&it.postTime>=due}}
+            compose.waitForIdle()
+            compose.onNodeWithText("Descanso cumplido").assertIsDisplayed()
+            val expiredMeasured=measured();check(pinned()==0L && expiredMeasured>=12)
+            val notice=app.getSystemService(NotificationManager::class.java).activeNotifications.single{it.id==42}
+            check(notice.postTime-due in 0..5000)
+            SystemClock.sleep(1600);compose.waitForIdle()
+            val overrun=measured();check(pinned()==0L && overrun>expiredMeasured)
+            check(app.getSystemService(NotificationManager::class.java).activeNotifications.single{it.id==42}.postTime==notice.postTime)
+            screenshot("expired")
+            record("pause-expiry-verified","pauseStableRealMs" to JsonPrimitive(2200),"expiryRemaining" to JsonPrimitive(0),"measuredOverrunSeconds" to JsonPrimitive(overrun),"alertLateMs" to JsonPrimitive(notice.postTime-due),"oneObservedAlert" to JsonPrimitive(true))
+            val two=direct(1,12,resumed.generation)
+            val oneMeasured=row(0)["rest"].contentOrNull()!!
+            check(parseTime(oneMeasured)>=overrun && parseTime(oneMeasured)==(resumed.accumulated+two.startElapsed-resumed.startElapsed)/1000 && row(0)["weight"]==str("12") && row(0)["reps"]==str("8"))
+            // Removing/readding an unrelated last set is a real ordinary
+            // action, never a timer cancellation or reset.
+            actualTouch(compose.onNodeWithText("Quitar última"))
+            check(draft().getValue("exercises").jsonArray[0].jsonObject.getValue("sets").jsonArray.size==2)
+            check(app.timer.state()?.let{it.generation==two.generation && it.set==1 && it.duration==12L && it.running}==true)
+            actualTouch(compose.onNodeWithText("+ Serie"));typed(2,true,"14");typed(2,false,"10")
+            chooseRestMenu("Cambiar predeterminado");setRestDialog(10,"Guardar predeterminado")
+            compose.waitUntil(5000){app.database.setting(uid,"rest.default.duration")=="10"}
+            check(app.timer.state()?.let{it.generation==two.generation && it.duration==12L && it.set==1}==true)
+            val three=direct(2,10,two.generation)
+            val twoMeasured=row(1)["rest"].contentOrNull()!!;check(parseTime(twoMeasured)>0 && parseTime(twoMeasured)==(three.startElapsed-two.startElapsed)/1000 && row(0)["rest"]==str(oneMeasured))
+            record("three-sets-verified","threeDistinctSetStarts" to JsonPrimitive(true),"sameDefaultTwoStarts" to JsonPrimitive(true),
+                "changedDefaultAppliedNextOnly" to JsonPrimitive(true),"previousMeasuredRetained" to JsonPrimitive(true),"unrelatedRemovalPreservedTimer" to JsonPrimitive(true))
+            // Only this rest gets a longer override for the normal lock and
+            // invalid-save journey; future default stays at ten seconds.
+            chooseRestMenu("Cambiar duración de este descanso");setRestDialog(45,"Reiniciar")
+            val longThird=waitCurrent(2,45,three.generation)
+            check(app.database.setting(uid,"rest.default.duration")=="10")
+            device.pressHome();device.sleep();SystemClock.sleep(2200);device.wakeUp();shell("wm dismiss-keyguard")
+            val launcher=shell("am start -W -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -n es.codeoverdose.gym/.MainActivity")
+            check(launcher.contains("Status: ok") && !launcher.contains("Error",ignoreCase=true))
+            waitFor(15000){device.currentPackageName==app.packageName}
+            compose.waitUntil(15000){sameWorkout(uid,capture)}
+            val reopening=SystemClock.elapsedRealtime()
+            val afterLock=pinned();val expected=((45000-(reopening-longThird.startElapsed)).coerceAtLeast(0)+999)/1000
+            check(kotlin.math.abs(afterLock-expected)<=1 && app.timer.state()?.generation==longThird.generation)
+            typed(2,true,"501",proveIme=true)
+            scrollTo("Guardar entrenamiento")
+            val invalid=compose.onNodeWithText("Guardar entrenamiento")
+            actualTouch(invalid)
+            compose.waitUntil(5000){compose.onAllNodesWithText("Valor fuera del intervalo",substring=true).fetchSemanticsNodes().isNotEmpty()}
+            compose.waitUntil(5000){compose.runOnUiThread{!model().state.busy}}
+            check(app.timer.state()?.let{it.generation==longThird.generation && it.running && it.capture==capture && it.set==2}==true &&
+                draft()["submitted"]==JsonPrimitive(false) && row(2)["weight"]==str("501") && app.database.pending(uid).isEmpty())
+            // Wait out only the actual transient error so it cannot cover a
+            // later physical edit. Keep real timer clock and generation.
+            compose.waitUntil(5000){compose.onAllNodes(SemanticsMatcher.keyIsDefined(SemanticsActions.Dismiss)).fetchSemanticsNodes().isEmpty()}
+            typed(2,true,"14")
+            screenshot("resumed")
+            record("lock-and-refusal-verified","lockLauncherReentry" to JsonPrimitive(true),"imeCounterVisible" to JsonPrimitive(true),
+                "invalidSavePreservedTimer" to JsonPrimitive(true),"overrideDidNotChangeDefault" to JsonPrimitive(true))
+            val preSaveMeasured=measured();check(preSaveMeasured>0 && app.timer.state()?.generation==longThird.generation)
+            scrollTo("Guardar entrenamiento");actualTouch(compose.onNodeWithText("Guardar entrenamiento"))
+            waitFor{app.database.pending(uid).any{it.kind=="session.create"&&it.entity==capture}}
+            val queued=app.database.pending(uid).single{it.kind=="session.create"&&it.entity==capture}
+            check(app.timer.state()==null && draft()["submitted"]==JsonPrimitive(true))
+            val fields=queued.payload.getValue("fields").jsonObject.let{
+                it.with("fecha" to timestamp(Instant.parse(requireNotNull(it["fecha"].scalar())).truncatedTo(ChronoUnit.MICROS)))
+            }
+            val saved=fields["ejercicios"].values()[0].fields()["sets"].values().map{it.fields()}
+            check(saved.size==3 && saved[0].string("tiempoDescanso")==oneMeasured && saved[1].string("tiempoDescanso")==twoMeasured &&
+                saved[0].double("peso")==12.0 && saved[1].double("peso")==13.0 && saved[2].double("peso")==14.0 &&
+                saved.map{it.string("reps")}==listOf("8","9","10") && parseTime(saved[2].string("tiempoDescanso"))>=preSaveMeasured &&
+                parseTime(saved[2].string("tiempoDescanso"))<=(SystemClock.elapsedRealtime()-longThird.startElapsed)/1000)
+            val expectedHash=hash(encodeFields(fields))
+            val timerExpected=File(app.filesDir,"native-live-qa-timer-expected.json")
+            timerExpected.writeText(obj("captureId" to str(capture),"fieldsHash" to str(expectedHash),"originalHash" to str(originalHash),
+                "defaultDuration" to str("10"),"restoreDefault" to str(priorDefault),"restoreLast" to str(priorLast),"process" to JsonPrimitive(android.os.Process.myPid())).toString())
+            offline(false)
+            compose.waitUntil(45000){compose.onAllNodesWithContentDescription("Sincronizar").fetchSemanticsNodes().isNotEmpty()}
+            compose.onNodeWithContentDescription("Sincronizar").performClick()
+            waitFor{app.database.pending(uid).isEmpty() && app.database.draft(uid)==null}
+            check(confirmed()==mapOf(original to originalHash,capture to expectedHash) && originalFile.readBytes().contentEquals(frozenOriginal))
+            record("verified","actualMultiSetSave" to JsonPrimitive(true),"newSessionHash" to str(expectedHash),"originalHashUnchanged" to JsonPrimitive(true),"newSessionQueueEmpty" to JsonPrimitive(true),
+                "savedMeasuredRests" to JsonArray(saved.map{str(it.string("tiempoDescanso"))}))
+        }catch(e:Throwable){failure=e;runCatching{record("failed","failedAt" to report.getValue("stage"),"failureType" to str(e.javaClass.simpleName))};throw e}
+        finally {
+            // Cleanup only a distinct unsent test draft on failure; never
+            // delete the original or a submitted/uncertain durable intent.
+            try {
+                check(app.auth.account?.uid==uid)
+                if(failure!=null){
+                    app.database.draft(uid)?.let{remaining->
+                        if(remaining["submitted"]==JsonPrimitive(false) && newCapture!=null && remaining["captureId"]==str(newCapture!!) && newCapture!=original){
+                            app.timer.state()?.let{check(it.owner==uid && it.capture==newCapture)}
+                            app.timer.cancel(uid);app.database.saveDraft(uid,null)
+                        }
+                    }
+                }
+            }catch(cleanup:Throwable){if(failure!=null)failure!!.addSuppressed(cleanup) else throw cleanup}
+            finally{try{offline(false)}catch(network:Throwable){if(failure!=null)failure!!.addSuppressed(network) else throw network}}
+        }
+    }
+    /** Continuation of the same logical gate, after independent web readback.
+     * The exact new synthetic ID is the only session deleted here. */
+    @Test fun verifyTimerSessionCleanup(){
+        val f=fixture();val uid=f["uid"].contentOrNull()!!;val original=f["capture"].contentOrNull()!!;val routine=f["routine"].contentOrNull()!!
+        check(app.auth.account?.uid==uid && app.auth.account?.email==f["email"].contentOrNull() && f["email"].contentOrNull()!!.startsWith("gym-android-pilot-"))
+        val expected=json.parseToJsonElement(File(app.filesDir,"native-live-qa-timer-expected.json").readText()).jsonObject
+        val added=expected["captureId"].contentOrNull()!!;UUID.fromString(added)
+        val addedHash=expected["fieldsHash"].contentOrNull()!!;val originalHash=expected["originalHash"].contentOrNull()!!
+        check(added!=original && app.database.pending(uid).isEmpty() && app.database.draft(uid)==null && app.timer.state()==null)
+        check(android.os.Process.myPid()!=expected["process"]!!.jsonPrimitive.int){"Default persistence requires a new actual process"}
+        check(app.database.setting(uid,"rest.default.duration")==expected["defaultDuration"].contentOrNull())
+        fun hashes()=app.repository.sessions(uid,false).associate{it.id to hash(encodeFields(it.fields))}
+        check(hashes()==mapOf(original to originalHash,added to addedHash) && app.repository.routines(uid,false).single().id==routine)
+        actualTouch(compose.onNodeWithText("Ajustes"),viewport=false)
+        scrollTo("Descanso predeterminado")
+        val default=compose.onNodeWithText("00:10").performScrollTo().assertIsDisplayed()
+        check(default.fetchSemanticsNode().config[SemanticsProperties.Text].any{it.text=="00:10"})
+        editDefaultOnSettings(uid,expected["restoreDefault"].contentOrNull()!!.toLong())
+        actualTouch(compose.onNodeWithText("Hoy"),viewport=false)
+        val scope=app.auth.scope();runBlocking {
+            app.repository.deleteSession(scope,added);app.repository.sync(scope)
+        }
+        check(app.database.pending(uid).isEmpty() && hashes()==mapOf(original to originalHash) && app.repository.routines(uid,false).single().id==routine)
+        app.database.setting(uid,"rest.duration",expected["restoreLast"].contentOrNull()!!,true)
+        check(app.database.setting(uid,"rest.default.duration")==expected["restoreDefault"].contentOrNull())
+        File(app.filesDir,"native-live-qa-timer-cleanup.json").writeText(obj("stage" to str("verified"),
+            "newProcessDefaultVisible" to JsonPrimitive(true),"onlyAddedSessionDeleted" to JsonPrimitive(true),"originalHashAndRoutineUnchanged" to JsonPrimitive(true),"queueEmpty" to JsonPrimitive(true),"defaultRestored" to JsonPrimitive(true)).toString())
     }
     @Test fun verifyWebEditAndCleanup() {
         val f=fixture();val uid=f.getValue("uid").jsonPrimitive.content;val capture=f.getValue("capture").jsonPrimitive.content

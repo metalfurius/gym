@@ -1,6 +1,7 @@
 package es.codeoverdose.gym.data
 
 import es.codeoverdose.gym.domain.*
+import es.codeoverdose.gym.timer.RestTimer
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.serialization.json.*
@@ -217,6 +218,31 @@ class GymRepository(val auth: AuthStore, val local: GymDatabase, private val clo
     suspend fun queueSession(scope: OwnerScope, id: String, fields: JsonObject, draft: JsonObject? = null) = localLock.withLock {
         scope.check(); require(fields.string("userId") == scope.uid); encodeFields(fields)
         auth.withScope(scope) { local.submit(scope.uid,id,obj("userId" to str(scope.uid),"fields" to fields),draft) }; notifyQueued()
+    }
+    /** Capture submission shares the existing queue contract. Mutex first;
+     * timer -> owner -> local transaction inside it. No cloud or suspension
+     * under the timer/owner/database monitors. */
+    suspend fun queueCapture(scope:OwnerScope,capture:String,timer:RestTimer):JsonObject {
+        val fields=localLock.withLock {
+            scope.check()
+            timer.submitCapture(scope,capture){initial,measured->
+                val value=Capture.session(measured,fallbackBodyweight=local.setting(scope.uid,"bodyweight").toDoubleOrNull())
+                require(value.string("userId")==scope.uid && value.string("sessionId")==capture)
+                encodeFields(value)
+                if(measured!=initial)local.saveDraft(scope.uid,measured)
+                val payload=obj("userId" to str(scope.uid),"fields" to value)
+                local.submit(scope.uid,capture,payload,measured)
+                // Prove a row really exists even if SQLite ignored an INSERT
+                // through a failing trigger; never clear an active rest
+                // without the exact local queue intent and submitted draft.
+                val operation=local.pending(scope.uid).singleOrNull{it.id==capture}
+                check(operation!=null && operation.kind=="session.create" && operation.entity==capture && operation.payload==payload &&
+                    local.draft(scope.uid)==measured.with("submitted" to JsonPrimitive(true))){"No se pudo conservar el entrenamiento en la cola local"}
+                value
+            }
+        }
+        notifyQueued()
+        return fields
     }
     suspend fun deleteSession(scope: OwnerScope, id: String) = enqueue(scope,"session.delete",id,obj())
     suspend fun saveRoutine(scope: OwnerScope, id: String?, fields: JsonObject, baseline: WireDocument?) = localLock.withLock {

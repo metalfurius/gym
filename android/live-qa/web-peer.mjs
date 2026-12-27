@@ -26,6 +26,10 @@ if (action === 'read') {
     const document = await repo.read(scope, id);
     assert.ok(document, 'Expected QA session');
     result = { fieldsHash: await editHash(encodeBackupFields(document.fields)), label: document.fields.nombreEntrenamiento.stringValue };
+} else if (action === 'absent') {
+    assert.ok(typeof id === 'string' && id !== account.capture && /^[0-9a-f-]{36}$/.test(id), 'Only distinct synthetic capture absence may be checked');
+    assert.equal(await repo.read(scope, id), null, 'Added QA session was not removed');
+    result = { absent: true };
 } else if (action === 'edit') {
     const document = await repo.read(scope, id);
     const payload = createEditPayload(document, { userId: account.uid, sessionId: id,

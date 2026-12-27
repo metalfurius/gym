@@ -626,3 +626,45 @@ ventana/insets antes/después y el host exige esos recibos. Se registra el resul
 de campos persistidos antes de la captura para distinguir el gate visual.
 El plazo total de 5 s, frame comprometido, geometría y PNG real se mantienen,
 sin cambios de producto ni pérdida de los seis recorridos.
+
+## Candidato urgente: flujo normal del reloj (0.1.4, código 5)
+
+La revisión del código 4 detectó por qué el ensayo anterior no demostraba
+un descanso funcional en la lista: el único contador vivo era el ítem 1
+del LazyColumn; el control junto a la serie mostraba la medida persistida
+(00:00 hasta pausar/reemplazar/terminar), sin contador vivo. El gate instalado
+volvía explícitamente arriba y leía una fracción antes del primer segundo
+completo. También la misma serie volvía a abrir el diálogo, y quitar cualquier
+serie o intentar un guardado inválido podía detener un descanso. Una alarma
+offline recibida a tiempo no acreditaba estos comportamientos.
+
+Se mantiene separado el corte de referencia de sesiones (#134), no incluido
+en el candidato del reloj. Su último SHA
+`6c1c1df94824c661cfb26553f462103d31c73472` tuvo las diez workflows
+ordinarias y 83/83 pruebas, pero el instalado [52084818431](https://github.com/metalfurius/gym/actions/runs/52084818431)
+(artefacto 17966263454, SHA-256
+`f64a53e59c6e4beb46971854bb62e2ccb29f34d3e5bf7ccbe9cda47d25e78892`)
+falló en la comprobación combinada de layout del hint anterior al tocar;
+las primeras cuatro fases y alarma cold 83 ms/warm 6 ms sí fueron verificadas.
+No se conoce qué subcondición de texto falló, no se reintenta a ciegas ni se
+declara la funcionalidad entregada. Queda pendiente volver a revisar y rebasar
+tras el arreglo prioritario del contador.
+
+El candidato parte del main `06b45e4ad0629fd130941ca7a49b6a6637666717`.
+Reutiliza solo las mejoras independientes de harness: baseline histórico
+en clase separada (cuerpo @Before + prepareBaseline, 4067 bytes, SHA-256
+`13b4d9e41f966a45e2deaaac5c07e6594a938bf2afbf1926898fcad66bf390ba`),
+diagnóstico cerrado/allowlist sin fixture, y verificación de raíz/ventana real.
+El archivo histórico APK no cambia; nuevo código 5 no sustituye firma ni
+reglas. La rama de opt-in exacta pasa a codex/android-native-rest-flow,
+manteniendo todas las demás opciones y matriz byte a byte.
+
+La aceptación de temporizador requiere el recorrido descrito en
+TESTING-PLAN.md (siete fases lógicas/ocho invocaciones), incluidas
+cinco lecturas distintas reales consecutivas, el texto actual plenamente
+visible, pausa, medición, alerta, teclado, lock/resume, cambios de duración
+y rechazo de guardado. No bastan las pruebas de reloj simulado ni la lógica
+interna. Guardado con medición y limpieza de timer comparte la transacción
+de cola, con pruebas de rollback por trigger de outbox y de borrado del
+estado activo. No hay nuevos cambios cloud. La verificación actual de este
+SHA y sus artefactos permanece pendiente.

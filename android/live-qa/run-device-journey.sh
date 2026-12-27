@@ -5,6 +5,7 @@ evidence="${GYM_DEVICE_QA_EVIDENCE:?External evidence directory required}"
 private="${RUNNER_TEMP:?RUNNER_TEMP required}/gym-native-private"
 mkdir -p "$evidence" "$private"
 chmod 700 "$private"
+python3 android/live-qa/pre-fixture-diagnostic.py --self-test
 build_tools="$sdk/build-tools/35.0.0"
 test_apk=android/app/build/outputs/apk/androidTest/release/app-release-androidTest.apk
 candidate=android/app/build/outputs/apk/release/app-release.apk
@@ -31,11 +32,46 @@ run_phase() {
     local method="$1"
     local log="$evidence/$method.txt"
     local raw="$private/$method.raw.txt"
-    adb shell am instrument -w -e gymLiveQa isolated-gymm-178fb -e class "es.codeoverdose.gym.NativeLiveJourneyTest#$method" es.codeoverdose.gym.test/androidx.test.runner.AndroidJUnitRunner > "$raw" 2>&1 || true
-    adb root > /dev/null
-    adb wait-for-device
-    adb pull /data/user/0/es.codeoverdose.gym/files/native-live-qa-fixture.json "$private/account.json" > /dev/null
-    chmod 600 "$private/account.json"
+    local test_class=es.codeoverdose.gym.NativeLiveJourneyTest
+    if [ "$method" = prepareBaseline ]; then test_class=es.codeoverdose.gym.NativeBaselineJourneyTest; fi
+    local instrument_exit=0 adb_root_exit=0 adb_wait_exit=-1 fixture_check_exit=-1 fixture_pull_exit=-1 fixture_parse_exit=-1
+    adb shell am instrument -w -e gymLiveQa isolated-gymm-178fb -e class "$test_class#$method" es.codeoverdose.gym.test/androidx.test.runner.AndroidJUnitRunner > "$raw" 2>&1 || instrument_exit=$?
+    adb root > /dev/null || adb_root_exit=$?
+    if [ "$adb_root_exit" -eq 0 ]; then
+        adb_wait_exit=0
+        adb wait-for-device || adb_wait_exit=$?
+    fi
+    if [ "$adb_wait_exit" -eq 0 ]; then
+        fixture_check_exit=0
+        adb shell test -f /data/user/0/es.codeoverdose.gym/files/native-live-qa-fixture.json || fixture_check_exit=$?
+    fi
+    if [ "$fixture_check_exit" -eq 0 ]; then
+        fixture_pull_exit=0
+        adb pull /data/user/0/es.codeoverdose.gym/files/native-live-qa-fixture.json "$private/account.json" > /dev/null || fixture_pull_exit=$?
+    fi
+    if [ "$fixture_pull_exit" -eq 0 ]; then
+        chmod 600 "$private/account.json"
+        fixture_parse_exit=0
+        # Only the dedicated synthetic fixture can authorize redaction and
+        # further phases. Never print an unreadable/invalid fixture.
+        python3 - "$private/account.json" <<'PYFIXTURE' || fixture_parse_exit=$?
+import json,re,sys
+try:
+    config=json.load(open(sys.argv[1]))
+    assert isinstance(config,dict) and re.fullmatch(r'gym-android-pilot-[a-f0-9]{32}@example\.invalid',config.get('email',''))
+    assert isinstance(config.get('password'),str) and config['password']
+except (OSError,ValueError,TypeError,AssertionError):
+    raise SystemExit(1)
+PYFIXTURE
+    fi
+    if [ "$fixture_parse_exit" -ne 0 ]; then
+        # Raw instrumentation output may contain credentials, even when the
+        # fixture is missing or unreadable. Export only fixed allowlist
+        # indicators; never fall back to the raw log and never upgrade.
+        python3 android/live-qa/pre-fixture-diagnostic.py "$raw" "$evidence/$method-pre-fixture.json" "$method" "$instrument_exit" "$adb_root_exit" "$adb_wait_exit" "$fixture_check_exit" "$fixture_pull_exit" "$fixture_parse_exit"
+        echo "Installed QA fixture unavailable; see allowlisted diagnostic." >&2
+        return 1
+    fi
     # This report contains only synthetic booleans, timing and UI geometry.
     # Keep completed phases even when a later installed assertion fails.
     if adb shell test -f /data/user/0/es.codeoverdose.gym/files/native-live-qa-progress.json; then
@@ -69,6 +105,13 @@ run_phase() {
             fi
         done
     fi
+    if [ "$method" = verifyTimerMultiSet ] || [ "$method" = verifyTimerSessionCleanup ]; then
+        for name in native-live-qa-timer-multi.json native-live-qa-timer-long.png native-live-qa-timer-running.png native-live-qa-timer-paused.png native-live-qa-timer-expired.png native-live-qa-timer-resumed.png native-live-qa-timer-cleanup.json; do
+            if adb shell test -f "/data/user/0/es.codeoverdose.gym/files/$name"; then
+                adb pull "/data/user/0/es.codeoverdose.gym/files/$name" "$evidence/$name" > /dev/null
+            fi
+        done
+    fi
     python3 - "$private/account.json" "$raw" "$log" <<'PY'
 import json,re,sys
 config=json.load(open(sys.argv[1]));text=open(sys.argv[2]).read()
@@ -77,10 +120,10 @@ for key in ['password','email']:
 text=re.sub(r'eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+','[REDACTED_TOKEN]',text)
 open(sys.argv[3],'w').write(text)
 PY
-    python3 - "$log" <<'PY'
+    python3 - "$log" "$instrument_exit" <<'PY'
 import sys
 s=open(sys.argv[1]).read()
-if 'OK (1 test)' not in s or 'FAILURES!!!' in s or 'INSTRUMENTATION_FAILED' in s:
+if int(sys.argv[2]) != 0 or 'OK (1 test)' not in s or 'FAILURES!!!' in s or 'INSTRUMENTATION_FAILED' in s:
     raise SystemExit('Installed APK journey failed; see its isolated test report.')
 PY
 }
@@ -156,6 +199,7 @@ original_size_override=$(printf '%s\n' "$original_size_state" | sed -n 's/^Overr
 original_density_override=$(printf '%s\n' "$original_density_state" | sed -n 's/^Override density: //p')
 restore_display() {
     local failed=0
+    local report="${1:-display-restoration.json}"
     if [ -n "$original_size_override" ]; then adb shell wm size "$original_size_override" > /dev/null || failed=1
     else adb shell wm size reset > /dev/null || failed=1; fi
     if [ -n "$original_density_override" ]; then adb shell wm density "$original_density_override" > /dev/null || failed=1
@@ -169,7 +213,7 @@ restore_display() {
     [ "$restored_size_state" = "$original_size_state" ] || failed=1
     [ "$restored_density_state" = "$original_density_state" ] || failed=1
     [ "$restored_font" = "$original_font" ] || failed=1
-    python3 - "$evidence/display-restoration.json" "$original_size_state" "$original_density_state" "$original_font" "$restored_size_state" "$restored_density_state" "$restored_font" "$failed" <<'PY' || failed=1
+    python3 - "$evidence/$report" "$original_size_state" "$original_density_state" "$original_font" "$restored_size_state" "$restored_density_state" "$restored_font" "$failed" <<'PY' || failed=1
 import json,sys
 before=dict(zip(['size','density','fontScale'],sys.argv[2:5]))
 after=dict(zip(['size','density','fontScale'],sys.argv[5:8]))
@@ -203,7 +247,7 @@ import json,pathlib,sys
 root=pathlib.Path(sys.argv[1]);prefix='native-live-qa-en-crono'
 a=json.loads((root/(prefix+'.json')).read_text())
 assert a['stage']=='verified'
-for key in ['originalSavedSessionVerified','typedFieldsVerified','newUnsavedCapture','actualDialogFocused','rawAndVmTimerVerified','pausedStableRealSecond','resumeNewGenerationVerified','cancelledRawAndVm','preservedCaptureAndValues','realDiscardVerified','preferencesRestoredByUi','restDurationRestored','originalSavedSessionAndQueueUnchanged','networkRestored','actualFieldsFrameCommitted','actualImeWindowAbsent','interactiveWindowsFlagsRestored']:
+for key in ['originalSavedSessionVerified','typedFieldsVerified','newUnsavedCapture','actualDialogFocused','rawAndVmTimerVerified','directDefaultStart','pausedStableRealSecond','resumeNewGenerationVerified','cancelledRawAndVm','preservedCaptureAndValues','realDiscardVerified','preferencesRestoredByUi','restDurationRestored','originalSavedSessionAndQueueUnchanged','networkRestored','actualFieldsFrameCommitted','actualImeWindowAbsent','interactiveWindowsFlagsRestored']:
     assert a[key] is True,key
 assert set(a['actualFieldTextBounds'])=={'Workout','12,5','8'}
 if a['backForVisibleIme']:
@@ -216,6 +260,74 @@ assert a['imeAfter']=={'appVisible':True,'imePresent':False,'imeVisible':False,'
 for suffix in ['fields','dialog','running','paused']:
     assert (root/(prefix+'-'+suffix+'.png')).stat().st_size>0,suffix
 PY
+# New normal-flow compact timer gate. The original frozen offline intent
+# and all earlier six logical phases retain independent evidence. This phase
+# uses the same synthetic owner; its additional saved record is read through
+# the web peer and removed through the native durable queue before old web QA.
+trap 'restore_display display-restoration-timer.json' EXIT
+adb shell wm density 160
+adb shell wm size 320x640
+adb shell settings put system font_scale 1.5
+run_phase verifyTimerMultiSet
+python3 - "$evidence" <<'PYTIMER'
+import json,pathlib,sys
+root=pathlib.Path(sys.argv[1]);a=json.loads((root/'native-live-qa-timer-multi.json').read_text())
+assert a['stage']=='verified' and a['screenWidthDp']==320 and a['fontScale']==1.5
+for key in ['originalSessionVerified','longCounterTextFit','counterWidthKeepsControlsStable','defaultEditDidNotChangeActiveRest','noScrollToBanner','oneObservedAlert','threeDistinctSetStarts','sameDefaultTwoStarts','changedDefaultAppliedNextOnly','previousMeasuredRetained','unrelatedRemovalPreservedTimer','lockLauncherReentry','imeCounterVisible','invalidSavePreservedTimer','overrideDidNotChangeDefault','actualMultiSetSave','originalHashUnchanged','newSessionQueueEmpty']:
+    assert a[key] is True,key
+assert a['distinctVisibleSeconds']>=5 and len(set(x['visibleRemaining'] for x in a['sampledSeconds']))>=5
+assert a['pauseStableRealMs']>=2200 and a['expiryRemaining']==0 and a['measuredOverrunSeconds']>12 and 0<=a['alertLateMs']<=5000
+assert len(a['savedMeasuredRests'])==3
+for sample in a['sampledSeconds']:
+    assert max(0,sample['expectedMin']-1)<=sample['visibleRemaining']<=sample['expectedMax']+1
+    assert abs(sample['visibleActiveRowRemaining']-sample['visibleRemaining'])<=1
+for suffix in ['long','running','paused','expired','resumed']:
+    assert (root/('native-live-qa-timer-'+suffix+'.png')).stat().st_size>0,suffix
+PYTIMER
+if restore_display display-restoration-timer.json; then trap - EXIT; else trap - EXIT; exit 1; fi
+adb pull /data/user/0/es.codeoverdose.gym/files/native-live-qa-timer-expected.json "$private/timer-expected.json" > /dev/null
+chmod 600 "$private/timer-expected.json"
+timer_session_id=$(python3 - "$private/account.json" "$private/timer-expected.json" "$evidence/frozen-offline-intent.json" <<'PYTIMERID'
+import json,re,sys,uuid
+fixture,added,original=[json.load(open(x)) for x in sys.argv[1:]]
+assert re.fullmatch(r'gym-android-pilot-[a-f0-9]{32}@example\.invalid',fixture['email'])
+value=added['captureId'];uuid.UUID(value)
+assert value!=fixture['capture'] and added['originalHash']==original['fieldsHash'] and re.fullmatch('[a-f0-9]{64}',added['fieldsHash'])
+print(value)
+PYTIMERID
+)
+node android/live-qa/web-peer.mjs "$private/account.json" read "$timer_session_id" > "$evidence/web-timer-read.json"
+python3 - "$private/timer-expected.json" "$evidence/web-timer-read.json" <<'PYTIMERHASH'
+import json,sys
+expected,actual=[json.load(open(x)) for x in sys.argv[1:]]
+assert expected['fieldsHash']==actual['fieldsHash'],'Independent web timer capture differs from frozen native intent'
+PYTIMERHASH
+# Same logical phase, second invocation, provably new process for persistence.
+# Home and normal am kill only (never force-stop or fabricate a lifecycle).
+adb shell input keyevent KEYCODE_HOME
+python3 - "$evidence/timer-process-restart.json" <<'PYTIMERPROCESS'
+import json,subprocess,sys,time
+end=time.monotonic()+45
+attempts=0
+while time.monotonic()<end:
+    subprocess.run(['adb','shell','am','kill','es.codeoverdose.gym'],check=True,capture_output=True)
+    attempts+=1
+    time.sleep(.3)
+    if not subprocess.run(['adb','shell','pidof','es.codeoverdose.gym'],capture_output=True,text=True).stdout.strip():
+        json.dump({'normalKillObservedProcessAbsent':True,'normalKillAttempts':attempts},open(sys.argv[1],'w'));break
+    time.sleep(.7)
+else:raise SystemExit('Could not observe normal process death before timer default check')
+PYTIMERPROCESS
+run_phase verifyTimerSessionCleanup
+node android/live-qa/web-peer.mjs "$private/account.json" absent "$timer_session_id" > "$evidence/web-timer-absent.json"
+python3 - "$evidence" <<'PYTIMERCLEANUP'
+import json,pathlib,sys
+root=pathlib.Path(sys.argv[1]);a=json.loads((root/'native-live-qa-timer-cleanup.json').read_text())
+assert a['stage']=='verified'
+for key in ['newProcessDefaultVisible','onlyAddedSessionDeleted','originalHashAndRoutineUnchanged','queueEmpty','defaultRestored']:
+    assert a[key] is True,key
+assert json.loads((root/'web-timer-absent.json').read_text())=={'absent':True}
+PYTIMERCLEANUP
 session_id=$(python3 - "$private/account.json" <<'PY'
 import json,sys,uuid
 value=json.load(open(sys.argv[1]))['capture'];uuid.UUID(value);print(value)
@@ -233,4 +345,4 @@ adb root
 adb wait-for-device
 adb pull /data/user/0/es.codeoverdose.gym/files/native-live-qa-result.json "$evidence/installed-result.json"
 adb shell dumpsys battery reset
-printf '%s\n' 'Installed release APK, 0.1 upgrade, offline cold/repeated alarms and real web round trip passed.'
+printf '%s\n' 'Installed release APK, 0.1 upgrade, offline cold/repeated alarms, real multi-set countdown and web round trip passed.'

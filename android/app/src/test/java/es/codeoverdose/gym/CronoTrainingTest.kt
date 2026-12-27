@@ -65,19 +65,89 @@ abstract class CronoTrainingJourney {
     private fun finiteFrames(milliseconds:Long) {
         drainDueMain();compose.mainClock.advanceTimeBy(milliseconds);drainDueMain()
     }
-    private fun touch(node:SemanticsNodeInteraction) {
-        if(compose.mainClock.autoAdvance)node.performScrollTo()
+    /** Select the actual Activity-owned root of the target, not an arbitrary
+     * global root. Text-field handles/popups may have separate semantics
+     * roots. They are checked conservatively in real screen coordinates. */
+    private fun activityTouchBounds(node:SemanticsNodeInteraction,viewport:Boolean=true,minSize:Boolean=true):androidx.compose.ui.geometry.Rect {
         node.assertIsDisplayed().assertIsEnabled()
-        val b=node.fetchSemanticsNode().boundsInRoot
-        val root=compose.onRoot().fetchSemanticsNode().boundsInRoot
-        val viewport=compose.onNode(hasScrollToIndexAction()).fetchSemanticsNode().boundsInRoot
-        assertTrue("Touch target must be at least 48dp: $b",b.width>=48*compose.density.density && b.height>=48*compose.density.density)
-        assertTrue(b.left>=root.left && b.top>=root.top && b.right<=root.right && b.bottom<=root.bottom)
-        assertTrue("Touch target $b not fully within list viewport $viewport",b.left>=viewport.left && b.top>=viewport.top && b.right<=viewport.right && b.bottom<=viewport.bottom)
-        val overlays=compose.onAllNodes(SemanticsMatcher.keyIsDefined(SemanticsActions.Dismiss)).fetchSemanticsNodes()
-        assertTrue(overlays.none{it.boundsInRoot.contains(b.center)})
+        val target=node.fetchSemanticsNode()
+        val b=target.boundsInRoot
+        val root=target.root as? ViewRootForTest ?: error("Target has no Android ViewRootForTest")
+        val roots=compose.onAllNodes(isRoot()).fetchSemanticsNodes()
+        val activityRoot=roots.single{it.root===root}
+        fun contained(bounds:androidx.compose.ui.geometry.Rect,within:androidx.compose.ui.geometry.Rect)=
+            bounds.width>0 && bounds.height>0 && bounds.left>=within.left && bounds.top>=within.top && bounds.right<=within.right && bounds.bottom<=within.bottom
+        check(contained(b,activityRoot.boundsInRoot)){"Control outside Activity root: $b / ${activityRoot.boundsInRoot}"}
+        if(minSize)check(b.width/compose.density.density>=48f && b.height/compose.density.density>=48f){"Control below 48dp: $b"}
+        if(viewport) {
+            val list=compose.onAllNodes(hasScrollToIndexAction()).fetchSemanticsNodes().single{it.root===root}
+            check(contained(b,list.boundsInRoot)){"Control outside own list: $b / ${list.boundsInRoot}"}
+        }
+        val dismiss=compose.onAllNodes(SemanticsMatcher.keyIsDefined(SemanticsActions.Dismiss)).fetchSemanticsNodes()
+        compose.runOnUiThread {
+            val activity=compose.activity
+            val view=root.view
+            fun visible(v:android.view.View)=v.isAttachedToWindow && v.isShown && v.windowVisibility==android.view.View.VISIBLE
+            fun screen(local:androidx.compose.ui.geometry.Rect,v:android.view.View):androidx.compose.ui.geometry.Rect {
+                check(visible(v) && v.width>0 && v.height>0){"Unknown shown-root geometry: ${v.javaClass.name}"}
+                val xy=IntArray(2){Int.MIN_VALUE};v.getLocationOnScreen(xy)
+                check(xy.none{it==Int.MIN_VALUE}){"Unknown shown-root origin: ${v.javaClass.name}"}
+                return androidx.compose.ui.geometry.Rect(local.left+xy[0],local.top+xy[1],local.right+xy[0],local.bottom+xy[1])
+            }
+            fun viewBounds(v:android.view.View)=screen(androidx.compose.ui.geometry.Rect(0f,0f,v.width.toFloat(),v.height.toFloat()),v)
+            check(visible(view) && view.parent!=null && view.rootView===activity.window.decorView.rootView && root.isLifecycleInResumedState)
+            check(activity.hasWindowFocus() && activity.lifecycle.currentState==androidx.lifecycle.Lifecycle.State.RESUMED){"Activity not focused/resumed"}
+            val targetScreen=screen(b,view)
+            check(contained(targetScreen,viewBounds(view))){"Target outside actual root view: $targetScreen"}
+            for(other in roots.filter{it.root!==root}) {
+                val foreign=other.root as? ViewRootForTest ?: error("Unknown other root; cannot prove touch coverage")
+                val otherView=foreign.view
+                val active=visible(otherView)
+                // Full actual shown view rectangle is conservative even if
+                // part of the other window is clipped by the display.
+                val composeBounds=if(active)viewBounds(otherView) else null
+                val foreignWindow=otherView.rootView
+                val actual=if(active && foreignWindow!==activity.window.decorView.rootView) {
+                    val windowBounds=viewBounds(foreignWindow)
+                    check(contained(requireNotNull(composeBounds),windowBounds)){"Foreign Compose root outside its actual window"}
+                    windowBounds
+                } else composeBounds
+                println("Activity touch extra root view=${otherView.javaClass.name} windowRoot=${otherView.rootView.javaClass.name} parent=${otherView.parent?.javaClass?.name} attached=${otherView.isAttachedToWindow} shown=${otherView.isShown} focus=${otherView.hasWindowFocus()} windowCoverage=$actual composeBounds=$composeBounds semanticBounds=${other.boundsInRoot} target=$targetScreen")
+                check(actual==null || !actual.contains(targetScreen.center)){"Other actual root intercepts Activity touch: $actual / $targetScreen"}
+            }
+            for(overlay in dismiss) {
+                val overlayRoot=overlay.root as? ViewRootForTest ?: error("Unknown Dismiss root")
+                if(visible(overlayRoot.view)) {
+                    val actual=screen(overlay.boundsInRoot,overlayRoot.view)
+                    check(!actual.contains(targetScreen.center)){"Dismiss overlay intercepts Activity touch: $actual"}
+                }
+            }
+            if(vm().editors.screen.value=="session") {
+                val owner=vm().app.auth.account?.uid ?: error("Missing synthetic owner")
+                val capture=vm().state.draft?.get("captureId").contentOrNull() ?: error("Missing active capture")
+                check(vm().state.account?.uid==owner && vm().app.database.draft(owner)?.get("captureId")==str(capture))
+            }
+        }
+        val final=node.fetchSemanticsNode()
+        check(final.root===root && final.boundsInRoot==b){"Target root/geometry changed before its single touch"}
+        return b
+    }
+
+    private fun touch(node:SemanticsNodeInteraction,viewport:Boolean=true) {
+        if(compose.mainClock.autoAdvance && viewport)node.performScrollTo()
+        activityTouchBounds(node,viewport)
         node.performTouchInput{click(center)}
         if(compose.mainClock.autoAdvance)compose.waitForIdle() else frame()
+    }
+    private fun popupTouch(node:SemanticsNodeInteraction){
+        node.assertIsDisplayed().assertIsEnabled()
+        val target=node.fetchSemanticsNode();val bounds=target.boundsInRoot
+        val root=compose.onAllNodes(isRoot()).fetchSemanticsNodes().single{it.root===target.root}
+        val view=(target.root as ViewRootForTest).view
+        assertTrue(view.isAttachedToWindow && view.isShown && view.rootView!==compose.activity.window.decorView.rootView)
+        assertTrue(bounds.width>=48*compose.density.density && bounds.height>=48*compose.density.density)
+        assertTrue(bounds.left>=root.boundsInRoot.left && bounds.top>=root.boundsInRoot.top && bounds.right<=root.boundsInRoot.right && bounds.bottom<=root.boundsInRoot.bottom)
+        node.performTouchInput{click(center)};frame()
     }
     private fun input(description:String)=compose.onNode(hasSetTextAction() and hasContentDescription(description))
     private fun body(title:String)=compose.onNode(hasSetTextAction() and hasText(title))
@@ -206,7 +276,7 @@ abstract class CronoTrainingJourney {
             duration.performTouchInput{click(center)};frame();finishDialogPlacement("focus")
             duration.assertIsFocused().performTextReplacement("45");frame();finishDialogPlacement("edit");verifyValue(duration,"45")
             hideIme(duration);finishDialogPlacement("ime-closed")
-            val confirm=compose.onNodeWithText(l("Iniciar descanso","Start rest")).assertIsDisplayed().assertIsEnabled()
+            val confirm=compose.onNodeWithText(l("Guardar e iniciar","Save and start")).assertIsDisplayed().assertIsEnabled()
             val confirmBounds=confirm.fetchSemanticsNode().boundsInRoot
             assertTrue("Rest confirm target must be >=48dp: $confirmBounds",confirmBounds.width/compose.density.density>=48f && confirmBounds.height/compose.density.density>=48f)
             val dialogNode=compose.onNode(dialogMatcher).fetchSemanticsNode();val dialog=dialogNode.boundsInRoot
@@ -238,10 +308,10 @@ abstract class CronoTrainingJourney {
             // The original window must really detach and also lose its
             // Compose dialog semantics. Inspect once, not in an idle loop.
             frame();compose.onNode(dialogMatcher).assertDoesNotExist()
-            // The actual rest panel is LazyColumn item 1 (after the session
-            // heading). Use its real scroll action, then wait for the actual
-            // visible status and gauge before touching the controls.
-            compose.onNode(hasScrollToIndexAction()).performScrollToIndex(1);frame()
+            // Normal row tap must expose the pinned counter without any
+            // list jump or scroll-to-banner. This was missing from old QA.
+            frame()
+            compose.onNodeWithTag("rest-pinned-counter").assertIsDisplayed()
             fun awaitStatus(title:String) {
                 finiteFrames(32)
                 compose.onNodeWithText(title).assertIsDisplayed()
@@ -264,12 +334,14 @@ abstract class CronoTrainingJourney {
                         v.owner=="owner" && v.capture==captureId && (previous==null || p.generation!=previous)
                 }}}catch(failure:Throwable){throw AssertionError("Rest state after real control: $detail",failure)}
             }
-            touch(compose.onNodeWithContentDescription(l("Pausar o reanudar","Pause or resume")))
+            touch(compose.onNodeWithContentDescription(l("Pausar descanso","Pause rest")),viewport=false)
             awaitRest(false);awaitStatus(l("Descanso en pausa","Rest paused"))
             val frozen=fraction();finiteFrames(1000);frame();assertEquals(frozen,fraction(),.0001f)
-            touch(compose.onNodeWithContentDescription(l("Pausar o reanudar","Pause or resume")))
+            touch(compose.onNodeWithContentDescription(l("Reanudar descanso","Resume rest")),viewport=false)
             awaitRest(true,activeGeneration);awaitStatus(l("Descanso en curso","Rest in progress"))
-            touch(compose.onNodeWithContentDescription(l("Cancelar descanso","Cancel rest")))
+            touch(compose.onNodeWithContentDescription(l("Opciones de descanso","Rest options")),viewport=false)
+            finiteFrames(320)
+            popupTouch(compose.onNodeWithText(l("Cancelar descanso","Cancel rest")))
             compose.waitUntil(5000){frame();compose.runOnUiThread{vm().app.timer.state()==null && vm().state.rest==null}}
             compose.mainClock.autoAdvance=originalAutoAdvance;compose.waitForIdle()
             assertEquals(capture,scopedCapture()["captureId"])
@@ -288,6 +360,7 @@ abstract class CronoTrainingJourney {
                     finally {
                         model.app.database.saveDraft("owner",null)
                         model.app.database.setting("owner","rest.duration","",true)
+                        model.app.database.setting("owner","rest.default.duration","",true)
                         model.language("es");model.dark(true)
                     }
                     assertNull(model.app.database.draft("owner"));assertNull(model.app.timer.state())

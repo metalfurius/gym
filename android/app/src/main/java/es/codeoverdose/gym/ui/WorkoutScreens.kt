@@ -18,6 +18,7 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.semantics.contentDescription
@@ -31,6 +32,10 @@ import es.codeoverdose.gym.GymViewModel
 import es.codeoverdose.gym.RoutineExerciseForm
 import es.codeoverdose.gym.data.*
 import es.codeoverdose.gym.domain.*
+import es.codeoverdose.gym.timer.*
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.repeatOnLifecycle
 import kotlinx.coroutines.delay
 import kotlinx.serialization.json.*
 import java.time.Instant
@@ -111,12 +116,35 @@ private fun loads(l:(String,String)->String)=listOf("external" to l("Carga exter
 
 @Composable fun SessionScreen(vm:GymViewModel,requestNotifications:()->Unit,requestExact:()->Unit,onDone:()->Unit) {
     val s=vm.state;val l:(String,String)->String=vm::copy;val draft=s.draft
-    var restTarget by remember { mutableStateOf<Pair<Int,Int>?>(null) };var cancel by remember { mutableStateOf(false) }
     if(draft==null) { Column(Modifier.padding(20.dp)) { EmptyState(l("No hay entrenamiento activo","No active workout"),l("Elige una rutina para empezar.","Choose a routine to get started."));TextButton(onClick=onDone){Text(l("Volver","Back"))} };return }
     val submitted=draft["submitted"]?.jsonPrimitive?.booleanOrNull==true
-    LazyColumn(contentPadding=PaddingValues(start=20.dp,end=20.dp,top=8.dp,bottom=20.dp),verticalArrangement=Arrangement.spacedBy(14.dp)) {
+    val capture=draft.getValue("captureId").jsonPrimitive.content
+    val owner=s.account?.uid;val generation=s.ownerGeneration
+    val active=s.rest?.takeIf{it.owner==owner && it.capture==capture && !submitted}
+    fun target(exercise:Int,set:Int)=if(owner!=null && generation!=null)RestTarget(owner,generation,capture,exercise,set) else null
+    var prompt by remember(owner,generation,capture){mutableStateOf<RestPrompt?>(null)}
+    var cancel by remember(owner,generation,capture){mutableStateOf(false)}
+    // Exactly one real monotonic sample, shared by the pinned control and the
+    // active row. Neither animation nor list scrolling owns the timer.
+    val reading=remember(active){mutableStateOf(active?.let(vm.app.timer::sample))}
+    val lifecycle=LocalLifecycleOwner.current.lifecycle
+    LaunchedEffect(active,lifecycle) {
+        if(active!=null)lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED){
+            // Immediate independent monotonic resample on actual Activity
+            // return, then sample only while resumed; no background loop.
+            reading.value=vm.app.timer.sample(active)
+            if(active.running)while(true){delay(250);reading.value=vm.app.timer.sample(active)}
+        }
+    }
+    val activeTarget=active?.let{target(it.exercise,it.set)}
+    Column(Modifier.fillMaxSize()) {
+        if(active!=null && activeTarget!=null)RestBanner(vm,active,reading,activeTarget,enabled=!s.busy,
+            onAdjust={prompt=RestPrompt(RestAction(activeTarget,active.fence(),RestOperation.RESTART),active.duration,false)},
+            onDefault={prompt=RestPrompt(null,s.restDefaultDuration,false)})
+        // A reserved, independent layout slot, not a sheet/overlay nor a Lazy
+        // item. The counter remains visible beside the current set.
+        LazyColumn(modifier=Modifier.weight(1f),contentPadding=PaddingValues(start=20.dp,end=20.dp,top=8.dp,bottom=20.dp),verticalArrangement=Arrangement.spacedBy(14.dp)) {
         item { SectionTitle(draft.getValue("routineName").jsonPrimitive.content,if(submitted) l("Guardado localmente · pendiente de verificar en la nube","Saved locally · awaiting cloud verification") else l("El progreso se conserva en este dispositivo","Progress is saved on this device")) }
-        if(s.rest!=null) item { RestBanner(vm) }
         if(submitted) item { Panel { Text(l("Este envío conserva su identidad y sus valores originales. Sincroniza para verificar el resultado.","This submission keeps its original identity and values. Sync to verify its outcome."));Button(onClick=vm::refresh){Text(l("Sincronizar","Sync"))} } }
         item { OutlinedTextField(draft["bodyweight"].contentOrNull().orEmpty(),{ value->vm.draftChange { it.with("bodyweight" to str(value)) } },label={ Text(l("Peso corporal, kg (opcional)","Bodyweight, kg (optional)")) },keyboardOptions=KeyboardOptions(keyboardType=KeyboardType.Decimal),modifier=Modifier.fillMaxWidth(),enabled=!submitted && !s.busy,textStyle=cronoDigits(24)) }
         itemsIndexed(draft.getValue("exercises").jsonArray) { index,value ->
@@ -131,11 +159,21 @@ private fun loads(l:(String,String)->String)=listOf("external" to l("Carga exter
                     Choice(ex["load"].contentOrNull() ?: "external",loads(l),l("Carga","Load"),{ vm.exercise(index,"load",it) },!submitted)
                     TextButton(onClick={ vm.previous(index) },enabled=!submitted && !s.busy) { Text(l("Usar valores anteriores","Use previous values")) }
                     ex.getValue("sets").jsonArray.forEachIndexed { setIndex,row ->
+                        val rowTarget=target(index,setIndex)
+                        val rowActive=active?.takeIf{it.exercise==index && it.set==setIndex}
                         CronoSetRow(vm,index,setIndex,row.jsonObject,bodyLoad=ex["load"].contentOrNull()=="bodyweight",enabled=!submitted && !s.busy,
-                            onRest={restTarget=index to setIndex})
+                            restEnabled=rowTarget!=null && !submitted && !s.busy,active=rowActive,reading=reading,
+                            onRest={operation->
+                                rowTarget?.let {
+                                    val action=RestAction(it,active?.fence(),operation)
+                                    if(operation==RestOperation.START && s.restDefaultDuration==null)
+                                        prompt=RestPrompt(action,null,true)
+                                    else vm.restAction(action)
+                                }
+                            })
                     }
                     Row { TextButton(onClick={ vm.addSet(index) },enabled=!submitted && !s.busy && ex.getValue("sets").jsonArray.size<20) { Text(l("+ Serie","+ Set")) }
-                        if(ex.getValue("sets").jsonArray.size>1) TextButton(onClick={ vm.removeSet(index,ex.getValue("sets").jsonArray.lastIndex) },enabled=!submitted && !s.busy) { Text(l("Quitar última","Remove last")) } }
+                        if(ex.getValue("sets").jsonArray.size>1) TextButton(onClick={target(index,ex.getValue("sets").jsonArray.lastIndex)?.let(vm::removeSet)},enabled=!submitted && !s.busy && generation!=null,modifier=Modifier.heightIn(min=48.dp)) { Text(l("Quitar última","Remove last")) } }
                 } else {
                     if(goal.string("duration").isNotBlank()) Text(l("Objetivo: ","Goal: ")+goal.string("duration"),color=MaterialTheme.colorScheme.onSurfaceVariant)
                     OutlinedTextField(ex["duration"].contentOrNull().orEmpty(),{ vm.exercise(index,"duration",it) },label={ Text(l("Duración medida en segundos","Measured duration in seconds")) },enabled=!submitted && !s.busy,keyboardOptions=KeyboardOptions(keyboardType=KeyboardType.Number),modifier=Modifier.fillMaxWidth())
@@ -147,22 +185,59 @@ private fun loads(l:(String,String)->String)=listOf("external" to l("Carga exter
         item { Button(onClick={ vm.saveCapture(onDone) },enabled=!s.busy && !submitted,modifier=Modifier.fillMaxWidth().heightIn(min=64.dp),shape=RoundedCornerShape(14.dp)) { Text(l("Guardar entrenamiento","Save workout"),fontWeight=FontWeight.Bold) } }
         if(!submitted) item { TextButton(onClick={ cancel=true },modifier=Modifier.fillMaxWidth()) { Text(l("Descartar entrenamiento en curso","Discard current workout"),color=MaterialTheme.colorScheme.error) } }
     }
-    if(cancel) AlertDialog(onDismissRequest={ cancel=false },title={ Text(l("¿Descartar el entrenamiento?","Discard this workout?")) },text={ Text(l("Se borrará este borrador local y se cancelará su descanso.","This local draft will be removed and its rest alarm cancelled.")) },
-        confirmButton={ TextButton(onClick={ vm.discardDraft();cancel=false;onDone() }) { Text(l("Descartar","Discard")) } },dismissButton={ TextButton(onClick={ cancel=false }) { Text(l("Continuar entrenando","Keep training")) } })
-    restTarget?.let { target ->
-        var duration by remember(target) { mutableStateOf(vm.app.database.setting(s.account!!.uid,"rest.duration","")) }
-        AlertDialog(onDismissRequest={ restTarget=null },title={ Text(l("Descanso entre series","Rest between sets")) },text={
-            // Keep the explanatory text/input scrollable on short screens,
-            // at increased font scale and with an open keyboard. The actions
-            // remain Material dialog actions, not part of that scrolling body.
-            Column(Modifier.verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(12.dp)) {
-            OutlinedTextField(duration,{ duration=it },label={ Text(l("Duración, segundos","Duration, seconds")) },keyboardOptions=KeyboardOptions(keyboardType=KeyboardType.Number),singleLine=true,modifier=Modifier.fillMaxWidth())
-            if(!vm.app.timer.notificationsAllowed()) TextButton(onClick=requestNotifications) { Text(l("Permitir notificaciones","Allow notifications")) }
-            if(!vm.app.timer.exactAllowed()) { Text(l("Sin permiso de alarmas exactas el aviso puede retrasarse.","Without exact alarm permission, the alert may be delayed."),fontSize=12.sp);TextButton(onClick=requestExact) { Text(l("Configurar alarmas exactas","Configure exact alarms")) } }
-            Text(l("Con alarmas exactas, Android mostrará este descanso como tu próxima alarma.","With exact alarms enabled, Android shows this rest as your next alarm."),fontSize=12.sp)
-            Text(l("Se iniciará aquí. Sustituye cualquier descanso activo.","Starts on this device and replaces any active rest."),fontSize=12.sp,color=MaterialTheme.colorScheme.onSurfaceVariant)
-        } },confirmButton={ TextButton(onClick={ val seconds=duration.toLongOrNull();if(seconds==null || seconds !in 1..86400) vm.message(l("Elige entre 1 y 86400 segundos","Choose between 1 and 86400 seconds")) else { vm.rest(target.first,target.second,seconds);restTarget=null } },modifier=Modifier.heightIn(min=48.dp)) { Text(l("Iniciar descanso","Start rest")) } },dismissButton={ TextButton(onClick={ restTarget=null },modifier=Modifier.heightIn(min=48.dp)) { Text(l("Cancelar","Cancel")) } })
     }
+    if(cancel) AlertDialog(onDismissRequest={ cancel=false },title={ Text(l("¿Descartar el entrenamiento?","Discard this workout?")) },text={ Text(l("Se borrará este borrador local y se cancelará su descanso.","This local draft will be removed and its rest alarm cancelled.")) },
+        confirmButton={ TextButton(onClick={if(vm.discardDraft()){cancel=false;onDone()}}) { Text(l("Descartar","Discard")) } },dismissButton={ TextButton(onClick={ cancel=false }) { Text(l("Continuar entrenando","Keep training")) } })
+    prompt?.let { request ->
+        val mode=when {request.firstDefault->RestDurationMode.FIRST;request.action!=null->RestDurationMode.OVERRIDE;else->RestDurationMode.DEFAULT}
+        RestDurationDialog(l,mode,request.initial,requestNotifications,requestExact,vm.app.timer.notificationsAllowed(),vm.app.timer.exactAllowed(),
+            onDismiss={prompt=null},onConfirm={seconds->
+                val ok=if(request.action!=null)vm.restAction(request.action.copy(duration=seconds,firstDefault=request.firstDefault))
+                    else if(owner!=null && generation!=null)vm.restDefault(owner,generation,seconds) else false
+                if(ok)prompt=null
+                else if(request.action!=null && request.action.observed!=vm.app.timer.state()?.fence()){
+                    prompt=null;vm.message(l("El descanso cambió. Abre de nuevo sus opciones.","The rest changed. Open its options again."))
+                }
+                ok
+            })
+    }
+}
+private data class RestPrompt(val action:RestAction?,val initial:Long?,val firstDefault:Boolean)
+enum class RestDurationMode { FIRST,DEFAULT,OVERRIDE }
+
+/** Explicit one-time setup, default edit, or restart of just this rest.
+ * Text never implies that an ad-hoc duration changes future rests. */
+@Composable fun RestDurationDialog(l:(String,String)->String,mode:RestDurationMode,initial:Long?,
+    requestNotifications:()->Unit,requestExact:()->Unit,notificationsAllowed:Boolean,exactAllowed:Boolean,
+    onDismiss:()->Unit,onConfirm:(Long)->Boolean) {
+    var duration by remember { mutableStateOf(initial?.toString().orEmpty()) }
+    var error by remember { mutableStateOf(false) }
+    val title=when(mode) {
+        RestDurationMode.FIRST,RestDurationMode.DEFAULT->l("Descanso predeterminado","Default rest")
+        RestDurationMode.OVERRIDE->l("Reiniciar este descanso","Restart this rest")
+    }
+    val description=when(mode) {
+        RestDurationMode.FIRST->l("Guárdalo una vez para iniciar los siguientes descansos con un toque en esta cuenta y dispositivo.","Save it once, then start rests with one tap on this account and device.")
+        RestDurationMode.DEFAULT->l("Solo se aplica a los próximos descansos de esta cuenta en este dispositivo; no cambia el que esté en curso.","Applies only to future rests on this account and device; does not change the active rest.")
+        RestDurationMode.OVERRIDE->l("Reinicia solo el descanso actual; no cambia tu predeterminado.","Restarts only this rest; your default stays the same.")
+    }
+    AlertDialog(onDismissRequest=onDismiss,title={Text(title)},text={
+        Column(Modifier.verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(12.dp)) {
+            Text(description,style=MaterialTheme.typography.bodySmall)
+            OutlinedTextField(duration,{duration=it;error=false},label={Text(l("Duración, segundos","Duration, seconds"))},singleLine=true,
+                keyboardOptions=KeyboardOptions(keyboardType=KeyboardType.Number),modifier=Modifier.fillMaxWidth(),isError=error,
+                supportingText=if(error){{Text(l("Elige entre 1 y 86400 segundos","Choose between 1 and 86400 seconds"))}}else null)
+            if(!notificationsAllowed)TextButton(onClick=requestNotifications,modifier=Modifier.heightIn(min=48.dp)){Text(l("Permitir notificaciones","Allow notifications"))}
+            if(!exactAllowed){Text(l("Sin alarmas exactas, Android puede retrasar el aviso.","Without exact alarms, Android may delay the alert."),fontSize=12.sp);TextButton(onClick=requestExact,modifier=Modifier.heightIn(min=48.dp)){Text(l("Configurar alarmas exactas","Configure exact alarms"))}}
+        }
+    },confirmButton={TextButton(onClick={
+        val seconds=duration.toLongOrNull()
+        if(seconds==null || seconds !in 1..86400)error=true else onConfirm(seconds)
+    },modifier=Modifier.heightIn(min=48.dp)){Text(when(mode){
+        RestDurationMode.FIRST->l("Guardar e iniciar","Save and start")
+        RestDurationMode.DEFAULT->l("Guardar predeterminado","Save default")
+        RestDurationMode.OVERRIDE->l("Reiniciar","Restart")
+    })}},dismissButton={TextButton(onClick=onDismiss,modifier=Modifier.heightIn(min=48.dp)){Text(l("Cancelar","Cancel"))}})
 }
 
 /** Same capture values/actions as before, with a dedicated numeric console.
@@ -173,7 +248,8 @@ private fun loads(l:(String,String)->String)=listOf("external" to l("Carga exter
         Column(Modifier.padding(14.dp),verticalArrangement=Arrangement.spacedBy(12.dp),content=content)
     }
 }
-@Composable private fun CronoSetRow(vm:GymViewModel,exerciseIndex:Int,setIndex:Int,row:JsonObject,bodyLoad:Boolean,enabled:Boolean,onRest:()->Unit) {
+@Composable private fun CronoSetRow(vm:GymViewModel,exerciseIndex:Int,setIndex:Int,row:JsonObject,bodyLoad:Boolean,enabled:Boolean,
+    restEnabled:Boolean,active:RestState?,reading:State<RestReading?>,onRest:(RestOperation)->Unit) {
     val l:(String,String)->String=vm::copy
     val setTitle=l("Serie ${setIndex+1}","Set ${setIndex+1}")
     val loadLabel=if(bodyLoad)l("Carga adicional kg","Extra load kg") else l("Carga kg","Load kg")
@@ -199,10 +275,25 @@ private fun loads(l:(String,String)->String)=listOf("external" to l("Carga exter
                 LoadField(Modifier.weight(1f));RepsField(Modifier.weight(1f))
             }
         }
-        OutlinedButton(onClick=onRest,enabled=enabled,modifier=Modifier.fillMaxWidth().heightIn(min=48.dp),shape=RoundedCornerShape(10.dp)) {
-            Icon(Icons.Default.Timer,null,Modifier.size(18.dp));Spacer(Modifier.width(8.dp))
-            Text(l("Descanso","Rest"),Modifier.weight(1f));Text(row["rest"].contentOrNull() ?: "00:00",style=cronoDigits(16))
+        val live=if(active!=null)reading.value else null
+        val operation=when{active==null||live==null->RestOperation.START;live.expired->RestOperation.FINISH;active.running->RestOperation.PAUSE;else->RestOperation.RESUME}
+        val verb=when(operation){
+            RestOperation.START->l("Iniciar descanso","Start rest")
+            RestOperation.PAUSE->l("Pausar","Pause")
+            RestOperation.RESUME->l("Reanudar","Resume")
+            else->l("Finalizar","Finish")
         }
+        val measured=if(live!=null)elapsedText(live.measuredSeconds) else row["rest"].contentOrNull() ?: "00:00"
+        val shown=if(live!=null)elapsedText(live.remainingSeconds) else measured
+        OutlinedButton(onClick={onRest(operation)},enabled=restEnabled,modifier=Modifier.fillMaxWidth().heightIn(min=48.dp).semantics{contentDescription="$context, ${l("Control descanso","Rest control")}"},shape=RoundedCornerShape(10.dp)) {
+            Icon(Icons.Default.Timer,null,Modifier.size(18.dp));Spacer(Modifier.width(8.dp))
+            Text(verb,Modifier.weight(1f))
+            Column(horizontalAlignment=Alignment.End){
+                Text(if(live==null)l("Medido","Measured") else l("Restante","Remaining"),style=MaterialTheme.typography.labelSmall)
+                Text(shown,Modifier.testTag("rest-row-counter-$exerciseIndex-$setIndex"),style=cronoDigits(16))
+            }
+        }
+        if(live!=null)Text(l("Medido: ","Measured: ")+measured,style=MaterialTheme.typography.bodySmall,color=MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
 @Composable private fun CronoSetField(label:String,accessibleLabel:String,value:String,onValueChange:(String)->Unit,keyboard:KeyboardType,enabled:Boolean,modifier:Modifier) {
@@ -213,62 +304,71 @@ private fun loads(l:(String,String)->String)=listOf("external" to l("Carga exter
     }
 }
 
-@Composable fun RestBanner(vm:GymViewModel) {
-    val rest=vm.state.rest ?: return;var elapsed by remember(rest.generation) { mutableLongStateOf(vm.app.timer.elapsed(rest)) };var remaining by remember(rest.generation) { mutableLongStateOf(vm.app.timer.remaining(rest)) }
-    // Existing timer sampling only. No second animation clock, time source or alarm.
-    LaunchedEffect(rest) { while(true) { elapsed=vm.app.timer.elapsed(rest);remaining=vm.app.timer.remaining(rest);delay(500) } }
+@Composable private fun RestBanner(vm:GymViewModel,rest:RestState,reading:State<RestReading?>,target:RestTarget,enabled:Boolean,onAdjust:()->Unit,onDefault:()->Unit) {
+    val sample=reading.value ?: return
     val status=when {
-        remaining==0L -> vm.copy("Descanso cumplido","Rest complete")
+        sample.expired -> vm.copy("Descanso cumplido","Rest complete")
         !rest.running -> vm.copy("Descanso en pausa","Rest paused")
         else -> vm.copy("Descanso en curso","Rest in progress")
     }
-    val fraction=cronoRestFraction(remaining,rest.duration)
-    val counter=elapsedText((remaining+999)/1000)
-    CronoWorkoutPanel {
-        Text(status,style=MaterialTheme.typography.titleMedium,fontWeight=FontWeight.Bold,color=MaterialTheme.colorScheme.primary)
-        // A single real remaining-time gauge, not a decorative animation.
-        val gaugeLabel=vm.copy("Descanso restante","Remaining rest")
-        val counterStyle=cronoDigits(30)
-        val measure=rememberTextMeasurer()
-        val density=LocalDensity.current
-        val arcColor=MaterialTheme.colorScheme.primary
-        val trackColor=MaterialTheme.colorScheme.outlineVariant
-        @Composable fun Dial(diameter:androidx.compose.ui.unit.Dp) {
-            Canvas(Modifier.size(diameter).semantics{contentDescription=gaugeLabel;progressBarRangeInfo=ProgressBarRangeInfo(fraction,0f..1f)}) {
-                val stroke=if(diameter>=96.dp)8.dp.toPx() else 6.dp.toPx()
-                val arcDiameter=size.minDimension-stroke
-                val topLeft=Offset((size.width-arcDiameter)/2,(size.height-arcDiameter)/2);val arcSize=Size(arcDiameter,arcDiameter)
-                if(arcDiameter>0) {
-                    drawArc(trackColor,135f,270f,false,topLeft=topLeft,size=arcSize,style=Stroke(stroke,cap=StrokeCap.Round))
-                    if(fraction>0f)drawArc(arcColor,135f,270f*fraction,false,topLeft=topLeft,size=arcSize,style=Stroke(stroke,cap=StrokeCap.Round))
+    val fraction=cronoRestFraction(sample.remainingMs,rest.duration)
+    val counter=elapsedText(sample.remainingSeconds)
+    val verb=when {sample.expired->RestOperation.FINISH;rest.running->RestOperation.PAUSE;else->RestOperation.RESUME}
+    val primaryLabel=when(verb){RestOperation.FINISH->vm.copy("Finalizar descanso","Finish rest");RestOperation.PAUSE->vm.copy("Pausar descanso","Pause rest");else->vm.copy("Reanudar descanso","Resume rest")}
+    val gaugeLabel=vm.copy("Descanso restante","Remaining rest")
+    val counterStyle=cronoDigits(24)
+    val density=LocalDensity.current;val measure=rememberTextMeasurer()
+    val arcColor=MaterialTheme.colorScheme.primary;val trackColor=MaterialTheme.colorScheme.outlineVariant
+    var menu by remember(rest.generation){mutableStateOf(false)}
+    fun change(operation:RestOperation,duration:Long?=null)=vm.restAction(RestAction(target,rest.fence(),operation,duration))
+    @Composable fun Dial() {
+        Canvas(Modifier.size(38.dp).semantics{contentDescription=gaugeLabel;progressBarRangeInfo=ProgressBarRangeInfo(fraction,0f..1f)}) {
+            val stroke=4.dp.toPx();val diameter=size.minDimension-stroke
+            val offset=Offset((size.width-diameter)/2,(size.height-diameter)/2);val arcSize=Size(diameter,diameter)
+            if(diameter>0){
+                drawArc(trackColor,135f,270f,false,topLeft=offset,size=arcSize,style=Stroke(stroke,cap=StrokeCap.Round))
+                if(fraction>0f)drawArc(arcColor,135f,270f*fraction,false,topLeft=offset,size=arcSize,style=Stroke(stroke,cap=StrokeCap.Round))
+            }
+        }
+    }
+    @Composable fun Controls() {
+        FilledTonalIconButton(onClick={change(verb)},enabled=enabled,modifier=Modifier.size(48.dp)){
+            Icon(when(verb){RestOperation.FINISH->Icons.Default.Check;RestOperation.PAUSE->Icons.Default.Pause;else->Icons.Default.PlayArrow},primaryLabel)
+        }
+        Box {
+            IconButton(onClick={menu=true},enabled=enabled,modifier=Modifier.size(48.dp)){Icon(Icons.Default.MoreVert,vm.copy("Opciones de descanso","Rest options"))}
+            DropdownMenu(expanded=menu,onDismissRequest={menu=false}){
+                DropdownMenuItem(text={Text(vm.copy("Reiniciar descanso","Restart rest"))},onClick={menu=false;change(RestOperation.RESTART,rest.duration)})
+                DropdownMenuItem(text={Text(vm.copy("Cambiar duración de este descanso","Change this rest duration"))},onClick={menu=false;onAdjust()})
+                DropdownMenuItem(text={Text(vm.copy("Cambiar predeterminado","Change default"))},onClick={menu=false;onDefault()})
+                DropdownMenuItem(text={Text(vm.copy("Cancelar descanso","Cancel rest"))},onClick={menu=false;change(RestOperation.CANCEL)})
+            }
+        }
+    }
+    Surface(Modifier.fillMaxWidth().padding(horizontal=12.dp,vertical=4.dp),shape=RoundedCornerShape(12.dp),
+        color=MaterialTheme.colorScheme.surface,border=BorderStroke(1.dp,MaterialTheme.colorScheme.outlineVariant)){
+        Column(Modifier.padding(horizontal=10.dp,vertical=6.dp),verticalArrangement=Arrangement.spacedBy(2.dp)){
+            Text(status,style=MaterialTheme.typography.labelLarge,fontWeight=FontWeight.Bold,color=MaterialTheme.colorScheme.primary)
+            BoxWithConstraints(Modifier.fillMaxWidth()){
+                val needed=with(density){maxOf(
+                    measure.measure(counter,style=counterStyle,softWrap=false).size.width,
+                    measure.measure("1440:00",style=counterStyle,softWrap=false).size.width).toDp()}
+                if(38.dp+96.dp+16.dp+needed<=maxWidth){
+                    Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(4.dp)){
+                        Dial();Text(counter,Modifier.weight(1f).testTag("rest-pinned-counter"),style=counterStyle);Controls()
+                    }
+                }else Column(Modifier.fillMaxWidth()){
+                    Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(8.dp)){
+                        Dial();Text(counter,Modifier.weight(1f).testTag("rest-pinned-counter"),style=counterStyle)
+                    }
+                    Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.End,verticalAlignment=Alignment.CenterVertically){Controls()}
                 }
             }
-        }
-        @Composable fun Counter(modifier:Modifier) {
-            Column(modifier,verticalArrangement=Arrangement.spacedBy(4.dp)) {
-                Text(counter,Modifier.fillMaxWidth(),style=counterStyle,color=MaterialTheme.colorScheme.onSurface)
-                Text(vm.copy("Medido: ","Measured: ")+elapsedText(elapsed/1000),style=MaterialTheme.typography.bodySmall,color=MaterialTheme.colorScheme.onSurfaceVariant)
-            }
-        }
-        BoxWithConstraints(Modifier.fillMaxWidth()) {
-            val dialSize=if(maxWidth>=300.dp && density.fontScale<=1.2f)104.dp else 68.dp
-            val counterWidth=with(density){measure.measure(counter,style=counterStyle,softWrap=false).size.width.toDp()}
-            if(dialSize+12.dp+counterWidth<=maxWidth) {
-                Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(12.dp)) {
-                    Dial(dialSize);Counter(Modifier.weight(1f))
-                }
-            } else Column(Modifier.fillMaxWidth(),verticalArrangement=Arrangement.spacedBy(8.dp)) {
-                Box(Modifier.fillMaxWidth(),contentAlignment=Alignment.Center){Dial(dialSize)}
-                Counter(Modifier.fillMaxWidth())
-            }
-        }
-        if(rest.running && !rest.notified && !rest.scheduled) Text(vm.copy("Aviso sin confirmar","Alert not confirmed"),style=MaterialTheme.typography.bodySmall,color=MaterialTheme.colorScheme.onSurfaceVariant)
-        Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.End,verticalAlignment=Alignment.CenterVertically) {
-            FilledTonalIconButton(onClick={ if(rest.running) vm.pauseRest() else vm.resumeRest() },modifier=Modifier.size(48.dp)) {
-                Icon(if(rest.running) Icons.Default.Pause else Icons.Default.PlayArrow,vm.copy("Pausar o reanudar","Pause or resume"))
-            }
-            Spacer(Modifier.width(8.dp))
-            IconButton(onClick=vm::cancelRest,modifier=Modifier.size(48.dp)) { Icon(Icons.Default.Close,vm.copy("Cancelar descanso","Cancel rest")) }
+            Text(vm.copy("Medido: ","Measured: ")+elapsedText(sample.measuredSeconds)+
+                vm.copy(" · Ej. ${rest.exercise+1}, serie ${rest.set+1}"," · Ex. ${rest.exercise+1}, set ${rest.set+1}"),
+                Modifier.testTag("rest-pinned-measured"),style=MaterialTheme.typography.bodySmall,color=MaterialTheme.colorScheme.onSurfaceVariant)
+            if(rest.running && !rest.notified && !rest.scheduled && !sample.expired)
+                Text(vm.copy("Aviso sin confirmar","Alert not confirmed"),style=MaterialTheme.typography.bodySmall,color=MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
 }

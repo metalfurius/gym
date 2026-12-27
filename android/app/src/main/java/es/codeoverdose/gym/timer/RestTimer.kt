@@ -35,7 +35,25 @@ data class RestState(val owner: String, val capture: String, val exercise: Int, 
     }
 }
 
-class RestTimer(private val context: Context, private val auth: AuthStore, private val db: GymDatabase) {
+/** One immutable reading drives both the pinned counter and the active set.
+ * Count down with ceil, measured rest with floor; expiry is not completion of
+ * measured elapsed time. No caller writes on display ticks. */
+data class RestReading(val elapsedMs:Long,val remainingMs:Long) {
+    val measuredSeconds get()=elapsedMs/1000
+    val remainingSeconds get()=(remainingMs+999)/1000
+    val expired get()=remainingMs==0L
+}
+data class RestClock(val elapsed:Long,val epoch:Long,val boot:Int)
+data class RestFence(val generation:String,val running:Boolean,val notified:Boolean)
+fun RestState.fence()=RestFence(generation,running,notified)
+data class RestTarget(val owner:String,val ownerGeneration:Long,val capture:String,val exercise:Int,val set:Int)
+enum class RestOperation { START, RESTART, PAUSE, RESUME, FINISH, CANCEL }
+enum class RestRestoreReason { UI, BOOT, PACKAGE_REPLACED }
+data class RestAction(val target:RestTarget,val observed:RestFence?,val operation:RestOperation,
+    val duration:Long?=null,val firstDefault:Boolean=false)
+
+class RestTimer(private val context: Context, private val auth: AuthStore, private val db: GymDatabase,
+    private val clockSource:(()->RestClock)?=null) {
     private val alarms = context.getSystemService(AlarmManager::class.java)
     private val notifications = NotificationManagerCompat.from(context)
     private var deliveredInProcess:String?=null
@@ -44,8 +62,33 @@ class RestTimer(private val context: Context, private val auth: AuthStore, priva
     fun notificationsAllowed() = notifications.areNotificationsEnabled() && (Build.VERSION.SDK_INT < 33 || ContextCompat.checkSelfPermission(context,Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED)
     @Synchronized fun state(): RestState? = db.local("rest.active")?.let { runCatching { RestState.parse(json.parseToJsonElement(it).jsonObject) }.getOrNull() }
     private fun persist(state: RestState?) = db.local("rest.active",state?.raw()?.toString())
-    fun elapsed(state: RestState) = state.elapsed(SystemClock.elapsedRealtime(),System.currentTimeMillis(),boot())
-    fun remaining(state: RestState) = state.remaining(SystemClock.elapsedRealtime(),System.currentTimeMillis(),boot())
+    private fun clock()=clockSource?.invoke() ?: RestClock(SystemClock.elapsedRealtime(),System.currentTimeMillis(),boot())
+    private fun reading(state:RestState,now:RestClock):RestReading {
+        val elapsed=state.elapsed(now.elapsed,now.epoch,now.boot)
+        return RestReading(elapsed,(state.duration*1000-elapsed).coerceAtLeast(0))
+    }
+    fun sample(state:RestState)=reading(state,clock())
+    fun elapsed(state: RestState)=sample(state).elapsedMs
+    fun remaining(state: RestState)=sample(state).remainingMs
+
+    private fun validDuration(raw:String)=raw.toLongOrNull()?.takeIf{it in 1..86400}
+    private fun defaultLocked(owner:String,seed:Boolean):Long? {
+        val persisted=db.setting(owner,"rest.default.duration")
+        if(persisted.isNotEmpty())return validDuration(persisted)
+        val legacy=validDuration(db.setting(owner,"rest.duration"))
+        if(seed && legacy!=null)db.setting(owner,"rest.default.duration",legacy.toString(),true)
+        return legacy
+    }
+    /** Local to this account on this Android device. Legacy last-use is seeded
+     * once, before a subsequent ad-hoc start can change it. */
+    fun defaultDuration(scope:OwnerScope):Long?=auth.withScope(scope){db.atomic{defaultLocked(scope.uid,true)}}
+    fun setDefault(scope:OwnerScope,duration:Long) {
+        require(duration in 1..86400)
+        auth.withScope(scope){db.atomic{
+            if(db.setting(scope.uid,"rest.default.duration")!=duration.toString())
+                db.setting(scope.uid,"rest.default.duration",duration.toString(),true)
+        }}
+    }
     fun channels() {
         val manager = context.getSystemService(NotificationManager::class.java)
         manager.createNotificationChannel(NotificationChannel("rest-progress","Descanso en curso",NotificationManager.IMPORTANCE_LOW).apply { setSound(null,null) })
@@ -59,105 +102,255 @@ class RestTimer(private val context: Context, private val auth: AuthStore, priva
     private fun click(state: RestState): PendingIntent = PendingIntent.getActivity(context,42,
         Intent(context,MainActivity::class.java).setAction("gym.rest").putExtra("capture",state.capture)
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP),PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+    /** Existing OS alarm path. A fresh, committed generation can reach its
+     * deadline before registration (notably a one-second rest); deliver that
+     * same valid generation immediately instead of dropping the alert. */
     private fun schedule(state: RestState) {
-        if (!state.running || state.notified || remaining(state) <= 0) return
-        val at = SystemClock.elapsedRealtime()+remaining(state)
+        if(!state.running || state.notified)return
+        val now=clock();val left=reading(state,now).remainingMs
+        if(left==0L){deliverDue(state,now);return}
+        val at=now.elapsed+left;val dueEpoch=now.epoch+left
         try {
             // An explicitly started, visible user alarm, not hidden periodic work.
-            // AlarmClockInfo wakes from idle without the allow-while-idle quota
-            // that can delay consecutive short rests. Android shows its next-alarm indicator.
-            if (exactAllowed()) alarms.setAlarmClock(AlarmManager.AlarmClockInfo(System.currentTimeMillis()+remaining(state),click(state)),pending(state))
+            // AlarmClockInfo wakes from idle without the allow-while-idle quota.
+            if(exactAllowed())alarms.setAlarmClock(AlarmManager.AlarmClockInfo(dueEpoch,click(state)),pending(state))
             else alarms.setAndAllowWhileIdle(AlarmManager.ELAPSED_REALTIME_WAKEUP,at,pending(state))
-        } catch(_:SecurityException) {
+        }catch(_:SecurityException){
             alarms.setAndAllowWhileIdle(AlarmManager.ELAPSED_REALTIME_WAKEUP,at,pending(state))
         }
         persist(state.copy(scheduled=true))
-        if (notificationsAllowed()) {
-            val notification = NotificationCompat.Builder(context,"rest-progress").setSmallIcon(R.drawable.ic_gym)
+        if(notificationsAllowed()){
+            val notification=NotificationCompat.Builder(context,"rest-progress").setSmallIcon(R.drawable.ic_gym)
                 .setContentTitle("Descanso entre series").setContentText("Gym · vuelve a tu entrenamiento")
-                .setWhen(System.currentTimeMillis()+remaining(state)).setUsesChronometer(true).setChronometerCountDown(true)
+                .setWhen(dueEpoch).setUsesChronometer(true).setChronometerCountDown(true)
                 .setOngoing(true).setOnlyAlertOnce(true).setVisibility(NotificationCompat.VISIBILITY_PRIVATE).setContentIntent(click(state)).build()
-            try { notifications.notify(41,notification) } catch(_:SecurityException) { /* Permission may change after the check. */ }
+            try{notifications.notify(41,notification)}catch(_:SecurityException){/* Permission can change after the check. */}
         }
     }
-    private fun saveMeasurement(state: RestState) {
-        val draft = db.draft(state.owner) ?: return
-        if (draft["captureId"].contentOrNull() != state.capture || draft["submitted"]?.jsonPrimitive?.booleanOrNull == true) return
-        val updated = Capture.editSet(draft,state.exercise,state.set,"rest",elapsedText(elapsed(state)/1000))
-        db.saveDraft(state.owner,updated)
+    private fun draftFor(owner:String,capture:String):JsonObject?=db.draft(owner)?.takeIf {
+        it["userId"].contentOrNull()==owner && it["captureId"].contentOrNull()==capture &&
+            it["submitted"]?.jsonPrimitive?.booleanOrNull!=true
     }
-    @Synchronized fun start(scope: OwnerScope, capture: String, exercise: Int, set: Int, duration: Long) {
-        require(duration in 1..86400)
-        auth.withScope(scope) {
-            val draft = db.draft(scope.uid) ?: error("No hay entrenamiento activo")
-            require(draft["captureId"].contentOrNull() == capture && draft["submitted"]?.jsonPrimitive?.booleanOrNull != true)
-            // Validate the target row before replacing the previous alarm.
-            Capture.editSet(draft,exercise,set,"rest", "00:00")
-            val previous=state()
-            val next = RestState(scope.uid,capture,exercise,set,newId(),duration,SystemClock.elapsedRealtime(),System.currentTimeMillis(),0,true,false,boot())
-            db.atomic {
-                previous?.let{saveMeasurement(it)}
-                persist(next); db.setting(scope.uid,"rest.duration",duration.toString(),true)
+    private fun measured(draft:JsonObject,state:RestState,now:RestClock):JsonObject =
+        Capture.editSet(draft,state.exercise,state.set,"rest",elapsedText(reading(state,now).measuredSeconds))
+    private fun saveMeasurement(state: RestState,now:RestClock=clock()) {
+        val draft=draftFor(state.owner,state.capture) ?: return
+        val updated=measured(draft,state,now)
+        if(updated!=draft)db.saveDraft(state.owner,updated)
+    }
+    private fun clearPersisted() { persist(null);check(state()==null){"No se pudo cerrar el descanso local"} }
+    private fun stopAlarm(state:RestState) {
+        runCatching { alarms.cancel(pending(state)) }
+        runCatching{notifications.cancel(41)};runCatching{notifications.cancel(42)}
+    }
+    private fun restTargetExists(draft:JsonObject,target:RestTarget):Boolean =
+        draft["exercises"]?.jsonArray?.getOrNull(target.exercise)?.jsonObject?.let {
+            it["type"].contentOrNull()=="strength" && it["sets"]?.jsonArray?.getOrNull(target.set)!=null
+        }==true
+    private fun matches(state:RestState?,target:RestTarget)=state!=null && state.owner==target.owner && state.capture==target.capture &&
+        state.exercise==target.exercise && state.set==target.set
+    private data class Transition(val old:RestState?,val next:RestState?,val schedule:Boolean=false)
+    /** All user actions are explicit and fenced to the rendered owner, capture,
+     * target and timer generation/state. Repeated stale taps never toggle a
+     * newer state or restart its alarm. No suspended work under these locks. */
+    @Synchronized fun apply(scope:OwnerScope,action:RestAction):Boolean=auth.withScope(scope) {
+        val target=action.target
+        if(target.owner!=scope.uid || target.ownerGeneration!=scope.generation)return@withScope false
+        val transition=db.atomic {
+            val persisted=state()
+            // A previous owner/capture can leave an orphan after a credential
+            // or process reset. It is never the rendered current timer and
+            // cannot block a valid new owner/capture's direct START. Do not
+            // write its draft/measurement; replace only on a successful commit.
+            val current=persisted?.takeIf{it.owner==scope.uid && it.capture==target.capture}
+            if(current?.fence()!=action.observed || (persisted!=null && current==null && action.operation!=RestOperation.START))
+                return@atomic null
+            val draft=draftFor(scope.uid,target.capture) ?: return@atomic null
+            if(!restTargetExists(draft,target))return@atomic null
+            val same=matches(current,target);val now=clock()
+            when(action.operation) {
+                RestOperation.START,RestOperation.RESTART -> {
+                    if((action.operation==RestOperation.START && same) ||
+                        (action.operation==RestOperation.RESTART && !same))return@atomic null
+                    val configured=defaultLocked(scope.uid,false)
+                    if(action.firstDefault && (configured!=null || action.operation!=RestOperation.START))return@atomic null
+                    val duration=action.duration ?: configured ?: return@atomic null
+                    require(duration in 1..86400)
+                    // Reset this exact row only after recording any previous
+                    // matching capture. A restart never leaves its old measurement.
+                    val prior=if(current!=null)measured(draft,current,now) else draft
+                    val nextDraft=Capture.editSet(prior,target.exercise,target.set,"rest","00:00")
+                    if(nextDraft!=draft)db.saveDraft(scope.uid,nextDraft)
+                    if(action.firstDefault)db.setting(scope.uid,"rest.default.duration",duration.toString(),true)
+                    else if(configured!=null && db.setting(scope.uid,"rest.default.duration").isEmpty())
+                        db.setting(scope.uid,"rest.default.duration",configured.toString(),true)
+                    // Retain historical last-use separately. Ad-hoc restarts
+                    // never change the configured default duration.
+                    db.setting(scope.uid,"rest.duration",duration.toString(),true)
+                    val next=RestState(scope.uid,target.capture,target.exercise,target.set,newId(),duration,now.elapsed,now.epoch,0,true,false,now.boot)
+                    persist(next);Transition(persisted,next,true)
+                }
+                RestOperation.PAUSE -> {
+                    if(!same || current==null || !current.running || reading(current,now).expired)return@atomic null
+                    saveMeasurement(current,now)
+                    val next=current.copy(accumulated=reading(current,now).elapsedMs,running=false,scheduled=false,startElapsed=now.elapsed,startEpoch=now.epoch,boot=now.boot)
+                    persist(next);Transition(current,next)
+                }
+                RestOperation.RESUME -> {
+                    if(!same || current==null || current.running || reading(current,now).expired)return@atomic null
+                    val next=current.copy(generation=newId(),running=true,scheduled=false,startElapsed=now.elapsed,startEpoch=now.epoch,boot=now.boot)
+                    persist(next);Transition(current,next,true)
+                }
+                RestOperation.FINISH,RestOperation.CANCEL -> {
+                    if(!same || current==null || (action.operation==RestOperation.FINISH && !reading(current,now).expired))return@atomic null
+                    saveMeasurement(current,now);clearPersisted();Transition(current,null)
+                }
             }
-            previous?.let { runCatching { alarms.cancel(pending(it)) } }
-            notifications.cancel(42); schedule(next)
-        }
+        } ?: return@withScope false
+        transition.old?.let(::stopAlarm)
+        if(transition.schedule) schedule(requireNotNull(transition.next))
+        true
     }
-    @Synchronized fun pause(scope: OwnerScope) = auth.withScope(scope) {
-        val current = state()?.takeIf { it.owner == scope.uid } ?: return@withScope
-        db.atomic {
-            saveMeasurement(current)
-            persist(current.copy(accumulated=elapsed(current),running=false,scheduled=false,startElapsed=SystemClock.elapsedRealtime(),startEpoch=System.currentTimeMillis()))
+    // Explicit legacy/test entry points. Product controls always issue the
+    // rendered fenced commands above.
+    @Synchronized fun start(scope: OwnerScope,capture:String,exercise:Int,set:Int,duration:Long) {
+        val current=state()?.takeIf{it.owner==scope.uid && it.capture==capture};val target=RestTarget(scope.uid,scope.generation,capture,exercise,set)
+        check(apply(scope,RestAction(target,current?.fence(),if(matches(current,target))RestOperation.RESTART else RestOperation.START,duration)))
+    }
+    @Synchronized fun pause(scope:OwnerScope) {
+        val current=state() ?: return
+        apply(scope,RestAction(RestTarget(scope.uid,scope.generation,current.capture,current.exercise,current.set),current.fence(),RestOperation.PAUSE))
+    }
+    @Synchronized fun resume(scope:OwnerScope) {
+        val current=state() ?: return
+        apply(scope,RestAction(RestTarget(scope.uid,scope.generation,current.capture,current.exercise,current.set),current.fence(),RestOperation.RESUME))
+    }
+    @Synchronized fun cancel(owner:String?=null) {
+        val current=state() ?: return
+        if(owner!=null && owner!=current.owner)return
+        val scope=runCatching{auth.scope()}.getOrNull()?.takeIf{it.uid==current.owner}
+        if(scope!=null)auth.withScope(scope){db.atomic{saveMeasurement(current);clearPersisted()}}
+        else db.atomic{clearPersisted()}
+        stopAlarm(current)
+    }
+    /** Only a successful removal of the actual last set can clear its timer.
+     * Refused/stale/unrelated removals leave the alarm and its generation alone. */
+    @Synchronized fun removeLast(scope:OwnerScope,capture:String,exercise:Int,index:Int):Boolean=auth.withScope(scope){
+        var stopped:RestState?=null
+        val changed=db.atomic {
+            val draft=draftFor(scope.uid,capture) ?: return@atomic false
+            val target=RestTarget(scope.uid,scope.generation,capture,exercise,index)
+            if(!restTargetExists(draft,target))return@atomic false
+            val rows=draft.getValue("exercises").jsonArray[exercise].jsonObject.getValue("sets").jsonArray
+            if(rows.size<=1 || index!=rows.lastIndex)return@atomic false
+            val updated=Capture.editExercise(draft,exercise){it.with("sets" to JsonArray(rows.dropLast(1)))}
+            db.saveDraft(scope.uid,updated)
+            state()?.takeIf{matches(it,target)}?.let{clearPersisted();stopped=it}
+            true
         }
-        runCatching { alarms.cancel(pending(current)) }
+        stopped?.let(::stopAlarm);changed
+    }
+    /** Called only with the repository local mutex already held. The callback
+     * validates, encodes and submits the EXACT latest measured draft using
+     * the existing durable outbox. Clearing rest is in the same outer SQLite
+     * transaction; any validation/submit/clear failure rolls everything back.
+     * OS side-effects happen only once that outer commit returned. */
+    @Synchronized fun submitCapture(scope:OwnerScope,capture:String,submit:(JsonObject,JsonObject)->JsonObject):JsonObject=auth.withScope(scope){
+        var stopped:RestState?=null
+        val fields=db.atomic {
+            val initial=draftFor(scope.uid,capture) ?: error("El entrenamiento cambió antes de guardar")
+            val current=state()?.takeIf{it.owner==scope.uid && it.capture==capture}
+            val result=submit(initial,if(current==null)initial else measured(initial,current,clock()))
+            if(current!=null){clearPersisted();stopped=current}
+            result
+        }
+        stopped?.let(::stopAlarm);fields
+    }
+    /** UI-only synchronous admission also serializes discard/logout with a
+     * save already waiting on the repository mutex. No queued stale start. */
+    @Synchronized fun discard(scope:OwnerScope,capture:String?,logout:Boolean=false):Boolean=auth.withScope(scope){
+        var stopped:RestState?=null
+        val removed=db.atomic {
+            val draft=db.draft(scope.uid)
+            if(!logout && (capture==null || draft?.get("captureId").contentOrNull()!=capture ||
+                    draft?.get("submitted")?.jsonPrimitive?.booleanOrNull==true))return@atomic false
+            state()?.takeIf{it.owner==scope.uid && (logout || it.capture==capture)}?.let{clearPersisted();stopped=it}
+            if(draft!=null){db.saveDraft(scope.uid,null);check(db.draft(scope.uid)==null){"No se pudo descartar el borrador local"}}
+            true
+        }
+        stopped?.let(::stopAlarm)
+        if(removed && logout)auth.logout()
+        removed
+    }
+    /** Called only under the timer monitor and current owner scope. One
+     * receiver/delivery path, exact generation; a later receiver is a no-op. */
+    private fun deliverDue(expected:RestState,now:RestClock) {
+        val current=state() ?: return
+        if(current.generation!=expected.generation || current.generation==deliveredInProcess ||
+            !current.running || current.notified || auth.account?.uid!=current.owner ||
+            reading(current,now).remainingMs>100)return
+        runCatching{persist(current.copy(notified=true,scheduled=false))}
         notifications.cancel(41)
-    }
-    @Synchronized fun resume(scope: OwnerScope) = auth.withScope(scope) {
-        val current = state()?.takeIf { it.owner == scope.uid && !it.running } ?: return@withScope
-        val next = current.copy(generation=newId(),running=true,scheduled=false,startElapsed=SystemClock.elapsedRealtime(),startEpoch=System.currentTimeMillis(),boot=boot(),
-            notified=current.notified || current.accumulated >= current.duration*1000)
-        persist(next); schedule(next)
-    }
-    @Synchronized fun cancel(owner: String? = null) {
-        val current = state() ?: return
-        if (owner != null && owner != current.owner) return
-        db.atomic { saveMeasurement(current); persist(null) }
-        runCatching { alarms.cancel(pending(current)) }; notifications.cancel(41); notifications.cancel(42)
+        if(notificationsAllowed())try{
+            notifications.notify(42,NotificationCompat.Builder(context,"rest-done").setSmallIcon(R.drawable.ic_gym)
+                .setContentTitle("Descanso terminado").setContentText("Cuando estés listo, continúa tu entrenamiento.")
+                .setCategory(NotificationCompat.CATEGORY_REMINDER).setPriority(NotificationCompat.PRIORITY_HIGH).setAutoCancel(true)
+                .setOnlyAlertOnce(true).setVisibility(NotificationCompat.VISIBILITY_PRIVATE).setContentIntent(click(current)).build())
+            deliveredInProcess=current.generation
+        }catch(_:SecurityException){/* Revocation must not crash the receiver. */}
+        // Measurement persistence failure cannot suppress an already due alert.
+        runCatching{saveMeasurement(current,now)}
     }
     @Synchronized fun due(generation: String?) {
-        val current = state() ?: return
-        if (current.generation != generation || generation==deliveredInProcess || !current.running || current.notified || auth.account?.uid != current.owner) return
-        val scope=runCatching{auth.scope()}.getOrNull() ?: return
-        if(scope.uid!=current.owner)return
-        auth.withScope(scope) {
-        if (remaining(current) > 100) { schedule(current); return@withScope }
-        runCatching { persist(current.copy(notified=true,scheduled=false)) };notifications.cancel(41)
-        if (notificationsAllowed()) try { notifications.notify(42,NotificationCompat.Builder(context,"rest-done").setSmallIcon(R.drawable.ic_gym)
-            .setContentTitle("Descanso terminado").setContentText("Cuando estés listo, continúa tu entrenamiento.")
-            .setCategory(NotificationCompat.CATEGORY_REMINDER).setPriority(NotificationCompat.PRIORITY_HIGH).setAutoCancel(true)
-            .setOnlyAlertOnce(true).setVisibility(NotificationCompat.VISIBILITY_PRIVATE).setContentIntent(click(current)).build());deliveredInProcess=generation }
-        catch(_:SecurityException) { /* A revoked permission does not crash the alarm receiver. */ }
-        // Recording measured rest must never suppress the already-due alert.
-        runCatching { saveMeasurement(current) }
+        val current=state() ?: return
+        if(current.generation!=generation || current.generation==deliveredInProcess || !current.running || current.notified || auth.account?.uid!=current.owner)return
+        val scope=runCatching{auth.scope()}.getOrNull()?.takeIf{it.uid==current.owner} ?: return
+        auth.withScope(scope){
+            val now=clock()
+            if(reading(current,now).remainingMs>100)schedule(current)
+            else deliverDue(current,now)
         }
     }
-    @Synchronized fun restore() {
-        val current = state() ?: return
-        if (auth.account?.uid != current.owner || db.draft(current.owner)?.get("captureId").contentOrNull() != current.capture) { cancel(); return }
-        if (remaining(current) <= 0) { persist(current.copy(notified=true)); notifications.cancel(41); saveMeasurement(current); return }
-        val next = if (current.boot != boot()) current.copy(accumulated=elapsed(current),startElapsed=SystemClock.elapsedRealtime(),startEpoch=System.currentTimeMillis(),boot=boot()) else current
-        persist(next); schedule(next)
+    @Synchronized fun restore(reason:RestRestoreReason=RestRestoreReason.UI) {
+        val current=state() ?: return
+        val scope=runCatching{auth.scope()}.getOrNull()?.takeIf{it.uid==current.owner}
+        if(scope==null){db.atomic{clearPersisted()};stopAlarm(current);return}
+        auth.withScope(scope) {
+            if(draftFor(current.owner,current.capture)==null){db.atomic{clearPersisted()};stopAlarm(current);return@withScope}
+            val now=clock();val sample=reading(current,now)
+            if(sample.expired) {
+                // The persisted scheduled bit is not proof Android still holds
+                // an alarm (force-stop/update may remove it). A same-boot
+                // ordinary UI return within the existing five-second delivery
+                // window recovers the valid generation through the SAME due
+                // path. The OS receiver later cannot duplicate it. Older
+                // overdue or explicitly boot/replaced/unscheduled generations
+                // are stale recovery, not an invitation to replay an old alert.
+                val timelyUi=reason==RestRestoreReason.UI && current.running && current.scheduled &&
+                    !current.notified && current.boot==now.boot && sample.elapsedMs-current.duration*1000<=5000L
+                if(timelyUi){deliverDue(current,now);return@withScope}
+                if(!current.notified){
+                    db.atomic{persist(current.copy(notified=true,scheduled=false));saveMeasurement(current,now)}
+                    stopAlarm(current)
+                }else notifications.cancel(41)
+                return@withScope
+            }
+            val next=if(current.boot!=now.boot)current.copy(accumulated=sample.elapsedMs,startElapsed=now.elapsed,startEpoch=now.epoch,boot=now.boot) else current
+            persist(next);schedule(next)
+        }
     }
     @Synchronized fun reconcileClock() {
         val current=state() ?: return
-        if(auth.account?.uid!=current.owner)return
-        val next=current.copy(accumulated=elapsed(current),startElapsed=SystemClock.elapsedRealtime(),startEpoch=System.currentTimeMillis(),boot=boot())
-        // Re-anchor epoch as well as the OS alarm: a later reboot must not use
-        // the wall-clock anchor from before the user's clock adjustment.
-        persist(next)
-        // A clock-change broadcast must not consume a due alarm as a stale UI reopen.
-        if(next.running && !next.notified) {
-            if(remaining(next)<=100)due(next.generation) else schedule(next)
+        val scope=runCatching{auth.scope()}.getOrNull()?.takeIf{it.uid==current.owner} ?: return
+        auth.withScope(scope) {
+            val now=clock()
+            val next=current.copy(accumulated=reading(current,now).elapsedMs,startElapsed=now.elapsed,startEpoch=now.epoch,boot=now.boot)
+            // Re-anchor epoch as well as the OS alarm: a later reboot must not use
+            // the wall-clock anchor from before the user's clock adjustment.
+            persist(next)
+            if(next.running && !next.notified) {
+                if(remaining(next)<=100)due(next.generation) else schedule(next)
+            }
         }
     }
 }
@@ -172,7 +365,8 @@ class RestBootReceiver : BroadcastReceiver() {
         if(intent.action !in setOf(Intent.ACTION_BOOT_COMPLETED,Intent.ACTION_MY_PACKAGE_REPLACED,Intent.ACTION_TIME_CHANGED,"android.app.action.SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED"))return
         runCatching {
             val timer=(context.applicationContext as es.codeoverdose.gym.GymApplication).timer
-            if(intent.action==Intent.ACTION_TIME_CHANGED || intent.action=="android.app.action.SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED")timer.reconcileClock() else timer.restore()
+            if(intent.action==Intent.ACTION_TIME_CHANGED || intent.action=="android.app.action.SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED")timer.reconcileClock()
+            else timer.restore(if(intent.action==Intent.ACTION_BOOT_COMPLETED)RestRestoreReason.BOOT else RestRestoreReason.PACKAGE_REPLACED)
         }
     }
 }
