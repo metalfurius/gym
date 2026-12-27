@@ -626,3 +626,65 @@ ventana/insets antes/después y el host exige esos recibos. Se registra el resul
 de campos persistidos antes de la captura para distinguir el gate visual.
 El plazo total de 5 s, frame comprometido, geometría y PNG real se mantienen,
 sin cambios de producto ni pérdida de los seis recorridos.
+
+## Candidato 0.1.4-pilot: Última sesión a mano (código 5)
+
+Base aceptada: `06b45e4ad0629fd130941ca7a49b6a6637666717`, árbol
+`cbc72c56c3254fa9e536d0a0b090af5468702f76`; PR 133 y gate instalado
+52072868125 (seis fases), Android main 52074496732 (61/61 pruebas),
+Pages 52074495461 y dos barridos canónicos de 103 URLs v2.8.10.
+El archivo unsigned de esa compilación tiene SHA-256
+`62f14e9f4c963710ae35d4e494cf2a011c4f38796066c9f233396570ac197136`.
+El nuevo corte no cambia web/PWA, protocolo, permisos, reglas ni esquema.
+
+Contrato: el índice local confirmado es efímero, solo cuenta/generación
+actuales, variante de fuerza exacta tras trim/case/espacios (se preservan
+tildes/puntuación), alias explícitos coherentes, fecha previa estricta al
+inicio, empate por ID. No sugerir sesiones afectadas por outbox ni confundir
+peso total corporal con carga adicional. Duplicados ambiguos se rechazan.
+Las posiciones de series se preservan, incluidos huecos y cero. Solo valores
+válidos exactos (carga 0–500 o adicional corporal −500–500, hasta dos
+decimales, reps enteras 0–1000), sin redondeo, medias ni extrapolación.
+Tipo de fuerza explícito en alias `tipoEjercicio/type/tipo` coherentes;
+las fechas dan prioridad a fecha y no caen a otro alias si es inválido. Las notas, cuerpo y descanso no cambian.
+La acción explícita usa una identidad opaca in-process por cuenta/DB, nunca
+reusada ni persistida. Mutaciones de sesiones/outbox (replace, putDocument,
+enqueue/batch, submit, transición stateOperation y acknowledge) invalidan
+bajo el monitor, incluso de forma conservadora si una transacción externa
+revierte después. No la cambian las operaciones de otra cuenta, las rutinas,
+preferencias, los borradores ni mediciones locales. La acción se ejecuta
+en IO, compara identidad y oferta/captura/variante con la base y el último
+borrador en transacción corta sin releer todo el historial. Solo rellena la
+intersección de huecos visibles al pulsar y los huecos actuales; nunca
+reutiliza un campo que estaba ocupado al pulsar y se limpió después. No publica el borrador devuelto a UI,
+solo recarga bajo fence de generación/versión. Se inhabilita Guardar
+únicamente durante un relleno de esa captura; los demás campos siguen
+editables y el descarte puede ocurrir. Si no hay cambio, no se escribe.
+
+Pruebas de dominio de aliases, colisiones, fecha, owner, pendientes, ordinal,
+números, fuente/variante/captura obsoletas y caché. Pruebas SQLite reales con
+cambio de owner A→B→A, cambio/medición del borrador entre vista y acción,
+fuente obsoleta y error de persistencia, exacto conteo de escritura/no-op,
+cada invalidación y no invalidación, DB reemplazada o mismo helper
+cerrado/reabierto, hit de caché sin recorrer el historial/outbox, rollback anidado,
+cancelación antes de la transacción, máscara ante un hueco limpiado a
+destiempo y compare-and-submit ante edición posterior.
+Las dos pruebas ordinarias de Crono añaden la referencia y un toque de
+relleno sin retirar sus interacciones anteriores.
+
+El gate instalado pasa a rama `codex/android-native-previous-session` sin
+ampliar permisos ni condiciones. Revertir solo sus dos literales de rama
+reproduce byte a byte el workflow de main base (SHA256
+cec580dfe322c28860b5f89f99acd30d2b572037063a109fc938e7a61dd4732c).
+El hash de prefijo fijado por el test pasa de
+374d7eafde8997b7426ce9652c231c829253bc447218402db00f7531141a8c5f
+a 0aefab0a4513d2cee7c92cfa1b1657863c8f80a25ac995b9071b64f45a54dda1;
+no se normalizan ni debilitan las otras condiciones. Conserva seis fases, añade una compacta
+ES/oscuro 320 dp/150 % después de confirmar el entrenamiento original
+(una captura local no enviada, fuente y textos reales; toque de relleno y
+descarte; nuevo recibo de restauración de display). La fase EN/claro normal
+verifica título/fecha, ordinal, no relleno implícito, toque que conserva
+carga manual y solo rellena reps, antes de **todos** sus controles previos.
+Mantiene el hash de sesión original, cola, cuenta sintética, alarma, red,
+preferencias y round-trip web. El resultado de este candidato requiere
+evidencia nueva del SHA exacto; no se da por aprobado por el historial.

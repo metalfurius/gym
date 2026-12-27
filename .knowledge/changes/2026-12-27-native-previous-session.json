@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "id": "2026-12-27-native-previous-session",
+  "date": "2026-12-27",
+  "impact": "update",
+  "summary": "Última sesión confirmada disponible por variante y ordinal, índice local efímero y relleno explícito de huecos con revalidación transaccional, sin cambiar la web ni la nube; añade pruebas de datos, persistencia y una fase compacta instalada.",
+  "documents": [
+    "README.md",
+    "TESTING-PLAN.md"
+  ],
+  "evidence": [
+    "android/README.md",
+    "android/VALIDATION.md",
+    "android/app/src/main/java/es/codeoverdose/gym/domain/PreviousSession.kt",
+    "android/app/src/main/java/es/codeoverdose/gym/data/PreviousDraftFill.kt",
+    "android/app/src/main/java/es/codeoverdose/gym/data/GymDatabase.kt",
+    "android/app/src/main/java/es/codeoverdose/gym/GymViewModel.kt",
+    "android/app/src/main/java/es/codeoverdose/gym/ui/WorkoutScreens.kt",
+    "android/app/src/test/java/es/codeoverdose/gym/domain/PreviousSessionTest.kt",
+    "android/app/src/test/java/es/codeoverdose/gym/data/DurableStoreTest.kt",
+    "android/app/src/test/java/es/codeoverdose/gym/CronoTrainingTest.kt",
+    "android/app/src/androidTest/java/es/codeoverdose/gym/NativeLiveJourneyTest.kt",
+    "android/live-qa/run-device-journey.sh",
+    ".github/workflows/browser-gates.yml"
+  ]
+}

@@ -62,6 +62,13 @@ run_phase() {
             fi
         done
     fi
+    if [ "$method" = verifyCompactPreviousSession ]; then
+        for name in native-live-qa-previous-compact.json native-live-qa-previous-compact-reference.png native-live-qa-previous-compact-filled.png; do
+            if adb shell test -f "/data/user/0/es.codeoverdose.gym/files/$name"; then
+                adb pull "/data/user/0/es.codeoverdose.gym/files/$name" "$evidence/$name" > /dev/null
+            fi
+        done
+    fi
     if [ "$method" = verifyNormalEnglishCrono ]; then
         for name in native-live-qa-en-crono.json native-live-qa-en-crono-fields.png native-live-qa-en-crono-dialog.png native-live-qa-en-crono-running.png native-live-qa-en-crono-paused.png native-live-qa-en-crono-failure.png; do
             if adb shell test -f "/data/user/0/es.codeoverdose.gym/files/$name"; then
@@ -169,7 +176,8 @@ restore_display() {
     [ "$restored_size_state" = "$original_size_state" ] || failed=1
     [ "$restored_density_state" = "$original_density_state" ] || failed=1
     [ "$restored_font" = "$original_font" ] || failed=1
-    python3 - "$evidence/display-restoration.json" "$original_size_state" "$original_density_state" "$original_font" "$restored_size_state" "$restored_density_state" "$restored_font" "$failed" <<'PY' || failed=1
+    local receipt="${1:-display-restoration.json}"
+    python3 - "$evidence/$receipt" "$original_size_state" "$original_density_state" "$original_font" "$restored_size_state" "$restored_density_state" "$restored_font" "$failed" <<'PY' || failed=1
 import json,sys
 before=dict(zip(['size','density','fontScale'],sys.argv[2:5]))
 after=dict(zip(['size','density','fontScale'],sys.argv[5:8]))
@@ -195,6 +203,25 @@ adb root
 adb wait-for-device
 adb pull /data/user/0/es.codeoverdose.gym/files/native-live-qa-expected.json "$evidence/frozen-offline-intent.json"
 adb pull /data/user/0/es.codeoverdose.gym/files/native-live-qa-result.json "$evidence/installed-result-before-web.json"
+# The original timed journey already ran at the restored display. Re-enter
+# compact mode only for a new local reference capture, then restore again.
+# The two restoration receipts are independent; never overwrite the first.
+trap 'restore_display display-restoration-previous.json' EXIT
+adb shell wm density 160
+adb shell wm size 320x640
+adb shell settings put system font_scale 1.5
+run_phase verifyCompactPreviousSession
+python3 - "$evidence" <<'PYQA'
+import json,pathlib,sys
+root=pathlib.Path(sys.argv[1]);prefix='native-live-qa-previous-compact'
+a=json.loads((root/(prefix+'.json')).read_text())
+assert a['stage']=='verified' and a['screenWidthDp']==320 and a['fontScale']==1.5
+for key in ['sourceIsOriginalConfirmed','visibleDateAndHint','noImplicitFill','singlePhysicalFillTap','onlyExpectedFieldsChanged','actualReferenceFrame','actualFilledFrame','realDiscardVerified','originalSavedSessionAndQueueUnchanged','restAndPreferencesUnchanged','networkRestored']:
+    assert a[key] is True,key
+for suffix in ['reference','filled']:
+    assert (root/(prefix+'-'+suffix+'.png')).stat().st_size>0,suffix
+PYQA
+if restore_display display-restoration-previous.json; then trap - EXIT; else trap - EXIT; exit 1; fi
 # Add the real EN/light diagnostic only after original cold/warm/save evidence.
 # The original web comparison and cleanup still run unchanged on success.
 run_phase verifyNormalEnglishCrono
@@ -203,7 +230,7 @@ import json,pathlib,sys
 root=pathlib.Path(sys.argv[1]);prefix='native-live-qa-en-crono'
 a=json.loads((root/(prefix+'.json')).read_text())
 assert a['stage']=='verified'
-for key in ['originalSavedSessionVerified','typedFieldsVerified','newUnsavedCapture','actualDialogFocused','rawAndVmTimerVerified','pausedStableRealSecond','resumeNewGenerationVerified','cancelledRawAndVm','preservedCaptureAndValues','realDiscardVerified','preferencesRestoredByUi','restDurationRestored','originalSavedSessionAndQueueUnchanged','networkRestored','actualFieldsFrameCommitted','actualImeWindowAbsent','interactiveWindowsFlagsRestored']:
+for key in ['originalSavedSessionVerified','typedFieldsVerified','newUnsavedCapture','actualDialogFocused','rawAndVmTimerVerified','pausedStableRealSecond','resumeNewGenerationVerified','cancelledRawAndVm','preservedCaptureAndValues','realDiscardVerified','preferencesRestoredByUi','restDurationRestored','originalSavedSessionAndQueueUnchanged','networkRestored','actualFieldsFrameCommitted','actualImeWindowAbsent','interactiveWindowsFlagsRestored','previousSourceConfirmed','previousDateAndHintFit','noImplicitPreviousFill','singlePreviousFillTap','manualWeightPreserved','previousFillOnlyRepetitions']:
     assert a[key] is True,key
 assert set(a['actualFieldTextBounds'])=={'Workout','12,5','8'}
 if a['backForVisibleIme']:

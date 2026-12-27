@@ -15,7 +15,7 @@ import java.time.Instant
 import java.util.Locale
 
 data class GymState(val account: Account?=null,val routines: List<WireDocument> = emptyList(),val sessions: List<WireDocument> = emptyList(),
-    val confirmed: List<WireDocument> = emptyList(),val preferences: JsonObject=obj(),val draft: JsonObject?=null,
+    val confirmed: List<WireDocument> = emptyList(),val previousHistory: PreviousHistory?=null,val preferences: JsonObject=obj(),val draft: JsonObject?=null,
     val pending: List<PendingOperation> = emptyList(),val complete: Boolean=false,val observed: Long=0,val rest: RestState?=null,
     val busy: Boolean=false,val syncing: Boolean=false,val message: String?=null,val language: String="es",val dark: Boolean=true)
 data class PreparedExport(val name:String,val data:String,val scope:OwnerScope,val dataGeneration:Long)
@@ -28,6 +28,14 @@ class GymViewModel(application: Application) : AndroidViewModel(application) {
         language=app.database.local("language") ?: if(Locale.getDefault().language=="es") "es" else "en",
         dark=app.database.local("theme")!="light")); private set
     private var readVersion=0L
+    private val previousCache=PreviousHistoryCache()
+    private data class PreviousAdmission(val owner:String,val generation:Long,val capture:String,val exercise:Int)
+    private var previousFilling by mutableStateOf(setOf<PreviousAdmission>())
+    private fun admission(offer:PreviousOffer)=PreviousAdmission(offer.owner,offer.generation,offer.capture,offer.exercise)
+    fun isFillingPrevious(offer:PreviousOffer)=admission(offer) in previousFilling
+    fun hasPreviousFill(draft:JsonObject?)=previousFilling.any{key->
+        key.capture==draft?.get("captureId").contentOrNull() && app.auth.isCurrent(key.owner,key.generation)
+    }
     private var syncJob: Job?=null
     var routineImportPreview by mutableStateOf<JsonObject?>(null); private set
     private var preparedExport:PreparedExport?=null
@@ -39,20 +47,30 @@ class GymViewModel(application: Application) : AndroidViewModel(application) {
     fun copy(es: String,en: String) = if(state.language=="es") es else en
     fun message(value: String?) { state=state.copy(message=value) }
     private fun reload() {
-        if(app.auth.account==null) { state=GymState(language=state.language,dark=state.dark,message=state.message); return }
+        if(app.auth.account==null) { previousCache.clear(++readVersion);previousFilling=emptySet();state=GymState(language=state.language,dark=state.dark,message=state.message); return }
         val scope=runCatching { app.auth.scope() }.getOrNull() ?: return
         val account=app.auth.withScope(scope) { requireNotNull(app.auth.account) }; val version=++readVersion
         viewModelScope.launch {
             try {
             val loaded=withContext(Dispatchers.IO) {
                 scope.check()
-                val snapshot=app.database.snapshot(scope.uid,"sessions")
-                GymState(account=account,routines=app.repository.routines(scope.uid),sessions=app.repository.sessions(scope.uid),
-                    confirmed=app.repository.sessions(scope.uid,false),preferences=app.repository.preferences(scope.uid),draft=app.database.draft(scope.uid),
-                    pending=app.database.pending(scope.uid),complete=snapshot.complete,observed=snapshot.observedAt,rest=app.timer.state()?.takeIf { it.owner==scope.uid })
+                // Coherent local reference input; timer is read outside the
+                // database monitor (its own lock may acquire the database).
+                val (local,referenceVersion)=synchronized(app.database) {
+                    val snapshot=app.database.snapshot(scope.uid,"sessions")
+                    GymState(account=account,routines=app.repository.routines(scope.uid),sessions=app.repository.sessions(scope.uid),
+                        confirmed=app.repository.sessions(scope.uid,false),preferences=app.repository.preferences(scope.uid),draft=app.database.draft(scope.uid),
+                        pending=app.database.pending(scope.uid),complete=snapshot.complete,observed=snapshot.observedAt) to app.database.previousReferenceVersion(scope.uid)
+                }
+                val index=previousCache.index(scope.uid,scope.generation,referenceVersion,local.confirmed,local.pending,version)
+                local.copy(previousHistory=index,rest=app.timer.state()?.takeIf { it.owner==scope.uid })
             }
-            if(version==readVersion && app.auth.isCurrent(scope.uid,scope.generation)) state=loaded.copy(busy=state.busy,syncing=state.syncing,
-                message=state.message,language=state.language,dark=state.dark)
+            if(version==readVersion)app.auth.withScope(scope) {
+                synchronized(app.database) {
+                    if(app.database.previousReferenceVersion(scope.uid)===loaded.previousHistory?.version)
+                        state=loaded.copy(busy=state.busy,syncing=state.syncing,message=state.message,language=state.language,dark=state.dark)
+                }
+            }
             } catch(_:OwnerChanged) { }
             catch(cancelled:CancellationException) { throw cancelled }
             catch(failure:Exception) { if(app.auth.isCurrent(scope.uid,scope.generation)) message(failure.message ?: "No se pudo leer el almacenamiento local") }
@@ -105,7 +123,7 @@ class GymViewModel(application: Application) : AndroidViewModel(application) {
         preparedExport=null;preparedGeneration=null
         syncJob?.cancel(); app.timer.cancel(uid)
         app.database.saveDraft(uid,null);app.auth.logout();++readVersion
-        routineImportPreview=null;editors.clear();editors.owner=null;state=GymState(language=state.language,dark=state.dark)
+        routineImportPreview=null;previousCache.clear(readVersion);previousFilling=emptySet();editors.clear();editors.owner=null;state=GymState(language=state.language,dark=state.dark)
         } catch(failure:Exception) { message(copy("No se pudo cerrar la sesión. Inténtalo de nuevo.","Could not sign out. Please try again.")) }
     }
     fun language(value: String) { require(value in listOf("es","en")); app.database.local("language",value);state=state.copy(language=value) }
@@ -132,18 +150,29 @@ class GymViewModel(application: Application) : AndroidViewModel(application) {
         app.timer.cancel(app.auth.account?.uid)
         draftChange { Capture.editExercise(it,exercise) { ex -> val sets=ex.getValue("sets").jsonArray;require(sets.size>1);ex.with("sets" to JsonArray(sets.filterIndexed { i,_ -> i!=index })) } }
     }
-    fun previous(exercise: Int) {
-        val draft=state.draft ?: return; val ex=draft.getValue("exercises").jsonArray[exercise].jsonObject
-        val name=ex["name"].contentOrNull();val mode=ex["mode"].contentOrNull();val load=ex["load"].contentOrNull()
-        val prior=state.confirmed.firstNotNullOfOrNull { session -> session.fields["ejercicios"].values().map { it.fields() }.firstOrNull {
-            it.string("nombreEjercicio")==name && it.string("modoEjecucion","two_hand")==mode && loadType(it)==load
-        } } ?: return message(copy("No hay una sesión anterior para esta variante","No previous session for this variant"))
-        draftChange { Capture.editExercise(it,exercise) { target ->
-            val rows=target.getValue("sets").jsonArray.mapIndexed { index,row ->
-                prior["sets"].values().getOrNull(index)?.fields()?.let { saved -> row.jsonObject.with("weight" to str(saved["peso"].scalar() ?: saved["weight"].scalar().orEmpty()),
-                    "reps" to str(saved["reps"].scalar() ?: saved["repeticiones"].scalar().orEmpty())) } ?: row
-            };target.with("sets" to JsonArray(rows))
-        } }
+    fun fillPrevious(displayed:PreviousOffer) {
+        if(state.busy || !app.auth.isCurrent(displayed.owner,displayed.generation))return
+        val scope=runCatching{app.auth.scope()}.getOrNull() ?: return
+        if(scope.uid!=displayed.owner || scope.generation!=displayed.generation)return
+        val history=state.previousHistory ?: return
+        if(history.version!==displayed.version || history.owner!=scope.uid || history.generation!=scope.generation)return
+        val key=admission(displayed)
+        if(key in previousFilling)return
+        previousFilling=previousFilling+key
+        viewModelScope.launch {
+            try {
+                // Only the narrow version/draft transaction is done on IO.
+                // Never publish its returned draft: newer user input may
+                // already exist by the time the result returns to Main.
+                val wrote=withContext(Dispatchers.IO){fillPreviousDraft(app.auth,app.database,history,displayed)!=null}
+                // A successful write already emits the existing DB change
+                // signal; do not schedule a second whole-state reload.
+                if(!wrote && app.auth.isCurrent(scope.uid,scope.generation))reload()
+            }catch(_:OwnerChanged){} catch(cancelled:CancellationException){throw cancelled}
+            catch(failure:Exception){
+                if(app.auth.isCurrent(scope.uid,scope.generation))message(copy("No se pudieron rellenar los huecos","Could not fill empty fields"))
+            } finally{previousFilling=previousFilling-key}
+        }
     }
     fun discardDraft() {
         if(state.busy)return
@@ -151,14 +180,17 @@ class GymViewModel(application: Application) : AndroidViewModel(application) {
         require(app.database.draft(scope.uid)?.get("submitted")?.jsonPrimitive?.booleanOrNull!=true) { "El guardado pendiente debe verificarse antes de descartar" }
         app.timer.cancel(scope.uid);app.auth.withScope(scope) { app.database.saveDraft(scope.uid,null) };reload()
     }
-    fun saveCapture(after: () -> Unit) = task({ scope ->
+    fun saveCapture(after: () -> Unit) {
+        if(hasPreviousFill(state.draft))return
+        task({ scope ->
         app.timer.cancel(scope.uid)
         val draft=app.database.draft(scope.uid) ?: error("No hay entrenamiento activo")
         require(draft["submitted"]?.jsonPrimitive?.booleanOrNull!=true) { "El guardado anterior sigue pendiente. Conserva su identidad y sincroniza." }
         val fields=Capture.session(draft,fallbackBodyweight=app.database.setting(scope.uid,"bodyweight").toDoubleOrNull())
         app.repository.queueSession(scope,draft.getValue("captureId").jsonPrimitive.content,fields,draft)
         fields["pesoUsuario"].scalar()?.let { value -> runCatching { app.auth.withScope(scope) { app.database.setting(scope.uid,"bodyweight",value,true) } } }
-    },after)
+        },after)
+    }
     fun quick(label: String,notes: String,date: Instant,after: () -> Unit) = task({ scope ->
         val id=newId();app.repository.queueSession(scope,id,Capture.quick(scope.uid,label,notes,date,id))
     },after)

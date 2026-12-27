@@ -34,6 +34,10 @@ import es.codeoverdose.gym.domain.*
 import kotlinx.coroutines.delay
 import kotlinx.serialization.json.*
 import java.time.Instant
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
+import java.time.format.FormatStyle
+import java.util.Locale
 
 @Composable fun Choice(value: String,options: List<Pair<String,String>>,label: String,onChange:(String)->Unit,enabled: Boolean=true) {
     var open by remember { mutableStateOf(false) }
@@ -129,10 +133,18 @@ private fun loads(l:(String,String)->String)=listOf("external" to l("Carga exter
                     Text(l("Objetivo: ${goal.string("sets")} series · ${goal.string("reps")} reps","Goal: ${goal.string("sets")} sets · ${goal.string("reps")} reps"),fontSize=12.sp,color=MaterialTheme.colorScheme.onSurfaceVariant)
                     Choice(ex["mode"].contentOrNull() ?: "two_hand",modes(l),l("Modo","Mode"),{ vm.exercise(index,"mode",it) },!submitted)
                     Choice(ex["load"].contentOrNull() ?: "external",loads(l),l("Carga","Load"),{ vm.exercise(index,"load",it) },!submitted)
-                    TextButton(onClick={ vm.previous(index) },enabled=!submitted && !s.busy) { Text(l("Usar valores anteriores","Use previous values")) }
-                    ex.getValue("sets").jsonArray.forEachIndexed { setIndex,row ->
+                    val reference=s.previousHistory?.offer(draft,index)?.takeIf{
+                        vm.app.auth.isCurrent(it.owner,it.generation)
+                    }
+                    val sets=ex.getValue("sets").jsonArray
+                    if(!submitted) {
+                        PreviousReference(vm,reference,s.complete,s.previousHistory!=null,
+                            mayFill=!s.busy && reference!=null && !vm.isFillingPrevious(reference) && sets.withIndex().any{(i,row)->reference.canFill(row.jsonObject,i)},
+                            onFill={reference?.let(vm::fillPrevious)})
+                    }
+                    sets.forEachIndexed { setIndex,row ->
                         CronoSetRow(vm,index,setIndex,row.jsonObject,bodyLoad=ex["load"].contentOrNull()=="bodyweight",enabled=!submitted && !s.busy,
-                            onRest={restTarget=index to setIndex})
+                            previous=reference?.source?.rows?.getOrNull(setIndex),onRest={restTarget=index to setIndex})
                     }
                     Row { TextButton(onClick={ vm.addSet(index) },enabled=!submitted && !s.busy && ex.getValue("sets").jsonArray.size<20) { Text(l("+ Serie","+ Set")) }
                         if(ex.getValue("sets").jsonArray.size>1) TextButton(onClick={ vm.removeSet(index,ex.getValue("sets").jsonArray.lastIndex) },enabled=!submitted && !s.busy) { Text(l("Quitar última","Remove last")) } }
@@ -144,7 +156,7 @@ private fun loads(l:(String,String)->String)=listOf("external" to l("Carga exter
             }
         }
         item { OutlinedTextField(draft["notes"].contentOrNull().orEmpty(),{ value->vm.draftChange { it.with("notes" to str(value)) } },label={ Text(l("Notas del entrenamiento","Workout notes")) },modifier=Modifier.fillMaxWidth(),enabled=!submitted && !s.busy) }
-        item { Button(onClick={ vm.saveCapture(onDone) },enabled=!s.busy && !submitted,modifier=Modifier.fillMaxWidth().heightIn(min=64.dp),shape=RoundedCornerShape(14.dp)) { Text(l("Guardar entrenamiento","Save workout"),fontWeight=FontWeight.Bold) } }
+        item { Button(onClick={ vm.saveCapture(onDone) },enabled=!s.busy && !submitted && !vm.hasPreviousFill(draft),modifier=Modifier.fillMaxWidth().heightIn(min=64.dp),shape=RoundedCornerShape(14.dp)) { Text(l("Guardar entrenamiento","Save workout"),fontWeight=FontWeight.Bold) } }
         if(!submitted) item { TextButton(onClick={ cancel=true },modifier=Modifier.fillMaxWidth()) { Text(l("Descartar entrenamiento en curso","Discard current workout"),color=MaterialTheme.colorScheme.error) } }
     }
     if(cancel) AlertDialog(onDismissRequest={ cancel=false },title={ Text(l("¿Descartar el entrenamiento?","Discard this workout?")) },text={ Text(l("Se borrará este borrador local y se cancelará su descanso.","This local draft will be removed and its rest alarm cancelled.")) },
@@ -173,7 +185,34 @@ private fun loads(l:(String,String)->String)=listOf("external" to l("Carga exter
         Column(Modifier.padding(14.dp),verticalArrangement=Arrangement.spacedBy(12.dp),content=content)
     }
 }
-@Composable private fun CronoSetRow(vm:GymViewModel,exerciseIndex:Int,setIndex:Int,row:JsonObject,bodyLoad:Boolean,enabled:Boolean,onRest:()->Unit) {
+/** Quiet local reference separate from actual editable values. */
+@Composable private fun PreviousReference(vm:GymViewModel,reference:PreviousOffer?,complete:Boolean,loaded:Boolean,
+    mayFill:Boolean,onFill:()->Unit) {
+    val l:(String,String)->String=vm::copy
+    Column(Modifier.fillMaxWidth(),verticalArrangement=Arrangement.spacedBy(4.dp)) {
+        if(reference!=null) {
+            val zone=ZoneId.systemDefault()
+            val date=remember(reference.source.instant,vm.state.language,zone){
+                DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM)
+                    .withLocale(if(vm.state.language=="es")Locale.forLanguageTag("es-ES") else Locale.ENGLISH)
+                    .withZone(zone).format(reference.source.instant)
+            }
+            Text(l("Última confirmada disponible: $date","Latest confirmed available: $date"),
+                color=MaterialTheme.colorScheme.onSurfaceVariant,style=MaterialTheme.typography.labelMedium)
+            if(reference.source.rows?.any{it.hasValue}!=true) Text(l("Sin valores anteriores válidos","No valid previous values"),
+                color=MaterialTheme.colorScheme.onSurfaceVariant,style=MaterialTheme.typography.bodySmall)
+            TextButton(onClick=onFill,enabled=mayFill,modifier=Modifier.heightIn(min=48.dp)) {
+                Text(l("Rellenar huecos","Fill empty fields"))
+            }
+        } else {
+            Text(if(!loaded)l("Cargando referencia local","Loading local reference") else l("Sin referencia confirmada disponible para esta variante","No confirmed reference available for this variant"),
+                color=MaterialTheme.colorScheme.onSurfaceVariant,style=MaterialTheme.typography.bodySmall)
+        }
+        if(loaded && !complete)Text(l("Historial local incompleto","Local history incomplete"),
+            color=MaterialTheme.colorScheme.onSurfaceVariant,style=MaterialTheme.typography.bodySmall)
+    }
+}
+@Composable private fun CronoSetRow(vm:GymViewModel,exerciseIndex:Int,setIndex:Int,row:JsonObject,bodyLoad:Boolean,enabled:Boolean,previous:PreviousSet?,onRest:()->Unit) {
     val l:(String,String)->String=vm::copy
     val setTitle=l("Serie ${setIndex+1}","Set ${setIndex+1}")
     val loadLabel=if(bodyLoad)l("Carga adicional kg","Extra load kg") else l("Carga kg","Load kg")
@@ -182,6 +221,13 @@ private fun loads(l:(String,String)->String)=listOf("external" to l("Carga exter
     Column(Modifier.fillMaxWidth(),verticalArrangement=Arrangement.spacedBy(8.dp)) {
         HorizontalDivider(color=MaterialTheme.colorScheme.outlineVariant)
         Text(setTitle,style=MaterialTheme.typography.titleSmall,fontWeight=FontWeight.Bold)
+        if(previous?.hasValue==true) {
+            val weight=previous.weight?.let{if(vm.state.language=="es")it.replace('.',',') else it} ?: l("sin dato","unknown")
+            val reps=previous.reps ?: l("sin dato","unknown")
+            val unit=if(bodyLoad)l("kg adicionales","kg extra") else "kg"
+            Text(l("Anterior: $weight $unit · $reps reps","Previous: $weight $unit · $reps reps"),
+                color=MaterialTheme.colorScheme.onSurfaceVariant,style=MaterialTheme.typography.bodySmall)
+        }
         @Composable fun LoadField(modifier:Modifier) {
             CronoSetField(loadLabel,"$context, $loadLabel",row["weight"].contentOrNull().orEmpty(),
                 {vm.set(exerciseIndex,setIndex,"weight",it)},if(bodyLoad)KeyboardType.Text else KeyboardType.Decimal,enabled,modifier)

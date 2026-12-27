@@ -1,7 +1,7 @@
 # Gym Android
 
 Cliente Kotlin/Jetpack Compose, `es.codeoverdose.gym`, Android 8 o posterior
-(API 26), compilación y destino API 35. Versión `0.1.2-pilot`, código 3.
+(API 26), compilación y destino API 35. Candidato `0.1.4-pilot`, código 5.
 Comparte las cuentas Firebase y los contratos existentes con web/PC/PWA. La web
 sigue siendo un cliente permanente. El alcance aprobado está en
 [objetivo 8](../docs/roadmap/08-android-native.md).
@@ -65,7 +65,7 @@ incluye nombres de fase; las credenciales quedan en el mecanismo privado.
 Este recorrido no se presenta como una prueba del APK instalado.
 
 El recorrido de APK instalado se activa manualmente desde **Browser Gates**,
-en la rama `codex/android-native-crono`, con `android_native_qa=true` y
+en la rama `codex/android-native-previous-session`, con `android_native_qa=true` y
 `real_firebase_qa=false`, `real_editor_qa=false`. Este modo explícito ejecuta
 solo el recorrido nativo: los ocho fixtures de navegador no se duplican y
 figuran como no aplicables, no como aprobados. Las ejecuciones normales de PR
@@ -73,7 +73,7 @@ y push siguen exigiendo los ocho, igual que el manual predeterminado, otra
 rama o una combinación con otra opción QA. El gate nativo conserva su rama y
 autorización exactas. Usa un
 emulador API 36 acelerado, crea su propia cuenta sintética, instala la 0.1 del
-artefacto histórico verificado y actualiza a 0.1.3. Ambos APK se firman con una
+artefacto histórico verificado y actualiza a 0.1.4. Ambos APK se firman con una
 clave efímera del runner; la firma personal no se envía a GitHub. Comprueba
 borrador/cola/autenticación conservados, alarma offline desde proceso frío,
 dos descansos consecutivos y sincronización/edición con el cliente web real.
@@ -185,5 +185,50 @@ instaladas y sus límites previos se conservan. Se añade el recorrido EN/claro
 real con otro borrador local del fixture sintético, tras guardar y verificar
 la sesión original y antes de su round-trip web; confirma, pausa, reanuda y
 cancela el descanso y descarta solo ese nuevo borrador. La prueba ordinaria
-EN/claro todavía es obligatoria. El APK 0.1.3-pilot (código 4) solo podrá
-distribuirse con firma personal verificada y las pruebas pertinentes.
+EN/claro conserva su carácter obligatorio. Crono 0.1.3/código 4 alcanzó
+la aceptación de fuente y APK sintético instalado en
+[PR #133](https://github.com/metalfurius/gym/pull/133),
+[recorrido instalado](https://github.com/metalfurius/gym/actions/runs/52072868125)
+y [Android main](https://github.com/metalfurius/gym/actions/runs/52074496732).
+La fuente aprobada no acredita el dispositivo físico.
+
+### Última sesión a mano
+
+La referencia del ejercicio de fuerza muestra fecha de la última sesión
+confirmada disponible y los valores previos de la misma variante y ordinal.
+Un historial local incompleto se identifica explícitamente. Los valores
+históricos se muestran/copían exactamente si caben en los rangos y precisión
+nativos (hasta dos decimales de carga y reps enteras), sin redondeo. No se
+escribe al mostrar la referencia ni se consulta la nube para obtenerla. El botón
+**Rellenar huecos** solo aplica valores válidos a cadenas exactamente vacías de
+un borrador no enviado. Cero sigue siendo un valor, no ausencia; no se crean
+series ni se sustituyen entradas manuales, peso corporal, descansos, notas o
+preferencias. La carga de peso corporal es solo la carga adicional, nunca el
+peso total. La coincidencia es estricta: espacios/case/trim, conservando acentos
+y puntuación; alias contradictorios o desconocidos excluidos. Los defaults de
+legado explícitos de web (dos manos, externa) solo se aplican ante ausencia de
+todos los alias correspondientes. La fecha es estrictamente anterior al
+inicio de la captura; empate por ID ascendente, duplicados ambiguos en una
+sesión no se copian, las sesiones con operaciones pendientes/conflictivas
+quedan fuera. No se presentan overlays optimistas como confirmaciones.
+
+La caché efímera reutiliza el índice por cuenta/generación/snapshot confirmado
+y exclusiones pendientes. Una identidad opaca efímera por cuenta/instancia
+de base de datos cambia antes de notificar cualquier mutación de sesiones
+confirmadas o su outbox, y se invalida al cerrar/reabrir incluso el mismo
+helper. Nunca se reutiliza ni se persiste. Un hit de la misma identidad no
+recorre la lista de sesiones ni el outbox. El índice se
+construye en IO, fuera de los locks de cuenta/base. Al pulsar en IO se
+contrasta esta identidad y el borrador actual en una transacción corta bajo
+el scope de cuenta, sin releer el historial completo. Solo se rellenan
+campos vacíos en la oferta visible al pulsar y que siguen vacíos al commit.
+Un campo ocupado al pulsar y limpiado después del toque no se repuebla. Se preserva la edición
+restante, las acciones obsoletas son no-op sin escrituras y la UI recarga
+el borrador con su fence de versión; guardar queda inhabilitado únicamente
+mientras se aplica un relleno del mismo entrenamiento. Las pruebas
+reales mantienen las seis fases previas y añaden una compacta ES/oscuro
+después del guardado original, con restauración de pantalla independiente;
+la fase EN/claro añade un relleno que preserva la entrada manual antes de
+su recorrido previo de descanso. La nueva captura temporal no se envía.
+El código 5 requiere nueva revisión exacta y CI/recorrido instalados verdes
+antes de firmar o distribuir. La web y PWA permanecen sin cambios.

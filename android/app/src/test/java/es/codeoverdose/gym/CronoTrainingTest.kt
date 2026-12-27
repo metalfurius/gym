@@ -43,7 +43,13 @@ abstract class CronoTrainingJourney {
                 db.local("language","es");db.local("theme","dark")
                 db.replace("owner","routines",listOf(WireDocument("projects/demo-gym-sync/databases/(default)/documents/users/owner/routines/crono-routine",
                     obj("name" to text("Rutina Crono"),"exercises" to arrayValue(listOf(mapValue(obj("name" to text("Sentadilla"),"type" to text("strength"),"sets" to int(1)))))),"2026-12-01T10:00:00Z")),true)
-                db.replace("owner","sessions",emptyList(),true)
+                val priorRow=mapValue(obj("peso" to number(12.5),"reps" to int(8)))
+                val priorExercise=mapValue(obj("nombreEjercicio" to text("Sentadilla"),"tipoEjercicio" to text("strength"),
+                    "modoEjecucion" to text("two_hand"),"tipoCarga" to text("external"),"sets" to arrayValue(listOf(priorRow))))
+                val source=WireDocument("projects/demo-gym-sync/databases/(default)/documents/users/owner/sesiones_entrenamiento/previous-crono",
+                    obj("userId" to text("owner"),"fecha" to timestamp(java.time.Instant.ofEpochMilli(System.currentTimeMillis()-60_000L)),
+                        "ejercicios" to arrayValue(listOf(priorExercise))),"2026-12-01T10:00:00Z")
+                db.replace("owner","sessions",listOf(source),true)
             }
         }
     }
@@ -132,6 +138,23 @@ abstract class CronoTrainingJourney {
             show(bodyTitle);replace(body(bodyTitle),"70");hideIme()
             show("Sentadilla")
             val load=input(l("Ejercicio 1, Serie 1, Carga kg","Exercise 1, Set 1, Load kg"));val reps=input(l("Ejercicio 1, Serie 1, Repeticiones","Exercise 1, Set 1, Repetitions"))
+            // Actual reference and fill-only user action before the
+            // original typed values, modal and timer gestures.
+            val initial=scopedCapture()
+            val offer=vm().state.previousHistory?.offer(initial,0)
+            assertNotNull(offer);assertEquals("previous-crono",offer!!.source.document.id)
+            val hint=l("Anterior: 12,5 kg · 8 reps","Previous: 12.5 kg · 8 reps")
+            compose.onNodeWithText(hint).performScrollTo().assertIsDisplayed()
+            assertEquals(initial,scopedCapture())
+            replace(load,"13,25");hideIme()
+            val expected=es.codeoverdose.gym.domain.Capture.editSet(scopedCapture(),0,0,"reps","8")
+            val fill=compose.onNodeWithText(l("Rellenar huecos","Fill empty fields"))
+            touch(fill)
+            compose.waitUntil(5000){drainDueMain();scopedCapture()==expected && vm().state.draft==expected}
+            assertEquals(expected,scopedCapture())
+            fill.performScrollTo().assertIsNotEnabled()
+            load.performScrollTo().assertIsDisplayed();verifyValue(load,"13,25")
+            reps.performScrollTo().assertIsDisplayed();verifyValue(reps,"8")
             replace(load,"12,5");hideIme();replace(reps,"8");hideIme()
             verifyValue(load,"12,5");verifyValue(reps,"8")
             compose.runOnIdle {
