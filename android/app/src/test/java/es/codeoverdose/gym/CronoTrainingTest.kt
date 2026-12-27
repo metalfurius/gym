@@ -149,8 +149,21 @@ abstract class CronoTrainingJourney {
             compose.mainClock.autoAdvance=false
             val captureId=requireNotNull(capture?.jsonPrimitive?.content)
             val dialogMatcher=SemanticsMatcher.keyIsDefined(SemanticsProperties.IsDialog)
+            val priorShadowDialog=org.robolectric.shadows.ShadowDialog.getLatestDialog()
             touch(restRow)
             finiteFrames(320)
+            // Capture actual created/root layout state before semantics idling
+            // can fail. No registry override, timeout extension or fake roots.
+            if(english)compose.runOnUiThread {
+                val shown=org.robolectric.shadows.ShadowDialog.getLatestDialog()
+                fun inspect(view:android.view.View,where:String) {
+                    if(view is ViewRootForTest)println("EN modal $where attached=${view.view.isAttachedToWindow} parent=${view.view.parent!=null} layoutRequested=${view.view.isLayoutRequested} pendingMeasureOrLayout=${view.hasPendingMeasureOrLayout} resumed=${view.isLifecycleInResumedState} size=${view.view.width}x${view.view.height} measured=${view.view.measuredWidth}x${view.view.measuredHeight}")
+                    if(view is android.view.ViewGroup)for(i in 0 until view.childCount)inspect(view.getChildAt(i),where)
+                }
+                println("EN modal newDialog=${shown!=null && shown!==priorShadowDialog} showing=${shown?.isShowing} focused=${shown?.window?.decorView?.hasWindowFocus()}")
+                inspect(compose.activity.window.decorView,"activity")
+                shown?.window?.decorView?.let{inspect(it,"dialog")}
+            }
             val initialDialog=compose.onNode(dialogMatcher).fetchSemanticsNode()
             val duration=compose.onNode(hasSetTextAction() and hasText(l("Duración, segundos","Duration, seconds"))).assertIsDisplayed()
             val inputBounds=duration.fetchSemanticsNode().boundsInRoot;val dialogBounds=initialDialog.boundsInRoot

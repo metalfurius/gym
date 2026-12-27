@@ -181,5 +181,9 @@ reanudación, cancelación y aviso sin confirmar, sin añadir controles ficticio
 La validación añadida exige edición y toque de campos reales, geometría y contraste
 compactos/normales, los controles de pausa/reanudar/cancelar, y capturas instaladas
 con datos sintéticos de los campos y del segundo descanso real. Las cinco fases
-instaladas y sus límites previos se conservan. El APK 0.1.3-pilot (código 4) solo
-podrá distribuirse con la firma personal original y las pruebas pertinentes.
+instaladas y sus límites previos se conservan. Se añade el recorrido EN/claro
+real con otro borrador local del fixture sintético, tras guardar y verificar
+la sesión original y antes de su round-trip web; confirma, pausa, reanuda y
+cancela el descanso y descarta solo ese nuevo borrador. La prueba ordinaria
+EN/claro todavía es obligatoria. El APK 0.1.3-pilot (código 4) solo podrá
+distribuirse con firma personal verificada y las pruebas pertinentes.

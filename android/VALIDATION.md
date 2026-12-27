@@ -457,3 +457,47 @@ workflow, el producto o la prueba instalada. La documentación oficial de
 Gradle describe el aislamiento por clase para estado estático del framework
 que no se reinicializa; el resultado de un worker separado para EN/claro
 todavía debe demostrar que su modal es estable.
+
+
+El SHA `f328c85170ada64d4619e34d8132376a873db4b6`, Native
+[52064755775](https://github.com/metalfurius/gym/actions/runs/52064755775),
+artefacto `17957284392` SHA-256
+`8bb5b8b8751b08d72840796c797d6c89ec72efa7f6cb0af34a67a8165b4d8b53`,
+produjo 53/61 en 12 suites. Los workers 1 y 3 confirman separación de las dos
+variantes Crono; compacto pasó por segunda vez, EN/claro en worker aislado
+falló exactamente en el acceso a semántica del diálogo (109526 intentos en
+60 s). Los siete fallos nuevos de identidad de suites antiguas son instancias
+distintas de la misma clase EditorApplication: varias ejecuciones reutilizan
+el mismo objeto previo en el VM mientras RuntimeEnvironment informa una
+nueva aplicación. No se retira esa comprobación. La revisión de fuentes
+fijadas Lifecycle 2.9.0 y Activity 1.10.1 identificó la causa: el factory
+SavedStateViewModelFactory por defecto delega en AndroidViewModelFactory
+getInstance(application), singleton que captura la primera Application;
+GymViewModel tiene solo constructor Application. MainActivity usa el
+constructor público del factory para su Application actual, sin cambiar el
+ViewModelStore ni la retención. Las recreaciones comprueban ahora identidad
+del VM, aplicación real y propietario retenidos. Los workers y las 61
+pruebas ordinarias se conservan. El harness EN registra estado real de
+ventana/attach/layout antes del acceso que falla, sin modificar idleness.
+
+Diagnóstico instalado adicional autorizado, no sustitución de una prueba roja:
+la sexta fase ocurre **después** de los dos avisos offline originales, guardado
+y hash local confirmados, **antes** del readback/edición/cleanup web existente.
+Sobre la misma cuenta de QA y rutina sintéticas, sin nuevas cuentas ni
+escrituras en servidor, crea por UI otro borrador sin enviar; EN/claro real,
+anchura normal, toques y campos 70/12,5/8, ventana enfocada y teclado oculto,
+confirmación única de 45 s, plazo de 5 s para disco/VM e identidad del
+temporizador, arco muestreado, pausa estable durante al menos un segundo real,
+reanudación con generación nueva y cancelación. Los controles nucleares de
+entrenamiento tienen targets de 48 dp o más; los de preparación/restauración
+de preferencias conservan el toque físico visible y no obstruido del gate
+chrome existente. Descarta solo ese borrador
+por UI, restaura preferencias por UI y rest.duration/red del fixture; verifica
+que el registro guardado, cola y fichero congelado exactos no cambiaron. Se
+guardan diagnósticos incluso ante fallo y cuatro PNG+JSON requeridos ante
+éxito. No se adelanta ni sustituye el aviso warm original; no se guarda la
+segunda captura. El readback, edición y limpieza web siguen siendo obligatorios.
+Un fallo de fase conserva el resultado rojo y los artefactos parciales;
+como hasta ahora, no acredita la limpieza remota que todavía no ocurrió.
+No se anticipa ningún resultado de la sexta fase ni se acepta un gate
+ordinario rojo; toda entrega sigue sujeta a dos jueces y CI exacta.

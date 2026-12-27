@@ -71,6 +71,7 @@ class EditorRecreationTest {
     }
     private fun recreateActivity() {
         compose.waitForIdle()
+        val retained=compose.runOnIdle{androidx.lifecycle.ViewModelProvider(compose.activity)[GymViewModel::class.java]}
         compose.mainClock.advanceTimeBy(1000)
         compose.waitForIdle()
         // ActivityScenario drains the Android looper itself. Freeze Compose's
@@ -78,6 +79,11 @@ class EditorRecreationTest {
         val previous=compose.mainClock.autoAdvance;compose.mainClock.autoAdvance=false
         try {compose.activityRule.scenario.recreate()} finally {compose.mainClock.autoAdvance=previous}
         compose.waitForIdle()
+        compose.runOnIdle {
+            assertSame(retained,androidx.lifecycle.ViewModelProvider(compose.activity)[GymViewModel::class.java])
+            assertSame(org.robolectric.RuntimeEnvironment.getApplication(),retained.app)
+            assertEquals("owner",retained.app.auth.account?.uid)
+        }
     }
     @Test fun `existing routine baseline and unsaved form survive Activity recreation`() {
         compose.onNodeWithText("Rutinas").performClick()

@@ -62,6 +62,13 @@ run_phase() {
             fi
         done
     fi
+    if [ "$method" = verifyNormalEnglishCrono ]; then
+        for name in native-live-qa-en-crono.json native-live-qa-en-crono-fields.png native-live-qa-en-crono-dialog.png native-live-qa-en-crono-running.png native-live-qa-en-crono-paused.png native-live-qa-en-crono-failure.png; do
+            if adb shell test -f "/data/user/0/es.codeoverdose.gym/files/$name"; then
+                adb pull "/data/user/0/es.codeoverdose.gym/files/$name" "$evidence/$name" > /dev/null
+            fi
+        done
+    fi
     python3 - "$private/account.json" "$raw" "$log" <<'PY'
 import json,re,sys
 config=json.load(open(sys.argv[1]));text=open(sys.argv[2]).read()
@@ -181,6 +188,20 @@ run_phase verifyUpgradeAndSync
 adb root
 adb wait-for-device
 adb pull /data/user/0/es.codeoverdose.gym/files/native-live-qa-expected.json "$evidence/frozen-offline-intent.json"
+adb pull /data/user/0/es.codeoverdose.gym/files/native-live-qa-result.json "$evidence/installed-result-before-web.json"
+# Add the real EN/light diagnostic only after original cold/warm/save evidence.
+# The original web comparison and cleanup still run unchanged on success.
+run_phase verifyNormalEnglishCrono
+python3 - "$evidence" <<'PY'
+import json,pathlib,sys
+root=pathlib.Path(sys.argv[1]);prefix='native-live-qa-en-crono'
+a=json.loads((root/(prefix+'.json')).read_text())
+assert a['stage']=='verified'
+for key in ['originalSavedSessionVerified','typedFieldsVerified','newUnsavedCapture','actualDialogFocused','rawAndVmTimerVerified','pausedStableRealSecond','resumeNewGenerationVerified','cancelledRawAndVm','preservedCaptureAndValues','realDiscardVerified','preferencesRestoredByUi','restDurationRestored','originalSavedSessionAndQueueUnchanged','networkRestored']:
+    assert a[key] is True,key
+for suffix in ['fields','dialog','running','paused']:
+    assert (root/(prefix+'-'+suffix+'.png')).stat().st_size>0,suffix
+PY
 session_id=$(python3 - "$private/account.json" <<'PY'
 import json,sys,uuid
 value=json.load(open(sys.argv[1]))['capture'];uuid.UUID(value);print(value)

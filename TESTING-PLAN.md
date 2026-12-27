@@ -108,5 +108,12 @@ and already-open-client updating remain separate, unverified gates.
   a true remaining-time indicator in the existing second rest. Collect both
   compact/default field screenshots and one real running-rest screenshot.
   All pre-existing upgrade, alarm, launcher, sync, web edit and cleanup gates
-  remain required, with their original timing limits. No inferred physical
-  Pixel acceptance or stable personal signing.
+  remain required, with their original timing limits. The additional real
+  EN/light phase follows the original saved offline/online session, before
+  the unchanged web readback/edit/cleanup. It must exercise real Train, numeric
+  inputs, 45-second dialog, timer/gauge/pause/resume/cancel and discard on a
+  distinct, unsaved synthetic capture; restore local settings/network, verify
+  exact prior session, pending queue and frozen fields, and emit four actual
+  screenshots plus the successful receipt. The ordinary EN/light test remains
+  required; the diagnostic does not bypass that failing gate. No inferred
+  physical Pixel acceptance or stable personal signing.
