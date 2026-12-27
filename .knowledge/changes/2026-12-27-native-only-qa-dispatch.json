@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "id": "2026-12-27-native-only-qa-dispatch",
+  "date": "2026-12-27",
+  "impact": "update",
+  "summary": "Separa solo el opt-in nativo manual exacto de la matriz duplicada de browsers; preserva los ocho gates PR/push y toda autorización y documenta el fallo de infraestructura anterior sin reclasificarlo.",
+  "documents": [
+    "TESTING-PLAN.md"
+  ],
+  "evidence": [
+    ".github/workflows/browser-gates.yml",
+    "tests/unit/browser-gates-workflow.test.js",
+    "tests/unit/live-sync-qa.test.js",
+    "tests/unit/live-editor-qa.test.js",
+    "android/README.md",
+    "android/VALIDATION.md",
+    "tests/README.md"
+  ]
+}

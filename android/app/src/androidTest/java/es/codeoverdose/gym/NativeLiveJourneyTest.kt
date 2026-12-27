@@ -38,6 +38,7 @@ class NativeLiveJourneyTest {
     private val fixtureFile get()=File(app.filesDir,"native-live-qa-fixture.json")
     private fun model()=ViewModelProvider(compose.activity)[GymViewModel::class.java]
     private fun fixture()=json.parseToJsonElement(fixtureFile.readText()).jsonObject
+    private fun installedVersionCode()=androidx.core.content.pm.PackageInfoCompat.getLongVersionCode(app.packageManager.getPackageInfo(app.packageName,0))
     private fun shell(command:String):String=android.os.ParcelFileDescriptor.AutoCloseInputStream(instrumentation.uiAutomation.executeShellCommand(command)).bufferedReader().use{it.readText()}
     private fun waitFor(timeout:Long=45000,condition:()->Boolean){val end=SystemClock.elapsedRealtime()+timeout;while(!condition()){check(SystemClock.elapsedRealtime()<end){"Native live QA timed out"};SystemClock.sleep(250)}}
     private fun tap(text:String){compose.onNodeWithText(text).performClick()}
@@ -58,7 +59,7 @@ class NativeLiveJourneyTest {
         compose.runOnIdle{model().language("es")}
     }
     @Test fun prepareBaseline() {
-        check(androidx.core.content.pm.PackageInfoCompat.getLongVersionCode(app.packageManager.getPackageInfo(app.packageName,0))==1L)
+        check(installedVersionCode()==1L)
         check(app.auth.account==null)
         val email="gym-android-pilot-${UUID.randomUUID().toString().replace("-","")}@example.invalid"
         val password=UUID.randomUUID().toString()+UUID.randomUUID().toString()
@@ -104,8 +105,153 @@ class NativeLiveJourneyTest {
             "routine" to str(routine),"capture" to str(rest.capture),"dueEpoch" to JsonPrimitive(rest.startEpoch+120000)).toString())
         device.pressHome();device.sleep()
     }
+    @Test fun verifyCompactChrome()=verifyChrome(compact=true)
+    private fun verifyChrome(compact:Boolean) {
+        check(installedVersionCode()==3L)
+        val f=fixture();val uid=f.getValue("uid").jsonPrimitive.content;val capture=f.getValue("capture").jsonPrimitive.content
+        check(app.auth.account?.uid==uid && f.getValue("email").jsonPrimitive.content.startsWith("gym-android-pilot-"))
+        offline(true)
+        val expectedScale=if(compact)1.5f else 1f
+        check(if(compact)compose.activity.resources.configuration.screenWidthDp==320 else compose.activity.resources.configuration.screenWidthDp>=360)
+        check(kotlin.math.abs(compose.density.fontScale-expectedScale)<.001f)
+        val imagePrefix=if(compact)"native-live-qa-compact" else "native-live-qa-default"
+        val screenWidthDp=compose.onRoot().fetchSemanticsNode().boundsInRoot.width/compose.density.density
+        val tabRole=SemanticsMatcher.expectValue(SemanticsProperties.Role,androidx.compose.ui.semantics.Role.Tab)
+        fun tab(title:String)=compose.onNode(hasText(title) and tabRole)
+        val stages=mutableListOf<JsonObject>()
+        val evidenceFile=File(app.filesDir,if(compact)"native-live-qa-chrome.json" else "native-live-qa-default-chrome.json")
+        fun record(stage:JsonObject) {
+            stages.add(stage)
+            evidenceFile.writeText(obj("stage" to str("chrome-observed"),"compact" to JsonPrimitive(compact),"screenWidthDp" to JsonPrimitive(screenWidthDp),
+                "fontScale" to JsonPrimitive(compose.density.fontScale),"observations" to JsonArray(stages)).toString())
+        }
+        fun bars(dark:Boolean):JsonObject {
+            var result=obj()
+            compose.runOnIdle {
+                check(compose.activity.lifecycle.currentState==Lifecycle.State.RESUMED && compose.activity.hasWindowFocus())
+                check(model().state.dark==dark && model().state.account?.uid==uid && model().state.draft?.get("captureId")==str(capture))
+                val window=compose.activity.window
+                val controller=androidx.core.view.WindowCompat.getInsetsController(window,window.decorView)
+                check(controller.isAppearanceLightStatusBars==!dark && controller.isAppearanceLightNavigationBars==!dark)
+                val contrastPreserved=if(android.os.Build.VERSION.SDK_INT>=29)window.isNavigationBarContrastEnforced else false
+                check(contrastPreserved)
+                result=obj("darkAppTheme" to JsonPrimitive(dark),
+                    "lightStatusBarAppearance" to JsonPrimitive(controller.isAppearanceLightStatusBars),
+                    "lightNavigationBarAppearance" to JsonPrimitive(controller.isAppearanceLightNavigationBars),
+                    "platformNavigationContrastPreserved" to JsonPrimitive(contrastPreserved))
+            }
+            return result
+        }
+        fun inspect(labels:List<String>):JsonArray {
+            val root=compose.onRoot().fetchSemanticsNode().boundsInRoot
+            val width=root.width/compose.density.density
+            check(if(compact)kotlin.math.abs(width-320f)<.5f else width>=360f)
+            var previous:androidx.compose.ui.geometry.Rect?=null
+            val textFailures=mutableListOf<String>()
+            val observations=labels.map { title ->
+                val item=tab(title).assertIsDisplayed().assertIsEnabled()
+                val bounds=item.fetchSemanticsNode().boundsInRoot
+                check(bounds.width/compose.density.density>=48f && bounds.height/compose.density.density>=48f)
+                check(bounds.left>=root.left && bounds.right<=root.right && bounds.top>=root.top && bounds.bottom<=root.bottom)
+                check(previous?.let{it.right<=bounds.left+.5f} ?: true);previous=bounds
+                val label=compose.onNode(hasText(title) and SemanticsMatcher.keyIsDefined(SemanticsActions.GetTextLayoutResult),useUnmergedTree=true)
+                val results=mutableListOf<androidx.compose.ui.text.TextLayoutResult>()
+                label.performSemanticsAction(SemanticsActions.GetTextLayoutResult){it(results)}
+                val labelBounds=label.fetchSemanticsNode().boundsInRoot
+                val metrics=JsonArray(results.map{ result -> obj(
+                    "text" to str(result.layoutInput.text.text),"width" to JsonPrimitive(result.size.width),"height" to JsonPrimitive(result.size.height),
+                    "constraints" to str(result.layoutInput.constraints.toString()),"fontSize" to str(result.layoutInput.style.fontSize.toString()),
+                    "lineHeight" to str(result.layoutInput.style.lineHeight.toString()),"density" to JsonPrimitive(result.layoutInput.density.density),
+                    "fontScale" to JsonPrimitive(result.layoutInput.density.fontScale),"lineCount" to JsonPrimitive(result.lineCount),
+                    "widthOverflow" to JsonPrimitive(result.didOverflowWidth),"heightOverflow" to JsonPrimitive(result.didOverflowHeight),
+                    "paragraphWidth" to JsonPrimitive(result.multiParagraph.width),"paragraphHeight" to JsonPrimitive(result.multiParagraph.height),
+                    "maxIntrinsicWidth" to JsonPrimitive(result.multiParagraph.maxIntrinsicWidth),
+                    "visibleLineEnds" to JsonArray((0 until result.lineCount).map{JsonPrimitive(result.getLineEnd(it,visibleEnd=true))}),
+                    "ellipsizedLines" to JsonArray((0 until result.lineCount).map{JsonPrimitive(result.isLineEllipsized(it))}),
+                    "lineBounds" to JsonArray((0 until result.lineCount).map{line->JsonArray(listOf(result.getLineLeft(line),result.getLineTop(line),result.getLineRight(line),result.getLineBottom(line)).map{JsonPrimitive(it)})}))})
+                record(obj("diagnosticLabel" to str(title),"targetBounds" to str(bounds.toString()),"labelBounds" to str(labelBounds.toString()),"textMetrics" to metrics))
+                val fits=results.isNotEmpty() && results.all{it.lineCount==1 && !it.hasVisualOverflow && kotlin.math.abs(it.layoutInput.density.fontScale-expectedScale)<.001f &&
+                    !it.isLineEllipsized(0) && it.getLineEnd(0,visibleEnd=true)==title.length &&
+                    it.getLineLeft(0)>=0f && it.getLineRight(0)<=it.size.width && it.getLineTop(0)>=0f && it.getLineBottom(0)<=it.size.height}
+                if(!fits)textFailures.add("$title; $metrics")
+                check(labelBounds.left>=bounds.left && labelBounds.right<=bounds.right && labelBounds.top>=bounds.top && labelBounds.bottom<=bounds.bottom)
+                obj("label" to str(title),"targetBounds" to str(bounds.toString()),"labelBounds" to str(labelBounds.toString()),
+                    "singleLineFits" to JsonPrimitive(fits),"fontScale" to JsonPrimitive(compose.density.fontScale))
+            }
+            check(textFailures.isEmpty()){ "Compact tab labels must fit on one line: ${textFailures.joinToString("\n")}" }
+            return JsonArray(observations)
+        }
+        val keys=listOf("home","routines","history","progress","settings")
+        fun touchTab(title:String,screen:String) {
+            val item=tab(title).assertIsDisplayed().assertIsEnabled();val bounds=item.fetchSemanticsNode().boundsInRoot
+            val overlays=compose.onAllNodes(SemanticsMatcher.keyIsDefined(SemanticsActions.Dismiss)).fetchSemanticsNodes()
+            check(overlays.none{it.boundsInRoot.contains(bounds.center)})
+            item.performTouchInput{click(center)}
+            compose.waitUntil(5000){
+                var accepted=false
+                compose.runOnIdle{accepted=model().editors.screen.value==screen && model().state.account?.uid==uid && model().state.draft?.get("captureId")==str(capture)}
+                accepted
+            }
+            tab(title).assertIsSelected()
+        }
+        fun revealSetting(title:String) {
+            scrollTo(title);compose.onNodeWithText(title).performScrollTo().assertIsDisplayed()
+        }
+        fun touchControl(node:SemanticsNodeInteraction) {
+            node.assertIsDisplayed().assertIsEnabled()
+            val bounds=node.fetchSemanticsNode().boundsInRoot
+            val viewport=compose.onNode(hasScrollToIndexAction()).fetchSemanticsNode().boundsInRoot
+            check(bounds.left>=viewport.left && bounds.right<=viewport.right && bounds.top>=viewport.top && bounds.bottom<=viewport.bottom)
+            val overlays=compose.onAllNodes(SemanticsMatcher.keyIsDefined(SemanticsActions.Dismiss)).fetchSemanticsNodes()
+            check(overlays.none{it.boundsInRoot.contains(bounds.center)})
+            node.performTouchInput{click(center)}
+        }
+        val spanish=listOf("Hoy","Rutinas","Historial","Progreso","Ajustes")
+        val english=listOf("Today","Routines","History","Progress","Settings")
+        compose.waitUntil(5000){
+            var ready=false
+            compose.runOnIdle{ready=model().editors.screen.value=="home" && model().state.account?.uid==uid && model().state.draft?.get("captureId")==str(capture)}
+            ready && compose.onAllNodes(hasText("Hoy") and tabRole).fetchSemanticsNodes().isNotEmpty()
+        }
+        // The separate chrome tour waits for the ordinary transient notice to
+        // finish naturally. The original Home-entry phase still requires it
+        // actively visible during its single Resume touch, without dismissal.
+        compose.waitUntil(5000){compose.onAllNodes(SemanticsMatcher.keyIsDefined(SemanticsActions.Dismiss)).fetchSemanticsNodes().isEmpty()}
+        check(device.takeScreenshot(File(app.filesDir,"$imagePrefix-dark.png")))
+        record(bars(true).with("language" to str("es")))
+        record(obj("language" to str("es"),"labels" to inspect(spanish)))
+        spanish.forEachIndexed{index,title->touchTab(title,keys[index])}
+        revealSetting("Tema oscuro")
+        touchControl(compose.onNode(isToggleable()).performScrollTo().assertIsOn())
+        compose.waitForIdle();touchTab("Hoy","home")
+        check(device.takeScreenshot(File(app.filesDir,"$imagePrefix-light.png")))
+        record(bars(false).with("language" to str("es"),"labels" to inspect(spanish)))
+        spanish.forEachIndexed{index,title->touchTab(title,keys[index])}
+        revealSetting("Idioma: Español")
+        touchControl(compose.onNodeWithText("Idioma: Español"))
+        compose.onNodeWithText("English").assertIsDisplayed().performTouchInput{click(center)};compose.waitForIdle()
+        touchTab("Today","home")
+        check(device.takeScreenshot(File(app.filesDir,"$imagePrefix-en-light.png")))
+        record(bars(false).with("language" to str("en"),"labels" to inspect(english)))
+        english.forEachIndexed{index,title->touchTab(title,keys[index])}
+        revealSetting("Dark theme")
+        touchControl(compose.onNode(isToggleable()).performScrollTo().assertIsOff())
+        compose.waitForIdle();touchTab("Today","home")
+        check(device.takeScreenshot(File(app.filesDir,"$imagePrefix-en-dark.png")))
+        record(bars(true).with("language" to str("en"),"labels" to inspect(english)))
+        english.forEachIndexed{index,title->touchTab(title,keys[index])}
+        revealSetting("Language: English")
+        touchControl(compose.onNodeWithText("Language: English"))
+        compose.onNodeWithText("Español").assertIsDisplayed().performTouchInput{click(center)};compose.waitForIdle()
+        touchTab("Hoy","home");bars(true)
+        compose.runOnIdle{check(model().state.language=="es")}
+        evidenceFile.writeText(obj("stage" to str("chrome-touch-verified"),"compact" to JsonPrimitive(compact),"screenWidthDp" to JsonPrimitive(screenWidthDp),
+                "fontScale" to JsonPrimitive(compose.density.fontScale),"observations" to JsonArray(stages),
+            "allTabsPhysicalTouchVerified" to JsonPrimitive(true),"devicePreferencesRestored" to JsonPrimitive(true),
+            "preservedCaptureVerified" to JsonPrimitive(true)).toString())
+    }
     @Test fun verifyCompactHomeEntry() {
-        check(androidx.core.content.pm.PackageInfoCompat.getLongVersionCode(app.packageManager.getPackageInfo(app.packageName,0))==2L)
+        check(installedVersionCode()==3L)
         val f=fixture();val uid=f.getValue("uid").jsonPrimitive.content;val capture=f.getValue("capture").jsonPrimitive.content
         check(app.auth.account?.uid==uid && f.getValue("email").jsonPrimitive.content.startsWith("gym-android-pilot-"))
         offline(true)
@@ -194,7 +340,7 @@ class NativeLiveJourneyTest {
         compactFile.writeText(compact.toString())
     }
     @Test fun verifyUpgradeAndSync() {
-        check(androidx.core.content.pm.PackageInfoCompat.getLongVersionCode(app.packageManager.getPackageInfo(app.packageName,0))==2L)
+        check(installedVersionCode()==3L)
         val f=fixture();val uid=f.getValue("uid").jsonPrimitive.content
         check(f.getValue("email").jsonPrimitive.content.startsWith("gym-android-pilot-"));check(app.auth.account?.uid==uid)
         val capture=f.getValue("capture").jsonPrimitive.content
@@ -208,6 +354,10 @@ class NativeLiveJourneyTest {
         val late=observed.getValue("postTime").jsonPrimitive.long-f.getValue("dueEpoch").jsonPrimitive.long
         check(late in 0..5000){"Cold offline alarm exceeded the five-second target"}
         check(app.timer.state()!!.notified)
+        // Original display/font overrides have been restored by the host. The
+        // extra default-width chrome prelude precedes the second alarm timing;
+        // all original upgrade, single Resume and round-trip assertions follow.
+        verifyChrome(compact=false)
         offline(false)
         compose.waitUntil(45000){compose.onAllNodesWithContentDescription("Sincronizar").fetchSemanticsNodes().isNotEmpty()}
         compose.onNodeWithContentDescription("Sincronizar").performClick()
@@ -306,7 +456,7 @@ class NativeLiveJourneyTest {
             throw navigationFailure("Resume $navigationStage failed; last=${destinationFailure?.message}; acceptedHit=$acceptedHitEvidence",failure)
         }
         val progressFile=File(app.filesDir,"native-live-qa-progress.json")
-        var phaseProgress=obj("stage" to str("resume-verified"),"candidateVersion" to JsonPrimitive(2),
+        var phaseProgress=obj("stage" to str("resume-verified"),"candidateVersion" to JsonPrimitive(installedVersionCode()),
             "coldOfflineAlarmLateMs" to JsonPrimitive(late),"singlePhysicalResumeTap" to JsonPrimitive(true),
             "resumeHomeScrolled" to JsonPrimitive(false),"resumeDestinationAndPreservedBodyweightVerified" to JsonPrimitive(true),
             "resumeInitialHit" to initialHitEvidence,"resumeAcceptedHit" to acceptedHitEvidence)
@@ -382,7 +532,7 @@ class NativeLiveJourneyTest {
         val session=app.repository.sessions(uid,false).single{it.id==capture}
         check(hash(encodeFields(session.fields))==expectedHash){"Full typed session differs from the frozen offline intent"}
         check(session.fields["ejercicios"].values()[0].fields()["sets"].values()[0].fields().double("peso")==12.5)
-        val report=obj("baselineVersion" to JsonPrimitive(1),"candidateVersion" to JsonPrimitive(2),"preservedDraftAndQueue" to JsonPrimitive(true),
+        val report=obj("baselineVersion" to JsonPrimitive(1),"candidateVersion" to JsonPrimitive(installedVersionCode()),"preservedDraftAndQueue" to JsonPrimitive(true),
             "coldOfflineAlarmLateMs" to JsonPrimitive(late),"repeatedOfflineAlarmLateMs" to JsonPrimitive(second.postTime-due),"secondAlarmProcess" to str("warm-instrumented"),"fullTypedOfflineIntentMatched" to JsonPrimitive(true),"savedAndSynchronized" to JsonPrimitive(true),
             "resumeInitialHit" to initialHitEvidence,"resumeAcceptedHit" to acceptedHitEvidence,
             "resumeHomeScrolled" to JsonPrimitive(false),"launcherReentryVerified" to JsonPrimitive(true),

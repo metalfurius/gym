@@ -544,8 +544,11 @@ describe('operator gates and private final artifacts', () => {
         const workflow = fs
             .readFileSync(new URL('../../.github/workflows/browser-gates.yml', import.meta.url), 'utf8')
             .replace(/\r\n/g, '\n');
+        const nativeOnlyGuard = "        if: ${{ !(github.event_name == 'workflow_dispatch' && inputs.android_native_qa == true && github.ref == 'refs/heads/codex/android-native-a11y' && inputs.real_firebase_qa == false && inputs.real_editor_qa == false) }}\n";
+        expect(workflow.split(nativeOnlyGuard)).toHaveLength(2);
         const original = workflow
             .slice(workflow.indexOf('    browser:\n'), workflow.indexOf('\n    real-sync-qa:'))
+            .replace(nativeOnlyGuard, '')
             .trimEnd();
         expect(crypto.createHash('sha256').update(original).digest('hex')).toBe(
             'a62d866ea25cf5506169892c265b14141c2b4ea1d19b1c84a77df02255316d96'

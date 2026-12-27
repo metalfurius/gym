@@ -218,3 +218,117 @@ originales de tamaño, densidad y fuente, incluso ante fallo, antes del
 recorrido principal y de medir su segunda alarma. Un fallo al restaurar
 impide continuar. No se cambia reloj, producto, identidad ni cuenta personal.
 Esta nueva evidencia sigue pendiente del head final.
+
+
+## Piloto de fiabilidad aceptado y siguiente corte de chrome (2026-12-27)
+
+El head final `b5f96e16eff885871de5899f85476deb59b9effa` aprobó las 48
+pruebas nativas y los cuatro recorridos instalados requeridos. Se integró
+como `7041b6099fb49da786757b4cdd53f74a47f2d738`, con árbol completo idéntico.
+Los ocho workflows de main, Pages y dos barridos canónicos fueron positivos;
+el APK sin firmar de main es idéntico byte a byte al candidato aprobado.
+La [evidencia exacta y sus capturas](evidence/2026-12-27-pilot-reliability.md)
+distingue emulador, alarma fría/caliente, entrada launcher y límites físicos.
+
+Sus capturas reales de 320 dp / 150 % muestran una acción principal ya
+legible y libre, pero iconos de estado oscuros sobre fondo oscuro y etiquetas
+de navegación partidas dentro de palabras. El corte 0.1.2 no cambia la
+identidad visual ni el backend: usa el detector del tema propio en
+SystemBarStyle.auto, manteniendo los scrims/contraste de AndroidX, y un
+contenedor Material3 sin huecos fijos solo bajo 360 dp. Conserva los
+NavigationBarItem estándar, tamaño tipográfico, etiquetas y semántica.
+
+Las regresiones sintéticas usan el renderizador NATIVE para texto real a
+320 dp / 150 %, destinos completos de al menos 48 dp y toques a las cinco
+pestañas en ES/EN. Los casos API 28 verifican el tema de la app frente a cada
+tema del sistema, colores de scrim, cambio desde Ajustes y recreación.
+Una nueva fase instalada independiente verifica en API 36 las mismas
+etiquetas/destinos, iconos y contraste mantenido, con dos capturas reales de
+Inicio en claro y oscuro. Cambia idioma/tema por sus controles normales y
+los devuelve a ES/oscuro. El recorrido original de actualización, entrada
+principal sin scroll, alarma fría y repetida, captura, sincronización y web
+sigue siendo obligatorio con sus límites intactos. Se restauran y verifican
+los overrides originales antes de la segunda alarma.
+
+Cada nuevo head requiere CI, los cinco recorridos instalados y dos jueces
+independientes sobre ese SHA. La evidencia 0.1.1 no es aceptación 0.1.2 ni
+valida el Pixel físico, una pulsación real del aviso o un APK firmado
+personalmente. La firma conserva la identidad existente y queda separada.
+
+
+### Diagnóstico de navegación y asignación medida
+
+El head `5d1cb14d3f7d0b78ce8ebbf9f07790577f7fd84b` mantuvo el gate estricto y
+registró las cinco etiquetas antes de fallarlo. Native
+[52034436794](https://github.com/metalfurius/gym/actions/runs/52034436794),
+segundo intento después de 429 antes de tests, completó 50/51. Artefacto
+`17945469261`, 47.997 bytes, SHA-256
+`5f073d1225b88ef84ef29f450fefb553b816f5252cfeaaaa5fcea4cd828ec612`.
+Instalado [52034462928](https://github.com/metalfurius/gym/actions/runs/52034462928),
+artefacto `17946261422`, 37.293 bytes, SHA-256
+`1134a2a5cb2d17b5df703154ebadf3c6446ecb77bf4247f652cb40679429d117`.
+Su captura real de Inicio a 320 dp / 150 % tiene SHA-256
+`dedffc8a36e3f9adb943f87519188fc7994d8a77b400a61ff4eb5b7dfd0f5e71`.
+Los iconos de sistema ya son blancos y legibles. La alarma fría midió 221 ms
+tras 106.199 ms sin proceso; la configuración se restauró exactamente. El tour
+falló después, por tanto no acredita los cinco recorridos.
+
+Se distinguieron dos causas. Progreso realmente parte 7+1 caracteres en API 36:
+intrínseco 68,5 px frente a ranura de 64 px. En Robolectric también Historial
+parte 8+1 (65,5 px). Las etiquetas cortas Hoy/Rutinas/Ajustes sí están completas
+con tamaños 30/56/57 px y todos sus caracteres visibles, pero la semántica crea
+párrafos de 64 px y marca overflow de anchura. Coincide con el código fijado de
+Compose 1.8.0: `ParagraphLayoutCache.slowCreateTextLayoutResultOrNull` recompone
+MultiParagraph con el maxWidth original y devuelve el layoutSize estrecho;
+`TextLayoutResult.didOverflowWidth` compara ambos. Fuentes primarias exactas:
+[foundation 1.8.0](https://dl.google.com/dl/android/maven2/androidx/compose/foundation/foundation-android/1.8.0/foundation-android-1.8.0-sources.jar)
+y [ui-text 1.8.0](https://dl.google.com/dl/android/maven2/androidx/compose/ui/ui-text-android/1.8.0/ui-text-android-1.8.0-sources.jar).
+
+La corrección productiva asigna ranuras compactas a partir de TextMeasurer con
+el mismo labelMedium de 10 sp y escala actual, mínimo 48 dp. Conserva primero
+el ancho medido, reparte el sobrante sin perder píxeles, y mantiene cada item
+Material3 original dentro de un Row de anchura propia. La etiqueta ocupa su
+ranura y se centra; no cambia texto, tipografía, tamaño ni el gate de overflow.
+La nueva comprobación exige además todos los caracteres visibles sin ellipsis
+y límites de glifos dentro de la caja real. Los tamaños insuficientes permiten
+envolvimiento honesto en lugar de reducir texto o forzar una línea falsa.
+
+La suite añade el viewport normal de 411 dp / 100 %, el límite de 360 dp /
+150 % sin discontinuidad, cuatro escenarios puros
+de asignación y los tours ES/EN en claro/oscuro. El test instalado conserva
+cinco fases y sus límites; repite el tour de chrome en anchura normal dentro
+del preludio de verificación de actualización, después de restaurar display
+y antes de cronometrar la segunda alarma. Registra ocho capturas de Inicio
+sin datos de cuenta en pantalla, dos JSON de chrome y todos los recorridos
+previos. Estos nuevos criterios requieren resultados del candidato exacto;
+no se convierten los fallos anteriores en aprobación ni se renueva la firma.
+
+
+### Separación explícita de QA nativa y matriz de navegador
+
+El head `78e30e71971dffa161ae5df71b30847421b32a16` completó los diez
+workflows ordinarios, incluido Firefox/Windows, y las cinco fases instaladas
+con los tours de chrome. Su ejecución manual
+[52038495484](https://github.com/metalfurius/gym/actions/runs/52038495484)
+conserva estado global fallido: la copia redundante de Firefox/Windows falló
+al arrancar Gecko antes de abrir el contexto de la app, tanto en el intento
+inicial como en el único reintento autorizado. Los artefactos se conservan y
+no se reclasifican como aprobados. El recorrido nativo correcto no se repitió
+en ese reintento.
+
+Para separar ámbitos sin reducir cobertura, `browser` omite su matriz solo
+cuando coinciden `workflow_dispatch`, la rama exacta
+`codex/android-native-a11y`, `android_native_qa=true` y las otras dos opciones
+QA en `false`. Ese resultado es no aplicable al modo nativo, no ocho tests
+aprobados. PR y push conservan todos los casos, y un manual predeterminado,
+otra rama o indicadores mixtos no usa la exclusión. Se mantienen byte a byte
+el cuerpo de la matriz, sus comandos, sandbox, navegadores fijados, permisos,
+los otros opt-ins y el workflow nativo llamado. La regresión evalúa la
+expresión real en las 160 combinaciones de cinco eventos, cuatro referencias
+con grafía canónica y tres booleanos; exactamente una omite la matriz y exige el gate nativo.
+
+Este cambio de workflow no cambia código, versión, alarmas ni firma de la
+app. La aceptación requiere diez workflows ordinarios nuevos, los ocho
+browsers reales y las cinco fases instaladas en el nuevo SHA, además de dos
+revisiones independientes. No reutiliza un resultado anterior ni acredita la
+prueba física en Pixel/Android 17 o una distribución firmada.
