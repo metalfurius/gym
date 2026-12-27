@@ -140,6 +140,48 @@ class NativeRealTimerJourneyTest {
         check(matches.size<=1){"Ambiguous actual control"}
         return matches.singleOrNull()
     }
+    private data class HomeResumeControl(val label:Node,val action:Node)
+    private fun Tree.homeResumeControl():HomeResumeControl? {
+        // The actual Compose Home button on API36 exposes one literal text
+        // leaf and its immediate clickable parent. Never climb the scroll
+        // container or infer an action from a label substring or coordinate.
+        val labels=nodes.filter{it.visible && it.enabled && (it.text=="Continuar entrenamiento" || it.desc=="Continuar entrenamiento")}
+        check(labels.size<=1){"Ambiguous Home Resume label"}
+        val label=labels.singleOrNull() ?: return null
+        fun button(n:Node)=n.visible && n.enabled && n.clickable && n.actionClick && !n.editable && !n.scrollable
+        val action=if(button(label))label else {
+            if(label.clickable || label.actionClick || label.editable || label.scrollable || label.path.isEmpty())return null
+            val parent=nodes.singleOrNull{it.path==label.path.dropLast(1)} ?: return null
+            if(!button(parent) || !contained(label.rect,parent.rect) || label.rect==parent.rect)return null
+            parent
+        }
+        if(!contained(action.rect,rootBounds) || !contained(label.rect,action.rect))return null
+        // A nested independent action makes a center tap ambiguous.
+        if(nodes.any{it.path.size>action.path.size && it.path.take(action.path.size)==action.path &&
+                it.visible && it.enabled && (it.clickable || it.actionClick || it.editable || it.scrollable)})return null
+        return HomeResumeControl(label,action)
+    }
+    private enum class ControlReadiness { CLICK_READY, LIST_REVEAL }
+    private fun controlFailureShape(t:Tree?,predicate:(Node)->Boolean,kind:ControlReadiness):JsonObject {
+        // Only the last tree already observed by the original gate. No new
+        // request, timing, selector fallback, or label/account export.
+        val all=t?.nodes.orEmpty();val matched=all.filter(predicate)
+        fun flags(n:Node)=obj("depth" to JsonPrimitive(n.path.size),"rect" to bounds(n.rect),
+            "visible" to JsonPrimitive(n.visible),"enabled" to JsonPrimitive(n.enabled),"clickable" to JsonPrimitive(n.clickable),
+            "actionClick" to JsonPrimitive(n.actionClick),"editable" to JsonPrimitive(n.editable),"scrollable" to JsonPrimitive(n.scrollable))
+        val candidates=matched.take(8).map{n->
+            val ancestors=all.filter{it.path.size<n.path.size && n.path.take(it.path.size)==it.path}.sortedByDescending{it.path.size}.take(6)
+            flags(n).with("ancestors" to JsonArray(ancestors.map{a->flags(a).with("containsLabelBounds" to JsonPrimitive(contained(n.rect,a.rect)))}))
+        }
+        val window=t?.let{snap->snap.windows.singleOrNull{it.id==snap.windowId}}
+        return obj("kind" to str(kind.name),"treeAvailable" to JsonPrimitive(t!=null),
+            "nodeCount" to JsonPrimitive(all.size),"rootBounds" to (t?.rootBounds?.let(::bounds)?:JsonNull),
+            "sameNodeActionCount" to JsonPrimitive(matched.count{it.visible && it.enabled && (it.clickable || it.editable)}),
+            "exactPredicateMatches" to JsonPrimitive(matched.size),"candidates" to JsonArray(candidates),
+            "listViewportCandidates" to JsonPrimitive(if(t==null)0 else all.count{it.visible && it.scrollable && !it.editable && it.rect.width()>=t.rootBounds.width()*.6f && it.rect.height()>=48*density}),
+            "rootWindow" to (window?.let{obj("type" to JsonPrimitive(it.type),"layer" to JsonPrimitive(it.layer),
+                "active" to JsonPrimitive(it.active),"focused" to JsonPrimitive(it.focused),"rect" to bounds(it.rect))}?:JsonNull))
+    }
     private fun homeReadinessShape(t:Tree?,category:String):JsonObject {
         val target="Continuar entrenamiento"
         val spaces=Regex("\\s+")
@@ -282,22 +324,24 @@ class NativeRealTimerJourneyTest {
         }
         fun click(predicate:(Node)->Boolean,screen:String="session",modal:Boolean=false,minSize:Boolean=true,listTarget:Boolean=false,guard:(()->Boolean)?=null,homeDiagnostic:Boolean=false){
             if(homeDiagnostic){
-                // Only readiness of the exact Home Resume action. Keep its
-                // existing predicate and five-second deadline. Capture finite
-                // first/changed/last topology receipts, no raw labels.
+                // Home only: resolve the literal label's own action or the
+                // observed immediate actionable parent. Keep the five-second
+                // deadline and bounded first/changed/last safe receipts.
+                check(screen=="home" && !modal && minSize && listTarget && guard==null)
                 val traceStart=SystemClock.elapsedRealtime()
                 val states=mutableListOf<JsonObject>();var last:JsonObject?=null;var lastShape:JsonObject?=null;var polls=0
                 observeHomeRoot=true
                 try {
                     waitReal{
-                        polls++;homeRootReceipt=null;var t:Tree?=null;var category="no-same-node-action"
-                        val found=try{val snapshot=tree();t=snapshot;val node=snapshot.action(predicate)
-                            if(node!=null)category="same-node-action";node!=null
+                        polls++;homeRootReceipt=null;var t:Tree?=null;var category="no-exact-home-control"
+                        val found=try{val snapshot=tree();t=snapshot;val control=snapshot.homeResumeControl()
+                            if(control!=null)category=if(control.label.path==control.action.path)"same-node-action" else "immediate-parent-action"
+                            control!=null
                         }catch(e:Throwable){
                             category=when(e.message){
                                 "Actual app accessibility window not active"->"active-root-unavailable"
                                 "Actual app accessibility tree exceeds bound"->"tree-bound"
-                                "Ambiguous actual control"->"ambiguous-action"
+                                "Ambiguous Home Resume label"->"ambiguous-action"
                                 else->if(e is SecurityException)"security" else "tree-or-action-error"
                             };false
                         }
@@ -324,31 +368,62 @@ class NativeRealTimerJourneyTest {
                     record("home-resume-readiness-failed","homeResumeReadiness" to initial.with("homeState" to (homeFlags?:JsonNull)))
                     throw e
                 }finally{observeHomeRoot=false;homeRootReceipt=null}
-            }else waitReal{runCatching{tree().action(predicate)!=null}.getOrDefault(false)}
-            val first=tree();val target=checkNotNull(first.action(predicate));checkTarget(first,target,minSize,listTarget)
+            }else {
+                var observed:Tree?=null
+                try{waitReal{runCatching{tree().also{observed=it}.action(predicate)!=null}.getOrDefault(false)}}
+                catch(e:Throwable){
+                    runCatching{record("control-readiness-failed","controlReadiness" to controlFailureShape(observed,predicate,ControlReadiness.CLICK_READY))}
+                    throw e
+                }
+            }
+            val first=tree()
+            val firstHome=if(homeDiagnostic)checkNotNull(first.homeResumeControl())else null
+            val target=firstHome?.action ?: checkNotNull(first.action(predicate))
+            checkTarget(first,target,minSize,listTarget)
             check(guard?.invoke()?:owned(screen,focus=!modal))
-            val last=tree();val n=checkNotNull(last.action(predicate));checkTarget(last,n,minSize,listTarget)
+            val last=tree()
+            val lastHome=if(homeDiagnostic)checkNotNull(last.homeResumeControl())else null
+            val n=lastHome?.action ?: checkNotNull(last.action(predicate))
+            checkTarget(last,n,minSize,listTarget)
             check(first.windowId==last.windowId && n.rect==target.rect){"Actual target changed before single tap"}
+            if(homeDiagnostic){
+                check(firstHome!=null && lastHome!=null && firstHome.label.path==lastHome.label.path && firstHome.label.rect==lastHome.label.rect &&
+                    firstHome.action.path==lastHome.action.path && firstHome.action.rect==lastHome.action.rect){"Home label/action geometry changed before single tap"}
+            }
             check(guard?.invoke()?:owned(screen,focus=!modal))
             check(device.click(n.rect.centerX(),n.rect.centerY())){"Actual physical tap failed"}
+            if(homeDiagnostic){
+                val control=checkNotNull(lastHome)
+                record("home-resume-tapped","homeResumePhysicalTap" to JsonPrimitive(true),"homeResumeControl" to obj(
+                    "mode" to str(if(control.label.path==control.action.path)"same-node" else "immediate-parent"),
+                    "labelDepth" to JsonPrimitive(control.label.path.size),"labelBounds" to bounds(control.label.rect),
+                    "actionDepth" to JsonPrimitive(control.action.path.size),"actionBounds" to bounds(control.action.rect),
+                    "sameFreshPathsAndGeometry" to JsonPrimitive(true),"actualViewportAnd48dp" to JsonPrimitive(true)))
+            }
         }
         fun reveal(predicate:(Node)->Boolean,forward:Boolean=true){
             // Normal scrolling to the intended exercise/set, never to the pinned
             // countdown. No repeated target tap or forced navigation.
-            repeat(7){
-                val t=tree();val list=t.listViewport()
-                val found=t.action(predicate)
-                if(found!=null && contained(found.rect,list) && found.rect.width()/density>=48f && found.rect.height()/density>=48f)return
-                check(owned())
-                val x=list.left+(10*density).toInt();val margin=(18*density).toInt()
-                check(list.height()>2*margin+24)
-                val down=if(found!=null && found.rect.top<=list.top)false else if(found!=null && found.rect.bottom>=list.bottom)true else forward
-                val from=if(down)list.bottom-margin else list.top+margin
-                val to=if(down)list.top+margin else list.bottom-margin
-                check(device.swipe(x,from,x,to,24)){"Actual list drag failed"}
-                SystemClock.sleep(300)
+            var observed:Tree?=null
+            try {
+                repeat(7){
+                    val t=tree();observed=t;val list=t.listViewport()
+                    val found=t.action(predicate)
+                    if(found!=null && contained(found.rect,list) && found.rect.width()/density>=48f && found.rect.height()/density>=48f)return
+                    check(owned())
+                    val x=list.left+(10*density).toInt();val margin=(18*density).toInt()
+                    check(list.height()>2*margin+24)
+                    val down=if(found!=null && found.rect.top<=list.top)false else if(found!=null && found.rect.bottom>=list.bottom)true else forward
+                    val from=if(down)list.bottom-margin else list.top+margin
+                    val to=if(down)list.top+margin else list.bottom-margin
+                    check(device.swipe(x,from,x,to,24)){"Actual list drag failed"}
+                    SystemClock.sleep(300)
+                }
+                error("Actual workout action not reachable after bounded user scroll")
+            }catch(e:Throwable){
+                runCatching{record("control-readiness-failed","controlReadiness" to controlFailureShape(observed,predicate,ControlReadiness.LIST_REVEAL))}
+                throw e
             }
-            error("Actual workout action not reachable after bounded user scroll")
         }
         fun fieldValue(predicate:(Node)->Boolean,value:String,modal:Boolean=false){
             val originalWindow=tree().windowId

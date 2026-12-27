@@ -861,3 +861,32 @@ global. Si coinciden, no duplica la muestra. No altera el reloj de Compose,
 el timeout, el número de pruebas, los workers, la ejecución de los gestos,
 las aserciones ni producto; al terminar cancela la tarea sin interrumpir
 ni esperar. Sin recibo de regla no puede determinarse su etapa.
+
+
+### Selector físico de Home en el recomposer ordinario
+
+El instalado [52110996077](https://github.com/metalfurius/gym/actions/runs/52110996077)
+head b86973eb816e24259372eccf674cdfabd0314933, artefacto 17976519545,
+ZIP1437026 SHA-256 7a4833bcc6ee1b9415a522c2b407a282cc1940b981c59786d36f0f2a9ae94f5a,
+CRC válido, superó las seis invocaciones anteriores. El recibo de
+Home falló antes de cualquier toque (93 observaciones, 5002 ms):
+raíz de app activa/en foco 320×640, dueño/captura y Activity correctos.
+Una única etiqueta literal visible/habilitada «Continuar entrenamiento»
+sin acción, rectángulo [40,212,248,282], profundidad 9; su padre inmediato
+visible/habilitado CLICK, no desplazable/ni editable, rectángulo
+[20,198,300,296], profundidad 8. El siguiente ancestro es el viewport
+desplazable no clicable; estados inicial/final iguales. No es evidencia
+de una falla del reloj ni de un toque fallido.
+Solo para Home se admite el nodo literal único accionable o su padre
+inmediato real totalmente contenedor, sin acción descendiente competidora,
+ambos visibles y habilitados. Dos árboles nuevos deben conservar ventana,
+rutas y límites de etiqueta y botón; permanecen viewport/48dp/oclusiones,
+foco y captura, un único toque físico y el límite 5s. Sin búsqueda difusa,
+salto a ancestros más altos, coordenadas inferidas, ni modificación de
+producto. Para otros clicks o revelado se añade solo un recibo al fallo
+del árbol ya observado (predicado exacto, conteos/flags/rectángulos y
+ancestros, enums fijos); no se modifica el selector, el tiempo, la
+interacción ni se solicita otro árbol. La ordinaria del mismo b86973
+52110856390/art17976773697 tuvo 71/71 sin omitidas, ambas Crono y Home
+completaron etapas, 10 workflows y ocho casos navegador verdes. Falta
+verificar el recorrido de tiempo real, sin presumir un resultado.
