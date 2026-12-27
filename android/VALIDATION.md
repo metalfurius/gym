@@ -302,3 +302,33 @@ y antes de cronometrar la segunda alarma. Registra ocho capturas de Inicio
 sin datos de cuenta en pantalla, dos JSON de chrome y todos los recorridos
 previos. Estos nuevos criterios requieren resultados del candidato exacto;
 no se convierten los fallos anteriores en aprobación ni se renueva la firma.
+
+
+### Separación explícita de QA nativa y matriz de navegador
+
+El head `78e30e71971dffa161ae5df71b30847421b32a16` completó los diez
+workflows ordinarios, incluido Firefox/Windows, y las cinco fases instaladas
+con los tours de chrome. Su ejecución manual
+[52038495484](https://github.com/metalfurius/gym/actions/runs/52038495484)
+conserva estado global fallido: la copia redundante de Firefox/Windows falló
+al arrancar Gecko antes de abrir el contexto de la app, tanto en el intento
+inicial como en el único reintento autorizado. Los artefactos se conservan y
+no se reclasifican como aprobados. El recorrido nativo correcto no se repitió
+en ese reintento.
+
+Para separar ámbitos sin reducir cobertura, `browser` omite su matriz solo
+cuando coinciden `workflow_dispatch`, la rama exacta
+`codex/android-native-a11y`, `android_native_qa=true` y las otras dos opciones
+QA en `false`. Ese resultado es no aplicable al modo nativo, no ocho tests
+aprobados. PR y push conservan todos los casos, y un manual predeterminado,
+otra rama o indicadores mixtos no usa la exclusión. Se mantienen byte a byte
+el cuerpo de la matriz, sus comandos, sandbox, navegadores fijados, permisos,
+los otros opt-ins y el workflow nativo llamado. La regresión evalúa la
+expresión real en las 160 combinaciones de cinco eventos, cuatro referencias
+con grafía canónica y tres booleanos; exactamente una omite la matriz y exige el gate nativo.
+
+Este cambio de workflow no cambia código, versión, alarmas ni firma de la
+app. La aceptación requiere diez workflows ordinarios nuevos, los ocho
+browsers reales y las cinco fases instaladas en el nuevo SHA, además de dos
+revisiones independientes. No reutiliza un resultado anterior ni acredita la
+prueba física en Pixel/Android 17 o una distribución firmada.

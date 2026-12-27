@@ -103,7 +103,11 @@ returns 0 only when that expected failure is confirmed. It does not turn a faili
   app/offline journeys, no-skips and full gated coverage.
 - `Lint / ESLint` requires zero warnings; CodeQL performs separate hosted security analysis.
 - `Browser Gates` runs Firefox upgrade, numeric Firefox/Chromium and counting Chromium on both Ubuntu 24.04
-  and Windows 2025. Its numeric jobs also verify real failure evidence. Browser artifacts upload on failure.
+  and Windows 2025 for every PR/push and ordinary manual browser run. Its numeric jobs also verify real failure
+  evidence. Browser artifacts upload on failure. Only an explicit native-only manual dispatch on the exact
+  authorized branch (`android_native_qa=true`, both other QA booleans false) omits the duplicate browser matrix
+  as not applicable, not passed; wrong-branch or mixed-input dispatches retain the original matrix. The actual
+  expression and unchanged job bodies/permissions are checked in `unit/browser-gates-workflow.test.js`.
 - Codecov retains `fail_ci_if_error: false`; JUnit annotations retain `fail-on-error: false` and the
   same-repository/fork permission guard. A missing JUnit report still fails under upstream's `fail-on-empty`
   default. Failed Jest/coverage commands always fail Tests.

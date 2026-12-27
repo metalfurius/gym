@@ -65,7 +65,13 @@ incluye nombres de fase; las credenciales quedan en el mecanismo privado.
 Este recorrido no se presenta como una prueba del APK instalado.
 
 El recorrido de APK instalado se activa manualmente desde **Browser Gates**,
-en la rama `codex/android-native-a11y`, con `android_native_qa=true`. Usa un
+en la rama `codex/android-native-a11y`, con `android_native_qa=true` y
+`real_firebase_qa=false`, `real_editor_qa=false`. Este modo explícito ejecuta
+solo el recorrido nativo: los ocho fixtures de navegador no se duplican y
+figuran como no aplicables, no como aprobados. Las ejecuciones normales de PR
+y push siguen exigiendo los ocho, igual que el manual predeterminado, otra
+rama o una combinación con otra opción QA. El gate nativo conserva su rama y
+autorización exactas. Usa un
 emulador API 36 acelerado, crea su propia cuenta sintética, instala la 0.1 del
 artefacto histórico verificado y actualiza a 0.1.2. Ambos APK se firman con una
 clave efímera del runner; la firma personal no se envía a GitHub. Comprueba
