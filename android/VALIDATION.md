@@ -195,3 +195,26 @@ normal y sus callbacks reales en lugar de fijar el estado del ciclo de vida.
 Se conservan los límites de alarmas y las fases de sincronización/web. Los
 informes parciales solo contienen geometría, fases, tiempos y booleanos
 sintéticos y sobreviven a un fallo posterior; no sustituyen el éxito completo.
+
+El diagnóstico del head `a3a395d6a98e6c87a2069d4d10d481a82fc672a6`
+([52026460070](https://github.com/metalfurius/gym/actions/runs/52026460070),
+segundo intento tras un 429 de dependencias) midió el texto de 23 caracteres
+como una línea de 23 px, caja 24×36 y párrafo 200×36. Solo falló el eje
+horizontal; no había límite de altura. Coincide exactamente con el código
+oficial Robolectric 4.14.1: su modo gráfico LEGACY predeterminado sustituye
+la medida de texto por el número de caracteres. El test de accesibilidad,
+únicamente ese método, usa ahora GraphicsMode.NATIVE y conserva todas las
+comprobaciones de 320 dp, 150 %, aviso real, texto sin desbordamiento y toque.
+Se registran también medidas correctas al pasar; no se reduce tipografía ni
+se modifica la app para acomodar una medida simulada. La nueva prueba y el
+recorrido instalado completo deben aprobar antes de cualquier entrega.
+
+Una fase instalada separada verifica además el texto real del emulador API 36
+con viewport de 320×640 dp y fuente al 150 %. Exige aviso offline visible,
+control inicial estable, completo y libre de obstrucciones, texto sin
+recorte y un toque físico a la misma captura/valor 70; guarda métricas y dos
+capturas de pantalla sintéticas. Se restauran y verifican los overrides
+originales de tamaño, densidad y fuente, incluso ante fallo, antes del
+recorrido principal y de medir su segunda alarma. Un fallo al restaurar
+impide continuar. No se cambia reloj, producto, identidad ni cuenta personal.
+Esta nueva evidencia sigue pendiente del head final.

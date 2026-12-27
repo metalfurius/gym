@@ -161,6 +161,7 @@ class EditorRecreationTest {
         }
     }
     @Test @Config(qualifiers="w320dp-h640dp-port-mdpi")
+    @org.robolectric.annotation.GraphicsMode(org.robolectric.annotation.GraphicsMode.Mode.NATIVE)
     fun `Home resume stays exposed under an active offline snackbar with large text`() {
         val originalScale=org.robolectric.RuntimeEnvironment.getFontScale()
         try {
@@ -217,6 +218,7 @@ class EditorRecreationTest {
                     "paragraph=${result.multiParagraph.width}x${result.multiParagraph.height}, " +
                     "lineBounds=${(0 until result.lineCount).map { line -> listOf(result.getLineLeft(line),result.getLineTop(line),result.getLineRight(line),result.getLineBottom(line)) }}"
             }
+            println("GYM_HOME_A11Y_NATIVE: ${layoutEvidence(layouts)}")
             assertTrue("Workout action text overflow; button=$bounds, viewport=$viewport, label=${label.fetchSemanticsNode().boundsInRoot}; " +
                 "merged=${layoutEvidence(layouts)}; unmerged=${layoutEvidence(labelLayouts)}\n${compose.onRoot().printToString()}",
                 layouts.none { it.hasVisualOverflow })

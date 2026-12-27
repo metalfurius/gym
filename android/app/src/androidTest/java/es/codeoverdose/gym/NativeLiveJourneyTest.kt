@@ -104,6 +104,95 @@ class NativeLiveJourneyTest {
             "routine" to str(routine),"capture" to str(rest.capture),"dueEpoch" to JsonPrimitive(rest.startEpoch+120000)).toString())
         device.pressHome();device.sleep()
     }
+    @Test fun verifyCompactHomeEntry() {
+        check(androidx.core.content.pm.PackageInfoCompat.getLongVersionCode(app.packageManager.getPackageInfo(app.packageName,0))==2L)
+        val f=fixture();val uid=f.getValue("uid").jsonPrimitive.content;val capture=f.getValue("capture").jsonPrimitive.content
+        check(app.auth.account?.uid==uid && f.getValue("email").jsonPrimitive.content.startsWith("gym-android-pilot-"))
+        offline(true)
+        check(compose.activity.resources.configuration.screenWidthDp==320)
+        check(kotlin.math.abs(compose.density.fontScale-1.5f)<.001f)
+        val rootWidth=compose.onRoot().fetchSemanticsNode().boundsInRoot.width/compose.density.density
+        check(kotlin.math.abs(rootWidth-320f)<.5f)
+        val dismiss=SemanticsMatcher.keyIsDefined(SemanticsActions.Dismiss)
+        compose.waitUntil(5000){compose.onAllNodes(dismiss).fetchSemanticsNodes().isNotEmpty()}
+        compose.onNodeWithText("Sin conexión. Tus cambios se conservan en este dispositivo.").assertIsDisplayed()
+        compose.onNodeWithText("Hoy").assertIsSelected()
+        val resume=compose.onNodeWithText("Continuar entrenamiento")
+        var previous:androidx.compose.ui.geometry.Rect?=null
+        var compactPreflightFailure:Throwable?=null
+        try { compose.waitUntil(5000) {
+            runCatching {
+                resume.assertIsDisplayed().assertIsEnabled()
+                val bounds=resume.fetchSemanticsNode().boundsInRoot
+                val list=compose.onNode(hasScrollToIndexAction()).fetchSemanticsNode()
+                val viewport=list.boundsInRoot
+                check(list.config.getOrNull(SemanticsProperties.VerticalScrollAxisRange)?.value?.invoke()==0f) { "Compact Home list has scrolled" }
+                check(bounds.width>0 && bounds.height>0 && bounds.left>=viewport.left && bounds.right<=viewport.right &&
+                    bounds.top>=viewport.top && bounds.bottom<=viewport.bottom) { "Compact action is not fully in its viewport" }
+                val overlays=compose.onAllNodes(dismiss).fetchSemanticsNodes().map { it.boundsInRoot }
+                check(overlays.isNotEmpty() && overlays.none { it.width>0 && it.height>0 && it.contains(bounds.center) }) { "Compact action hit point is not exposed under an active notice" }
+                compose.runOnIdle {
+                    check(compose.activity.lifecycle.currentState==Lifecycle.State.RESUMED && compose.activity.hasWindowFocus()) { "Compact Activity is not resumed/focused" }
+                    check(model().editors.screen.value=="home" && model().state.draft?.get("captureId")==str(capture)) { "Compact Home capture mismatch" }
+                }
+                val stable=bounds==previous;previous=bounds;stable
+            }.onFailure { compactPreflightFailure=it }.getOrDefault(false)
+        } } catch(failure:Throwable) {
+            throw AssertionError("Compact Home preflight failed; last=${compactPreflightFailure?.message}\n${compose.onRoot().printToString()}",failure)
+        }
+        val buttonBounds=resume.fetchSemanticsNode().boundsInRoot
+        val overlayBounds=compose.onAllNodes(dismiss).fetchSemanticsNodes().map { it.boundsInRoot }
+        check(buttonBounds==previous && overlayBounds.isNotEmpty() && overlayBounds.none { it.contains(buttonBounds.center) })
+        check(device.takeScreenshot(File(app.filesDir,"native-live-qa-compact-home.png")))
+        val layouts=mutableListOf<androidx.compose.ui.text.TextLayoutResult>()
+        resume.performSemanticsAction(SemanticsActions.GetTextLayoutResult) { it(layouts) }
+        check(layouts.isNotEmpty())
+        val metrics=JsonArray(layouts.map { result -> obj("text" to str(result.layoutInput.text.text),
+            "width" to JsonPrimitive(result.size.width),"height" to JsonPrimitive(result.size.height),
+            "paragraphWidth" to JsonPrimitive(result.multiParagraph.width),"paragraphHeight" to JsonPrimitive(result.multiParagraph.height),
+            "lineCount" to JsonPrimitive(result.lineCount),"widthOverflow" to JsonPrimitive(result.didOverflowWidth),
+            "heightOverflow" to JsonPrimitive(result.didOverflowHeight),"fontScale" to JsonPrimitive(result.layoutInput.density.fontScale)) })
+        val compactFile=File(app.filesDir,"native-live-qa-compact.json")
+        var compact=obj("stage" to str("compact-layout-observed"),"screenWidthDp" to JsonPrimitive(rootWidth),
+            "fontScale" to JsonPrimitive(compose.density.fontScale),"buttonBounds" to str(buttonBounds.toString()),
+            "overlayBounds" to JsonArray(overlayBounds.map { str(it.toString()) }),"homeScrolled" to JsonPrimitive(false),"textMetrics" to metrics)
+        compactFile.writeText(compact.toString())
+        check(layouts.none { it.hasVisualOverflow }) { "Real compact action text overflow: $metrics" }
+        compose.onNodeWithText("Sin conexión. Tus cambios se conservan en este dispositivo.").assertIsDisplayed()
+        check(resume.fetchSemanticsNode().boundsInRoot==buttonBounds)
+        val finalList=compose.onNode(hasScrollToIndexAction()).fetchSemanticsNode()
+        val finalOverlays=compose.onAllNodes(dismiss).fetchSemanticsNodes().map { it.boundsInRoot }
+        check(finalList.config.getOrNull(SemanticsProperties.VerticalScrollAxisRange)?.value?.invoke()==0f)
+        check(finalOverlays.isNotEmpty() && finalOverlays.none { it.width>0 && it.height>0 && it.contains(buttonBounds.center) })
+        compose.runOnIdle {
+            check(compose.activity.lifecycle.currentState==Lifecycle.State.RESUMED && compose.activity.hasWindowFocus())
+            check(model().editors.screen.value=="home" && model().state.account?.uid==uid && model().state.draft?.get("captureId")==str(capture))
+        }
+        check(resume.fetchSemanticsNode().boundsInRoot==buttonBounds)
+        resume.performTouchInput { click(center) }
+        var compactDestinationFailure:Throwable?=null
+        try { compose.waitUntil(15000) {
+            runCatching {
+                compose.runOnIdle {
+                    check(compose.activity.lifecycle.currentState==Lifecycle.State.RESUMED && compose.activity.hasWindowFocus())
+                    check(model().editors.screen.value=="session" && model().state.account?.uid==uid &&
+                        model().state.draft?.get("captureId")==str(capture))
+                }
+                compose.onNodeWithText("Entrenamiento").assertIsDisplayed();true
+            }.onFailure { compactDestinationFailure=it }.getOrDefault(false)
+        } } catch(failure:Throwable) {
+            throw AssertionError("Compact Resume destination failed; last=${compactDestinationFailure?.message}\n${compose.onRoot().printToString()}",failure)
+        }
+        compose.onNode(hasScrollToIndexAction()).performScrollToNode(hasText("Peso corporal, kg (opcional)"))
+        compose.onNode(hasSetTextAction() and hasText("Peso corporal, kg (opcional)"))
+            .performScrollTo().assertIsDisplayed()
+            .assert(SemanticsMatcher.expectValue(SemanticsProperties.EditableText,AnnotatedString("70")))
+        check(app.database.draft(uid)?.get("captureId")==str(capture))
+        check(device.takeScreenshot(File(app.filesDir,"native-live-qa-compact-workout.png")))
+        compact=compact.with("stage" to str("compact-touch-verified"),"singlePhysicalResumeTap" to JsonPrimitive(true),
+            "preservedCaptureAndBodyweightVerified" to JsonPrimitive(true),"textFits" to JsonPrimitive(true))
+        compactFile.writeText(compact.toString())
+    }
     @Test fun verifyUpgradeAndSync() {
         check(androidx.core.content.pm.PackageInfoCompat.getLongVersionCode(app.packageManager.getPackageInfo(app.packageName,0))==2L)
         val f=fixture();val uid=f.getValue("uid").jsonPrimitive.content

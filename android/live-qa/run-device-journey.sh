@@ -41,6 +41,13 @@ run_phase() {
     if adb shell test -f /data/user/0/es.codeoverdose.gym/files/native-live-qa-progress.json; then
         adb pull /data/user/0/es.codeoverdose.gym/files/native-live-qa-progress.json "$evidence/progress-$method.json" > /dev/null
     fi
+    if [ "$method" = verifyCompactHomeEntry ]; then
+        for name in native-live-qa-compact.json native-live-qa-compact-home.png native-live-qa-compact-workout.png; do
+            if adb shell test -f "/data/user/0/es.codeoverdose.gym/files/$name"; then
+                adb pull "/data/user/0/es.codeoverdose.gym/files/$name" "$evidence/$name" > /dev/null
+            fi
+        done
+    fi
     python3 - "$private/account.json" "$raw" "$log" <<'PY'
 import json,re,sys
 config=json.load(open(sys.argv[1]));text=open(sys.argv[2]).read()
@@ -119,6 +126,42 @@ adb push "$evidence/cold-alarm.json" /data/local/tmp/gym-cold-alarm-observed.jso
 adb shell dumpsys deviceidle unforce
 adb shell input keyevent KEYCODE_WAKEUP
 adb shell wm dismiss-keyguard
+# Separate real-renderer accessibility phase. Restore the exact original
+# display/font overrides before the main second-alarm timing journey.
+original_size_state=$(adb shell wm size | tr -d '\r')
+original_density_state=$(adb shell wm density | tr -d '\r')
+original_font=$(adb shell settings get system font_scale | tr -d '\r')
+original_size_override=$(printf '%s\n' "$original_size_state" | sed -n 's/^Override size: //p')
+original_density_override=$(printf '%s\n' "$original_density_state" | sed -n 's/^Override density: //p')
+restore_display() {
+    local failed=0
+    if [ -n "$original_size_override" ]; then adb shell wm size "$original_size_override" > /dev/null || failed=1
+    else adb shell wm size reset > /dev/null || failed=1; fi
+    if [ -n "$original_density_override" ]; then adb shell wm density "$original_density_override" > /dev/null || failed=1
+    else adb shell wm density reset > /dev/null || failed=1; fi
+    if [ "$original_font" = null ]; then adb shell settings delete system font_scale > /dev/null || failed=1
+    else adb shell settings put system font_scale "$original_font" > /dev/null || failed=1; fi
+    local restored_size_state restored_density_state restored_font
+    restored_size_state=$(adb shell wm size | tr -d '\r') || failed=1
+    restored_density_state=$(adb shell wm density | tr -d '\r') || failed=1
+    restored_font=$(adb shell settings get system font_scale | tr -d '\r') || failed=1
+    [ "$restored_size_state" = "$original_size_state" ] || failed=1
+    [ "$restored_density_state" = "$original_density_state" ] || failed=1
+    [ "$restored_font" = "$original_font" ] || failed=1
+    python3 - "$evidence/display-restoration.json" "$original_size_state" "$original_density_state" "$original_font" "$restored_size_state" "$restored_density_state" "$restored_font" "$failed" <<'PY' || failed=1
+import json,sys
+before=dict(zip(['size','density','fontScale'],sys.argv[2:5]))
+after=dict(zip(['size','density','fontScale'],sys.argv[5:8]))
+json.dump({'original':before,'restored':after,'displayConfigurationRestored':sys.argv[8]=='0'},open(sys.argv[1],'w'),indent=2)
+PY
+    return "$failed"
+}
+trap restore_display EXIT
+adb shell wm density 160
+adb shell wm size 320x640
+adb shell settings put system font_scale 1.5
+run_phase verifyCompactHomeEntry
+if restore_display; then trap - EXIT; else trap - EXIT; exit 1; fi
 run_phase verifyUpgradeAndSync
 adb root
 adb wait-for-device
