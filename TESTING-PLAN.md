@@ -137,7 +137,12 @@ default start, a fixed screen slot and same-generation visible active row.
 At 320 dp / 150% verify the longest supported counter (1440:00 layout) in
 both pinned and actually visible active row, with measured full one-line text,
 no native width overflow, stable reserved row width when digits shorten,
-accessible controls and actual workout frames. Sample the real text every
+accessible controls and actual workout frames. The Compose-test layout
+invocation cancels its preparatory timer and leaves the same exact unsent
+synthetic capture. A new instrumentation process uses a normal Activity
+without a Compose testing recomposer/virtual clock; the same capture is
+resumed with physical controls. Sample one actual platform accessibility
+tree for both real texts every
 ~250 ms versus independently observed Android elapsedRealtime bounds: at least
 five distinct remaining seconds, no upward jump, no unexplained >1.5 s plateau,
 and row + pinned readings agree within 1 s. Pause with the same row, observe
@@ -152,8 +157,9 @@ measured rows. The existing same-account web peer reads its frozen hash; only
 the new synthetic capture is then removed through the existing native durable
 queue, after a proven new process checks the default survived. Independent web
 absence and original saved intent are required. The original six installed
-logical phases still run; new multi-set gate has two invocations (seven logical
-phases, eight invocations). Restore display/preferences and preserve original
+logical phases still run; the new multi-set gate has three invocations:
+layout/capture preparation, normal real-clock workout/save and exact cleanup
+after web readback (seven logical phases, nine invocations). Restore display/preferences and preserve original
 120/60 s alarm gates and web edit/readback. Failure does not qualify as v1.0.
 
 Unit regressions cover one monotonic reading and no display writes, exact

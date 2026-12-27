@@ -8,7 +8,7 @@ from pathlib import Path
 
 PHASES = frozenset({
     "prepareBaseline", "verifyCompactChrome", "verifyCompactHomeEntry",
-    "verifyUpgradeAndSync", "verifyTimerMultiSet", "verifyTimerSessionCleanup",
+    "verifyUpgradeAndSync", "verifyTimerMultiSet", "verifyTimerRealClock", "verifyTimerSessionCleanup",
     "verifyNormalEnglishCrono", "verifyWebEditAndCleanup",
 })
 ERRORS = (
@@ -25,6 +25,7 @@ LINK_ERRORS = frozenset(ERRORS[1:8])
 SYMBOLS = (
     "es.codeoverdose.gym.NativeBaselineJourneyTest",
     "es.codeoverdose.gym.NativeLiveJourneyTest",
+    "es.codeoverdose.gym.NativeRealTimerJourneyTest",
     "es.codeoverdose.gym.MainActivity", "es.codeoverdose.gym.GymApplication",
     "es.codeoverdose.gym.GymViewModel", "es.codeoverdose.gym.GymState",
     "es.codeoverdose.gym.timer.RestReading", "es.codeoverdose.gym.timer.RestAction", "es.codeoverdose.gym.timer.RestTarget",
@@ -32,7 +33,7 @@ SYMBOLS = (
     "es.codeoverdose.gym.timer.RestTimer", "androidx.test.runner.AndroidJUnitRunner",
 )
 METHODS = frozenset({
-    "prepareBaseline", "consentAndLanguage", "installedVersionCode", "getApp",
+    "prepareBaseline", "consentAndLanguage", "consent", "verifyTimerRealClock", "installedVersionCode", "getApp",
     "getFixtureFile", "model", "language", "onCreate", "onStart", "onResume",
     "invoke", "invokeSuspend", "<init>", "<clinit>", "run",
 })

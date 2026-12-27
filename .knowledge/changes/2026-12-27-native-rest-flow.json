@@ -21,6 +21,7 @@
     "android/app/src/test/java/es/codeoverdose/gym/EditorRecreationTest.kt",
     "android/app/src/androidTest/java/es/codeoverdose/gym/NativeBaselineJourneyTest.kt",
     "android/app/src/androidTest/java/es/codeoverdose/gym/NativeLiveJourneyTest.kt",
+    "android/app/src/androidTest/java/es/codeoverdose/gym/NativeRealTimerJourneyTest.kt",
     "android/live-qa/run-device-journey.sh",
     "android/live-qa/pre-fixture-diagnostic.py",
     "android/live-qa/web-peer.mjs",

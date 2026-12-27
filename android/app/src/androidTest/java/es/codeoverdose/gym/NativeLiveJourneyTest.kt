@@ -1140,9 +1140,10 @@ class NativeLiveJourneyTest {
         }
         record("verified","restDurationRestored" to JsonPrimitive(true),"originalSavedSessionAndQueueUnchanged" to JsonPrimitive(true),"networkRestored" to JsonPrimitive(true))
     }
-    /** Real normal-flow proof at 320dp/150%, with no scroll-to-banner or
-     * fake-clock advancement. The prior six logical phases remain required.
-     * Only the existing synthetic QA account and one distinct new capture. */
+    /** Installed native layout preparation at 320dp/150%. Compose test
+     * synchronization uses a virtual recomposer, so this invocation does not
+     * claim real elapsed-second cadence. The separate ordinary Activity
+     * instrumentation continues the same exact unsent synthetic capture. */
     @Test fun verifyTimerMultiSet() {
         check(installedVersionCode()==5L && compose.activity.resources.configuration.screenWidthDp==320)
         check(kotlin.math.abs(compose.density.fontScale-1.5f)<.001f)
@@ -1367,117 +1368,27 @@ class NativeLiveJourneyTest {
             activityTouchBounds(nodeFor(0))
             check(kotlin.math.abs(compose.onNodeWithTag("rest-row-counter-0-0",useUnmergedTree=true).fetchSemanticsNode().boundsInRoot.width-longRowWidth)<=.5f){"Active row counter reservation changed with the digit count"}
             record("fixed-row-width-verified","activeRowCounterWidthStable" to JsonPrimitive(true))
-            val distinct=mutableSetOf<Long>();var previous:Long?=null;var previousSample=0L;var lastChange=SystemClock.elapsedRealtime()
-            val deadline=SystemClock.elapsedRealtime()+8000L
-            while(distinct.size<5){
-                check(SystemClock.elapsedRealtime()<deadline){"Fewer than four real second transitions"}
-                val low=SystemClock.elapsedRealtime();val shown=pinned(one)
-                val rowShown=parseTime(readText("rest-row-counter-0-0",one))
-                val high=SystemClock.elapsedRealtime()
-                val minimum=((one.duration*1000-(high-one.startElapsed)).coerceAtLeast(0)+999)/1000
-                val maximum=((one.duration*1000-(low-one.startElapsed)).coerceAtLeast(0)+999)/1000
-                check(shown in (minimum-1).coerceAtLeast(0)..(maximum+1) && kotlin.math.abs(shown-rowShown)<=1)
-                if(previous!=null){
-                    check(high-previousSample<=1500){"Real UI sampling cadence exceeded 1.5 seconds"}
-                    check(previous!!-shown in 0..1){"Counter jumped or increased during normal rest"}
-                    if(shown!=previous){lastChange=high}else check(high-lastChange<=1500){"Visible counter plateaued"}
-                }
-                check(shown>0 && app.timer.state()?.generation==one.generation)
-                samples+=obj("sampleElapsedMs" to JsonPrimitive(high-one.startElapsed),"visibleRemaining" to JsonPrimitive(shown),
-                    "visibleActiveRowRemaining" to JsonPrimitive(rowShown),"expectedMin" to JsonPrimitive(minimum),"expectedMax" to JsonPrimitive(maximum))
-                distinct+=shown;previous=shown;previousSample=high
-                if(distinct.size<5)SystemClock.sleep(250)
-            }
-            screenshot("running");record("ticking-verified","sampledSeconds" to JsonArray(samples),"distinctVisibleSeconds" to JsonPrimitive(distinct.size),"noScrollToBanner" to JsonPrimitive(true))
-            // Same row, not an isolated VM/button test: pause and resume.
-            actualTouch(nodeFor(0))
-            compose.waitUntil(5000){app.timer.state()?.running==false && compose.runOnUiThread{model().state.rest?.running==false}}
-            val stopped=checkNotNull(app.timer.state());val paused=pinned();val pausedMeasured=measured()
-            SystemClock.sleep(2200);compose.waitForIdle()
-            check(pinned()==paused && measured()==pausedMeasured && app.timer.state()==stopped)
-            screenshot("paused")
-            actualTouch(nodeFor(0));val resumed=waitCurrent(0,12,one.generation)
-            check(resumed.accumulated==stopped.accumulated)
-            val due=resumed.startEpoch+(resumed.duration*1000-resumed.accumulated)
-            waitFor(18000){app.timer.state()?.notified==true && app.getSystemService(NotificationManager::class.java).activeNotifications.any{it.id==42&&it.postTime>=due}}
-            compose.waitForIdle()
-            compose.onNodeWithText("Descanso cumplido").assertIsDisplayed()
-            val expiredMeasured=measured();check(pinned()==0L && expiredMeasured>=12)
-            val notice=app.getSystemService(NotificationManager::class.java).activeNotifications.single{it.id==42}
-            check(notice.postTime-due in 0..5000)
-            SystemClock.sleep(1600);compose.waitForIdle()
-            val overrun=measured();check(pinned()==0L && overrun>expiredMeasured)
-            check(app.getSystemService(NotificationManager::class.java).activeNotifications.single{it.id==42}.postTime==notice.postTime)
-            screenshot("expired")
-            record("pause-expiry-verified","pauseStableRealMs" to JsonPrimitive(2200),"expiryRemaining" to JsonPrimitive(0),"measuredOverrunSeconds" to JsonPrimitive(overrun),"alertLateMs" to JsonPrimitive(notice.postTime-due),"oneObservedAlert" to JsonPrimitive(true))
-            val two=direct(1,12,resumed.generation)
-            val oneMeasured=row(0)["rest"].contentOrNull()!!
-            check(parseTime(oneMeasured)>=overrun && parseTime(oneMeasured)==(resumed.accumulated+two.startElapsed-resumed.startElapsed)/1000 && row(0)["weight"]==str("12") && row(0)["reps"]==str("8"))
-            // Removing/readding an unrelated last set is a real ordinary
-            // action, never a timer cancellation or reset.
-            actualTouch(compose.onNodeWithText("Quitar última"))
-            check(draft().getValue("exercises").jsonArray[0].jsonObject.getValue("sets").jsonArray.size==2)
-            check(app.timer.state()?.let{it.generation==two.generation && it.set==1 && it.duration==12L && it.running}==true)
-            actualTouch(compose.onNodeWithText("+ Serie"));typed(2,true,"14");typed(2,false,"10")
-            chooseRestMenu("Cambiar predeterminado");setRestDialog(10,"Guardar predeterminado")
-            compose.waitUntil(5000){app.database.setting(uid,"rest.default.duration")=="10"}
-            check(app.timer.state()?.let{it.generation==two.generation && it.duration==12L && it.set==1}==true)
-            val three=direct(2,10,two.generation)
-            val twoMeasured=row(1)["rest"].contentOrNull()!!;check(parseTime(twoMeasured)>0 && parseTime(twoMeasured)==(three.startElapsed-two.startElapsed)/1000 && row(0)["rest"]==str(oneMeasured))
-            record("three-sets-verified","threeDistinctSetStarts" to JsonPrimitive(true),"sameDefaultTwoStarts" to JsonPrimitive(true),
-                "changedDefaultAppliedNextOnly" to JsonPrimitive(true),"previousMeasuredRetained" to JsonPrimitive(true),"unrelatedRemovalPreservedTimer" to JsonPrimitive(true))
-            // Only this rest gets a longer override for the normal lock and
-            // invalid-save journey; future default stays at ten seconds.
-            chooseRestMenu("Cambiar duración de este descanso");setRestDialog(45,"Reiniciar")
-            val longThird=waitCurrent(2,45,three.generation)
-            check(app.database.setting(uid,"rest.default.duration")=="10")
-            device.pressHome();device.sleep();SystemClock.sleep(2200);device.wakeUp();shell("wm dismiss-keyguard")
-            val launcher=shell("am start -W -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -n es.codeoverdose.gym/.MainActivity")
-            check(launcher.contains("Status: ok") && !launcher.contains("Error",ignoreCase=true))
-            waitFor(15000){device.currentPackageName==app.packageName}
-            compose.waitUntil(15000){sameWorkout(uid,capture)}
-            val reopening=SystemClock.elapsedRealtime()
-            val afterLock=pinned();val expected=((45000-(reopening-longThird.startElapsed)).coerceAtLeast(0)+999)/1000
-            check(kotlin.math.abs(afterLock-expected)<=1 && app.timer.state()?.generation==longThird.generation)
-            typed(2,true,"501",proveIme=true)
-            scrollTo("Guardar entrenamiento")
-            val invalid=compose.onNodeWithText("Guardar entrenamiento")
-            actualTouch(invalid)
-            compose.waitUntil(5000){compose.onAllNodesWithText("Valor fuera del intervalo",substring=true).fetchSemanticsNodes().isNotEmpty()}
-            compose.waitUntil(5000){compose.runOnUiThread{!model().state.busy}}
-            check(app.timer.state()?.let{it.generation==longThird.generation && it.running && it.capture==capture && it.set==2}==true &&
-                draft()["submitted"]==JsonPrimitive(false) && row(2)["weight"]==str("501") && app.database.pending(uid).isEmpty())
-            // Wait out only the actual transient error so it cannot cover a
-            // later physical edit. Keep real timer clock and generation.
-            compose.waitUntil(5000){compose.onAllNodes(SemanticsMatcher.keyIsDefined(SemanticsActions.Dismiss)).fetchSemanticsNodes().isEmpty()}
-            typed(2,true,"14")
-            screenshot("resumed")
-            record("lock-and-refusal-verified","lockLauncherReentry" to JsonPrimitive(true),"imeCounterVisible" to JsonPrimitive(true),
-                "invalidSavePreservedTimer" to JsonPrimitive(true),"overrideDidNotChangeDefault" to JsonPrimitive(true))
-            val preSaveMeasured=measured();check(preSaveMeasured>0 && app.timer.state()?.generation==longThird.generation)
-            scrollTo("Guardar entrenamiento");actualTouch(compose.onNodeWithText("Guardar entrenamiento"))
-            waitFor{app.database.pending(uid).any{it.kind=="session.create"&&it.entity==capture}}
-            val queued=app.database.pending(uid).single{it.kind=="session.create"&&it.entity==capture}
-            check(app.timer.state()==null && draft()["submitted"]==JsonPrimitive(true))
-            val fields=queued.payload.getValue("fields").jsonObject.let{
-                it.with("fecha" to timestamp(Instant.parse(requireNotNull(it["fecha"].scalar())).truncatedTo(ChronoUnit.MICROS)))
-            }
-            val saved=fields["ejercicios"].values()[0].fields()["sets"].values().map{it.fields()}
-            check(saved.size==3 && saved[0].string("tiempoDescanso")==oneMeasured && saved[1].string("tiempoDescanso")==twoMeasured &&
-                saved[0].double("peso")==12.0 && saved[1].double("peso")==13.0 && saved[2].double("peso")==14.0 &&
-                saved.map{it.string("reps")}==listOf("8","9","10") && parseTime(saved[2].string("tiempoDescanso"))>=preSaveMeasured &&
-                parseTime(saved[2].string("tiempoDescanso"))<=(SystemClock.elapsedRealtime()-longThird.startElapsed)/1000)
-            val expectedHash=hash(encodeFields(fields))
-            val timerExpected=File(app.filesDir,"native-live-qa-timer-expected.json")
-            timerExpected.writeText(obj("captureId" to str(capture),"fieldsHash" to str(expectedHash),"originalHash" to str(originalHash),
-                "defaultDuration" to str("10"),"restoreDefault" to str(priorDefault),"restoreLast" to str(priorLast),"process" to JsonPrimitive(android.os.Process.myPid())).toString())
-            offline(false)
-            compose.waitUntil(45000){compose.onAllNodesWithContentDescription("Sincronizar").fetchSemanticsNodes().isNotEmpty()}
-            compose.onNodeWithContentDescription("Sincronizar").performClick()
-            waitFor{app.database.pending(uid).isEmpty() && app.database.draft(uid)==null}
-            check(confirmed()==mapOf(original to originalHash,capture to expectedHash) && originalFile.readBytes().contentEquals(frozenOriginal))
-            record("verified","actualMultiSetSave" to JsonPrimitive(true),"newSessionHash" to str(expectedHash),"originalHashUnchanged" to JsonPrimitive(true),"newSessionQueueEmpty" to JsonPrimitive(true),
-                "savedMeasuredRests" to JsonArray(saved.map{str(it.string("tiempoDescanso"))}))
+            // The Compose test rule intentionally owns a virtual recomposer.
+            // This invocation proves native text/geometry, not real elapsed
+            // seconds. Cancel the preparatory rest through the user's control,
+            // and pass this same unsent capture to the ordinary-recomposer
+            // instrumentation process. No second training record or account.
+            readText("rest-row-counter-0-0",one);pinned(one)
+            chooseRestMenu("Cancelar descanso")
+            compose.waitUntil(5000){app.timer.state()==null && compose.runOnUiThread{model().state.rest==null}}
+            val prepared=draft()
+            check(prepared["captureId"]==str(capture) && prepared["submitted"]==JsonPrimitive(false) &&
+                prepared["userId"]==str(uid) && prepared["routineId"]==str(routine) &&
+                app.database.setting(uid,"rest.default.duration")=="12" && app.database.pending(uid).isEmpty())
+            val rows=prepared.getValue("exercises").jsonArray[0].jsonObject.getValue("sets").jsonArray.map{it.jsonObject}
+            check(rows.size==3 && rows.map{it["weight"]}==listOf(str("12"),str("13"),str("14")) &&
+                rows.map{it["reps"]}==listOf(str("8"),str("9"),str("10")))
+            check(confirmed()==mapOf(original to originalHash) && originalFile.readBytes().contentEquals(frozenOriginal))
+            File(app.filesDir,"native-live-qa-timer-prepared.json").writeText(obj(
+                "captureId" to str(capture),"draftHash" to str(hash(prepared)),
+                "originalHash" to str(originalHash),"restoreDefault" to str(priorDefault),"restoreLast" to str(priorLast),
+                "layoutProcess" to JsonPrimitive(android.os.Process.myPid())).toString())
+            record("layout-verified","layoutOnlyCapturePreserved" to JsonPrimitive(true),"preparatoryTimerCancelled" to JsonPrimitive(true))
         }catch(e:Throwable){failure=e;runCatching{record("failed","failedAt" to report.getValue("stage"),"failureType" to str(e.javaClass.simpleName))};throw e}
         finally {
             // Cleanup only a distinct unsent test draft on failure; never

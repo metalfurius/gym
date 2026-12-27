@@ -105,7 +105,7 @@ se restauran y verifican; fallar la restauración detiene el recorrido.
 
 La [evidencia fijada del piloto 0.1.1](evidence/2026-12-27-pilot-reliability.md)
 no acepta automáticamente un candidato posterior. Las comprobaciones del
-nuevo SHA deben incluir la suite y los siete recorridos lógicos instalados completos (ocho invocaciones).
+nuevo SHA deben incluir la suite y los siete recorridos lógicos instalados completos (nueve invocaciones).
 La firma personal sigue siendo un paso separado, con la misma identidad
 existente; no se sustituye su clave para resolver un bloqueo de acceso.
 
@@ -230,8 +230,13 @@ el descanso. Se conserva el ID y la cola original, y las acciones Android
 solo ocurren tras el commit correspondiente. No se modifica web/PWA, su
 modelo de contador ni el backend.
 
-El gate nuevo se ejecuta en la misma cuenta sintética de las fases anteriores:
-320 dp/150 %, tres series distintas, segundos reales observados, pausa,
+El gate nuevo se ejecuta en la misma cuenta sintética y un único borrador
+adicional. Primero verifica layout medido con la regla Compose y cancela
+su descanso preparatorio; otra invocación/proceso abre la Activity normal
+sin regla Compose ni reloj virtual, reanuda ese borrador y observa el árbol
+de accesibilidad real mediante controles físicos. A 320 dp/150 %:
+tres series distintas, segundos reales observados, pausa,
 vuelta a la app, alerta, duración predeterminada/override, texto ancho,
 persistencia y guardado, comparación web y eliminación exacta de la sesión
-adicional. La aceptación del Pixel físico y firma personal siguen independientes.
+adicional. Siete fases lógicas, nueve invocaciones; se conservan las seis
+previas. La aceptación del Pixel físico y firma personal siguen independientes.

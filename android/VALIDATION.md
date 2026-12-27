@@ -769,3 +769,54 @@ texto completo de la fila en EN/light normal, y comprobaciones equivalentes
 de layout nativo de las series en las pruebas Crono sintéticas. El
 diagnóstico añade ancho de párrafo/intrínseco. Sigue pendiente la aceptación
 real de este nuevo árbol.
+
+### Separación verificable de layout y tiempo real
+
+El instalado [52101441215](https://github.com/metalfurius/gym/actions/runs/52101441215)
+head c7f12ef16bcf39d9e2a822aeae598e8894fb3a71, artefacto 17973112255,
+ZIP1429024, SHA-256
+e8c8b4a89cd633eb03664212362374c0d7475f8d7c0d7d39962b4d52dacc82fb,
+CRC válido, pasó las cinco primeras invocaciones (cold62ms/warm11ms),
+EN/light con layout activo verificado, y ambas lecturas 1440:00 completas
+en la PNG real compacta; la anchura corta/larga permanece idéntica. El
+nuevo gate temporal falló en la comparación visible/esperado/serie
+(línea1379), sin recibo de los operandos; no se demuestra aún qué
+condición falló ni un defecto de aritmética del producto.
+
+La regla Compose no proporciona tiempo de recomposición normal:
+[MainTestClock](https://developer.android.com/reference/kotlin/androidx/compose/ui/test/MainTestClock)
+documenta control de frame, recomposición y coroutines LaunchedEffect,
+incluido delay. El bytecode de AndroidComposeUiTestEnvironment 1.8.0
+exacto usa UnconfinedTestDispatcher/TestCoroutineScheduler y sustituye
+WindowRecomposerPolicy. Dormir SystemClock en esa regla no demuestra
+avances de segundos visibles bajo el recomposer normal. Se conserva todo
+el layout estricto en su invocación Compose, se cancela su descanso y
+se conserva el mismo borrador sintético sin envío, hash y valores
+verificados. Una invocación separada (nuevo proceso forzado solo tras
+cancelación y persistencia), ActivityScenario normal sin Compose test
+rule, usa un árbol real de accesibilidad y toques físicos. Mide pin y
+serie contextual del mismo árbol en brackets elapsedRealtime, sin
+avance de clock artificial; guarda datos numéricos y primer fallo
+antes de las aserciones. Se trasladan las transiciones de segundos,
+pausa, duración/alerta, continuidad, bloqueo, teclado, rechazo/guardado
+y roundtrip exacto web, con la tercera invocación de limpieza del mismo
+registro. No se altera el código de producto, límites, esquema, SDK,
+permisos, fases históricas, cuenta o número de sesiones adicionales.
+La prueba de tiempo y aceptación final siguen pendientes.
+
+La ordinaria 52101335304/job161102715267 del mismo c7f12 concluyó por
+el límite vigente a las 11:50:28Z, tras pasar Crono EN y las dos de estilo.
+El caso compacto de Crono, ya aislado en su propio worker, quedó STARTED
+11:29:56.412Z. Artefacto 17973388375 ZIP212 SHA-256
+e39beff5d0b48e644666dfe73f1615b8982cfdf2601fd4b418489e0670a69669
+CRC válido, solo output.bin vacío, sin XML. La ejecución anterior
+52098118626 había pasado Home con 72 etapas completas (0→1963 ms),
+pero agotó el límite en otro caso de navegación Chrome; artefacto
+17972696954 ZIP2437 SHA-256
+a7ecd01c1c249d673e24b1b1062865b7d6206c386a6d6532214f73936d1c19d6,
+CRC válido. No hay un mecanismo causal probado; la separación de clases
+por sí sola no explica el bloqueo actual. Para el caso compacto se añade
+solamente un recibo estático de etapas con el mismo reloj monótono JVM,
+vaciado/sincronizado en test-results: regla/fixture/recreación, campos,
+modal, frames, layout previo/activo, acciones y restauración. No se
+alteran esperas, comprobaciones, procesos, timeout ni producto.

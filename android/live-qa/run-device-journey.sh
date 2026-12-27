@@ -34,6 +34,7 @@ run_phase() {
     local raw="$private/$method.raw.txt"
     local test_class=es.codeoverdose.gym.NativeLiveJourneyTest
     if [ "$method" = prepareBaseline ]; then test_class=es.codeoverdose.gym.NativeBaselineJourneyTest; fi
+    if [ "$method" = verifyTimerRealClock ]; then test_class=es.codeoverdose.gym.NativeRealTimerJourneyTest; fi
     local instrument_exit=0 adb_root_exit=0 adb_wait_exit=-1 fixture_check_exit=-1 fixture_pull_exit=-1 fixture_parse_exit=-1
     adb shell am instrument -w -e gymLiveQa isolated-gymm-178fb -e class "$test_class#$method" es.codeoverdose.gym.test/androidx.test.runner.AndroidJUnitRunner > "$raw" 2>&1 || instrument_exit=$?
     adb root > /dev/null || adb_root_exit=$?
@@ -74,7 +75,7 @@ PYFIXTURE
     fi
     # This report contains only synthetic booleans, timing and UI geometry.
     # Keep completed phases even when a later installed assertion fails.
-    if adb shell test -f /data/user/0/es.codeoverdose.gym/files/native-live-qa-progress.json; then
+    if [ "$method" != verifyTimerRealClock ] && adb shell test -f /data/user/0/es.codeoverdose.gym/files/native-live-qa-progress.json; then
         adb pull /data/user/0/es.codeoverdose.gym/files/native-live-qa-progress.json "$evidence/progress-$method.json" > /dev/null
     fi
     if [ "$method" = verifyCompactHomeEntry ]; then
@@ -105,8 +106,8 @@ PYFIXTURE
             fi
         done
     fi
-    if [ "$method" = verifyTimerMultiSet ] || [ "$method" = verifyTimerSessionCleanup ]; then
-        for name in native-live-qa-timer-multi.json native-live-qa-timer-long.png native-live-qa-timer-running.png native-live-qa-timer-paused.png native-live-qa-timer-expired.png native-live-qa-timer-resumed.png native-live-qa-timer-cleanup.json native-live-qa-timer-layout-failure.json native-live-qa-timer-layout-failure.png; do
+    if [ "$method" = verifyTimerMultiSet ] || [ "$method" = verifyTimerRealClock ] || [ "$method" = verifyTimerSessionCleanup ]; then
+        for name in native-live-qa-timer-multi.json native-live-qa-timer-long.png native-live-qa-timer-running.png native-live-qa-timer-paused.png native-live-qa-timer-expired.png native-live-qa-timer-resumed.png native-live-qa-timer-cleanup.json native-live-qa-timer-layout-failure.json native-live-qa-timer-layout-failure.png native-live-qa-timer-real-failure.png; do
             if adb shell test -f "/data/user/0/es.codeoverdose.gym/files/$name"; then
                 adb pull "/data/user/0/es.codeoverdose.gym/files/$name" "$evidence/$name" > /dev/null
             fi
@@ -274,13 +275,33 @@ adb shell wm density 160
 adb shell wm size 320x640
 adb shell settings put system font_scale 1.5
 run_phase verifyTimerMultiSet
+python3 - "$evidence" <<'PYTIMERLAYOUT'
+import json,pathlib,sys
+root=pathlib.Path(sys.argv[1]);a=json.loads((root/'native-live-qa-timer-multi.json').read_text())
+assert a['stage']=='layout-verified'
+for key in ['originalSessionVerified','longCounterTextFit','longActiveRowTextFit','activeRowCounterWidthStable','counterWidthKeepsControlsStable','defaultEditDidNotChangeActiveRest','layoutOnlyCapturePreserved','preparatoryTimerCancelled']:
+    assert a[key] is True,key
+assert (root/'native-live-qa-timer-long.png').stat().st_size>0
+PYTIMERLAYOUT
+# The preparatory rest is cancelled and the exact unsent synthetic capture
+# committed. Leave the Compose instrumentation recomposer/process entirely.
+# No private handoff contents are pulled or exported here.
+adb shell am force-stop es.codeoverdose.gym
+adb shell 'if pidof es.codeoverdose.gym >/dev/null; then exit 42; else code=$?; test "$code" -eq 1; fi'
+run_phase verifyTimerRealClock
 python3 - "$evidence" <<'PYTIMER'
 import json,pathlib,sys
 root=pathlib.Path(sys.argv[1]);a=json.loads((root/'native-live-qa-timer-multi.json').read_text())
 assert a['stage']=='verified' and a['screenWidthDp']==320 and a['fontScale']==1.5
-for key in ['originalSessionVerified','longCounterTextFit','longActiveRowTextFit','activeRowCounterWidthStable','counterWidthKeepsControlsStable','defaultEditDidNotChangeActiveRest','noScrollToBanner','oneObservedAlert','threeDistinctSetStarts','sameDefaultTwoStarts','changedDefaultAppliedNextOnly','previousMeasuredRetained','unrelatedRemovalPreservedTimer','lockLauncherReentry','imeCounterVisible','invalidSavePreservedTimer','overrideDidNotChangeDefault','actualMultiSetSave','originalHashUnchanged','newSessionQueueEmpty']:
+for key in ['originalSessionVerified','longCounterTextFit','longActiveRowTextFit','activeRowCounterWidthStable','counterWidthKeepsControlsStable','defaultEditDidNotChangeActiveRest','layoutOnlyCapturePreserved','preparatoryTimerCancelled','ordinaryRecomposerVenue','samePreparedCapture','noScrollToBanner','oneObservedAlert','threeDistinctSetStarts','sameDefaultTwoStarts','changedDefaultAppliedNextOnly','previousMeasuredRetained','unrelatedRemovalPreservedTimer','lockLauncherReentry','imeCounterVisible','invalidSavePreservedTimer','overrideDidNotChangeDefault','actualMultiSetSave','originalHashUnchanged','newSessionQueueEmpty']:
     assert a[key] is True,key
 assert a['distinctVisibleSeconds']>=5 and len(set(x['visibleRemaining'] for x in a['sampledSeconds']))>=5
+assert [x['set'] for x in a['directStartPins']]==[1,2,3]
+assert [x['duration'] for x in a['directStartPins']]==[12,12,10]
+for pin in a['directStartPins']:
+    assert pin['sameGeneration'] is True and 0<=pin['afterRawVmToPinMs']<=1000
+    assert pin['startToPinMs']>=pin['afterRawVmToPinMs']
+assert a['committedRealFrames']==['running','paused','expired','resumed']
 assert a['pauseStableRealMs']>=2200 and a['expiryRemaining']==0 and a['measuredOverrunSeconds']>12 and 0<=a['alertLateMs']<=5000
 assert len(a['savedMeasuredRests'])==3
 for sample in a['sampledSeconds']:
@@ -307,7 +328,7 @@ import json,sys
 expected,actual=[json.load(open(x)) for x in sys.argv[1:]]
 assert expected['fieldsHash']==actual['fieldsHash'],'Independent web timer capture differs from frozen native intent'
 PYTIMERHASH
-# Same logical phase, second invocation, provably new process for persistence.
+# Same logical phase, third invocation, provably new process for persistence.
 # Home and normal am kill only (never force-stop or fabricate a lifecycle).
 adb shell input keyevent KEYCODE_HOME
 python3 - "$evidence/timer-process-restart.json" <<'PYTIMERPROCESS'

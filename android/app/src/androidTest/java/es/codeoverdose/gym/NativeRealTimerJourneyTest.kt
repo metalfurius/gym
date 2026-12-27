@@ -1,0 +1,553 @@
+package es.codeoverdose.gym
+
+import android.app.NotificationManager
+import android.graphics.Rect
+import android.net.ConnectivityManager
+import android.net.NetworkCapabilities
+import android.os.Bundle
+import android.os.SystemClock
+import android.provider.Settings
+import android.view.accessibility.AccessibilityNodeInfo
+import android.view.accessibility.AccessibilityWindowInfo
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.ViewModelProvider
+import androidx.test.ext.junit.rules.ActivityScenarioRule
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
+import androidx.test.uiautomator.UiDevice
+import es.codeoverdose.gym.data.*
+import es.codeoverdose.gym.timer.RestState
+import kotlinx.serialization.json.*
+import org.junit.*
+import org.junit.runner.RunWith
+import java.io.File
+import java.time.Instant
+import java.time.temporal.ChronoUnit
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
+
+/**
+ * Real-time installed gate. Deliberately NO Compose test rule, test frame
+ * clock, replacing WindowRecomposer, test dispatcher, or virtual-time API.
+ * ActivityScenario launches the actual MainActivity normally; UiAutomation
+ * samples its actual platform accessibility tree and UiDevice injects user
+ * gestures. The previous Compose-only phase proves native layout and prepares
+ * the exact same unsent synthetic capture, never a second training/account.
+ */
+@RunWith(AndroidJUnit4::class)
+class NativeRealTimerJourneyTest {
+    @get:Rule val activityRule=ActivityScenarioRule(MainActivity::class.java)
+    private val instrumentation get()=InstrumentationRegistry.getInstrumentation()
+    private val automation get()=instrumentation.uiAutomation
+    private val app get()=instrumentation.targetContext.applicationContext as GymApplication
+    private val device get()=UiDevice.getInstance(instrumentation)
+    private val density get()=app.resources.displayMetrics.density
+    private val timerPattern=Regex("[0-9]{2,8}:[0-9]{2}")
+    private data class Node(val path:List<Int>,val text:String?,val desc:String?,val hint:String?,val rect:Rect,
+        val visible:Boolean,val enabled:Boolean,val clickable:Boolean,val editable:Boolean,val focused:Boolean,val scrollable:Boolean,
+        val dismissable:Boolean)
+    private data class Window(val id:Int,val layer:Int,val type:Int,val active:Boolean,val focused:Boolean,val rect:Rect)
+    private data class Tree(val windowId:Int,val rootBounds:Rect,val nodes:List<Node>,val windows:List<Window>)
+    private data class UiTimer(val remaining:Long,val rowRemaining:Long?,val measured:Long,val status:String,
+        val pinBounds:Rect,val rowBounds:Rect?,val listBounds:Rect)
+    private fun <T> onMain(block:(MainActivity,GymViewModel)->T):T {
+        var result:Result<T>?=null
+        activityRule.scenario.onActivity{a->result=runCatching{block(a,ViewModelProvider(a)[GymViewModel::class.java])}}
+        return checkNotNull(result).getOrThrow()
+    }
+    private fun shell(command:String):String=android.os.ParcelFileDescriptor.AutoCloseInputStream(automation.executeShellCommand(command)).bufferedReader().use{it.readText()}
+    private fun waitReal(timeout:Long=5000,condition:()->Boolean) {
+        val deadline=SystemClock.elapsedRealtime()+timeout
+        while(true){
+            val ready=condition();val remaining=deadline-SystemClock.elapsedRealtime()
+            check(remaining>=0L){"Actual normal-window readiness timed out"}
+            if(ready)return
+            check(remaining>0L){"Actual normal-window readiness timed out"}
+            SystemClock.sleep(minOf(50L,remaining))
+        }
+    }
+    private fun offline(value:Boolean){
+        shell("cmd connectivity airplane-mode "+if(value)"enable" else "disable")
+        shell("svc wifi "+if(value)"disable" else "enable")
+        val manager=app.getSystemService(ConnectivityManager::class.java)
+        waitReal(30000){
+            val airplane=Settings.Global.getInt(app.contentResolver,Settings.Global.AIRPLANE_MODE_ON,0)
+            if(value)airplane==1 && manager.activeNetwork==null
+            else airplane==0 && manager.getNetworkCapabilities(manager.activeNetwork)?.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED)==true
+        }
+        if(value)check(shell("cmd wifi status").contains("disabled",ignoreCase=true))
+    }
+    // No non-app content is traversed, collected or exported. When an IME
+    // owns the active window, inspect only the unique actual app window below
+    // it; do not inspect keyboard text. All screenshots are same-owned workout.
+    private fun appRoot(imeAllowed:Boolean,expectedWindow:Int?=null):AccessibilityNodeInfo {
+        val active=automation.rootInActiveWindow
+        if(active?.packageName?.toString()==app.packageName && (expectedWindow==null || active.windowId==expectedWindow))return active
+        active?.recycle()
+        check(imeAllowed){"Actual app accessibility window not active"}
+        val roots=mutableListOf<AccessibilityNodeInfo>()
+        for(window in automation.windows){
+            try {
+                if(window.type==AccessibilityWindowInfo.TYPE_APPLICATION && (expectedWindow==null || window.id==expectedWindow)){
+                    val candidate=window.root
+                    if(candidate?.packageName?.toString()==app.packageName)roots+=candidate else candidate?.recycle()
+                }
+            }finally{window.recycle()}
+        }
+        if(roots.size!=1){roots.forEach{it.recycle()};error("Unique visible app window under IME required")}
+        return roots.single()
+    }
+    private fun tree(imeAllowed:Boolean=false,expectedWindow:Int?=null):Tree {
+        val root=appRoot(imeAllowed,expectedWindow);val nodes=mutableListOf<Node>()
+        val rootRect=Rect();root.getBoundsInScreen(rootRect);val windowId=root.windowId
+        fun walk(n:AccessibilityNodeInfo,path:List<Int>){
+            check(path.size<=40 && nodes.size<2048){"Actual app accessibility tree exceeds bound"}
+            val pkg=n.packageName?.toString()
+            if(pkg!=null && pkg!=app.packageName)return
+            val r=Rect();n.getBoundsInScreen(r)
+            nodes+=Node(path,n.text?.toString(),n.contentDescription?.toString(),n.hintText?.toString(),r,n.isVisibleToUser,n.isEnabled,n.isClickable,n.isEditable,n.isFocused,n.isScrollable,
+                n.isDismissable || n.actionList.any{it.id==AccessibilityNodeInfo.AccessibilityAction.ACTION_DISMISS.id})
+            for(i in 0 until n.childCount)n.getChild(i)?.let{child->try{walk(child,path+i)}finally{child.recycle()}}
+        }
+        try{walk(root,emptyList())}finally{root.recycle()}
+        val windows=automation.windows.map{w->try{val r=Rect();w.getBoundsInScreen(r);Window(w.id,w.layer,w.type,w.isActive,w.isFocused,r)}finally{w.recycle()}}
+        return Tree(windowId,rootRect,nodes,windows)
+    }
+    private fun contained(r:Rect,inRect:Rect)=r.width()>0 && r.height()>0 && inRect.contains(r)
+    private fun bounds(r:Rect)=JsonArray(listOf(r.left,r.top,r.right,r.bottom).map{JsonPrimitive(it)})
+    private fun Tree.listViewport():Rect {
+        // The actual scrollable vertical workout list; editable fields and
+        // small horizontal controls cannot qualify as its viewport.
+        val matches=nodes.filter{it.visible && it.scrollable && !it.editable && it.rect.width()>=rootBounds.width()*.6f && it.rect.height()>=48*density}
+        check(matches.size==1){"Unique workout list viewport required"}
+        return matches.single().rect
+    }
+    private fun Tree.action(predicate:(Node)->Boolean):Node? {
+        val matches=nodes.filter{it.visible && it.enabled && (it.clickable||it.editable) && predicate(it)}
+        check(matches.size<=1){"Ambiguous actual control"}
+        return matches.singleOrNull()
+    }
+    private fun label(value:String):(Node)->Boolean={n->n.desc==value || n.text==value}
+    private fun rowControl(set:Int):(Node)->Boolean={n->n.desc=="Ejercicio 1, Serie "+(set+1)+", Control descanso"}
+    private fun parseTime(value:String):Long {
+        check(timerPattern.matches(value));val p=value.split(":");return p[0].toLong()*60+p[1].toLong().also{check(it in 0..59)}
+    }
+    private fun readTimer(t:Tree,set:Int,requireRow:Boolean=true):UiTimer {
+        val list=t.listViewport()
+        fun above(n:Node)=n.visible && contained(n.rect,t.rootBounds) && n.rect.bottom<=list.top && n.rect.top<list.top
+        val pins=t.nodes.filter{above(it) && it.text?.let(timerPattern::matches)==true}
+            .distinctBy{it.rect.flattenToString() to it.text}
+        check(pins.size==1){"Unique actual pinned clock text above list required"}
+        val pin=pins.single()
+        val measureRegex=Regex("Medido: ([0-9]{2,8}:[0-9]{2}) · Ej\\. 1, serie "+(set+1))
+        val measures=t.nodes.filter{above(it) && it.text?.let(measureRegex::matches)==true}
+            .distinctBy{it.rect.flattenToString() to it.text}
+        check(measures.size==1){"Unique pinned measured caption for active series required"}
+        val measured=parseTime(checkNotNull(measureRegex.matchEntire(checkNotNull(measures.single().text))).groupValues[1])
+        val statuses=t.nodes.filter{above(it) && it.text in setOf("Descanso en curso","Descanso en pausa","Descanso cumplido")}.mapNotNull{it.text}.distinct()
+        check(statuses.size==1){"Unique actual pinned rest status required"}
+        var row:Long?=null;var rowBounds:Rect?=null
+        if(requireRow) {
+            val n=checkNotNull(t.action(rowControl(set))){"Active series contextual button not visible"}
+            check(contained(n.rect,list) && n.rect.width()/density>=48f && n.rect.height()/density>=48f)
+            val scope=t.nodes.filter{it.visible && it.path.take(n.path.size)==n.path && contained(it.rect,n.rect)}
+            val texts=scope.mapNotNull{it.text}
+            check(texts.any{it.contains("Restante")}){"Active series remaining label missing"}
+            val values=texts.flatMap{value->timerPattern.findAll(value).map{it.value}.toList()}.distinct()
+            check(values.size==1){"Unique contextual remaining time in active series required"}
+            row=parseTime(values.single());rowBounds=n.rect
+        }
+        return UiTimer(parseTime(checkNotNull(pin.text)),row,measured,statuses.single(),pin.rect,rowBounds,list)
+    }
+    private fun timerStructure(t:Tree,set:Int):JsonObject {
+        // Failure-only useful topology; export only timer-shaped values and
+        // bounds, never arbitrary node strings/descriptions from the tree.
+        val rows=t.nodes.filter{it.visible && rowControl(set)(it)}
+        val viewport=runCatching{t.listViewport()}.getOrNull()
+        fun known(n:Node)=obj("bounds" to bounds(n.rect),"times" to JsonArray(
+            n.text?.let{timerPattern.findAll(it).take(4).map{m->str(m.value)}.toList()}.orEmpty()),
+            "remainingLabel" to JsonPrimitive(n.text?.contains("Restante")==true))
+        val rowNodes=t.nodes.filter{n->n.visible && rows.any{r->n.path.take(r.path.size)==r.path}}
+        val above=t.nodes.filter{n->n.visible && viewport!=null && n.rect.bottom<=viewport.top && n.text?.let(timerPattern::matches)==true}
+        return obj("rootBounds" to bounds(t.rootBounds),"listBounds" to (viewport?.let(::bounds)?:JsonNull),
+            "visibleExactRowCount" to JsonPrimitive(rows.size),"rowTimerNodes" to JsonArray(rowNodes.filter{it.text?.let{v->timerPattern.containsMatchIn(v)}==true || it.text?.contains("Restante")==true}.take(12).map(::known)),
+            "pinnedTimeNodes" to JsonArray(above.take(8).map(::known)))
+    }
+    private fun imeVisible():Boolean=automation.windows.map { w->try{
+        val r=Rect();w.getBoundsInScreen(r)
+        if(w.type!=AccessibilityWindowInfo.TYPE_INPUT_METHOD || r.width()<=0 || r.height()<=0)false
+        else w.root?.let{root->try{root.isVisibleToUser}finally{root.recycle()}}==true
+    }finally{w.recycle()}}.any{it}
+    private fun imeInsets():Boolean=onMain{a,_->ViewCompat.getRootWindowInsets(a.window.decorView)?.isVisible(WindowInsetsCompat.Type.ime())==true}
+    private fun setFocusedText(target:Node,value:String,windowId:Int){
+        val root=appRoot(true,windowId);val chain=mutableListOf(root)
+        try {
+            check(root.windowId==windowId)
+            for(i in target.path)chain+=checkNotNull(chain.last().getChild(i))
+            val node=chain.last();val rect=Rect();node.getBoundsInScreen(rect)
+            check(node.isEditable && node.isFocused && node.isVisibleToUser && node.isEnabled && rect==target.rect)
+            check(node.performAction(AccessibilityNodeInfo.ACTION_SET_TEXT,Bundle().apply{putCharSequence(AccessibilityNodeInfo.ACTION_ARGUMENT_SET_TEXT_CHARSEQUENCE,value)}))
+        }finally{chain.asReversed().forEach{it.recycle()}}
+    }
+    @Before fun consent(){
+        check(InstrumentationRegistry.getArguments().getString("gymLiveQa")=="isolated-gymm-178fb")
+        check(BuildConfig.FIREBASE_PROJECT=="gymm-178fb")
+        check(androidx.core.content.pm.PackageInfoCompat.getLongVersionCode(app.packageManager.getPackageInfo(app.packageName,0))==5L)
+    }
+    @Test fun verifyTimerRealClock(){
+        val fixture=json.parseToJsonElement(File(app.filesDir,"native-live-qa-fixture.json").readText()).jsonObject
+        val uid=fixture.getValue("uid").jsonPrimitive.content;val original=fixture.getValue("capture").jsonPrimitive.content
+        val routine=fixture.getValue("routine").jsonPrimitive.content
+        check(fixture.getValue("email").jsonPrimitive.content.matches(Regex("gym-android-pilot-[a-f0-9]{32}@example\\.invalid")) &&
+            app.auth.account?.uid==uid && app.auth.account?.email==fixture.getValue("email").jsonPrimitive.content)
+        val prepared=json.parseToJsonElement(File(app.filesDir,"native-live-qa-timer-prepared.json").readText()).jsonObject
+        val capture=prepared.getValue("captureId").jsonPrimitive.content;java.util.UUID.fromString(capture)
+        val originalHash=prepared.getValue("originalHash").jsonPrimitive.content
+        val priorDefault=prepared.getValue("restoreDefault").jsonPrimitive.content;val priorLast=prepared.getValue("restoreLast").jsonPrimitive.content
+        val originalFile=File(app.filesDir,"native-live-qa-expected.json");val frozenOriginal=originalFile.readBytes()
+        check(capture!=original && priorDefault=="60" && priorLast=="60" && android.os.Process.myPid()!=prepared.getValue("layoutProcess").jsonPrimitive.int)
+        check(json.parseToJsonElement(originalFile.readText()).jsonObject["fieldsHash"]==str(originalHash))
+        fun confirmed()=app.repository.sessions(uid,false).associate{it.id to hash(encodeFields(it.fields))}
+        fun draft()=checkNotNull(app.database.draft(uid))
+        fun row(set:Int)=draft().getValue("exercises").jsonArray[0].jsonObject.getValue("sets").jsonArray[set].jsonObject
+        check(hash(draft())==prepared.getValue("draftHash").jsonPrimitive.content && draft()["captureId"]==str(capture) &&
+            draft()["userId"]==str(uid) && draft()["routineId"]==str(routine) && draft()["submitted"]==JsonPrimitive(false))
+        check(confirmed()==mapOf(original to originalHash) && app.repository.routines(uid,false).single().id==routine && app.database.pending(uid).isEmpty() &&
+            app.timer.state()==null && app.database.setting(uid,"rest.default.duration")=="12" && app.database.local("language")=="es" && app.database.local("theme")=="dark")
+        val reportFile=File(app.filesDir,"native-live-qa-timer-multi.json")
+        var report=json.parseToJsonElement(reportFile.readText()).jsonObject
+        check(report["stage"]==str("layout-verified") && report["longActiveRowTextFit"]==JsonPrimitive(true) &&
+            report["activeRowCounterWidthStable"]==JsonPrimitive(true) && report["preparatoryTimerCancelled"]==JsonPrimitive(true))
+        fun record(stage:String,vararg entries:Pair<String,JsonElement>){report=report.with("stage" to str(stage),*entries);reportFile.writeText(report.toString())}
+        fun owned(screen:String="session",focus:Boolean=true):Boolean=onMain { a,vm->
+            a.lifecycle.currentState==Lifecycle.State.RESUMED && (!focus||a.hasWindowFocus()) &&
+                vm.editors.screen.value==screen && vm.state.account?.uid==uid && app.auth.account?.uid==uid &&
+                vm.state.draft?.get("captureId")==str(capture) && app.database.draft(uid)?.get("captureId")==str(capture)
+        }
+        fun checkTarget(t:Tree,n:Node,minSize:Boolean,listTarget:Boolean){
+            check(contained(n.rect,t.rootBounds) && n.visible && n.enabled)
+            if(listTarget)check(contained(n.rect,t.listViewport())){"Actual target outside own list viewport"}
+            if(minSize)check(n.rect.width()/density>=48f && n.rect.height()/density>=48f){"Actual control below 48dp"}
+            val own=t.windows.single{it.id==t.windowId}
+            check(own.active||own.focused){"Actual app control window not interactive"}
+            check(t.windows.none{it.layer>own.layer && it.id!=own.id && it.rect.contains(n.rect.centerX(),n.rect.centerY())}){"Actual other window intercepts control"}
+            // A dialog's own dismissible ancestor owns its intended control;
+            // only a separate dismissible node can obscure that control.
+            check(t.nodes.none{it.visible && it.dismissable && n.path.take(it.path.size)!=it.path &&
+                it.rect.contains(n.rect.centerX(),n.rect.centerY())}){"Actual dismissible overlay intercepts control"}
+        }
+        fun click(predicate:(Node)->Boolean,screen:String="session",modal:Boolean=false,minSize:Boolean=true,listTarget:Boolean=false,guard:(()->Boolean)?=null){
+            waitReal{runCatching{tree().action(predicate)!=null}.getOrDefault(false)}
+            val first=tree();val target=checkNotNull(first.action(predicate));checkTarget(first,target,minSize,listTarget)
+            check(guard?.invoke()?:owned(screen,focus=!modal))
+            val last=tree();val n=checkNotNull(last.action(predicate));checkTarget(last,n,minSize,listTarget)
+            check(first.windowId==last.windowId && n.rect==target.rect){"Actual target changed before single tap"}
+            check(guard?.invoke()?:owned(screen,focus=!modal))
+            check(device.click(n.rect.centerX(),n.rect.centerY())){"Actual physical tap failed"}
+        }
+        fun reveal(predicate:(Node)->Boolean,forward:Boolean=true){
+            // Normal scrolling to the intended exercise/set, never to the pinned
+            // countdown. No repeated target tap or forced navigation.
+            repeat(7){
+                val t=tree();val list=t.listViewport()
+                val found=t.action(predicate)
+                if(found!=null && contained(found.rect,list) && found.rect.width()/density>=48f && found.rect.height()/density>=48f)return
+                check(owned())
+                val x=list.left+(10*density).toInt();val margin=(18*density).toInt()
+                check(list.height()>2*margin+24)
+                val down=if(found!=null && found.rect.top<=list.top)false else if(found!=null && found.rect.bottom>=list.bottom)true else forward
+                val from=if(down)list.bottom-margin else list.top+margin
+                val to=if(down)list.top+margin else list.bottom-margin
+                check(device.swipe(x,from,x,to,24)){"Actual list drag failed"}
+                SystemClock.sleep(300)
+            }
+            error("Actual workout action not reachable after bounded user scroll")
+        }
+        fun fieldValue(predicate:(Node)->Boolean,value:String,modal:Boolean=false){
+            val originalWindow=tree().windowId
+            click(predicate,modal=modal,listTarget=!modal)
+            waitReal{runCatching{tree(true,originalWindow).nodes.any{it.visible && it.editable && it.focused && predicate(it)}}.getOrDefault(false)}
+            val t=tree(true,originalWindow);val focused=t.nodes.single{it.visible && it.editable && it.focused && predicate(it)}
+            check(owned(focus=!modal && !imeVisible()))
+            setFocusedText(focused,value,t.windowId)
+            waitReal{runCatching{tree(true,originalWindow).nodes.any{it.visible && it.editable && predicate(it) && it.text==value}}.getOrDefault(false)}
+        }
+        fun hideIme(workout:Boolean=true){
+            val deadline=SystemClock.elapsedRealtime()+5000L
+            // A departing IME window and insets can be transiently different.
+            // Wait naturally, and only send one physical Back for a genuinely
+            // shown keyboard; never press Back on the underlying workout.
+            if(workout)while(imeVisible()!=imeInsets()){
+                check(SystemClock.elapsedRealtime()<deadline){"IME transition did not settle"}
+                SystemClock.sleep(50)
+            }
+            if(imeVisible() && (!workout||imeInsets())) {
+                check(device.pressBack()){"Real keyboard Back failed"}
+            }
+            waitReal((deadline-SystemClock.elapsedRealtime()).coerceAtLeast(1L)){!imeVisible() && (!workout || !imeInsets())}
+        }
+        fun menu(value:String){click(label("Opciones de descanso"));click(label(value),modal=true)}
+        fun restDialog(seconds:Long,confirm:String){
+            val field:(Node)->Boolean={n->n.text=="Duración, segundos" || n.desc=="Duración, segundos" ||
+                n.text?.contains("Duración, segundos")==true || n.desc?.contains("Duración, segundos")==true ||
+                n.hint?.contains("Duración, segundos")==true}
+            // TextField's editable semantic text becomes the typed number.
+            // Once focused, the sole editable input in the active app dialog
+            // remains identifiable without its placeholder/label text.
+            waitReal{runCatching{tree().nodes.any{it.visible && field(it)}}.getOrDefault(false)}
+            val modalInput:(Node)->Boolean={n->n.editable && n.visible}
+            fieldValue(modalInput,seconds.toString(),modal=true)
+            hideIme(workout=false);click(label(confirm),modal=true)
+            waitReal{runCatching{tree().action(label(confirm))==null && owned()}.getOrDefault(false)}
+        }
+        fun typed(set:Int,load:Boolean,value:String,proveIme:Boolean=false){
+            val field=label("Ejercicio 1, Serie "+(set+1)+", "+if(load)"Carga kg" else "Repeticiones")
+            // Determine direction from the same normal workout; the current
+            // set may be above the viewport after the save action.
+            val current=runCatching{tree().action(field)}.getOrNull()
+            if(current==null){
+                // The three rows are a single ordered scrollable exercise.
+                // First go forward if earlier rows are visible; otherwise
+                // move back from the footer/later series.
+                val t=tree()
+                val later=t.nodes.any{n->n.visible && (n.desc?.let{d->((set+2)..3).any{d.startsWith("Ejercicio 1, Serie "+it+",")}}==true ||
+                    n.text=="Guardar entrenamiento" || n.text=="Quitar última")}
+                reveal(field,forward=!later)
+            }else reveal(field)
+            val workoutWindow=tree().windowId
+            fieldValue(field,value)
+            if(proveIme){
+                waitReal{imeVisible() && imeInsets()}
+                val observed=readTimer(tree(true,workoutWindow),set,requireRow=false)
+                check(observed.remaining>=0 && owned(focus=false))
+            }
+            hideIme()
+            waitReal{row(set)[if(load)"weight" else "reps"]==str(value)}
+            check(owned())
+        }
+        val committedRealFrames=mutableListOf<String>()
+        fun screenshot(name:String){
+            check(name in setOf("running","paused","expired","resumed"))
+            // Equivalent to the preceding installed hardware-frame proof,
+            // now on the ordinary Android recomposer. No virtual clock.
+            val deadline=SystemClock.elapsedRealtime()+5000L
+            fun left()=(deadline-SystemClock.elapsedRealtime()).also{check(it>0){"Actual screenshot readiness exceeded 5 seconds"}}
+            check(android.os.Build.VERSION.SDK_INT>=29 && android.os.Looper.myLooper()!=android.os.Looper.getMainLooper())
+            check(owned());val window=tree().windowId
+            val view=onMain{activity,_->activity.window.decorView}
+            val observer=onMain{activity,_->
+                check(view===activity.window.decorView && view.isAttachedToWindow && view.isShown && view.isHardwareAccelerated)
+                view.viewTreeObserver.also{check(it.isAlive)}
+            }
+            val latch=CountDownLatch(1);val frame=Runnable{latch.countDown()}
+            try{
+                onMain{activity,_->
+                    check(observer.isAlive && view===activity.window.decorView && view.isAttachedToWindow)
+                    observer.registerFrameCommitCallback(frame);view.postInvalidateOnAnimation()
+                }
+                check(latch.await(left(),TimeUnit.MILLISECONDS)){"Actual workout frame was not committed"}
+            }finally{onMain{_,_->if(observer.isAlive)observer.unregisterFrameCommitCallback(frame)}}
+            device.waitForIdle(minOf(750L,left()))
+            check(owned() && tree().windowId==window && onMain{activity,_->view===activity.window.decorView && view.isAttachedToWindow && view.isShown})
+            left()
+            check(device.takeScreenshot(File(app.filesDir,"native-live-qa-timer-"+name+".png")))
+            check(owned() && tree().windowId==window);left()
+            committedRealFrames+=name
+            record("hardware-frame-verified","committedRealFrames" to JsonArray(committedRealFrames.map(::str)))
+        }
+        fun current(set:Int,duration:Long,previous:String?=null):RestState {
+            waitReal{
+                val raw=app.timer.state()
+                raw!=null && raw.owner==uid && raw.capture==capture && raw.exercise==0 && raw.set==set && raw.duration==duration &&
+                    raw.running && (previous==null || raw.generation!=previous) &&
+                    onMain{_,vm->vm.state.rest?.generation==raw.generation && vm.state.rest?.running==true}
+            }
+            return checkNotNull(app.timer.state())
+        }
+        val directPins=mutableListOf<JsonElement>()
+        fun direct(set:Int,duration:Long,previous:String?=null,forward:Boolean=true):RestState {
+            reveal(rowControl(set),forward)
+            val low=SystemClock.elapsedRealtime();click(rowControl(set),listTarget=true);val raw=current(set,duration,previous);val high=SystemClock.elapsedRealtime()
+            check(raw.startElapsed in low..high && raw.accumulated==0L)
+            check(tree().nodes.none{it.visible && (it.text=="Guardar e iniciar" || it.text=="Duración, segundos")})
+            // Immediately see the pin before any subsequent scroll, proving
+            // direct default action's reserved screen slot.
+            waitReal(1000){runCatching{readTimer(tree(),set,false);true}.getOrDefault(false)}
+            val pinSeen=SystemClock.elapsedRealtime()
+            val same=app.timer.state()?.let{it.generation==raw.generation && it.owner==uid && it.capture==capture}==true
+            check(pinSeen-high in 0..1000 && same && owned()){"Immediate actual pinned clock missing after direct start"}
+            directPins+=obj("set" to JsonPrimitive(set+1),"duration" to JsonPrimitive(duration),
+                "startToPinMs" to JsonPrimitive(pinSeen-raw.startElapsed),"afterRawVmToPinMs" to JsonPrimitive(pinSeen-high),
+                "sameGeneration" to JsonPrimitive(same))
+            record("direct-pin-verified","directStartPins" to JsonArray(directPins.toList()))
+            return raw
+        }
+        var failure:Throwable?=null
+        val originalFlags=automation.serviceInfo.flags
+        val samples=mutableListOf<JsonElement>()
+        try {
+            val info=automation.serviceInfo;info.flags=originalFlags or android.accessibilityservice.AccessibilityServiceInfo.FLAG_RETRIEVE_INTERACTIVE_WINDOWS
+            automation.serviceInfo=info;check(automation.serviceInfo.flags and android.accessibilityservice.AccessibilityServiceInfo.FLAG_RETRIEVE_INTERACTIVE_WINDOWS!=0)
+            check(onMain{a,_->a.resources.configuration.screenWidthDp==320 && kotlin.math.abs(a.resources.configuration.fontScale-1.5f)<.001f})
+            offline(true)
+            waitReal{owned("home")};click(label("Continuar entrenamiento"),screen="home",listTarget=true)
+            waitReal{owned()};waitReal{runCatching{tree().nodes.any{it.visible && it.text=="Entrenamiento"}}.getOrDefault(false)}
+            record("real-window-prepared","ordinaryRecomposerVenue" to JsonPrimitive(true),"samePreparedCapture" to JsonPrimitive(true))
+            val one=direct(0,12)
+            reveal(rowControl(0),forward=true)
+            var previous:Long?=null;var previousSample=0L;var lastChange=SystemClock.elapsedRealtime()
+            val distinct=mutableSetOf<Long>();val deadline=SystemClock.elapsedRealtime()+8000L
+            while(distinct.size<5) {
+                check(SystemClock.elapsedRealtime()<deadline){"Fewer than four real second transitions"}
+                val low=SystemClock.elapsedRealtime()
+                // Pin/row are from ONE real platform tree; the clock bracket
+                // is wall elapsedRealtime, never a virtual test clock.
+                val observedTree=tree()
+                val observed=try{readTimer(observedTree,0)}catch(e:Throwable){
+                    record("timer-read-failed","sampleOrdinal" to JsonPrimitive(samples.size+1),
+                        "lowElapsedMs" to JsonPrimitive(low),"failedElapsedMs" to JsonPrimitive(SystemClock.elapsedRealtime()),
+                        "acceptedSamples" to JsonArray(samples.toList()),"actualTreeReceipt" to timerStructure(observedTree,0))
+                    throw e
+                }
+                val high=SystemClock.elapsedRealtime()
+                val shown=observed.remaining;val rowShown=checkNotNull(observed.rowRemaining)
+                val minimum=((one.duration*1000-(high-one.startElapsed)).coerceAtLeast(0)+999)/1000
+                val maximum=((one.duration*1000-(low-one.startElapsed)).coerceAtLeast(0)+999)/1000
+                val raw=app.timer.state();val vmMatches=onMain{_,vm->raw!=null && vm.state.rest?.generation==raw.generation}
+                val sample=obj("sampleElapsedMs" to JsonPrimitive(high-one.startElapsed),"visibleRemaining" to JsonPrimitive(shown),
+                    "visibleActiveRowRemaining" to JsonPrimitive(rowShown),"expectedMin" to JsonPrimitive(minimum),"expectedMax" to JsonPrimitive(maximum),
+                    "lowElapsedMs" to JsonPrimitive(low),"highElapsedMs" to JsonPrimitive(high),"startElapsedMs" to JsonPrimitive(one.startElapsed),
+                    "durationSeconds" to JsonPrimitive(one.duration),"accumulatedMs" to JsonPrimitive(one.accumulated),
+                    "rawGenerationMatches" to JsonPrimitive(raw?.generation==one.generation),"rawOwnerCaptureMatches" to JsonPrimitive(raw!=null && raw.owner==uid && raw.capture==capture),
+                    "vmGenerationMatches" to JsonPrimitive(vmMatches),"rawRemainingSeconds" to (raw?.let{JsonPrimitive(app.timer.sample(it).remainingSeconds)}?:JsonNull),
+                    "rawStartElapsedMs" to (raw?.let{JsonPrimitive(it.startElapsed)}?:JsonNull),"rawAccumulatedMs" to (raw?.let{JsonPrimitive(it.accumulated)}?:JsonNull),
+                    "rawDuration" to (raw?.let{JsonPrimitive(it.duration)}?:JsonNull),"sameBoot" to JsonPrimitive(raw?.boot==app.timer.boot()),
+                    "rawRunning" to JsonPrimitive(raw?.running==true),"rawNotified" to JsonPrimitive(raw?.notified==true),
+                    "resumedOwnedWorkout" to JsonPrimitive(owned()),
+                    "counterBounds" to bounds(observed.pinBounds),"activeRowBounds" to bounds(checkNotNull(observed.rowBounds)),"listBounds" to bounds(observed.listBounds))
+                record("sampling","attemptedSample" to sample,"acceptedSamples" to JsonArray(samples.toList()),"sampleOrdinal" to JsonPrimitive(samples.size+1))
+                check(shown in (minimum-1).coerceAtLeast(0)..(maximum+1) && kotlin.math.abs(shown-rowShown)<=1){"Actual visible timer bracket or same-row agreement failed"}
+                if(previous!=null){
+                    check(high-previousSample<=1500){"Real UI sampling cadence exceeded 1.5 seconds"}
+                    check(previous!!-shown in 0..1){"Counter jumped or increased during normal rest"}
+                    if(shown!=previous)lastChange=high else check(high-lastChange<=1500){"Visible counter plateaued"}
+                }
+                check(shown>0 && raw!=null && raw.generation==one.generation && raw.owner==uid && raw.capture==capture && vmMatches && owned())
+                samples+=sample;distinct+=shown;previous=shown;previousSample=high
+                if(distinct.size<5)SystemClock.sleep(250)
+            }
+            screenshot("running");record("ticking-verified","sampledSeconds" to JsonArray(samples),"distinctVisibleSeconds" to JsonPrimitive(distinct.size),"noScrollToBanner" to JsonPrimitive(true))
+            click(rowControl(0),listTarget=true);waitReal{app.timer.state()?.running==false && onMain{_,vm->vm.state.rest?.running==false}}
+            val stopped=checkNotNull(app.timer.state());waitReal{runCatching{readTimer(tree(),0).status=="Descanso en pausa"}.getOrDefault(false)}
+            val paused=readTimer(tree(),0);val pauseStart=SystemClock.elapsedRealtime()
+            SystemClock.sleep(2200)
+            val afterPause=readTimer(tree(),0);val pausedMs=SystemClock.elapsedRealtime()-pauseStart
+            check(pausedMs>=2200 && afterPause.remaining==paused.remaining && afterPause.measured==paused.measured && app.timer.state()==stopped)
+            screenshot("paused")
+            click(rowControl(0),listTarget=true);val resumed=current(0,12,one.generation);check(resumed.accumulated==stopped.accumulated)
+            val due=resumed.startEpoch+(resumed.duration*1000-resumed.accumulated)
+            val notices=app.getSystemService(NotificationManager::class.java)
+            waitReal(18000){app.timer.state()?.notified==true && notices.activeNotifications.any{it.id==42 && it.postTime>=due}}
+            waitReal{runCatching{readTimer(tree(),0).status=="Descanso cumplido"}.getOrDefault(false)}
+            val expired=readTimer(tree(),0);check(expired.remaining==0L && expired.measured>=12)
+            val notice=notices.activeNotifications.single{it.id==42};check(notice.postTime-due in 0..5000)
+            SystemClock.sleep(1600);val overrun=readTimer(tree(),0)
+            check(overrun.remaining==0L && overrun.measured>expired.measured && notices.activeNotifications.single{it.id==42}.postTime==notice.postTime)
+            screenshot("expired");record("pause-expiry-verified","pauseStableRealMs" to JsonPrimitive(pausedMs),"expiryRemaining" to JsonPrimitive(0),
+                "measuredOverrunSeconds" to JsonPrimitive(overrun.measured),"alertLateMs" to JsonPrimitive(notice.postTime-due),"oneObservedAlert" to JsonPrimitive(true))
+            val two=direct(1,12,resumed.generation)
+            val oneMeasured=row(0)["rest"].contentOrNull()!!
+            check(parseTime(oneMeasured)>=overrun.measured && parseTime(oneMeasured)==(resumed.accumulated+two.startElapsed-resumed.startElapsed)/1000 &&
+                row(0)["weight"]==str("12") && row(0)["reps"]==str("8"))
+            reveal(label("Quitar última"));click(label("Quitar última"),listTarget=true)
+            waitReal{draft().getValue("exercises").jsonArray[0].jsonObject.getValue("sets").jsonArray.size==2}
+            check(app.timer.state()?.let{it.generation==two.generation && it.set==1 && it.duration==12L && it.running}==true)
+            reveal(label("+ Serie"));click(label("+ Serie"),listTarget=true);waitReal{draft().getValue("exercises").jsonArray[0].jsonObject.getValue("sets").jsonArray.size==3}
+            typed(2,true,"14");typed(2,false,"10")
+            menu("Cambiar predeterminado");restDialog(10,"Guardar predeterminado")
+            waitReal{app.database.setting(uid,"rest.default.duration")=="10"}
+            check(app.timer.state()?.let{it.generation==two.generation && it.duration==12L && it.set==1}==true)
+            val three=direct(2,10,two.generation)
+            val twoMeasured=row(1)["rest"].contentOrNull()!!
+            check(parseTime(twoMeasured)>0 && parseTime(twoMeasured)==(three.startElapsed-two.startElapsed)/1000 && row(0)["rest"]==str(oneMeasured))
+            record("three-sets-verified","threeDistinctSetStarts" to JsonPrimitive(true),"sameDefaultTwoStarts" to JsonPrimitive(true),
+                "changedDefaultAppliedNextOnly" to JsonPrimitive(true),"previousMeasuredRetained" to JsonPrimitive(true),"unrelatedRemovalPreservedTimer" to JsonPrimitive(true))
+            menu("Cambiar duración de este descanso");restDialog(45,"Reiniciar")
+            val longThird=current(2,45,three.generation);check(app.database.setting(uid,"rest.default.duration")=="10")
+            check(device.pressHome());device.sleep();SystemClock.sleep(2200);device.wakeUp();shell("wm dismiss-keyguard")
+            val launcher=shell("am start -W -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -n es.codeoverdose.gym/.MainActivity")
+            check(launcher.contains("Status: ok") && !launcher.contains("Error",ignoreCase=true))
+            waitReal(15000){device.currentPackageName==app.packageName};waitReal(15000){runCatching{owned()}.getOrDefault(false)}
+            val reopening=SystemClock.elapsedRealtime()
+            val afterLock=readTimer(tree(),2,false).remaining
+            val expected=((45000-(reopening-longThird.startElapsed)).coerceAtLeast(0)+999)/1000
+            check(kotlin.math.abs(afterLock-expected)<=1 && app.timer.state()?.generation==longThird.generation)
+            typed(2,true,"501",proveIme=true)
+            reveal(label("Guardar entrenamiento"));click(label("Guardar entrenamiento"),listTarget=true)
+            waitReal{tree().nodes.any{it.visible && it.text?.contains("Valor fuera del intervalo")==true}}
+            waitReal{onMain{_,vm->!vm.state.busy}}
+            check(app.timer.state()?.let{it.generation==longThird.generation && it.running && it.capture==capture && it.set==2}==true &&
+                draft()["submitted"]==JsonPrimitive(false) && row(2)["weight"]==str("501") && app.database.pending(uid).isEmpty())
+            waitReal{tree().nodes.none{it.visible && (it.dismissable || it.text?.contains("Valor fuera del intervalo")==true)}}
+            typed(2,true,"14");screenshot("resumed")
+            record("lock-and-refusal-verified","lockLauncherReentry" to JsonPrimitive(true),"imeCounterVisible" to JsonPrimitive(true),
+                "invalidSavePreservedTimer" to JsonPrimitive(true),"overrideDidNotChangeDefault" to JsonPrimitive(true))
+            val preSaveMeasured=readTimer(tree(),2,false).measured;check(preSaveMeasured>0 && app.timer.state()?.generation==longThird.generation)
+            reveal(label("Guardar entrenamiento"));click(label("Guardar entrenamiento"),listTarget=true)
+            waitReal(45000){app.database.pending(uid).any{it.kind=="session.create"&&it.entity==capture}}
+            val queued=app.database.pending(uid).single{it.kind=="session.create"&&it.entity==capture}
+            check(app.timer.state()==null && draft()["submitted"]==JsonPrimitive(true))
+            val fields=queued.payload.getValue("fields").jsonObject.let{
+                it.with("fecha" to timestamp(Instant.parse(requireNotNull(it["fecha"].scalar())).truncatedTo(ChronoUnit.MICROS)))
+            }
+            val saved=fields["ejercicios"].values()[0].fields()["sets"].values().map{it.fields()}
+            check(saved.size==3 && saved[0].string("tiempoDescanso")==oneMeasured && saved[1].string("tiempoDescanso")==twoMeasured &&
+                saved[0].double("peso")==12.0 && saved[1].double("peso")==13.0 && saved[2].double("peso")==14.0 &&
+                saved.map{it.string("reps")}==listOf("8","9","10") && parseTime(saved[2].string("tiempoDescanso"))>=preSaveMeasured &&
+                parseTime(saved[2].string("tiempoDescanso"))<=(SystemClock.elapsedRealtime()-longThird.startElapsed)/1000)
+            val expectedHash=hash(encodeFields(fields))
+            File(app.filesDir,"native-live-qa-timer-expected.json").writeText(obj("captureId" to str(capture),"fieldsHash" to str(expectedHash),
+                "originalHash" to str(originalHash),"defaultDuration" to str("10"),"restoreDefault" to str(priorDefault),"restoreLast" to str(priorLast),
+                "process" to JsonPrimitive(android.os.Process.myPid())).toString())
+            offline(false)
+            waitReal(45000){tree().action(label("Sincronizar"))!=null}
+            // This is the existing native queued-save retry, not a test-only
+            // repository call; the submitted capture may be back on Home.
+            val destination=onMain{_,vm->vm.editors.screen.value}
+            click(label("Sincronizar"),screen=destination,minSize=false,guard={
+                onMain{a,vm->
+                    val local=app.database.draft(uid)
+                    a.lifecycle.currentState==Lifecycle.State.RESUMED && a.hasWindowFocus() && vm.editors.screen.value==destination &&
+                        app.auth.account?.uid==uid && vm.state.account?.uid==uid &&
+                        (local?.get("captureId")==str(capture) || (local==null && confirmed()[capture]==expectedHash))
+                }
+            })
+            waitReal(45000){app.database.pending(uid).isEmpty() && app.database.draft(uid)==null}
+            check(confirmed()==mapOf(original to originalHash,capture to expectedHash) && originalFile.readBytes().contentEquals(frozenOriginal))
+            record("verified","actualMultiSetSave" to JsonPrimitive(true),"newSessionHash" to str(expectedHash),"originalHashUnchanged" to JsonPrimitive(true),
+                "newSessionQueueEmpty" to JsonPrimitive(true),"savedMeasuredRests" to JsonArray(saved.map{str(it.string("tiempoDescanso"))}))
+        }catch(e:Throwable){
+            failure=e
+            runCatching{record("failed","failedAt" to report.getValue("stage"),"failureType" to str(e.javaClass.simpleName))}
+            runCatching{if(owned() && tree().windowId>=0)device.takeScreenshot(File(app.filesDir,"native-live-qa-timer-real-failure.png"))}
+            throw e
+        }finally{
+            try {
+                check(app.auth.account?.uid==uid)
+                if(failure!=null)app.database.draft(uid)?.let{remaining->
+                    if(remaining["submitted"]==JsonPrimitive(false) && remaining["captureId"]==str(capture)){
+                        app.timer.state()?.let{check(it.owner==uid && it.capture==capture)}
+                        app.timer.cancel(uid);app.database.saveDraft(uid,null)
+                    }
+                }
+            }catch(cleanup:Throwable){if(failure!=null)failure!!.addSuppressed(cleanup) else throw cleanup}
+            finally{
+                try{val info=automation.serviceInfo;info.flags=originalFlags;automation.serviceInfo=info;check(automation.serviceInfo.flags==originalFlags)}
+                catch(restore:Throwable){if(failure!=null)failure!!.addSuppressed(restore) else throw restore}
+                finally{try{offline(false)}catch(network:Throwable){if(failure!=null)failure!!.addSuppressed(network) else throw network}}
+            }
+        }
+    }
+}
