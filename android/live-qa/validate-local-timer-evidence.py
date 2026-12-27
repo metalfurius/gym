@@ -118,6 +118,15 @@ elif mode in ('compact','compact-accessibility'):
                 assert proof[key]==polls[-1][key]
             assert proof['targetAfter']==polls[-1]['targetBounds']
             assert 0<=polls[-1]['elapsedAfterActionMs']<=5000
+            if 'terminalAddReverse' in proof:
+                terminal=proof['terminalAddReverse']
+                assert proof['forward'] is False and proof['targetBefore'] is None
+                assert terminal['reason']=='ADD_AFTER_REMOVE_TERMINAL_MARKERS'
+                assert all(terminal[k] is True for k in ['sameFreshMarkers','sameRemovalTimerAndDraft','advertisedReverseOnly'])
+                viewport=proof['listBounds'];save=terminal['saveAction'];label=terminal['saveLabel'];discard=terminal['discardLabel']
+                assert all(viewport[0]<=r[0]<r[2]<=viewport[2] and viewport[1]<=r[1]<r[3]<=viewport[3] for r in [save,label,discard])
+                assert save[0]<=label[0]<label[2]<=save[2] and save[1]<=label[1]<label[3]<=save[3]<=discard[1]
+        assert sum('terminalAddReverse' in p for p in a['localAccessibilityProofs'])<=1
         buttons=a['buttonProofs']
         assert all(x['physicalTap'] is True for x in buttons)
         assert {0,1,2}<={x['set'] for x in buttons if x['kind']=='ROW' and x['viewportRequired'] and x['min48Required'] and x['sameFreshPathsAndGeometry']}

@@ -1657,3 +1657,50 @@ ni callback del producto, ni fake clock. Solo después del progreso
 estable se alcanza target completo4dp/48 y toque físico normal, o una
 nueva página legítima si aún falta visibilidad. Sin cambiar timer,
 anchor, gesto físico original, normal, live, firmas o cuentas persistentes.
+
+
+### Progreso real local alternativo: dos series y quitar la última sin parar el reloj
+
+Exact head `afe03b21180832104ff6ac8f711bf138bb73b81f`,
+tree `3b7d0fd4a6520959c49123ac4fb9ca72e2e26e6a`. Ordinario
+run52178446420 job161349941345 artifact18002324967: ZIP29.109.527
+SHA256 `41039eefd12aa3f3b2fccb42fa8265bdaba7f7914a2dd0b56dc40d25d05f4014`,
+CRC, 13 suites 77/77, diez workflows verdes, mismo unsigned11.853.483
+SHA256 dfa017b0c26e45e8a3bab39b65dc56483bc16d9cff4ed6fb3f2e89ce7e21a2b0.
+Local alternate run52178446386 job161349941180 artifact18004060847
+ZIP330.293 SHA256 `4bd3771c2ba66ba45bd399c69fce911b6eb884c46f38f125c940c4ba6122ed51`,
+CRC, normal completo y aislamiento/teardown OK. Compacto tres páginas
+Android reales FORWARD aceptadas6/3/5ms, respectivamente; primera lectura
+308/306/305ms target ausente; segunda614/611/609ms exact target; tercera
+919/926/917ms estable305/315/308ms. Sin ningún swipe. Primera fila real
+tap DOWN/UP entregados, default12, pin412ms/153 tras rawVM, fila real
+interior antes y después con corrección0 (solo evidencia alterna, NO
+regresión positiva física); cero navegación desde primer tap a muestras.
+16 lecturas reales, cinco segundos distintos, pausa2204ms, expiración00,
+medido13, aviso único8ms. Segunda fila física default12, pin517ms/206,
+medida previa exacta verificada. Quitar última físico; dos series y
+misma segunda generación activa conservada comprobadas antes de +Serie.
+Falla test línea1145→1960: +Serie ausente, FORWARD no anunciado, acción
+no ejecutada. La PNG del propio workout muestra notas ejercicio,
+notas entrenamiento, Guardar y Descartar y pin00:11 serie2. No tercer
+start/save/lock todavía ni compacta completa. El artefacto conserva la
+distinción alternativo vs físico/live.
+
+Corrección de navegación solo local alterna y solo petición exacta
++Serie inmediatamente después de quitar última, con una sola actividad
+de fuerza sintética, dos filas y misma generación/owner/capture/serie2/
+duración12/running en raw y VM antes de acción y durante observación.
+Si exact target presente, ruta original completa/clipped. Si
+verdaderamente ausente en ambas trees, se requiere prueba idéntica
+de los marcadores terminales exactos (acción real Guardar≥48dp y etiqueta,
+literal Descartar visible y habilitado después de Guardar, ambos bajo
+la lista y contenidos en root/list, mismos paths/rect/window). Orden
+real de SessionScreen: +Serie/Quitar preceden notas y ambos terminales.
+No se toca Descartar. Solo con el nodo real reacquirido que anuncia
+BACKWARD/UP y NO FORWARD/DOWN se elige una única página BACKWARD/UP
+antes de cualquier acción; no prueba FORWARD ni fallback. Si marcador
+falta/cambia o acción no está anunciada, rojo/settle ya presupuestado.
+Mismo scope/foco/IME/overlay y pending read-only real/5s/7/300/200/
+4dp/48, sin repetir reversa ausente ni alterar taps físicos, reloj,
+producto, normal/físico/live, cuentas reales o entrega. Host valida
+la prueba terminal si se usó. Ejecución exacta pendiente.

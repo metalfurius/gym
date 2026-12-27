@@ -187,12 +187,13 @@ class NativeRealTimerJourneyTest {
     }
     private fun Tree.listViewport():Rect=listNode().rect
     private enum class PageScrollAction { FORWARD,BACKWARD,DOWN,UP }
-    private data class PageScrollResult(val action:PageScrollAction?,val accepted:Boolean)
+    private data class PageScrollResult(val action:PageScrollAction?,val accepted:Boolean,val terminalReverseOnly:Boolean?=null)
+    private data class AddSetTerminalMarkers(val save:StableButton,val discardPath:List<Int>,val discardRect:Rect)
     /** A genuine platform accessibility page action, only on the exact
      * already-resolved list. No semantic click, target positioning, test
      * ScrollBy or indirect input. The caller rechecks the actual app tree
      * and current scope before/after this one action. */
-    private fun performActualListPage(t:Tree,target:Node,forward:Boolean,finalGuard:()->Boolean):PageScrollResult {
+    private fun performActualListPage(t:Tree,target:Node,forward:Boolean,terminalReverse:Boolean=false,finalGuard:()->Boolean):PageScrollResult {
         val root=appRoot(false,t.windowId);val chain=mutableListOf(root)
         try {
             val rootRect=Rect();root.getBoundsInScreen(rootRect)
@@ -206,13 +207,22 @@ class NativeRealTimerJourneyTest {
             check(rect==target.rect && node.isVisibleToUser && node.isEnabled && node.isScrollable && !node.isEditable &&
                 node.packageName?.toString()==app.packageName && node.windowId==t.windowId)
             val supported=node.actionList.map{it.id}
+            val terminalReverseOnly=if(terminalReverse){
+                check(!forward)
+                val backward=AccessibilityNodeInfo.AccessibilityAction.ACTION_SCROLL_BACKWARD.id in supported ||
+                    AccessibilityNodeInfo.AccessibilityAction.ACTION_SCROLL_UP.id in supported
+                val onward=AccessibilityNodeInfo.AccessibilityAction.ACTION_SCROLL_FORWARD.id in supported ||
+                    AccessibilityNodeInfo.AccessibilityAction.ACTION_SCROLL_DOWN.id in supported
+                backward && !onward
+            }else null
+            if(terminalReverseOnly==false)return PageScrollResult(null,false,false)
             val candidates=if(forward)listOf(PageScrollAction.FORWARD to AccessibilityNodeInfo.AccessibilityAction.ACTION_SCROLL_FORWARD.id,
                 PageScrollAction.DOWN to AccessibilityNodeInfo.AccessibilityAction.ACTION_SCROLL_DOWN.id)
             else listOf(PageScrollAction.BACKWARD to AccessibilityNodeInfo.AccessibilityAction.ACTION_SCROLL_BACKWARD.id,
                 PageScrollAction.UP to AccessibilityNodeInfo.AccessibilityAction.ACTION_SCROLL_UP.id)
-            val action=candidates.firstOrNull{it.second in supported}?:return PageScrollResult(null,false)
+            val action=candidates.firstOrNull{it.second in supported}?:return PageScrollResult(null,false,terminalReverseOnly)
             check(finalGuard()){"Actual local accessibility list scope or budget changed"}
-            return PageScrollResult(action.first,node.performAction(action.second))
+            return PageScrollResult(action.first,node.performAction(action.second),terminalReverseOnly)
         }finally{chain.asReversed().forEach{it.recycle()}}
     }
     private enum class KnownButton(val literal:String) {
@@ -838,7 +848,43 @@ class NativeRealTimerJourneyTest {
             }
         }
         val revealProofs=mutableListOf<JsonElement>()
-        fun reveal(predicate:(Node)->Boolean,forward:Boolean=true,expectedRow:Int?=null){
+        fun reveal(predicate:(Node)->Boolean,forward:Boolean=true,expectedRow:Int?=null,postRemovalAddGeneration:String?=null){
+            check(postRemovalAddGeneration==null || accessibilityNavigation && predicate is ExactButton &&
+                predicate.named==KnownButton.ADD_SET && expectedRow==null)
+            var terminalAddReverseSent=false
+            fun samePostRemovalTimerAndDraft():Boolean {
+                val generation=postRemovalAddGeneration?:return false
+                return onMain{_,vm->
+                    fun sameTimer(raw:RestState?)=raw?.let{it.owner==uid && it.capture==capture &&
+                        it.generation==generation && it.exercise==0 && it.set==1 && it.duration==12L && it.running}==true
+                    fun twoRows(d:JsonObject?):Boolean {
+                        val body=d?:return false
+                        val ex=body["exercises"] as? JsonArray?:return false
+                        val single=ex.singleOrNull() as? JsonObject?:return false
+                        return body["captureId"]==str(capture) && body["userId"]==str(uid) &&
+                            body["routineId"]==str(routine) && body["submitted"]==JsonPrimitive(false) &&
+                            (single["sets"] as? JsonArray)?.size==2
+                    }
+                    sameTimer(app.timer.state()) && sameTimer(vm.state.rest) &&
+                        twoRows(app.database.draft(uid)) && twoRows(vm.state.draft)
+                }
+            }
+            fun terminalAddMarkers(t:Tree,list:Node):AddSetTerminalMarkers? {
+                // In the single-exercise fixture only, + Serie precedes both
+                // terminal workout controls (WorkoutScreens SessionScreen).
+                // Discard is a read-only exact landmark, NEVER an action.
+                val save=t.exactButtonControl(ExactButton(named=KnownButton.SAVE_WORKOUT))?:return null
+                fun underList(n:Node)=n.path.size>list.path.size && n.path.take(list.path.size)==list.path &&
+                    n.visible && n.enabled && contained(n.rect,list.rect) && contained(n.rect,t.rootBounds) &&
+                    n.rect.width()>0 && n.rect.height()>0
+                val discard=t.nodes.filter{it.visible &&
+                    (it.text=="Descartar entrenamiento en curso" || it.desc=="Descartar entrenamiento en curso")}.singleOrNull()?:return null
+                if(!underList(save.label) || !underList(save.action) || !underList(discard) ||
+                    save.action.rect.width()/density<48f || save.action.rect.height()/density<48f ||
+                    !contained(save.label.rect,save.action.rect) || discard.rect.top<save.action.rect.bottom)return null
+                checkTarget(t,save.action,minSize=true,listTarget=true)
+                return AddSetTerminalMarkers(stableButton(t,save),discard.path.toList(),Rect(discard.rect))
+            }
             // Seven existing gesture/settle slots, bounded by one real
             // deadline. A transient absent/foreign root or lost focus consumes
             // a slot without interaction; no alternate window or dismissal.
@@ -1111,7 +1157,26 @@ class NativeRealTimerJourneyTest {
                             check(top!=bottom){"Exact compact accessibility control has no unique clipped edge"}
                             bottom
                         }else null
+                        val terminalAddReverse=postRemovalAddGeneration!=null && nextFound==null
+                        val terminalMarkers=if(terminalAddReverse){
+                            val before=terminalAddMarkers(t,listNode)
+                            val after=terminalAddMarkers(next,nextList)
+                            if(terminalAddReverseSent || before==null || before!=after || !samePostRemovalTimerAndDraft()){
+                                resetRow();readinessSlots++;receipt(slot,RevealReadiness.CONTROL_CONTEXT_NOT_READY,fresh,
+                                    "terminalAddReverseRequested" to JsonPrimitive(true),
+                                    "sameFreshTerminalMarkers" to JsonPrimitive(before!=null && before==after),
+                                    "terminalReverseAlreadySent" to JsonPrimitive(terminalAddReverseSent))
+                                settle();return@repeat
+                            }
+                            after
+                        }else null
+                        val terminalShape=terminalMarkers?.let{m->obj(
+                            "reason" to str("ADD_AFTER_REMOVE_TERMINAL_MARKERS"),
+                            "sameFreshMarkers" to JsonPrimitive(true),"sameRemovalTimerAndDraft" to JsonPrimitive(true),
+                            "saveAction" to bounds(m.save.actionRect),"saveLabel" to bounds(m.save.labelRect),
+                            "discardLabel" to bounds(m.discardRect))}
                         val pageForward=when{
+                            terminalAddReverse->false
                             nextRow?.edge==RowEdge.TOP->false
                             nextRow?.edge==RowEdge.BOTTOM->true
                             gapDirection!=null->gapDirection
@@ -1126,13 +1191,16 @@ class NativeRealTimerJourneyTest {
                             "sameFreshListAndRoot" to JsonPrimitive(true),"actualListClear" to JsonPrimitive(true),
                             "sameOwnerGeneration" to JsonPrimitive(fresh.sameGeneration),"imeClear" to JsonPrimitive(fresh.imeClear),
                             "targetBounds" to (beforeRect?.let(::bounds)?:JsonNull))
+                        if(terminalShape!=null)attempts[attempts.lastIndex]=attempts.last().jsonObject.with(
+                            "terminalAddReverse" to terminalShape)
                         // Real page dispatch, not an input into Compose state.
                         // Reserve time for the same ordinary 300ms settle;
                         // every subsequent observation still shares the 5s cap.
                         val pageStarted=SystemClock.elapsedRealtime()
-                        val result=performActualListPage(next,nextList,pageForward){
+                        val result=performActualListPage(next,nextList,pageForward,terminalReverse=terminalAddReverse){
                             val current=context()
                             current.ready && current.decorBounds==fresh.decorBounds && current.gestureInsets==fresh.gestureInsets &&
+                                (!terminalAddReverse || samePostRemovalTimerAndDraft()) &&
                                 deadline-SystemClock.elapsedRealtime()>=1300L
                         }
                         val pageEnded=SystemClock.elapsedRealtime()
@@ -1140,9 +1208,12 @@ class NativeRealTimerJourneyTest {
                         attempts[attempts.lastIndex]=attempts.last().jsonObject.with(
                             "supportedAction" to (result.action?.name?.let(::str)?:JsonNull),"actionAccepted" to JsonPrimitive(result.accepted),
                             "actualActionMs" to JsonPrimitive(pageEnded-pageStarted))
+                        if(terminalAddReverse)attempts[attempts.lastIndex]=attempts.last().jsonObject.with(
+                            "terminalAdvertisedReverseOnly" to JsonPrimitive(result.terminalReverseOnly==true))
                         report=report.with("localAccessibilityActionCount" to JsonPrimitive(accessibilityActionCount),
                             "localPhysicalRevealCount" to JsonPrimitive(physicalRevealCount))
                         check(result.action!=null && result.accepted){"Actual directional accessibility page action unavailable or refused"}
+                        if(terminalAddReverse)terminalAddReverseSent=true
                         var observationSlot=slot
                         val observations=mutableListOf<JsonElement>()
                         var settledShape:Any?=null
@@ -1169,7 +1240,7 @@ class NativeRealTimerJourneyTest {
                                 "postSameOwnerGeneration" to JsonPrimitive(afterContext.sameGeneration),"postSameCapture" to JsonPrimitive(afterContext.sameCapture),
                                 "postImeClear" to JsonPrimitive(afterContext.imeClear))
                             check(afterContext.ready && afterContext.decorBounds==fresh.decorBounds && afterContext.gestureInsets==fresh.gestureInsets &&
-                                SystemClock.elapsedRealtime()<deadline){"Accessibility page left the owned focused app or exhausted budget"}
+                                (!terminalAddReverse || samePostRemovalTimerAndDraft()) && SystemClock.elapsedRealtime()<deadline){"Accessibility page left the owned focused app or exhausted budget"}
                             val after=try{tree()}catch(e:ActiveRootUnavailable){
                                 attempts[attempts.lastIndex]=attempts.last().jsonObject.with("postRootPresent" to JsonPrimitive(e.present),
                                     "postRootIsApp" to JsonPrimitive(e.appPackage),"postExpectedWindowMatches" to JsonPrimitive(e.expectedWindowMatches))
@@ -1238,7 +1309,7 @@ class NativeRealTimerJourneyTest {
                                 readinessSlots++
                                 continue
                             }
-                            val proof=obj("action" to str(checkNotNull(result.action).name),"forward" to JsonPrimitive(pageForward),
+                            val proofBase=obj("action" to str(checkNotNull(result.action).name),"forward" to JsonPrimitive(pageForward),
                                 "sameAppWindowList" to JsonPrimitive(true),"sameOwnerGeneration" to JsonPrimitive(afterContext.sameGeneration),
                                 "sameCapture" to JsonPrimitive(afterContext.sameCapture),"imeClear" to JsonPrimitive(afterContext.imeClear),
                                 "actionAccepted" to JsonPrimitive(result.accepted),"actualActionMs" to JsonPrimitive(pageEnded-pageStarted),
@@ -1249,6 +1320,8 @@ class NativeRealTimerJourneyTest {
                                 "passedVisibleTarget" to JsonPrimitive(passedVisibleTarget),"wrongDirection" to JsonPrimitive(wrongDirection),
                                 "actualMovement" to JsonPrimitive(movement),"settled" to JsonPrimitive(settled),"stableMs" to JsonPrimitive(stableMs),
                                 "observations" to JsonArray(observations.toList()))
+                            val proof=if(terminalShape!=null)proofBase.with("terminalAddReverse" to terminalShape.with(
+                                "advertisedReverseOnly" to JsonPrimitive(result.terminalReverseOnly==true))) else proofBase
                             check(accessibilityProofs.size<84){"Local accessibility evidence exceeds bound"}
                             accessibilityProofs+=proof
                             report=report.with("localAccessibilityProofs" to JsonArray(accessibilityProofs.toList()))
@@ -1957,7 +2030,8 @@ class NativeRealTimerJourneyTest {
             reveal(button("Quitar última"));click(button("Quitar última"),listTarget=true)
             waitReal{draft().getValue("exercises").jsonArray[0].jsonObject.getValue("sets").jsonArray.size==2}
             check(app.timer.state()?.let{it.generation==two.generation && it.set==1 && it.duration==12L && it.running}==true)
-            reveal(button("+ Serie"));click(button("+ Serie"),listTarget=true);waitReal{draft().getValue("exercises").jsonArray[0].jsonObject.getValue("sets").jsonArray.size==3}
+            reveal(button("+ Serie"),postRemovalAddGeneration=if(accessibilityNavigation)two.generation else null)
+            click(button("+ Serie"),listTarget=true);waitReal{draft().getValue("exercises").jsonArray[0].jsonObject.getValue("sets").jsonArray.size==3}
             typed(2,true,"14");typed(2,false,"10")
             menu("Cambiar predeterminado");restDialog(10,"Guardar predeterminado")
             waitReal{app.database.setting(uid,"rest.default.duration")=="10"}
