@@ -140,7 +140,8 @@ class NativeLiveJourneyTest {
             val root=compose.onRoot().fetchSemanticsNode().boundsInRoot
             check(kotlin.math.abs(root.width/compose.density.density-320f)<.5f)
             var previous:androidx.compose.ui.geometry.Rect?=null
-            return JsonArray(labels.map { title ->
+            val textFailures=mutableListOf<String>()
+            val observations=labels.map { title ->
                 val item=tab(title).assertIsDisplayed().assertIsEnabled()
                 val bounds=item.fetchSemanticsNode().boundsInRoot
                 check(bounds.width/compose.density.density>=48f && bounds.height/compose.density.density>=48f)
@@ -149,14 +150,27 @@ class NativeLiveJourneyTest {
                 val label=compose.onNode(hasText(title) and SemanticsMatcher.keyIsDefined(SemanticsActions.GetTextLayoutResult),useUnmergedTree=true)
                 val results=mutableListOf<androidx.compose.ui.text.TextLayoutResult>()
                 label.performSemanticsAction(SemanticsActions.GetTextLayoutResult){it(results)}
-                check(results.isNotEmpty() && results.all{it.lineCount==1 && !it.hasVisualOverflow && kotlin.math.abs(it.layoutInput.density.fontScale-1.5f)<.001f}) {
-                    "Compact tab label must fit on one line: $title; ${results.map{listOf(it.size,it.lineCount,it.hasVisualOverflow)}}"
-                }
                 val labelBounds=label.fetchSemanticsNode().boundsInRoot
+                val metrics=JsonArray(results.map{ result -> obj(
+                    "text" to str(result.layoutInput.text.text),"width" to JsonPrimitive(result.size.width),"height" to JsonPrimitive(result.size.height),
+                    "constraints" to str(result.layoutInput.constraints.toString()),"fontSize" to str(result.layoutInput.style.fontSize.toString()),
+                    "lineHeight" to str(result.layoutInput.style.lineHeight.toString()),"density" to JsonPrimitive(result.layoutInput.density.density),
+                    "fontScale" to JsonPrimitive(result.layoutInput.density.fontScale),"lineCount" to JsonPrimitive(result.lineCount),
+                    "widthOverflow" to JsonPrimitive(result.didOverflowWidth),"heightOverflow" to JsonPrimitive(result.didOverflowHeight),
+                    "paragraphWidth" to JsonPrimitive(result.multiParagraph.width),"paragraphHeight" to JsonPrimitive(result.multiParagraph.height),
+                    "maxIntrinsicWidth" to JsonPrimitive(result.multiParagraph.maxIntrinsicWidth),
+                    "visibleLineEnds" to JsonArray((0 until result.lineCount).map{JsonPrimitive(result.getLineEnd(it,visibleEnd=true))}),
+                    "ellipsizedLines" to JsonArray((0 until result.lineCount).map{JsonPrimitive(result.isLineEllipsized(it))}),
+                    "lineBounds" to JsonArray((0 until result.lineCount).map{line->JsonArray(listOf(result.getLineLeft(line),result.getLineTop(line),result.getLineRight(line),result.getLineBottom(line)).map{JsonPrimitive(it)})}))})
+                record(obj("diagnosticLabel" to str(title),"targetBounds" to str(bounds.toString()),"labelBounds" to str(labelBounds.toString()),"textMetrics" to metrics))
+                val fits=results.isNotEmpty() && results.all{it.lineCount==1 && !it.hasVisualOverflow && kotlin.math.abs(it.layoutInput.density.fontScale-1.5f)<.001f}
+                if(!fits)textFailures.add("$title; $metrics")
                 check(labelBounds.left>=bounds.left && labelBounds.right<=bounds.right && labelBounds.top>=bounds.top && labelBounds.bottom<=bounds.bottom)
                 obj("label" to str(title),"targetBounds" to str(bounds.toString()),"labelBounds" to str(labelBounds.toString()),
-                    "singleLineFits" to JsonPrimitive(true),"fontScale" to JsonPrimitive(compose.density.fontScale))
-            })
+                    "singleLineFits" to JsonPrimitive(fits),"fontScale" to JsonPrimitive(compose.density.fontScale))
+            }
+            check(textFailures.isEmpty()){ "Compact tab labels must fit on one line: ${textFailures.joinToString("\n")}" }
+            return JsonArray(observations)
         }
         val keys=listOf("home","routines","history","progress","settings")
         fun touchTab(title:String,screen:String) {
@@ -194,14 +208,16 @@ class NativeLiveJourneyTest {
         // finish naturally. The original Home-entry phase still requires it
         // actively visible during its single Resume touch, without dismissal.
         compose.waitUntil(5000){compose.onAllNodes(SemanticsMatcher.keyIsDefined(SemanticsActions.Dismiss)).fetchSemanticsNodes().isEmpty()}
-        record(bars(true).with("language" to str("es"),"labels" to inspect(spanish)))
         check(device.takeScreenshot(File(app.filesDir,"native-live-qa-compact-dark.png")))
+        record(bars(true).with("language" to str("es")))
+        record(obj("language" to str("es"),"labels" to inspect(spanish)))
         spanish.forEachIndexed{index,title->touchTab(title,keys[index])}
         revealSetting("Tema oscuro")
         touchControl(compose.onNode(isToggleable()).performScrollTo().assertIsOn())
         compose.waitForIdle();touchTab("Hoy","home")
-        record(bars(false).with("language" to str("es"),"labels" to inspect(spanish)))
         check(device.takeScreenshot(File(app.filesDir,"native-live-qa-compact-light.png")))
+        record(bars(false).with("language" to str("es")))
+        record(obj("language" to str("es"),"labels" to inspect(spanish)))
         touchTab("Ajustes","settings")
         revealSetting("Tema oscuro")
         touchControl(compose.onNode(isToggleable()).performScrollTo().assertIsOff())

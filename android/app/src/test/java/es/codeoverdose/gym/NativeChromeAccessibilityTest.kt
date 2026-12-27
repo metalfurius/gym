@@ -86,6 +86,7 @@ class NativeChromeAccessibilityTest {
             val keys=listOf("home","routines","history","progress","settings")
             fun inspectAndTouch(labels:List<String>) {
                 val root=compose.onRoot().fetchSemanticsNode().boundsInRoot
+                val textFailures=mutableListOf<String>()
                 val rectangles=labels.map { title ->
                     val item=tab(title).assertIsDisplayed().assertIsEnabled()
                     val bounds=item.fetchSemanticsNode().boundsInRoot
@@ -95,12 +96,23 @@ class NativeChromeAccessibilityTest {
                     val results=mutableListOf<androidx.compose.ui.text.TextLayoutResult>()
                     label.performSemanticsAction(SemanticsActions.GetTextLayoutResult){it(results)}
                     assertTrue(results.isNotEmpty())
-                    assertTrue("Navigation label must fit completely on one line: $title; ${results.map{listOf(it.size,it.lineCount,it.hasVisualOverflow)}}",
-                        results.all{it.lineCount==1 && !it.hasVisualOverflow && it.layoutInput.density.fontScale==1.5f})
+                    val detail=results.joinToString { result ->
+                        "text=${result.layoutInput.text.text}, size=${result.size}, constraints=${result.layoutInput.constraints}, " +
+                            "fontSize=${result.layoutInput.style.fontSize}, lineHeight=${result.layoutInput.style.lineHeight}, " +
+                            "density=${result.layoutInput.density.density}, fontScale=${result.layoutInput.density.fontScale}, " +
+                            "lines=${result.lineCount}, widthOverflow=${result.didOverflowWidth}, heightOverflow=${result.didOverflowHeight}, " +
+                            "paragraph=${result.multiParagraph.width}x${result.multiParagraph.height}, maxIntrinsicWidth=${result.multiParagraph.maxIntrinsicWidth}, " +
+                            "visibleEnds=${(0 until result.lineCount).map{result.getLineEnd(it,visibleEnd=true)}}, ellipsis=${(0 until result.lineCount).map{result.isLineEllipsized(it)}}, " +
+                            "lineBounds=${(0 until result.lineCount).map{line->listOf(result.getLineLeft(line),result.getLineTop(line),result.getLineRight(line),result.getLineBottom(line))}}"
+                    }
+                    println("GYM_NAV_LABEL_NATIVE: title=$title, target=$bounds, label=${label.fetchSemanticsNode().boundsInRoot}; $detail")
+                    if(!results.all{it.lineCount==1 && !it.hasVisualOverflow && it.layoutInput.density.fontScale==1.5f})
+                        textFailures.add("$title; target=$bounds; $detail")
                     val labelBounds=label.fetchSemanticsNode().boundsInRoot
                     assertTrue(labelBounds.left>=bounds.left && labelBounds.right<=bounds.right && labelBounds.top>=bounds.top && labelBounds.bottom<=bounds.bottom)
                     bounds
                 }
+                assertTrue("Navigation labels must fit completely on one line: ${textFailures.joinToString("\n")}",textFailures.isEmpty())
                 rectangles.zipWithNext().forEach{(a,b)->assertTrue("Navigation targets overlap",a.right<=b.left+.5f)}
                 labels.forEachIndexed { index,title ->
                     val item=tab(title)
