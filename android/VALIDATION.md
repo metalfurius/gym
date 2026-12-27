@@ -1442,3 +1442,63 @@ acción (o vacío si no llegó al callback) y se desarma en finally, preserva
 fallo original. Si el caso local fuera verde se exige trace no vacío.
 No nuevas cuentas reales; mismos deadlines, gestos, pruebas, 4dp/48dp,
 muestras y fases, ordinario/local pendientes de revisión y ejecución.
+
+### Causa reproducida en las dos ventanas: cancelación del efecto
+
+Exact head `ac9ad8acb298bc2817a69b2e86de946be01696b6`, tree
+`da9c6b143be44f4010e6f174d02566f3064624f2`; local run52168537401
+job161317912566 artifact17998764442 ZIP220.614 SHA256
+`1cdaf29756b02a1e88c813167b04906fd14a9bdf70df9d9f96cc2fd72bd78bd9`,
+CRC OK. Gradle cuatro APK/guardas/Auth demo/fixture/layout/teardown OK.
+Normal: pre fila[90,1673,990,1820] lista[0,210,1080,1857], índice0/offset0;
+tap real, default12, pin287ms (36 tras raw/VM), post lista[0,495,1080,1857]
+y ausencia del botón del árbol real. Compacto: esta vez sí llega al toque
+real, pre fila[34,447,286,558] lista[0,80,320,616], índice2/offset145, pin
+399ms (131 tras raw/VM), tras pin fila recortada[34,575,286,640] y lista
+[0,208,320,616], corrección observada0; no swipe después de tocar.
+
+Los dos traces completos15 eventos, omitidos0, **misma secuencia**:
+CAPTURE_SCOPE/WINDOW/FRAME y CAPTURE OK; ADMIT_SCOPE/WINDOW/FRAME,
+acción aceptada/gen nueva y ARM OK; PIN_MEASURED real (285px normal,
+128px compacto), EFFECT_SCOPE OK, CONSUMED_HINT, después
+AFTER_FRAME/FRAME_CANCELLED y nuevo EFFECT/NO_ARM. Nunca llega al frame
+reanudado ni a cálculo/scroll, no es problema de coordenadas/owner ni
+de aritmética demostrado. La clave del efecto anterior incluía
+`pinnedHeight` mutable: la altura ya puede aparecer publicada cuando
+corre el efecto cuya clave se obtuvo antes de la medida; la
+recomposición posterior lo cancela. La secuencia prueba cancelación
+después de consumir, no se registró la clave previa exacta.
+Normal restaura snapshot/settings/files/cola/red con todas las guardas.
+Ordinario exacto run52168537372 job161317912258 artifact17999153335
+ZIP106.726 SHA256 `93631c8f19cfa1b1dd663209b3d6d48d3c5c5e226a5a92a0c6efc1f5f4f55def`,
+CRC; 76 pruebas, 52 fallan en sandbox fetch oficial
+org.robolectric:android-all-instrumented:9-robolectric-4913185-2-i7
+HTTP429 en todos los stacks (24 pasan incluido anchor4). Único retry
+job161320938316 después de >4min, falla antes de pruebas por HTTP429
+oficial nativeruntime-dist-compat1.0.16 en generateDebugUnitTestLintModel;
+sin nuevo artifact. No más retry ni cambio de fuente/proveedor.
+
+Corrección acotada: una corrutina de anclaje atada a las claves inmutables
+gen de solicitud/gen activa/holder owner/captura, **no a la altura de
+layout**. Una corrutina con clave anticuada no toma ni borra una solicitud
+nueva. El callback onSizeChanged publica una medición real de instancia
+única taggeada por gen activa (holder en scope); al admitir START se
+reinicia. Si falta una positiva de esa misma gen, snapshotFlow espera
+la medida real o invalidación de identidad/epoch observado, máximo1s
+solo espera visual; no temporizador fake ni cambio de duración/deadline.
+Cancelación/timeout/invalidación solo borra referencia exacta aún armada.
+Al llegar la medida, revalidación del scope/ventana, foco/IME/RESUMED,
+idle y !expired fresco, consume una vez antes de frame. Verifica la misma
+instancia de medición positiva (incluso resize de vuelta al mismo tamaño
+invalida) y todas las guardas geométricas/owner/ventana antes y dentro
+de scroll Default, sin retry ni rearmar. La solicitud no revive al
+restaurar/tick/otra gen. No cambia rest/DB/alarm/default/web/gestos.
+Se añade test puro ligado a la decisión usada en snapshotFlow de espera
+ausente/obsoleta→positiva exacta, invalidación y cambio de instancia
+(mismo tamaño tampoco permite reuso), total77. La prueba real mantiene
+las medidas8s/five distinct, margen4dp/48/5s/no-posttap-swipe y todas las
+fases. Además evidencia local de un consumo de solicitud, frame real
+reanudado y una corrección positiva con requested/consumed coherentes
+con geometría ±2px (o ALREADY_VISIBLE sin scroll si cabe); ningún evento
+omitido/cancelado en esa corrección exitosa. No gate reducido ni nueva
+cuenta persistente. Aún pendiente compilación y ejecución exactas.

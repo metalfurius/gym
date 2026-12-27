@@ -44,6 +44,22 @@ class RestViewportAnchorTest {
         assertNull(restAnchorScroll(before,after,100,4))
         assertNull(restAnchorScroll(before,after,128,0))
     }
+    @Test fun `one request waits for its actual pin and rejects stale invalidated or replaced measurement`() {
+        val generation="new"
+        val old=RestAnchorPinMeasurement("old",128)
+        val measured=RestAnchorPinMeasurement(generation,128)
+        assertEquals(RestAnchorPinReadiness.WAITING,restAnchorPinReadiness(generation,true,true,null))
+        assertEquals(RestAnchorPinReadiness.WAITING,restAnchorPinReadiness(generation,true,true,old))
+        assertEquals(RestAnchorPinReadiness.WAITING,restAnchorPinReadiness(generation,true,true,RestAnchorPinMeasurement(generation,0)))
+        assertEquals(RestAnchorPinReadiness.READY,restAnchorPinReadiness(generation,true,true,measured))
+        assertEquals(RestAnchorPinReadiness.INVALIDATED,restAnchorPinReadiness(generation,false,true,measured))
+        assertEquals(RestAnchorPinReadiness.INVALIDATED,restAnchorPinReadiness(generation,true,false,measured))
+        assertTrue(sameRestAnchorPin(measured,measured))
+        assertFalse(sameRestAnchorPin(measured,old))
+        assertFalse(sameRestAnchorPin(measured,RestAnchorPinMeasurement(generation,128)))
+        assertFalse(sameRestAnchorPin(measured,RestAnchorPinMeasurement(generation,129)))
+        assertFalse(sameRestAnchorPin(measured,null))
+    }
     @Test fun `only successful explicit first start arms the exact fresh scoped rest`() {
         val target=RestTarget("owner",4,"capture",0,1)
         val action=RestAction(target,null,RestOperation.START)

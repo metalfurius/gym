@@ -53,6 +53,8 @@ import android.os.IBinder
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.serialization.json.*
 import java.time.Instant
 import kotlin.math.ceil
@@ -133,8 +135,8 @@ private fun loads(l:(String,String)->String)=listOf("external" to l("Carga exter
 
 private class RestAnchorPosition { var coordinates:LayoutCoordinates?=null }
 private class PendingRestAnchor {
-    var armed:ArmedRestAnchor?=null
-    var windowEpoch:Any=Any()
+    var armed:ArmedRestAnchor? by mutableStateOf<ArmedRestAnchor?>(null,referentialEqualityPolicy())
+    var windowEpoch:Any by mutableStateOf(Any(),referentialEqualityPolicy())
     var focusTree:ViewTreeObserver?=null
     fun invalidate(){armed=null;windowEpoch=Any()}
 }
@@ -169,7 +171,7 @@ private fun unclippedRestBounds(position:RestAnchorPosition,reject:(AnchorReason
     val listPosition=remember(owner,generation,capture){RestAnchorPosition()}
     val pendingAnchor=remember(owner,generation,capture){PendingRestAnchor()}
     var armedGeneration by remember(owner,generation,capture){mutableStateOf<String?>(null)}
-    var pinnedHeight by remember(owner,generation,capture){mutableIntStateOf(0)}
+    var measuredPin by remember(owner,generation,capture){mutableStateOf<RestAnchorPinMeasurement?>(null,referentialEqualityPolicy())}
     val anchorMargin=with(LocalDensity.current){kotlin.math.ceil(4.dp.toPx()).toInt()}
     val minimumTarget=with(LocalDensity.current){48.dp.toPx()}
     // A generic optional observation seam. Ordinary/release Application has
@@ -179,12 +181,14 @@ private fun unclippedRestBounds(position:RestAnchorPosition,reject:(AnchorReason
         frame:RestAnchorFrame?=null,previous:RestAnchorFrame?=null,window:RestAnchorWindow?=null,
         viewportWidth:Int?=null,viewportHeight:Int?=null,sameView:Boolean?=null,sameToken:Boolean?=null,sameEpoch:Boolean?=null,
         accepted:Boolean?=null,newGeneration:Boolean?=null,pin:Int?=null,margin:Int?=null,minimum:Float?=null,
-        requested:Float?=null,consumed:Float?=null,partialFrame:RestAnchorTraceFrame?=null) {
+        requested:Float?=null,consumed:Float?=null,partialFrame:RestAnchorTraceFrame?=null,
+        samePinGeneration:Boolean?=null,sameEffectGeneration:Boolean?=null) {
         anchorTraceSink?.let{sink->runCatching{
             sink.recordRestAnchorTrace(RestAnchorTraceEvent(point,reason,part,knownList?.traceRect(),frame?.traceFrame()?:partialFrame,
                 previous?.traceFrame(),window?.let{RestAnchorTraceWindow(it.x,it.y,it.width,it.height,it.orientation,it.density,it.fontScale,
                     it.systemAndCutout.left,it.systemAndCutout.top,it.systemAndCutout.right,it.systemAndCutout.bottom)},
-                viewportWidth,viewportHeight,sameView,sameToken,sameEpoch,accepted,newGeneration,pin,margin,minimum,requested,consumed))
+                viewportWidth,viewportHeight,sameView,sameToken,sameEpoch,accepted,newGeneration,pin,margin,minimum,requested,consumed,
+                samePinGeneration,sameEffectGeneration))
         }}
     }
     // A lost focus/pause invalidates even an already consumed in-flight
@@ -305,13 +309,32 @@ private fun unclippedRestBounds(position:RestAnchorPosition,reject:(AnchorReason
         trace(AnchorPoint.ADMIT,if(accepted)AnchorReason.OK else AnchorReason.ACTION_REJECTED,accepted=accepted,newGeneration=generation!=null)
         if(valid!=null && generation!=null && scopeCurrent(action.target,AnchorPoint.ARM_SCOPE)) {
             pendingAnchor.armed=ArmedRestAnchor(valid,generation)
-            pinnedHeight=0;armedGeneration=generation
+            measuredPin=null;armedGeneration=generation
             trace(AnchorPoint.ARM,AnchorReason.ARMED,frame=valid.frame,newGeneration=true)
         }else trace(AnchorPoint.ARM,when {valid==null->AnchorReason.NO_CANDIDATE;generation==null->AnchorReason.NEW_GENERATION_MISSING;else->AnchorReason.AUTH_SCOPE})
         return accepted
     }
-    LaunchedEffect(armedGeneration,active?.generation,pinnedHeight) {
-        val armed=pendingAnchor.armed?:run{trace(AnchorPoint.EFFECT,AnchorReason.NO_ARM,pin=pinnedHeight);return@LaunchedEffect}
+    // The request identity is immutable for this composition. A real size
+    // callback can publish a height before the next recomposition: using that
+    // mutable height as a LaunchedEffect key cancelled the already-consumed
+    // request at its frame wait. Keep the one coroutine tied to the request,
+    // not to the size update or a clock tick.
+    val effectGeneration=armedGeneration
+    val effectActiveGeneration=active?.generation
+    LaunchedEffect(effectGeneration,effectActiveGeneration,pendingAnchor) {
+        val armed=pendingAnchor.armed?:run{trace(AnchorPoint.EFFECT,AnchorReason.NO_ARM,pin=measuredPin?.height);return@LaunchedEffect}
+        if(effectGeneration!=armed.restGeneration){
+            trace(AnchorPoint.EFFECT,AnchorReason.STALE_EFFECT_KEY,sameEffectGeneration=false)
+            return@LaunchedEffect // an old scheduled effect must not consume/clear a newer arm
+        }
+        fun clearOwnArm(){if(pendingAnchor.armed===armed)pendingAnchor.armed=null}
+        if(effectActiveGeneration!=armed.restGeneration){
+            trace(AnchorPoint.EFFECT,AnchorReason.ACTIVE_GENERATION_CHANGED,sameEffectGeneration=true)
+            // A stale composition may still describe the previous state.
+            // Let its correct key run; do not clear the current accepted arm.
+            if(vm.state.rest?.generation!=armed.restGeneration)clearOwnArm()
+            return@LaunchedEffect
+        }
         val target=armed.candidate.target
         fun exactScope(point:AnchorPoint):Boolean {
             fun no(reason:AnchorReason):Boolean{trace(point,reason);return false}
@@ -326,40 +349,79 @@ private fun unclippedRestBounds(position:RestAnchorPosition,reject:(AnchorReason
             if(vm.app.timer.sample(current).expired)return no(AnchorReason.REST_EXPIRED)
             trace(point,AnchorReason.OK);return true
         }
-        if(active?.generation!=armed.restGeneration){
-            trace(AnchorPoint.EFFECT,AnchorReason.ACTIVE_GENERATION_CHANGED);pendingAnchor.armed=null;return@LaunchedEffect
+        fun measurementState():Pair<RestAnchorPinReadiness,RestAnchorPinMeasurement?> {
+            val measurement=measuredPin
+            return restAnchorPinReadiness(armed.restGeneration,pendingAnchor.armed===armed,
+                pendingAnchor.windowEpoch===armed.candidate.window.epoch,measurement) to measurement
         }
-        if(!exactScope(AnchorPoint.EFFECT_SCOPE)){pendingAnchor.armed=null;return@LaunchedEffect}
-        if(pinnedHeight<=0){trace(AnchorPoint.EFFECT,AnchorReason.PIN_NOT_MEASURED,pin=pinnedHeight);return@LaunchedEffect}
-        // Consume once before any suspension or movement. If the frame/layout
-        // changes, user input wins, or the row detaches, simply skip; no retry
-        // is armed by a tick, restore, pause, restart or window recreation.
-        pendingAnchor.armed=null
-        trace(AnchorPoint.EFFECT,AnchorReason.CONSUMED_HINT,pin=pinnedHeight)
-        try{withFrameNanos{}}catch(e:CancellationException){trace(AnchorPoint.AFTER_FRAME,AnchorReason.FRAME_CANCELLED);throw e}
-        trace(AnchorPoint.AFTER_FRAME,AnchorReason.FRAME_RESUMED)
-        if(!exactScope(AnchorPoint.AFTER_FRAME_SCOPE))return@LaunchedEffect
-        if(listState.isScrollInProgress){trace(AnchorPoint.AFTER_FRAME,AnchorReason.LIST_SCROLLING);return@LaunchedEffect}
-        if(!sameAnchorWindow(armed.candidate.window,AnchorPoint.AFTER_FRAME_WINDOW))return@LaunchedEffect
-        val after=anchorFrame(armed.candidate.row,AnchorPoint.AFTER_FRAME)?:return@LaunchedEffect
-        val reject:((AnchorReason)->Unit)?=if(anchorTraceSink!=null) {
-            {reason:AnchorReason->
-                trace(AnchorPoint.CORRECTION,reason,frame=after,previous=armed.candidate.frame,pin=pinnedHeight,margin=anchorMargin)
+        try {
+            if(!exactScope(AnchorPoint.EFFECT_SCOPE))return@LaunchedEffect
+            val initial=measurementState()
+            val waited=initial.first==RestAnchorPinReadiness.WAITING
+            val ready=if(waited){
+                trace(AnchorPoint.EFFECT,AnchorReason.PIN_WAIT_STARTED,pin=initial.second?.height,
+                    samePinGeneration=initial.second?.generation==armed.restGeneration)
+                // Only a visual readiness bound: no reset of the clock or
+                // altered timer deadline. Epoch/pending are observable, so
+                // focus/lifecycle/owner invalidation ends this wait early.
+                val observed=try {
+                    withTimeoutOrNull(1000L){snapshotFlow{measurementState()}.first{it.first!=RestAnchorPinReadiness.WAITING}}
+                }catch(e:CancellationException){trace(AnchorPoint.EFFECT,AnchorReason.PIN_WAIT_CANCELLED);throw e}
+                if(observed==null){trace(AnchorPoint.EFFECT,AnchorReason.PIN_WAIT_TIMED_OUT);return@LaunchedEffect}
+                observed
+            }else initial
+            if(ready.first!=RestAnchorPinReadiness.READY){
+                trace(AnchorPoint.EFFECT,AnchorReason.PIN_INVALIDATED);return@LaunchedEffect
             }
-        }else null
-        val correction=restAnchorScroll(armed.candidate.frame,after,pinnedHeight,anchorMargin,reject)?:return@LaunchedEffect
-        trace(AnchorPoint.CORRECTION,AnchorReason.OK,frame=after,previous=armed.candidate.frame,pin=pinnedHeight,margin=anchorMargin,requested=correction)
-        try{
-            listState.scroll(MutatePriority.Default){
-                if(exactScope(AnchorPoint.SCROLL_SCOPE) && sameAnchorWindow(armed.candidate.window,AnchorPoint.SCROLL_WINDOW)){
-                    val currentFrame=anchorFrame(armed.candidate.row,AnchorPoint.SCROLL_FRAME)
-                    if(currentFrame==after){
-                        val consumed=scrollBy(correction)
-                        trace(AnchorPoint.SCROLL,AnchorReason.SCROLL_CONSUMED,requested=correction,consumed=consumed)
-                    }else trace(AnchorPoint.SCROLL,AnchorReason.FRAME_CHANGED,frame=currentFrame,previous=after)
+            val measurement=ready.second?:run{trace(AnchorPoint.EFFECT,AnchorReason.PIN_INVALIDATED);return@LaunchedEffect}
+            if(waited && !exactScope(AnchorPoint.EFFECT_SCOPE))return@LaunchedEffect
+            if(listState.isScrollInProgress){trace(AnchorPoint.EFFECT,AnchorReason.LIST_SCROLLING);return@LaunchedEffect}
+            if(!sameAnchorWindow(armed.candidate.window,AnchorPoint.EFFECT_WINDOW))return@LaunchedEffect
+            if(pendingAnchor.armed!==armed){trace(AnchorPoint.EFFECT,AnchorReason.ARM_REPLACED);return@LaunchedEffect}
+            if(!sameRestAnchorPin(measurement,measuredPin)){
+                trace(AnchorPoint.EFFECT,AnchorReason.PIN_MEASUREMENT_CHANGED,pin=measurement.height);return@LaunchedEffect
+            }
+            // Consume only the exact request, once, before waiting for a
+            // committed/coherent frame. Height is no longer an effect key;
+            // a later measurement invalidates motion explicitly instead.
+            pendingAnchor.armed=null
+            trace(AnchorPoint.EFFECT,AnchorReason.CONSUMED_HINT,pin=measurement.height,samePinGeneration=true,sameEffectGeneration=true)
+            try{withFrameNanos{}}catch(e:CancellationException){trace(AnchorPoint.AFTER_FRAME,AnchorReason.FRAME_CANCELLED);throw e}
+            trace(AnchorPoint.AFTER_FRAME,AnchorReason.FRAME_RESUMED)
+            if(!exactScope(AnchorPoint.AFTER_FRAME_SCOPE))return@LaunchedEffect
+            if(listState.isScrollInProgress){trace(AnchorPoint.AFTER_FRAME,AnchorReason.LIST_SCROLLING);return@LaunchedEffect}
+            if(!sameAnchorWindow(armed.candidate.window,AnchorPoint.AFTER_FRAME_WINDOW))return@LaunchedEffect
+            if(!sameRestAnchorPin(measurement,measuredPin)){
+                trace(AnchorPoint.AFTER_FRAME,AnchorReason.PIN_MEASUREMENT_CHANGED,pin=measurement.height);return@LaunchedEffect
+            }
+            val after=anchorFrame(armed.candidate.row,AnchorPoint.AFTER_FRAME)?:return@LaunchedEffect
+            val reject:((AnchorReason)->Unit)?=if(anchorTraceSink!=null) {
+                {reason:AnchorReason->
+                    trace(AnchorPoint.CORRECTION,reason,frame=after,previous=armed.candidate.frame,pin=measurement.height,margin=anchorMargin)
                 }
-            }
-        }catch(e:CancellationException){trace(AnchorPoint.SCROLL,AnchorReason.SCROLL_CANCELLED,requested=correction);throw e}
+            }else null
+            val correction=restAnchorScroll(armed.candidate.frame,after,measurement.height,anchorMargin,reject)?:return@LaunchedEffect
+            trace(AnchorPoint.CORRECTION,AnchorReason.OK,frame=after,previous=armed.candidate.frame,pin=measurement.height,margin=anchorMargin,requested=correction)
+            try{
+                listState.scroll(MutatePriority.Default){
+                    if(exactScope(AnchorPoint.SCROLL_SCOPE) && sameAnchorWindow(armed.candidate.window,AnchorPoint.SCROLL_WINDOW)){
+                        if(!sameRestAnchorPin(measurement,measuredPin)){
+                            trace(AnchorPoint.SCROLL,AnchorReason.PIN_MEASUREMENT_CHANGED,pin=measurement.height)
+                            return@scroll
+                        }
+                        val currentFrame=anchorFrame(armed.candidate.row,AnchorPoint.SCROLL_FRAME)
+                        if(currentFrame==after){
+                            val consumed=scrollBy(correction)
+                            trace(AnchorPoint.SCROLL,AnchorReason.SCROLL_CONSUMED,requested=correction,consumed=consumed)
+                        }else trace(AnchorPoint.SCROLL,AnchorReason.FRAME_CHANGED,frame=currentFrame,previous=after)
+                    }
+                }
+            }catch(e:CancellationException){trace(AnchorPoint.SCROLL,AnchorReason.SCROLL_CANCELLED,requested=correction);throw e}
+        }finally{
+            // Cancellation/timeout before consumption invalidates only this
+            // still-pending object; never tear down a newer accepted request.
+            clearOwnArm()
+        }
     }
     LaunchedEffect(active,lifecycle) {
         if(active!=null)lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED){
@@ -371,7 +433,10 @@ private fun unclippedRestBounds(position:RestAnchorPosition,reject:(AnchorReason
     }
     val activeTarget=active?.let{target(it.exercise,it.set)}
     Column(Modifier.fillMaxSize()) {
-        if(active!=null && activeTarget!=null)Box(Modifier.fillMaxWidth().onSizeChanged{pinnedHeight=it.height;trace(AnchorPoint.PIN_HEIGHT,AnchorReason.PIN_MEASURED,pin=it.height)}) {
+        if(active!=null && activeTarget!=null)Box(Modifier.fillMaxWidth().onSizeChanged{
+            measuredPin=RestAnchorPinMeasurement(active.generation,it.height)
+            trace(AnchorPoint.PIN_HEIGHT,AnchorReason.PIN_MEASURED,pin=it.height)
+        }) {
             RestBanner(vm,active,reading,activeTarget,enabled=!s.busy,
                 onAdjust={prompt=RestPrompt(RestAction(activeTarget,active.fence(),RestOperation.RESTART),active.duration,false)},
                 onDefault={prompt=RestPrompt(null,s.restDefaultDuration,false)})

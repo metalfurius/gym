@@ -202,3 +202,12 @@ persiste, ni se arma por restauración o ticks. Después de la geometría se
 mantienen las mismas muestras reales, pausa/expiración/series/guardado,
 lectura posterior y limpieza del fixture. El ajuste visual no es prueba
 de sincronización ni aceptación Pixel.
+
+El anclaje no depende como clave de recomposición de una altura mutable:
+la solicitud de generación exacta espera su propia medición real y no
+sobrevive invalidación/cambio de instancia. La regresión local exige
+traza no omitida de consumo único, frame reanudado y movimiento real
+mínimo medido (o ningún movimiento si ya cabe), además de la misma
+geometría sin arrastre posterior a la pulsación. El test puro distingue
+medición ausente/obsoleta, positiva exacta, invalidación y nuevo callback
+del mismo tamaño; no sustituye el recorrido real.

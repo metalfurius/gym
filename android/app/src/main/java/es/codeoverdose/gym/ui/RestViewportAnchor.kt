@@ -16,6 +16,19 @@ internal data class RestAnchorRect(val left:Float,val top:Float,val right:Float,
     fun inside(other:RestAnchorRect)=valid() && other.valid() && left>=other.left && right<=other.right && top>=other.top && bottom<=other.bottom
 }
 internal data class RestAnchorFrame(val row:RestAnchorRect,val list:RestAnchorRect,val index:Int,val offset:Int)
+/** A fresh actual size callback, tagged by its rendered rest generation.
+ * Instance identity deliberately distinguishes a resize back to the same size. */
+internal class RestAnchorPinMeasurement(val generation:String,val height:Int)
+internal enum class RestAnchorPinReadiness { WAITING,READY,INVALIDATED }
+internal fun restAnchorPinReadiness(expectedGeneration:String,samePending:Boolean,sameEpoch:Boolean,
+    measured:RestAnchorPinMeasurement?):RestAnchorPinReadiness = when {
+    !samePending || !sameEpoch->RestAnchorPinReadiness.INVALIDATED
+    measured==null || measured.generation!=expectedGeneration || measured.height<=0->RestAnchorPinReadiness.WAITING
+    else->RestAnchorPinReadiness.READY
+}
+internal fun sameRestAnchorPin(expected:RestAnchorPinMeasurement,published:RestAnchorPinMeasurement?)=
+    expected===published && expected.height>0
+
 internal fun sameRestAnchorTarget(target:RestTarget,rest:RestState?,owner:String?,ownerGeneration:Long?,capture:String?):Boolean =
     rest!=null && owner==target.owner && ownerGeneration==target.ownerGeneration && capture==target.capture &&
         rest.owner==target.owner && rest.capture==target.capture && rest.exercise==target.exercise && rest.set==target.set

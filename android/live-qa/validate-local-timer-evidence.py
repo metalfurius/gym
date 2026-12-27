@@ -5,6 +5,35 @@ import sys
 import json
 from pathlib import Path
 
+def verify_actual_anchor_trace(report,anchor):
+    # In the local-only actual-window venue the formerly lost coroutine must
+    # resume its frame and either consume the proven minimal positive scroll
+    # once or explicitly do no movement if the real row already fits.
+    trace=report['restAnchorTrace']
+    events=trace['events']
+    assert trace['omitted']==0 and trace['count']==len(events) and 0<len(events)<=32
+    consumes=[i for i,x in enumerate(events) if x['point']=='EFFECT' and x['reason']=='CONSUMED_HINT']
+    assert len(consumes)==1
+    consume=events[consumes[0]]
+    assert consume['samePinGeneration'] is True and consume['sameEffectGeneration'] is True and consume['pinHeight']>0
+    segment=events[consumes[0]+1:]
+    resumed=[i for i,x in enumerate(segment) if x['point']=='AFTER_FRAME' and x['reason']=='FRAME_RESUMED']
+    assert len(resumed)==1
+    assert not any(x['reason'] in ('FRAME_CANCELLED','SCROLL_CANCELLED','PIN_MEASUREMENT_CHANGED') for x in segment)
+    after_frame=segment[resumed[0]+1:]
+    corrections=[x for x in after_frame if x['point']=='CORRECTION']
+    scrolls=[x for x in after_frame if x['point']=='SCROLL' and x['reason']=='SCROLL_CONSUMED']
+    assert len(corrections)==1
+    if anchor['minimalCorrectionPx']>0:
+        assert corrections[0]['reason']=='OK' and len(scrolls)==1
+        requested=corrections[0]['requestedPx'];consumed=scrolls[0]['consumedPx']
+        assert requested>0 and consumed>0
+        assert abs(requested-anchor['minimalCorrectionPx'])<=2
+        assert abs(scrolls[0]['requestedPx']-requested)<=2
+        assert abs(consumed-anchor['observedCorrectionPx'])<=2
+    else:
+        assert corrections[0]['reason']=='ALREADY_VISIBLE' and not scrolls
+
 mode=sys.argv.pop(1)
 if mode=='layout':
     import json,pathlib,sys
@@ -30,6 +59,7 @@ elif mode=='normal':
         assert a['noPostStartTestSwipe'] is True
         anchor=a['anchorAfterStart'];assert all(anchor[k] is True for k in ['sameOwnedGeneration','sameListGeometry','actualFullRow','minimalShiftMatches','withoutTestSwipe'])
         assert 0<=anchor['elapsedMs']<=5000 and abs(anchor['observedCorrectionPx']-anchor['minimalCorrectionPx'])<=2
+        verify_actual_anchor_trace(a,anchor)
         assert len(a['directStartPins'])==1
         pin=a['directStartPins'][0]
         assert pin['set']==1 and pin['duration']==12 and pin['sameGeneration'] is True and 0<=pin['afterRawVmToPinMs']<=1000
@@ -60,6 +90,7 @@ elif mode=='compact':
     assert a['noPostStartTestSwipe'] is True
     anchor=a['anchorAfterStart'];assert all(anchor[k] is True for k in ['sameOwnedGeneration','sameListGeometry','actualFullRow','minimalShiftMatches','withoutTestSwipe'])
     assert anchor['minimalCorrectionPx']>0 and 0<=anchor['elapsedMs']<=5000 and abs(anchor['observedCorrectionPx']-anchor['minimalCorrectionPx'])<=2
+    verify_actual_anchor_trace(a,anchor)
     assert [x['set'] for x in a['directStartPins']]==[1,2,3]
     assert [x['duration'] for x in a['directStartPins']]==[12,12,10]
     for pin in a['directStartPins']:

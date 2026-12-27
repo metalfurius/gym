@@ -171,7 +171,8 @@ class NativeRealTimerJourneyTest {
                     "sameView" to bool(event.sameView),"sameToken" to bool(event.sameToken),"sameEpoch" to bool(event.sameEpoch),
                     "accepted" to bool(event.accepted),"newGeneration" to bool(event.newGeneration),
                     "pinHeight" to num(event.pinHeight),"marginPx" to num(event.marginPx),"minimumTargetPx" to num(event.minimumTargetPx),
-                    "requestedPx" to num(event.requestedPx),"consumedPx" to num(event.consumedPx))
+                    "requestedPx" to num(event.requestedPx),"consumedPx" to num(event.consumedPx),
+                    "samePinGeneration" to bool(event.samePinGeneration),"sameEffectGeneration" to bool(event.sameEffectGeneration))
             }))
     }
 
