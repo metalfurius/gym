@@ -170,3 +170,19 @@ valid start replacing a dangling foreign/capture without measuring it. The exist
 alarm checks are still required. API 36 synthetic evidence does not substitute
 for physical Pixel normal training, longer lock/Doze, permissions or personal
 signed update verification.
+
+### Diagnóstico Android del cronómetro en servicios locales
+
+La variante opt-in `timerLocalQa` del paquete independiente `.timerqa`
+permite iterar el flujo con los emuladores oficiales demo Auth y Firestore,
+reglas intactas, usuario realmente emitido por Auth local y reloj Android real.
+No toca los endpoints ni los datos de cuentas de producción. Sus tres pruebas
+visuales y temporales (layout compacto, ventana normal y compacta), guardas de
+URI y transporte local, guardado/lectura/borrado de la sesión adicional y
+restauración no sustituyen las fases release históricas/servicio real. El
+transporte local rechaza conexiones cuando Android no tiene activeNetwork;
+no se presenta como demostración física de radio. Los APK ordinarios carecen
+de clases/configuración/rutas locales. El gate release real íntegro, ambas
+revisiones independientes, CI ordinario y verificación de dispositivo final
+siguen siendo requisitos. Véase `android/VALIDATION.md` para evidencia exacta
+por etapa y límites (no se trata de una APK de entrega).

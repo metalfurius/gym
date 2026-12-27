@@ -7,7 +7,7 @@ import sys
 from pathlib import Path
 
 PHASES = frozenset({
-    "prepareBaseline", "verifyCompactChrome", "verifyCompactHomeEntry",
+    "prepareLocalTimerFixture", "guardLocalTransport", "verifyLocalOfflineTransport", "prepareBaseline", "verifyCompactChrome", "verifyCompactHomeEntry",
     "verifyUpgradeAndSync", "verifyTimerMultiSet", "verifyTimerRealClock", "verifyTimerNormalProbe", "verifyTimerSessionCleanup",
     "verifyNormalEnglishCrono", "verifyWebEditAndCleanup",
 })
@@ -23,6 +23,7 @@ ERRORS = (
 )
 LINK_ERRORS = frozenset(ERRORS[1:8])
 SYMBOLS = (
+    "es.codeoverdose.gym.LocalTimerFixtureTest", "es.codeoverdose.gym.LocalTimerApplication",
     "es.codeoverdose.gym.NativeBaselineJourneyTest",
     "es.codeoverdose.gym.NativeLiveJourneyTest",
     "es.codeoverdose.gym.NativeRealTimerJourneyTest",
@@ -33,7 +34,7 @@ SYMBOLS = (
     "es.codeoverdose.gym.timer.RestTimer", "androidx.test.runner.AndroidJUnitRunner",
 )
 METHODS = frozenset({
-    "prepareBaseline", "consentAndLanguage", "consent", "verifyTimerRealClock", "verifyTimerNormalProbe", "verifyRealClock", "installedVersionCode", "getApp",
+    "prepareLocalTimerFixture", "guardLocalTransport", "verifyLocalOfflineTransport", "prepareBaseline", "consentAndLanguage", "consent", "verifyTimerRealClock", "verifyTimerNormalProbe", "verifyRealClock", "installedVersionCode", "getApp",
     "getFixtureFile", "model", "language", "onCreate", "onStart", "onResume",
     "invoke", "invokeSuspend", "<init>", "<clinit>", "run",
 })

@@ -33,6 +33,7 @@ import java.util.UUID
 @RunWith(AndroidJUnit4::class)
 class NativeLiveJourneyTest {
     @get:Rule val compose=createAndroidComposeRule<MainActivity>()
+    @get:Rule val currentCase=org.junit.rules.TestName()
     private val instrumentation get()=InstrumentationRegistry.getInstrumentation()
     private val app get()=instrumentation.targetContext.applicationContext as GymApplication
     private val device get()=UiDevice.getInstance(instrumentation)
@@ -244,8 +245,8 @@ class NativeLiveJourneyTest {
         visualRemaining(deadline)
     }
     @Before fun consentAndLanguage(){
-        check(InstrumentationRegistry.getArguments().getString("gymLiveQa")=="isolated-gymm-178fb")
-        check(BuildConfig.FIREBASE_PROJECT=="gymm-178fb")
+        val local=checkNativeTimerQaVenue(app)
+        if(local)check(currentCase.methodName in setOf("verifyTimerMultiSet","verifyTimerSessionCleanup"))
         compose.runOnIdle{model().language("es")}
     }
     @Test fun verifyCompactChrome()=verifyChrome(compact=true)
@@ -745,7 +746,7 @@ class NativeLiveJourneyTest {
         // Waking the display leaves Launcher foreground after pressHome. Use
         // the app's registered launcher entry, not a synthetic lifecycle setter.
         // No capture extras or task-clearing flags are injected.
-        val launcherResult=shell("am start -W -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -n es.codeoverdose.gym/.MainActivity")
+        val launcherResult=shell("am start -W -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -n ${app.packageName}/es.codeoverdose.gym.MainActivity")
         try {
             check(launcherResult.contains("Status: ok") && !launcherResult.contains("Error",ignoreCase=true)) { "Launcher entry failed: $launcherResult" }
             waitFor(15000){device.currentPackageName==app.packageName}

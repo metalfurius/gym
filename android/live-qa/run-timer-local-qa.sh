@@ -1,0 +1,235 @@
+#!/usr/bin/env bash
+# ONLY the separate local QA APK. Never launch the live real-service journey.
+set -euo pipefail
+umask 077
+: "${ANDROID_HOME:?}" "${RUNNER_TEMP:?}" "${GYM_LOCAL_TIMER_EVIDENCE:?}"
+[[ ${FIRESTORE_EMULATOR_HOST:-} == 127.0.0.1:8189 && ${FIREBASE_AUTH_EMULATOR_HOST:-} == 127.0.0.1:9099 && ${GCLOUD_PROJECT:-} == demo-gym-sync ]]
+private="$RUNNER_TEMP/gym-local-timer-private"
+evidence="$GYM_LOCAL_TIMER_EVIDENCE"
+mkdir -p "$private" "$evidence"
+pkg=es.codeoverdose.gym.timerqa
+instrumentation="$pkg.test/androidx.test.runner.AndroidJUnitRunner"
+base=android/app/build/outputs/apk
+local_apk="$base/timerLocalQa/app-timerLocalQa.apk"
+test_apk="$base/androidTest/timerLocalQa/app-timerLocalQa-androidTest.apk"
+aapt="$ANDROID_HOME/build-tools/35.0.0/aapt"
+apksigner="$ANDROID_HOME/build-tools/35.0.0/apksigner"
+# Fail before ANY Android mutation unless exactly one actual emulator is
+# present. Pin every subsequent adb invocation and Python child to it.
+device_list=$(adb devices)
+serial=$(python3 - "$device_list" <<'PYDEVICE'
+import re,sys
+lines=[line.strip() for line in sys.argv[1].splitlines() if line.strip()]
+assert len(lines)==2 and lines[0]=='List of devices attached'
+match=re.fullmatch(r'(emulator-[0-9]+)\s+device',lines[1]);assert match is not None
+print(match.group(1))
+PYDEVICE
+)
+export ANDROID_SERIAL="$serial"
+[ "$(adb get-serialno)" = "$serial" ]
+[ "$(adb shell getprop ro.kernel.qemu | tr -d '\r')" = 1 ]
+[ "$(adb shell getprop ro.build.version.sdk | tr -d '\r')" = 36 ]
+python3 android/live-qa/check-local-variant-artifacts.py --self-test
+python3 android/live-qa/check-local-variant-artifacts.py "$aapt" "$apksigner" "$base/debug/app-debug.apk" "$base/release/app-release-unsigned.apk" "$local_apk" "$test_apk" "$evidence/variant-isolation.json"
+# Exact successful device lookup: an adb or package-manager error must not
+# be mistaken for absence. Report only this filtered synthetic package check.
+package_list=$(adb shell pm list packages "$pkg" | tr -d '\r')
+if grep -Fxq "package:$pkg" <<< "$package_list" || grep -Fxq "package:$pkg.test" <<< "$package_list"; then
+    echo 'Local QA package must not already exist on the disposable emulator.' >&2; exit 1
+fi
+original_size_state=$(adb shell wm size | tr -d '\r')
+original_density_state=$(adb shell wm density | tr -d '\r')
+original_font=$(adb shell settings get system font_scale | tr -d '\r')
+original_size_override=$(printf '%s\n' "$original_size_state" | sed -n 's/^Override size: //p')
+original_density_override=$(printf '%s\n' "$original_density_state" | sed -n 's/^Override density: //p')
+original_airplane=$(adb shell settings get global airplane_mode_on | tr -d '\r')
+[[ "$original_airplane" == 0 ]]
+adb shell cmd wifi status | grep -qi 'enabled'
+installed_app=0 installed_test=0 reversed_auth=0 reversed_firestore=0
+restore_display() {
+    local failed=0
+    if [ -n "$original_size_override" ]; then adb shell wm size "$original_size_override" >/dev/null || failed=1
+    else adb shell wm size reset >/dev/null || failed=1; fi
+    if [ -n "$original_density_override" ]; then adb shell wm density "$original_density_override" >/dev/null || failed=1
+    else adb shell wm density reset >/dev/null || failed=1; fi
+    if [ "$original_font" = null ]; then adb shell settings delete system font_scale >/dev/null || failed=1
+    else adb shell settings put system font_scale "$original_font" >/dev/null || failed=1; fi
+    [ "$(adb shell wm size | tr -d '\r')" = "$original_size_state" ] || failed=1
+    [ "$(adb shell wm density | tr -d '\r')" = "$original_density_state" ] || failed=1
+    [ "$(adb shell settings get system font_scale | tr -d '\r')" = "$original_font" ] || failed=1
+    return "$failed"
+}
+finish() {
+    local primary=$? failed=0 display=0 network=0 reverse=0 apps=0
+    trap - EXIT
+    restore_display || { failed=1; display=1; }
+    adb shell cmd connectivity airplane-mode disable >/dev/null || network=1
+    adb shell svc wifi enable >/dev/null || network=1
+    [ "$(adb shell settings get global airplane_mode_on | tr -d '\r')" = 0 ] || network=1
+    adb shell cmd wifi status | grep -qi 'enabled' || network=1
+    if [ "$reversed_auth" = 1 ]; then adb reverse --remove tcp:9099 >/dev/null || reverse=1; fi
+    if [ "$reversed_firestore" = 1 ]; then adb reverse --remove tcp:8189 >/dev/null || reverse=1; fi
+    if [ "$installed_test" = 1 ]; then adb uninstall "$pkg.test" >/dev/null || apps=1; fi
+    if [ "$installed_app" = 1 ]; then adb uninstall "$pkg" >/dev/null || apps=1; fi
+    [ "$(adb get-state)" = device ] || apps=1
+    local remaining_packages remaining_reverse
+    if remaining_packages=$(adb shell pm list packages "$pkg" | tr -d '\r'); then
+        if grep -Fxq "package:$pkg" <<< "$remaining_packages" || grep -Fxq "package:$pkg.test" <<< "$remaining_packages"; then apps=1; fi
+    else apps=1; fi
+    if remaining_reverse=$(adb reverse --list); then
+        if grep -Eq 'tcp:(9099|8189)( |$)' <<< "$remaining_reverse"; then reverse=1; fi
+    else reverse=1; fi
+    [ "$network" = 0 ] && [ "$reverse" = 0 ] && [ "$apps" = 0 ] || failed=1
+    python3 - "$evidence/local-device-teardown.json" "$primary" "$display" "$network" "$reverse" "$apps" <<'PY' || failed=1
+import json,sys
+json.dump({'primaryExit':int(sys.argv[2]),'displayRestored':sys.argv[3]=='0','networkSettingsRestored':sys.argv[4]=='0',
+    'onlyOwnReversePortsRemoved':sys.argv[5]=='0','onlyDisposableVariantUninstalled':sys.argv[6]=='0','localVenueOnly':True},open(sys.argv[1],'w'))
+PY
+    if [ "$primary" -ne 0 ]; then exit "$primary"; fi
+    exit "$failed"
+}
+trap finish EXIT
+# This runner is disposable; reverse only previously unused exact local ports.
+reverse_before=$(adb reverse --list)
+if grep -Eq 'tcp:(9099|8189)( |$)' <<< "$reverse_before"; then echo 'Local ports already in use.' >&2; exit 1; fi
+adb reverse --no-rebind tcp:9099 tcp:9099 >/dev/null; reversed_auth=1
+adb reverse --no-rebind tcp:8189 tcp:8189 >/dev/null; reversed_firestore=1
+reverse_after=$(adb reverse --list)
+grep -q 'tcp:9099 tcp:9099' <<< "$reverse_after"
+grep -q 'tcp:8189 tcp:8189' <<< "$reverse_after"
+node tests/firestore/timer-local-seed.mjs
+adb install "$local_apk" >/dev/null; installed_app=1
+adb install "$test_apk" >/dev/null; installed_test=1
+adb shell pm grant "$pkg" android.permission.POST_NOTIFICATIONS
+adb shell appops set "$pkg" SCHEDULE_EXACT_ALARM allow
+pull_file() {
+    local name="$1" destination="$2"
+    adb exec-out run-as "$pkg" cat "files/$name" > "$destination"
+    test -s "$destination"
+}
+pull_if_present() {
+    if adb shell run-as "$pkg" test -f "files/$1"; then pull_file "$1" "$2"; fi
+}
+phase() {
+    local method="$1" test_class="$2" raw="$private/$1.raw" status=0
+    adb shell am instrument -w -e gymLocalTimerQa demo-gym-sync-local-only -e class "es.codeoverdose.gym.$test_class#$method" "$instrumentation" > "$raw" 2>&1 || status=$?
+    # Never copy raw instrument text or the credential file into evidence,
+    # including when auth/signup/setup fails before a fixture is readable.
+    python3 android/live-qa/pre-fixture-diagnostic.py "$raw" "$evidence/$method-status.json" "$method" "$status" 0 0 -1 -1 -1
+    python3 - "$evidence/$method-status.json" "$raw" <<'PY'
+import json,sys
+from pathlib import Path
+p=Path(sys.argv[1]);a=json.loads(p.read_text());raw=Path(sys.argv[2]).read_text(errors='replace')
+a['stage']='local-instrumentation-result';a['oneTestPassed']='OK (1 test)' in raw and 'FAILURES!!!' not in raw and 'INSTRUMENTATION_FAILED' not in raw and a['instrumentExit']==0
+p.write_text(json.dumps(a,sort_keys=True,indent=2)+'\n')
+PY
+    case "$method" in
+        guardLocalTransport) pull_if_present local-timer-guard.json "$evidence/local-timer-guard.json" ;;
+        prepareLocalTimerFixture) pull_if_present local-timer-fixture.json "$evidence/local-timer-fixture.json" ;;
+        verifyLocalOfflineTransport) pull_if_present local-timer-offline-model.json "$evidence/local-timer-offline-model.json" ;;
+        verifyTimerMultiSet|verifyTimerRealClock|verifyTimerSessionCleanup)
+            for name in native-live-qa-timer-multi.json native-live-qa-timer-long.png native-live-qa-timer-running.png native-live-qa-timer-paused.png native-live-qa-timer-expired.png native-live-qa-timer-resumed.png native-live-qa-timer-cleanup.json native-live-qa-timer-layout-failure.json native-live-qa-timer-layout-failure.png native-live-qa-timer-real-failure.png; do
+                pull_if_present "$name" "$evidence/$name"
+            done ;;
+        verifyTimerNormalProbe)
+            for name in native-live-qa-timer-normal-probe.json native-live-qa-timer-normal-probe-running.png native-live-qa-timer-normal-probe-failure.png; do
+                pull_if_present "$name" "$evidence/$name"
+            done ;;
+        *) return 1 ;;
+    esac
+    python3 - "$evidence/$method-status.json" <<'PY'
+import json,sys
+assert json.load(open(sys.argv[1]))['oneTestPassed'] is True,'Local Android instrumentation phase failed; isolated evidence retained.'
+PY
+}
+phase guardLocalTransport LocalTimerFixtureTest
+phase prepareLocalTimerFixture LocalTimerFixtureTest
+phase verifyLocalOfflineTransport LocalTimerFixtureTest
+pull_file native-live-qa-fixture.json "$private/account.json"
+pull_file native-live-qa-expected.json "$private/original.json"
+python3 - "$evidence" "$private/account.json" "$private/original.json" <<'PY'
+import json,pathlib,re,sys,uuid
+try:
+    root=pathlib.Path(sys.argv[1]);a=json.load(open(sys.argv[2]));original=json.load(open(sys.argv[3]))
+    assert re.fullmatch(r'gym-android-pilot-[a-f0-9]{32}@example\.invalid',a['email']) and re.fullmatch(r'[A-Za-z0-9_-]{20,128}',a['uid'])
+    assert str(uuid.UUID(a['capture']))==a['capture'] and str(uuid.UUID(a['routine']))==a['routine'] and original['captureId']==a['capture']
+    for filename,keys in [('local-timer-guard.json',['strictLocalRoutes','wrongRoutesDeniedBeforeOpen','redirectsAndProxyDisabled','loopbackOnlyCleartext','defaultTransportDeniedBeforeOpen','localVenue']),
+        ('local-timer-fixture.json',['actualLocalAuth','demoTokenScope','originalSessionConfirmed','originalHashVerified','queueEmpty','localVenue']),
+        ('local-timer-offline-model.json',['actualAndroidNetworkAbsent','localAuthAndFirestoreDeniedBeforeConnection','realLocalServicesRestored','localTransportModelNotLiveRadioProof'])]:
+        report=json.loads((root/filename).read_text());assert all(report[k] is True for k in keys)
+except Exception:
+    raise SystemExit('Local fixture/guard evidence did not match its exact contract')
+PY
+original_id=$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["capture"])' "$private/account.json")
+NODE_USE_ENV_PROXY=0 NO_PROXY=127.0.0.1 node android/live-qa/timer-local-peer.mjs "$private/account.json" read "$original_id" > "$evidence/local-original-read.json"
+python3 - "$private/original.json" "$evidence/local-original-read.json" <<'PY'
+import json,sys
+a,b=[json.load(open(p)) for p in sys.argv[1:]]
+assert b['actualLocalAuth'] is True and a['fieldsHash']==b['fieldsHash']
+PY
+# Same existing strict layout preparation, same actual normal and compact
+# clock test methods. No baseline/historical or remote-service claim.
+adb shell wm density 160
+adb shell wm size 320x640
+adb shell settings put system font_scale 1.5
+phase verifyTimerMultiSet NativeLiveJourneyTest
+python3 android/live-qa/validate-local-timer-evidence.py layout "$evidence"
+restore_display
+adb shell am force-stop "$pkg"
+adb shell "if pidof $pkg >/dev/null; then exit 42; else code=\$?; test \"\$code\" -eq 1; fi"
+for name in native-live-qa-timer-normal-probe.json native-live-qa-timer-normal-probe-running.png native-live-qa-timer-normal-probe-failure.png; do
+    test ! -e "$evidence/$name"
+    adb shell run-as "$pkg" test ! -e "files/$name"
+done
+set +e
+( trap - EXIT; set -e; phase verifyTimerNormalProbe NativeRealTimerJourneyTest )
+normal_exit=$?
+set -e
+python3 android/live-qa/validate-local-timer-evidence.py normal "$evidence" "$normal_exit"
+adb shell wm density 160
+adb shell wm size 320x640
+adb shell settings put system font_scale 1.5
+adb shell am force-stop "$pkg"
+adb shell "if pidof $pkg >/dev/null; then exit 42; else code=\$?; test \"\$code\" -eq 1; fi"
+phase verifyTimerRealClock NativeRealTimerJourneyTest
+python3 android/live-qa/validate-local-timer-evidence.py compact "$evidence"
+restore_display
+pull_file native-live-qa-timer-expected.json "$private/timer-expected.json"
+added_id=$(python3 - "$private/account.json" "$private/timer-expected.json" "$private/original.json" <<'PY'
+import json,re,sys,uuid
+try:
+    fixture,added,original=[json.load(open(p)) for p in sys.argv[1:]]
+    value=added['captureId'];assert str(uuid.UUID(value))==value and value!=fixture['capture']
+    assert added['originalHash']==original['fieldsHash'] and re.fullmatch('[a-f0-9]{64}',added['fieldsHash'])
+except Exception:
+    raise SystemExit('Local added session identity did not match the prepared fixture')
+print(value)
+PY
+)
+NODE_USE_ENV_PROXY=0 NO_PROXY=127.0.0.1 node android/live-qa/timer-local-peer.mjs "$private/account.json" read "$added_id" > "$evidence/web-timer-read.json"
+python3 - "$private/timer-expected.json" "$evidence/web-timer-read.json" <<'PY'
+import json,sys
+a,b=[json.load(open(p)) for p in sys.argv[1:]]
+assert b['actualLocalAuth'] is True and a['fieldsHash']==b['fieldsHash']
+PY
+adb shell input keyevent KEYCODE_HOME
+python3 - "$pkg" "$evidence/timer-process-restart.json" <<'PY'
+import json,subprocess,sys,time
+pkg=sys.argv[1];assert pkg=='es.codeoverdose.gym.timerqa';deadline=time.monotonic()+45;attempts=0
+while time.monotonic()<deadline:
+    subprocess.run(['adb','shell','am','kill',pkg],check=True,capture_output=True);attempts+=1;time.sleep(.3)
+    if not subprocess.run(['adb','shell','pidof',pkg],capture_output=True,text=True).stdout.strip():
+        json.dump({'normalKillObservedProcessAbsent':True,'normalKillAttempts':attempts},open(sys.argv[2],'w'));break
+    time.sleep(.7)
+else:raise SystemExit('No normal local QA process death observed')
+PY
+phase verifyTimerSessionCleanup NativeLiveJourneyTest
+NODE_USE_ENV_PROXY=0 NO_PROXY=127.0.0.1 node android/live-qa/timer-local-peer.mjs "$private/account.json" absent "$added_id" > "$evidence/web-timer-absent.json"
+NODE_USE_ENV_PROXY=0 NO_PROXY=127.0.0.1 node android/live-qa/timer-local-peer.mjs "$private/account.json" read "$original_id" > "$evidence/local-original-after.json"
+python3 android/live-qa/validate-local-timer-evidence.py cleanup "$evidence"
+python3 - "$evidence" <<'PY'
+import json,pathlib,sys
+root=pathlib.Path(sys.argv[1]);assert json.loads((root/'local-original-after.json').read_text())==json.loads((root/'local-original-read.json').read_text())
+PY
+[ "$normal_exit" -eq 0 ] || { echo 'Normal local diagnostic failed; compact evidence is separate.' >&2; exit 1; }
+printf '%s\n' 'Local-only real Android normal and compact timer diagnostics passed (not live-service or shipped upgrade acceptance).'

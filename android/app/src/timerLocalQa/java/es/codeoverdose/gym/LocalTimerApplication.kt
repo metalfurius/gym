@@ -1,0 +1,102 @@
+package es.codeoverdose.gym
+
+import android.content.Context
+import android.net.ConnectivityManager
+import es.codeoverdose.gym.data.*
+import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonObject
+import java.net.HttpURLConnection
+import java.net.Proxy
+import java.net.URI
+import java.net.URLEncoder
+import java.util.concurrent.atomic.AtomicLong
+
+/** Only this separately installed, opt-in debug variant can use these routes.
+ * Both the effective project and API key are demo-only. No production mode,
+ * DNS address, redirects, proxy, alternate endpoint, or fallback exists. */
+internal object LocalTimerRoute {
+    const val project="demo-gym-sync"
+    const val key="gym-local-timer-qa"
+    const val firestore="http://127.0.0.1:8189/v1"
+    private const val auth="http://127.0.0.1:9099"
+    private const val root="/v1/projects/demo-gym-sync/databases/(default)/documents"
+    private val uid="[A-Za-z0-9_-]{20,128}"
+    private val id="[A-Za-z0-9_-]{1,128}"
+    private val collection="(?:routines/$id|sesiones_entrenamiento/$id|session_mutations/$id/receipts/(?:create|delete)|session_edits/$id|session_edit_heads/$id|app_data/(?:sync_protocol|session_revision|user_preferences(?:/weekly_operations/$id)?))"
+    fun authRoute(source:String,refresh:Boolean=false):String {
+        val uri=URI(source)
+        require(uri.scheme=="https" && uri.rawUserInfo==null && uri.rawFragment==null && uri.port==-1 && uri.rawQuery=="key=$key")
+        val prefix=if(refresh){
+            require(uri.rawAuthority=="securetoken.googleapis.com" && uri.rawPath=="/v1/token")
+            "securetoken.googleapis.com"
+        }else{
+            require(uri.rawAuthority=="identitytoolkit.googleapis.com" && uri.rawPath in listOf("/v1/accounts:signUp","/v1/accounts:signInWithPassword"))
+            "identitytoolkit.googleapis.com"
+        }
+        return "$auth/$prefix${uri.rawPath}?key=$key"
+    }
+    fun checked(method:String,value:String):URI {
+        val uri=URI(value)
+        require(uri.scheme=="http" && uri.host=="127.0.0.1" && uri.rawUserInfo==null && uri.rawFragment==null)
+        require(uri.rawAuthority=="127.0.0.1:${uri.port}" && uri.rawPath==uri.path)
+        when(uri.port){
+            9099->require(method=="POST" && uri.rawQuery=="key=$key" && uri.rawPath in listOf(
+                "/identitytoolkit.googleapis.com/v1/accounts:signUp","/identitytoolkit.googleapis.com/v1/accounts:signInWithPassword","/securetoken.googleapis.com/v1/token"))
+            8189->{
+                require(uri.rawQuery==null)
+                val suffix=uri.rawPath.removePrefix(root)
+                require(uri.rawPath.startsWith(root) && when(method){
+                    "GET"->suffix in listOf("/runtime_config/sync_protocol","/runtime_config/saved_edit_protocol") ||
+                        Regex("/users/$uid/$collection").matches(suffix)
+                    "POST"->suffix==":commit" || Regex("/users/$uid:runQuery").matches(suffix)
+                    else->false
+                })
+            }
+            else->error("Local timer QA port denied")
+        }
+        return uri
+    }
+    private val opened=AtomicLong()
+    fun openCount():Long=opened.get()
+    fun connection(method:String,value:String):HttpURLConnection {
+        val url=checked(method,value).toURL()
+        opened.incrementAndGet()
+        return (url.openConnection(Proxy.NO_PROXY) as HttpURLConnection).apply { instanceFollowRedirects=false }
+    }
+}
+
+private class LocalTimerWire(private val context:Context):AuthTransport {
+    private fun open(method:String,value:String):HttpURLConnection {
+        LocalTimerRoute.checked(method,value)
+        // ADB reverse can remain reachable during real airplane mode. Enforce
+        // only this local transport's actual Android connectivity condition;
+        // do not claim live radio isolation or modify the clock/production app.
+        if(context.getSystemService(ConnectivityManager::class.java).activeNetwork==null)
+            throw ApiFailure(0,"UNAVAILABLE","Sin conexión. Tus cambios se conservan en este dispositivo.")
+        return LocalTimerRoute.connection(method,value)
+    }
+    override fun json(url:String,body:JsonObject):JsonObject {
+        val route=LocalTimerRoute.authRoute(url)
+        return Http.sendUsingConnection("POST",route,body,null){open("POST",it)} as JsonObject
+    }
+    override fun refresh(url:String,token:String):JsonObject {
+        val route=LocalTimerRoute.authRoute(url,refresh=true)
+        return Http.sendFormUsingConnection(route,"grant_type=refresh_token&refresh_token="+URLEncoder.encode(token,"UTF-8")){open("POST",it)} as JsonObject
+    }
+    fun firestore(method:String,url:String,body:JsonElement?,token:String?):JsonElement {
+        check(token!=null && url.startsWith(LocalTimerRoute.firestore+"/"))
+        LocalTimerRoute.checked(method,url)
+        return Http.sendUsingConnection(method,url,body,token){open(method,it)}
+    }
+}
+
+class LocalTimerApplication:GymApplication() {
+    private val wire by lazy{LocalTimerWire(this)}
+    override fun createAuth():AuthStore {
+        check(BuildConfig.DEBUG && BuildConfig.LOCAL_TIMER_QA && BuildConfig.BUILD_TYPE=="timerLocalQa" && packageName=="es.codeoverdose.gym.timerqa" &&
+            BuildConfig.FIREBASE_PROJECT==LocalTimerRoute.project && BuildConfig.FIREBASE_API_KEY==LocalTimerRoute.key)
+        // Same encrypted vault implementation, separate app UID/keystore/data.
+        return AuthStore(this,wire)
+    }
+    override fun createCloud(auth:AuthStore)=CloudClient(auth,LocalTimerRoute.project,LocalTimerRoute.firestore,wire::firestore)
+}

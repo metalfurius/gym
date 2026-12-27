@@ -1164,3 +1164,92 @@ cada wait; receipts de hasta8 estados seguros (inicio/cambios/último,
 pre/post due Main, count, marker durable/VM, solo números37/41/43 y booleanos
 scope/flags) se escriben fsync solo al fallo sin lecturas adicionales.
 No reload/refresh explícito o modificación del producto/locks/tiempos.
+
+### Cronómetro real normal comprobado; gate compacto aún pendiente
+
+Head `296933e098c26a26f7e06c345101d77296e38246` / tree
+`81bea82f33067dbaceee26de785ab87678735e44`: run ordinario52150930570,
+artifact17992534384 ZIP29.024.427 SHA-256
+`053ff41647202aec0ced96ea507e276182f9bbff2cbe87899048c3cf42a68c40`.
+10 workflows ordinarios verdes, 72 pruebas únicas 0 fallo/error/skip, incluida
+regresión de inversión de monitor 0,206 s. Run instalado52152088919,
+artifact17992844641 ZIP1.601.530 SHA-256
+`eea2627ad5c3855b79d890a8602c47a090062fa30d2cfff162a01dc224ad1722`:
+seis fases previas pasan. En Activity normal real (411dp/100%, sin
+recomposer virtual) un toque físico único de serie, DOWN/UP entregados y
+aceptados por ventana original, duración predeterminada12 confirmada
+SQL/VM, indicador fijado en280ms (31ms tras raw/VM); 16 muestras de628 a4473ms,
+5 segundos distintos **12→11→10→9→8**, pin y serie iguales en cada muestra,
+máximo270ms entre muestras, brackets elapsedRealtime y PNG frame real
+`00:08`/medido `00:04`. No se hizo scroll al indicador. El toque real de
+Opciones fue correcto; Cancel no llegó a gesto porque el literal/acción
+transitorio estaba ausente en primer árbol fresco, no es prueba de fallo
+funcional del botón. La restauración exacta del borrador descartable dio
+8 verificaciones locales verdaderas y permitió intentar compacto, pero
+la fase normal completa queda roja. Compacto320/150: dos swipes interiores
+48 pasos de1387ms cada uno; lista inicial bottom483→616, fila parcial
+inferior estable al4322ms, solo678ms restantes frente a reserva1500ms;
+no hubo tercer swipe, toque ni prueba temporal compacta. No se afirma
+aceptación instalada integral, Pixel físico ni entrega.
+
+Arnés siguiente: solo los literales auditados del menú Opciones tienen
+estabilidad de ventana/rutas/rects ≥200ms dentro de los mismos5s, sin
+segundo toque; shape seguro al fallo en árboles ya observados. La entrada
+compacta exige lista realmente disponible hasta el borde de contenido
+calculado de decor + nav inset/root, sin IME/overlay, mismo scope/focus,
+estable≥200ms en el wait de título5s existente. Carril interior compacto
+cuando la fila se desconoce, 32 pasos (reservar40ms/paso+300ms settle) en
+los mismos5s/máximo7 slots; corrección acotada solo si edge estable;
+normal mantiene su gesto previo. Inalterados los límites de muestras,
+5 segundos distintos, pausa/expiración/tres series/medición/guardado,
+regresión de locks, web/baseline y permisos reales.
+
+### Diagnóstico local sin nuevas cuentas persistentes
+
+Variante **opt-in** `timerLocalQa`, aplicación separada `.timerqa`,
+`-Pgym.timerLocalQa=true -Pgym.qaBuildType=timerLocalQa`; ninguna distribución
+personal. SDK Android36 y Firebase CLI fijada15.37.0 existente;
+`demo-gym-sync` Auth+Firestore oficiales locales efímeros, sin import/export,
+reglas de producción sin cambios, solo dos attestations globales de protocolo
+sembradas dentro del emulador. Autenticación real del servicio local emite
+UID/token demo; mismas clases AuthStore/vault cifrado/CloudClient/repositorio/UI,
+Content/DB/rest/timer/alarm/elapsedRealtime, sin usuario inventado ni reloj fake.
+El transporte opt-in verifica URI exacta origen/camino/project/port/método,
+ningún proxy/redirect/fallback, y rutas local `127.0.0.1` con adb reverse
+solo dos puertos. Pequeños puntos genéricos de inyección debug en AuthStore,
+Http y CloudClient, constructor/default producción no cambia. Se verifica
+APK debug/release sin manifest/recursos/clases/marcadores de ruta local y
+APK local distinto; no se sube QA APK. Se prueba rechazo de rutas antes de
+abrir conexión y desactivar redirects/proxy; la ausencia real de activeNetwork
+en modo avión niega la apertura de Auth y Firestore en el transporte local,
+y permite conexión local real al restaurar. **Esto modela offline en la
+ruta local, no demuestra inaccesibilidad de radio/red de producción**.
+
+Fixture de cuenta y sesión originales inscrito por Auth/repositorio oficiales
+locales, comprobado por segundo lector web autenticado con mismo token demo,
+no un mock de owner. Mismos métodos reales layout320/150, normal411/100,
+compacto320/150 y reinicio/borrado solo añadido; misma captura y restauración,
+same actual timing thresholds, compromiso de frames y hashes/cola. Este
+nuevo gate aislado se ejecuta solo para PR135 mismo repo/rama exactos (o
+opt-in explícito), sin secretos/credenciales externas, y sube exclusivamente
+receipt/PNG sintéticos allowlisted, nunca APK/token/fixture privado/raw.
+Red del diagnóstico no se convierte en verde; la app y adb reverse locales
+se retiran en EXIT aun con fallo, emulators:exec detiene sus datos
+desechables. No sustituye el gate instalado release real con baseline v0.1,
+alarmas, reglas reales/web; no se han creado más cuentas reales. Metadatos
+protegidos por reglas de sesión/recibos/protocolo no son borrables por
+self-auth real; no se afirman como limpiados ni se modifica esa política.
+La comprobación de aislamiento adicional rechaza incondicionalmente los dos
+entrypoints HTTP por defecto en la variante local antes de abrir URL, incluso
+si se construyera por error un cliente sin transporte inyectado; la negativa
+se prueba con autoridad loopback (nunca se sondea un host real). Antes de
+mutar el dispositivo, host exige un único serial `emulator-N` con qemu=1/API36,
+lo fija, comprueba nombres exactos APK/test/target/runner y mismo certificado
+efémero local. Solo instala si el listado de paquetes tuvo éxito y confirma
+ausencia; adb reverse consulta lista exitosa y `--no-rebind`, teardown vuelve
+a comprobar ausencia con listados exitosos. CLI local sin variables de
+credenciales Firebase/ADC. El último guard de foco/scope del menú comprueba
+el presupuesto5s justo antes del único toque físico.
+El runner/target se extrae del nodo `instrumentation` único directamente
+bajo `manifest` del `aapt dump xmltree` real, sin depender de `badging` para
+esos atributos; self-test rechaza otro target/runner, duplicados o nodo anidado.

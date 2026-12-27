@@ -1,0 +1,143 @@
+package es.codeoverdose.gym
+
+import android.util.Base64
+import android.net.ConnectivityManager
+import android.net.NetworkCapabilities
+import android.os.SystemClock
+import android.provider.Settings
+import kotlinx.coroutines.withTimeout
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
+import es.codeoverdose.gym.data.*
+import es.codeoverdose.gym.domain.Capture
+import es.codeoverdose.gym.domain.newId
+import kotlinx.coroutines.runBlocking
+import kotlinx.serialization.json.*
+import org.junit.Test
+import org.junit.runner.RunWith
+import java.io.File
+import java.time.Instant
+import java.time.temporal.ChronoUnit
+import java.util.UUID
+
+/** Fixture setup only. The real stopwatch journey runs MainActivity in the
+ * unchanged ordinary Android recomposer and its actual native clock/controls. */
+@RunWith(AndroidJUnit4::class)
+class LocalTimerFixtureTest {
+    private val app get()=InstrumentationRegistry.getInstrumentation().targetContext.applicationContext as GymApplication
+    @Test fun guardLocalTransport(){
+        check(checkNativeTimerQaVenue(app))
+        val policy=android.security.NetworkSecurityPolicy.getInstance()
+        check(policy.isCleartextTrafficPermitted("127.0.0.1") && !policy.isCleartextTrafficPermitted("example.invalid") &&
+            !policy.isCleartextTrafficPermitted("10.0.2.2"))
+        val key=LocalTimerRoute.key
+        val root="/v1/projects/demo-gym-sync/databases/(default)/documents"
+        val valid="http://127.0.0.1:8189$root/runtime_config/sync_protocol"
+        val auth="https://identitytoolkit.googleapis.com/v1/accounts:signUp?key=$key"
+        val refresh="https://securetoken.googleapis.com/v1/token?key=$key"
+        check(LocalTimerRoute.authRoute(auth)=="http://127.0.0.1:9099/identitytoolkit.googleapis.com/v1/accounts:signUp?key=$key")
+        check(LocalTimerRoute.authRoute(refresh,true)=="http://127.0.0.1:9099/securetoken.googleapis.com/v1/token?key=$key")
+        check(LocalTimerRoute.checked("GET",valid).port==8189)
+        val opensBeforeNegative=LocalTimerRoute.openCount()
+        // Both legacy default entry points must reject before URL parsing or
+        // connection open. Use production-shaped paths with actual authority
+        // confined to closed loopback: even a regressed guard cannot contact
+        // a production host or any real project.
+        val prodShapedRead="https://firestore.googleapis.com@127.0.0.1:1/v1/projects/gymm-178fb/databases/(default)/documents/runtime_config/sync_protocol"
+        val prodShapedRefresh="https://securetoken.googleapis.com@127.0.0.1:1/v1/token"
+        val defaultRead=runCatching{Http.send("GET",prodShapedRead)}.exceptionOrNull()
+        val defaultRefresh=runCatching{Http.sendForm(prodShapedRefresh,"grant_type=refresh_token")}.exceptionOrNull()
+        check(defaultRead is IllegalStateException && defaultRead.message=="Default HTTP transport denied in isolated timer QA" &&
+            defaultRefresh is IllegalStateException && defaultRefresh.message==defaultRead.message)
+        for(bad in listOf(auth.replace("https://","http://"),auth.replace("identitytoolkit.googleapis.com","example.invalid"),
+            auth.replace("identitytoolkit.googleapis.com","identitytoolkit.googleapis.com:443"),auth.replace("identitytoolkit.googleapis.com","a@identitytoolkit.googleapis.com"),
+            auth.replace("signUp","delete"),auth+"&extra=x",auth+"#fragment",auth.replace(key,"other"))){
+            check(runCatching{LocalTimerRoute.authRoute(bad)}.isFailure)
+        }
+        for(bad in listOf(valid.replace("127.0.0.1","localhost"),valid.replace("127.0.0.1","10.0.2.2"),valid.replace("127.0.0.1","a@127.0.0.1"),
+            valid.replace("8189","9099"),valid.replace("http:","https:"),valid.replace("demo-gym-sync","gymm-178fb"),
+            valid.replace("/sync_protocol","/unknown"),valid.replace("/runtime_config","/%2e%2e/runtime_config"),valid+"?redirect=1",valid+"#fragment")){
+            check(runCatching{LocalTimerRoute.connection("GET",bad)}.isFailure)
+        }
+        check(runCatching{LocalTimerRoute.connection("DELETE",valid)}.isFailure)
+        check(LocalTimerRoute.openCount()==opensBeforeNegative)
+        val connection=LocalTimerRoute.connection("GET",valid)
+        try { check(!connection.instanceFollowRedirects && !connection.usingProxy()) } finally { connection.disconnect() }
+        File(app.filesDir,"local-timer-guard.json").writeText(obj("strictLocalRoutes" to JsonPrimitive(true),"wrongRoutesDeniedBeforeOpen" to JsonPrimitive(true),
+            "redirectsAndProxyDisabled" to JsonPrimitive(true),"loopbackOnlyCleartext" to JsonPrimitive(true),"defaultTransportDeniedBeforeOpen" to JsonPrimitive(true),"localVenue" to JsonPrimitive(true)).toString())
+    }
+    @Test fun prepareLocalTimerFixture()=runBlocking {
+        check(checkNativeTimerQaVenue(app) && app.auth.account==null)
+        val fixture=File(app.filesDir,"native-live-qa-fixture.json")
+        check(!fixture.exists())
+        val email="gym-android-pilot-${UUID.randomUUID().toString().replace("-","")}@example.invalid"
+        val password=UUID.randomUUID().toString()+UUID.randomUUID().toString()
+        val created=Instant.now().toString()
+        // No fake account or selected UID: actual local Auth service mints it.
+        fixture.writeText(obj("email" to str(email),"password" to str(password),"createdAt" to str(created)).toString())
+        app.auth.signIn(email,password,signup=true)
+        val account=checkNotNull(app.auth.account);val scope=app.auth.scope();val uid=scope.uid
+        val jwt=account.idToken.split('.')
+        check(jwt.size==3 && jwt.last().isEmpty())
+        val claims=json.parseToJsonElement(String(Base64.decode(jwt[1],Base64.URL_SAFE or Base64.NO_WRAP or Base64.NO_PADDING),Charsets.UTF_8)).jsonObject
+        check(claims["aud"].contentOrNull()==LocalTimerRoute.project && claims["sub"].contentOrNull()==uid &&
+            claims["iss"].contentOrNull()=="https://securetoken.google.com/${LocalTimerRoute.project}" && account.email==email)
+        app.repository.refresh(scope)
+        check(app.repository.sessions(uid,false).isEmpty() && app.repository.routines(uid,false).isEmpty() && app.database.pending(uid).isEmpty())
+        val routine=newId();val now=timestamp(Instant.now().truncatedTo(ChronoUnit.MICROS))
+        val routineFields=obj("name" to text("APK device QA"),"exercises" to arrayValue(listOf(mapValue(obj(
+            "name" to text("APK strength QA"),"type" to text("strength"),"notes" to text(""),"sets" to int(1),"reps" to text(""),
+            "duration" to text(""),"executionMode" to text("two_hand"),"loadType" to text("external"))))),"createdAt" to now,"updatedAt" to now)
+        app.repository.saveRoutine(scope,routine,routineFields,null);app.repository.sync(scope);app.repository.refresh(scope)
+        val savedRoutine=app.repository.routines(uid,false).single();check(savedRoutine.id==routine)
+        val initial=Capture.start(uid,savedRoutine).with("bodyweight" to str("70"))
+        val capture=initial["captureId"].contentOrNull()!!
+        val draft=Capture.editSet(Capture.editSet(initial,0,0,"weight","12,5"),0,0,"reps","8")
+        val fields=Capture.session(draft,Instant.now().truncatedTo(ChronoUnit.MICROS))
+        app.repository.queueSession(scope,capture,fields);app.repository.sync(scope);app.repository.refresh(scope)
+        val confirmed=app.repository.sessions(uid,false).single();val h=hash(encodeFields(confirmed.fields))
+        check(confirmed.id==capture && h==hash(encodeFields(fields)) && app.database.pending(uid).isEmpty() && app.database.draft(uid)==null && app.timer.state()==null)
+        app.database.setting(uid,"bodyweight","70",true);app.database.setting(uid,"rest.duration","60",true);app.database.setting(uid,"rest.default.duration","60",true)
+        app.database.local("language","es");app.database.local("theme","dark")
+        fixture.writeText(obj("email" to str(email),"password" to str(password),"createdAt" to str(created),"uid" to str(uid),
+            "routine" to str(routine),"capture" to str(capture)).toString())
+        File(app.filesDir,"native-live-qa-expected.json").writeText(obj("fieldsHash" to str(h),"captureId" to str(capture),"fields" to encodeFields(fields)).toString())
+        File(app.filesDir,"local-timer-fixture.json").writeText(obj("actualLocalAuth" to JsonPrimitive(true),"demoTokenScope" to JsonPrimitive(true),
+            "originalSessionConfirmed" to JsonPrimitive(true),"originalHashVerified" to JsonPrimitive(true),"queueEmpty" to JsonPrimitive(true),"localVenue" to JsonPrimitive(true)).toString())
+        Unit
+    }
+    @Test fun verifyLocalOfflineTransport()=runBlocking {
+        check(checkNativeTimerQaVenue(app));val scope=app.auth.scope()
+        val manager=app.getSystemService(ConnectivityManager::class.java)
+        val automation=InstrumentationRegistry.getInstrumentation().uiAutomation
+        fun shell(value:String)=android.os.ParcelFileDescriptor.AutoCloseInputStream(automation.executeShellCommand(value)).bufferedReader().use{it.readText()}
+        fun awaitNetwork(offline:Boolean){
+            val end=SystemClock.elapsedRealtime()+30000
+            while(true){
+                val airplane=Settings.Global.getInt(app.contentResolver,Settings.Global.AIRPLANE_MODE_ON,0)
+                if(if(offline)airplane==1 && manager.activeNetwork==null else airplane==0 &&
+                    manager.getNetworkCapabilities(manager.activeNetwork)?.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED)==true)return
+                check(SystemClock.elapsedRealtime()<end);SystemClock.sleep(100)
+            }
+        }
+        awaitNetwork(false)
+        try{
+            shell("cmd connectivity airplane-mode enable");shell("svc wifi disable");awaitNetwork(true)
+            val before=LocalTimerRoute.openCount()
+            val authFailure=runCatching{withTimeout(5000){app.auth.token(scope,true)}}.exceptionOrNull()
+            val firestoreFailure=runCatching{withTimeout(5000){app.repository.refresh(scope)}}.exceptionOrNull()
+            check(authFailure is ApiFailure && authFailure.status==0 && authFailure.rpc=="UNAVAILABLE" &&
+                firestoreFailure is ApiFailure && firestoreFailure.status==0 && firestoreFailure.rpc=="UNAVAILABLE")
+            check(manager.activeNetwork==null && LocalTimerRoute.openCount()==before && app.auth.isCurrent(scope.uid,scope.generation))
+        }finally{
+            shell("cmd connectivity airplane-mode disable");shell("svc wifi enable");awaitNetwork(false)
+        }
+        val beforeOnline=LocalTimerRoute.openCount()
+        app.auth.token(scope,true);app.repository.refresh(scope)
+        check(LocalTimerRoute.openCount()>beforeOnline && app.auth.isCurrent(scope.uid,scope.generation) && app.database.pending(scope.uid).isEmpty())
+        File(app.filesDir,"local-timer-offline-model.json").writeText(obj("actualAndroidNetworkAbsent" to JsonPrimitive(true),
+            "localAuthAndFirestoreDeniedBeforeConnection" to JsonPrimitive(true),"realLocalServicesRestored" to JsonPrimitive(true),
+            "localTransportModelNotLiveRadioProof" to JsonPrimitive(true)).toString())
+        Unit
+    }
+}

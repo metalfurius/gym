@@ -399,8 +399,7 @@ class NativeRealTimerJourneyTest {
         }finally{chain.asReversed().forEach{it.recycle()}}
     }
     @Before fun consent(){
-        check(InstrumentationRegistry.getArguments().getString("gymLiveQa")=="isolated-gymm-178fb")
-        check(BuildConfig.FIREBASE_PROJECT=="gymm-178fb")
+        checkNativeTimerQaVenue(app)
         check(androidx.core.content.pm.PackageInfoCompat.getLongVersionCode(app.packageManager.getPackageInfo(app.packageName,0))==5L)
     }
     @Test fun verifyTimerRealClock()=verifyRealClock(normalProbe=false)
@@ -531,6 +530,12 @@ class NativeRealTimerJourneyTest {
             var stableCandidate:StableButton?=null
             var stableSince=0L
             var stableChanges=0
+            // A real DropdownMenu can move/recreate its platform window after
+            // Options. Only these audited menu choices need the same settled
+            // literal action proof, never generic fields or dialog controls.
+            val stableMenu=modal && predicate is ExactButton && predicate.named in setOf(KnownButton.CHANGE_DEFAULT,KnownButton.CHANGE_DURATION,KnownButton.CANCEL_REST)
+            val needsStable=firstRowDuration!=null || stableMenu
+            var lastTapTree:Tree?=null
             if(firstRowDuration!=null)check(predicate is ExactButton && predicate.set==0 && !homeDiagnostic && screen=="session" && !modal && minSize && listTarget && guard==null)
 
             if(homeDiagnostic){
@@ -582,11 +587,12 @@ class NativeRealTimerJourneyTest {
                 var observed:Tree?=null
                 try{waitReal{runCatching{
                     val t=tree().also{observed=it}
-                    if(firstRowDuration==null)t.action(predicate)!=null else {
+                    if(!needsStable)t.action(predicate)!=null else {
                         val control=t.exactButtonControl(predicate as ExactButton)
                         if(control==null){stableCandidate=null;false}else {
                             checkTarget(t,control.action,minSize,listTarget)
                             checkRowInterior(t,control.action,predicate)
+                            check(guard?.invoke()?:owned(screen,focus=!modal))
                             val actual=stableButton(t,control);val now=SystemClock.elapsedRealtime()
                             if(stableCandidate!=actual){stableCandidate=actual;stableSince=now;stableChanges++;false}
                             else now-stableSince>=200L
@@ -595,7 +601,7 @@ class NativeRealTimerJourneyTest {
                 }.getOrElse{stableCandidate=null;false}}}
                 catch(e:Throwable){
                     runCatching{
-                        if(firstRowDuration!=null)report=report.with("firstRowStableReadiness" to obj(
+                        if(needsStable)report=report.with((if(stableMenu)"menuStableReadiness" else "firstRowStableReadiness") to obj(
                             "candidateChanges" to JsonPrimitive(stableChanges),
                             "stableMs" to (if(stableCandidate!=null)JsonPrimitive(SystemClock.elapsedRealtime()-stableSince)else JsonNull),
                             "readinessElapsedMs" to JsonPrimitive(SystemClock.elapsedRealtime()-traceStart)))
@@ -621,7 +627,7 @@ class NativeRealTimerJourneyTest {
                     TapBinding(w,original,observer)
                 }
             }
-            val first=tree()
+            val first=tree().also{lastTapTree=it}
             val firstResolved=when {
                 homeDiagnostic->checkNotNull(first.homeResumeControl())
                 predicate is ExactButton->checkNotNull(first.exactButtonControl(predicate))
@@ -631,7 +637,7 @@ class NativeRealTimerJourneyTest {
             checkTarget(first,target,minSize,listTarget)
             checkRowInterior(first,target,predicate)
             check(guard?.invoke()?:owned(screen,focus=!modal))
-            val last=tree()
+            val last=tree().also{lastTapTree=it}
             val lastResolved=when {
                 homeDiagnostic->checkNotNull(last.homeResumeControl())
                 predicate is ExactButton->checkNotNull(last.exactButtonControl(predicate))
@@ -646,11 +652,15 @@ class NativeRealTimerJourneyTest {
                     firstResolved.label.rect==lastResolved.label.rect && firstResolved.action.path==lastResolved.action.path &&
                     firstResolved.action.rect==lastResolved.action.rect){"Exact label/action geometry changed before single tap"}
             }
-            if(firstRowDuration!=null){
+            if(needsStable){
                 check(stableCandidate==stableButton(first,checkNotNull(firstResolved)) &&
-                    stableCandidate==stableButton(last,checkNotNull(lastResolved))){"Settled row changed before single tap"}
+                    stableCandidate==stableButton(last,checkNotNull(lastResolved))){"Settled exact control changed before single tap"}
+                // Include the final fresh lookups in the existing readiness
+                // budget for dropdown options; no additional click or wait.
+                if(stableMenu)check(SystemClock.elapsedRealtime()-traceStart<=5000L){"Dropdown readiness budget exceeded"}
             }
             check(guard?.invoke()?:owned(screen,focus=!modal))
+            if(stableMenu)check(SystemClock.elapsedRealtime()-traceStart<=5000L){"Dropdown readiness budget exceeded before physical tap"}
             binding?.let{b->
                 tapArm=TapArm(Rect(n.rect),SystemClock.elapsedRealtime(),SystemClock.uptimeMillis())
                 b.observer.arm=tapArm
@@ -675,7 +685,14 @@ class NativeRealTimerJourneyTest {
                 // an existing report write, with no extra clock/frame work.
                 report=report.with("buttonProofs" to JsonArray(buttonProofs.toList()))
             }
-            }catch(e:Throwable){tapFailure=e;throw e}
+            }catch(e:Throwable){
+                tapFailure=e
+                if(stableMenu)runCatching{record("menu-control-fresh-check-failed","menuStableReadiness" to obj(
+                    "candidateChanges" to JsonPrimitive(stableChanges),"stableMs" to (if(stableCandidate!=null)JsonPrimitive(SystemClock.elapsedRealtime()-stableSince)else JsonNull),
+                    "readinessElapsedMs" to JsonPrimitive(SystemClock.elapsedRealtime()-traceStart),
+                    "freshTree" to controlFailureShape(lastTapTree,predicate,ControlReadiness.CLICK_READY)))}
+                throw e
+            }
             finally {
                 binding?.let{b->
                     b.observer.arm=null
@@ -897,7 +914,14 @@ class NativeRealTimerJourneyTest {
                                 if(laneSafe(t,own,lane)){selected=lane;break@candidate}
                             }
                         }else{
-                            for(upperFraction in listOf(25,30,20,35))for(lowerFraction in listOf(75,70,80,65)){
+                            // Compact absent-row reveal: prefer a larger
+                            // deliberate interior lane only after actual full
+                            // viewport readiness. All endpoints/path guards
+                            // still apply; never swipe to probe candidates.
+                            val compactUnknown=rowSelector!=null && !normalProbe
+                            val uppers=if(compactUnknown)listOf(20,25,30,35)else listOf(25,30,20,35)
+                            val lowers=if(compactUnknown)listOf(80,75,70,65)else listOf(75,70,80,65)
+                            for(upperFraction in uppers)for(lowerFraction in lowers){
                                 val lane=SwipeLane(x,safe.top+safe.height()*upperFraction/100,safe.top+safe.height()*lowerFraction/100)
                                 considered++
                                 if(laneSafe(t,own,lane)){selected=lane;break@candidate}
@@ -960,13 +984,13 @@ class NativeRealTimerJourneyTest {
                     }
                     val from=if(down)lane.lower else lane.upper
                     val to=if(down)lane.upper else lane.lower
-                    // Actual 120-step drag cost 2673ms (~22.3ms/step)
-                    // on this emulator, not nominal 600ms. Use bounded
-                    // measured 48-step row drags and reserve 25ms/step.
-                    // Shared 5s, max7 slots and 300ms settle unchanged.
-                    val steps=if(rowSelector!=null)48 else 24
+                    // The latest compact actual 48-step drags cost 1387ms,
+                    // and normal observations reached ~36ms/step. Compact
+                    // 32 steps reserve a conservative 40ms/step plus the
+                    // unchanged 300ms settle within the same 5s/max7 slots.
+                    val steps=if(rowSelector!=null){if(normalProbe)48 else 32}else 24
                     val nominalGestureMs=steps*5L
-                    val measuredReserveMs=if(rowSelector!=null)steps*25L else 0L
+                    val measuredReserveMs=if(rowSelector!=null)steps*(if(normalProbe)25L else 40L)else 0L
                     receipt(slot,RevealReadiness.SWIPE_CANDIDATE,fresh,*geometry,
                         "actualX" to JsonPrimitive(lane.x),"fromY" to JsonPrimitive(from),"toY" to JsonPrimitive(to),
                         "travelPx" to JsonPrimitive(lane.lower-lane.upper),"startEndClear" to JsonPrimitive(true),
@@ -1227,8 +1251,51 @@ class NativeRealTimerJourneyTest {
             }
             offline(true)
             waitReal{owned("home")};click(label("Continuar entrenamiento"),screen="home",listTarget=true,homeDiagnostic=true)
-            waitReal{owned()};waitReal{runCatching{tree().nodes.any{it.visible && it.text=="Entrenamiento"}}.getOrDefault(false)}
-            record("real-window-prepared","ordinaryRecomposerVenue" to JsonPrimitive(true),"samePreparedCapture" to JsonPrimitive(true))
+            waitReal{owned()}
+            // The initial compact list was obstructed/shortened (483 px),
+            // then expanded to the actual available bottom (616 px). Before
+            // the first reveal use the existing title-readiness 5s budget
+            // to prove actual unobstructed, stable viewport geometry. Do not
+            // dismiss an overlay, scroll, or introduce another timeout.
+            var entryCandidate:List<Int>?=null;var entrySince=0L;var entryChanges=0
+            var entryReceipt:JsonObject?=null
+            val entryStarted=SystemClock.elapsedRealtime()
+            if(normalProbe)waitReal{runCatching{tree().nodes.any{it.visible && it.text=="Entrenamiento"}}.getOrDefault(false)}
+            else try{waitReal{runCatching{
+                val t=tree()
+                val actual=onMain{a,vm->
+                    val decor=a.window.decorView;val xy=IntArray(2);decor.getLocationOnScreen(xy)
+                    val insets=checkNotNull(ViewCompat.getRootWindowInsets(decor))
+                    val nav=insets.getInsets(WindowInsetsCompat.Type.navigationBars())
+                    val valid=a.lifecycle.currentState==Lifecycle.State.RESUMED && a.hasWindowFocus() && decor.isAttachedToWindow && decor.isShown &&
+                        !insets.isVisible(WindowInsetsCompat.Type.ime()) && vm.editors.screen.value=="session" && vm.state.account?.uid==uid && app.auth.account?.uid==uid &&
+                        vm.state.draft?.get("captureId")==str(capture) && app.database.draft(uid)?.get("captureId")==str(capture) && app.timer.state()==null
+                    Triple(valid,Rect(xy[0],xy[1],xy[0]+decor.width,xy[1]+decor.height),nav.bottom)
+                }
+                val list=t.listViewport();val own=t.windows.single{it.id==t.windowId}
+                val availableBottom=minOf(t.rootBounds.bottom,actual.second.bottom-actual.third)
+                val title=t.nodes.any{it.visible && it.text=="Entrenamiento"}
+                val clear=t.windows.none{it.layer>own.layer && it.id!=own.id && Rect.intersects(it.rect,list)} &&
+                    t.nodes.none{it.visible && it.dismissable && Rect.intersects(it.rect,list)}
+                val full=contained(list,t.rootBounds) && contained(list,actual.second) && kotlin.math.abs(list.bottom-availableBottom)<=1
+                val ready=actual.first && title && own.type==AccessibilityWindowInfo.TYPE_APPLICATION && own.active && own.focused && clear && full
+                val key=listOf(t.windowId,list.left,list.top,list.right,list.bottom,t.rootBounds.left,t.rootBounds.top,t.rootBounds.right,t.rootBounds.bottom,
+                    actual.second.left,actual.second.top,actual.second.right,actual.second.bottom,actual.third)
+                val now=SystemClock.elapsedRealtime()
+                if(!ready){entryCandidate=null;entrySince=0L}
+                else if(entryCandidate!=key){entryCandidate=key;entrySince=now;entryChanges++}
+                val stable=if(ready)now-entrySince else 0L
+                entryReceipt=obj("listBounds" to bounds(list),"rootBounds" to bounds(t.rootBounds),"decorBounds" to bounds(actual.second),
+                    "navigationBottomPx" to JsonPrimitive(actual.third),"availableBottomPx" to JsonPrimitive(availableBottom),
+                    "sameFocusedOwnedWorkout" to JsonPrimitive(actual.first),"titleVisible" to JsonPrimitive(title),"actualOverlayClear" to JsonPrimitive(clear),
+                    "fullViewport" to JsonPrimitive(full),"stableMs" to JsonPrimitive(stable),"candidateChanges" to JsonPrimitive(entryChanges),
+                    "elapsedMs" to JsonPrimitive(now-entryStarted))
+                ready && stable>=200L
+            }.getOrElse{entryCandidate=null;false}}}catch(e:Throwable){
+                runCatching{record("session-entry-viewport-failed","sessionEntryViewport" to (entryReceipt?:JsonNull))};throw e
+            }
+            record("real-window-prepared","ordinaryRecomposerVenue" to JsonPrimitive(true),"samePreparedCapture" to JsonPrimitive(true),
+                "sessionEntryViewport" to (if(normalProbe)JsonNull else checkNotNull(entryReceipt)))
             val one=direct(0,12)
             reveal(rowControl(0),forward=true,expectedRow=0)
             var previous:Long?=null;var previousSample=0L;var lastChange=SystemClock.elapsedRealtime()
@@ -1320,7 +1387,7 @@ class NativeRealTimerJourneyTest {
             menu("Cambiar duración de este descanso");restDialog(45,"Reiniciar")
             val longThird=current(2,45,three.generation);check(app.database.setting(uid,"rest.default.duration")=="10")
             check(device.pressHome());device.sleep();SystemClock.sleep(2200);device.wakeUp();shell("wm dismiss-keyguard")
-            val launcher=shell("am start -W -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -n es.codeoverdose.gym/.MainActivity")
+            val launcher=shell("am start -W -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -n ${app.packageName}/es.codeoverdose.gym.MainActivity")
             check(launcher.contains("Status: ok") && !launcher.contains("Error",ignoreCase=true))
             waitReal(15000){device.currentPackageName==app.packageName};waitReal(15000){runCatching{owned()}.getOrDefault(false)}
             val reopening=SystemClock.elapsedRealtime()

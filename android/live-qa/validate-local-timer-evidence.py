@@ -1,0 +1,81 @@
+#!/usr/bin/env python3
+"""Local diagnostic preserves the installed timer predicates verbatim.
+It is not the historical upgrade/live-service acceptance workflow."""
+import sys
+import json
+from pathlib import Path
+
+mode=sys.argv.pop(1)
+if mode=='layout':
+    import json,pathlib,sys
+    root=pathlib.Path(sys.argv[1]);a=json.loads((root/'native-live-qa-timer-multi.json').read_text())
+    assert a['stage']=='layout-verified'
+    for key in ['originalSessionVerified','longCounterTextFit','longActiveRowTextFit','activeRowCounterWidthStable','counterWidthKeepsControlsStable','defaultEditDidNotChangeActiveRest','layoutOnlyCapturePreserved','preparatoryTimerCancelled']:
+        assert a[key] is True,key
+    assert (root/'native-live-qa-timer-long.png').stat().st_size>0
+elif mode=='normal':
+    import json,pathlib,sys
+    root=pathlib.Path(sys.argv[1]);exit_code=int(sys.argv[2])
+    a=json.loads((root/'native-live-qa-timer-normal-probe.json').read_text())
+    layout=json.loads((root/'native-live-qa-timer-multi.json').read_text())
+    assert a['normalDiagnostic'] is True and a['screenWidthDp']==411 and a['fontScale']==1
+    assert a['testProcess']==layout['testProcess'] and a['realTestProcess']!=layout['testProcess'] and layout['stage']=='layout-verified'
+    for key in ['cleanupVerified','preparedHashRestored','serializedDraftRestored','originalFilesRoutineQueueUnchanged','ownerSettingsRestored','rawVmAbsentAndDraftRestored','interactiveWindowFlagsRestored','networkRestored']:
+        assert a[key] is True,key
+    if exit_code==0:
+        assert a['stage']=='normal-probe-verified' and a['normalProbePassed'] is True
+        for key in ['ordinaryRecomposerVenue','samePreparedCapture','homeResumePhysicalTap','noScrollToBanner','realCancelVerified']:
+            assert a[key] is True,key
+        assert a['distinctVisibleSeconds']>=5 and len(set(x['visibleRemaining'] for x in a['sampledSeconds']))>=5
+        assert len(a['directStartPins'])==1
+        pin=a['directStartPins'][0]
+        assert pin['set']==1 and pin['duration']==12 and pin['sameGeneration'] is True and 0<=pin['afterRawVmToPinMs']<=1000
+        previous=None; last_change=None
+        for sample in a['sampledSeconds']:
+            assert max(0,sample['expectedMin']-1)<=sample['visibleRemaining']<=sample['expectedMax']+1
+            assert abs(sample['visibleActiveRowRemaining']-sample['visibleRemaining'])<=1
+            assert sample['visibleRemaining']>0 and all(sample[k] is True for k in ['rawGenerationMatches','rawOwnerCaptureMatches','vmGenerationMatches','resumedOwnedWorkout'])
+            tick=sample['highElapsedMs']; shown=sample['visibleRemaining']
+            if previous is None:last_change=tick
+            else:
+                assert 0<=previous[0]-shown<=1 and 0<=tick-previous[1]<=1500
+                if shown!=previous[0]:last_change=tick
+                else:assert tick-last_change<=1500
+            previous=(shown,tick)
+        assert 'running' in a['committedRealFrames'] and (root/'native-live-qa-timer-normal-probe-running.png').stat().st_size>0
+    else:
+        assert a['stage']=='normal-probe-failed-clean' and a['normalProbePassed'] is False
+elif mode=='compact':
+    import json,pathlib,sys
+    root=pathlib.Path(sys.argv[1]);a=json.loads((root/'native-live-qa-timer-multi.json').read_text())
+    assert a['stage']=='verified' and a['screenWidthDp']==320 and a['fontScale']==1.5
+    normal=json.loads((root/'native-live-qa-timer-normal-probe.json').read_text())
+    assert a['normalDiagnostic'] is False and a['realTestProcess']!=normal['realTestProcess']
+    for key in ['originalSessionVerified','longCounterTextFit','longActiveRowTextFit','activeRowCounterWidthStable','counterWidthKeepsControlsStable','defaultEditDidNotChangeActiveRest','layoutOnlyCapturePreserved','preparatoryTimerCancelled','ordinaryRecomposerVenue','samePreparedCapture','noScrollToBanner','oneObservedAlert','threeDistinctSetStarts','sameDefaultTwoStarts','changedDefaultAppliedNextOnly','previousMeasuredRetained','unrelatedRemovalPreservedTimer','lockLauncherReentry','imeCounterVisible','invalidSavePreservedTimer','overrideDidNotChangeDefault','actualMultiSetSave','originalHashUnchanged','newSessionQueueEmpty']:
+        assert a[key] is True,key
+    assert a['distinctVisibleSeconds']>=5 and len(set(x['visibleRemaining'] for x in a['sampledSeconds']))>=5
+    assert [x['set'] for x in a['directStartPins']]==[1,2,3]
+    assert [x['duration'] for x in a['directStartPins']]==[12,12,10]
+    for pin in a['directStartPins']:
+        assert pin['sameGeneration'] is True and 0<=pin['afterRawVmToPinMs']<=1000
+        assert pin['startToPinMs']>=pin['afterRawVmToPinMs']
+    assert a['committedRealFrames']==['running','paused','expired','resumed']
+    assert a['pauseStableRealMs']>=2200 and a['expiryRemaining']==0 and a['measuredOverrunSeconds']>12 and 0<=a['alertLateMs']<=5000
+    assert len(a['savedMeasuredRests'])==3
+    for sample in a['sampledSeconds']:
+        assert max(0,sample['expectedMin']-1)<=sample['visibleRemaining']<=sample['expectedMax']+1
+        assert abs(sample['visibleActiveRowRemaining']-sample['visibleRemaining'])<=1
+    for suffix in ['long','running','paused','expired','resumed']:
+        assert (root/('native-live-qa-timer-'+suffix+'.png')).stat().st_size>0,suffix
+    entry=a['sessionEntryViewport']
+    assert entry['sameFocusedOwnedWorkout'] is True and entry['actualOverlayClear'] is True and entry['fullViewport'] is True
+    assert entry['titleVisible'] is True and entry['stableMs']>=200 and entry['elapsedMs']<=5000
+elif mode=='cleanup':
+    import json,pathlib,sys
+    root=pathlib.Path(sys.argv[1]);a=json.loads((root/'native-live-qa-timer-cleanup.json').read_text())
+    assert a['stage']=='verified'
+    for key in ['newProcessDefaultVisible','onlyAddedSessionDeleted','originalHashAndRoutineUnchanged','queueEmpty','defaultRestored']:
+        assert a[key] is True,key
+    assert json.loads((root/'web-timer-absent.json').read_text())=={'absent':True}
+else:
+    raise SystemExit("Unknown local evidence gate")

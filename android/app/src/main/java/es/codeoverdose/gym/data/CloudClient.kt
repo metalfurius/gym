@@ -13,6 +13,13 @@ class CloudClient(private val auth: AuthStore, projectId:String=BuildConfig.FIRE
         require(Regex("[a-z0-9][a-z0-9-]{0,62}").matches(projectId))
         require(BuildConfig.DEBUG || (projectId==BuildConfig.FIREBASE_PROJECT && endpoint=="https://firestore.googleapis.com/v1/"))
     }
+    private var send:(String,String,JsonElement?,String?)->JsonElement=Http::send
+    // The original constructor remains the sole production entry. A debug-only
+    // integration transport is explicit and is never a fallback.
+    internal constructor(auth:AuthStore,projectId:String,endpoint:String,
+        send:(String,String,JsonElement?,String?)->JsonElement):this(auth,projectId,endpoint){
+        require(BuildConfig.DEBUG);this.send=send
+    }
     val database = "projects/$projectId/databases/(default)"
     val documents = "$database/documents"
     fun name(scope: OwnerScope, path: String) = "$documents/users/${scope.uid}/$path"
@@ -21,11 +28,11 @@ class CloudClient(private val auth: AuthStore, projectId:String=BuildConfig.FIRE
         scope.check()
         val token = auth.token(scope)
         scope.check()
-        val result = try { try { Http.send(method, endpoint.trimEnd('/')+"/$resource", body, token) }
+        val result = try { try { send(method, endpoint.trimEnd('/')+"/$resource", body, token) }
         catch (failure: ApiFailure) {
             if (failure.status != 401) throw failure
             val renewed = auth.token(scope, force = true); scope.check()
-            Http.send(method, endpoint.trimEnd('/')+"/$resource", body, renewed)
+            send(method, endpoint.trimEnd('/')+"/$resource", body, renewed)
         } } catch(failure:ApiFailure) {
             if(failure.status!=403)throw failure
             val operation=when {

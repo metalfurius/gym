@@ -4,6 +4,7 @@ plugins {
     id("org.jetbrains.kotlin.plugin.compose")
 }
 
+val timerLocalQa = providers.gradleProperty("gym.timerLocalQa").orNull == "true"
 val webConfig = rootProject.file("../js/firebase-config.js").readText()
 fun webValue(key: String) = Regex("$key:\\s*'([^']+)'").find(webConfig)?.groupValues?.get(1)
     ?: error("Missing public Firebase configuration: $key")
@@ -19,6 +20,7 @@ android {
         versionName = "0.1.4-pilot"
         buildConfigField("String", "FIREBASE_PROJECT", "\"${webValue("projectId")}\"")
         buildConfigField("String", "FIREBASE_API_KEY", "\"${webValue("apiKey")}\"")
+        buildConfigField("boolean","LOCAL_TIMER_QA","false")
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
     buildFeatures { compose = true; buildConfig = true }
@@ -28,13 +30,27 @@ android {
     }
     kotlinOptions { jvmTarget = "17" }
     testOptions { unitTests.isIncludeAndroidResources = true }
-    testBuildType = providers.gradleProperty("gym.qaBuildType").getOrElse("debug")
+    val requestedTestType = providers.gradleProperty("gym.qaBuildType").getOrElse("debug")
+    require((requestedTestType == "timerLocalQa") == timerLocalQa) {
+        "Local timer QA requires its explicit isolated build and test flags"
+    }
+    testBuildType = requestedTestType
     if (providers.gradleProperty("gym.qaSigning").orNull == "emulator") {
         signingConfigs.getByName("debug").storeFile = file(
             providers.environmentVariable("GYM_QA_KEYSTORE").get()
         )
     }
     buildTypes {
+        if(timerLocalQa) create("timerLocalQa") {
+            initWith(getByName("debug"))
+            isDebuggable=true
+            applicationIdSuffix=".timerqa"
+            versionNameSuffix="-local-timer-qa"
+            buildConfigField("String","FIREBASE_PROJECT","\"demo-gym-sync\"")
+            buildConfigField("String","FIREBASE_API_KEY","\"gym-local-timer-qa\"")
+            buildConfigField("boolean","LOCAL_TIMER_QA","true")
+            matchingFallbacks += listOf("debug")
+        }
         release {
             isMinifyEnabled = false
             // A personal release is signed externally; no signing secrets are in Git.
