@@ -688,3 +688,30 @@ carga manual y solo rellena reps, antes de **todos** sus controles previos.
 Mantiene el hash de sesión original, cola, cuenta sintética, alarma, red,
 preferencias y round-trip web. El resultado de este candidato requiere
 evidencia nueva del SHA exacto; no se da por aprobado por el historial.
+
+### Evidencia de fallo de harness previo a entrega de código 5
+
+El PR 134 en cabeza `f002299a70189f3e58ee102000f547cea271861b` ejecutó
+83 pruebas en 13 suites (81 correctas, 2 fallos, ningún error/skip) en el
+[run Android nativo 52079417476](https://github.com/metalfurius/gym/actions/runs/52079417476),
+artefacto 17963389574, ZIP SHA-256
+`29a09438eeca9c06f9507183b2f75c58c9c4c8e854b92eda228618e0414ceadc`.
+Ambos recorridos ordinarios Crono alcanzaron los nuevos controles de
+referencia, relleno y conservación de campos y volvieron a teclear la
+intención original, pero fallaron **antes de tocar** el control de descanso:
+el helper anterior exigía un único root global (Activity 320×640 o
+411×891 y otro root local 21×25). El XML no acredita la identidad/posición
+real del segundo root ni la apertura del descanso; no se asume un popup
+inofensivo ni se relaja la prueba.
+
+El ajuste es exclusivamente del harness. Identifica el root Android real
+del nodo objetivo por identidad, exige que sea el de la Activity actual
+adjunta, visible, enfocada/resumed, comprueba la misma lista, los límites
+completos y los mínimos de toque existentes. Pasa la geometría de todas
+las otras raíces activas y Dismiss a coordenadas reales de pantalla, con
+cobertura conservadora del window independiente; falla si se desconoce la
+geometría o intercepta el punto. Registra clase, root, foco y bounds reales,
+sin descartar popups ni repetir el toque. Conserva los mismos checks de
+captura/valor, modal, timer y plazos, con preflight equivalente para los
+dos helpers instalados afectados. Nuevo SHA necesita todo el CI ordinario
+y siete fases reales; no se usa el fallo anterior como aprobación.

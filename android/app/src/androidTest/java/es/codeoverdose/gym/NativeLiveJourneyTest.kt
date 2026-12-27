@@ -44,6 +44,73 @@ class NativeLiveJourneyTest {
     private fun waitFor(timeout:Long=45000,condition:()->Boolean){val end=SystemClock.elapsedRealtime()+timeout;while(!condition()){check(SystemClock.elapsedRealtime()<end){"Native live QA timed out"};SystemClock.sleep(250)}}
     private fun tap(text:String){compose.onNodeWithText(text).performClick()}
     private fun scrollTo(text:String){compose.onNode(hasScrollToIndexAction()).performScrollToNode(hasText(text))}
+    /** Select the actual Activity-owned root of the target, not an arbitrary
+     * global root. Text-field handles/popups may have separate semantics
+     * roots. They are checked conservatively in real screen coordinates. */
+    private fun activityTouchBounds(node:SemanticsNodeInteraction,viewport:Boolean=true,minSize:Boolean=true):androidx.compose.ui.geometry.Rect {
+        node.assertIsDisplayed().assertIsEnabled()
+        val target=node.fetchSemanticsNode()
+        val b=target.boundsInRoot
+        val root=target.root as? ViewRootForTest ?: error("Target has no Android ViewRootForTest")
+        val roots=compose.onAllNodes(isRoot()).fetchSemanticsNodes()
+        val activityRoot=roots.single{it.root===root}
+        fun contained(bounds:androidx.compose.ui.geometry.Rect,within:androidx.compose.ui.geometry.Rect)=
+            bounds.width>0 && bounds.height>0 && bounds.left>=within.left && bounds.top>=within.top && bounds.right<=within.right && bounds.bottom<=within.bottom
+        check(contained(b,activityRoot.boundsInRoot)){"Control outside Activity root: $b / ${activityRoot.boundsInRoot}"}
+        if(minSize)check(b.width/compose.density.density>=48f && b.height/compose.density.density>=48f){"Control below 48dp: $b"}
+        if(viewport) {
+            val list=compose.onAllNodes(hasScrollToIndexAction()).fetchSemanticsNodes().single{it.root===root}
+            check(contained(b,list.boundsInRoot)){"Control outside own list: $b / ${list.boundsInRoot}"}
+        }
+        val dismiss=compose.onAllNodes(SemanticsMatcher.keyIsDefined(SemanticsActions.Dismiss)).fetchSemanticsNodes()
+        compose.runOnUiThread {
+            val activity=compose.activity
+            val view=root.view
+            fun visible(v:android.view.View)=v.isAttachedToWindow && v.isShown && v.windowVisibility==android.view.View.VISIBLE
+            fun screen(local:androidx.compose.ui.geometry.Rect,v:android.view.View):androidx.compose.ui.geometry.Rect {
+                check(visible(v) && v.width>0 && v.height>0){"Unknown shown-root geometry: ${v.javaClass.name}"}
+                val xy=IntArray(2){Int.MIN_VALUE};v.getLocationOnScreen(xy)
+                check(xy.none{it==Int.MIN_VALUE}){"Unknown shown-root origin: ${v.javaClass.name}"}
+                return androidx.compose.ui.geometry.Rect(local.left+xy[0],local.top+xy[1],local.right+xy[0],local.bottom+xy[1])
+            }
+            fun viewBounds(v:android.view.View)=screen(androidx.compose.ui.geometry.Rect(0f,0f,v.width.toFloat(),v.height.toFloat()),v)
+            check(visible(view) && view.parent!=null && view.rootView===activity.window.decorView.rootView && root.isLifecycleInResumedState)
+            check(activity.hasWindowFocus() && activity.lifecycle.currentState==androidx.lifecycle.Lifecycle.State.RESUMED){"Activity not focused/resumed"}
+            val targetScreen=screen(b,view)
+            check(contained(targetScreen,viewBounds(view))){"Target outside actual root view: $targetScreen"}
+            for(other in roots.filter{it.root!==root}) {
+                val foreign=other.root as? ViewRootForTest ?: error("Unknown other root; cannot prove touch coverage")
+                val otherView=foreign.view
+                val active=visible(otherView)
+                // Full actual shown view rectangle is conservative even if
+                // part of the other window is clipped by the display.
+                val composeBounds=if(active)viewBounds(otherView) else null
+                val foreignWindow=otherView.rootView
+                val actual=if(active && foreignWindow!==activity.window.decorView.rootView) {
+                    val windowBounds=viewBounds(foreignWindow)
+                    check(contained(requireNotNull(composeBounds),windowBounds)){"Foreign Compose root outside its actual window"}
+                    windowBounds
+                } else composeBounds
+                println("Activity touch extra root view=${otherView.javaClass.name} windowRoot=${otherView.rootView.javaClass.name} parent=${otherView.parent?.javaClass?.name} attached=${otherView.isAttachedToWindow} shown=${otherView.isShown} focus=${otherView.hasWindowFocus()} windowCoverage=$actual composeBounds=$composeBounds semanticBounds=${other.boundsInRoot} children=${other.children.take(2).map{it.config.toString().take(180)}} target=$targetScreen")
+                check(actual==null || !actual.contains(targetScreen.center)){"Other actual root intercepts Activity touch: $actual / $targetScreen"}
+            }
+            for(overlay in dismiss) {
+                val overlayRoot=overlay.root as? ViewRootForTest ?: error("Unknown Dismiss root")
+                if(visible(overlayRoot.view)) {
+                    val actual=screen(overlay.boundsInRoot,overlayRoot.view)
+                    check(!actual.contains(targetScreen.center)){"Dismiss overlay intercepts Activity touch: $actual"}
+                }
+            }
+            if(model().editors.screen.value=="session") {
+                val owner=app.auth.account?.uid ?: error("Missing synthetic owner")
+                val capture=model().state.draft?.get("captureId").contentOrNull() ?: error("Missing active capture")
+                check(model().state.account?.uid==owner && app.database.draft(owner)?.get("captureId")==str(capture))
+            }
+        }
+        val final=node.fetchSemanticsNode()
+        check(final.root===root && final.boundsInRoot==b){"Target root/geometry changed before its single touch"}
+        return b
+    }
     private fun offline(value:Boolean){
         shell("cmd connectivity airplane-mode ${if(value)"enable" else "disable"}");shell("svc wifi ${if(value)"disable" else "enable"}")
         val manager=app.getSystemService(ConnectivityManager::class.java)
@@ -763,13 +830,7 @@ class NativeLiveJourneyTest {
             b.width>0 && b.height>0 && b.left>=within.left && b.top>=within.top && b.right<=within.right && b.bottom<=within.bottom
         fun touch(node:SemanticsNodeInteraction,viewport:Boolean=true,minSize:Boolean=true):androidx.compose.ui.geometry.Rect {
             if(viewport)node.performScrollTo()
-            node.assertIsDisplayed().assertIsEnabled()
-            val bounds=node.fetchSemanticsNode().boundsInRoot
-            check(contained(bounds,compose.onRoot().fetchSemanticsNode().boundsInRoot))
-            if(viewport)check(contained(bounds,compose.onNode(hasScrollToIndexAction()).fetchSemanticsNode().boundsInRoot))
-            if(minSize)check(bounds.width/compose.density.density>=48f && bounds.height/compose.density.density>=48f)
-            check(compose.onAllNodes(dismiss).fetchSemanticsNodes().none{it.boundsInRoot.contains(bounds.center)})
-            compose.runOnIdle{check(compose.activity.hasWindowFocus() && compose.activity.lifecycle.currentState==Lifecycle.State.RESUMED)}
+            val bounds=activityTouchBounds(node,viewport,minSize)
             node.performTouchInput{click(center)};compose.waitForIdle();return bounds
         }
         fun visibleLabel(text:String):SemanticsNodeInteraction {
@@ -897,18 +958,7 @@ class NativeLiveJourneyTest {
             b.width>0 && b.height>0 && b.left>=within.left && b.top>=within.top && b.right<=within.right && b.bottom<=within.bottom
         fun target(node:SemanticsNodeInteraction,viewport:Boolean=true,minSize:Boolean=true):androidx.compose.ui.geometry.Rect {
             if(viewport)node.performScrollTo()
-            node.assertIsDisplayed().assertIsEnabled()
-            val b=node.fetchSemanticsNode().boundsInRoot
-            val root=compose.onRoot().fetchSemanticsNode().boundsInRoot
-            check(contained(b,root)) { "Control outside Activity root: $b / $root" }
-            if(minSize)check(b.width/compose.density.density>=48f && b.height/compose.density.density>=48f){"Control below 48dp: $b"}
-            if(viewport) {
-                val list=compose.onNode(hasScrollToIndexAction()).fetchSemanticsNode().boundsInRoot
-                check(contained(b,list)){"Control outside list: $b / $list"}
-            }
-            check(compose.onAllNodes(dismiss).fetchSemanticsNodes().none{it.boundsInRoot.contains(b.center)})
-            compose.runOnIdle{check(compose.activity.hasWindowFocus() && compose.activity.lifecycle.currentState==Lifecycle.State.RESUMED)}
-            return b
+            return activityTouchBounds(node,viewport,minSize)
         }
         fun touch(node:SemanticsNodeInteraction,viewport:Boolean=true,minSize:Boolean=true):androidx.compose.ui.geometry.Rect {
             val b=target(node,viewport,minSize);node.performTouchInput{click(center)};compose.waitForIdle();return b
