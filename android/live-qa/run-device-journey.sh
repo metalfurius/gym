@@ -5,6 +5,7 @@ evidence="${GYM_DEVICE_QA_EVIDENCE:?External evidence directory required}"
 private="${RUNNER_TEMP:?RUNNER_TEMP required}/gym-native-private"
 mkdir -p "$evidence" "$private"
 chmod 700 "$private"
+python3 android/live-qa/pre-fixture-diagnostic.py --self-test
 build_tools="$sdk/build-tools/35.0.0"
 test_apk=android/app/build/outputs/apk/androidTest/release/app-release-androidTest.apk
 candidate=android/app/build/outputs/apk/release/app-release.apk
@@ -31,11 +32,46 @@ run_phase() {
     local method="$1"
     local log="$evidence/$method.txt"
     local raw="$private/$method.raw.txt"
-    adb shell am instrument -w -e gymLiveQa isolated-gymm-178fb -e class "es.codeoverdose.gym.NativeLiveJourneyTest#$method" es.codeoverdose.gym.test/androidx.test.runner.AndroidJUnitRunner > "$raw" 2>&1 || true
-    adb root > /dev/null
-    adb wait-for-device
-    adb pull /data/user/0/es.codeoverdose.gym/files/native-live-qa-fixture.json "$private/account.json" > /dev/null
-    chmod 600 "$private/account.json"
+    local test_class=es.codeoverdose.gym.NativeLiveJourneyTest
+    if [ "$method" = prepareBaseline ]; then test_class=es.codeoverdose.gym.NativeBaselineJourneyTest; fi
+    local instrument_exit=0 adb_root_exit=0 adb_wait_exit=-1 fixture_check_exit=-1 fixture_pull_exit=-1 fixture_parse_exit=-1
+    adb shell am instrument -w -e gymLiveQa isolated-gymm-178fb -e class "$test_class#$method" es.codeoverdose.gym.test/androidx.test.runner.AndroidJUnitRunner > "$raw" 2>&1 || instrument_exit=$?
+    adb root > /dev/null || adb_root_exit=$?
+    if [ "$adb_root_exit" -eq 0 ]; then
+        adb_wait_exit=0
+        adb wait-for-device || adb_wait_exit=$?
+    fi
+    if [ "$adb_wait_exit" -eq 0 ]; then
+        fixture_check_exit=0
+        adb shell test -f /data/user/0/es.codeoverdose.gym/files/native-live-qa-fixture.json || fixture_check_exit=$?
+    fi
+    if [ "$fixture_check_exit" -eq 0 ]; then
+        fixture_pull_exit=0
+        adb pull /data/user/0/es.codeoverdose.gym/files/native-live-qa-fixture.json "$private/account.json" > /dev/null || fixture_pull_exit=$?
+    fi
+    if [ "$fixture_pull_exit" -eq 0 ]; then
+        chmod 600 "$private/account.json"
+        fixture_parse_exit=0
+        # Only the dedicated synthetic fixture can authorize redaction and
+        # further phases. Never print an unreadable/invalid fixture.
+        python3 - "$private/account.json" <<'PYFIXTURE' || fixture_parse_exit=$?
+import json,re,sys
+try:
+    config=json.load(open(sys.argv[1]))
+    assert isinstance(config,dict) and re.fullmatch(r'gym-android-pilot-[a-f0-9]{32}@example\.invalid',config.get('email',''))
+    assert isinstance(config.get('password'),str) and config['password']
+except (OSError,ValueError,TypeError,AssertionError):
+    raise SystemExit(1)
+PYFIXTURE
+    fi
+    if [ "$fixture_parse_exit" -ne 0 ]; then
+        # Raw instrumentation output may contain credentials, even when the
+        # fixture is missing or unreadable. Export only fixed allowlist
+        # indicators; never fall back to the raw log and never upgrade.
+        python3 android/live-qa/pre-fixture-diagnostic.py "$raw" "$evidence/$method-pre-fixture.json" "$method" "$instrument_exit" "$adb_root_exit" "$adb_wait_exit" "$fixture_check_exit" "$fixture_pull_exit" "$fixture_parse_exit"
+        echo "Installed QA fixture unavailable; see allowlisted diagnostic." >&2
+        return 1
+    fi
     # This report contains only synthetic booleans, timing and UI geometry.
     # Keep completed phases even when a later installed assertion fails.
     if adb shell test -f /data/user/0/es.codeoverdose.gym/files/native-live-qa-progress.json; then
@@ -84,10 +120,10 @@ for key in ['password','email']:
 text=re.sub(r'eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+','[REDACTED_TOKEN]',text)
 open(sys.argv[3],'w').write(text)
 PY
-    python3 - "$log" <<'PY'
+    python3 - "$log" "$instrument_exit" <<'PY'
 import sys
 s=open(sys.argv[1]).read()
-if 'OK (1 test)' not in s or 'FAILURES!!!' in s or 'INSTRUMENTATION_FAILED' in s:
+if int(sys.argv[2]) != 0 or 'OK (1 test)' not in s or 'FAILURES!!!' in s or 'INSTRUMENTATION_FAILED' in s:
     raise SystemExit('Installed APK journey failed; see its isolated test report.')
 PY
 }

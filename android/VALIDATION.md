@@ -715,3 +715,35 @@ sin descartar popups ni repetir el toque. Conserva los mismos checks de
 captura/valor, modal, timer y plazos, con preflight equivalente para los
 dos helpers instalados afectados. Nuevo SHA necesita todo el CI ordinario
 y siete fases reales; no se usa el fallo anterior como aprobación.
+
+### Gate histórico separado y diagnóstico seguro de prefixture
+
+La ejecución manual e0a 52082599677 compiló APK release e instrumentación,
+arrancó API 36 e instaló el APK histórico y de test con la misma firma
+efímera. Falló en `prepareBaseline` antes de obtener el fichero de fixture:
+artefacto 17964999746 (solo metadatos APK, ZIP 577 B, SHA256
+dfb6c9e998749bd167f17c62e9e65a71bd36344327ded40f8123e5c1ff9d4fb8).
+El log no acredita signup, alarma previa ni actualización a código 5.
+El raw se quedó privado y la ruta antigua detuvo el host antes de
+emitir informe redactado. No se establece la causa exacta.
+
+El test class del candidato referencia nuevos tipos ausentes en los DEX
+del APK histórico verificado (PreviousHistory/PreviousHistoryVersion/
+PreviousOffer/PreviousSet), una posible incompatibilidad de enlace, no una
+causa confirmada. Se aísla `prepareBaseline` + consentimiento y sus helpers
+originales imprescindibles en `NativeBaselineJourneyTest`, conservando
+byte por byte el bloque @Before/prepareBaseline (4064 caracteres/4067 bytes UTF-8, SHA256
+13b4d9e41f966a45e2deaaac5c07e6594a938bf2afbf1926898fcad66bf390ba),
+el APK histórico, una cuenta sintética, captura/cola, alarma 120 s
+y todos sus límites. El host selecciona esa clase únicamente para la
+primera fase; las otras seis siguen en NativeLiveJourneyTest.
+El éxito de fase exige también salida 0 del comando de instrumentación. No se cambia código de producto ni permisos.
+
+Si el fixture no se puede comprobar, traer o validar, se falla antes de
+actualizar. Un informe JSON allowlist conserva solo códigos numéricos,
+fase fija, marcadores booleanos, tipos de error y símbolos/frame/método/
+línea conocidos. No contiene mensajes arbitrarios, credenciales, raw,
+tokens ni el fixture. La prueba automática del sanitizador con secretos
+sintéticos se exige antes del recorrido. El nuevo SHA exige otra prueba
+instalada completa y CI ordinario; no se atribuye retrospectivamente el
+fallo anterior al enlace de clases.

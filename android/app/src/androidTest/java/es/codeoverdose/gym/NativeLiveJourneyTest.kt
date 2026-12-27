@@ -197,53 +197,6 @@ class NativeLiveJourneyTest {
         check(BuildConfig.FIREBASE_PROJECT=="gymm-178fb")
         compose.runOnIdle{model().language("es")}
     }
-    @Test fun prepareBaseline() {
-        check(installedVersionCode()==1L)
-        check(app.auth.account==null)
-        val email="gym-android-pilot-${UUID.randomUUID().toString().replace("-","")}@example.invalid"
-        val password=UUID.randomUUID().toString()+UUID.randomUUID().toString()
-        // The host can redact assertion output even if typing/login fails.
-        fixtureFile.writeText(obj("email" to str(email),"password" to str(password),"createdAt" to str(Instant.now().toString())).toString())
-        compose.onNodeWithText("Crear cuenta").performScrollTo().performClick()
-        compose.onNodeWithText("Crear una cuenta").assertExists()
-        compose.onNode(hasSetTextAction() and hasText("Correo electrónico")).performScrollTo().performTextInput(email)
-        compose.onNode(hasSetTextAction() and hasText("Contraseña")).performScrollTo().performTextInput(password)
-        compose.activityRule.scenario.onActivity { activity ->
-            activity.getSystemService(android.view.inputmethod.InputMethodManager::class.java)
-                .hideSoftInputFromWindow(activity.window.decorView.windowToken,0)
-        }
-        compose.onNodeWithText("Crear cuenta").performScrollTo().performClick()
-        waitFor{app.auth.account!=null || (!model().state.busy && model().state.message!=null)}
-        check(app.auth.account!=null){"Synthetic signup failed: ${model().state.message}"}
-        compose.waitUntil(45000){compose.onAllNodesWithText("Rutinas").fetchSemanticsNodes().isNotEmpty()}
-        val uid=app.auth.account!!.uid
-        // Reproduce the shipped 0.1 failure in the actual installed binary.
-        val failure=runCatching{runBlocking{app.repository.refresh(app.auth.scope())}}.exceptionOrNull()
-        check(failure is ApiFailure && failure.status==403)
-        compose.mainClock.advanceTimeBy(6000);compose.waitForIdle()
-        offline(true)
-        tap("Rutinas");compose.onNodeWithContentDescription("Crear rutina").performClick()
-        compose.onNode(hasSetTextAction() and hasText("Nombre de la rutina")).performTextInput("APK device QA")
-        compose.onNode(hasSetTextAction() and hasText("Nombre del ejercicio")).performTextInput("APK strength QA")
-        compose.onNode(hasSetTextAction() and hasText("Series")).performTextReplacement("1")
-        scrollTo("Guardar rutina");tap("Guardar rutina")
-        compose.waitUntil(30000){compose.onAllNodesWithText("Tus rutinas").fetchSemanticsNodes().isNotEmpty()}
-        compose.mainClock.advanceTimeBy(6000);compose.waitForIdle();SystemClock.sleep(4500)
-        val routine=app.database.pending(uid).single{it.kind=="routine.save"}.entity
-        scrollTo("Entrenar");tap("Entrenar")
-        compose.waitUntil(30000){compose.onAllNodesWithText("Peso corporal, kg (opcional)").fetchSemanticsNodes().isNotEmpty()}
-        compose.onNode(hasSetTextAction() and hasText("Peso corporal, kg (opcional)")).performTextReplacement("70")
-        val blank=hasSetTextAction() and SemanticsMatcher.expectValue(SemanticsProperties.EditableText,AnnotatedString(""))
-        compose.onAllNodes(blank)[0].performTextReplacement("12,5")
-        compose.onAllNodes(blank)[0].performTextReplacement("8")
-        compose.onNode(hasText("00:00") and hasClickAction()).performScrollTo().performClick()
-        compose.onNode(hasSetTextAction() and hasText("Duración, segundos")).performTextReplacement("120")
-        tap("Iniciar descanso")
-        val rest=app.timer.state()!!;check(rest.scheduled)
-        fixtureFile.writeText(obj("email" to str(email),"password" to str(password),"uid" to str(uid),"createdAt" to str(Instant.now().toString()),
-            "routine" to str(routine),"capture" to str(rest.capture),"dueEpoch" to JsonPrimitive(rest.startEpoch+120000)).toString())
-        device.pressHome();device.sleep()
-    }
     @Test fun verifyCompactChrome()=verifyChrome(compact=true)
     private fun verifyChrome(compact:Boolean) {
         check(installedVersionCode()==5L)
