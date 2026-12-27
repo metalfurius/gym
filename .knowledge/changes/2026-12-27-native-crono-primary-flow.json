@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "id": "2026-12-27-native-crono-primary-flow",
+  "date": "2026-12-27",
+  "impact": "update",
+  "summary": "Primer corte Crono nativo elegido, centrado en Inicio y entrenamiento con contraste, campos numéricos y arco de descanso real; conserva las cinco fases previas y añade evidencia de los controles reales.",
+  "documents": [
+    "README.md",
+    "TESTING-PLAN.md"
+  ],
+  "evidence": [
+    "android/README.md",
+    "android/VALIDATION.md",
+    "android/app/src/main/java/es/codeoverdose/gym/ui/CronoTheme.kt",
+    "android/app/src/main/java/es/codeoverdose/gym/ui/GymApp.kt",
+    "android/app/src/main/java/es/codeoverdose/gym/ui/WorkoutScreens.kt",
+    "android/app/src/test/java/es/codeoverdose/gym/CronoStyleTest.kt",
+    "android/app/src/test/java/es/codeoverdose/gym/CronoTrainingTest.kt",
+    "android/app/src/androidTest/java/es/codeoverdose/gym/NativeLiveJourneyTest.kt",
+    ".github/workflows/browser-gates.yml"
+  ]
+}

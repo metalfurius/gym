@@ -20,8 +20,8 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
@@ -35,10 +35,6 @@ import kotlinx.serialization.json.*
 import java.time.*
 import java.time.format.DateTimeFormatter
 import java.util.Locale
-
-val Lime=Color(0xFFBAF58B)
-private val DarkColors=darkColorScheme(primary=Lime,onPrimary=Color(0xFF172413),background=Color(0xFF101411),surface=Color(0xFF171D18),surfaceVariant=Color(0xFF222B24),onSurface=Color(0xFFF1F5EF),onSurfaceVariant=Color(0xFFA9B5A8),outline=Color(0xFF39463A))
-private val LightColors=lightColorScheme(primary=Color(0xFF3B6D24),onPrimary=Color.White,background=Color(0xFFF6F8F2),surface=Color.White,surfaceVariant=Color(0xFFE9EFE3))
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable fun GymApp(vm: GymViewModel,requestedCapture: String?,requestedEvent: Long,requestNotifications: ()->Unit,requestExact: ()->Unit,
@@ -56,7 +52,7 @@ private val LightColors=lightColorScheme(primary=Color(0xFF3B6D24),onPrimary=Col
         }
     }
     LaunchedEffect(state.message) { state.message?.let { snackbar.showSnackbar(it);vm.message(null) } }
-    MaterialTheme(colorScheme=if(state.dark) DarkColors else LightColors,shapes=Shapes(medium=RoundedCornerShape(20.dp),large=RoundedCornerShape(28.dp))) {
+    MaterialTheme(colorScheme=if(state.dark) CronoDark else CronoLight,shapes=Shapes(medium=RoundedCornerShape(12.dp),large=RoundedCornerShape(18.dp))) {
         Surface(Modifier.fillMaxSize(),color=MaterialTheme.colorScheme.background) {
             if(state.account==null) {
                 Box { LoginScreen(vm);SnackbarHost(snackbar,Modifier.align(Alignment.BottomCenter).navigationBarsPadding()) }
@@ -66,15 +62,19 @@ private val LightColors=lightColorScheme(primary=Color(0xFF3B6D24),onPrimary=Col
                 val icons=listOf(Icons.Default.Home,Icons.Default.FitnessCenter,Icons.Default.DateRange,Icons.Default.Insights,Icons.Default.Settings)
                 BackHandler(screen !in tabs) { screen=if(screen=="routine-edit") "routines" else "home" }
                 Scaffold(containerColor=MaterialTheme.colorScheme.background,snackbarHost={ SnackbarHost(snackbar) },
-                    topBar={ TopAppBar(title={ Column { Text(if(screen=="session") l("Entrenamiento","Workout") else if(screen=="routine-edit") l("Editar rutina","Edit routine") else "Gym",fontWeight=FontWeight.Bold)
-                        if(screen in tabs) Text(l("Tu ritmo. Tu progreso.","Your pace. Your progress."),fontSize=12.sp,color=MaterialTheme.colorScheme.onSurfaceVariant) } },
+                    topBar={ TopAppBar(title={ Text(if(screen=="session") l("Entrenamiento","Workout") else if(screen=="routine-edit") l("Editar rutina","Edit routine") else "Gym",style=if(screen in tabs)MaterialTheme.typography.titleLarge else MaterialTheme.typography.titleMedium,fontWeight=FontWeight.Bold) },
+                        expandedHeight=if(LocalDensity.current.fontScale>1.5f) maxOf(56.dp,with(LocalDensity.current){(48.sp).toDp()}+12.dp) else 56.dp,
                         navigationIcon={ if(screen !in tabs) IconButton(onClick={ screen="home" }) { Icon(Icons.AutoMirrored.Filled.ArrowBack,l("Volver","Back")) } },
                         actions={ if(state.syncing) CircularProgressIndicator(Modifier.size(20.dp),strokeWidth=2.dp) else IconButton(onClick=vm::refresh) { Icon(Icons.Default.Sync,l("Sincronizar","Sync")) };Spacer(Modifier.width(8.dp)) },
                         colors=TopAppBarDefaults.topAppBarColors(containerColor=MaterialTheme.colorScheme.background)) },
                     bottomBar={ if(screen in tabs) GymNavigationBar(labels) { index ->
                         val tab=tabs[index]
                         NavigationBarItem(selected=screen==tab,onClick={ screen=tab },icon={ Icon(icons[index],labels[index]) },
-                            label={ Text(labels[index],Modifier.fillMaxWidth(),style=MaterialTheme.typography.labelMedium.copy(fontSize=10.sp,textAlign=TextAlign.Center)) })
+                            colors=NavigationBarItemDefaults.colors(selectedIconColor=MaterialTheme.colorScheme.primary,
+                                selectedTextColor=MaterialTheme.colorScheme.primary,indicatorColor=Color.Transparent,
+                                unselectedIconColor=MaterialTheme.colorScheme.onSurfaceVariant,unselectedTextColor=MaterialTheme.colorScheme.onSurfaceVariant),
+                            label={ Text(labels[index],Modifier.fillMaxWidth(),style=MaterialTheme.typography.labelMedium.copy(fontSize=10.sp,textAlign=TextAlign.Center,
+                                textDecoration=if(screen==tab)TextDecoration.Underline else TextDecoration.None)) })
                     } }) { padding ->
                     Box(Modifier.padding(padding).fillMaxSize()) {
                         when(screen) {
@@ -177,40 +177,64 @@ private val LightColors=lightColorScheme(primary=Color(0xFF3B6D24),onPrimary=Col
     if(state.pending.isNotEmpty() || !state.complete) Surface(color=MaterialTheme.colorScheme.surfaceVariant,shape=RoundedCornerShape(14.dp),modifier=Modifier.fillMaxWidth()) {
         Row(Modifier.padding(12.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(10.dp)) {
             Icon(if(state.pending.any { it.status in listOf("conflict","dependency","blocked") }) Icons.Default.Info else Icons.Default.CloudQueue,null,Modifier.size(18.dp))
-            Text(if(state.pending.isNotEmpty()) l("${state.pending.size} cambios locales · sincronización pendiente","${state.pending.size} local changes · awaiting sync") else l("Mostrando los datos disponibles en este dispositivo","Showing data available on this device"),fontSize=12.sp,modifier=Modifier.weight(1f))
+            Text(if(state.pending.size==1) l("1 cambio local · sincronización pendiente","1 local change · awaiting sync") else if(state.pending.isNotEmpty()) l("${state.pending.size} cambios locales · sincronización pendiente","${state.pending.size} local changes · awaiting sync") else l("Mostrando los datos disponibles en este dispositivo","Showing data available on this device"),fontSize=12.sp,modifier=Modifier.weight(1f))
         }
     }
 }
 @Composable private fun HomeScreen(vm: GymViewModel,onStart:()->Unit,onQuick:()->Unit,onHistory:()->Unit) {
     val s=vm.state;val l:(String,String)->String=vm::copy;val today=LocalDate.now();val stats=WorkoutMetrics.weekly(s.confirmed,s.preferences)
     val month=s.confirmed.count { sessionDate(it)?.let { date -> YearMonth.from(date)==YearMonth.from(today) && date<=today }==true }
-    LazyColumn(contentPadding=PaddingValues(20.dp),verticalArrangement=Arrangement.spacedBy(20.dp)) {
-        item { Text(today.format(DateTimeFormatter.ofPattern("EEEE, d MMMM",Locale.forLanguageTag(s.language))).replaceFirstChar { it.titlecase() },color=MaterialTheme.colorScheme.onSurfaceVariant) }
-        // Keep the workout action above asynchronous status and secondary metrics.
-        item { Button(onClick=onStart,modifier=Modifier.fillMaxWidth().heightIn(min=56.dp)) { Icon(Icons.Default.PlayArrow,null);Spacer(Modifier.width(8.dp));Text(if(s.draft!=null) l("Continuar entrenamiento","Resume workout") else l("Empezar entrenamiento","Start workout"),fontWeight=FontWeight.Bold) } }
-        item { SyncNotice(vm) }
+    val draftName=s.draft?.get("routineName").contentOrNull()
+    LazyColumn(contentPadding=PaddingValues(start=20.dp,end=20.dp,top=8.dp,bottom=20.dp),verticalArrangement=Arrangement.spacedBy(16.dp)) {
+        item { Text(today.format(DateTimeFormatter.ofPattern("EEEE, d MMMM",Locale.forLanguageTag(s.language))).replaceFirstChar { it.titlecase() },color=MaterialTheme.colorScheme.onSurfaceVariant,fontSize=13.sp) }
+        // One visible training action precedes asynchronous status and secondary metrics.
         item {
-            Card(shape=RoundedCornerShape(28.dp),colors=CardDefaults.cardColors(containerColor=MaterialTheme.colorScheme.primary)) {
-                Column(Modifier.fillMaxWidth().padding(24.dp),verticalArrangement=Arrangement.spacedBy(12.dp)) {
-                    Text(l("TU SEMANA","YOUR WEEK"),letterSpacing=2.sp,fontSize=11.sp,fontWeight=FontWeight.Bold,color=MaterialTheme.colorScheme.onPrimary)
-                    Row(verticalAlignment=Alignment.Bottom) {
-                        Text(stats.current.count.toString().padStart(2,'0'),fontSize=64.sp,fontWeight=FontWeight.Bold,color=MaterialTheme.colorScheme.onPrimary,lineHeight=68.sp)
-                        Text(" / ${stats.current.target.toString().padStart(2,'0')}",fontSize=28.sp,color=MaterialTheme.colorScheme.onPrimary.copy(alpha=.65f),modifier=Modifier.padding(bottom=8.dp))
-                    }
-                    Text(l("entrenamientos guardados","saved workouts"),color=MaterialTheme.colorScheme.onPrimary)
-                    LinearProgressIndicator(progress={ (stats.current.count.toFloat()/stats.current.target).coerceIn(0f,1f) },modifier=Modifier.fillMaxWidth().height(7.dp),color=MaterialTheme.colorScheme.onPrimary,trackColor=MaterialTheme.colorScheme.onPrimary.copy(alpha=.15f))
-                    Text(if(stats.current.met) l("Objetivo alcanzado. Sigue a tu ritmo.","Target reached. Keep your own pace.") else l("Cada entrenamiento suma.","Every workout adds up."),fontSize=12.sp,color=MaterialTheme.colorScheme.onPrimary)
+            Column(Modifier.fillMaxWidth(),verticalArrangement=Arrangement.spacedBy(10.dp)) {
+                HorizontalDivider(color=MaterialTheme.colorScheme.outlineVariant)
+                Text(if(s.draft!=null) l("ENTRENAMIENTO EN CURSO","WORKOUT IN PROGRESS") else l("TU ENTRENAMIENTO","YOUR WORKOUT"),
+                    fontSize=11.sp,fontWeight=FontWeight.Medium,letterSpacing=1.4.sp,color=MaterialTheme.colorScheme.onSurfaceVariant)
+                Button(onClick=onStart,modifier=Modifier.fillMaxWidth().heightIn(min=64.dp),shape=RoundedCornerShape(14.dp),
+                    contentPadding=PaddingValues(horizontal=20.dp,vertical=14.dp)) {
+                    Text(if(s.draft!=null) l("Continuar entrenamiento","Resume workout") else l("Empezar entrenamiento","Start workout"),
+                        modifier=Modifier.weight(1f),style=MaterialTheme.typography.titleMedium,fontWeight=FontWeight.Bold)
+                    Spacer(Modifier.width(8.dp));Icon(Icons.Default.PlayArrow,null)
                 }
             }
         }
-        item { Row(horizontalArrangement=Arrangement.spacedBy(12.dp)) {
-            Panel(Modifier.weight(1f)) { Text(l("ESTE MES","THIS MONTH"),fontSize=10.sp,color=MaterialTheme.colorScheme.onSurfaceVariant);Text("$month",fontSize=28.sp,fontWeight=FontWeight.Bold) }
-            Panel(Modifier.weight(1f)) { Text(l("RACHA SEMANAL","WEEKLY STREAK"),fontSize=10.sp,color=MaterialTheme.colorScheme.onSurfaceVariant);Text("${stats.currentStreak}",fontSize=28.sp,fontWeight=FontWeight.Bold) }
-        } }
-        item { OutlinedButton(onClick=onQuick,modifier=Modifier.fillMaxWidth().height(48.dp)) { Icon(Icons.Default.Add,null);Text(l("Registro rápido","Quick Log"),Modifier.padding(start=8.dp)) } }
+        item { SyncNotice(vm) }
+        // A long user routine name cannot push the primary action or its
+        // persistent sync status out of the first visible portion of Home.
+        if(!draftName.isNullOrBlank()) item { Text(draftName,style=MaterialTheme.typography.bodyMedium,color=MaterialTheme.colorScheme.onSurface) }
+        item {
+            Column(Modifier.fillMaxWidth().padding(vertical=4.dp),verticalArrangement=Arrangement.spacedBy(10.dp)) {
+                HorizontalDivider(color=MaterialTheme.colorScheme.outlineVariant)
+                Text(l("TU SEMANA","YOUR WEEK"),letterSpacing=1.2.sp,fontSize=11.sp,fontWeight=FontWeight.Medium,color=MaterialTheme.colorScheme.onSurfaceVariant)
+                Text("${stats.current.count.toString().padStart(2,'0')} / ${stats.current.target.toString().padStart(2,'0')}",
+                    style=cronoDigits(32),color=MaterialTheme.colorScheme.onSurface)
+                Text(l("entrenamientos guardados","saved workouts"),style=MaterialTheme.typography.bodyMedium,color=MaterialTheme.colorScheme.onSurfaceVariant)
+                LinearProgressIndicator(progress={ (stats.current.count.toFloat()/stats.current.target).coerceIn(0f,1f) },
+                    modifier=Modifier.fillMaxWidth().height(5.dp),color=MaterialTheme.colorScheme.primary,trackColor=MaterialTheme.colorScheme.surfaceVariant)
+                Text(if(stats.current.met) l("Objetivo alcanzado. Sigue a tu ritmo.","Target reached. Keep your own pace.") else l("Cada entrenamiento suma.","Every workout adds up."),fontSize=12.sp,color=MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+        }
+        item {
+            Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(12.dp)) {
+                CronoHomeMetric(Modifier.weight(1f),l("ESTE MES","THIS MONTH"),"$month")
+                CronoHomeMetric(Modifier.weight(1f),l("RACHA SEMANAL","WEEKLY STREAK"),"${stats.currentStreak}")
+            }
+        }
+        item { OutlinedButton(onClick=onQuick,modifier=Modifier.fillMaxWidth().heightIn(min=48.dp),shape=RoundedCornerShape(12.dp)) { Icon(Icons.Default.Add,null);Text(l("Registro rápido","Quick Log"),Modifier.padding(start=8.dp)) } }
         item { SectionTitle(l("Últimos entrenamientos","Recent workouts"),action={ TextButton(onClick=onHistory) { Text(l("Ver todos","See all")) } }) }
         if(s.sessions.isEmpty()) item { EmptyState(l("Tu próximo paso empieza aquí","Your next step starts here"),l("Elige una rutina o añade un registro rápido.","Choose a routine or add a quick log.")) }
         items(s.sessions.take(3),key={ it.id }) { session -> SessionSummary(session,s.language,s.pending.any { it.entity==session.id },onClick=onHistory) }
+    }
+}
+@Composable private fun CronoHomeMetric(modifier:Modifier,label:String,value:String) {
+    Surface(modifier=modifier,color=MaterialTheme.colorScheme.surface,shape=RoundedCornerShape(12.dp)) {
+        Column(Modifier.padding(12.dp),verticalArrangement=Arrangement.spacedBy(6.dp)) {
+            Text(label,fontSize=11.sp,color=MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(value,style=cronoDigits(26))
+        }
     }
 }
 @Composable fun SessionSummary(document: WireDocument,language: String,pending: Boolean,onClick:()->Unit) {

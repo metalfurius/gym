@@ -42,7 +42,7 @@ run_phase() {
         adb pull /data/user/0/es.codeoverdose.gym/files/native-live-qa-progress.json "$evidence/progress-$method.json" > /dev/null
     fi
     if [ "$method" = verifyCompactHomeEntry ]; then
-        for name in native-live-qa-compact.json native-live-qa-compact-home.png native-live-qa-compact-workout.png; do
+        for name in native-live-qa-compact.json native-live-qa-compact-home.png native-live-qa-compact-workout.png native-live-qa-compact-set.png native-live-qa-compact-set.json; do
             if adb shell test -f "/data/user/0/es.codeoverdose.gym/files/$name"; then
                 adb pull "/data/user/0/es.codeoverdose.gym/files/$name" "$evidence/$name" > /dev/null
             fi
@@ -56,7 +56,7 @@ run_phase() {
         done
     fi
     if [ "$method" = verifyUpgradeAndSync ]; then
-        for name in native-live-qa-default-chrome.json native-live-qa-default-dark.png native-live-qa-default-light.png native-live-qa-default-en-dark.png native-live-qa-default-en-light.png; do
+        for name in native-live-qa-default-chrome.json native-live-qa-default-dark.png native-live-qa-default-light.png native-live-qa-default-en-dark.png native-live-qa-default-en-light.png native-live-qa-default-set.png native-live-qa-default-set.json native-live-qa-default-rest-active.png native-live-qa-default-rest-active.json; do
             if adb shell test -f "/data/user/0/es.codeoverdose.gym/files/$name"; then
                 adb pull "/data/user/0/es.codeoverdose.gym/files/$name" "$evidence/$name" > /dev/null
             fi

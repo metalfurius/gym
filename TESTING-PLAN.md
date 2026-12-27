@@ -21,7 +21,7 @@ The executable contract is [package.json](package.json), [jest.config.js](jest.c
 | `node scripts/live-sync-qa.mjs --validate-run ...` / `--live ...` | Browser Gates, separate explicit manual/branch/boolean opt-in Ubuntu B job; paired Windows A run by root | [47-phase real Firebase protocol](docs/live-sync-qa.md); clean identical SHA/calendar and both complete artifacts required; separate from eight fixture jobs |
 | CodeQL | [CodeQL](.github/workflows/codeql.yml) | Hosted security analysis; there is no equivalent npm script |
 | Native Kotlin contracts, Robolectric, Firestore interoperability, Android lint and APK builds | [Android native](.github/workflows/android.yml); commands in [android/README.md](android/README.md) | Real local rules engine and existing JS editor; no production/device acceptance inferred |
-| Explicit native real-service and installed-release QA | Manual tier in [android/README.md](android/README.md); opt-in `android_native_qa` in Browser Gates calls [installed Android QA](.github/workflows/android-live-qa.yml) | Dedicated synthetic accounts only; normal PR/push does not run production writes. Installed API 36, real Firebase, 0.1→0.1.2 update, compact light/dark ES/EN chrome and offline alarms; Pixel Android 17 remains a separate gate |
+| Explicit native real-service and installed-release QA | Manual tier in [android/README.md](android/README.md); opt-in `android_native_qa` in Browser Gates calls [installed Android QA](.github/workflows/android-live-qa.yml) | Dedicated synthetic accounts only; normal PR/push does not run production writes. Installed API 36, real Firebase, 0.1→0.1.3 update, compact and normal light/dark ES/EN chrome, Crono editable inputs, actual rest gauge and offline alarms; Pixel Android 17 remains a separate gate |
 | `tests/unit/browser-gates-workflow.test.js` | Tests / Run Tests | Evaluates the actual native-only expression over all 160 boolean/event/ref combinations; exact matrix/steps, native callable, permissions, other manual gates and false defaults remain pinned |
 | `npm run format:check` | [Format Check](.github/workflows/format-check.yml) | Advisory: workflow reports warnings without failing for formatting differences |
 
@@ -89,3 +89,21 @@ Cloudflare token worked. Publication acceptance still needs the main-only run ar
 control/target SHAs, confirmed fixed rule/purge for reviewed release handoff, and independent canonical
 readback; a single runner's fresh edge sample cannot establish cross-edge freshness. Installed Android
 and already-open-client updating remain separate, unverified gates.
+
+
+### Native Crono acceptance
+
+- Keep the previous 57 native tests and all five installed release phases; the
+  compact Home Resume action must remain exposed while the ordinary offline
+  notice is active, without hiding it or scrolling to reach Resume.
+- `CronoStyleTest` checks the real two-scheme text/control contrast and bounded
+  remaining-time fraction. `CronoTrainingTest` exercises actual numeric fields,
+  durable typed values, and pause/resume/cancel through physical Compose touches
+  at 320 dp / 150% in ES/dark and normal width in EN/light.
+- Installed QA checks the preserved 70 kg bodyweight *separately* from 12,5 kg
+  and 8 reps, actual label/field bounds, physical input focus, actual temporary local edits and exact restoration, and
+  a true remaining-time indicator in the existing second rest. Collect both
+  compact/default field screenshots and one real running-rest screenshot.
+  All pre-existing upgrade, alarm, launcher, sync, web edit and cleanup gates
+  remain required, with their original timing limits. No inferred physical
+  Pixel acceptance or stable personal signing.

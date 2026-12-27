@@ -107,7 +107,7 @@ class NativeLiveJourneyTest {
     }
     @Test fun verifyCompactChrome()=verifyChrome(compact=true)
     private fun verifyChrome(compact:Boolean) {
-        check(installedVersionCode()==3L)
+        check(installedVersionCode()==4L)
         val f=fixture();val uid=f.getValue("uid").jsonPrimitive.content;val capture=f.getValue("capture").jsonPrimitive.content
         check(app.auth.account?.uid==uid && f.getValue("email").jsonPrimitive.content.startsWith("gym-android-pilot-"))
         offline(true)
@@ -250,8 +250,73 @@ class NativeLiveJourneyTest {
             "allTabsPhysicalTouchVerified" to JsonPrimitive(true),"devicePreferencesRestored" to JsonPrimitive(true),
             "preservedCaptureVerified" to JsonPrimitive(true)).toString())
     }
+    private fun verifyCronoSetInputs(compact:Boolean,uid:String,capture:String) {
+        val prefix=if(compact)"native-live-qa-compact" else "native-live-qa-default"
+        // The original exposed Resume + notice gate has already passed. Allow
+        // its normal transient notice to expire before touching numeric fields.
+        val dismiss=SemanticsMatcher.keyIsDefined(SemanticsActions.Dismiss)
+        compose.waitUntil(5000){compose.onAllNodes(dismiss).fetchSemanticsNodes().isEmpty()}
+        scrollTo("1. APK strength QA")
+        val observations=mutableListOf<JsonObject>()
+        fun verifyInput(label:String,description:String,field:String,expected:String,temporary:String):SemanticsNodeInteraction {
+            val node=compose.onNode(hasSetTextAction() and hasContentDescription(description))
+            val labelNode=compose.onNode(hasText(label) and SemanticsMatcher.keyIsDefined(SemanticsActions.GetTextLayoutResult),useUnmergedTree=true)
+            labelNode.performScrollTo()
+            node.performScrollTo().assertIsDisplayed().assertIsEnabled()
+                .assert(SemanticsMatcher.expectValue(SemanticsProperties.EditableText,AnnotatedString(expected)))
+            val bounds=node.fetchSemanticsNode().boundsInRoot
+            val viewport=compose.onNode(hasScrollToIndexAction()).fetchSemanticsNode().boundsInRoot
+            check(bounds.width/compose.density.density>=48f && bounds.height/compose.density.density>=48f)
+            check(bounds.left>=viewport.left && bounds.right<=viewport.right && bounds.top>=viewport.top && bounds.bottom<=viewport.bottom)
+            check(compose.onAllNodes(dismiss).fetchSemanticsNodes().none{it.boundsInRoot.contains(bounds.center)})
+            labelNode.assertIsDisplayed()
+            val labelBounds=labelNode.fetchSemanticsNode().boundsInRoot
+            check(labelBounds.left>=viewport.left && labelBounds.right<=viewport.right && labelBounds.top>=viewport.top && labelBounds.bottom<=viewport.bottom)
+            val layouts=mutableListOf<androidx.compose.ui.text.TextLayoutResult>()
+            labelNode.performSemanticsAction(SemanticsActions.GetTextLayoutResult){it(layouts)}
+            check(layouts.isNotEmpty() && layouts.all{!it.hasVisualOverflow && !it.isLineEllipsized(it.lineCount-1) && it.getLineEnd(it.lineCount-1,visibleEnd=true)==label.length})
+            compose.runOnIdle {check(model().state.draft?.get("captureId")==str(capture) && model().state.account?.uid==uid && compose.activity.hasWindowFocus())}
+            node.performTouchInput{click(center)};node.assertIsFocused()
+            // A real edit, not a no-op re-entry, exercises the new callback.
+            // Restore the original typed intent before any later alarm/save gate.
+            fun assertStored(value:String) {
+                val saved=app.database.draft(uid)!!
+                val row=saved.getValue("exercises").jsonArray[0].jsonObject.getValue("sets").jsonArray[0].jsonObject
+                check(saved["captureId"]==str(capture) && saved["bodyweight"]==str("70") && row[field]==str(value))
+            }
+            node.performTextReplacement(temporary)
+            node.assert(SemanticsMatcher.expectValue(SemanticsProperties.EditableText,AnnotatedString(temporary)))
+            assertStored(temporary)
+            node.performTextReplacement(expected)
+            node.assert(SemanticsMatcher.expectValue(SemanticsProperties.EditableText,AnnotatedString(expected)))
+            assertStored(expected)
+            compose.activityRule.scenario.onActivity{activity -> activity.getSystemService(android.view.inputmethod.InputMethodManager::class.java)
+                .hideSoftInputFromWindow(activity.window.decorView.windowToken,0)}
+            compose.waitUntil(5000){
+                var hidden=false
+                compose.runOnIdle{hidden=androidx.core.view.ViewCompat.getRootWindowInsets(compose.activity.window.decorView)
+                    ?.isVisible(androidx.core.view.WindowInsetsCompat.Type.ime())==false}
+                hidden
+            }
+            compose.waitForIdle()
+            observations.add(obj("label" to str(label),"bounds" to str(bounds.toString()),"labelBounds" to str(labelBounds.toString()),"focusedByPhysicalTouch" to JsonPrimitive(true),
+                "temporaryEditPersisted" to JsonPrimitive(true),"originalValueRestored" to JsonPrimitive(true),"labelFits" to JsonPrimitive(true)))
+            return node
+        }
+        val load=verifyInput("Carga kg","Ejercicio 1, Serie 1, Carga kg","weight","12,5","13,5")
+        val reps=verifyInput("Repeticiones","Ejercicio 1, Serie 1, Repeticiones","reps","8","9")
+        load.performScrollTo().assertIsDisplayed();reps.performScrollTo().assertIsDisplayed();load.assertIsDisplayed()
+        // Both fields must be visibly reachable; the image contains only this
+        // isolated synthetic workout. No account/settings imagery is captured.
+        check(device.takeScreenshot(File(app.filesDir,"$prefix-set.png")))
+        val saved=app.database.draft(uid)!!;val set=saved.getValue("exercises").jsonArray[0].jsonObject.getValue("sets").jsonArray[0].jsonObject
+        check(saved["captureId"]==str(capture) && saved["bodyweight"]==str("70") && set["weight"]==str("12,5") && set["reps"]==str("8"))
+        File(app.filesDir,"$prefix-set.json").writeText(obj("screenWidthDp" to JsonPrimitive(compose.activity.resources.configuration.screenWidthDp),
+            "fontScale" to JsonPrimitive(compose.density.fontScale),"inputs" to JsonArray(observations),
+            "captureAndTypedValuesPreserved" to JsonPrimitive(true),"bodyweightSeparate" to JsonPrimitive(true)).toString())
+    }
     @Test fun verifyCompactHomeEntry() {
-        check(installedVersionCode()==3L)
+        check(installedVersionCode()==4L)
         val f=fixture();val uid=f.getValue("uid").jsonPrimitive.content;val capture=f.getValue("capture").jsonPrimitive.content
         check(app.auth.account?.uid==uid && f.getValue("email").jsonPrimitive.content.startsWith("gym-android-pilot-"))
         offline(true)
@@ -289,6 +354,12 @@ class NativeLiveJourneyTest {
         val buttonBounds=resume.fetchSemanticsNode().boundsInRoot
         val overlayBounds=compose.onAllNodes(dismiss).fetchSemanticsNodes().map { it.boundsInRoot }
         check(buttonBounds==previous && overlayBounds.isNotEmpty() && overlayBounds.none { it.contains(buttonBounds.center) })
+        check(buttonBounds.height/compose.density.density>=64f)
+        val pendingNotice=compose.onNodeWithText("1 cambio local · sincronización pendiente").assertIsDisplayed()
+        val noticeBounds=pendingNotice.fetchSemanticsNode().boundsInRoot
+        val viewBounds=compose.onNode(hasScrollToIndexAction()).fetchSemanticsNode().boundsInRoot
+        check(noticeBounds.top>=buttonBounds.bottom && noticeBounds.left>=viewBounds.left && noticeBounds.right<=viewBounds.right && noticeBounds.bottom<=viewBounds.bottom)
+        check(overlayBounds.none{it.width>0 && it.height>0 && it.overlaps(noticeBounds)})
         check(device.takeScreenshot(File(app.filesDir,"native-live-qa-compact-home.png")))
         val layouts=mutableListOf<androidx.compose.ui.text.TextLayoutResult>()
         resume.performSemanticsAction(SemanticsActions.GetTextLayoutResult) { it(layouts) }
@@ -301,7 +372,8 @@ class NativeLiveJourneyTest {
         val compactFile=File(app.filesDir,"native-live-qa-compact.json")
         var compact=obj("stage" to str("compact-layout-observed"),"screenWidthDp" to JsonPrimitive(rootWidth),
             "fontScale" to JsonPrimitive(compose.density.fontScale),"buttonBounds" to str(buttonBounds.toString()),
-            "overlayBounds" to JsonArray(overlayBounds.map { str(it.toString()) }),"homeScrolled" to JsonPrimitive(false),"textMetrics" to metrics)
+            "overlayBounds" to JsonArray(overlayBounds.map { str(it.toString()) }),"persistentNoticeBounds" to str(noticeBounds.toString()),
+            "persistentNoticeExposed" to JsonPrimitive(true),"homeScrolled" to JsonPrimitive(false),"textMetrics" to metrics)
         compactFile.writeText(compact.toString())
         check(layouts.none { it.hasVisualOverflow }) { "Real compact action text overflow: $metrics" }
         compose.onNodeWithText("Sin conexión. Tus cambios se conservan en este dispositivo.").assertIsDisplayed()
@@ -338,9 +410,10 @@ class NativeLiveJourneyTest {
         compact=compact.with("stage" to str("compact-touch-verified"),"singlePhysicalResumeTap" to JsonPrimitive(true),
             "preservedCaptureAndBodyweightVerified" to JsonPrimitive(true),"textFits" to JsonPrimitive(true))
         compactFile.writeText(compact.toString())
+        verifyCronoSetInputs(compact=true,uid=uid,capture=capture)
     }
     @Test fun verifyUpgradeAndSync() {
-        check(installedVersionCode()==3L)
+        check(installedVersionCode()==4L)
         val f=fixture();val uid=f.getValue("uid").jsonPrimitive.content
         check(f.getValue("email").jsonPrimitive.content.startsWith("gym-android-pilot-"));check(app.auth.account?.uid==uid)
         val capture=f.getValue("capture").jsonPrimitive.content
@@ -461,6 +534,7 @@ class NativeLiveJourneyTest {
             "resumeHomeScrolled" to JsonPrimitive(false),"resumeDestinationAndPreservedBodyweightVerified" to JsonPrimitive(true),
             "resumeInitialHit" to initialHitEvidence,"resumeAcceptedHit" to acceptedHitEvidence)
         progressFile.writeText(phaseProgress.toString())
+        verifyCronoSetInputs(compact=false,uid=uid,capture=capture)
         // Lazy scrolling searches descendants before their semantics are merged.
         // Find the exercise text first, then its single merged rest control.
         val restButton=hasClickAction() and SemanticsMatcher("clickable rest duration") { node ->
@@ -468,13 +542,28 @@ class NativeLiveJourneyTest {
         }
         try {
             compose.onNode(hasScrollToIndexAction()).performScrollToNode(hasText("APK strength QA",substring=true))
-            compose.onNode(restButton).performScrollTo().performClick()
+            val control=compose.onNode(restButton).performScrollTo().assertIsDisplayed().assertIsEnabled()
+            val bounds=control.fetchSemanticsNode().boundsInRoot
+            check(bounds.width/compose.density.density>=48f && bounds.height/compose.density.density>=48f)
+            check(compose.onAllNodes(dismissOverlay).fetchSemanticsNodes().none{it.boundsInRoot.contains(bounds.center)})
+            control.performTouchInput{click(center)}
         } catch(failure:AssertionError) {
             throw AssertionError("Rest control unavailable after scrolling to its exercise:\n${compose.onRoot().printToString()}",failure)
         }
         compose.onNode(hasSetTextAction() and hasText("Duración, segundos")).performTextReplacement("60")
         tap("Iniciar descanso")
         val next=app.timer.state()!!;val due=next.startEpoch+60000
+        // Capture the new actual running gauge in the existing second rest.
+        // Do not start a third alarm, reset its clock or change the deadline.
+        compose.waitUntil(5000){var observed=false;compose.runOnIdle{observed=model().state.rest?.generation==next.generation};observed}
+        scrollTo("Descanso en curso");compose.onNodeWithText("Descanso en curso").performScrollTo().assertIsDisplayed()
+        val gauge=compose.onNodeWithContentDescription("Descanso restante").assertIsDisplayed()
+        val fraction=gauge.fetchSemanticsNode().config[SemanticsProperties.ProgressBarRangeInfo].current
+        check(fraction>0f && fraction<=1f && app.timer.state()?.generation==next.generation)
+        check(device.takeScreenshot(File(app.filesDir,"native-live-qa-default-rest-active.png")))
+        File(app.filesDir,"native-live-qa-default-rest-active.json").writeText(obj("remainingFraction" to JsonPrimitive(fraction),
+            "durationSeconds" to JsonPrimitive(next.duration),"running" to JsonPrimitive(next.running),"existingAlarm" to JsonPrimitive(true)).toString())
+        check(app.timer.remaining(next)>=45000L){"Running-rest visual check consumed too much of the existing alarm window"}
         offline(true);device.pressHome();device.sleep()
         waitFor(75000){app.getSystemService(NotificationManager::class.java).activeNotifications.any{it.id==42 && it.postTime>=due}}
         val second=app.getSystemService(NotificationManager::class.java).activeNotifications.single{it.id==42}

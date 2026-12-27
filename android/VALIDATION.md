@@ -332,3 +332,33 @@ app. La aceptación requiere diez workflows ordinarios nuevos, los ocho
 browsers reales y las cinco fases instaladas en el nuevo SHA, además de dos
 revisiones independientes. No reutiliza un resultado anterior ni acredita la
 prueba física en Pixel/Android 17 o una distribución firmada.
+
+
+## Crono, primer corte de diseño (2026-12-27)
+
+El piloto de accesibilidad 0.1.2 quedó aprobado con los diez workflows de PR
+y las cinco fases instaladas en el SHA `4e00648854d3f257d6ab116e613fae1fe3ec8745`,
+[run nativo exclusivo 52042122761](https://github.com/metalfurius/gym/actions/runs/52042122761).
+El merge `68afd2117b4df14f6713150485b0e3b66c403425` conservó el árbol completo
+`ecf5a963c1c2e8cb511ab7543721f194860ad82e`, los ocho workflows de main y Pages.
+Native main necesitó un único reintento por 429 de Maven antes de compilar o
+probar; su intento 2 verificó 57 casos y el mismo APK sin firmar
+`9b2e04a1c5543b68a6339bb98048a636834ae1541b653569a7f1d9ec2d85ec1c`.
+El piloto no acredita firma personal ni el Pixel físico.
+
+El siguiente candidato 0.1.3/código 4 aplica el concepto Crono elegido por el
+propietario. Oscuro bosque/lima y claro coherente, cabecera compacta, navegación
+accesible sin indicador morado, Inicio orientado al entrenamiento y cifras
+numéricas reales. Los campos diferencian explícitamente peso corporal, carga
+por serie y repeticiones. El arco representa tiempo restante real; el texto
+medido, estado pausado/cumplido y las acciones se conservan. Sin animación
+continua nueva, fuente externa, cambio de identidad, esquema o lógica de alarma.
+
+El gate manual se traslada exclusivamente a `codex/android-native-crono` en los
+dos predicados originales, sin ampliar ninguna autorización ni omitir la matriz
+ordinaria. Las regresiones mantienen los hashes del cuerpo original y de los
+otros jobs; se actualiza el hash del prefijo por la única rama sustituida.
+Los cinco recorridos instalados mantienen el cold/warm, límites, datos y
+round-trip. Se añaden capturas de consola y arco activo, toque real y modificación temporal
+de valores sintéticos restaurados antes del round-trip,
+las cuales necesitan resultados de este SHA; no se anticipa su aprobación.
