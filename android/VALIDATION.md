@@ -1704,3 +1704,46 @@ Mismo scope/foco/IME/overlay y pending read-only real/5s/7/300/200/
 4dp/48, sin repetir reversa ausente ni alterar taps físicos, reloj,
 producto, normal/físico/live, cuentas reales o entrega. Host valida
 la prueba terminal si se usó. Ejecución exacta pendiente.
+
+
+### Campo real tercera serie: foco visual/IME, predicado accesible pendiente
+
+Exact head `d37d6ba68df426d7a2cd510b280b7b33a56ce477`,
+tree `4d2b327ec0be640c0e224addb2c30ff29b1dd9bc`. Ordinario
+run52180688300 job161357161048 artifact18004547808: ZIP29.109.656
+SHA256 `d46764c9a25dfff9ec1d78b1ddfd48e1702e1212994fedfc1a30b7ef22320295`,
+CRC, 13 suites77/77, diez workflows verdes, mismo producto unsigned
+11.853.483 SHA256 dfa017b0c26e45e8a3bab39b65dc56483bc16d9cff4ed6fb3f2e89ce7e21a2b0.
+Local alternate run52180688343 job161357160742 artifact18004098296:
+ZIP325.834 SHA256 `8bb08e6315501e96210fa5053a8c1da89c202c49db598e2dd5201a2497bcffa4`,
+CRC, aislamiento/normal 16 muestras completo/teardown OK. Compacto
+17 muestras/5 segundos distintos, pin360 y307ms para dos starts12,
+pausa2202ms, expiración00/medido13, aviso único4ms. Cinco acciones
+reales de página sin swipe, las tres primeras FORWARD asentadas.
+**Cuarta realmente BACKWARD** 5ms, reverse-only anunciado, Guardar
+[20,438,300,502], Descartar[32,524,288,588], +Serie ausente→acción
+[34,523,128,571] estable304ms. Quitar y +Serie físicos, DB dos→tres,
+misma segunda generación preservada al quitar, medida previa verificada.
+Quinta FORWARD 2ms, campo third load de clip[34,600,155,640] a
+[34,220,155,290] estable303ms. Actual toque previo a espera de foco;
+falla línea1602, `tree(true,originalWindow).nodes.any{visible &&
+editable && focused && predicate}`, antes de SET_TEXT. PNG propia
+muestra contorno verde campo Carga kg vacío tercera serie, teclado
+numérico y pin00:03 serie2. No prueba por sí sola la cláusula semántica
+que falla ni bug producto/foco/raíz; third start y guardado aún no.
+
+Diagnóstico solamente primer campo exacto Carga kg de serie3 en
+`accessibility-page` local: snapshot ya comprobado real antes del
+único tap (ventana esperada, flags y rect/path en memoria, coincidencias
+literales booleanas), mismo predicado/deadline5s, mismas consultas
+reales appRoot/tree con IME. Registra exclusivamente si esa espera
+falla: primera/cambios/última ≤8 observaciones del app esperado,
+motivos enum, root app/expected window/fallback count y metadatos
+geométricos IME de ventanas ya leídas (no leer árbol de teclado),
+conteos exact text/description y editable/focused/visible, candidatos
+≤6 y ancestros≤6 con flags/rect/depth y coincidencias literal/contiene
+booleanas. Ningún texto de nodo ni otra app, lectura adicional de
+árbol/DB/VM, nuevo tap o fallback, cambio del selector, fake clock,
+tiempo, producto o resto de gates. Persiste receipt antes del catch
+general, relanza error original y limpia observador finally. Nueva
+ejecución exacta aún pendiente.

@@ -76,6 +76,10 @@ class NativeRealTimerJourneyTest {
     }
     private var observeHomeRoot=false
     private var homeRootReceipt:JsonObject?=null
+    private var observeFieldRoot=false
+    private var fieldRootReceipt:JsonObject?=null
+    private data class FieldTapTarget(val windowId:Int,val path:List<Int>,val rect:Rect,val shape:JsonObject)
+    private val thirdLoadLiteral="Ejercicio 1, Serie 3, Carga kg"
     private fun <T> onMain(block:(MainActivity,GymViewModel)->T):T {
         var result:Result<T>?=null
         activityRule.scenario.onActivity{a->result=runCatching{block(a,ViewModelProvider(a)[GymViewModel::class.java])}}
@@ -117,19 +121,29 @@ class NativeRealTimerJourneyTest {
                 "activeAppRootBounds" to (rect?.let(::bounds)?:JsonNull),
                 "activeAppRootVisible" to JsonPrimitive(matches && active?.isVisibleToUser==true))
         }
+        if(observeFieldRoot)fieldRootReceipt=obj(
+            "activeRootPresent" to JsonPrimitive(active!=null),"activeRootIsApp" to JsonPrimitive(matches),
+            "activeExpectedWindowMatches" to JsonPrimitive(windowMatches),
+            "fallbackRequested" to JsonPrimitive(!(active!=null && matches && windowMatches)),
+            "expectedApplicationWindows" to JsonNull,"fallbackAppRoots" to JsonNull)
         if(active!=null && matches && windowMatches)return active
         val present=active!=null
         active?.recycle()
         if(!imeAllowed)throw ActiveRootUnavailable(present,matches,windowMatches)
         val roots=mutableListOf<AccessibilityNodeInfo>()
+        var expectedApplicationWindows=0
         for(window in automation.windows){
             try {
                 if(window.type==AccessibilityWindowInfo.TYPE_APPLICATION && (expectedWindow==null || window.id==expectedWindow)){
+                    if(observeFieldRoot)expectedApplicationWindows++
                     val candidate=window.root
                     if(candidate?.packageName?.toString()==app.packageName)roots+=candidate else candidate?.recycle()
                 }
             }finally{window.recycle()}
         }
+        if(observeFieldRoot)fieldRootReceipt=fieldRootReceipt?.with(
+            "expectedApplicationWindows" to JsonPrimitive(expectedApplicationWindows),
+            "fallbackAppRoots" to JsonPrimitive(roots.size))
         if(roots.size!=1){roots.forEach{it.recycle()};error("Unique visible app window under IME required")}
         return roots.single()
     }
@@ -404,6 +418,52 @@ class NativeRealTimerJourneyTest {
         return obj("set" to JsonPrimitive(set),"exactDescriptionCount" to JsonPrimitive(all.count{exact(it.desc)}),
             "matchedContextCount" to JsonPrimitive(matches.size),"candidates" to JsonArray(candidates))
     }
+    // Diagnostic only for the first exact third-series load tap in the
+    // explicitly selected local alternate. Never acts on these observations.
+    private fun thirdLoadNodeShape(n:Node,tap:FieldTapTarget?):JsonObject {
+        fun exact(v:String?)=v==thirdLoadLiteral
+        fun containsExact(v:String?)=v?.contains(thirdLoadLiteral)==true
+        return obj("depth" to JsonPrimitive(n.path.size),"rect" to bounds(n.rect),
+            "visible" to JsonPrimitive(n.visible),"enabled" to JsonPrimitive(n.enabled),
+            "editable" to JsonPrimitive(n.editable),"focused" to JsonPrimitive(n.focused),
+            "clickable" to JsonPrimitive(n.clickable),"actionClick" to JsonPrimitive(n.actionClick),
+            "scrollable" to JsonPrimitive(n.scrollable),
+            "exactText" to JsonPrimitive(exact(n.text)),"exactDescription" to JsonPrimitive(exact(n.desc)),
+            "exactHint" to JsonPrimitive(exact(n.hint)),
+            "containsLiteralText" to JsonPrimitive(containsExact(n.text)),
+            "containsLiteralDescription" to JsonPrimitive(containsExact(n.desc)),
+            "containsLiteralHint" to JsonPrimitive(containsExact(n.hint)),
+            "samePreTapPath" to JsonPrimitive(tap!=null && n.path==tap.path),
+            "samePreTapBounds" to JsonPrimitive(tap!=null && n.rect==tap.rect))
+    }
+    private fun thirdLoadFocusShape(t:Tree?,expectedWindow:Int,tap:FieldTapTarget?,category:String):JsonObject {
+        val all=t?.nodes.orEmpty()
+        fun exact(n:Node)=n.text==thirdLoadLiteral || n.desc==thirdLoadLiteral
+        fun related(n:Node)=listOf(n.text,n.desc,n.hint).any{it?.contains(thirdLoadLiteral)==true}
+        val matched=all.filter{related(it) || it.visible && it.editable && it.focused || tap!=null && it.path==tap.path}
+        val candidates=matched.sortedByDescending{it.visible && it.editable && it.focused}.take(6).map{n->
+            val ancestors=all.filter{it.path.size<n.path.size && n.path.take(it.path.size)==it.path}
+                .sortedByDescending{it.path.size}.take(6)
+            thirdLoadNodeShape(n,tap).with("ancestors" to JsonArray(ancestors.map{a->
+                thirdLoadNodeShape(a,tap).with("containsNodeBounds" to JsonPrimitive(contained(n.rect,a.rect)))
+            }))
+        }
+        val window=t?.windows?.singleOrNull{it.id==expectedWindow}
+        val ime=t?.windows.orEmpty().filter{it.type==AccessibilityWindowInfo.TYPE_INPUT_METHOD}
+        return obj("category" to str(category),"root" to (fieldRootReceipt?:JsonNull),
+            "treeAvailable" to JsonPrimitive(t!=null),"expectedTreeWindow" to JsonPrimitive(t?.windowId==expectedWindow),
+            "preTapWindowMatches" to JsonPrimitive(tap!=null && t?.windowId==tap.windowId),
+            "rootBounds" to (t?.rootBounds?.let(::bounds)?:JsonNull),"nodeCount" to JsonPrimitive(all.size),
+            "expectedAppWindow" to (window?.let{obj("application" to JsonPrimitive(it.type==AccessibilityWindowInfo.TYPE_APPLICATION),
+                "active" to JsonPrimitive(it.active),"focused" to JsonPrimitive(it.focused),"rect" to bounds(it.rect))}?:JsonNull),
+            "imeWindowCount" to JsonPrimitive(ime.size),"imeWindows" to JsonArray(ime.take(4).map{w->
+                obj("rect" to bounds(w.rect),"active" to JsonPrimitive(w.active),"focused" to JsonPrimitive(w.focused))}),
+            "predicateMatchCount" to JsonPrimitive(all.count(::exact)),
+            "visibleEditableMatchCount" to JsonPrimitive(all.count{it.visible && it.editable && exact(it)}),
+            "visibleFocusedEditableMatchCount" to JsonPrimitive(all.count{it.visible && it.editable && it.focused && exact(it)}),
+            "visibleFocusedEditableCount" to JsonPrimitive(all.count{it.visible && it.editable && it.focused}),
+            "relatedCandidateCount" to JsonPrimitive(matched.size),"candidates" to JsonArray(candidates))
+    }
     private fun label(value:String):(Node)->Boolean={n->n.desc==value || n.text==value}
     private fun button(value:String):ExactButton=ExactButton(named=KnownButton.entries.single{it.literal==value})
     private fun rowControl(set:Int):ExactButton=ExactButton(set=set)
@@ -635,7 +695,8 @@ class NativeRealTimerJourneyTest {
         val accessibilityProofs=mutableListOf<JsonElement>()
         val anchorTraceSink=if(BuildConfig.LOCAL_TIMER_QA)checkNotNull(app as? RestAnchorTraceSink) else null
         var anchorTraceArmed=false
-        fun click(predicate:(Node)->Boolean,screen:String="session",modal:Boolean=false,minSize:Boolean=true,listTarget:Boolean=false,guard:(()->Boolean)?=null,homeDiagnostic:Boolean=false,firstRowDuration:Long?=null){
+        fun click(predicate:(Node)->Boolean,screen:String="session",modal:Boolean=false,minSize:Boolean=true,listTarget:Boolean=false,guard:(()->Boolean)?=null,homeDiagnostic:Boolean=false,firstRowDuration:Long?=null,
+            fieldTapTrace:((Tree,Node)->Unit)?=null){
             val traceStart=SystemClock.elapsedRealtime()
             var stableCandidate:StableButton?=null
             var stableSince=0L
@@ -786,6 +847,7 @@ class NativeRealTimerJourneyTest {
                 tapArm=TapArm(Rect(n.rect),SystemClock.elapsedRealtime(),SystemClock.uptimeMillis())
                 b.observer.arm=tapArm
             }
+            if(fieldTapTrace!=null)runCatching{fieldTapTrace(last,n)}
             check(device.click(n.rect.centerX(),n.rect.centerY())){"Actual physical tap failed"}
             if(homeDiagnostic){
                 val control=checkNotNull(lastResolved)
@@ -1596,10 +1658,58 @@ class NativeRealTimerJourneyTest {
                 throw e
             }
         }
-        fun fieldValue(predicate:(Node)->Boolean,value:String,modal:Boolean=false){
+        fun fieldValue(predicate:(Node)->Boolean,value:String,modal:Boolean=false,traceThirdLoad:Boolean=false){
+            check(!traceThirdLoad || accessibilityNavigation && !modal)
             val originalWindow=tree().windowId
-            click(predicate,modal=modal,listTarget=!modal)
-            waitReal{runCatching{tree(true,originalWindow).nodes.any{it.visible && it.editable && it.focused && predicate(it)}}.getOrDefault(false)}
+            var tap:FieldTapTarget?=null
+            click(predicate,modal=modal,listTarget=!modal,fieldTapTrace=if(traceThirdLoad){tree,node->
+                tap=FieldTapTarget(tree.windowId,node.path.toList(),Rect(node.rect),thirdLoadNodeShape(node,null))
+            }else null)
+            if(!traceThirdLoad)waitReal{runCatching{tree(true,originalWindow).nodes.any{it.visible && it.editable && it.focused && predicate(it)}}.getOrDefault(false)}
+            else {
+                val started=SystemClock.elapsedRealtime()
+                val states=mutableListOf<JsonObject>();var last:JsonObject?=null;var lastShape:JsonObject?=null
+                var polls=0;var diagnosticErrors=0
+                observeFieldRoot=true
+                try {
+                    waitReal{
+                        polls++;fieldRootReceipt=null
+                        var observed:Tree?=null
+                        var category="exact-focus-not-ready"
+                        val ready=try{
+                            val snapshot=tree(true,originalWindow);observed=snapshot
+                            snapshot.nodes.any{it.visible && it.editable && it.focused && predicate(it)}.also{if(it)category="exact-focus-ready"}
+                        }catch(e:Throwable){
+                            category=when {
+                                e is ActiveRootUnavailable->"active-root-unavailable"
+                                e is SecurityException->"security"
+                                e.message=="Unique visible app window under IME required"->"expected-app-window-not-unique"
+                                e.message=="Actual app accessibility tree exceeds bound"->"tree-bound"
+                                else->"tree-or-focus-error"
+                            }
+                            false
+                        }
+                        runCatching{
+                            val shape=thirdLoadFocusShape(observed,originalWindow,tap,category)
+                            last=shape.with("elapsedMs" to JsonPrimitive(SystemClock.elapsedRealtime()-started))
+                            if(shape!=lastShape && states.size<7)states+=checkNotNull(last)
+                            lastShape=shape
+                        }.onFailure{diagnosticErrors++}
+                        ready
+                    }
+                }catch(e:Throwable){
+                    runCatching{
+                        val trace=states.toMutableList().apply{last?.let{if(lastOrNull()!=it)add(it)}}
+                        record("field-focus-readiness-failed","thirdLoadFocusReadiness" to obj(
+                            "field" to str("THIRD_LOAD"),"actualPhysicalTapReturned" to JsonPrimitive(true),
+                            "preTapExpectedWindow" to JsonPrimitive(tap?.windowId==originalWindow),
+                            "preTap" to (tap?.shape?:JsonNull),"polls" to JsonPrimitive(polls),
+                            "diagnosticErrors" to JsonPrimitive(diagnosticErrors),
+                            "elapsedMs" to JsonPrimitive(SystemClock.elapsedRealtime()-started),"states" to JsonArray(trace)))
+                    }
+                    throw e
+                }finally{observeFieldRoot=false;fieldRootReceipt=null}
+            }
             val t=tree(true,originalWindow);val focused=t.nodes.single{it.visible && it.editable && it.focused && predicate(it)}
             check(owned(focus=!modal && !imeVisible()))
             setFocusedText(focused,value,t.windowId)
@@ -1633,7 +1743,8 @@ class NativeRealTimerJourneyTest {
             hideIme(workout=false);click(button(confirm),modal=true)
             waitReal{runCatching{tree().action(button(confirm))==null && owned()}.getOrDefault(false)}
         }
-        fun typed(set:Int,load:Boolean,value:String,proveIme:Boolean=false){
+        fun typed(set:Int,load:Boolean,value:String,proveIme:Boolean=false,traceThirdLoad:Boolean=false){
+            check(!traceThirdLoad || accessibilityNavigation && set==2 && load && !proveIme)
             val field=label("Ejercicio 1, Serie "+(set+1)+", "+if(load)"Carga kg" else "Repeticiones")
             // Determine direction from the same normal workout; the current
             // set may be above the viewport after the save action.
@@ -1648,7 +1759,7 @@ class NativeRealTimerJourneyTest {
                 reveal(field,forward=!later)
             }else reveal(field)
             val workoutWindow=tree().windowId
-            fieldValue(field,value)
+            fieldValue(field,value,traceThirdLoad=traceThirdLoad)
             if(proveIme){
                 waitReal{imeVisible() && imeInsets()}
                 val observed=readTimer(tree(true,workoutWindow),set,requireRow=false)
@@ -2032,7 +2143,7 @@ class NativeRealTimerJourneyTest {
             check(app.timer.state()?.let{it.generation==two.generation && it.set==1 && it.duration==12L && it.running}==true)
             reveal(button("+ Serie"),postRemovalAddGeneration=if(accessibilityNavigation)two.generation else null)
             click(button("+ Serie"),listTarget=true);waitReal{draft().getValue("exercises").jsonArray[0].jsonObject.getValue("sets").jsonArray.size==3}
-            typed(2,true,"14");typed(2,false,"10")
+            typed(2,true,"14",traceThirdLoad=accessibilityNavigation);typed(2,false,"10")
             menu("Cambiar predeterminado");restDialog(10,"Guardar predeterminado")
             waitReal{app.database.setting(uid,"rest.default.duration")=="10"}
             check(app.timer.state()?.let{it.generation==two.generation && it.duration==12L && it.set==1}==true)
