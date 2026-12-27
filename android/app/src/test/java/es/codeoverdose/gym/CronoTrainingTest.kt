@@ -166,6 +166,16 @@ abstract class CronoTrainingJourney {
         if(compose.mainClock.autoAdvance)compose.waitForIdle() else frame()
     }
     private fun scopedCapture():JsonObject=vm().app.database.draft("owner")!!
+    private fun assertRowCounterLayout(node:SemanticsNodeInteraction) {
+        val n=node.fetchSemanticsNode()
+        val value=n.config[SemanticsProperties.Text].single().text
+        val layouts=mutableListOf<androidx.compose.ui.text.TextLayoutResult>()
+        node.performSemanticsAction(SemanticsActions.GetTextLayoutResult){it(layouts)}
+        assertTrue("Full single-line native counter layout required",layouts.isNotEmpty() &&
+            layouts.all{it.lineCount==1 && !it.hasVisualOverflow && !it.isLineEllipsized(0) &&
+                it.getLineEnd(0,true)==value.length && it.layoutInput.text.text==value &&
+                it.layoutInput.density.fontScale==compose.density.fontScale})
+    }
     protected fun exerciseTraining(width:Float,scale:Float,english:Boolean=false) {
         fun l(es:String,en:String)=if(english)en else es
         val bodyTitle=l("Peso corporal, kg (opcional)","Bodyweight, kg (optional)")
@@ -216,6 +226,7 @@ abstract class CronoTrainingJourney {
             // performScrollTo can itself wait for a scroll animation, so do
             // not call that looping helper while virtual frames are manual.
             val restRow=compose.onNode(hasClickAction() and hasText("00:00")).performScrollTo().assertIsDisplayed()
+            assertRowCounterLayout(compose.onNodeWithTag("rest-row-counter-0-0",useUnmergedTree=true).assertIsDisplayed())
             compose.mainClock.autoAdvance=false
             val captureId=requireNotNull(capture?.jsonPrimitive?.content)
             val dialogMatcher=SemanticsMatcher.keyIsDefined(SemanticsProperties.IsDialog)
@@ -317,6 +328,10 @@ abstract class CronoTrainingJourney {
                 compose.onNodeWithText(title).assertIsDisplayed()
             }
             awaitStatus(l("Descanso en curso","Rest in progress"))
+            // Native renderer layout proof of the same composed series.
+            // Actual displayed active-row and pinned visibility together
+            // are additionally required by the installed real-clock gate.
+            assertRowCounterLayout(compose.onNodeWithTag("rest-row-counter-0-0",useUnmergedTree=true).assertExists())
             val gauge=compose.onNodeWithContentDescription(l("Descanso restante","Remaining rest")).assertIsDisplayed()
             fun fraction()=gauge.fetchSemanticsNode().config[SemanticsProperties.ProgressBarRangeInfo].current
             val activeFraction=fraction()

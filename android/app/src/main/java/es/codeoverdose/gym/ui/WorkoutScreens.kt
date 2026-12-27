@@ -20,6 +20,7 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.progressBarRangeInfo
@@ -39,6 +40,7 @@ import androidx.lifecycle.repeatOnLifecycle
 import kotlinx.coroutines.delay
 import kotlinx.serialization.json.*
 import java.time.Instant
+import kotlin.math.ceil
 
 @Composable fun Choice(value: String,options: List<Pair<String,String>>,label: String,onChange:(String)->Unit,enabled: Boolean=true) {
     var open by remember { mutableStateOf(false) }
@@ -285,12 +287,54 @@ enum class RestDurationMode { FIRST,DEFAULT,OVERRIDE }
         }
         val measured=if(live!=null)elapsedText(live.measuredSeconds) else row["rest"].contentOrNull() ?: "00:00"
         val shown=if(live!=null)elapsedText(live.remainingSeconds) else measured
+        val readoutLabel=if(live==null)l("Medido","Measured") else l("Restante","Remaining")
+        val density=LocalDensity.current;val measure=rememberTextMeasurer(cacheSize=16)
+        val counterStyle=cronoDigits(16)
+        val labelStyle=MaterialTheme.typography.labelSmall
+        val verbStyle=MaterialTheme.typography.labelLarge
+        // The real 320dp/150% API36 renderer reported width overflow even
+        // with all five digits present. Reserve integer physical pixels for
+        // the widest supported countdown, actual measurement and both labels.
+        // The Text itself receives that full width, not merely its parent.
+        fun widthPx(value:String,style:androidx.compose.ui.text.TextStyle):Int {
+            val result=measure.measure(value,style=style,softWrap=false)
+            return ceil(maxOf(result.size.width.toDouble(),result.multiParagraph.width.toDouble())).toInt()
+        }
+        val readoutWidth=with(density){(maxOf(widthPx(shown,counterStyle),widthPx("1440:00",counterStyle),
+            widthPx(l("Medido","Measured"),labelStyle),widthPx(l("Restante","Remaining"),labelStyle))+2).toDp()}
+        // Stable compact/stacked layout across the rest's action and digits.
+        val verbWidth=with(density){(listOf(l("Iniciar descanso","Start rest"),l("Pausar","Pause"),l("Reanudar","Resume"),l("Finalizar","Finish"))
+            .flatMap{it.split(" ")}.maxOf{widthPx(it,verbStyle)}+2).toDp()}
+        @Composable fun Readout(modifier:Modifier) {
+            Column(modifier,horizontalAlignment=Alignment.End) {
+                Text(readoutLabel,Modifier.fillMaxWidth(),style=labelStyle,textAlign=TextAlign.End)
+                Text(shown,Modifier.fillMaxWidth().testTag("rest-row-counter-$exerciseIndex-$setIndex"),style=counterStyle,textAlign=TextAlign.End)
+            }
+        }
         OutlinedButton(onClick={onRest(operation)},enabled=restEnabled,modifier=Modifier.fillMaxWidth().heightIn(min=48.dp).semantics{contentDescription="$context, ${l("Control descanso","Rest control")}"},shape=RoundedCornerShape(10.dp)) {
-            Icon(Icons.Default.Timer,null,Modifier.size(18.dp));Spacer(Modifier.width(8.dp))
-            Text(verb,Modifier.weight(1f))
-            Column(horizontalAlignment=Alignment.End){
-                Text(if(live==null)l("Medido","Measured") else l("Restante","Remaining"),style=MaterialTheme.typography.labelSmall)
-                Text(shown,Modifier.testTag("rest-row-counter-$exerciseIndex-$setIndex"),style=cronoDigits(16))
+            // Constraints here are the actual button interior after padding.
+            BoxWithConstraints(Modifier.fillMaxWidth()) {
+                val interiorWidth=maxWidth
+                if(18.dp+8.dp+4.dp+verbWidth+readoutWidth<=interiorWidth) {
+                    Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically) {
+                        Icon(Icons.Default.Timer,null,Modifier.size(18.dp));Spacer(Modifier.width(8.dp))
+                        Text(verb,Modifier.weight(1f));Spacer(Modifier.width(4.dp))
+                        Readout(Modifier.width(readoutWidth))
+                    }
+                } else {
+                    // At narrow/high-scale sizes keep one full accessible
+                    // action. Use the whole interior rather than shrinking
+                    // text or clipping a minimum-width readout.
+                    Column(Modifier.fillMaxWidth(),verticalArrangement=Arrangement.spacedBy(4.dp)) {
+                        Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically) {
+                            Icon(Icons.Default.Timer,null,Modifier.size(18.dp));Spacer(Modifier.width(8.dp))
+                            Text(verb,Modifier.weight(1f))
+                        }
+                        Box(Modifier.fillMaxWidth(),contentAlignment=Alignment.CenterEnd) {
+                            Readout(if(interiorWidth>=readoutWidth)Modifier.width(readoutWidth) else Modifier.fillMaxWidth())
+                        }
+                    }
+                }
             }
         }
         if(live!=null)Text(l("Medido: ","Measured: ")+measured,style=MaterialTheme.typography.bodySmall,color=MaterialTheme.colorScheme.onSurfaceVariant)

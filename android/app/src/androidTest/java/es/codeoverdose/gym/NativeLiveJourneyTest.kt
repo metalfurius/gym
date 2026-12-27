@@ -1060,7 +1060,25 @@ class NativeLiveJourneyTest {
             val running=app.timer.state()!!;val actual=fraction()
             val expectedFraction=es.codeoverdose.gym.ui.cronoRestFraction(app.timer.remaining(running),running.duration)
             check(actual>0f && actual<=1f && kotlin.math.abs(actual-expectedFraction)<=.08f)
-            image("running");record("running","rawAndVmTimerVerified" to JsonPrimitive(true),"actualFraction" to JsonPrimitive(actual),"sampledFraction" to JsonPrimitive(expectedFraction))
+            // Real EN/light/default-size layout of the current row, not just
+            // its sticky gauge. Reveal the row as a user would; the pinned
+            // counter must remain visible and generation unchanged.
+            rest.performScrollTo().assertIsDisplayed();activityTouchBounds(rest)
+            val activeCounter=compose.onNodeWithTag("rest-row-counter-0-0",useUnmergedTree=true).assertIsDisplayed()
+            val counterNode=activeCounter.fetchSemanticsNode()
+            val counterValue=counterNode.config[SemanticsProperties.Text].single().text
+            check(Regex("[0-9]{2,}:[0-9]{2}").matches(counterValue))
+            val counterLayouts=mutableListOf<androidx.compose.ui.text.TextLayoutResult>()
+            activeCounter.performSemanticsAction(SemanticsActions.GetTextLayoutResult){it(counterLayouts)}
+            val counterBounds=counterNode.boundsInRoot
+            val counterList=compose.onAllNodes(hasScrollToIndexAction()).fetchSemanticsNodes().single{it.root===counterNode.root}
+            check(contained(counterBounds,counterList.boundsInRoot) && counterLayouts.isNotEmpty() &&
+                counterLayouts.all{it.lineCount==1 && !it.hasVisualOverflow && !it.isLineEllipsized(0) &&
+                    it.getLineEnd(0,true)==counterValue.length && counterBounds.width>=it.size.width-.5f && counterBounds.height>=it.size.height-.5f})
+            compose.onNodeWithTag("rest-pinned-counter").assertIsDisplayed()
+            check(app.timer.state()?.generation==running.generation && sameWorkout(uid,capture))
+            image("running");record("running","rawAndVmTimerVerified" to JsonPrimitive(true),"actualFraction" to JsonPrimitive(actual),"sampledFraction" to JsonPrimitive(expectedFraction),
+                "activeRowCounterFullLayout" to JsonPrimitive(true))
             touch(compose.onNodeWithContentDescription("Pause rest"),viewport=false);awaitRest(false);compose.onNodeWithText("Rest paused").assertIsDisplayed()
             val pausedFraction=fraction();val pausedRemaining=app.timer.remaining(app.timer.state()!!)
             check(kotlin.math.abs(pausedFraction-es.codeoverdose.gym.ui.cronoRestFraction(pausedRemaining,45L))<=.08f)
@@ -1174,10 +1192,16 @@ class NativeLiveJourneyTest {
                 text.performSemanticsAction(SemanticsActions.GetTextLayoutResult){actionResult=it(layouts)}
                 stage="layout-predicate"
                 check(layouts.isNotEmpty() && layouts.all{!it.hasVisualOverflow && !it.isLineEllipsized(it.lineCount-1) && it.getLineEnd(it.lineCount-1,true)==actual.length}){"Counter text did not fit its actual layout"}
+                if(tag=="rest-row-counter-0-0")check(layouts.all{it.lineCount==1}){"Active row counter must fit a complete line"}
                 stage="root-containment"
                 val root=compose.onAllNodes(isRoot()).fetchSemanticsNodes().single{it.root===n.root}
                 val b=n.boundsInRoot;val viewport=root.boundsInRoot
                 check(b.width>0 && b.height>0 && b.left>=viewport.left && b.top>=viewport.top && b.right<=viewport.right && b.bottom<=viewport.bottom)
+                if(tag=="rest-row-counter-0-0") {
+                    stage="list-containment"
+                    val list=compose.onAllNodes(hasScrollToIndexAction()).fetchSemanticsNodes().single{it.root===n.root}.boundsInRoot
+                    check(b.left>=list.left && b.top>=list.top && b.right<=list.right && b.bottom<=list.bottom){"Active row counter outside actual list"}
+                }
                 stage="layout-containment"
                 check(layouts.all{b.width>=it.size.width-.5f && b.height>=it.size.height-.5f}){"Actual counter layout is clipped"}
                 return actual
@@ -1213,6 +1237,7 @@ class NativeLiveJourneyTest {
                             "constraintWidth" to JsonArray(listOf(JsonPrimitive(input.constraints.minWidth),JsonPrimitive(input.constraints.maxWidth))),
                             "constraintHeight" to JsonArray(listOf(JsonPrimitive(input.constraints.minHeight),JsonPrimitive(input.constraints.maxHeight))),
                             "layoutSize" to JsonArray(listOf(JsonPrimitive(layout.size.width),JsonPrimitive(layout.size.height))),
+                            "paragraphWidth" to number(layout.multiParagraph.width),"maxIntrinsicWidth" to number(layout.multiParagraph.maxIntrinsicWidth),
                             "fontScale" to number(input.density.fontScale),"density" to number(input.density.density),
                             "fontSizeSp" to number(input.style.fontSize.value),"lineHeightSp" to number(input.style.lineHeight.value))
                         }.getOrElse{obj("layoutReceiptAvailable" to JsonPrimitive(false))}
@@ -1317,6 +1342,10 @@ class NativeLiveJourneyTest {
             compose.onNodeWithContentDescription("Pausar descanso").assertIsDisplayed()
             val longPrimary=activityTouchBounds(compose.onNodeWithContentDescription("Pausar descanso"),viewport=false)
             val longOptions=activityTouchBounds(compose.onNodeWithContentDescription("Opciones de descanso"),viewport=false)
+            nodeFor(0).performScrollTo().assertIsDisplayed();activityTouchBounds(nodeFor(0))
+            val longRow=readText("rest-row-counter-0-0",long)
+            check(longRow.length>=7 && kotlin.math.abs(parseTime(longRow)-pinned(long))<=1)
+            val longRowWidth=compose.onNodeWithTag("rest-row-counter-0-0",useUnmergedTree=true).fetchSemanticsNode().boundsInRoot.width
             screenshot("long")
             chooseRestMenu("Cambiar predeterminado")
             setRestDialog(12,"Guardar predeterminado")
@@ -1324,7 +1353,8 @@ class NativeLiveJourneyTest {
             check(app.timer.state()?.let{it.generation==long.generation && it.duration==86400L}==true)
             chooseRestMenu("Cancelar descanso")
             compose.waitUntil(5000){app.timer.state()==null && compose.runOnUiThread{model().state.rest==null}}
-            record("long-and-default-verified","longCounterTextFit" to JsonPrimitive(true),"defaultEditDidNotChangeActiveRest" to JsonPrimitive(true))
+            record("long-and-default-verified","longCounterTextFit" to JsonPrimitive(true),"longActiveRowTextFit" to JsonPrimitive(true),
+                "defaultEditDidNotChangeActiveRest" to JsonPrimitive(true))
 
             val one=direct(0,12)
             check(activityTouchBounds(compose.onNodeWithContentDescription("Pausar descanso"),viewport=false)==longPrimary &&
@@ -1334,6 +1364,9 @@ class NativeLiveJourneyTest {
             // stays visible. No navigation to the countdown itself.
             nodeFor(0).performScrollTo().assertIsDisplayed()
             compose.onNodeWithTag("rest-row-counter-0-0",useUnmergedTree=true).assertIsDisplayed()
+            activityTouchBounds(nodeFor(0))
+            check(kotlin.math.abs(compose.onNodeWithTag("rest-row-counter-0-0",useUnmergedTree=true).fetchSemanticsNode().boundsInRoot.width-longRowWidth)<=.5f){"Active row counter reservation changed with the digit count"}
+            record("fixed-row-width-verified","activeRowCounterWidthStable" to JsonPrimitive(true))
             val distinct=mutableSetOf<Long>();var previous:Long?=null;var previousSample=0L;var lastChange=SystemClock.elapsedRealtime()
             val deadline=SystemClock.elapsedRealtime()+8000L
             while(distinct.size<5){

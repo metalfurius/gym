@@ -206,7 +206,11 @@ implícitamente. Un toque duplicado/desfasado no cambia una generación nueva.
 El contador permanece en un espacio reservado fuera de la lista de
 entrenamiento: no cubre campos ni obliga a volver arriba. Muestra segundos
 restantes por techo y medidos por suelo desde una lectura monotónica común a
-la serie activa y el arco; tras cero sigue el descanso medido hasta finalizar o
+la serie activa y el arco. En el control de cada serie se reserva anchura
+medida en píxeles para el valor actual, 1440:00 y ambas etiquetas localizadas;
+el texto conserva tamaño completo y alineación a la derecha. Si el interior
+no permite una fila cómoda, pasa a dos niveles dentro del mismo control
+accesible sin reducir el tipo. Tras cero sigue el descanso medido hasta finalizar o
 iniciar otra serie. No hay escritura por tick. Tras desbloquear/reabrir, el
 mismo descanso válido sigue avanzando: la lectura se suspende fuera de
 RESUMED y se actualiza inmediatamente al volver. Si la vuelta normal ocurre

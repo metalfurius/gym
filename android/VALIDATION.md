@@ -738,3 +738,34 @@ y durante fixture, recreación, aviso, geometría, toque y verificación.
 El archivo está dentro de test-results ya recogido incluso al fallar;
 no se añaden streams, contenido ni tiempos artificiales. Ninguna prueba,
 transición requerida, timeout, API, ni código de aplicación cambia aquí.
+
+### Desbordamiento de ancho confirmado en la serie visible
+
+El instalado [52098192423](https://github.com/metalfurius/gym/actions/runs/52098192423)
+del head 020f10e0138dfb95ba54ab8148886e7fa41dba71, artefacto 17971817672,
+ZIP1471444, SHA-256
+d8432b9485548a3161eb179cc46f5fa38e69c1be8f51295092e933df791290a1,
+CRC válido, pasó las cinco invocaciones anteriores (cold70ms) y el
+contador largo, predeterminado y controles fijados. El primer intento
+de lectura de serie activa muestra semántica y layout 00:12 iguales,
+acción true, un resultado, widthOverflow=true, heightOverflow=false,
+una línea completa sin elipsis, constraintWidth 0..178px, layout 74×35px.
+Nodo 188,240–262,275 dentro de lista 0,208–320,616; scale1.5/density1,
+misma captura/propietario/generación verificados. La PNG auténtica muestra
+ambos contadores legibles, sin demostrar pérdida de dígito: el flag real de
+ancho falla el contrato. No hay aún cinco lecturas ni prueba del avance
+de segundos de esa serie, ni evidencia de error aritmético. La causa
+fraccional no se presume sin el ancho de párrafo.
+
+Se reserva una anchura íntegra medida por TextMeasurer a partir del máximo
+de tamaño/párrafo del valor actual, 1440:00 y ambas etiquetas localizadas,
+más dos px. El propio Text llena ese ancho y se alinea a la derecha; los
+controles conservan estilo original y un objetivo de 48dp. El interior
+real de la acción determina fila o alternativa apilada sin recortar ni
+reducir texto. El reloj fijado, medidas, predeterminados, alarmas,
+persistencia y callbacks no cambian. Se conservan los mismos límites y
+pruebas; se exige ancho estable de la serie larga/corta real a 320/150,
+texto completo de la fila en EN/light normal, y comprobaciones equivalentes
+de layout nativo de las series en las pruebas Crono sintéticas. El
+diagnóstico añade ancho de párrafo/intrínseco. Sigue pendiente la aceptación
+real de este nuevo árbol.

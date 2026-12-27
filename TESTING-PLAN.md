@@ -99,7 +99,7 @@ and already-open-client updating remain separate, unverified gates.
 - `CronoStyleTest` checks the real two-scheme text/control contrast and bounded
   remaining-time fraction. `CronoTrainingTest` and `CronoNormalTrainingTest`
   exercise the same real numeric fields, durable typed values, one real rest-dialog confirmation and pause/resume/cancel through physical Compose touches
-  at 320 dp / 150% in ES/dark and normal width in EN/light, respectively; finite manual frames only in the synthetic modal/timer tests, with real UI state, touch bounds, dialog closure and disk/VM checks.
+  at 320 dp / 150% in ES/dark and normal width in EN/light, respectively; finite manual frames only in the synthetic modal/timer tests, with real UI state, touch bounds, dialog closure, full single-line native counter layout and disk/VM checks.
   The Android unit-test gate runs one JVM per class, sequentially, retaining all prior 61
   cases still required; it isolates classes against the observed previous-Application leakage
   without dropping any assertion or filtering either rendering configuration.
@@ -115,7 +115,8 @@ and already-open-client updating remain separate, unverified gates.
   remain required, with their original timing limits. The additional real
   EN/light phase follows the original saved offline/online session, before
   the unchanged web readback/edit/cleanup. It must exercise real Train, numeric
-  inputs, 45-second dialog, timer/gauge/pause/resume/cancel and discard on a
+  inputs, 45-second dialog, timer/gauge with fully displayed active-row counter
+  layout, pause/resume/cancel and discard on a
   distinct, unsaved synthetic capture; restore local settings/network, verify
   exact prior session, pending queue and frozen fields, and emit four actual
   screenshots plus the successful receipt. The compact workout and EN numeric
@@ -133,7 +134,9 @@ A real alarm receipt alone is not a visible ticking counter test. The same
 installed, isolated API 36 account must exercise the ordinary **three distinct
 sets** from real typed fields and row taps, with no scroll-to-countdown, direct
 default start, a fixed screen slot and same-generation visible active row.
-At 320 dp / 150% verify the longest supported counter (1440:00 layout), the
+At 320 dp / 150% verify the longest supported counter (1440:00 layout) in
+both pinned and actually visible active row, with measured full one-line text,
+no native width overflow, stable reserved row width when digits shorten,
 accessible controls and actual workout frames. Sample the real text every
 ~250 ms versus independently observed Android elapsedRealtime bounds: at least
 five distinct remaining seconds, no upward jump, no unexplained >1.5 s plateau,
