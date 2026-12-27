@@ -34,7 +34,12 @@ class GymViewModel(application: Application) : AndroidViewModel(application) {
     private var preparedExport:PreparedExport?=null
     private var preparedGeneration:Long?=null
     init {
-        viewModelScope.launch { app.database.changes.collectLatest { reload() } }
+        // DB changes are emitted while its monitor may still be held.
+        // The default Main.immediate viewModelScope can reenter reload()
+        // synchronously from that writer and acquire auth in DB->auth order.
+        // Keep this subscriber on non-immediate Main so it runs after the
+        // emitting UI writer returns; auth->DB transactions stay unchanged.
+        viewModelScope.launch(Dispatchers.Main) { app.database.changes.collectLatest { reload() } }
         reload(); if(app.auth.account!=null) refresh()
     }
     fun copy(es: String,en: String) = if(state.language=="es") es else en

@@ -531,6 +531,85 @@ class EditorRecreationTest {
             homeStage(HomeStage.FONT_RESTORE_END)
         }
     }
+    @Test fun `database invalidation does not reenter auth while a UI write holds the database monitor`() {
+        val vm=compose.runOnIdle{androidx.lifecycle.ViewModelProvider(compose.activity)[GymViewModel::class.java]}
+        val app=vm.app
+        val db=app.database
+        val scope=app.auth.scope()
+        assertEquals("owner",scope.uid)
+        val pendingBefore=db.pending(scope.uid)
+        // Prove the actual production subscriber is registered and has
+        // delivered a DB-only invalidation, not an explicit VM refresh.
+        compose.runOnUiThread{db.setting(scope.uid,"rest.default.duration","37",true)}
+        compose.waitUntil(5000){db.changes.subscriptionCount.value==1 && vm.state.restDefaultDuration==37L &&
+            vm.state.ownerGeneration==scope.generation && !vm.state.busy && !vm.state.syncing}
+        compose.waitForIdle()
+        assertEquals(1,db.changes.subscriptionCount.value)
+        val authHeld=CountDownLatch(1)
+        val returned=CountDownLatch(1)
+        val finished=CountDownLatch(1)
+        val writerCompleted=AtomicBoolean(false)
+        val returnedWhileHeld=AtomicBoolean(false)
+        val observed=AtomicReference<Pair<String?,String>?>(null)
+        val workerFailure=AtomicReference<Throwable?>(null)
+        val helper=Thread {
+            try {
+                app.auth.withScope(scope){
+                    authHeld.countDown()
+                    // On the old inline collector the UI writer blocks
+                    // acquiring auth. Release on timeout WITHOUT entering
+                    // DB, so this regression fails safely, not by deadlock.
+                    if(returned.await(5,TimeUnit.SECONDS) && writerCompleted.get()){
+                        returnedWhileHeld.set(true)
+                        observed.set(db.atomic{
+                            db.local("theme") to db.setting(scope.uid,"rest.default.duration")
+                        })
+                    }
+                }
+            }catch(failure:Throwable){workerFailure.set(failure)}
+            finally{finished.countDown()}
+        }.apply{isDaemon=true}
+        try {
+            compose.runOnUiThread{
+                // Start the helper from the existing actual UI callback:
+                // no unrelated queued UI callback can run before the write.
+                helper.start()
+                assertTrue("Synthetic auth holder did not acquire scope",authHeld.await(5,TimeUnit.SECONDS))
+                synchronized(db){
+                    vm.dark(false)
+                    assertFalse(vm.state.dark)
+                    // Multiple DB-only invalidations may conflate, but the
+                    // queued reload must observe the final committed value.
+                    db.setting(scope.uid,"rest.default.duration","41",true)
+                    db.setting(scope.uid,"rest.default.duration","43",true)
+                }
+                // Signal only after the actual DB monitor was released.
+                writerCompleted.set(true)
+                returned.countDown()
+            }
+            assertTrue("Synthetic auth holder did not finish",finished.await(6,TimeUnit.SECONDS))
+            workerFailure.get()?.let{throw AssertionError("Synthetic auth holder failed",it)}
+            assertTrue("UI DB writer reentered auth instead of returning while auth was held",returnedWhileHeld.get())
+            assertEquals("light" to "43",observed.get())
+            compose.waitUntil(5000){vm.state.restDefaultDuration==43L && vm.state.ownerGeneration==scope.generation &&
+                !vm.state.busy && !vm.state.syncing}
+            compose.runOnIdle{
+                assertEquals(scope.uid,vm.state.account?.uid)
+                assertEquals(scope.generation,vm.state.ownerGeneration)
+                assertTrue(app.auth.isCurrent(scope.uid,scope.generation))
+                assertFalse(vm.state.dark)
+                assertEquals("light",db.local("theme"))
+                assertEquals("43",db.setting(scope.uid,"rest.default.duration"))
+                assertEquals(43L,vm.state.restDefaultDuration)
+                assertEquals(pendingBefore,db.pending(scope.uid))
+            }
+        }finally{
+            // Do not strand the helper if a prior UI assertion failed.
+            returned.countDown()
+            if(helper.isAlive)helper.join(6000)
+            assertFalse("Synthetic auth helper remained alive",helper.isAlive)
+        }
+    }
     @Test fun `save completion after recreation leaves one new routine intent`() {
         val queued=CountDownLatch(1);val release=CountDownLatch(1)
         compose.runOnIdle {

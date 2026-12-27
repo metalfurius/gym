@@ -1105,3 +1105,42 @@ StateFlow y dispatch). Sin stack global, nombres/IDs, mensajes, valores,
 interrupciones/join, callbacks añadidos o new stdout. Si termina, cancela sin
 interrumpir. Mantiene los 71 casos exactos, forks y 25m. El gate instalado
 normal+compacto no se ejecutó todavía: requiere CI ordinaria exacta verde.
+
+### Corrección de orden de locks: invalidación local no reentrante
+Run 52144089074 head 3413c030cb89c83e8e9849b834195311ccd36555
+intento1: artefacto 17988889442, ZIP80.036,
+SHA-256 `78b24002ef6c8ecfb1219c7da5de7b2e78ec9aa6d20f5b5c81f99456fd563d7d`;
+51 casos Robolectric sin ejecutar por HTTP429 del artefacto framework
+`org.robolectric:android-all-instrumented:15-robolectric-12650502-i7`.
+Único retry tras enfriamiento, intento2 artefacto 17990968611, ZIP4.685,
+SHA-256 `16c46d335ce3c9e398886ed777a739f05465c29091f081f79a28f84feffa2ed7`,
+CRC válido: Crono compact98/normal100 RULE_EXIT, cuatro Editor previos pasan,
+Home llega a FIXTURE_DARK_BEGIN1300ms sin finalizar. Watchdog real a60006ms
+hilo UI/test mismo BLOCKED muestra AuthStore.scope → GymViewModel.reload
+→ StateFlow.collect/updateState/setValue → GymDatabase.changed/local
+→ GymViewModel.dark → callback UI. Es evidencia de reentrada **DB→auth**
+con monitor DB todavía retenido. El hilo opuesto no se capturó; código
+existente auth.withScope→DB.atomic (por ejemplo RestTimer.defaultDuration)
+permite ciclo de espera. No es prueba del estado físico del cronómetro.
+
+Único consumidor de `GymDatabase.changes` en producción: GymViewModel.
+Se conserva StateFlow, monitor/SQL/transacciones, readVersion, owner scope,
+recargas IO y publicación de estado, pero su coroutine colectora se inicia
+explícitamente en `Dispatchers.Main` no inmediato para no ejecutar reload
+inline dentro del escritor. La fuente oficial del [dispatcher Android
+1.10.2](https://github.com/Kotlin/kotlinx.coroutines/blob/1.10.2/ui/kotlinx-coroutines-android/src/HandlerDispatcher.kt)
+confirma despacho por Handler para la variante no inmediata, mientras el
+scope por defecto de ViewModel usa Main.immediate. No se cambia resto de
+consumidores, esquema, permisos o persistencia; **no** registrar futuros
+observadores síncronos que adquieren auth/timer desde invalidación DB.
+
+Regresión adicional (72 total, previos71 intactos): VM/UI sintético real con
+suscripción comprobada=1 y marcador DB-only37 observado en recarga de VM,
+sin mocks de hilo. Helper adquiere auth real y espera latch
+acotado; la UI ejecuta dark(false) y dos invalidaciones DB-only41→43 bajo
+monitor DB, señala después de liberar monitor. Helper todavía dentro de
+auth.withScope verifica retorno y lee tema/43 por DB.atomic; si viejo
+collector bloquea, espera expira y helper libera auth SIN entrar DB, por
+lo que el fallo es acotado. Verifica VM y durable último43, tema, scope y
+cola intacta. Sin ampliar timeouts CI ni suprimir casos. El gate instalado
+normal+compacto sigue obligatorio tras CI ordinaria exacta verde.
