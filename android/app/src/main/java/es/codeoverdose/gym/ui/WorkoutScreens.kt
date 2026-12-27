@@ -61,7 +61,7 @@ private fun loads(l:(String,String)->String)=listOf("external" to l("Carga exter
                 Text(routine.fields["exercises"].values().map { it.fields().string("name") }.joinToString(" · "),color=MaterialTheme.colorScheme.onSurfaceVariant)
                 if(s.pending.any { it.entity==routine.id }) Text(l("Cambios pendientes","Changes pending"),fontSize=12.sp,color=MaterialTheme.colorScheme.primary)
                 Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(8.dp),verticalAlignment=Alignment.CenterVertically) {
-                    Button(onClick={ onStart(routine) },modifier=Modifier.weight(1f)) { Icon(Icons.Default.PlayArrow,null);Text(l("Entrenar","Train")) }
+                    Button(onClick={ onStart(routine) },modifier=Modifier.weight(1f).heightIn(min=48.dp)) { Icon(Icons.Default.PlayArrow,null);Text(l("Entrenar","Train")) }
                     IconButton(onClick={ onEdit(routine) },enabled=!s.busy) { Icon(Icons.Default.Edit,l("Editar rutina","Edit routine")) }
                     IconButton(onClick={ deleting=routine },enabled=!s.busy) { Icon(Icons.Default.Delete,l("Eliminar rutina","Delete routine")) }
                 }
@@ -151,13 +151,17 @@ private fun loads(l:(String,String)->String)=listOf("external" to l("Carga exter
         confirmButton={ TextButton(onClick={ vm.discardDraft();cancel=false;onDone() }) { Text(l("Descartar","Discard")) } },dismissButton={ TextButton(onClick={ cancel=false }) { Text(l("Continuar entrenando","Keep training")) } })
     restTarget?.let { target ->
         var duration by remember(target) { mutableStateOf(vm.app.database.setting(s.account!!.uid,"rest.duration","")) }
-        AlertDialog(onDismissRequest={ restTarget=null },title={ Text(l("Descanso entre series","Rest between sets")) },text={ Column(verticalArrangement=Arrangement.spacedBy(12.dp)) {
-            OutlinedTextField(duration,{ duration=it },label={ Text(l("Duración, segundos","Duration, seconds")) },keyboardOptions=KeyboardOptions(keyboardType=KeyboardType.Number),singleLine=true)
+        AlertDialog(onDismissRequest={ restTarget=null },title={ Text(l("Descanso entre series","Rest between sets")) },text={
+            // Keep the explanatory text/input scrollable on short screens,
+            // at increased font scale and with an open keyboard. The actions
+            // remain Material dialog actions, not part of that scrolling body.
+            Column(Modifier.verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(12.dp)) {
+            OutlinedTextField(duration,{ duration=it },label={ Text(l("Duración, segundos","Duration, seconds")) },keyboardOptions=KeyboardOptions(keyboardType=KeyboardType.Number),singleLine=true,modifier=Modifier.fillMaxWidth())
             if(!vm.app.timer.notificationsAllowed()) TextButton(onClick=requestNotifications) { Text(l("Permitir notificaciones","Allow notifications")) }
             if(!vm.app.timer.exactAllowed()) { Text(l("Sin permiso de alarmas exactas el aviso puede retrasarse.","Without exact alarm permission, the alert may be delayed."),fontSize=12.sp);TextButton(onClick=requestExact) { Text(l("Configurar alarmas exactas","Configure exact alarms")) } }
             Text(l("Con alarmas exactas, Android mostrará este descanso como tu próxima alarma.","With exact alarms enabled, Android shows this rest as your next alarm."),fontSize=12.sp)
             Text(l("Se iniciará aquí. Sustituye cualquier descanso activo.","Starts on this device and replaces any active rest."),fontSize=12.sp,color=MaterialTheme.colorScheme.onSurfaceVariant)
-        } },confirmButton={ TextButton(onClick={ val seconds=duration.toLongOrNull();if(seconds==null || seconds !in 1..86400) vm.message(l("Elige entre 1 y 86400 segundos","Choose between 1 and 86400 seconds")) else { vm.rest(target.first,target.second,seconds);restTarget=null } }) { Text(l("Iniciar descanso","Start rest")) } },dismissButton={ TextButton(onClick={ restTarget=null }) { Text(l("Cancelar","Cancel")) } })
+        } },confirmButton={ TextButton(onClick={ val seconds=duration.toLongOrNull();if(seconds==null || seconds !in 1..86400) vm.message(l("Elige entre 1 y 86400 segundos","Choose between 1 and 86400 seconds")) else { vm.rest(target.first,target.second,seconds);restTarget=null } },modifier=Modifier.heightIn(min=48.dp)) { Text(l("Iniciar descanso","Start rest")) } },dismissButton={ TextButton(onClick={ restTarget=null },modifier=Modifier.heightIn(min=48.dp)) { Text(l("Cancelar","Cancel")) } })
     }
 }
 

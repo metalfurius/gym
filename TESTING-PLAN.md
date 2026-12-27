@@ -98,7 +98,7 @@ and already-open-client updating remain separate, unverified gates.
   notice is active, without hiding it or scrolling to reach Resume.
 - `CronoStyleTest` checks the real two-scheme text/control contrast and bounded
   remaining-time fraction. `CronoTrainingTest` exercises actual numeric fields,
-  durable typed values, and pause/resume/cancel through physical Compose touches
+  durable typed values, one real rest-dialog confirmation and pause/resume/cancel through physical Compose touches
   at 320 dp / 150% in ES/dark and normal width in EN/light.
 - Installed QA checks the preserved 70 kg bodyweight *separately* from 12,5 kg
   and 8 reps, actual label/field bounds, physical input focus, actual temporary local edits and exact restoration, and

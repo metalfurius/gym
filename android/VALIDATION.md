@@ -362,3 +362,37 @@ Los cinco recorridos instalados mantienen el cold/warm, límites, datos y
 round-trip. Se añaden capturas de consola y arco activo, toque real y modificación temporal
 de valores sintéticos restaurados antes del round-trip,
 las cuales necesitan resultados de este SHA; no se anticipa su aprobación.
+
+
+### Diagnóstico de CI del primer candidato Crono
+
+El SHA `bd5ef66c49e4ff8e7490526eedc1213613386d1c`, ejecución ordinaria Native
+[52060322492](https://github.com/metalfurius/gym/actions/runs/52060322492),
+compiló las clases y produjo 61 casos. Intento 1, artefacto `17956910040`
+SHA-256 `ece3cd28e9eb9d0c73e82cab40084f54135da923f0057ad8e7e5a460d0d43c37`:
+20 aprobados (incluidos los dos CronoStyle), 41 fallidos durante la descarga
+de `android-all-instrumented:9-robolectric-4913185-2-i7` por HTTP 429. No hubo
+APK ni verificación del render para esos 41 casos.
+
+El único reintento autorizado, artefacto `17956437281` SHA-256
+`d7076e73bb0843514f38394d950b6cdbb000cf1d54b8be5492abb0c670a25f97`,
+ejecutó 61/6 fallos reales: tres pruebas antiguas de chrome encontraron la
+preferencia clara en vez de oscura antes de medir etiquetas; una prueba antigua
+no encontró la pestaña Rutinas en ES. El nuevo recorrido EN/claro había
+cambiado preferencias persistentes en el mismo fixture y el teardown solo
+restauraba fuente. El botón Entrenar del recorrido normal medía 223×40 dp;
+el compacto sí alcanzó los valores de entrenamiento persistidos pero agotó
+5 s tras el toque de confirmar descanso. Ese artefacto no registró la geometría
+ni estado del diálogo, por lo que no demuestra la causa del timeout.
+
+La corrección aísla la base de datos de las pruebas Crono en un directorio
+sintético distinto y restaura idioma/tema/descanso/borrador aun ante fallo.
+El botón Entrenar tiene mínimo visible 48 dp. El diálogo de descanso conserva
+advertencias y callbacks pero permite desplazar su cuerpo limitado y deja sus
+acciones visibles con targets mínimos. Se toca el campo de duración, se comprueba
+el valor editable y se usa el token de **la ventana del diálogo** para ocultar
+el teclado (no el de Activity). Se exige un único toque a la confirmación
+completa, cierre y estado real persistido; la prueba instalada verifica insets
+reales y conserva la referencia al temporizador y su plazo original. Se recogen
+diagnósticos sintéticos si vuelve a fallar. No se cambia la lógica de temporizador,
+no se reduce ningún gate ni se reclasifican los intentos fallidos.

@@ -7,6 +7,7 @@ import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
 import android.provider.Settings
 import androidx.compose.ui.test.*
+import androidx.compose.ui.platform.ViewRootForTest
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.SemanticsActions
@@ -550,12 +551,38 @@ class NativeLiveJourneyTest {
         } catch(failure:AssertionError) {
             throw AssertionError("Rest control unavailable after scrolling to its exercise:\n${compose.onRoot().printToString()}",failure)
         }
-        compose.onNode(hasSetTextAction() and hasText("Duración, segundos")).performTextReplacement("60")
-        tap("Iniciar descanso")
+        val duration=compose.onNode(hasSetTextAction() and hasText("Duración, segundos")).performScrollTo().assertIsDisplayed()
+        duration.performTouchInput{click(center)};duration.assertIsFocused().performTextReplacement("60")
+        duration.assert(SemanticsMatcher.expectValue(SemanticsProperties.EditableText,AnnotatedString("60")))
+        // A Material Dialog owns its own window, not the Activity token.
+        val dialogView=(duration.fetchSemanticsNode().root as ViewRootForTest).view
+        compose.runOnIdle{dialogView.context.getSystemService(android.view.inputmethod.InputMethodManager::class.java)
+            .hideSoftInputFromWindow(dialogView.windowToken,0)}
+        compose.waitUntil(5000){var hidden=false;compose.runOnIdle{hidden=androidx.core.view.ViewCompat.getRootWindowInsets(dialogView)
+            ?.isVisible(androidx.core.view.WindowInsetsCompat.Type.ime())==false};hidden}
+        val confirm=compose.onNodeWithText("Iniciar descanso").assertIsDisplayed().assertIsEnabled()
+        val confirmBounds=confirm.fetchSemanticsNode().boundsInRoot
+        val dialogMatcher=SemanticsMatcher.keyIsDefined(SemanticsProperties.IsDialog)
+        val dialogNode=compose.onNode(dialogMatcher).fetchSemanticsNode();val dialog=dialogNode.boundsInRoot
+        check(confirm.fetchSemanticsNode().root==dialogNode.root)
+        check(confirmBounds.width/compose.density.density>=48f && confirmBounds.height/compose.density.density>=48f){"Rest confirm target below 48dp: $confirmBounds"}
+        check(confirmBounds.left>=dialog.left && confirmBounds.right<=dialog.right && confirmBounds.top>=dialog.top && confirmBounds.bottom<=dialog.bottom){"Rest confirm $confirmBounds clipped by dialog $dialog"}
+        compose.runOnIdle{check(dialogView.hasWindowFocus()){ "Rest confirmation dialog is not focused" }}
+        val previousGeneration=app.timer.state()?.generation
+        confirm.performTouchInput{click(center)}
+        try {compose.waitUntil(5000){
+            val persisted=app.timer.state()
+            var published=false;compose.runOnIdle{published=model().state.rest?.generation==persisted?.generation}
+            persisted?.let{it.duration==60L && it.generation!=previousGeneration && it.running && it.owner==uid && it.capture==capture}==true &&
+                published && compose.onAllNodes(dialogMatcher).fetchSemanticsNodes().isEmpty()
+        }} catch(failure:Throwable) {
+            val persisted=app.timer.state();val tree=runCatching{compose.onNode(dialogMatcher).printToString()}
+                .getOrElse{runCatching{compose.onRoot().printToString()}.getOrDefault("No stable root")}
+            throw AssertionError("Second real rest confirmation did not establish new timer: bounds=$confirmBounds dialog=$dialog duration=${persisted?.duration} running=${persisted?.running} samePreviousGeneration=${persisted?.generation==previousGeneration} message=${model().state.message}\n$tree",failure)
+        }
         val next=app.timer.state()!!;val due=next.startEpoch+60000
         // Capture the new actual running gauge in the existing second rest.
         // Do not start a third alarm, reset its clock or change the deadline.
-        compose.waitUntil(5000){var observed=false;compose.runOnIdle{observed=model().state.rest?.generation==next.generation};observed}
         scrollTo("Descanso en curso");compose.onNodeWithText("Descanso en curso").performScrollTo().assertIsDisplayed()
         val gauge=compose.onNodeWithContentDescription("Descanso restante").assertIsDisplayed()
         val fraction=gauge.fetchSemanticsNode().config[SemanticsProperties.ProgressBarRangeInfo].current
