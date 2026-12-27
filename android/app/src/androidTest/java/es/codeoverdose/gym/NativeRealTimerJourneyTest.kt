@@ -54,11 +54,15 @@ class NativeRealTimerJourneyTest {
         val pinBounds:Rect,val rowBounds:Rect?,val listBounds:Rect)
     private class ActiveRootUnavailable(val present:Boolean,val appPackage:Boolean,val expectedWindowMatches:Boolean):
         IllegalStateException("Actual app accessibility window not active")
-    private enum class RevealReadiness { SCOPE_LOST, ACTIVITY_NOT_READY, ACTIVE_ROOT_NOT_READY, APP_WINDOW_NOT_READY, SWIPE_CANDIDATE }
-    private data class RevealContext(val sameOwner:Boolean,val sameCapture:Boolean,val session:Boolean,val resumed:Boolean,
+    private enum class RevealReadiness { SCOPE_LOST, ACTIVITY_NOT_READY, ACTIVE_ROOT_NOT_READY, APP_WINDOW_NOT_READY, GEOMETRY_CHANGED, NO_SAFE_LANE, SWIPE_CANDIDATE }
+    private data class RevealContext(val sameOwner:Boolean,val sameCapture:Boolean,val session:Boolean,val lifecycle:Lifecycle.State,
         val focused:Boolean,val decorReady:Boolean,val decorBounds:Rect,val gestureInsets:androidx.core.graphics.Insets?) {
+        val resumed get()=lifecycle==Lifecycle.State.RESUMED
         val scoped get()=sameOwner && sameCapture && session
         val ready get()=scoped && resumed && focused && decorReady
+    }
+    private data class SwipeLane(val x:Int,val upper:Int,val lower:Int) {
+        val path get()=Rect(x-1,upper,x+2,lower+1)
     }
     private var observeHomeRoot=false
     private var homeRootReceipt:JsonObject?=null
@@ -448,7 +452,7 @@ class NativeRealTimerJourneyTest {
             var observed:Tree?=null
             val attempts=mutableListOf<JsonElement>()
             var swipes=0
-            var adjustedSwipes=0
+            var interiorSwipes=0
             var readinessSlots=0
             fun context()=onMain { a,vm->
                 val decor=a.window.decorView
@@ -456,21 +460,38 @@ class NativeRealTimerJourneyTest {
                 val rect=if(attached)IntArray(2).let{xy->decor.getLocationOnScreen(xy);Rect(xy[0],xy[1],xy[0]+decor.width,xy[1]+decor.height)}else Rect()
                 RevealContext(vm.state.account?.uid==uid && app.auth.account?.uid==uid,
                     vm.state.draft?.get("captureId")==str(capture) && app.database.draft(uid)?.get("captureId")==str(capture),
-                    vm.editors.screen.value=="session",a.lifecycle.currentState==Lifecycle.State.RESUMED,a.hasWindowFocus(),attached,rect,
+                    vm.editors.screen.value=="session",a.lifecycle.currentState,a.hasWindowFocus(),attached,rect,
                     ViewCompat.getRootWindowInsets(decor)?.getInsets(WindowInsetsCompat.Type.systemGestures()))
             }
             fun receipt(slot:Int,kind:RevealReadiness,c:RevealContext,vararg extra:Pair<String,JsonElement>) {
                 val insets=c.gestureInsets
+                // If the actual Activity left the foreground, read only a
+                // package-identity boolean, never another app's contents.
+                val pkg=if(!c.ready)runCatching{device.currentPackageName}.getOrNull() else null
                 attempts+=obj("slot" to JsonPrimitive(slot),"kind" to str(kind.name),
                     "elapsedMs" to JsonPrimitive(SystemClock.elapsedRealtime()-started),"swipes" to JsonPrimitive(swipes),
                     "sameOwner" to JsonPrimitive(c.sameOwner),"sameCapture" to JsonPrimitive(c.sameCapture),
-                    "screenSession" to JsonPrimitive(c.session),"resumed" to JsonPrimitive(c.resumed),"focused" to JsonPrimitive(c.focused),
+                    "screenSession" to JsonPrimitive(c.session),"lifecycle" to str(c.lifecycle.name),
+                    "resumed" to JsonPrimitive(c.resumed),"focused" to JsonPrimitive(c.focused),
+                    "foregroundPackagePresent" to (if(c.ready)JsonNull else JsonPrimitive(pkg!=null)),
+                    "foregroundIsApp" to (if(c.ready)JsonNull else JsonPrimitive(pkg==app.packageName)),
                     "decorReady" to JsonPrimitive(c.decorReady),"decorBounds" to bounds(c.decorBounds),
                     "systemGestureInsets" to (insets?.let{JsonArray(listOf(it.left,it.top,it.right,it.bottom).map{v->JsonPrimitive(v)})}?:JsonNull),*extra)
             }
             fun settle(){
                 check(deadline-SystemClock.elapsedRealtime()>=300L){"Shared reveal deadline exhausted"}
                 SystemClock.sleep(300)
+            }
+            fun reached(){
+                check(owned() && SystemClock.elapsedRealtime()<deadline)
+                if((interiorSwipes>0 || readinessSlots>0) && revealProofs.size<12){
+                    revealProofs+=obj("actualSwipes" to JsonPrimitive(swipes),"interiorSwipes" to JsonPrimitive(interiorSwipes),
+                        "readinessSlots" to JsonPrimitive(readinessSlots),"elapsedMs" to JsonPrimitive(SystemClock.elapsedRealtime()-started),
+                        "expectedRow" to (expectedRow?.let{JsonPrimitive(it)}?:JsonNull),"attempts" to JsonArray(attempts))
+                    // Keep safe receipts in the existing report; the next
+                    // original record/failure persists them.
+                    report=report.with("revealProofs" to JsonArray(revealProofs.toList()))
+                }
             }
             try {
                 repeat(7){slot->
@@ -498,47 +519,90 @@ class NativeRealTimerJourneyTest {
                     check(contained(list,t.rootBounds)){"Workout list outside app root"}
                     val found=t.action(predicate)
                     if(found!=null && contained(found.rect,list) && found.rect.width()/density>=48f && found.rect.height()/density>=48f){
-                        check(owned() && SystemClock.elapsedRealtime()<deadline)
-                        if((adjustedSwipes>0 || readinessSlots>0) && revealProofs.size<12){
-                            revealProofs+=obj("actualSwipes" to JsonPrimitive(swipes),"adjustedSwipes" to JsonPrimitive(adjustedSwipes),
-                                "readinessSlots" to JsonPrimitive(readinessSlots),"elapsedMs" to JsonPrimitive(SystemClock.elapsedRealtime()-started),
-                                "expectedRow" to (expectedRow?.let{JsonPrimitive(it)}?:JsonNull),"attempts" to JsonArray(attempts))
-                            // Keep safe receipts in the existing report; the
-                            // next original record/failure persists them.
-                            report=report.with("revealProofs" to JsonArray(revealProofs.toList()))
-                        }
-                        return
+                        reached();return
                     }
-                    val originalX=list.left+(10*density).toInt();val margin=(18*density).toInt()
-                    check(list.height()>2*margin+24)
-                    val down=if(found!=null && found.rect.top<=list.top)false else if(found!=null && found.rect.bottom>=list.bottom)true else forward
-                    val from=if(down)list.bottom-margin else list.top+margin
-                    val to=if(down)list.top+margin else list.bottom-margin
                     val inset=c.gestureInsets
-                    val leftSafe=c.decorBounds.left+(inset?.left?:0)
-                    val rightSafe=c.decorBounds.right-(inset?.right?:0)
-                    // Change the old left-gutter point only when measured
-                    // platform gesture insets prove it is inside the region.
-                    val x=if(inset!=null && originalX<leftSafe)leftSafe+kotlin.math.ceil(2*density.toDouble()).toInt() else originalX
-                    val adjusted=x!=originalX
-                    val path=Rect(x-1,minOf(from,to),x+2,maxOf(from,to)+1)
-                    val endpointsClear=t.nodes.none{it.visible && it.enabled && (it.clickable||it.actionClick||it.editable) &&
-                        (it.rect.contains(x,from)||it.rect.contains(x,to))}
-                    val higherClear=t.windows.none{it.layer>own.layer && it.id!=own.id && Rect.intersects(it.rect,path)}
-                    val overlayClear=t.nodes.none{it.visible && it.dismissable && Rect.intersects(it.rect,path)}
-                    receipt(slot,RevealReadiness.SWIPE_CANDIDATE,c,"listBounds" to bounds(list),"originalX" to JsonPrimitive(originalX),
-                        "actualX" to JsonPrimitive(x),"fromY" to JsonPrimitive(from),"toY" to JsonPrimitive(to),
-                        "adjustedForGestureInsets" to JsonPrimitive(adjusted),"matches" to JsonPrimitive(t.nodes.count(predicate)),
-                        "startEndClear" to JsonPrimitive(endpointsClear),"higherWindowClear" to JsonPrimitive(higherClear),
-                        "dismissibleOverlayClear" to JsonPrimitive(overlayClear))
-                    check(contained(path,list) && contained(path,t.rootBounds) && higherClear && overlayClear)
-                    if(inset!=null)check(x>=leftSafe && x<rightSafe && from>=c.decorBounds.top+inset.top && to>=c.decorBounds.top+inset.top &&
-                        from<c.decorBounds.bottom-inset.bottom && to<c.decorBounds.bottom-inset.bottom){"Actual swipe point inside a system gesture region"}
-                    if(adjusted)check(endpointsClear){"Gesture-safe interior endpoints overlap an actionable control"}
+                    val margin=kotlin.math.ceil(24*density.toDouble()).toInt()
+                    if(inset==null){
+                        receipt(slot,RevealReadiness.NO_SAFE_LANE,c,"listBounds" to bounds(list),"knownInsets" to JsonPrimitive(false))
+                        error("Actual system gesture insets unavailable for interior drag")
+                    }
+                    // Real safe region, not an edge-adjacent drag based on
+                    // a nominal threshold. Both endpoints and the entire
+                    // lane must remain well inside actual system/list bounds.
+                    val safe=Rect(maxOf(list.left+margin,t.rootBounds.left+margin,c.decorBounds.left+inset.left+margin),
+                        maxOf(list.top+margin,t.rootBounds.top+margin,c.decorBounds.top+inset.top+margin),
+                        minOf(list.right-margin,t.rootBounds.right-margin,c.decorBounds.right-inset.right-margin),
+                        minOf(list.bottom-margin,t.rootBounds.bottom-margin,c.decorBounds.bottom-inset.bottom-margin))
+                    val minTravel=kotlin.math.ceil(96*density.toDouble()).toInt()
+                    fun laneSafe(snap:Tree,window:Window,lane:SwipeLane):Boolean {
+                        val path=lane.path
+                        return lane.lower-lane.upper>=minTravel && contained(path,safe) && contained(path,list) &&
+                            contained(path,snap.rootBounds) &&
+                            snap.nodes.none{it.visible && it.enabled && (it.clickable||it.actionClick||it.editable) &&
+                                (it.rect.contains(lane.x,lane.upper)||it.rect.contains(lane.x,lane.lower))} &&
+                            snap.windows.none{it.layer>window.layer && it.id!=window.id && Rect.intersects(it.rect,path)} &&
+                            snap.nodes.none{it.visible && it.dismissable && Rect.intersects(it.rect,path)}
+                    }
+                    // Bounded measured candidate lanes: prefer center, then
+                    // nearby central x fractions; upper/lower bands, never
+                    // a system edge. Search the existing tree read-only and
+                    // select one actual gesture, not a sequence of probes.
+                    var considered=0
+                    var selected:SwipeLane?=null
+                    if(!safe.isEmpty)candidate@ for(xFraction in listOf(50,42,58,34,66,26,74,18,82)){
+                        val x=safe.left+safe.width()*xFraction/100
+                        for(upperFraction in listOf(25,30,20,35))for(lowerFraction in listOf(75,70,80,65)){
+                            val lane=SwipeLane(x,safe.top+safe.height()*upperFraction/100,safe.top+safe.height()*lowerFraction/100)
+                            considered++
+                            if(laneSafe(t,own,lane)){selected=lane;break@candidate}
+                        }
+                    }
+                    val lane=selected
+                    val geometry=arrayOf("listBounds" to bounds(list),"safeBounds" to bounds(safe),"marginPx" to JsonPrimitive(margin),
+                        "minimumTravelPx" to JsonPrimitive(minTravel),"consideredLanes" to JsonPrimitive(considered),
+                        "matches" to JsonPrimitive(t.nodes.count(predicate)))
+                    if(lane==null){receipt(slot,RevealReadiness.NO_SAFE_LANE,c,*geometry);error("No safe natural interior list drag")}
+                    val fresh=context()
+                    if(!fresh.scoped){receipt(slot,RevealReadiness.SCOPE_LOST,fresh,*geometry);error("Workout scope changed before interior drag")}
+                    if(!fresh.ready || fresh.decorBounds!=c.decorBounds || fresh.gestureInsets!=inset){
+                        readinessSlots++;receipt(slot,RevealReadiness.GEOMETRY_CHANGED,fresh,*geometry);settle();return@repeat
+                    }
+                    val finalTree=try{tree()}catch(e:ActiveRootUnavailable){
+                        readinessSlots++;receipt(slot,RevealReadiness.ACTIVE_ROOT_NOT_READY,fresh,*geometry,
+                            "rootPresent" to JsonPrimitive(e.present),"rootIsApp" to JsonPrimitive(e.appPackage),
+                            "expectedWindowMatches" to JsonPrimitive(e.expectedWindowMatches))
+                        settle();return@repeat
+                    }
+                    observed=finalTree
+                    val finalOwn=finalTree.windows.singleOrNull{it.id==finalTree.windowId}
+                    if(finalOwn==null || !finalOwn.active || !finalOwn.focused || finalOwn.type!=AccessibilityWindowInfo.TYPE_APPLICATION ||
+                        finalTree.windowId!=t.windowId || finalTree.rootBounds!=t.rootBounds){
+                        readinessSlots++;receipt(slot,RevealReadiness.APP_WINDOW_NOT_READY,fresh,*geometry,
+                            "windowPresent" to JsonPrimitive(finalOwn!=null),"windowActive" to JsonPrimitive(finalOwn?.active==true),
+                            "windowFocused" to JsonPrimitive(finalOwn?.focused==true));settle();return@repeat
+                    }
+                    if(finalTree.listViewport()!=list){
+                        readinessSlots++;receipt(slot,RevealReadiness.GEOMETRY_CHANGED,fresh,*geometry);settle();return@repeat
+                    }
+                    val finalFound=finalTree.action(predicate)
+                    if(finalFound!=null && contained(finalFound.rect,list) && finalFound.rect.width()/density>=48f && finalFound.rect.height()/density>=48f){
+                        reached();return
+                    }
+                    if(!laneSafe(finalTree,finalOwn,lane)){
+                        readinessSlots++;receipt(slot,RevealReadiness.GEOMETRY_CHANGED,fresh,*geometry);settle();return@repeat
+                    }
+                    val down=if(finalFound!=null && finalFound.rect.top<=list.top)false else if(finalFound!=null && finalFound.rect.bottom>=list.bottom)true else forward
+                    val from=if(down)lane.lower else lane.upper
+                    val to=if(down)lane.upper else lane.lower
+                    receipt(slot,RevealReadiness.SWIPE_CANDIDATE,fresh,*geometry,
+                        "actualX" to JsonPrimitive(lane.x),"fromY" to JsonPrimitive(from),"toY" to JsonPrimitive(to),
+                        "travelPx" to JsonPrimitive(lane.lower-lane.upper),"startEndClear" to JsonPrimitive(true),
+                        "higherWindowClear" to JsonPrimitive(true),"dismissibleOverlayClear" to JsonPrimitive(true),
+                        "sameFreshWindowAndGeometry" to JsonPrimitive(true))
                     check(owned() && deadline-SystemClock.elapsedRealtime()>=300L){"Workout not ready within shared reveal deadline"}
-                    check(device.swipe(x,from,x,to,24)){"Actual list drag failed"}
-                    swipes++
-                    if(adjusted)adjustedSwipes++
+                    check(device.swipe(lane.x,from,lane.x,to,24)){"Actual list drag failed"}
+                    swipes++;interiorSwipes++
                     settle()
                 }
                 error("Actual workout action not reachable after bounded user scroll")

@@ -919,3 +919,31 @@ que realmente alcancen el control. No cambia el selector de serie, periodo del r
 de muestras, producto o fases anteriores. La ordinaria 52113324011
 art17977024664 tuvo 71/71, 10 workflows y ocho casos navegador verdes,
 APK unsigned idéntico. La prueba temporal sigue pendiente.
+
+
+El candidato [52115842048](https://github.com/metalfurius/gym/actions/runs/52115842048)
+head b552ee62a1b7cca68dae3b51cac45383286dd1f4, artefacto 17979610373,
+ZIP1406361 SHA-256 95a7b15cca96e462d3e6279f8a416f7e92a72a1482c0b0afec7263e2704420e4,
+CRC válido, pasó las seis invocaciones y el toque Home real. El recibo
+del primer drag revela una sola interacción física: lista [0,80,320,616],
+decor [0,0,320,640], insets de gestos [30,32,30,32], x10 ajustado a32
+(apenas 2px dentro), y598→98 (10px sobre límite inferior). Estado inicial
+válido; slots1–6 posteriores Activity no RESUMED, sin foco ni decor
+visible, aunque mismo dueño/captura/pantalla de modelo. Ningún toque
+adicional; 2748ms, cero muestras de reloj. No se afirma cuál fue el
+gesto/evento del sistema ni un fallo de reloj.
+El drag pasa al interior real: intersección lista/raíz/decor, insets
+medidos más ≥24dp de margen, bandas centrales de x, extremos superior
+e inferior en 20–35% y 65–80% de la zona segura, desplazamiento ≥96dp.
+Se elige una única línea de candidatos deterministas acotados, ambos
+extremos sin controles clicables/editables, ruta sin ventanas/dismiss
+y completamente contenida. Segunda lectura real de ventana/lista/ruta
+y mismo decor/insets/scope antes de un único swipe. Sin insets o línea
+segura se falla sin interacción; nueve x×cuatro×cuatro candidatos de
+geometría, nunca gestos de prueba. Mismos siete slots, 300ms, 24 pasos,
+límite compartido5s, selector y todas las comprobaciones temporales.
+Recibos de zona/margen/coordenadas, lifecycle y coincidencia booleana
+paquete-app si no ready; no se exportan nombres/contents externos,
+no se relanza la app ni se simula el reloj. Ordinaria 52115759450
+art17978274253: 71/71,10 workflows y ocho casos navegador verdes,
+mismo unsigned. Falta prueba temporal completa.
