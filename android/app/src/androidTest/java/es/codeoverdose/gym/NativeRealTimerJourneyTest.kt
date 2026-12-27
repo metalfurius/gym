@@ -56,7 +56,8 @@ class NativeRealTimerJourneyTest {
         val pinBounds:Rect,val rowBounds:Rect?,val listBounds:Rect)
     private class ActiveRootUnavailable(val present:Boolean,val appPackage:Boolean,val expectedWindowMatches:Boolean):
         IllegalStateException("Actual app accessibility window not active")
-    private enum class RevealReadiness { SCOPE_LOST, ACTIVITY_NOT_READY, ACTIVE_ROOT_NOT_READY, APP_WINDOW_NOT_READY, GEOMETRY_CHANGED, NO_SAFE_LANE, SWIPE_CANDIDATE }
+    private enum class RevealReadiness { SCOPE_LOST, ACTIVITY_NOT_READY, ACTIVE_ROOT_NOT_READY, APP_WINDOW_NOT_READY, GEOMETRY_CHANGED, ROW_SETTLING, ROW_REACHED, ROW_EDGE_UNKNOWN, NO_SAFE_LANE, SWIPE_CANDIDATE }
+    private enum class RowEdge { INTERIOR, TOP, BOTTOM, UNKNOWN }
     private data class RevealContext(val sameOwner:Boolean,val sameCapture:Boolean,val session:Boolean,val lifecycle:Lifecycle.State,
         val focused:Boolean,val decorReady:Boolean,val decorBounds:Rect,val gestureInsets:androidx.core.graphics.Insets?) {
         val resumed get()=lifecycle==Lifecycle.State.RESUMED
@@ -177,6 +178,7 @@ class NativeRealTimerJourneyTest {
     private data class ResolvedButton(val label:Node,val action:Node)
     private data class StableButton(val windowId:Int,val labelPath:List<Int>,val labelRect:Rect,val actionPath:List<Int>,val actionRect:Rect)
     private fun stableButton(t:Tree,b:ResolvedButton)=StableButton(t.windowId,b.label.path,Rect(b.label.rect),b.action.path,Rect(b.action.rect))
+    private data class RowRevealObservation(val button:StableButton,val list:Rect,val edge:RowEdge)
     private data class TapArm(val expected:Rect,val elapsed:Long,val uptime:Long)
     /** Test-only observer of actual Activity input delivery. The original
      * Window.Callback receives each event exactly once and its answer is
@@ -443,6 +445,15 @@ class NativeRealTimerJourneyTest {
             check(t.nodes.none{it.visible && it.dismissable && n.path.take(it.path.size)!=it.path &&
                 it.rect.contains(n.rect.centerX(),n.rect.centerY())}){"Actual dismissible overlay intercepts control"}
         }
+        val rowVerticalMargin=kotlin.math.ceil(4*density.toDouble()).toInt()
+        fun checkRowInterior(t:Tree,n:Node,predicate:(Node)->Boolean){
+            if(predicate is ExactButton && predicate.set!=null){
+                val list=t.listViewport()
+                check(n.rect.top>=list.top+rowVerticalMargin && n.rect.bottom<=list.bottom-rowVerticalMargin){
+                    "Actual row clipped at list edge"
+                }
+            }
+        }
         val buttonProofs=mutableListOf<JsonElement>()
         var lastSwipeEndElapsed:Long?=null
         var firstTraceBoot:Int?=null
@@ -549,6 +560,7 @@ class NativeRealTimerJourneyTest {
                         val control=t.exactButtonControl(predicate as ExactButton)
                         if(control==null){stableCandidate=null;false}else {
                             checkTarget(t,control.action,minSize,listTarget)
+                            checkRowInterior(t,control.action,predicate)
                             val actual=stableButton(t,control);val now=SystemClock.elapsedRealtime()
                             if(stableCandidate!=actual){stableCandidate=actual;stableSince=now;stableChanges++;false}
                             else now-stableSince>=200L
@@ -591,6 +603,7 @@ class NativeRealTimerJourneyTest {
             }
             val target=firstResolved?.action ?: checkNotNull(first.action(predicate))
             checkTarget(first,target,minSize,listTarget)
+            checkRowInterior(first,target,predicate)
             check(guard?.invoke()?:owned(screen,focus=!modal))
             val last=tree()
             val lastResolved=when {
@@ -600,6 +613,7 @@ class NativeRealTimerJourneyTest {
             }
             val n=lastResolved?.action ?: checkNotNull(last.action(predicate))
             checkTarget(last,n,minSize,listTarget)
+            checkRowInterior(last,n,predicate)
             check(first.windowId==last.windowId && n.rect==target.rect){"Actual target changed before single tap"}
             if(homeDiagnostic || predicate is ExactButton){
                 check(firstResolved!=null && lastResolved!=null && firstResolved.label.path==lastResolved.label.path &&
@@ -680,6 +694,43 @@ class NativeRealTimerJourneyTest {
             var swipes=0
             var interiorSwipes=0
             var readinessSlots=0
+            val rowSelector=expectedRow?.let{set->
+                check(predicate is ExactButton && predicate.set==set)
+                predicate as ExactButton
+            }
+            val rowMargin=rowVerticalMargin
+            var rowObserved:RowRevealObservation?=null
+            var rowSince=0L
+            fun resetRow(){rowObserved=null;rowSince=0L}
+            fun observeRow(t:Tree,list:Rect):RowRevealObservation? {
+                val selector=rowSelector?:return null
+                val control=t.exactButtonControl(selector)?:return null
+                val r=control.action.rect
+                val top=r.top<list.top+rowMargin
+                val bottom=r.bottom>list.bottom-rowMargin
+                val edge=when{
+                    !contained(r,list)||!contained(r,t.rootBounds)||top&&bottom->RowEdge.UNKNOWN
+                    top->RowEdge.TOP
+                    bottom->RowEdge.BOTTOM
+                    r.width()/density<48f||r.height()/density<48f->RowEdge.UNKNOWN
+                    else->RowEdge.INTERIOR
+                }
+                if(edge==RowEdge.INTERIOR)checkTarget(t,control.action,minSize=true,listTarget=true)
+                return RowRevealObservation(stableButton(t,control),Rect(list),edge)
+            }
+            fun noteRow(row:RowRevealObservation?):Long {
+                if(row==null){resetRow();return 0L}
+                val now=SystemClock.elapsedRealtime()
+                if(rowObserved!=row){rowObserved=row;rowSince=now}
+                return now-rowSince
+            }
+            fun rowShape(row:RowRevealObservation?,stable:Long)=obj(
+                "present" to JsonPrimitive(row!=null),
+                "edge" to (row?.let{str(it.edge.name)}?:JsonNull),
+                "labelBounds" to (row?.let{bounds(it.button.labelRect)}?:JsonNull),
+                "actionBounds" to (row?.let{bounds(it.button.actionRect)}?:JsonNull),
+                "listBounds" to (row?.let{bounds(it.list)}?:JsonNull),
+                "marginPx" to JsonPrimitive(rowMargin),"stableMs" to JsonPrimitive(stable))
             fun context()=onMain { a,vm->
                 val decor=a.window.decorView
                 val attached=decor.isAttachedToWindow && decor.isShown && decor.width>0 && decor.height>0
@@ -724,9 +775,9 @@ class NativeRealTimerJourneyTest {
                     check(SystemClock.elapsedRealtime()<deadline){"Shared reveal deadline exhausted"}
                     val c=context()
                     if(!c.scoped){receipt(slot,RevealReadiness.SCOPE_LOST,c);error("Workout scope changed during reveal")}
-                    if(!c.ready){readinessSlots++;receipt(slot,RevealReadiness.ACTIVITY_NOT_READY,c);settle();return@repeat}
+                    if(!c.ready){resetRow();readinessSlots++;receipt(slot,RevealReadiness.ACTIVITY_NOT_READY,c);settle();return@repeat}
                     val t=try{tree()}catch(e:ActiveRootUnavailable){
-                        readinessSlots++
+                        resetRow();readinessSlots++
                         receipt(slot,RevealReadiness.ACTIVE_ROOT_NOT_READY,c,"rootPresent" to JsonPrimitive(e.present),
                             "rootIsApp" to JsonPrimitive(e.appPackage),"expectedWindowMatches" to JsonPrimitive(e.expectedWindowMatches))
                         // A null/foreign root is not a license to click/scroll
@@ -736,7 +787,7 @@ class NativeRealTimerJourneyTest {
                     observed=t
                     val own=t.windows.singleOrNull{it.id==t.windowId}
                     if(own==null || !own.active || !own.focused || own.type!=AccessibilityWindowInfo.TYPE_APPLICATION){
-                        readinessSlots++
+                        resetRow();readinessSlots++
                         receipt(slot,RevealReadiness.APP_WINDOW_NOT_READY,c,"windowPresent" to JsonPrimitive(own!=null),
                             "windowActive" to JsonPrimitive(own?.active==true),"windowFocused" to JsonPrimitive(own?.focused==true))
                         settle();return@repeat
@@ -744,7 +795,27 @@ class NativeRealTimerJourneyTest {
                     val list=t.listViewport()
                     check(contained(list,t.rootBounds)){"Workout list outside app root"}
                     val found=t.action(predicate)
-                    if(found!=null && contained(found.rect,list) && found.rect.width()/density>=48f && found.rect.height()/density>=48f){
+                    val row=observeRow(t,list)
+                    val stable=noteRow(row)
+                    if(rowSelector!=null){
+                        if(row!=null){
+                            if(row.edge==RowEdge.UNKNOWN){
+                                receipt(slot,RevealReadiness.ROW_EDGE_UNKNOWN,c,"row" to rowShape(row,stable))
+                                error("Actual row edge or full control geometry unknown")
+                            }
+                            // A clipped row can still report an apparently
+                            // actionable rect. Let geometry settle in the
+                            // already-budgeted slot instead of overshooting.
+                            if(stable<200L){
+                                readinessSlots++;receipt(slot,RevealReadiness.ROW_SETTLING,c,"row" to rowShape(row,stable))
+                                settle();return@repeat
+                            }
+                            if(row.edge==RowEdge.INTERIOR){
+                                receipt(slot,RevealReadiness.ROW_REACHED,c,"row" to rowShape(row,stable))
+                                reached();return
+                            }
+                        }
+                    }else if(found!=null && contained(found.rect,list) && found.rect.width()/density>=48f && found.rect.height()/density>=48f){
                         reached();return
                     }
                     val inset=c.gestureInsets
@@ -776,26 +847,40 @@ class NativeRealTimerJourneyTest {
                     // select one actual gesture, not a sequence of probes.
                     var considered=0
                     var selected:SwipeLane?=null
+                    val correction=row!=null && row.edge in listOf(RowEdge.TOP,RowEdge.BOTTOM)
                     if(!safe.isEmpty)candidate@ for(xFraction in listOf(50,42,58,34,66,26,74,18,82)){
                         val x=safe.left+safe.width()*xFraction/100
-                        for(upperFraction in listOf(25,30,20,35))for(lowerFraction in listOf(75,70,80,65)){
-                            val lane=SwipeLane(x,safe.top+safe.height()*upperFraction/100,safe.top+safe.height()*lowerFraction/100)
-                            considered++
-                            if(laneSafe(t,own,lane)){selected=lane;break@candidate}
+                        if(correction){
+                            // Known stable edge: make one modest, slow
+                            // correction, not another long blind fling.
+                            for(travelDp in listOf(120,112,104,96))for(centerFraction in listOf(50,42,58,34,66,26,74,18,82)){
+                                val travel=kotlin.math.ceil(travelDp*density.toDouble()).toInt()
+                                val center=safe.top+safe.height()*centerFraction/100
+                                val upper=center-travel/2
+                                val lane=SwipeLane(x,upper,upper+travel)
+                                considered++
+                                if(laneSafe(t,own,lane)){selected=lane;break@candidate}
+                            }
+                        }else{
+                            for(upperFraction in listOf(25,30,20,35))for(lowerFraction in listOf(75,70,80,65)){
+                                val lane=SwipeLane(x,safe.top+safe.height()*upperFraction/100,safe.top+safe.height()*lowerFraction/100)
+                                considered++
+                                if(laneSafe(t,own,lane)){selected=lane;break@candidate}
+                            }
                         }
                     }
                     val lane=selected
                     val geometry=arrayOf("listBounds" to bounds(list),"safeBounds" to bounds(safe),"marginPx" to JsonPrimitive(margin),
                         "minimumTravelPx" to JsonPrimitive(minTravel),"consideredLanes" to JsonPrimitive(considered),
-                        "matches" to JsonPrimitive(t.nodes.count(predicate)))
+                        "matches" to JsonPrimitive(t.nodes.count(predicate)),"row" to (if(rowSelector!=null)rowShape(row,stable)else JsonNull))
                     if(lane==null){receipt(slot,RevealReadiness.NO_SAFE_LANE,c,*geometry);error("No safe natural interior list drag")}
                     val fresh=context()
                     if(!fresh.scoped){receipt(slot,RevealReadiness.SCOPE_LOST,fresh,*geometry);error("Workout scope changed before interior drag")}
                     if(!fresh.ready || fresh.decorBounds!=c.decorBounds || fresh.gestureInsets!=inset){
-                        readinessSlots++;receipt(slot,RevealReadiness.GEOMETRY_CHANGED,fresh,*geometry);settle();return@repeat
+                        resetRow();readinessSlots++;receipt(slot,RevealReadiness.GEOMETRY_CHANGED,fresh,*geometry);settle();return@repeat
                     }
                     val finalTree=try{tree()}catch(e:ActiveRootUnavailable){
-                        readinessSlots++;receipt(slot,RevealReadiness.ACTIVE_ROOT_NOT_READY,fresh,*geometry,
+                        resetRow();readinessSlots++;receipt(slot,RevealReadiness.ACTIVE_ROOT_NOT_READY,fresh,*geometry,
                             "rootPresent" to JsonPrimitive(e.present),"rootIsApp" to JsonPrimitive(e.appPackage),
                             "expectedWindowMatches" to JsonPrimitive(e.expectedWindowMatches))
                         settle();return@repeat
@@ -804,32 +889,61 @@ class NativeRealTimerJourneyTest {
                     val finalOwn=finalTree.windows.singleOrNull{it.id==finalTree.windowId}
                     if(finalOwn==null || !finalOwn.active || !finalOwn.focused || finalOwn.type!=AccessibilityWindowInfo.TYPE_APPLICATION ||
                         finalTree.windowId!=t.windowId || finalTree.rootBounds!=t.rootBounds){
-                        readinessSlots++;receipt(slot,RevealReadiness.APP_WINDOW_NOT_READY,fresh,*geometry,
+                        resetRow();readinessSlots++;receipt(slot,RevealReadiness.APP_WINDOW_NOT_READY,fresh,*geometry,
                             "windowPresent" to JsonPrimitive(finalOwn!=null),"windowActive" to JsonPrimitive(finalOwn?.active==true),
                             "windowFocused" to JsonPrimitive(finalOwn?.focused==true));settle();return@repeat
                     }
                     if(finalTree.listViewport()!=list){
-                        readinessSlots++;receipt(slot,RevealReadiness.GEOMETRY_CHANGED,fresh,*geometry);settle();return@repeat
+                        resetRow();readinessSlots++;receipt(slot,RevealReadiness.GEOMETRY_CHANGED,fresh,*geometry);settle();return@repeat
                     }
                     val finalFound=finalTree.action(predicate)
-                    if(finalFound!=null && contained(finalFound.rect,list) && finalFound.rect.width()/density>=48f && finalFound.rect.height()/density>=48f){
+                    val finalRow=observeRow(finalTree,list)
+                    val finalStable=noteRow(finalRow)
+                    if(rowSelector!=null){
+                        if(finalRow?.edge==RowEdge.UNKNOWN){
+                            receipt(slot,RevealReadiness.ROW_EDGE_UNKNOWN,fresh,*geometry,"freshRow" to rowShape(finalRow,finalStable))
+                            error("Actual fresh row edge or full control geometry unknown")
+                        }
+                        // No stale direction or second swipe into a row that
+                        // has become visible/moved while preparing input.
+                        if(finalRow!=row || finalRow!=null && (finalStable<200L || finalRow.edge==RowEdge.INTERIOR)){
+                            readinessSlots++;receipt(slot,RevealReadiness.ROW_SETTLING,fresh,*geometry,"freshRow" to rowShape(finalRow,finalStable))
+                            settle();return@repeat
+                        }
+                    }else if(finalFound!=null && contained(finalFound.rect,list) && finalFound.rect.width()/density>=48f && finalFound.rect.height()/density>=48f){
                         reached();return
                     }
                     if(!laneSafe(finalTree,finalOwn,lane)){
-                        readinessSlots++;receipt(slot,RevealReadiness.GEOMETRY_CHANGED,fresh,*geometry);settle();return@repeat
+                        resetRow();readinessSlots++;receipt(slot,RevealReadiness.GEOMETRY_CHANGED,fresh,*geometry);settle();return@repeat
                     }
-                    val down=if(finalFound!=null && finalFound.rect.top<=list.top)false else if(finalFound!=null && finalFound.rect.bottom>=list.bottom)true else forward
+                    val down=when{
+                        finalRow?.edge==RowEdge.TOP->false
+                        finalRow?.edge==RowEdge.BOTTOM->true
+                        finalFound!=null && finalFound.rect.top<=list.top->false
+                        finalFound!=null && finalFound.rect.bottom>=list.bottom->true
+                        else->forward
+                    }
                     val from=if(down)lane.lower else lane.upper
                     val to=if(down)lane.upper else lane.lower
+                    // UIAutomator steps are nominally 5ms each; slower
+                    // physical row drags reduce inertial overshoot. The
+                    // shared deadline and 300ms natural settle remain.
+                    val steps=if(rowSelector!=null)120 else 24
+                    val nominalGestureMs=steps*5L
                     receipt(slot,RevealReadiness.SWIPE_CANDIDATE,fresh,*geometry,
                         "actualX" to JsonPrimitive(lane.x),"fromY" to JsonPrimitive(from),"toY" to JsonPrimitive(to),
                         "travelPx" to JsonPrimitive(lane.lower-lane.upper),"startEndClear" to JsonPrimitive(true),
                         "higherWindowClear" to JsonPrimitive(true),"dismissibleOverlayClear" to JsonPrimitive(true),
-                        "sameFreshWindowAndGeometry" to JsonPrimitive(true))
-                    check(owned() && deadline-SystemClock.elapsedRealtime()>=300L){"Workout not ready within shared reveal deadline"}
-                    check(device.swipe(lane.x,from,lane.x,to,24)){"Actual list drag failed"}
-                    lastSwipeEndElapsed=SystemClock.elapsedRealtime()
-                    swipes++;interiorSwipes++
+                        "sameFreshWindowAndGeometry" to JsonPrimitive(true),"steps" to JsonPrimitive(steps),
+                        "nominalGestureMs" to JsonPrimitive(nominalGestureMs),"correctiveDirection" to (finalRow?.let{str(it.edge.name)}?:JsonNull),
+                        "freshRow" to (if(rowSelector!=null)rowShape(finalRow,finalStable)else JsonNull))
+                    check(owned() && deadline-SystemClock.elapsedRealtime()>=(if(rowSelector!=null)nominalGestureMs+300L else 300L)){"Workout not ready within shared reveal deadline"}
+                    val dragStarted=SystemClock.elapsedRealtime()
+                    check(device.swipe(lane.x,from,lane.x,to,steps)){"Actual list drag failed"}
+                    val dragEnded=SystemClock.elapsedRealtime()
+                    lastSwipeEndElapsed=dragEnded
+                    attempts[attempts.lastIndex]=attempts.last().jsonObject.with("actualGestureMs" to JsonPrimitive(dragEnded-dragStarted))
+                    swipes++;interiorSwipes++;resetRow()
                     settle()
                 }
                 error("Actual workout action not reachable after bounded user scroll")

@@ -1008,3 +1008,30 @@ observaciones seguras (inicio/cambios/última), sin leer VM si el
 predicado raw no la consultaba. Se persiste recibo base antes de
 observación final opcional, sin datos/identificadores/mensajes libres,
 sin alterar producto/clock/gestos ni ocultar error. Falta prueba real.
+
+### Ventana instalada real: estabilidad antes de terminar el scroll
+Run 52124091758, head 065604d43e8af925854dc774e3d888575950dc59,
+artefacto 17982656380 (1.466.739 bytes, SHA-256
+`4a92b3a5409842536fb71c0e8b62e4e3a271399d4c80929412825338f3647f6d`,
+CRC válido) supera las seis fases previas y Resume físico. En ventana real,
+tres drags interiores + una ranura de readiness conservan propietario,
+captura y foco; el primer control se vuelve parcialmente visible en
+rect[34,80,286,92], solo 12dp en el borde superior de lista[0,80,320,616].
+PNG real muestra parte de la serie1 cortada y series2/3. El wait de
+estabilidad de toque acaba con cero candidatos y 5001ms; **no hubo toque**,
+ni observador, ni evidencia de inicio, ni reloj. El primer rectángulo
+cualificado de reveal no demostraba estabilidad ni que estuviera completo.
+Para filas explícitas se exige identidad/rutas/rectángulos de etiqueta y
+acción/ventana/lista iguales durante ≥200ms y margen vertical medido 4dp,
+48dp y guardas originales; una ranura existente de 300ms se consume sin
+gesto si fila presente y moviéndose. Solo borde único superior/inferior
+estable permite corrección inversa/adelante de 96–120dp en el mismo carril
+interior medido y verificado con segundo árbol. Si borde ambiguo, sin carril
+seguro o plazo agotado, falla. Drag de fila lento120 pasos (600ms nominales),
+presupuesto antes de gesto ≥600+300ms, límite real 5s, máximo siete ranuras y
+settle300ms, ni reintento de toque ni gesto fuera de alcance. Selectores de
+campos/otros botones, primer toque estable y ambos árboles finales,
+cronómetro/ritmo real, producto y cobertura compacta permanecen intactos.
+La misma exigencia de margen de fila se vuelve a comprobar en la preparación
+y los dos árboles del toque real. Los recibos solo guardan estado/bordes/
+rectángulos, duración física observada, tiempo y dirección seguros.
