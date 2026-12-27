@@ -1356,3 +1356,39 @@ y luego todos los cinco segundos originales y fases temporales, tres
 series/guardado/web. Si en normal sigue completa no se exige movimiento.
 Receipts y validadores host adicionales, no se cambia ningún límite de
 tiempo/reloj; esta revisión aún requiere compilación y pruebas exactas.
+
+### Anchor: ordinario verde, empaquetado local sin causa detallada
+
+Exact head81a0cf676dabb029af4f13c8cda02a1b8d444659 tree
+e4c03d0dabf6d88258ca66750876249ecb78446b. Ordinario run52164005346
+job161303290587 artifact17997797369 ZIP29.071.161 bytes SHA256
+`e7d865a007359b9642d17762b11b8b03756e1071b26ab557c4ed6a313b0d118c`,
+CRC OK, 13 suites, 76 pruebas únicas, 0 fail/error/skip, cuatro nuevas
+de anclaje todas verdes, otros nueve workflows verdes. APK unsigned
+11.837.099 bytes SHA256
+`c24da97c8889a5aacca3e63de2a27fdb1b0e46d6c86fdbd443898e416bbc63bf`,
+CRC OK. No es aceptación instalada del ajuste visual.
+Diagnóstico local run52164005355 job161303290458: compila Kotlin debug,
+release, timerLocalQa y timerLocalQaAndroidTest, ensambla APK debug/local;
+falla :app:packageRelease, wrapper genérico
+PackageAndroidArtifact$IncrementalSplitterRunnable después de 6m40s, sin
+causa anidada impresa. No alcanza emulador/servicio/cuenta ni genera
+artifact. No se confirma espacio, memoria, ZIP, red, ni defecto de fuente;
+el mismo source empaqueta release en ordinario. No reintento ciego.
+La siguiente revisión solo instrumenta la misma invocación local de
+cuatro assemble + flags/worker/timeout intactos, añade --stacktrace en
+archivo efímero privado RUNNER_TEMP (borrado tras resumir, nunca
+stdout/artefacto). Receipt fija antes de lanzar y preserva exit real
+antes de análisis; alias de task/status, clases/métodos/lineas de stack
+allowlisted, categorías conocidas de causas anidadas, números de espacio/
+inodos/memoria/tiempo, y etiquetas fijas de APK (existencia/tamaño/hash/CRC,
+nunca bytes/paths/mensajes/args/env). Conteos acotados para no reconocidos.
+Autoprueba de parser con cadenas privadas simuladas, no exportadas.
+Si build falla, el mismo resultado rojo impide arrancar emulador;
+si falla la propia evidencia, no se declara éxito. Incluso exit0 de Gradle
+no arranca emulador sin los cuatro APK exactos presentes, >0 bytes,
+hash válido y CRC OK sin error de lectura; conserva gradleExit0 y falla
+cerrado si faltan/están dañados (un exit nozero original no se altera).
+No cambia APK fuente,
+runner, dependencia, worker, reglas, cuentas, reloj, pruebas o gates
+ordinario/release/servicio. Nueva revisión requiere ambos gates exactos.

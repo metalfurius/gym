@@ -42,7 +42,8 @@ jobs:
             - name: Build separate local variant and ordinary APKs for isolation proof
               working-directory: android
               run: |
-                  ./gradlew -Pgym.timerLocalQa=true -Pgym.qaBuildType=timerLocalQa assembleDebug assembleRelease assembleTimerLocalQa assembleTimerLocalQaAndroidTest --console=plain
+                  python3 live-qa/local-build-diagnostic.py --self-test
+                  python3 live-qa/local-build-diagnostic.py
                   ./gradlew --stop
             - name: Enable KVM on disposable runner
               run: |
