@@ -17,7 +17,12 @@ import java.io.File
 import java.io.FileOutputStream
 import java.time.Instant
 import java.util.concurrent.CountDownLatch
+import java.util.concurrent.Executors
+import java.util.concurrent.ScheduledExecutorService
+import java.util.concurrent.ScheduledFuture
 import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicBoolean
+import java.util.concurrent.atomic.AtomicReference
 import kotlin.time.TimeMark
 import kotlin.time.TimeSource
 
@@ -29,7 +34,11 @@ class EditorRecreationTest {
     // Flush before each potentially blocking call, including the Activity
     // rule itself. No fixture contents, text, exceptions, or stacks.
     private enum class HomeStage {
-        RULE_ENTER,RULE_EXIT,FIXTURE_UI_BEGIN,FIXTURE_UI_END,FIXTURE_END,
+        RULE_ENTER,RULE_EXIT,FIXTURE_UI_BEGIN,FIXTURE_UI_ENTER,FIXTURE_ACTIVITY_BEGIN,FIXTURE_ACTIVITY_END,
+        FIXTURE_VM_BEGIN,FIXTURE_VM_END,FIXTURE_IDENTITY_BEGIN,FIXTURE_IDENTITY_END,FIXTURE_PRINT_BEGIN,FIXTURE_PRINT_END,
+        FIXTURE_LANGUAGE_BEGIN,FIXTURE_LANGUAGE_END,FIXTURE_DARK_BEGIN,FIXTURE_DARK_END,
+        FIXTURE_DB_PREFS_BEGIN,FIXTURE_DB_PREFS_END,FIXTURE_VM_PREFS_BEGIN,FIXTURE_VM_PREFS_END,FIXTURE_UI_EXIT,
+        FIXTURE_UI_END,FIXTURE_END,
         INITIAL_VM_BEGIN,INITIAL_VM_END,INITIAL_SYNC_BEGIN,INITIAL_SYNC_END,
         INITIAL_IDLE_BEGIN,INITIAL_IDLE_END,INITIAL_ADVANCE_BEGIN,INITIAL_ADVANCE_END,
         INITIAL_POST_IDLE_BEGIN,INITIAL_POST_IDLE_END,
@@ -45,32 +54,177 @@ class EditorRecreationTest {
         GEOMETRY_BEGIN,LAYOUTS_BEGIN,LAYOUTS_END,RESUME_BEGIN,RESUME_END,
         RETURN_VISIBLE,DRAFT_BEGIN,DRAFT_END,FONT_RESTORE_BEGIN,FONT_RESTORE_END
     }
-    private var homeTraceActive=false
-    private var homeTraceStart:TimeMark?=null
+    private class HomeTrace(val testThread:Thread,val start:TimeMark) {
+        val active=AtomicBoolean(true)
+        val stage=AtomicReference(HomeStage.RULE_ENTER)
+        val uiThread=AtomicReference<Thread?>(null)
+        var scheduler:ScheduledExecutorService?=null
+        var scheduled:ScheduledFuture<*>?=null
+        fun elapsed()=start.elapsedNow().inWholeMilliseconds.coerceAtLeast(0L)
+        fun file(suffix:String):File {
+            val root=File(requireNotNull(System.getProperty("gym.repositoryRoot")))
+            return File(root,"android/app/build/test-results/testDebugUnitTest/home-a11y"+suffix)
+                .also{it.parentFile!!.mkdirs()}
+        }
+    }
+    private var homeTraceState:HomeTrace?=null
     private fun homeStage(stage:HomeStage) {
-        if(!homeTraceActive)return
+        val receipt=homeTraceState?:return
+        if(!receipt.active.get())return
+        receipt.stage.set(stage)
         // A receipt write failure must never prevent genuine UI assertions
         // or the existing clock/font restoration in finally.
-        runCatching {
-            val root=File(requireNotNull(System.getProperty("gym.repositoryRoot")))
-            val file=File(root,"android/app/build/test-results/testDebugUnitTest/home-a11y-stages.jsonl")
-            file.parentFile!!.mkdirs()
-            val elapsed=requireNotNull(homeTraceStart).elapsedNow().inWholeMilliseconds.coerceAtLeast(0L)
-            FileOutputStream(file,stage!=HomeStage.RULE_ENTER).use { stream ->
-                stream.write(("{\"stage\":\""+stage.name+"\",\"elapsedJvmMs\":"+elapsed+"}\n").toByteArray(Charsets.UTF_8))
+        runCatching{
+            FileOutputStream(receipt.file("-stages.jsonl"),stage!=HomeStage.RULE_ENTER).use{stream->
+                stream.write(("{\"stage\":\""+stage.name+"\",\"elapsedJvmMs\":"+receipt.elapsed()+"}\n").toByteArray(Charsets.UTF_8))
                 stream.flush();stream.fd.sync()
             }
         }
     }
-    // JUnit 4.13.2 applies smaller-order rules outside higher-order rules.
-    // Enter before the unchanged Compose/Activity rule, exit after teardown.
-    @get:Rule(order=Int.MIN_VALUE) val homeTrace:TestWatcher=object:TestWatcher() {
-        override fun starting(description:Description) {
-            homeTraceActive=description.methodName=="Home resume stays exposed under an active offline snackbar with large text"
-            if(homeTraceActive)runCatching{homeTraceStart=TimeSource.Monotonic.markNow();homeStage(HomeStage.RULE_ENTER)}
-                .onFailure{homeTraceActive=false}
+    // Only two specific already-observed threads, fixed class/method
+    // aliases and positive source lines. No global/raw stacks, thread
+    // names/IDs, exception messages, arguments or synthetic fixture values.
+    private val homeWatchdogClasses=mapOf(
+        "es.codeoverdose.gym.EditorRecreationTest" to "EditorRecreation",
+        "es.codeoverdose.gym.GymViewModel" to "GymViewModel",
+        "es.codeoverdose.gym.GymApplication" to "GymApplication",
+        "es.codeoverdose.gym.MainActivity" to "MainActivity",
+        "es.codeoverdose.gym.data.GymDatabase" to "GymDatabase",
+        "es.codeoverdose.gym.data.GymRepository" to "GymRepository",
+        "es.codeoverdose.gym.data.AuthStore" to "AuthStore",
+        "es.codeoverdose.gym.timer.RestTimer" to "RestTimer",
+        "androidx.compose.ui.test.AndroidComposeUiTestEnvironment" to "ComposeEnvironment",
+        "androidx.compose.ui.test.junit4.AndroidComposeTestRule" to "ComposeRule",
+        "androidx.compose.ui.test.ComposeIdlingResource" to "ComposeIdle",
+        "androidx.compose.ui.test.RobolectricIdlingStrategy" to "RobolectricIdle",
+        "androidx.compose.ui.test.IdlingStrategy" to "IdlingStrategy",
+        "androidx.compose.ui.test.EspressoLink" to "EspressoLink",
+        "androidx.compose.ui.test.IdlingResourceRegistry" to "IdlingRegistry",
+        "androidx.compose.ui.test.MainTestClockImpl" to "ComposeClock",
+        "androidx.compose.ui.platform.AndroidComposeView" to "ComposeView",
+        "androidx.compose.runtime.Recomposer" to "Recomposer",
+        "androidx.lifecycle.ViewModelProvider" to "ViewModelProvider",
+        "androidx.lifecycle.LifecycleRegistry" to "Lifecycle",
+        "androidx.test.core.app.ActivityScenario" to "ActivityScenario",
+        "org.robolectric.RobolectricTestRunner" to "RobolectricRunner",
+        "org.robolectric.internal.SandboxTestRunner" to "SandboxRunner",
+        "org.robolectric.android.internal.LocalActivityInvoker" to "ActivityInvoker",
+        "org.robolectric.android.internal.RoboMonitoringInstrumentation" to "RoboInstrumentation",
+        "org.robolectric.shadows.ShadowPausedLooper" to "PausedLooper",
+        "org.robolectric.shadows.ShadowLooper" to "ShadowLooper",
+        "android.os.Looper" to "Looper",
+        "android.os.Handler" to "Handler",
+        "android.database.sqlite.SQLiteDatabase" to "SQLiteDatabase",
+        "android.database.sqlite.SQLiteConnectionPool" to "SQLitePool",
+        "android.database.sqlite.SQLiteSession" to "SQLiteSession",
+        "kotlinx.coroutines.flow.StateFlowImpl" to "StateFlow",
+        "kotlinx.coroutines.flow.internal.SafeCollector" to "SafeCollector",
+        "kotlinx.coroutines.DispatchedTask" to "DispatchedTask",
+        "kotlinx.coroutines.DispatchedTaskKt" to "DispatchedTaskHelper",
+        "kotlinx.coroutines.internal.DispatchedContinuation" to "DispatchedContinuation",
+        "kotlinx.coroutines.android.HandlerContext" to "HandlerContext",
+        "kotlin.coroutines.jvm.internal.BaseContinuationImpl" to "BaseContinuation",
+        "java.lang.Thread" to "Thread",
+        "java.lang.Object" to "Object",
+        "java.io.PrintStream" to "PrintStream",
+        "java.util.concurrent.CountDownLatch" to "Latch",
+        "java.util.concurrent.FutureTask" to "Future",
+        "java.util.concurrent.CompletableFuture" to "CompletableFuture",
+        "java.util.concurrent.locks.AbstractQueuedSynchronizer" to "QueuedSync",
+        "java.util.concurrent.locks.AbstractQueuedSynchronizer.ConditionObject" to "QueuedCondition",
+        "java.util.concurrent.locks.LockSupport" to "LockSupport",
+        "java.util.concurrent.locks.ReentrantLock" to "Lock",
+        "java.util.concurrent.locks.ReentrantReadWriteLock" to "ReadWriteLock",
+        "jdk.internal.misc.Unsafe" to "Unsafe"
+    )
+    private val homeWatchdogMethods=setOf(
+        "initializeEditorFixture","letInitialOfflineNoticeFinish","recreateActivity","homeStage",
+        "reload","refresh","task","state","changed","language","dark","defaultDuration","atomic","scope","withScope","isCurrent",
+        "documents","snapshot","draft","saveDraft","setting","local","getActivity",
+        "onCreate","onStart","onResume","onStop","onDestroy","recreate","launch","moveToState","onActivity",
+        "waitForIdle","waitForIdleSync","waitUntil","runOnIdle","runOnUiThread","runOnMainSync","runOnMainThread",
+        "runUntilIdle","isIdleNow","getIsIdleNow","waitForComposeRoots","waitForRoots","ensureRootIsDisplayed",
+        "advanceTimeBy","advanceTimeByFrame","runRecomposeAndApplyChanges",
+        "updateState","collect","emit","setValue","tryEmit","resumeWith","resumeCancellableWith","dispatch","isDispatchNeeded",
+        "dispatchMessage","handleMessage","idle","loop","loopOnce","executeOnMainThread","call","invoke","invokeSuspend",
+        "run","get","getValue","await","awaitNanos","join","println","write",
+        "wait","sleep","park","parkNanos","parkUntil","lock","lockInterruptibly","acquire","acquireShared",
+        "acquireSharedInterruptibly","tryAcquire","tryAcquireShared","awaitConnection","acquireConnection",
+        "beginTransaction","endTransaction","execute","nativeExecute","executeForCursorWindow"
+    )
+    private fun homeWatchdogMethod(name:String)=when(name){
+        "Home resume stays exposed under an active offline snackbar with large text"->"testMethod"
+        in homeWatchdogMethods->name
+        else->null
+    }
+    private fun homeThreadReceipt(thread:Thread?,collectStack:Boolean)=buildJsonObject{
+        put("available",thread!=null)
+        if(thread!=null){
+            put("state",thread.state.name)
+            if(collectStack){
+                val stack=thread.stackTrace
+                val accepted=stack.mapNotNull{frame->
+                    val alias=homeWatchdogClasses[frame.className]?:homeWatchdogClasses[frame.className.substringBefore('$')]
+                    val method=homeWatchdogMethod(frame.methodName)
+                    if(alias==null || method==null || frame.lineNumber<=0)null else buildJsonObject{
+                        put("class",alias);put("method",method);put("line",frame.lineNumber)
+                    }
+                }
+                put("totalFrames",stack.size)
+                put("omittedFrames",stack.size-minOf(accepted.size,20))
+                put("frames",JsonArray(accepted.take(20)))
+            }
         }
-        override fun finished(description:Description) {homeStage(HomeStage.RULE_EXIT)}
+    }
+    private fun homeWatchdog(receipt:HomeTrace){
+        if(!receipt.active.get())return
+        val ui=receipt.uiThread.get()
+        val same=ui===receipt.testThread
+        fun snapshot(stack:Boolean)=buildJsonObject{
+            put("stage",receipt.stage.get().name);put("elapsedJvmMs",receipt.elapsed())
+            put("stackCollected",stack);put("sameThread",same)
+            put("test",homeThreadReceipt(receipt.testThread,stack))
+            put("ui",if(same)buildJsonObject{put("available",true);put("sameAsTest",true)}else homeThreadReceipt(ui,stack))
+        }
+        fun write(path:File,value:JsonObject){
+            FileOutputStream(path).use{stream->
+                stream.write(value.toString().toByteArray(Charsets.UTF_8))
+                stream.flush();stream.fd.sync()
+            }
+        }
+        val path=receipt.file("-watchdog.json")
+        write(path,snapshot(false))
+        if(!receipt.active.get())return
+        val detail=snapshot(true)
+        if(!receipt.active.get())return
+        val pending=receipt.file("-watchdog.json.tmp")
+        write(pending,detail)
+        if(receipt.active.get()){
+            java.nio.file.Files.move(pending.toPath(),path.toPath(),java.nio.file.StandardCopyOption.REPLACE_EXISTING)
+        }else pending.delete()
+    }
+    // JUnit 4.13.2 applies smaller-order rules outside higher-order rules.
+    // The same exact Home case only; no new UI callbacks or test time limit.
+    @get:Rule(order=Int.MIN_VALUE) val homeTrace:TestWatcher=object:TestWatcher(){
+        override fun starting(description:Description){
+            if(description.className!="es.codeoverdose.gym.EditorRecreationTest" ||
+                description.methodName!="Home resume stays exposed under an active offline snackbar with large text")return
+            runCatching{
+                val receipt=HomeTrace(Thread.currentThread(),TimeSource.Monotonic.markNow())
+                homeTraceState=receipt
+                homeStage(HomeStage.RULE_ENTER)
+                val scheduler=Executors.newSingleThreadScheduledExecutor{r->Thread(r).apply{isDaemon=true}}
+                receipt.scheduler=scheduler
+                receipt.scheduled=scheduler.schedule({runCatching{homeWatchdog(receipt)}},60,TimeUnit.SECONDS)
+            }
+        }
+        override fun finished(description:Description){
+            homeStage(HomeStage.RULE_EXIT)
+            homeTraceState?.let{receipt->
+                receipt.active.set(false)
+                runCatching{receipt.scheduled?.cancel(false);receipt.scheduler?.shutdown()}
+            }
+        }
     }
     class EditorApplication:GymApplication() {
         override fun createAuth()=AuthStore(object:CredentialVault {
@@ -102,14 +256,27 @@ class EditorRecreationTest {
     @Before fun initializeEditorFixture() {
         homeStage(HomeStage.FIXTURE_UI_BEGIN)
         compose.runOnUiThread {
-            val vm=androidx.lifecycle.ViewModelProvider(compose.activity)[GymViewModel::class.java]
+            homeTraceState?.uiThread?.set(Thread.currentThread())
+            homeStage(HomeStage.FIXTURE_UI_ENTER)
+            homeStage(HomeStage.FIXTURE_ACTIVITY_BEGIN)
+            val activity=compose.activity
+            homeStage(HomeStage.FIXTURE_ACTIVITY_END);homeStage(HomeStage.FIXTURE_VM_BEGIN)
+            val vm=androidx.lifecycle.ViewModelProvider(activity)[GymViewModel::class.java]
+            homeStage(HomeStage.FIXTURE_VM_END);homeStage(HomeStage.FIXTURE_IDENTITY_BEGIN)
             check(vm.app is EditorApplication){"Unexpected synthetic editor fixture: ${vm.app.javaClass.simpleName}"}
             assertSame(org.robolectric.RuntimeEnvironment.getApplication(),vm.app)
             assertEquals("owner",vm.app.auth.account?.uid)
+            homeStage(HomeStage.FIXTURE_IDENTITY_END);homeStage(HomeStage.FIXTURE_PRINT_BEGIN)
             println("Synthetic editor fixture worker=${System.getProperty("org.gradle.test.worker")} app=${vm.app.javaClass.simpleName}")
-            vm.language("es");vm.dark(true)
+            homeStage(HomeStage.FIXTURE_PRINT_END);homeStage(HomeStage.FIXTURE_LANGUAGE_BEGIN)
+            vm.language("es")
+            homeStage(HomeStage.FIXTURE_LANGUAGE_END);homeStage(HomeStage.FIXTURE_DARK_BEGIN)
+            vm.dark(true)
+            homeStage(HomeStage.FIXTURE_DARK_END);homeStage(HomeStage.FIXTURE_DB_PREFS_BEGIN)
             assertEquals("es",vm.app.database.local("language"));assertEquals("dark",vm.app.database.local("theme"))
+            homeStage(HomeStage.FIXTURE_DB_PREFS_END);homeStage(HomeStage.FIXTURE_VM_PREFS_BEGIN)
             assertEquals("es",vm.state.language);assertTrue(vm.state.dark)
+            homeStage(HomeStage.FIXTURE_VM_PREFS_END);homeStage(HomeStage.FIXTURE_UI_EXIT)
         }
         homeStage(HomeStage.FIXTURE_UI_END)
         letInitialOfflineNoticeFinish()

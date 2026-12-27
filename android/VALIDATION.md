@@ -1081,3 +1081,27 @@ coincidente. Agregado sigue rojo. La invocación normal conserva errexit del
 runner dentro de subshell separado y trap de display del padre. Si
 restauración incierta, aborta. No se
 presenta normal como sustituto de compacto ni como prueba física del Pixel.
+
+### Atasco ordinario localizado: fixture UI de Home
+Run 52140094753, head cce0fc9798bf6e7b79b99dbc1a87e208773fac80,
+artefacto 17988389934 (4.003 bytes, SHA-256
+`570605a421aaedf8d1e78716f590008c3338ace6bc21baec77dba7b505dc3654`,
+CRC válido): nueve otros workflows verdes; Android cancelado al límite
+configurado25m. Crono normal100 y compacto98 marcadores completan RULE_EXIT
+(8365/8948ms), cuatro casos Editor previos pasan; Home offline snackbar
+únicamente RULE_ENTER0ms y FIXTURE_UI_BEGIN1117ms. No XML de resultado.
+El tramo es `compose.runOnUiThread` de fixture inicial; no está probado si
+entró callback, consulta ActivityScenario/VM, identidad, println existente,
+mutación language/dark de settings, lectura DB o comprobación VM se atascó.
+No se atribuye al cronómetro ni se cambia aislamiento, reloj o producto.
+
+Añadidos marcadores fijos antes/después de esas operaciones en el mismo
+callback, sin cambiar su orden ni assertions. Solo el caso Home exacto
+mantiene watchdog daemon único60s, referencias de hilo de regla y callback
+UI ya existente, stage/estado/actividad atómicos, recibo preliminar fsync
+antes de hasta20 frames por hilo filtrados por alias/clase/método/línea
+positiva (incluidos DB local/changed/atomic, VM, AuthStore, RestTimer,
+StateFlow y dispatch). Sin stack global, nombres/IDs, mensajes, valores,
+interrupciones/join, callbacks añadidos o new stdout. Si termina, cancela sin
+interrumpir. Mantiene los 71 casos exactos, forks y 25m. El gate instalado
+normal+compacto no se ejecutó todavía: requiere CI ordinaria exacta verde.
