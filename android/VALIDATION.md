@@ -668,3 +668,32 @@ interna. Guardado con medición y limpieza de timer comparte la transacción
 de cola, con pruebas de rollback por trigger de outbox y de borrado del
 estado activo. No hay nuevos cambios cloud. La verificación actual de este
 SHA y sus artefactos permanece pendiente.
+
+### Diagnóstico exacto previo al nuevo recorrido
+
+El head `2974c5877fee661266cb4a92b3b3b24f76702666` compiló tanto Kotlin
+normal como el candidato release y la instrumentación. El instalado
+[52091560708](https://github.com/metalfurius/gym/actions/runs/52091560708),
+artefacto 17968819192, ZIP de 775901 bytes, SHA-256
+`1a84e5b9a3b486e01e09cbf4face742fa1aa9b80ab2124f6cd3ef4aabb449140`,
+verificó baseline frío (97 ms), chrome compacto, entrada compacta y datos
+preservados, chrome/inputs normales y el cierre explícito del descanso
+histórico. Falló antes de tocar Volver (líneas 697→60 del harness): rectángulo
+semántico real 105×105 px a densidad 2,625 equivale a 40 dp, por debajo de
+48 dp del contrato. No se presume el área invisible de toque ni se rebaja
+el gate. Se da 48 dp explícitos al control de navegación accionable, mantiene
+icono 24/barra 56 y callback, y añade recibos visibles propios tanto en
+compacto como en normal con toque auténtico y misma captura. Todavía no
+hay prueba de la alarma warm ni de tres series de este head.
+
+La ordinaria [52090384817](https://github.com/metalfurius/gym/actions/runs/52090384817)
+job 161067542023 fue cancelada por el límite configurado de 25 minutos.
+El último paso era testDebugUnitTest, sin resultado individual; artefacto
+17969343609, ZIP212, SHA-256
+`e46a957a39f0ce891f217792d990cfb51c13194b9f046a617d0aae9964c49a6a`,
+solo output.bin vacío, sin XML. No se conoce el test o fase internos.
+Se añade exclusivamente testLogging con nombres/estado de worker, suite y
+caso STARTED/PASSED/FAILED/SKIPPED, sin stdout ni excepciones en consola;
+se mantienen informes XML, timeout, ejecución de cada caso y los gates.
+La siguiente ejecución mide el estado real; no se presupone que el código
+de ciclo de vida ni otro mecanismo causó la espera.

@@ -18,6 +18,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
@@ -64,7 +66,9 @@ import java.util.Locale
                 Scaffold(containerColor=MaterialTheme.colorScheme.background,snackbarHost={ SnackbarHost(snackbar) },
                     topBar={ TopAppBar(title={ Text(if(screen=="session") l("Entrenamiento","Workout") else if(screen=="routine-edit") l("Editar rutina","Edit routine") else "Gym",style=if(screen in tabs)MaterialTheme.typography.titleLarge else MaterialTheme.typography.titleMedium,fontWeight=FontWeight.Bold) },
                         expandedHeight=if(LocalDensity.current.fontScale>1.5f) maxOf(56.dp,with(LocalDensity.current){(48.sp).toDp()}+12.dp) else 56.dp,
-                        navigationIcon={ if(screen !in tabs) IconButton(onClick={ screen="home" }) { Icon(Icons.AutoMirrored.Filled.ArrowBack,l("Volver","Back")) } },
+                        navigationIcon={ if(screen !in tabs) IconButton(onClick={ screen="home" },modifier=Modifier.size(48.dp).semantics{contentDescription=l("Volver","Back")}) {
+                            Icon(Icons.AutoMirrored.Filled.ArrowBack,null,Modifier.size(24.dp))
+                        } },
                         actions={ if(state.syncing) CircularProgressIndicator(Modifier.size(20.dp),strokeWidth=2.dp) else IconButton(onClick=vm::refresh) { Icon(Icons.Default.Sync,l("Sincronizar","Sync")) };Spacer(Modifier.width(8.dp)) },
                         colors=TopAppBarDefaults.topAppBarColors(containerColor=MaterialTheme.colorScheme.background)) },
                     bottomBar={ if(screen in tabs) GymNavigationBar(labels) { index ->

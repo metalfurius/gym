@@ -23,6 +23,8 @@
     "android/live-qa/run-device-journey.sh",
     "android/live-qa/pre-fixture-diagnostic.py",
     "android/live-qa/web-peer.mjs",
-    ".github/workflows/browser-gates.yml"
+    ".github/workflows/browser-gates.yml",
+    "android/app/src/main/java/es/codeoverdose/gym/ui/GymApp.kt",
+    "android/app/build.gradle.kts"
   ]
 }

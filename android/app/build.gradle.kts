@@ -51,6 +51,19 @@ tasks.withType<Test>().configureEach {
     // other configured fixtures in a reused worker. Isolate each class in
     // its own JVM; keep the existing sequential test gate and reports.
     forkEvery = 1L
+    // Diagnostics only: the previous full run reached testDebugUnitTest
+    // but timed out leaving no test XML. Report the real suite/worker and
+    // case names/status, without raw stdout or exception content in CI logs.
+    // Existing XML result/failure reporting, test filters and timeout remain.
+    testLogging {
+        events("started", "passed", "failed", "skipped")
+        minGranularity = 0
+        displayGranularity = 0
+        showStandardStreams = false
+        showExceptions = false
+        showCauses = false
+        showStackTraces = false
+    }
     systemProperty("gym.repositoryRoot", rootProject.file("..").absolutePath)
     systemProperty("robolectric.dependency.repo.url", "https://repo.maven.apache.org/maven2")
     System.getProperties().stringPropertyNames().filter {

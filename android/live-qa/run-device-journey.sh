@@ -231,6 +231,7 @@ python3 - "$evidence" <<'PY'
 import json,pathlib,sys
 root=pathlib.Path(sys.argv[1]);a=json.loads((root/'native-live-qa-compact.json').read_text())
 assert a['workoutFrameCommitted'] is True and set(a['actualWorkoutTextBounds'])=={'Entrenamiento','70'}
+assert a['backTargetGeometryVerified'] is True and min(a['backTargetWidthDp'],a['backTargetHeightDp'])>=48
 assert (root/'native-live-qa-compact-workout.png').stat().st_size>0
 PY
 if restore_display; then trap - EXIT; else trap - EXIT; exit 1; fi
@@ -239,6 +240,10 @@ adb root
 adb wait-for-device
 adb pull /data/user/0/es.codeoverdose.gym/files/native-live-qa-expected.json "$evidence/frozen-offline-intent.json"
 adb pull /data/user/0/es.codeoverdose.gym/files/native-live-qa-result.json "$evidence/installed-result-before-web.json"
+python3 - "$evidence/installed-result-before-web.json" <<'PYBACK'
+import json,sys
+a=json.load(open(sys.argv[1]));assert a['backSingleTapVerified'] is True and min(a['backTargetWidthDp'],a['backTargetHeightDp'])>=48
+PYBACK
 # Add the real EN/light diagnostic only after original cold/warm/save evidence.
 # The original web comparison and cleanup still run unchanged on success.
 run_phase verifyNormalEnglishCrono

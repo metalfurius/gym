@@ -559,9 +559,12 @@ class NativeLiveJourneyTest {
         check(platformTextBounds(expectedVisual)==platformBounds && platformTextBounds(mapOf("Continuar entrenamiento" to false)).isEmpty())
         check(sameWorkout(uid,capture));visualRemaining(visualDeadline)
         check(device.takeScreenshot(File(app.filesDir,"native-live-qa-compact-workout.png")))
+        val backBounds=activityTouchBounds(compose.onNode(hasClickAction() and hasContentDescription("Volver")),viewport=false)
         compact=compact.with("stage" to str("compact-touch-verified"),"singlePhysicalResumeTap" to JsonPrimitive(true),
             "preservedCaptureAndBodyweightVerified" to JsonPrimitive(true),"textFits" to JsonPrimitive(true),
-            "workoutFrameCommitted" to JsonPrimitive(true),"actualWorkoutTextBounds" to JsonObject(platformBounds.mapValues{str(it.value)}))
+            "workoutFrameCommitted" to JsonPrimitive(true),"actualWorkoutTextBounds" to JsonObject(platformBounds.mapValues{str(it.value)}),
+            "backTargetGeometryVerified" to JsonPrimitive(true),"backTargetBounds" to str(backBounds.toString()),
+            "backTargetWidthDp" to JsonPrimitive(backBounds.width/compose.density.density),"backTargetHeightDp" to JsonPrimitive(backBounds.height/compose.density.density))
         compactFile.writeText(compact.toString())
         verifyCronoSetInputs(compact=true,uid=uid,capture=capture)
     }
@@ -694,7 +697,15 @@ class NativeLiveJourneyTest {
         val previousGeneration=app.timer.state()!!.generation
         actualTouch(compose.onNodeWithContentDescription("Finalizar descanso"),viewport=false)
         compose.waitUntil(5000){app.timer.state()==null && compose.runOnUiThread{model().state.rest==null}}
-        actualTouch(compose.onNodeWithContentDescription("Volver"),viewport=false)
+        val backBounds=actualTouch(compose.onNode(hasClickAction() and hasContentDescription("Volver")),viewport=false)
+        compose.waitUntil(5000){compose.runOnUiThread{
+            model().editors.screen.value=="home" && model().state.account?.uid==uid &&
+                model().state.draft?.get("captureId")==str(capture) && app.database.draft(uid)?.get("captureId")==str(capture)
+        }}
+        phaseProgress=phaseProgress.with("stage" to str("back-verified"),"backSingleTapVerified" to JsonPrimitive(true),
+            "backTargetBounds" to str(backBounds.toString()),"backTargetWidthDp" to JsonPrimitive(backBounds.width/compose.density.density),
+            "backTargetHeightDp" to JsonPrimitive(backBounds.height/compose.density.density))
+        progressFile.writeText(phaseProgress.toString())
         actualTouch(compose.onNodeWithText("Ajustes"),viewport=false)
         editDefaultOnSettings(uid,60)
         actualTouch(compose.onNodeWithText("Hoy"),viewport=false)
@@ -784,7 +795,9 @@ class NativeLiveJourneyTest {
             "coldOfflineAlarmLateMs" to JsonPrimitive(late),"repeatedOfflineAlarmLateMs" to JsonPrimitive(second.postTime-due),"secondAlarmProcess" to str("warm-instrumented"),"fullTypedOfflineIntentMatched" to JsonPrimitive(true),"savedAndSynchronized" to JsonPrimitive(true),
             "resumeInitialHit" to initialHitEvidence,"resumeAcceptedHit" to acceptedHitEvidence,
             "resumeHomeScrolled" to JsonPrimitive(false),"launcherReentryVerified" to JsonPrimitive(true),
-            "singlePhysicalResumeTap" to JsonPrimitive(true),"resumeDestinationAndPreservedBodyweightVerified" to JsonPrimitive(true))
+            "singlePhysicalResumeTap" to JsonPrimitive(true),"resumeDestinationAndPreservedBodyweightVerified" to JsonPrimitive(true),
+            "backSingleTapVerified" to JsonPrimitive(true),"backTargetBounds" to str(backBounds.toString()),
+            "backTargetWidthDp" to JsonPrimitive(backBounds.width/compose.density.density),"backTargetHeightDp" to JsonPrimitive(backBounds.height/compose.density.density))
         File(app.filesDir,"native-live-qa-result.json").writeText(report.toString())
     }
     /** Separate real EN/light diagnostic: after both original delivered alarm
