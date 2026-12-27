@@ -844,6 +844,7 @@ class NativeRealTimerJourneyTest {
             // a slot without interaction; no alternate window or dismissal.
             val started=SystemClock.elapsedRealtime();val deadline=started+5000L
             val accessibilityAtRevealStart=accessibilityActionCount
+            var accessibilityConsumedThroughSlot=-1
             var observed:Tree?=null
             val attempts=mutableListOf<JsonElement>()
             var swipes=0
@@ -966,6 +967,10 @@ class NativeRealTimerJourneyTest {
             }
             try {
                 repeat(7){slot->
+                    // A page can settle asynchronously. Read-only follow-up
+                    // observations consume these very same slots before any
+                    // subsequent permitted navigation or target tap.
+                    if(accessibilityNavigation && slot<=accessibilityConsumedThroughSlot)return@repeat
                     check(SystemClock.elapsedRealtime()<deadline){"Shared reveal deadline exhausted"}
                     val c=context()
                     if(!c.scoped){receipt(slot,RevealReadiness.SCOPE_LOST,c);error("Workout scope changed during reveal")}
@@ -1138,70 +1143,128 @@ class NativeRealTimerJourneyTest {
                         report=report.with("localAccessibilityActionCount" to JsonPrimitive(accessibilityActionCount),
                             "localPhysicalRevealCount" to JsonPrimitive(physicalRevealCount))
                         check(result.action!=null && result.accepted){"Actual directional accessibility page action unavailable or refused"}
-                        settle()
-                        val afterContext=context()
-                        attempts[attempts.lastIndex]=attempts.last().jsonObject.with(
-                            "postResumed" to JsonPrimitive(afterContext.resumed),"postFocused" to JsonPrimitive(afterContext.focused),
-                            "postSameOwnerGeneration" to JsonPrimitive(afterContext.sameGeneration),"postSameCapture" to JsonPrimitive(afterContext.sameCapture),
-                            "postImeClear" to JsonPrimitive(afterContext.imeClear))
-                        check(afterContext.ready && afterContext.decorBounds==fresh.decorBounds && afterContext.gestureInsets==fresh.gestureInsets &&
-                            SystemClock.elapsedRealtime()<deadline){"Accessibility page left the owned focused app or exhausted budget"}
-                        val after=try{tree()}catch(e:ActiveRootUnavailable){
-                            attempts[attempts.lastIndex]=attempts.last().jsonObject.with("postRootPresent" to JsonPrimitive(e.present),
-                                "postRootIsApp" to JsonPrimitive(e.appPackage),"postExpectedWindowMatches" to JsonPrimitive(e.expectedWindowMatches))
-                            throw e
-                        };observed=after
-                        val afterWindow=after.windows.singleOrNull{it.id==after.windowId};val afterList=after.listNode()
-                        check(afterWindow!=null && afterWindow.active && afterWindow.focused && afterWindow.type==AccessibilityWindowInfo.TYPE_APPLICATION &&
-                            after.windowId==next.windowId && after.rootBounds==next.rootBounds && afterList.path==nextList.path &&
-                            afterList.rect==list && afterList.enabled && clearList(after,afterWindow,list)){"Accessibility page changed the owned list window"}
-                        val afterRow=observeRow(after,list)
-                        check(afterRow?.edge!=RowEdge.UNKNOWN){"Actual post-page row edge unknown"}
-                        val afterGap=gapSelector?.let{after.exactButtonControl(it)}
-                        val afterFound=if(gapSelector!=null)afterGap?.action else after.action(predicate)
-                        check(!exactLiteralUnresolved(after,afterRow,afterFound) &&
-                            (gapSelector==null || afterGap==null || gapButtonContext(after,afterGap,list))){"Actual post-page target unresolved"}
-                        val afterRect=afterRow?.button?.actionRect?:afterFound?.rect
-                        val passedVisibleTarget=beforeRect!=null && afterRect==null
+                        var observationSlot=slot
+                        val observations=mutableListOf<JsonElement>()
+                        var settledShape:Any?=null
+                        var settledSince=0L
+                        var priorTarget=beforeRect
+                        var everVisible=beforeRect!=null
+                        var firstEdge=nextRow?.edge
+                        var everFull=false
+                        // Same frozen pre-action tree and target. An accepted
+                        // page can animate or publish semantics after 300ms.
+                        // Do not send a second page merely because the first
+                        // observation is still unchanged.
                         fun advanced(a:Rect,b:Rect):Boolean=if(pageForward)b.top<=a.top && b.bottom<=a.bottom && (b.top<a.top || b.bottom<a.bottom)
                             else b.top>=a.top && b.bottom>=a.bottom && (b.top>a.top || b.bottom>a.bottom)
-                        val crossedOppositeEdge=nextRow?.edge==RowEdge.BOTTOM && afterRow?.edge==RowEdge.TOP ||
-                            nextRow?.edge==RowEdge.TOP && afterRow?.edge==RowEdge.BOTTOM ||
-                            rowSelector==null && beforeRect!=null && afterRect!=null &&
-                            (pageForward && beforeRect.bottom>list.bottom && afterRect.top<list.top ||
-                                !pageForward && beforeRect.top<list.top && afterRect.bottom>list.bottom)
-                        val targetProgress=!crossedOppositeEdge && (beforeRect==null && afterRect!=null ||
-                            beforeRect!=null && afterRect!=null && advanced(beforeRect,afterRect))
-                        // If both exact target observations are absent, prove
-                        // real movement with known exact UI markers in the
-                        // same list. Comparisons stay in memory, never raw
-                        // labels; only a bounded numeric count is reported.
                         val markers=(0..2).map(::rowControl)+KnownButton.entries.map{ExactButton(named=it)}
                         fun marker(snap:Tree,selector:ExactButton,node:Node):Node?=snap.nodes.filter{n->
                             n.visible && n.enabled && n.path.size>node.path.size && n.path.take(node.path.size)==node.path && selector(n)
                         }.singleOrNull()
-                        val movedMarkers=markers.count{selector->
-                            val old=marker(next,selector,nextList);val new=marker(after,selector,afterList)
-                            old!=null && new!=null && advanced(old.rect,new.rect)
+                        while(true){
+                            settle()
+                            val afterContext=context()
+                            attempts[attempts.lastIndex]=attempts.last().jsonObject.with(
+                                "postResumed" to JsonPrimitive(afterContext.resumed),"postFocused" to JsonPrimitive(afterContext.focused),
+                                "postSameOwnerGeneration" to JsonPrimitive(afterContext.sameGeneration),"postSameCapture" to JsonPrimitive(afterContext.sameCapture),
+                                "postImeClear" to JsonPrimitive(afterContext.imeClear))
+                            check(afterContext.ready && afterContext.decorBounds==fresh.decorBounds && afterContext.gestureInsets==fresh.gestureInsets &&
+                                SystemClock.elapsedRealtime()<deadline){"Accessibility page left the owned focused app or exhausted budget"}
+                            val after=try{tree()}catch(e:ActiveRootUnavailable){
+                                attempts[attempts.lastIndex]=attempts.last().jsonObject.with("postRootPresent" to JsonPrimitive(e.present),
+                                    "postRootIsApp" to JsonPrimitive(e.appPackage),"postExpectedWindowMatches" to JsonPrimitive(e.expectedWindowMatches))
+                                throw e
+                            };observed=after
+                            val afterWindow=after.windows.singleOrNull{it.id==after.windowId};val afterList=after.listNode()
+                            check(afterWindow!=null && afterWindow.active && afterWindow.focused && afterWindow.type==AccessibilityWindowInfo.TYPE_APPLICATION &&
+                                after.windowId==next.windowId && after.rootBounds==next.rootBounds && afterList.path==nextList.path &&
+                                afterList.rect==list && afterList.enabled && clearList(after,afterWindow,list)){"Accessibility page changed the owned list window"}
+                            val afterRow=observeRow(after,list)
+                            check(afterRow?.edge!=RowEdge.UNKNOWN){"Actual post-page row edge unknown"}
+                            val afterGap=gapSelector?.let{after.exactButtonControl(it)}
+                            val afterFound=if(gapSelector!=null)afterGap?.action else after.action(predicate)
+                            check(!exactLiteralUnresolved(after,afterRow,afterFound) &&
+                                (gapSelector==null || afterGap==null || gapButtonContext(after,afterGap,list))){"Actual post-page target unresolved"}
+                            val afterRect=afterRow?.button?.actionRect?:afterFound?.rect
+                            val full=if(rowSelector!=null)afterRow?.edge==RowEdge.INTERIOR else afterFound!=null &&
+                                contained(afterFound.rect,list) && afterFound.rect.width()/density>=48f && afterFound.rect.height()/density>=48f &&
+                                gapButtonInterior(after,predicate,afterFound)
+                            val passedVisibleTarget=(everVisible && afterRect==null) || (everFull && !full)
+                            val commonMarkers=markers.mapNotNull{selector->
+                                val old=marker(next,selector,nextList);val new=marker(after,selector,afterList)
+                                if(old!=null && new!=null)old.rect to new.rect else null
+                            }
+                            val movedMarkers=commonMarkers.count{(old,new)->advanced(old,new)}
+                            val oppositeMarkers=commonMarkers.count{(old,new)->advanced(new,old)}
+                            val wrongDirection=oppositeMarkers>0 || priorTarget!=null && afterRect!=null &&
+                                advanced(afterRect,checkNotNull(priorTarget))
+                            val crossedOppositeEdge=firstEdge==RowEdge.BOTTOM && afterRow?.edge==RowEdge.TOP ||
+                                firstEdge==RowEdge.TOP && afterRow?.edge==RowEdge.BOTTOM ||
+                                rowSelector==null && priorTarget!=null && afterRect!=null &&
+                                (pageForward && checkNotNull(priorTarget).bottom>list.bottom && afterRect.top<list.top ||
+                                    !pageForward && checkNotNull(priorTarget).top<list.top && afterRect.bottom>list.bottom)
+                            if(afterRect!=null){everVisible=true;priorTarget=Rect(afterRect)}
+                            if(firstEdge==null)firstEdge=afterRow?.edge
+                            if(full)everFull=true
+                            val targetProgress=!crossedOppositeEdge && !wrongDirection && (beforeRect==null && afterRect!=null ||
+                                beforeRect!=null && afterRect!=null && (advanced(beforeRect,afterRect) || full && movedMarkers>0))
+                            val movement=targetProgress || beforeRect==null && afterRect==null && movedMarkers>0
+                            val markerGeometry=markers.mapIndexedNotNull{index,selector->marker(after,selector,afterList)?.let{Triple(index,it.path,Rect(it.rect))}}
+                            val afterExact=if(predicate is ExactButton)after.exactButtonControl(predicate) else null
+                            val shape:Any=afterRow ?: (afterGap?:afterExact)?.let{stableButton(after,it)} ?:
+                                afterFound?.let{Triple(after.windowId,it.path,Rect(it.rect))} ?: markerGeometry
+                            val now=SystemClock.elapsedRealtime()
+                            if(!movement){settledShape=null;settledSince=0L}
+                            else if(settledShape!=shape){settledShape=shape;settledSince=now}
+                            val stableMs=if(movement)now-settledSince else 0L
+                            val settled=movement && stableMs>=200L
+                            noteRow(afterRow)
+                            val observation=obj("slot" to JsonPrimitive(observationSlot),"elapsedAfterActionMs" to JsonPrimitive(now-pageEnded),
+                                "targetBounds" to (afterRect?.let(::bounds)?:JsonNull),"targetProgress" to JsonPrimitive(targetProgress),
+                                "movedKnownMarkers" to JsonPrimitive(movedMarkers),"oppositeKnownMarkers" to JsonPrimitive(oppositeMarkers),
+                                "actualMovement" to JsonPrimitive(movement),
+                                "stableMs" to JsonPrimitive(stableMs),"settled" to JsonPrimitive(settled),
+                                "passedVisibleTarget" to JsonPrimitive(passedVisibleTarget),"wrongDirection" to JsonPrimitive(wrongDirection),
+                                "crossedOppositeEdge" to JsonPrimitive(crossedOppositeEdge))
+                            observations+=observation
+                            attempts[attempts.lastIndex]=attempts.last().jsonObject.with("pendingPageObservations" to JsonArray(observations.toList()))
+                            val canObserveAgain=observationSlot<6 && deadline-SystemClock.elapsedRealtime()>=300L
+                            if(!settled && !passedVisibleTarget && !wrongDirection && !crossedOppositeEdge && canObserveAgain){
+                                // Consume one of the ORIGINAL remaining slots
+                                // solely by observing. Absolutely no new page,
+                                // gesture, button tap or fallback while pending.
+                                observationSlot++
+                                accessibilityConsumedThroughSlot=observationSlot
+                                readinessSlots++
+                                continue
+                            }
+                            val proof=obj("action" to str(checkNotNull(result.action).name),"forward" to JsonPrimitive(pageForward),
+                                "sameAppWindowList" to JsonPrimitive(true),"sameOwnerGeneration" to JsonPrimitive(afterContext.sameGeneration),
+                                "sameCapture" to JsonPrimitive(afterContext.sameCapture),"imeClear" to JsonPrimitive(afterContext.imeClear),
+                                "actionAccepted" to JsonPrimitive(result.accepted),"actualActionMs" to JsonPrimitive(pageEnded-pageStarted),
+                                "listBounds" to bounds(list),"targetBefore" to (beforeRect?.let(::bounds)?:JsonNull),
+                                "targetAfter" to (afterRect?.let(::bounds)?:JsonNull),"targetProgress" to JsonPrimitive(targetProgress),
+                                "movedKnownMarkers" to JsonPrimitive(movedMarkers),"oppositeKnownMarkers" to JsonPrimitive(oppositeMarkers),
+                                "crossedOppositeEdge" to JsonPrimitive(crossedOppositeEdge),
+                                "passedVisibleTarget" to JsonPrimitive(passedVisibleTarget),"wrongDirection" to JsonPrimitive(wrongDirection),
+                                "actualMovement" to JsonPrimitive(movement),"settled" to JsonPrimitive(settled),"stableMs" to JsonPrimitive(stableMs),
+                                "observations" to JsonArray(observations.toList()))
+                            check(accessibilityProofs.size<84){"Local accessibility evidence exceeds bound"}
+                            accessibilityProofs+=proof
+                            report=report.with("localAccessibilityProofs" to JsonArray(accessibilityProofs.toList()))
+                            attempts[attempts.lastIndex]=attempts.last().jsonObject.with("actualPageMovement" to proof)
+                            check(settled && !passedVisibleTarget && !wrongDirection && !crossedOppositeEdge &&
+                                SystemClock.elapsedRealtime()<deadline){"Accessibility page did not prove timely settled real list/target progression"}
+                            // A fully visible target just proved stable in two
+                            // actual post-page trees, including the same row
+                            // margin/48dp checks. No extra slot/tap is invented.
+                            if(full && (rowSelector==null || noteRow(afterRow)>=200L)){reached();return}
+                            if(rowSelector==null && afterFound!=null){
+                                accessibilityNonRow=Triple(after.windowId,afterFound.path,Rect(afterFound.rect))
+                                accessibilityNonRowSince=settledSince
+                            }else accessibilityNonRow=null
+                            break
                         }
-                        val movement=targetProgress || beforeRect==null && afterRect==null && movedMarkers>0
-                        val proof=obj("action" to str(checkNotNull(result.action).name),"forward" to JsonPrimitive(pageForward),
-                            "sameAppWindowList" to JsonPrimitive(true),"sameOwnerGeneration" to JsonPrimitive(afterContext.sameGeneration),
-                            "sameCapture" to JsonPrimitive(afterContext.sameCapture),"imeClear" to JsonPrimitive(afterContext.imeClear),
-                            "actionAccepted" to JsonPrimitive(result.accepted),"actualActionMs" to JsonPrimitive(pageEnded-pageStarted),
-                            "listBounds" to bounds(list),"targetBefore" to (beforeRect?.let(::bounds)?:JsonNull),
-                            "targetAfter" to (afterRect?.let(::bounds)?:JsonNull),"targetProgress" to JsonPrimitive(targetProgress),
-                            "movedKnownMarkers" to JsonPrimitive(movedMarkers),"crossedOppositeEdge" to JsonPrimitive(crossedOppositeEdge),
-                            "passedVisibleTarget" to JsonPrimitive(passedVisibleTarget),"actualMovement" to JsonPrimitive(movement))
-                        check(accessibilityProofs.size<84){"Local accessibility evidence exceeds bound"}
-                        accessibilityProofs+=proof
-                        report=report.with("localAccessibilityProofs" to JsonArray(accessibilityProofs.toList()))
-                        attempts[attempts.lastIndex]=attempts.last().jsonObject.with("actualPageMovement" to proof)
-                        check(movement && !crossedOppositeEdge && !passedVisibleTarget && SystemClock.elapsedRealtime()<deadline){"Accessibility page did not prove timely real list/target progression"}
-                        accessibilityNonRow=null
-                        // Same existing slots: note the new actual geometry,
-                        // never tap until the full exact 4dp/48 target settles.
-                        noteRow(afterRow)
                         return@repeat
                     }
                     val inset=c.gestureInsets

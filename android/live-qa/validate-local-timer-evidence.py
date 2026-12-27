@@ -102,8 +102,22 @@ elif mode in ('compact','compact-accessibility'):
             assert proof['action'] in ('FORWARD','BACKWARD','UP','DOWN')
             assert (proof['action'] in ('FORWARD','DOWN'))==proof['forward']
             assert all(proof[k] is True for k in ['sameAppWindowList','sameOwnerGeneration','sameCapture','imeClear','actionAccepted','actualMovement'])
-            assert proof['crossedOppositeEdge'] is False and proof['passedVisibleTarget'] is False and (proof['targetProgress'] or proof['movedKnownMarkers']>0)
+            assert proof['crossedOppositeEdge'] is False and proof['passedVisibleTarget'] is False and proof['wrongDirection'] is False
+            assert proof['settled'] is True and proof['stableMs']>=200 and (proof['targetProgress'] or proof['movedKnownMarkers']>0)
             assert 0<=proof['actualActionMs']<=5000
+            assert proof['oppositeKnownMarkers']==0
+            polls=proof['observations'];assert 2<=len(polls)<=7
+            assert all(0<=p['slot']<=6 and p['passedVisibleTarget'] is False and p['crossedOppositeEdge'] is False and p['wrongDirection'] is False and p['oppositeKnownMarkers']==0 for p in polls)
+            assert all(b['slot']==a['slot']+1 and b['elapsedAfterActionMs']>=a['elapsedAfterActionMs'] for a,b in zip(polls,polls[1:]))
+            assert all(p['settled'] is False for p in polls[:-1])
+            assert polls[-1]['actualMovement'] is True and polls[-1]['settled'] is True and polls[-1]['stableMs']>=200
+            assert polls[-2]['actualMovement'] is True
+            assert polls[-1]['elapsedAfterActionMs']-polls[-2]['elapsedAfterActionMs']>=200
+            assert 200<=polls[-1]['stableMs']<=polls[-1]['elapsedAfterActionMs']-polls[0]['elapsedAfterActionMs']
+            for key in ['actualMovement','settled','stableMs','targetProgress','movedKnownMarkers','oppositeKnownMarkers','passedVisibleTarget','crossedOppositeEdge','wrongDirection']:
+                assert proof[key]==polls[-1][key]
+            assert proof['targetAfter']==polls[-1]['targetBounds']
+            assert 0<=polls[-1]['elapsedAfterActionMs']<=5000
         buttons=a['buttonProofs']
         assert all(x['physicalTap'] is True for x in buttons)
         assert {0,1,2}<={x['set'] for x in buttons if x['kind']=='ROW' and x['viewportRequired'] and x['min48Required'] and x['sameFreshPathsAndGeometry']}

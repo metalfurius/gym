@@ -1610,3 +1610,50 @@ compacto físico; si necesita corrección, misma prueba positiva real.
 Positivo previo con mismos bytes permanece. Ninguna sustitución del
 gate live, del físico ni de aceptación del dispositivo, sin nueva
 cuenta real ni cambio de producto. Diagnóstico pendiente de ejecución.
+
+### Una página real aceptada: movimiento visual posterior a primera observación
+
+Exact head `77134d92144ed0c29b0703821ba4bfc062a75262`, tree
+`902b076212634fb9ab15881dd4148f2bb158e394`, ordinario run52176050794
+job161342219202 artifact18002319328 ZIP29.105.218 SHA256
+`f4a4909ccfd0114fd7a2c5abf788addb7958321f613d9cabe8bef3e140cec5fa`,
+CRC OK, 77/77, 13 suites, 0fail/error/skip y diez workflows verdes,
+unsigned11.853.483 SHA256 dfa017b0c26e45e8a3bab39b65dc56483bc16d9cff4ed6fb3f2e89ce7e21a2b0,
+mismos bytes de producto. Local alternate run52176050841 job161342218999,
+artifact18003221355 ZIP217.532 SHA256
+`2de8d4d2a9c99e48374e1688e6061194177eef824d6b1b24d3727950e0c3f069`,
+CRC. Mode accessibility-page explícito, cuatro APK/aislamiento/Auth demo/
+layout/fixture/teardown OK. Normal físico completo: anchor259/23/0,
+pin385ms/165 tras rawVM, 16 muestras12→8, Cancel/restauración.
+Compacto: una acción Android FORWARD real en lista actual [0,80,320,616]
+aceptada en19ms, cero swipes, mismo owner/gen/capture/app/window/list/foco/
+RESUMED/IME clear. Primera observación tras300ms: target ausente antes
+y después, known markers0, no movimiento acreditado todavía, rojo (sin
+toque ni reloj compacto en este intento). **PNG sintética posterior,
+solo del mismo entrenamiento autorizado, muestra Serie1 completa
+y333–443 y campos Serie2, con movimiento visual eventual**, sin otra
+acción en catch. No se confunde retorno boolean con movimiento y no se
+afirma scroll físico ni gate de release.
+
+Ajuste de evidencia acotado: tras una página aceptada mantiene el mismo
+baseline real inmutable y la acción pendiente. Si tras settle300 aún no
+se acredita progreso, usa únicamente slots ya existentes de
+read-only observación cada300ms, mismo shared5s/max7; no otra página,
+gesto, tap, dismissación o relaunch mientras pendiente. Cada lectura
+misma app/root/window/list path+rect, decor/insets/foco/RESUMED/IME/overlay,
+scope exacto, target exacto o marcadores conocidos reales. Progreso
+direccional contra baseline, espera geometría real estable≥200ms,
+incluidos marcadores cuando target sigue ausente. Target completo por sí
+solo no acredita desplazamiento: avance direccional de ambos bordes
+o nueva aparición, y si al desencajarse del clip cambia el tamaño sin
+avance comparable, se exige corroboración de marcador común direccional.
+Cualquier marcador común de avance contrario invalida la prueba. Si se vio target y
+desaparece, cruza borde opuesto, se desplaza al contrario, queda
+ambiguo, cambia scope/ventana, no progresa o expira presupuesto: rojo.
+Un proof final por acción con observaciones acotadas ≤7/slots de verdad,
+tiempo, no truncado y settled en verde exige al menos dos observaciones
+con progreso, separación real≥200ms y coherencia de los campos finales; no lectura de labels arbitrarios,
+ni callback del producto, ni fake clock. Solo después del progreso
+estable se alcanza target completo4dp/48 y toque físico normal, o una
+nueva página legítima si aún falta visibilidad. Sin cambiar timer,
+anchor, gesto físico original, normal, live, firmas o cuentas persistentes.
