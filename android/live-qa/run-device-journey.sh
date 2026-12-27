@@ -49,7 +49,14 @@ run_phase() {
         done
     fi
     if [ "$method" = verifyCompactChrome ]; then
-        for name in native-live-qa-chrome.json native-live-qa-compact-dark.png native-live-qa-compact-light.png; do
+        for name in native-live-qa-chrome.json native-live-qa-compact-dark.png native-live-qa-compact-light.png native-live-qa-compact-en-dark.png native-live-qa-compact-en-light.png; do
+            if adb shell test -f "/data/user/0/es.codeoverdose.gym/files/$name"; then
+                adb pull "/data/user/0/es.codeoverdose.gym/files/$name" "$evidence/$name" > /dev/null
+            fi
+        done
+    fi
+    if [ "$method" = verifyUpgradeAndSync ]; then
+        for name in native-live-qa-default-chrome.json native-live-qa-default-dark.png native-live-qa-default-light.png native-live-qa-default-en-dark.png native-live-qa-default-en-light.png; do
             if adb shell test -f "/data/user/0/es.codeoverdose.gym/files/$name"; then
                 adb pull "/data/user/0/es.codeoverdose.gym/files/$name" "$evidence/$name" > /dev/null
             fi

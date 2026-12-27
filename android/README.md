@@ -81,12 +81,20 @@ siguen separadas y el objetivo permanece en curso hasta su aceptación.
 
 La fase compacta de chrome comprueba separadamente barras de sistema con
 el tema claro/oscuro de la app, protección de contraste Android conservada,
-etiquetas completas en ES/EN a 320 dp y fuente al 150 %, y destinos de al
-menos 48 dp mediante toques reales. Conserva los cinco elementos Material3;
-solo elimina sus separaciones fijas en contenedores inferiores a 360 dp.
-No reduce la fuente ni oculta etiquetas. Cambia las preferencias mediante
+etiquetas completas en ES/EN, claro y oscuro, a 320 dp / 150 % y anchura normal /
+100 %, y destinos de al menos 48 dp mediante toques reales. Conserva los cinco
+elementos Material3; bajo 360 dp útiles o si el reparto estándar no cabe,
+asigna cada anchura con TextMeasurer,
+el estilo original y la escala real. Preserva mínimos e intrínsecos primero y
+reparte los píxeles sobrantes como margen. Las etiquetas llenan su ranura y se
+centran; no reduce la fuente ni oculta texto. Si una escala extrema no cabe,
+permite varias líneas y crecer; si ni cinco destinos mínimos caben en una
+ventana excepcionalmente estrecha, la barra permite desplazamiento horizontal.
+Estos extremos no son la promesa de una sola línea de 320 dp / 150 %. Cambia las preferencias mediante
 Ajustes y vuelve a ES/oscuro antes del recorrido original, que sigue exigido
-sin relajar plazos ni verificaciones. Tamaño, densidad y escala originales
+sin relajar plazos ni verificaciones. El mismo tour en tamaño normal se ejecuta
+tras restaurar la pantalla, antes de iniciar la segunda alarma cronometrada.
+Tamaño, densidad y escala originales
 se restauran y verifican; fallar la restauración detiene el recorrido.
 
 La [evidencia fijada del piloto 0.1.1](evidence/2026-12-27-pilot-reliability.md)

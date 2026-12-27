@@ -16,6 +16,10 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.text.font.FontWeight
@@ -67,8 +71,10 @@ private val LightColors=lightColorScheme(primary=Color(0xFF3B6D24),onPrimary=Col
                         navigationIcon={ if(screen !in tabs) IconButton(onClick={ screen="home" }) { Icon(Icons.AutoMirrored.Filled.ArrowBack,l("Volver","Back")) } },
                         actions={ if(state.syncing) CircularProgressIndicator(Modifier.size(20.dp),strokeWidth=2.dp) else IconButton(onClick=vm::refresh) { Icon(Icons.Default.Sync,l("Sincronizar","Sync")) };Spacer(Modifier.width(8.dp)) },
                         colors=TopAppBarDefaults.topAppBarColors(containerColor=MaterialTheme.colorScheme.background)) },
-                    bottomBar={ if(screen in tabs) GymNavigationBar {
-                        tabs.forEachIndexed { index,tab -> NavigationBarItem(selected=screen==tab,onClick={ screen=tab },icon={ Icon(icons[index],labels[index]) },label={ Text(labels[index],fontSize=10.sp) }) }
+                    bottomBar={ if(screen in tabs) GymNavigationBar(labels) { index ->
+                        val tab=tabs[index]
+                        NavigationBarItem(selected=screen==tab,onClick={ screen=tab },icon={ Icon(icons[index],labels[index]) },
+                            label={ Text(labels[index],Modifier.fillMaxWidth(),style=MaterialTheme.typography.labelMedium.copy(fontSize=10.sp,textAlign=TextAlign.Center)) })
                     } }) { padding ->
                     Box(Modifier.padding(padding).fillMaxSize()) {
                         when(screen) {
@@ -93,20 +99,43 @@ private val LightColors=lightColorScheme(primary=Color(0xFF3B6D24),onPrimary=Col
     }
 }
 
-/** Keep stock Material3 items and semantics. Only compact containers drop
- * the fixed inter-item gaps so large-text labels can use their full tab width. */
-@Composable private fun GymNavigationBar(content:@Composable RowScope.()->Unit) {
+/** Preserve stock items and ripple/selection semantics. Compact slots use the
+ * actual scaled label widths, not five equal cells that split longer words. */
+@Composable private fun GymNavigationBar(labels:List<String>,content:@Composable RowScope.(Int)->Unit) {
+    val density=LocalDensity.current;val direction=LocalLayoutDirection.current
+    val insets=NavigationBarDefaults.windowInsets
+    val measurer=rememberTextMeasurer()
+    val style=MaterialTheme.typography.labelMedium.copy(fontSize=10.sp,textAlign=TextAlign.Center)
+    val minimum=with(density){48.dp.roundToPx()}
+    val measured=labels.map{measurer.measure(it,style=style,softWrap=false).size.width}
     BoxWithConstraints {
-        if(maxWidth<360.dp) {
+        val usableWidth=(with(density){maxWidth.roundToPx()}-insets.getLeft(density,direction)-insets.getRight(density,direction)).coerceAtLeast(0)
+        val gaps=with(density){8.dp.roundToPx()}*(labels.size-1).coerceAtLeast(0)
+        val stockSlot=(usableWidth-gaps).coerceAtLeast(0)/labels.size.coerceAtLeast(1)
+        if(usableWidth<with(density){360.dp.roundToPx()} || measured.any{maxOf(minimum,it)>stockSlot}) {
             Surface(color=MaterialTheme.colorScheme.surface,
                 contentColor=contentColorFor(MaterialTheme.colorScheme.surface),
                 tonalElevation=NavigationBarDefaults.Elevation) {
-                Row(Modifier.fillMaxWidth()
-                    .windowInsetsPadding(NavigationBarDefaults.windowInsets)
-                    .defaultMinSize(minHeight=80.dp).selectableGroup(),
-                    verticalAlignment=Alignment.CenterVertically,content=content)
+                BoxWithConstraints(Modifier.windowInsetsPadding(insets)) {
+                    val available=with(density){maxWidth.roundToPx()}
+                    val slots=nativeNavigationWidths(measured,available,minimum)
+                    // Only an exceptionally narrow window scrolls; ordinary
+                    // larger fonts wrap honestly inside >=48 dp targets.
+                    val scroll=rememberScrollState()
+                    Row(Modifier.fillMaxWidth().defaultMinSize(minHeight=80.dp).selectableGroup()
+                        .then(if(slots.sum()>available)Modifier.horizontalScroll(scroll) else Modifier),
+                        verticalAlignment=Alignment.CenterVertically) {
+                        labels.indices.forEach { index ->
+                            // The wrapper owns its width; the original item's
+                            // internal weight(1f) fills that slot unchanged.
+                            Row(Modifier.width(with(density){slots[index].toDp()})) {content(index)}
+                        }
+                    }
+                }
             }
-        } else NavigationBar(containerColor=MaterialTheme.colorScheme.surface,content=content)
+        } else NavigationBar(containerColor=MaterialTheme.colorScheme.surface) {
+            labels.indices.forEach{content(it)}
+        }
     }
 }
 

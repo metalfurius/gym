@@ -254,3 +254,51 @@ Cada nuevo head requiere CI, los cinco recorridos instalados y dos jueces
 independientes sobre ese SHA. La evidencia 0.1.1 no es aceptación 0.1.2 ni
 valida el Pixel físico, una pulsación real del aviso o un APK firmado
 personalmente. La firma conserva la identidad existente y queda separada.
+
+
+### Diagnóstico de navegación y asignación medida
+
+El head `5d1cb14d3f7d0b78ce8ebbf9f07790577f7fd84b` mantuvo el gate estricto y
+registró las cinco etiquetas antes de fallarlo. Native
+[52034436794](https://github.com/metalfurius/gym/actions/runs/52034436794),
+segundo intento después de 429 antes de tests, completó 50/51. Artefacto
+`17945469261`, 47.997 bytes, SHA-256
+`5f073d1225b88ef84ef29f450fefb553b816f5252cfeaaaa5fcea4cd828ec612`.
+Instalado [52034462928](https://github.com/metalfurius/gym/actions/runs/52034462928),
+artefacto `17946261422`, 37.293 bytes, SHA-256
+`1134a2a5cb2d17b5df703154ebadf3c6446ecb77bf4247f652cb40679429d117`.
+Su captura real de Inicio a 320 dp / 150 % tiene SHA-256
+`dedffc8a36e3f9adb943f87519188fc7994d8a77b400a61ff4eb5b7dfd0f5e71`.
+Los iconos de sistema ya son blancos y legibles. La alarma fría midió 221 ms
+tras 106.199 ms sin proceso; la configuración se restauró exactamente. El tour
+falló después, por tanto no acredita los cinco recorridos.
+
+Se distinguieron dos causas. Progreso realmente parte 7+1 caracteres en API 36:
+intrínseco 68,5 px frente a ranura de 64 px. En Robolectric también Historial
+parte 8+1 (65,5 px). Las etiquetas cortas Hoy/Rutinas/Ajustes sí están completas
+con tamaños 30/56/57 px y todos sus caracteres visibles, pero la semántica crea
+párrafos de 64 px y marca overflow de anchura. Coincide con el código fijado de
+Compose 1.8.0: `ParagraphLayoutCache.slowCreateTextLayoutResultOrNull` recompone
+MultiParagraph con el maxWidth original y devuelve el layoutSize estrecho;
+`TextLayoutResult.didOverflowWidth` compara ambos. Fuentes primarias exactas:
+[foundation 1.8.0](https://dl.google.com/dl/android/maven2/androidx/compose/foundation/foundation-android/1.8.0/foundation-android-1.8.0-sources.jar)
+y [ui-text 1.8.0](https://dl.google.com/dl/android/maven2/androidx/compose/ui/ui-text-android/1.8.0/ui-text-android-1.8.0-sources.jar).
+
+La corrección productiva asigna ranuras compactas a partir de TextMeasurer con
+el mismo labelMedium de 10 sp y escala actual, mínimo 48 dp. Conserva primero
+el ancho medido, reparte el sobrante sin perder píxeles, y mantiene cada item
+Material3 original dentro de un Row de anchura propia. La etiqueta ocupa su
+ranura y se centra; no cambia texto, tipografía, tamaño ni el gate de overflow.
+La nueva comprobación exige además todos los caracteres visibles sin ellipsis
+y límites de glifos dentro de la caja real. Los tamaños insuficientes permiten
+envolvimiento honesto en lugar de reducir texto o forzar una línea falsa.
+
+La suite añade el viewport normal de 411 dp / 100 %, el límite de 360 dp /
+150 % sin discontinuidad, cuatro escenarios puros
+de asignación y los tours ES/EN en claro/oscuro. El test instalado conserva
+cinco fases y sus límites; repite el tour de chrome en anchura normal dentro
+del preludio de verificación de actualización, después de restaurar display
+y antes de cronometrar la segunda alarma. Registra ocho capturas de Inicio
+sin datos de cuenta en pantalla, dos JSON de chrome y todos los recorridos
+previos. Estos nuevos criterios requieren resultados del candidato exacto;
+no se convierten los fallos anteriores en aprobación ni se renueva la firma.

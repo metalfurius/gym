@@ -105,19 +105,25 @@ class NativeLiveJourneyTest {
             "routine" to str(routine),"capture" to str(rest.capture),"dueEpoch" to JsonPrimitive(rest.startEpoch+120000)).toString())
         device.pressHome();device.sleep()
     }
-    @Test fun verifyCompactChrome() {
+    @Test fun verifyCompactChrome()=verifyChrome(compact=true)
+    private fun verifyChrome(compact:Boolean) {
         check(installedVersionCode()==3L)
         val f=fixture();val uid=f.getValue("uid").jsonPrimitive.content;val capture=f.getValue("capture").jsonPrimitive.content
         check(app.auth.account?.uid==uid && f.getValue("email").jsonPrimitive.content.startsWith("gym-android-pilot-"))
         offline(true)
-        check(compose.activity.resources.configuration.screenWidthDp==320 && kotlin.math.abs(compose.density.fontScale-1.5f)<.001f)
+        val expectedScale=if(compact)1.5f else 1f
+        check(if(compact)compose.activity.resources.configuration.screenWidthDp==320 else compose.activity.resources.configuration.screenWidthDp>=360)
+        check(kotlin.math.abs(compose.density.fontScale-expectedScale)<.001f)
+        val imagePrefix=if(compact)"native-live-qa-compact" else "native-live-qa-default"
+        val screenWidthDp=compose.onRoot().fetchSemanticsNode().boundsInRoot.width/compose.density.density
         val tabRole=SemanticsMatcher.expectValue(SemanticsProperties.Role,androidx.compose.ui.semantics.Role.Tab)
         fun tab(title:String)=compose.onNode(hasText(title) and tabRole)
         val stages=mutableListOf<JsonObject>()
-        val evidenceFile=File(app.filesDir,"native-live-qa-chrome.json")
+        val evidenceFile=File(app.filesDir,if(compact)"native-live-qa-chrome.json" else "native-live-qa-default-chrome.json")
         fun record(stage:JsonObject) {
             stages.add(stage)
-            evidenceFile.writeText(obj("stage" to str("compact-chrome-observed"),"observations" to JsonArray(stages)).toString())
+            evidenceFile.writeText(obj("stage" to str("chrome-observed"),"compact" to JsonPrimitive(compact),"screenWidthDp" to JsonPrimitive(screenWidthDp),
+                "fontScale" to JsonPrimitive(compose.density.fontScale),"observations" to JsonArray(stages)).toString())
         }
         fun bars(dark:Boolean):JsonObject {
             var result=obj()
@@ -138,7 +144,8 @@ class NativeLiveJourneyTest {
         }
         fun inspect(labels:List<String>):JsonArray {
             val root=compose.onRoot().fetchSemanticsNode().boundsInRoot
-            check(kotlin.math.abs(root.width/compose.density.density-320f)<.5f)
+            val width=root.width/compose.density.density
+            check(if(compact)kotlin.math.abs(width-320f)<.5f else width>=360f)
             var previous:androidx.compose.ui.geometry.Rect?=null
             val textFailures=mutableListOf<String>()
             val observations=labels.map { title ->
@@ -163,7 +170,9 @@ class NativeLiveJourneyTest {
                     "ellipsizedLines" to JsonArray((0 until result.lineCount).map{JsonPrimitive(result.isLineEllipsized(it))}),
                     "lineBounds" to JsonArray((0 until result.lineCount).map{line->JsonArray(listOf(result.getLineLeft(line),result.getLineTop(line),result.getLineRight(line),result.getLineBottom(line)).map{JsonPrimitive(it)})}))})
                 record(obj("diagnosticLabel" to str(title),"targetBounds" to str(bounds.toString()),"labelBounds" to str(labelBounds.toString()),"textMetrics" to metrics))
-                val fits=results.isNotEmpty() && results.all{it.lineCount==1 && !it.hasVisualOverflow && kotlin.math.abs(it.layoutInput.density.fontScale-1.5f)<.001f}
+                val fits=results.isNotEmpty() && results.all{it.lineCount==1 && !it.hasVisualOverflow && kotlin.math.abs(it.layoutInput.density.fontScale-expectedScale)<.001f &&
+                    !it.isLineEllipsized(0) && it.getLineEnd(0,visibleEnd=true)==title.length &&
+                    it.getLineLeft(0)>=0f && it.getLineRight(0)<=it.size.width && it.getLineTop(0)>=0f && it.getLineBottom(0)<=it.size.height}
                 if(!fits)textFailures.add("$title; $metrics")
                 check(labelBounds.left>=bounds.left && labelBounds.right<=bounds.right && labelBounds.top>=bounds.top && labelBounds.bottom<=bounds.bottom)
                 obj("label" to str(title),"targetBounds" to str(bounds.toString()),"labelBounds" to str(labelBounds.toString()),
@@ -208,22 +217,27 @@ class NativeLiveJourneyTest {
         // finish naturally. The original Home-entry phase still requires it
         // actively visible during its single Resume touch, without dismissal.
         compose.waitUntil(5000){compose.onAllNodes(SemanticsMatcher.keyIsDefined(SemanticsActions.Dismiss)).fetchSemanticsNodes().isEmpty()}
-        check(device.takeScreenshot(File(app.filesDir,"native-live-qa-compact-dark.png")))
+        check(device.takeScreenshot(File(app.filesDir,"$imagePrefix-dark.png")))
         record(bars(true).with("language" to str("es")))
         record(obj("language" to str("es"),"labels" to inspect(spanish)))
         spanish.forEachIndexed{index,title->touchTab(title,keys[index])}
         revealSetting("Tema oscuro")
         touchControl(compose.onNode(isToggleable()).performScrollTo().assertIsOn())
         compose.waitForIdle();touchTab("Hoy","home")
-        check(device.takeScreenshot(File(app.filesDir,"native-live-qa-compact-light.png")))
-        record(bars(false).with("language" to str("es")))
-        record(obj("language" to str("es"),"labels" to inspect(spanish)))
-        touchTab("Ajustes","settings")
-        revealSetting("Tema oscuro")
-        touchControl(compose.onNode(isToggleable()).performScrollTo().assertIsOff())
+        check(device.takeScreenshot(File(app.filesDir,"$imagePrefix-light.png")))
+        record(bars(false).with("language" to str("es"),"labels" to inspect(spanish)))
+        spanish.forEachIndexed{index,title->touchTab(title,keys[index])}
         revealSetting("Idioma: Español")
         touchControl(compose.onNodeWithText("Idioma: Español"))
         compose.onNodeWithText("English").assertIsDisplayed().performTouchInput{click(center)};compose.waitForIdle()
+        touchTab("Today","home")
+        check(device.takeScreenshot(File(app.filesDir,"$imagePrefix-en-light.png")))
+        record(bars(false).with("language" to str("en"),"labels" to inspect(english)))
+        english.forEachIndexed{index,title->touchTab(title,keys[index])}
+        revealSetting("Dark theme")
+        touchControl(compose.onNode(isToggleable()).performScrollTo().assertIsOff())
+        compose.waitForIdle();touchTab("Today","home")
+        check(device.takeScreenshot(File(app.filesDir,"$imagePrefix-en-dark.png")))
         record(bars(true).with("language" to str("en"),"labels" to inspect(english)))
         english.forEachIndexed{index,title->touchTab(title,keys[index])}
         revealSetting("Language: English")
@@ -231,7 +245,8 @@ class NativeLiveJourneyTest {
         compose.onNodeWithText("Español").assertIsDisplayed().performTouchInput{click(center)};compose.waitForIdle()
         touchTab("Hoy","home");bars(true)
         compose.runOnIdle{check(model().state.language=="es")}
-        evidenceFile.writeText(obj("stage" to str("compact-chrome-touch-verified"),"observations" to JsonArray(stages),
+        evidenceFile.writeText(obj("stage" to str("chrome-touch-verified"),"compact" to JsonPrimitive(compact),"screenWidthDp" to JsonPrimitive(screenWidthDp),
+                "fontScale" to JsonPrimitive(compose.density.fontScale),"observations" to JsonArray(stages),
             "allTabsPhysicalTouchVerified" to JsonPrimitive(true),"devicePreferencesRestored" to JsonPrimitive(true),
             "preservedCaptureVerified" to JsonPrimitive(true)).toString())
     }
@@ -339,6 +354,10 @@ class NativeLiveJourneyTest {
         val late=observed.getValue("postTime").jsonPrimitive.long-f.getValue("dueEpoch").jsonPrimitive.long
         check(late in 0..5000){"Cold offline alarm exceeded the five-second target"}
         check(app.timer.state()!!.notified)
+        // Original display/font overrides have been restored by the host. The
+        // extra default-width chrome prelude precedes the second alarm timing;
+        // all original upgrade, single Resume and round-trip assertions follow.
+        verifyChrome(compact=false)
         offline(false)
         compose.waitUntil(45000){compose.onAllNodesWithContentDescription("Sincronizar").fetchSemanticsNodes().isNotEmpty()}
         compose.onNodeWithContentDescription("Sincronizar").performClick()

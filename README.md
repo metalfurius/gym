@@ -92,7 +92,7 @@ Implementation is in progress. The first new capability is configurable between-
 
 The native Home places Start/Resume first, before sync status and secondary metrics; offline feedback remains visible. The primary control may grow above its 56 dp minimum for large text. A synthetic 320 dp / 150% active-snackbar regression and the full installed journey remain required before acceptance. [Pilot evidence and limits](android/VALIDATION.md).
 
-Native system bars follow the app's own light/dark preference while retaining AndroidX contrast protection. On compact widths below 360 dp, the standard Material3 tab items use a gapless container so their unchanged labels can fit at 150% font scale. The bounded `0.1.2-pilot` candidate still requires real text/target/contrast and installed-journey evidence; it is not v1.0. [Accepted 0.1.1 evidence and visual findings](android/evidence/2026-12-27-pilot-reliability.md).
+Native system bars follow the app's own light/dark preference while retaining AndroidX contrast protection. When standard slots cannot fit scaled labels, and on usable widths below 360 dp, the standard Material3 tab items receive widths measured from their actual scaled labels, with at least 48 dp targets and shared spare space. Full centered labels keep their original type size; impossible large-text fits wrap instead of being clipped. The bounded `0.1.2-pilot` candidate still requires real text/target/contrast and installed-journey evidence; it is not v1.0. [Accepted 0.1.1 evidence and visual findings](android/evidence/2026-12-27-pilot-reliability.md).
 
 Published v2.8.10 and its accepted original objectives remain the web baseline. Physical iOS validation is still owner-deferred, not passed or reopened by Android work.
 

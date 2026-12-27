@@ -76,15 +76,23 @@ class NativeChromeAccessibilityTest {
     }
     @Test @Config(qualifiers="w320dp-h640dp-port-mdpi")
     @GraphicsMode(GraphicsMode.Mode.NATIVE)
-    fun `compact large text navigation retains complete labels and real tab targets in both languages`() {
+    fun `compact large text navigation retains complete labels and real tab targets in both languages and themes`()=exerciseNavigation(320f,1.5f)
+    @Test @Config(qualifiers="w411dp-h891dp-port-mdpi")
+    @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    fun `default navigation retains complete labels and real tab targets in both languages and themes`()=exerciseNavigation(411f,1f)
+    @Test @Config(qualifiers="w360dp-h740dp-port-mdpi")
+    @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    fun `standard compact breakpoint still adapts for scaled long labels`()=exerciseNavigation(360f,1.5f)
+    private fun exerciseNavigation(expectedWidth:Float,expectedScale:Float) {
         val originalScale=RuntimeEnvironment.getFontScale()
         try {
-            RuntimeEnvironment.setFontScale(1.5f);recreate()
+            RuntimeEnvironment.setFontScale(expectedScale);recreate()
             compose.mainClock.advanceTimeBy(5000);compose.waitForIdle()
-            assertEquals(320f,compose.onRoot().fetchSemanticsNode().boundsInRoot.width/compose.density.density,.5f)
-            assertEquals(1.5f,compose.density.fontScale,.001f)
+            assertEquals(expectedWidth,compose.onRoot().fetchSemanticsNode().boundsInRoot.width/compose.density.density,.5f)
+            assertEquals(expectedScale,compose.density.fontScale,.001f)
             val keys=listOf("home","routines","history","progress","settings")
-            fun inspectAndTouch(labels:List<String>) {
+            fun inspectAndTouch(labels:List<String>,dark:Boolean) {
+                assertBars(dark)
                 val root=compose.onRoot().fetchSemanticsNode().boundsInRoot
                 val textFailures=mutableListOf<String>()
                 val rectangles=labels.map { title ->
@@ -106,7 +114,9 @@ class NativeChromeAccessibilityTest {
                             "lineBounds=${(0 until result.lineCount).map{line->listOf(result.getLineLeft(line),result.getLineTop(line),result.getLineRight(line),result.getLineBottom(line))}}"
                     }
                     println("GYM_NAV_LABEL_NATIVE: title=$title, target=$bounds, label=${label.fetchSemanticsNode().boundsInRoot}; $detail")
-                    if(!results.all{it.lineCount==1 && !it.hasVisualOverflow && it.layoutInput.density.fontScale==1.5f})
+                    if(!results.all{it.lineCount==1 && !it.hasVisualOverflow && it.layoutInput.density.fontScale==expectedScale &&
+                        !it.isLineEllipsized(0) && it.getLineEnd(0,visibleEnd=true)==title.length &&
+                        it.getLineLeft(0)>=0f && it.getLineRight(0)<=it.size.width && it.getLineTop(0)>=0f && it.getLineBottom(0)<=it.size.height})
                         textFailures.add("$title; target=$bounds; $detail")
                     val labelBounds=label.fetchSemanticsNode().boundsInRoot
                     assertTrue(labelBounds.left>=bounds.left && labelBounds.right<=bounds.right && labelBounds.top>=bounds.top && labelBounds.bottom<=bounds.bottom)
@@ -124,11 +134,21 @@ class NativeChromeAccessibilityTest {
                     compose.runOnIdle{assertEquals(keys[index],model().editors.screen.value)}
                 }
             }
-            inspectAndTouch(listOf("Hoy","Rutinas","Historial","Progreso","Ajustes"))
+            val spanish=listOf("Hoy","Rutinas","Historial","Progreso","Ajustes")
+            val english=listOf("Today","Routines","History","Progress","Settings")
+            inspectAndTouch(spanish,true)
+            revealSetting("Tema oscuro")
+            compose.onNode(isToggleable()).performScrollTo().assertIsDisplayed().assertIsOn().performTouchInput{click(center)}
+            compose.waitForIdle();tab("Hoy").performTouchInput{click(center)}
+            inspectAndTouch(spanish,false)
             revealSetting("Idioma: Español")
             compose.onNodeWithText("Idioma: Español").performTouchInput{click(center)}
             compose.onNodeWithText("English").assertIsDisplayed().performTouchInput{click(center)};compose.waitForIdle()
-            inspectAndTouch(listOf("Today","Routines","History","Progress","Settings"))
+            inspectAndTouch(english,false)
+            revealSetting("Dark theme")
+            compose.onNode(isToggleable()).performScrollTo().assertIsDisplayed().assertIsOff().performTouchInput{click(center)}
+            compose.waitForIdle();tab("Today").performTouchInput{click(center)}
+            inspectAndTouch(english,true)
             revealSetting("Language: English")
             compose.onNodeWithText("Language: English").performTouchInput{click(center)}
             compose.onNodeWithText("Español").assertIsDisplayed().performTouchInput{click(center)};compose.waitForIdle()
