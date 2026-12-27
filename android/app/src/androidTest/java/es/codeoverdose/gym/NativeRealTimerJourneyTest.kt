@@ -56,7 +56,7 @@ class NativeRealTimerJourneyTest {
         val pinBounds:Rect,val rowBounds:Rect?,val listBounds:Rect)
     private class ActiveRootUnavailable(val present:Boolean,val appPackage:Boolean,val expectedWindowMatches:Boolean):
         IllegalStateException("Actual app accessibility window not active")
-    private enum class RevealReadiness { SCOPE_LOST, ACTIVITY_NOT_READY, ACTIVE_ROOT_NOT_READY, APP_WINDOW_NOT_READY, GEOMETRY_CHANGED, ROW_SETTLING, ROW_REACHED, ROW_EDGE_UNKNOWN, NO_SAFE_LANE, SWIPE_CANDIDATE }
+    private enum class RevealReadiness { SCOPE_LOST, ACTIVITY_NOT_READY, ACTIVE_ROOT_NOT_READY, APP_WINDOW_NOT_READY, GEOMETRY_CHANGED, ROW_SETTLING, ROW_REACHED, ROW_EDGE_UNKNOWN, CONTROL_CONTEXT_NOT_READY, NO_SAFE_LANE, SWIPE_CANDIDATE }
     private enum class RowEdge { INTERIOR, TOP, BOTTOM, UNKNOWN }
     private data class RevealContext(val sameOwner:Boolean,val sameCapture:Boolean,val session:Boolean,val lifecycle:Lifecycle.State,
         val focused:Boolean,val decorReady:Boolean,val decorBounds:Rect,val gestureInsets:androidx.core.graphics.Insets?) {
@@ -525,6 +525,28 @@ class NativeRealTimerJourneyTest {
                 "rawVmGenerationMatch" to JsonPrimitive(raw!=null && v.rest?.generation==raw.generation),
                 "dbDraft" to draftFlags(dbDraft),"vmDraft" to draftFlags(v.draft),"draftsEqual" to JsonPrimitive(dbDraft!=null && dbDraft==v.draft))
         }
+        fun compactGapButton(predicate:(Node)->Boolean):ExactButton?=(predicate as? ExactButton)?.takeIf{!normalProbe &&
+            it.named in setOf(KnownButton.REMOVE_LAST,KnownButton.ADD_SET)}
+        fun gapButtonContext(t:Tree,b:ResolvedButton,list:Rect):Boolean {
+            // Same actual context proof as the active row classifier: a
+            // uniquely resolved action really descends from THIS scroll list,
+            // with positive geometry/label and exactly the known root.
+            val r=b.action.rect;val label=b.label.rect
+            val horizontal=r.left>=list.left && r.right<=list.right
+            val underList=t.nodes.singleOrNull{it.visible && it.scrollable && !it.editable && it.rect==list &&
+                b.action.path.size>it.path.size && b.action.path.take(it.path.size)==it.path}!=null
+            return horizontal && underList && contained(list,t.rootBounds) && contained(r,t.rootBounds) &&
+                contained(label,r) && contained(label,list) && contained(label,t.rootBounds) &&
+                Rect.intersects(r,list) && Rect.intersects(label,list)
+        }
+        fun gapButtonInterior(t:Tree,predicate:(Node)->Boolean,n:Node):Boolean {
+            val selector=compactGapButton(predicate)?:return true
+            val b=t.exactButtonControl(selector)?:return false
+            val list=t.listViewport();val margin=rowVerticalMargin
+            fun inside(r:Rect)=contained(r,list) && r.top>=list.top+margin && r.bottom<=list.bottom-margin
+            return b.action.path==n.path && b.action.rect==n.rect && gapButtonContext(t,b,list) && inside(b.action.rect) && inside(b.label.rect) &&
+                n.rect.width()/density>=48f && n.rect.height()/density>=48f
+        }
         fun click(predicate:(Node)->Boolean,screen:String="session",modal:Boolean=false,minSize:Boolean=true,listTarget:Boolean=false,guard:(()->Boolean)?=null,homeDiagnostic:Boolean=false,firstRowDuration:Long?=null){
             val traceStart=SystemClock.elapsedRealtime()
             var stableCandidate:StableButton?=null
@@ -587,7 +609,7 @@ class NativeRealTimerJourneyTest {
                 var observed:Tree?=null
                 try{waitReal{runCatching{
                     val t=tree().also{observed=it}
-                    if(!needsStable)t.action(predicate)!=null else {
+                    if(!needsStable)t.action(predicate)?.let{gapButtonInterior(t,predicate,it)}==true else {
                         val control=t.exactButtonControl(predicate as ExactButton)
                         if(control==null){stableCandidate=null;false}else {
                             checkTarget(t,control.action,minSize,listTarget)
@@ -636,6 +658,7 @@ class NativeRealTimerJourneyTest {
             val target=firstResolved?.action ?: checkNotNull(first.action(predicate))
             checkTarget(first,target,minSize,listTarget)
             checkRowInterior(first,target,predicate)
+            check(gapButtonInterior(first,predicate,target)){"Compact list control not fully interior"}
             check(guard?.invoke()?:owned(screen,focus=!modal))
             val last=tree().also{lastTapTree=it}
             val lastResolved=when {
@@ -646,6 +669,7 @@ class NativeRealTimerJourneyTest {
             val n=lastResolved?.action ?: checkNotNull(last.action(predicate))
             checkTarget(last,n,minSize,listTarget)
             checkRowInterior(last,n,predicate)
+            check(gapButtonInterior(last,predicate,n)){"Compact list control moved to viewport edge"}
             check(first.windowId==last.windowId && n.rect==target.rect){"Actual target changed before single tap"}
             if(homeDiagnostic || predicate is ExactButton){
                 check(firstResolved!=null && lastResolved!=null && firstResolved.label.path==lastResolved.label.path &&
@@ -742,6 +766,10 @@ class NativeRealTimerJourneyTest {
                 predicate as ExactButton
             }
             val rowMargin=rowVerticalMargin
+            // Evidence was for the compact training list's Quitar última
+            // after a real active second series. Only these adjacent audited
+            // non-row actions may use derived gaps, never a field or row.
+            val gapSelector=compactGapButton(predicate)
             var rowObserved:RowRevealObservation?=null
             var rowSince=0L
             fun resetRow(){rowObserved=null;rowSince=0L}
@@ -846,7 +874,15 @@ class NativeRealTimerJourneyTest {
                     }
                     val list=t.listViewport()
                     check(contained(list,t.rootBounds)){"Workout list outside app root"}
-                    val found=t.action(predicate)
+                    val gapBefore=gapSelector?.let{t.exactButtonControl(it)}
+                    val gapLiterals=gapSelector?.let{selector->t.nodes.count{it.visible && selector(it)}}?:0
+                    if(gapSelector!=null && (gapBefore==null && gapLiterals>0 || gapBefore!=null && !gapButtonContext(t,gapBefore,list))){
+                        readinessSlots++;receipt(slot,RevealReadiness.CONTROL_CONTEXT_NOT_READY,c,
+                            "gapVisibleLiteralCount" to JsonPrimitive(gapLiterals),"gapResolved" to JsonPrimitive(gapBefore!=null),
+                            "gapContextValid" to JsonPrimitive(false))
+                        settle();return@repeat
+                    }
+                    val found=if(gapSelector!=null)gapBefore?.action else t.action(predicate)
                     val row=observeRow(t,list)
                     val stable=noteRow(row)
                     if(rowSelector!=null){
@@ -867,7 +903,7 @@ class NativeRealTimerJourneyTest {
                                 reached();return
                             }
                         }
-                    }else if(found!=null && contained(found.rect,list) && found.rect.width()/density>=48f && found.rect.height()/density>=48f){
+                    }else if(found!=null && contained(found.rect,list) && found.rect.width()/density>=48f && found.rect.height()/density>=48f && gapButtonInterior(t,predicate,found)){
                         reached();return
                     }
                     val inset=c.gestureInsets
@@ -884,14 +920,40 @@ class NativeRealTimerJourneyTest {
                         minOf(list.right-margin,t.rootBounds.right-margin,c.decorBounds.right-inset.right-margin),
                         minOf(list.bottom-margin,t.rootBounds.bottom-margin,c.decorBounds.bottom-inset.bottom-margin))
                     val minTravel=kotlin.math.ceil(96*density.toDouble()).toInt()
-                    fun laneSafe(snap:Tree,window:Window,lane:SwipeLane):Boolean {
+                    fun actualAction(n:Node)=n.visible && n.enabled && (n.clickable||n.actionClick||n.editable)
+                    fun laneRejection(snap:Tree,window:Window,lane:SwipeLane):String? {
                         val path=lane.path
-                        return lane.lower-lane.upper>=minTravel && contained(path,safe) && contained(path,list) &&
-                            contained(path,snap.rootBounds) &&
-                            snap.nodes.none{it.visible && it.enabled && (it.clickable||it.actionClick||it.editable) &&
-                                (it.rect.contains(lane.x,lane.upper)||it.rect.contains(lane.x,lane.lower))} &&
-                            snap.windows.none{it.layer>window.layer && it.id!=window.id && Rect.intersects(it.rect,path)} &&
-                            snap.nodes.none{it.visible && it.dismissable && Rect.intersects(it.rect,path)}
+                        return when {
+                            lane.lower-lane.upper<minTravel->"short-travel"
+                            !contained(path,safe)||!contained(path,list)||!contained(path,snap.rootBounds)->"outside-safe-list"
+                            snap.nodes.any{actualAction(it) && it.rect.contains(lane.x,lane.upper)}->"upper-action"
+                            snap.nodes.any{actualAction(it) && it.rect.contains(lane.x,lane.lower)}->"lower-action"
+                            snap.windows.any{it.layer>window.layer && it.id!=window.id && Rect.intersects(it.rect,path)}->"higher-window"
+                            snap.nodes.any{it.visible && it.dismissable && Rect.intersects(it.rect,path)}->"dismissible-overlay"
+                            else->null
+                        }
+                    }
+                    fun laneSafe(snap:Tree,window:Window,lane:SwipeLane)=laneRejection(snap,window,lane)==null
+                    val gapClearance=kotlin.math.ceil(4*density.toDouble()).toInt()
+                    fun padded(n:Node)=Rect(n.rect.left-gapClearance,n.rect.top-gapClearance,n.rect.right+gapClearance,n.rect.bottom+gapClearance)
+                    fun paddedEndpointsClear(snap:Tree,lane:SwipeLane)=snap.nodes.none{n->actualAction(n) && padded(n).let{r->
+                        r.contains(lane.x,lane.upper)||r.contains(lane.x,lane.lower)}}
+                    fun freeIntervals(snap:Tree,x:Int):List<Pair<Int,Int>> {
+                        // Union actual action bounds inflated in BOTH axes.
+                        // Each free interval is bottom-exclusive and remains
+                        // inside the already-inset safe region; never invent
+                        // coordinates from the screenshot or target label.
+                        val occupied=snap.nodes.filter(::actualAction).map(::padded)
+                            .filter{x>=it.left && x<it.right}
+                            .map{maxOf(safe.top,it.top) to minOf(safe.bottom,it.bottom)}
+                            .filter{it.first<it.second}.sortedBy{it.first}
+                        val free=mutableListOf<Pair<Int,Int>>();var cursor=safe.top
+                        for((top,bottom) in occupied){
+                            if(top>cursor)free+=cursor to top
+                            cursor=maxOf(cursor,bottom)
+                        }
+                        if(cursor<safe.bottom)free+=cursor to safe.bottom
+                        return free.filter{it.second-it.first>=3}
                     }
                     // Bounded measured candidate lanes: prefer center, then
                     // nearby central x fractions; upper/lower bands, never
@@ -899,8 +961,15 @@ class NativeRealTimerJourneyTest {
                     // select one actual gesture, not a sequence of probes.
                     var considered=0
                     var selected:SwipeLane?=null
+                    val fixedRejects=linkedMapOf<String,Int>()
+                    val xs=listOf(50,42,58,34,66,26,74,18,82)
+                    fun tryFixed(lane:SwipeLane):Boolean {
+                        val reason=laneRejection(t,own,lane)
+                        if(reason!=null)fixedRejects[reason]=(fixedRejects[reason]?:0)+1
+                        return reason==null
+                    }
                     val correction=row!=null && row.edge in listOf(RowEdge.TOP,RowEdge.BOTTOM)
-                    if(!safe.isEmpty)candidate@ for(xFraction in listOf(50,42,58,34,66,26,74,18,82)){
+                    if(!safe.isEmpty)candidate@ for(xFraction in xs){
                         val x=safe.left+safe.width()*xFraction/100
                         if(correction){
                             // Known stable edge: make one modest, slow
@@ -911,7 +980,7 @@ class NativeRealTimerJourneyTest {
                                 val upper=center-travel/2
                                 val lane=SwipeLane(x,upper,upper+travel)
                                 considered++
-                                if(laneSafe(t,own,lane)){selected=lane;break@candidate}
+                                if(tryFixed(lane)){selected=lane;break@candidate}
                             }
                         }else{
                             // Compact absent-row reveal: prefer a larger
@@ -924,13 +993,47 @@ class NativeRealTimerJourneyTest {
                             for(upperFraction in uppers)for(lowerFraction in lowers){
                                 val lane=SwipeLane(x,safe.top+safe.height()*upperFraction/100,safe.top+safe.height()*lowerFraction/100)
                                 considered++
-                                if(laneSafe(t,own,lane)){selected=lane;break@candidate}
+                                if(tryFixed(lane)){selected=lane;break@candidate}
                             }
                         }
                     }
+                    var derivedGap=false;var gapCount=0;var gapConsidered=0;var gapXs=0;var excessiveGapSets=0;var gapBudgetExhausted=false
+                    val gapRejects=linkedMapOf<String,Int>()
+                    // Actual active row filled every old lower-band candidate
+                    // in the failed compact reveal. Only after that original
+                    // search has no valid lane, derive passive free gaps from
+                    // the current tree: still select ONE physical drag.
+                    if(selected==null && gapSelector!=null && !safe.isEmpty){
+                        val desired=(safe.height()/2).coerceIn(minTravel,maxOf(minTravel,kotlin.math.ceil(180*density.toDouble()).toInt()))
+                        val maxTravel=kotlin.math.ceil(240*density.toDouble()).toInt()
+                        gaps@ for(xFraction in xs){
+                            check(SystemClock.elapsedRealtime()<deadline){"Shared reveal deadline exhausted"}
+                            val x=safe.left+safe.width()*xFraction/100
+                            val free=freeIntervals(t,x);gapXs++;gapCount+=free.size
+                            // A bounded readable tree may still be crowded.
+                            // Fail this x closed rather than scan unboundedly.
+                            if(free.size>16){excessiveGapSets++;continue}
+                            val endpoints=free.flatMap{(top,bottom)->listOf(top+1,(top+bottom)/2,bottom-2)}.distinct().sorted()
+                            val possible=endpoints.flatMap{upper->endpoints.mapNotNull{lower->
+                                if(lower-upper in minTravel..maxTravel)SwipeLane(x,upper,lower)else null
+                            }}.sortedWith(compareBy<SwipeLane>{kotlin.math.abs(it.lower-it.upper-desired)}.thenBy{it.lower-it.upper}.thenBy{it.upper})
+                            for(candidate in possible.take(128)){
+                                if(deadline-SystemClock.elapsedRealtime()<24*40+300L){gapBudgetExhausted=true;break@gaps}
+                                gapConsidered++
+                                val reason=laneRejection(t,own,candidate)?:if(!paddedEndpointsClear(t,candidate))"padded-action"else null
+                                if(reason==null){selected=candidate;derivedGap=true;break@gaps}
+                                gapRejects[reason]=(gapRejects[reason]?:0)+1
+                            }
+                        }
+                    }
+                    fun counts(values:Map<String,Int>)=JsonObject(values.mapValues{JsonPrimitive(it.value)})
                     val lane=selected
+                    val gapTargetBefore=gapBefore?.let{stableButton(t,it)}
                     val geometry=arrayOf("listBounds" to bounds(list),"safeBounds" to bounds(safe),"marginPx" to JsonPrimitive(margin),
                         "minimumTravelPx" to JsonPrimitive(minTravel),"consideredLanes" to JsonPrimitive(considered),
+                        "fixedRejections" to counts(fixedRejects),"derivedGap" to JsonPrimitive(derivedGap),"gapXs" to JsonPrimitive(gapXs),
+                        "gapCount" to JsonPrimitive(gapCount),"gapConsideredLanes" to JsonPrimitive(gapConsidered),"gapExcessiveSets" to JsonPrimitive(excessiveGapSets),
+                        "gapClearancePx" to JsonPrimitive(gapClearance),"gapBudgetExhausted" to JsonPrimitive(gapBudgetExhausted),"gapRejections" to counts(gapRejects),
                         "matches" to JsonPrimitive(t.nodes.count(predicate)),"row" to (if(rowSelector!=null)rowShape(row,stable)else JsonNull))
                     if(lane==null){receipt(slot,RevealReadiness.NO_SAFE_LANE,c,*geometry);error("No safe natural interior list drag")}
                     val fresh=context()
@@ -955,7 +1058,15 @@ class NativeRealTimerJourneyTest {
                     if(finalTree.listViewport()!=list){
                         resetRow();readinessSlots++;receipt(slot,RevealReadiness.GEOMETRY_CHANGED,fresh,*geometry);settle();return@repeat
                     }
-                    val finalFound=finalTree.action(predicate)
+                    val gapAfter=gapSelector?.let{finalTree.exactButtonControl(it)}
+                    val finalGapLiterals=gapSelector?.let{selector->finalTree.nodes.count{it.visible && selector(it)}}?:0
+                    if(gapSelector!=null && (gapAfter==null && finalGapLiterals>0 || gapAfter!=null && !gapButtonContext(finalTree,gapAfter,list))){
+                        readinessSlots++;receipt(slot,RevealReadiness.CONTROL_CONTEXT_NOT_READY,fresh,*geometry,
+                            "gapVisibleLiteralCount" to JsonPrimitive(finalGapLiterals),"gapResolved" to JsonPrimitive(gapAfter!=null),
+                            "gapContextValid" to JsonPrimitive(false))
+                        settle();return@repeat
+                    }
+                    val finalFound=if(gapSelector!=null)gapAfter?.action else finalTree.action(predicate)
                     val finalRow=observeRow(finalTree,list)
                     val finalStable=noteRow(finalRow)
                     if(rowSelector!=null){
@@ -969,15 +1080,29 @@ class NativeRealTimerJourneyTest {
                             readinessSlots++;receipt(slot,RevealReadiness.ROW_SETTLING,fresh,*geometry,"freshRow" to rowShape(finalRow,finalStable))
                             settle();return@repeat
                         }
-                    }else if(finalFound!=null && contained(finalFound.rect,list) && finalFound.rect.width()/density>=48f && finalFound.rect.height()/density>=48f){
+                    }else if(finalFound!=null && contained(finalFound.rect,list) && finalFound.rect.width()/density>=48f && finalFound.rect.height()/density>=48f && gapButtonInterior(finalTree,predicate,finalFound)){
                         reached();return
                     }
-                    if(!laneSafe(finalTree,finalOwn,lane)){
+                    val gapTargetAfter=gapAfter?.let{stableButton(finalTree,it)}
+                    // A newly visible full target already returned above. A
+                    // newly partial/moving exact control or changed passive
+                    // gap instead consumes the existing settle slot; don't
+                    // inject an old path/direction into the fresh viewport.
+                    if(!laneSafe(finalTree,finalOwn,lane) || gapSelector!=null && gapTargetBefore!=gapTargetAfter ||
+                        derivedGap && !paddedEndpointsClear(finalTree,lane)){
                         resetRow();readinessSlots++;receipt(slot,RevealReadiness.GEOMETRY_CHANGED,fresh,*geometry);settle();return@repeat
                     }
+                    val gapDirection=if(gapSelector!=null && finalFound!=null){
+                        val b=checkNotNull(gapAfter);check(gapButtonContext(finalTree,b,list))
+                        val top=b.action.rect.top<list.top+rowMargin || b.label.rect.top<list.top+rowMargin
+                        val bottom=b.action.rect.bottom>list.bottom-rowMargin || b.label.rect.bottom>list.bottom-rowMargin
+                        check(top!=bottom){"Exact compact list control has no unique clipped edge"}
+                        bottom
+                    }else null
                     val down=when{
                         finalRow?.edge==RowEdge.TOP->false
                         finalRow?.edge==RowEdge.BOTTOM->true
+                        gapDirection!=null->gapDirection
                         finalFound!=null && finalFound.rect.top<=list.top->false
                         finalFound!=null && finalFound.rect.bottom>=list.bottom->true
                         else->forward
@@ -990,7 +1115,8 @@ class NativeRealTimerJourneyTest {
                     // unchanged 300ms settle within the same 5s/max7 slots.
                     val steps=if(rowSelector!=null){if(normalProbe)48 else 32}else 24
                     val nominalGestureMs=steps*5L
-                    val measuredReserveMs=if(rowSelector!=null)steps*(if(normalProbe)25L else 40L)else 0L
+                    val measuredReserveMs=if(rowSelector!=null)steps*(if(normalProbe)25L else 40L)
+                        else if(gapSelector!=null)steps*40L else 0L
                     receipt(slot,RevealReadiness.SWIPE_CANDIDATE,fresh,*geometry,
                         "actualX" to JsonPrimitive(lane.x),"fromY" to JsonPrimitive(from),"toY" to JsonPrimitive(to),
                         "travelPx" to JsonPrimitive(lane.lower-lane.upper),"startEndClear" to JsonPrimitive(true),

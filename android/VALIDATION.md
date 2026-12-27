@@ -1253,3 +1253,51 @@ el presupuesto5s justo antes del único toque físico.
 El runner/target se extrae del nodo `instrumentation` único directamente
 bajo `manifest` del `aapt dump xmltree` real, sin depender de `badging` para
 esos atributos; self-test rechaza otro target/runner, duplicados o nodo anidado.
+
+### Primer resultado local real: normal completo, compacto ya mide y alerta
+
+Run52158172726 head `a5248ac49080acbdbf839e27ffdfffac00dc644e` (tree
+`b3914db2a73a8519af218cef24b19a260f1dbbfe`), artifact17995043258,
+ZIP323.902 bytes SHA-256 `391aa163f374c3e48570ec13847be2ef70311608ac4a1d75b4e9b1fc05f1b6e3`, CRC OK.
+Gradle construye debug/release y variante local+androidTest; aislamiento APK,
+certificados, guardas, red simulada de forma explícita con activeNetwork real,
+Auth emulador real, fixture original y hash leído por web peer, todos verdes.
+Teardown exacto incluso con fallo: display/red/reverse/paquetes restaurados.
+Normal411/100 FULL local PASS: 17 muestras reales 10→9→8→7→6 pin=serie,
+5 segundos distintos, cancelación real y restauración exacta, pin314ms/140ms
+tras raw+VM, frame PNG. Compacto320/150: viewport real [0,80,320,616] estable
+225ms, primera serie un toque físico con DOWN/UP original manejados, pin367ms
+(117 tras raw+VM). 17 muestras 10→6 iguales, cinco segundos distintos,
+pausa 2202ms, expiración00:00 medido13s, una alerta real 3ms tarde, segundo
+set distinto mismo12 pin276ms (23 tras raw+VM) y dato previo medido confirmado.
+Frames running/paused/expired reales. No se afirma tercer set, guardado,
+lock, ni gate íntegro. Fallo posterior antes de tocar Quitar última:
+line1374→935 `NO_SAFE_LANE`, slot0 9ms, 144 carriles, cero swipes,
+lista activa[0,208,320,616], safe[54,232,266,584]. Captura sintética muestra
+campos serie2 y botón activo que ocupan los extremos inferiores de los
+carriles fijos; el texto medido y huecos pasivos quedan fuera de esas bandas.
+No es prueba de fallo del cronómetro ni del botón Quitar.
+
+Único ajuste siguiente de arnés: solo compacto Quitar última/+Serie, cuando
+los 144 carriles previos no encuentran ninguno, derivar intervalos verticales
+libres de la unión de rectángulos accionables/editables del árbol actual,
+ampliados4dp en ambos ejes y recortados al safe existente. En mismos9 x,
+intervalos positivos, extremos interiores/mitad, hasta16 huecos por x,
+hasta128 pares ordenados por distancia a recorrido moderado96–240dp;
+ningún gesto de prueba, mismo único swipe real24 pasos, reserva conservadora
+40ms/paso+300 settle, mismos5s/7 slots. Conserva validación de path/overlay,
+root/list/24dp/insets/owner/captura y segundo árbol fresco; si nuevo objetivo
+está dentro se retorna, si aparece parcial/cambia o pierde separación padded
+se consume slot sin arrastre. Counts seguros por causa de rechazo, huecos,
+candidatos y geometría elegida. Sin cambios al producto, reloj, filas o gates.
+En esos dos controles compactos también se exige margen vertical positivo
+4dp para sus label/action completos a partir del árbol real, además de los
+48dp y todas las guardas en readiness y ambos árboles del toque final.
+Objetivo visible en un borde ambiguo no se convierte en un tap (dirección
+solo con un borde probado); movimiento entre árboles consume settle.
+Contexto adicional de los dos literales compactos: tanto dirección del borde
+como control completo prueban pertenecer al único ancestro real de esa lista,
+intersección positiva action/label, horizontal dentro de lista y el label
+contenido en acción/lista/root. Literal visible sin acción/contexto exactos
+consume slot existente sin arrastre (árbol inicial y fresco), ambigüedad
+falla cerrado; nunca se trata como ausencia para un scroll ciego.
