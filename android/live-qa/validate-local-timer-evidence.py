@@ -127,6 +127,12 @@ elif mode in ('compact','compact-accessibility'):
                 assert all(viewport[0]<=r[0]<r[2]<=viewport[2] and viewport[1]<=r[1]<r[3]<=viewport[3] for r in [save,label,discard])
                 assert save[0]<=label[0]<label[2]<=save[2] and save[1]<=label[1]<label[3]<=save[3]<=discard[1]
         assert sum('terminalAddReverse' in p for p in a['localAccessibilityProofs'])<=1
+        fields=a['localWorkoutFieldProofs']
+        assert [f['field'] for f in fields]==['THIRD_LOAD','THIRD_REPS','THIRD_LOAD','THIRD_LOAD']
+        for field in fields:
+            assert field['mode'] in ('same-node','immediate-passive-child')
+            assert all(field[k] is True for k in ['physicalTap','sameFreshPreTap','sameFocusedPreTapParent','sameFreshFocusAndLabel','actualSetText','exactVisibleValue','exactDraftValue'])
+            assert field['parentRect']==field['labelRect'] and field['parentRect'][0]<field['parentRect'][2] and field['parentRect'][1]<field['parentRect'][3]
         buttons=a['buttonProofs']
         assert all(x['physicalTap'] is True for x in buttons)
         assert {0,1,2}<={x['set'] for x in buttons if x['kind']=='ROW' and x['viewportRequired'] and x['min48Required'] and x['sameFreshPathsAndGeometry']}

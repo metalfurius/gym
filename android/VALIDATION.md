@@ -1747,3 +1747,48 @@ booleanas. Ningún texto de nodo ni otra app, lectura adicional de
 tiempo, producto o resto de gates. Persiste receipt antes del catch
 general, relanza error original y limpia observador finally. Nueva
 ejecución exacta aún pendiente.
+
+
+### Foco real acreditado: literal del campo pasa al hijo pasivo
+
+Exact head `95e35e36840945c4e533fb5b1c2aaac0d97ce6e2` tree
+`0e31b6ddd50cf3b122d55daa2c913a82676f928c`, Android ordinario
+run52182759522 job161363866265 artifact18004583963: ZIP29.105.277,
+SHA256 `d923bd06a3f0a3429d48a5f3f3d7e80385498b796f91663491f3b3848f2aceb9`,
+CRC, 13 suites77/77 y mismo unsigned SHA dfa017b0c26e45e8a3bab39b65dc56483bc16d9cff4ed6fb3f2e89ce7e21a2b0.
+Local alternate run52182759479 job161363866395 artifact18006091140
+ZIP336.453 SHA256 `4de600c07e2ab2152cec4ce80679a96de0861d0fcf19da47b39fc81f6543e95a`,
+CRC, normal completo/teardown verde, compacta dos defaults12/pin326
+y343ms, cinco segundos distintos/pausa2202/expiración00/medido13/
+aviso3ms, quitar y añadir físicamente hasta DB3, cinco páginas reales,
+cero swipes. Falla la primera carga de tercera serie ANTES del
+SET_TEXT: 94 polls/5001ms, 0 errores diagnóstico. Pre tap [34,220,155,290]
+depth9 editable exact desc, sin foco. A73ms aún exact desc/sin foco.
+A125ms el MISMO path/rect/window depth9 es único editable visible/
+habilitado con foco, pero ya no lleva literal; exact desc aparece
+en hijo inmediato depth10 mismo rect pasivo (no editable/clickable/
+focused/acción click). Su ancestro depth9 es el MISMO focused editable.
+A260ms IME real y misma relación conservada hasta5001ms. No problema
+de foco del producto ni ventana ajena: es resolución del harness
+al cambiar árbol de accesibilidad tras foco.
+
+Solo los campos tipados auditados THIRD_LOAD/THIRD_REPS de la misma
+serie3 y solo modo local alterno: en ambas trees previas al tap exact
+literal único como desc en el mismo editable real (paths/rect/window),
+misma prueba física de viewport/48/owner existente; un solo tap. Tras
+foco, resolver solo ese mismo parent editable pre path/rect/window,
+visible/habilitado y único focused editable; literal directo único o
+único hijo inmediato pasivo de igual rect, sin competidores/nested
+actions, contexto lista/root, ausencia de overlay. Revalidar misma
+identidad label/parent en tree actual fresca; reacquirir nodo real
+por app/window/path y rect/foco/editable/acción SET_TEXT anunciada,
+direct desc o exact hijo inmediato real pasivo, guard actual scope+
+misma identidad/overlay antes del único original SET_TEXT. Verificar
+actual texto exacto en el mismo campo identificado con la espera5s
+original y preservar hideIME/DB exacta posterior. Prueba acotada
+por los cuatro inputs sintéticos (sin exportar valores), host exige
+tap físico/contexto/identidad/acción/valor visible y DB. No selector
+genérico, no fuzzy/otra acción ni otro foco, sin relajar geometría,
+tiempo, reloj, normal/físico/live o producto. Para Repeticiones se
+aplica únicamente si misma relación exacta se acredita; no afirmamos
+que se haya observado aún. Pendiente ejecución exacta.
