@@ -6,7 +6,15 @@ umask 077
 [[ ${FIRESTORE_EMULATOR_HOST:-} == 127.0.0.1:8189 && ${FIREBASE_AUTH_EMULATOR_HOST:-} == 127.0.0.1:9099 && ${GCLOUD_PROJECT:-} == demo-gym-sync ]]
 private="$RUNNER_TEMP/gym-local-timer-private"
 evidence="$GYM_LOCAL_TIMER_EVIDENCE"
+navigation_mode=${GYM_LOCAL_TIMER_NAVIGATION:-physical}
+[[ "$navigation_mode" == physical || "$navigation_mode" == accessibility-page ]]
 mkdir -p "$private" "$evidence"
+python3 - "$evidence/local-navigation-mode.json" "$navigation_mode" <<'PYNAV'
+import json,sys
+mode=sys.argv[2]
+assert mode in ('physical','accessibility-page')
+json.dump({'mode':mode,'alternateLocalOnly':mode=='accessibility-page'},open(sys.argv[1],'w'))
+PYNAV
 pkg=es.codeoverdose.gym.timerqa
 instrumentation="$pkg.test/androidx.test.runner.AndroidJUnitRunner"
 base=android/app/build/outputs/apk
@@ -112,7 +120,11 @@ pull_if_present() {
 }
 phase() {
     local method="$1" test_class="$2" raw="$private/$1.raw" status=0
-    adb shell am instrument -w -e gymLocalTimerQa demo-gym-sync-local-only -e class "es.codeoverdose.gym.$test_class#$method" "$instrumentation" > "$raw" 2>&1 || status=$?
+    local -a navigation_args=()
+    if [ "$method" = verifyTimerRealClock ] && [ "$navigation_mode" = accessibility-page ]; then
+        navigation_args=(-e gymLocalNavigationMode accessibility-page)
+    fi
+    adb shell am instrument -w -e gymLocalTimerQa demo-gym-sync-local-only "${navigation_args[@]}" -e class "es.codeoverdose.gym.$test_class#$method" "$instrumentation" > "$raw" 2>&1 || status=$?
     # Never copy raw instrument text or the credential file into evidence,
     # including when auth/signup/setup fails before a fixture is readable.
     python3 android/live-qa/pre-fixture-diagnostic.py "$raw" "$evidence/$method-status.json" "$method" "$status" 0 0 -1 -1 -1
@@ -192,7 +204,11 @@ adb shell settings put system font_scale 1.5
 adb shell am force-stop "$pkg"
 adb shell "if pidof $pkg >/dev/null; then exit 42; else code=\$?; test \"\$code\" -eq 1; fi"
 phase verifyTimerRealClock NativeRealTimerJourneyTest
-python3 android/live-qa/validate-local-timer-evidence.py compact "$evidence"
+if [ "$navigation_mode" = accessibility-page ]; then
+    python3 android/live-qa/validate-local-timer-evidence.py compact-accessibility "$evidence"
+else
+    python3 android/live-qa/validate-local-timer-evidence.py compact "$evidence"
+fi
 restore_display
 pull_file native-live-qa-timer-expected.json "$private/timer-expected.json"
 added_id=$(python3 - "$private/account.json" "$private/timer-expected.json" "$private/original.json" <<'PY'
@@ -232,4 +248,8 @@ import json,pathlib,sys
 root=pathlib.Path(sys.argv[1]);assert json.loads((root/'local-original-after.json').read_text())==json.loads((root/'local-original-read.json').read_text())
 PY
 [ "$normal_exit" -eq 0 ] || { echo 'Normal local diagnostic failed; compact evidence is separate.' >&2; exit 1; }
-printf '%s\n' 'Local-only real Android normal and compact timer diagnostics passed (not live-service or shipped upgrade acceptance).'
+if [ "$navigation_mode" = accessibility-page ]; then
+    printf '%s\n' 'Local-only normal physical + compact accessibility-page timer diagnostics passed (not physical compact, live-service or shipped upgrade acceptance).'
+else
+    printf '%s\n' 'Local-only real Android normal and compact timer diagnostics passed (not live-service or shipped upgrade acceptance).'
+fi

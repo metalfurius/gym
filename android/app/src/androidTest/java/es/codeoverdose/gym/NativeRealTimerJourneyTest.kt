@@ -61,13 +61,15 @@ class NativeRealTimerJourneyTest {
         val pinBounds:Rect,val rowBounds:Rect?,val listBounds:Rect)
     private class ActiveRootUnavailable(val present:Boolean,val appPackage:Boolean,val expectedWindowMatches:Boolean):
         IllegalStateException("Actual app accessibility window not active")
-    private enum class RevealReadiness { SCOPE_LOST, ACTIVITY_NOT_READY, ACTIVE_ROOT_NOT_READY, APP_WINDOW_NOT_READY, GEOMETRY_CHANGED, ROW_SETTLING, ROW_REACHED, ROW_EDGE_UNKNOWN, CONTROL_CONTEXT_NOT_READY, NO_SAFE_LANE, SWIPE_CANDIDATE }
+    private enum class RevealReadiness { SCOPE_LOST, ACTIVITY_NOT_READY, ACTIVE_ROOT_NOT_READY, APP_WINDOW_NOT_READY, GEOMETRY_CHANGED, ROW_SETTLING, ROW_REACHED, ROW_EDGE_UNKNOWN, CONTROL_CONTEXT_NOT_READY, NO_SAFE_LANE, SWIPE_CANDIDATE,
+        ACCESSIBILITY_CANDIDATE, ACCESSIBILITY_RESULT, ACCESSIBILITY_MOVED, ACCESSIBILITY_UNVERIFIED }
     private enum class RowEdge { INTERIOR, TOP, BOTTOM, UNKNOWN }
     private data class RevealContext(val sameOwner:Boolean,val sameCapture:Boolean,val session:Boolean,val lifecycle:Lifecycle.State,
-        val focused:Boolean,val decorReady:Boolean,val decorBounds:Rect,val gestureInsets:androidx.core.graphics.Insets?) {
+        val focused:Boolean,val decorReady:Boolean,val decorBounds:Rect,val gestureInsets:androidx.core.graphics.Insets?,
+        val sameGeneration:Boolean=true,val imeClear:Boolean=true) {
         val resumed get()=lifecycle==Lifecycle.State.RESUMED
-        val scoped get()=sameOwner && sameCapture && session
-        val ready get()=scoped && resumed && focused && decorReady
+        val scoped get()=sameOwner && sameCapture && session && sameGeneration
+        val ready get()=scoped && resumed && focused && decorReady && imeClear
     }
     private data class SwipeLane(val x:Int,val upper:Int,val lower:Int) {
         val path get()=Rect(x-1,upper,x+2,lower+1)
@@ -176,12 +178,42 @@ class NativeRealTimerJourneyTest {
             }))
     }
 
-    private fun Tree.listViewport():Rect {
+    private fun Tree.listNode():Node {
         // The actual scrollable vertical workout list; editable fields and
         // small horizontal controls cannot qualify as its viewport.
         val matches=nodes.filter{it.visible && it.scrollable && !it.editable && it.rect.width()>=rootBounds.width()*.6f && it.rect.height()>=48*density}
         check(matches.size==1){"Unique workout list viewport required"}
-        return matches.single().rect
+        return matches.single()
+    }
+    private fun Tree.listViewport():Rect=listNode().rect
+    private enum class PageScrollAction { FORWARD,BACKWARD,DOWN,UP }
+    private data class PageScrollResult(val action:PageScrollAction?,val accepted:Boolean)
+    /** A genuine platform accessibility page action, only on the exact
+     * already-resolved list. No semantic click, target positioning, test
+     * ScrollBy or indirect input. The caller rechecks the actual app tree
+     * and current scope before/after this one action. */
+    private fun performActualListPage(t:Tree,target:Node,forward:Boolean,finalGuard:()->Boolean):PageScrollResult {
+        val root=appRoot(false,t.windowId);val chain=mutableListOf(root)
+        try {
+            val rootRect=Rect();root.getBoundsInScreen(rootRect)
+            check(root.windowId==t.windowId && root.packageName?.toString()==app.packageName && rootRect==t.rootBounds)
+            for(index in target.path){
+                val child=checkNotNull(chain.last().getChild(index))
+                chain+=child
+                check(child.packageName?.toString()==app.packageName && child.windowId==t.windowId)
+            }
+            val node=chain.last();val rect=Rect();node.getBoundsInScreen(rect)
+            check(rect==target.rect && node.isVisibleToUser && node.isEnabled && node.isScrollable && !node.isEditable &&
+                node.packageName?.toString()==app.packageName && node.windowId==t.windowId)
+            val supported=node.actionList.map{it.id}
+            val candidates=if(forward)listOf(PageScrollAction.FORWARD to AccessibilityNodeInfo.AccessibilityAction.ACTION_SCROLL_FORWARD.id,
+                PageScrollAction.DOWN to AccessibilityNodeInfo.AccessibilityAction.ACTION_SCROLL_DOWN.id)
+            else listOf(PageScrollAction.BACKWARD to AccessibilityNodeInfo.AccessibilityAction.ACTION_SCROLL_BACKWARD.id,
+                PageScrollAction.UP to AccessibilityNodeInfo.AccessibilityAction.ACTION_SCROLL_UP.id)
+            val action=candidates.firstOrNull{it.second in supported}?:return PageScrollResult(null,false)
+            check(finalGuard()){"Actual local accessibility list scope or budget changed"}
+            return PageScrollResult(action.first,node.performAction(action.second))
+        }finally{chain.asReversed().forEach{it.recycle()}}
     }
     private enum class KnownButton(val literal:String) {
         REST_OPTIONS("Opciones de descanso"),CHANGE_DEFAULT("Cambiar predeterminado"),
@@ -453,6 +485,12 @@ class NativeRealTimerJourneyTest {
         fun confirmed()=app.repository.sessions(uid,false).associate{it.id to hash(encodeFields(it.fields))}
         fun draft()=checkNotNull(app.database.draft(uid))
         fun row(set:Int)=draft().getValue("exercises").jsonArray[0].jsonObject.getValue("sets").jsonArray[set].jsonObject
+        val navigationArgument=InstrumentationRegistry.getArguments().getString("gymLocalNavigationMode")
+        val accessibilityNavigation=navigationArgument!=null
+        if(accessibilityNavigation)check(navigationArgument=="accessibility-page" && !normalProbe &&
+            BuildConfig.LOCAL_TIMER_QA && app.packageName=="es.codeoverdose.gym.timerqa" &&
+            InstrumentationRegistry.getArguments().getString("gymLocalTimerQa")=="demo-gym-sync-local-only")
+        val accessibilityScope=if(accessibilityNavigation)app.auth.scope().also{check(it.uid==uid)} else null
         val preparedDraft=draft()
         val preparedSerialized=preparedDraft.toString()
         val preparedHash=prepared.getValue("draftHash").jsonPrimitive.content
@@ -487,7 +525,8 @@ class NativeRealTimerJourneyTest {
         fun owned(screen:String="session",focus:Boolean=true):Boolean=onMain { a,vm->
             a.lifecycle.currentState==Lifecycle.State.RESUMED && (!focus||a.hasWindowFocus()) &&
                 vm.editors.screen.value==screen && vm.state.account?.uid==uid && app.auth.account?.uid==uid &&
-                vm.state.draft?.get("captureId")==str(capture) && app.database.draft(uid)?.get("captureId")==str(capture)
+                vm.state.draft?.get("captureId")==str(capture) && app.database.draft(uid)?.get("captureId")==str(capture) &&
+                (accessibilityScope?.let{app.auth.isCurrent(it.uid,it.generation) && vm.state.ownerGeneration==it.generation}?:true)
         }
         fun checkTarget(t:Tree,n:Node,minSize:Boolean,listTarget:Boolean){
             check(contained(n.rect,t.rootBounds) && n.visible && n.enabled)
@@ -580,6 +619,10 @@ class NativeRealTimerJourneyTest {
         }
         var beforeFirstPinRow:Rect?=null
         var beforeFirstPinList:Rect?=null
+        var accessibilityActionCount=0
+        var physicalRevealCount=0
+        var navigationAtFirstTap:Int?=null
+        val accessibilityProofs=mutableListOf<JsonElement>()
         val anchorTraceSink=if(BuildConfig.LOCAL_TIMER_QA)checkNotNull(app as? RestAnchorTraceSink) else null
         var anchorTraceArmed=false
         fun click(predicate:(Node)->Boolean,screen:String="session",modal:Boolean=false,minSize:Boolean=true,listTarget:Boolean=false,guard:(()->Boolean)?=null,homeDiagnostic:Boolean=false,firstRowDuration:Long?=null){
@@ -724,6 +767,7 @@ class NativeRealTimerJourneyTest {
                 // Actual final target geometry directly before the one real
                 // user tap, not the earlier discovery/semantic estimate.
                 beforeFirstPinRow=Rect(n.rect);beforeFirstPinList=Rect(last.listViewport())
+                if(accessibilityNavigation){check(physicalRevealCount==0);navigationAtFirstTap=accessibilityActionCount}
                 // All exact owned fixture/window/target guards already passed.
                 // Only the isolated local app implements this passive observer.
                 anchorTraceSink?.let{it.beginRestAnchorTrace();anchorTraceArmed=true}
@@ -799,6 +843,7 @@ class NativeRealTimerJourneyTest {
             // deadline. A transient absent/foreign root or lost focus consumes
             // a slot without interaction; no alternate window or dismissal.
             val started=SystemClock.elapsedRealtime();val deadline=started+5000L
+            val accessibilityAtRevealStart=accessibilityActionCount
             var observed:Tree?=null
             val attempts=mutableListOf<JsonElement>()
             var swipes=0
@@ -815,7 +860,12 @@ class NativeRealTimerJourneyTest {
             val gapSelector=compactGapButton(predicate)
             var rowObserved:RowRevealObservation?=null
             var rowSince=0L
-            fun resetRow(){rowObserved=null;rowSince=0L}
+            var accessibilityNonRow:Triple<Int,List<Int>,Rect>?=null
+            var accessibilityNonRowSince=0L
+            fun resetRow(){
+                rowObserved=null;rowSince=0L
+                if(accessibilityNavigation){accessibilityNonRow=null;accessibilityNonRowSince=0L}
+            }
             fun observeRow(t:Tree,list:Rect):RowRevealObservation? {
                 val selector=rowSelector?:return null
                 val control=t.exactButtonControl(selector)?:return null
@@ -856,7 +906,10 @@ class NativeRealTimerJourneyTest {
                 return deficit.takeIf{it in 1..kotlin.math.ceil(16*density.toDouble()).toInt()}
             }
             fun noteRow(row:RowRevealObservation?):Long {
-                if(row==null){resetRow();return 0L}
+                if(row==null){
+                    if(rowSelector!=null)resetRow() else {rowObserved=null;rowSince=0L}
+                    return 0L
+                }
                 val now=SystemClock.elapsedRealtime()
                 if(rowObserved!=row){rowObserved=row;rowSince=now}
                 return now-rowSince
@@ -875,7 +928,9 @@ class NativeRealTimerJourneyTest {
                 RevealContext(vm.state.account?.uid==uid && app.auth.account?.uid==uid,
                     vm.state.draft?.get("captureId")==str(capture) && app.database.draft(uid)?.get("captureId")==str(capture),
                     vm.editors.screen.value=="session",a.lifecycle.currentState,a.hasWindowFocus(),attached,rect,
-                    ViewCompat.getRootWindowInsets(decor)?.getInsets(WindowInsetsCompat.Type.systemGestures()))
+                    ViewCompat.getRootWindowInsets(decor)?.getInsets(WindowInsetsCompat.Type.systemGestures()),
+                    accessibilityScope?.let{app.auth.isCurrent(it.uid,it.generation) && vm.state.ownerGeneration==it.generation}?:true,
+                    !accessibilityNavigation || ViewCompat.getRootWindowInsets(decor)?.isVisible(WindowInsetsCompat.Type.ime())==false)
             }
             fun receipt(slot:Int,kind:RevealReadiness,c:RevealContext,vararg extra:Pair<String,JsonElement>) {
                 val insets=c.gestureInsets
@@ -898,10 +953,12 @@ class NativeRealTimerJourneyTest {
             }
             fun reached(){
                 check(owned() && SystemClock.elapsedRealtime()<deadline)
-                if((interiorSwipes>0 || readinessSlots>0) && revealProofs.size<12){
-                    revealProofs+=obj("actualSwipes" to JsonPrimitive(swipes),"interiorSwipes" to JsonPrimitive(interiorSwipes),
+                if((interiorSwipes>0 || readinessSlots>0 || accessibilityNavigation && attempts.isNotEmpty()) && revealProofs.size<12){
+                    val proof=obj("actualSwipes" to JsonPrimitive(swipes),"interiorSwipes" to JsonPrimitive(interiorSwipes),
                         "readinessSlots" to JsonPrimitive(readinessSlots),"elapsedMs" to JsonPrimitive(SystemClock.elapsedRealtime()-started),
                         "expectedRow" to (expectedRow?.let{JsonPrimitive(it)}?:JsonNull),"attempts" to JsonArray(attempts))
+                    revealProofs+=if(accessibilityNavigation)proof.with("navigationVenue" to str("platform-accessibility-page"),
+                        "actualAccessibilityActions" to JsonPrimitive(accessibilityActionCount-accessibilityAtRevealStart)) else proof
                     // Keep safe receipts in the existing report; the next
                     // original record/failure persists them.
                     report=report.with("revealProofs" to JsonArray(revealProofs.toList()))
@@ -934,6 +991,7 @@ class NativeRealTimerJourneyTest {
                     val gapBefore=gapSelector?.let{t.exactButtonControl(it)}
                     val gapLiterals=gapSelector?.let{selector->t.nodes.count{it.visible && selector(it)}}?:0
                     if(gapSelector!=null && (gapBefore==null && gapLiterals>0 || gapBefore!=null && !gapButtonContext(t,gapBefore,list))){
+                        if(accessibilityNavigation)resetRow()
                         readinessSlots++;receipt(slot,RevealReadiness.CONTROL_CONTEXT_NOT_READY,c,
                             "gapVisibleLiteralCount" to JsonPrimitive(gapLiterals),"gapResolved" to JsonPrimitive(gapBefore!=null),
                             "gapContextValid" to JsonPrimitive(false))
@@ -962,6 +1020,189 @@ class NativeRealTimerJourneyTest {
                         }
                     }else if(found!=null && contained(found.rect,list) && found.rect.width()/density>=48f && found.rect.height()/density>=48f && gapButtonInterior(t,predicate,found)){
                         reached();return
+                    }
+                    if(accessibilityNavigation){
+                        // Separate, explicit local-only navigation diagnostic.
+                        // All actual workout controls still use physical taps.
+                        // No scroll action is allowed on ambiguous/unresolved
+                        // target, a covered list, or a foreign/stale window.
+                        val listNode=t.listNode()
+                        fun clearList(snap:Tree,window:Window,viewport:Rect)=
+                            snap.windows.none{it.id!=window.id && it.layer>window.layer && Rect.intersects(it.rect,viewport)} &&
+                                snap.nodes.none{it.visible && it.dismissable && Rect.intersects(it.rect,viewport)}
+                        fun exactLiteralUnresolved(snap:Tree,observedRow:RowRevealObservation?,action:Node?):Boolean=
+                            if(rowSelector!=null)observedRow==null && snap.nodes.any{it.visible && rowSelector(it)}
+                            else action==null && snap.nodes.any{it.visible && predicate(it)}
+                        fun validPartialNode(snap:Tree,node:Node?,viewport:Node):Boolean {
+                            if(node==null)return true
+                            val r=node.rect
+                            val requiredMargin=if(gapSelector!=null)rowMargin else 0
+                            val top=r.top<list.top+requiredMargin;val bottom=r.bottom>list.bottom-requiredMargin
+                            return contained(r,snap.rootBounds) && r.left>=list.left && r.right<=list.right &&
+                                Rect.intersects(r,list) && top!=bottom && node.path.size>viewport.path.size &&
+                                node.path.take(viewport.path.size)==viewport.path
+                        }
+                        if(!listNode.enabled || !clearList(t,own,list) || exactLiteralUnresolved(t,row,found) ||
+                            rowSelector==null && !validPartialNode(t,found,listNode)){
+                            resetRow();readinessSlots++;receipt(slot,RevealReadiness.CONTROL_CONTEXT_NOT_READY,c,
+                                "accessibilityNavigation" to JsonPrimitive(true),"actualListEnabled" to JsonPrimitive(listNode.enabled),
+                                "actualListClear" to JsonPrimitive(clearList(t,own,list)),
+                                "unresolvedLiteral" to JsonPrimitive(exactLiteralUnresolved(t,row,found)))
+                            accessibilityNonRow=null
+                            settle();return@repeat
+                        }
+                        if(rowSelector==null && found!=null){
+                            val marker=Triple(t.windowId,found.path,Rect(found.rect))
+                            val now=SystemClock.elapsedRealtime()
+                            if(accessibilityNonRow!=marker){accessibilityNonRow=marker;accessibilityNonRowSince=now}
+                            if(now-accessibilityNonRowSince<200L){
+                                readinessSlots++;receipt(slot,RevealReadiness.ROW_SETTLING,c,
+                                    "accessibilityNavigation" to JsonPrimitive(true),"targetBounds" to bounds(found.rect))
+                                settle();return@repeat
+                            }
+                        }else accessibilityNonRow=null
+                        val fresh=context()
+                        if(!fresh.scoped){receipt(slot,RevealReadiness.SCOPE_LOST,fresh);error("Workout scope changed before accessibility page")}
+                        if(!fresh.ready || fresh.decorBounds!=c.decorBounds || fresh.gestureInsets!=c.gestureInsets){
+                            resetRow();readinessSlots++;receipt(slot,RevealReadiness.GEOMETRY_CHANGED,fresh);settle();return@repeat
+                        }
+                        val next=try{tree()}catch(e:ActiveRootUnavailable){
+                            resetRow();readinessSlots++;receipt(slot,RevealReadiness.ACTIVE_ROOT_NOT_READY,fresh,
+                                "rootPresent" to JsonPrimitive(e.present),"rootIsApp" to JsonPrimitive(e.appPackage),"expectedWindowMatches" to JsonPrimitive(e.expectedWindowMatches))
+                            settle();return@repeat
+                        }
+                        observed=next
+                        val nextWindow=next.windows.singleOrNull{it.id==next.windowId}
+                        val nextList=next.listNode()
+                        if(nextWindow==null || !nextWindow.active || !nextWindow.focused || nextWindow.type!=AccessibilityWindowInfo.TYPE_APPLICATION ||
+                            next.windowId!=t.windowId || next.rootBounds!=t.rootBounds || nextList.path!=listNode.path ||
+                            nextList.rect!=list || !nextList.enabled || !clearList(next,nextWindow,list)){
+                            resetRow();readinessSlots++;receipt(slot,RevealReadiness.GEOMETRY_CHANGED,fresh);settle();return@repeat
+                        }
+                        val nextGap=gapSelector?.let{next.exactButtonControl(it)}
+                        val nextFound=if(gapSelector!=null)nextGap?.action else next.action(predicate)
+                        val nextRow=observeRow(next,list);val nextStable=noteRow(nextRow)
+                        if(exactLiteralUnresolved(next,nextRow,nextFound) ||
+                            gapSelector!=null && nextGap!=null && !gapButtonContext(next,nextGap,list)){
+                            resetRow();readinessSlots++;receipt(slot,RevealReadiness.CONTROL_CONTEXT_NOT_READY,fresh);settle();return@repeat
+                        }
+                        if(rowSelector!=null){
+                            if(nextRow?.edge==RowEdge.UNKNOWN)error("Actual fresh accessibility row edge unknown")
+                            if(nextRow!=row || nextRow!=null && (nextStable<200L || nextRow.edge==RowEdge.INTERIOR)){
+                                readinessSlots++;receipt(slot,RevealReadiness.ROW_SETTLING,fresh,"freshRow" to rowShape(nextRow,nextStable));settle();return@repeat
+                            }
+                        }else{
+                            if(nextFound!=null && contained(nextFound.rect,list) && nextFound.rect.width()/density>=48f &&
+                                nextFound.rect.height()/density>=48f && gapButtonInterior(next,predicate,nextFound)){reached();return}
+                            if(found?.path!=nextFound?.path || found?.rect!=nextFound?.rect ||
+                                !validPartialNode(next,nextFound,nextList) || gapBefore?.let{stableButton(t,it)}!=nextGap?.let{stableButton(next,it)}){
+                                resetRow();readinessSlots++;receipt(slot,RevealReadiness.GEOMETRY_CHANGED,fresh);settle();return@repeat
+                            }
+                        }
+                        val gapDirection=if(gapSelector!=null && nextGap!=null){
+                            check(gapButtonContext(next,nextGap,list))
+                            val top=nextGap.action.rect.top<list.top+rowMargin || nextGap.label.rect.top<list.top+rowMargin
+                            val bottom=nextGap.action.rect.bottom>list.bottom-rowMargin || nextGap.label.rect.bottom>list.bottom-rowMargin
+                            check(top!=bottom){"Exact compact accessibility control has no unique clipped edge"}
+                            bottom
+                        }else null
+                        val pageForward=when{
+                            nextRow?.edge==RowEdge.TOP->false
+                            nextRow?.edge==RowEdge.BOTTOM->true
+                            gapDirection!=null->gapDirection
+                            nextFound!=null && nextFound.rect.top<=list.top->false
+                            nextFound!=null && nextFound.rect.bottom>=list.bottom->true
+                            else->forward
+                        }
+                        val beforeRect=nextRow?.button?.actionRect?:nextFound?.rect
+                        receipt(slot,RevealReadiness.ACCESSIBILITY_CANDIDATE,fresh,
+                            "accessibilityNavigation" to JsonPrimitive(true),"forward" to JsonPrimitive(pageForward),
+                            "actualListBounds" to bounds(list),"actualListDepth" to JsonPrimitive(nextList.path.size),
+                            "sameFreshListAndRoot" to JsonPrimitive(true),"actualListClear" to JsonPrimitive(true),
+                            "sameOwnerGeneration" to JsonPrimitive(fresh.sameGeneration),"imeClear" to JsonPrimitive(fresh.imeClear),
+                            "targetBounds" to (beforeRect?.let(::bounds)?:JsonNull))
+                        // Real page dispatch, not an input into Compose state.
+                        // Reserve time for the same ordinary 300ms settle;
+                        // every subsequent observation still shares the 5s cap.
+                        val pageStarted=SystemClock.elapsedRealtime()
+                        val result=performActualListPage(next,nextList,pageForward){
+                            val current=context()
+                            current.ready && current.decorBounds==fresh.decorBounds && current.gestureInsets==fresh.gestureInsets &&
+                                deadline-SystemClock.elapsedRealtime()>=1300L
+                        }
+                        val pageEnded=SystemClock.elapsedRealtime()
+                        if(result.action!=null)accessibilityActionCount++
+                        attempts[attempts.lastIndex]=attempts.last().jsonObject.with(
+                            "supportedAction" to (result.action?.name?.let(::str)?:JsonNull),"actionAccepted" to JsonPrimitive(result.accepted),
+                            "actualActionMs" to JsonPrimitive(pageEnded-pageStarted))
+                        report=report.with("localAccessibilityActionCount" to JsonPrimitive(accessibilityActionCount),
+                            "localPhysicalRevealCount" to JsonPrimitive(physicalRevealCount))
+                        check(result.action!=null && result.accepted){"Actual directional accessibility page action unavailable or refused"}
+                        settle()
+                        val afterContext=context()
+                        attempts[attempts.lastIndex]=attempts.last().jsonObject.with(
+                            "postResumed" to JsonPrimitive(afterContext.resumed),"postFocused" to JsonPrimitive(afterContext.focused),
+                            "postSameOwnerGeneration" to JsonPrimitive(afterContext.sameGeneration),"postSameCapture" to JsonPrimitive(afterContext.sameCapture),
+                            "postImeClear" to JsonPrimitive(afterContext.imeClear))
+                        check(afterContext.ready && afterContext.decorBounds==fresh.decorBounds && afterContext.gestureInsets==fresh.gestureInsets &&
+                            SystemClock.elapsedRealtime()<deadline){"Accessibility page left the owned focused app or exhausted budget"}
+                        val after=try{tree()}catch(e:ActiveRootUnavailable){
+                            attempts[attempts.lastIndex]=attempts.last().jsonObject.with("postRootPresent" to JsonPrimitive(e.present),
+                                "postRootIsApp" to JsonPrimitive(e.appPackage),"postExpectedWindowMatches" to JsonPrimitive(e.expectedWindowMatches))
+                            throw e
+                        };observed=after
+                        val afterWindow=after.windows.singleOrNull{it.id==after.windowId};val afterList=after.listNode()
+                        check(afterWindow!=null && afterWindow.active && afterWindow.focused && afterWindow.type==AccessibilityWindowInfo.TYPE_APPLICATION &&
+                            after.windowId==next.windowId && after.rootBounds==next.rootBounds && afterList.path==nextList.path &&
+                            afterList.rect==list && afterList.enabled && clearList(after,afterWindow,list)){"Accessibility page changed the owned list window"}
+                        val afterRow=observeRow(after,list)
+                        check(afterRow?.edge!=RowEdge.UNKNOWN){"Actual post-page row edge unknown"}
+                        val afterGap=gapSelector?.let{after.exactButtonControl(it)}
+                        val afterFound=if(gapSelector!=null)afterGap?.action else after.action(predicate)
+                        check(!exactLiteralUnresolved(after,afterRow,afterFound) &&
+                            (gapSelector==null || afterGap==null || gapButtonContext(after,afterGap,list))){"Actual post-page target unresolved"}
+                        val afterRect=afterRow?.button?.actionRect?:afterFound?.rect
+                        val passedVisibleTarget=beforeRect!=null && afterRect==null
+                        fun advanced(a:Rect,b:Rect):Boolean=if(pageForward)b.top<=a.top && b.bottom<=a.bottom && (b.top<a.top || b.bottom<a.bottom)
+                            else b.top>=a.top && b.bottom>=a.bottom && (b.top>a.top || b.bottom>a.bottom)
+                        val crossedOppositeEdge=nextRow?.edge==RowEdge.BOTTOM && afterRow?.edge==RowEdge.TOP ||
+                            nextRow?.edge==RowEdge.TOP && afterRow?.edge==RowEdge.BOTTOM ||
+                            rowSelector==null && beforeRect!=null && afterRect!=null &&
+                            (pageForward && beforeRect.bottom>list.bottom && afterRect.top<list.top ||
+                                !pageForward && beforeRect.top<list.top && afterRect.bottom>list.bottom)
+                        val targetProgress=!crossedOppositeEdge && (beforeRect==null && afterRect!=null ||
+                            beforeRect!=null && afterRect!=null && advanced(beforeRect,afterRect))
+                        // If both exact target observations are absent, prove
+                        // real movement with known exact UI markers in the
+                        // same list. Comparisons stay in memory, never raw
+                        // labels; only a bounded numeric count is reported.
+                        val markers=(0..2).map(::rowControl)+KnownButton.entries.map{ExactButton(named=it)}
+                        fun marker(snap:Tree,selector:ExactButton,node:Node):Node?=snap.nodes.filter{n->
+                            n.visible && n.enabled && n.path.size>node.path.size && n.path.take(node.path.size)==node.path && selector(n)
+                        }.singleOrNull()
+                        val movedMarkers=markers.count{selector->
+                            val old=marker(next,selector,nextList);val new=marker(after,selector,afterList)
+                            old!=null && new!=null && advanced(old.rect,new.rect)
+                        }
+                        val movement=targetProgress || beforeRect==null && afterRect==null && movedMarkers>0
+                        val proof=obj("action" to str(checkNotNull(result.action).name),"forward" to JsonPrimitive(pageForward),
+                            "sameAppWindowList" to JsonPrimitive(true),"sameOwnerGeneration" to JsonPrimitive(afterContext.sameGeneration),
+                            "sameCapture" to JsonPrimitive(afterContext.sameCapture),"imeClear" to JsonPrimitive(afterContext.imeClear),
+                            "actionAccepted" to JsonPrimitive(result.accepted),"actualActionMs" to JsonPrimitive(pageEnded-pageStarted),
+                            "listBounds" to bounds(list),"targetBefore" to (beforeRect?.let(::bounds)?:JsonNull),
+                            "targetAfter" to (afterRect?.let(::bounds)?:JsonNull),"targetProgress" to JsonPrimitive(targetProgress),
+                            "movedKnownMarkers" to JsonPrimitive(movedMarkers),"crossedOppositeEdge" to JsonPrimitive(crossedOppositeEdge),
+                            "passedVisibleTarget" to JsonPrimitive(passedVisibleTarget),"actualMovement" to JsonPrimitive(movement))
+                        check(accessibilityProofs.size<84){"Local accessibility evidence exceeds bound"}
+                        accessibilityProofs+=proof
+                        report=report.with("localAccessibilityProofs" to JsonArray(accessibilityProofs.toList()))
+                        attempts[attempts.lastIndex]=attempts.last().jsonObject.with("actualPageMovement" to proof)
+                        check(movement && !crossedOppositeEdge && !passedVisibleTarget && SystemClock.elapsedRealtime()<deadline){"Accessibility page did not prove timely real list/target progression"}
+                        accessibilityNonRow=null
+                        // Same existing slots: note the new actual geometry,
+                        // never tap until the full exact 4dp/48 target settles.
+                        noteRow(afterRow)
+                        return@repeat
                     }
                     val inset=c.gestureInsets
                     val margin=kotlin.math.ceil(24*density.toDouble()).toInt()
@@ -1202,7 +1443,9 @@ class NativeRealTimerJourneyTest {
                         "remainingBeforeGestureMs" to JsonPrimitive(deadline-SystemClock.elapsedRealtime()))
                     check(owned() && deadline-SystemClock.elapsedRealtime()>=measuredReserveMs+300L){"Workout not ready within shared reveal deadline"}
                     val dragStarted=SystemClock.elapsedRealtime()
+                    check(!accessibilityNavigation){"No physical reveal fallback in local accessibility diagnostic"}
                     check(device.swipe(lane.x,from,lane.x,to,steps)){"Actual list drag failed"}
+                    physicalRevealCount++
                     val dragEnded=SystemClock.elapsedRealtime()
                     lastSwipeEndElapsed=dragEnded
                     attempts[attempts.lastIndex]=attempts.last().jsonObject.with("actualGestureMs" to JsonPrimitive(dragEnded-dragStarted))
@@ -1498,6 +1741,8 @@ class NativeRealTimerJourneyTest {
             }
             record("real-window-prepared","ordinaryRecomposerVenue" to JsonPrimitive(true),"samePreparedCapture" to JsonPrimitive(true),
                 "sessionEntryViewport" to (if(normalProbe)JsonNull else checkNotNull(entryReceipt)))
+            if(accessibilityNavigation)record("real-window-prepared","localNavigationVenue" to str("platform-accessibility-page"),
+                "localAccessibilityActionCount" to JsonPrimitive(0),"localPhysicalRevealCount" to JsonPrimitive(0))
             val one:RestState
             var anchorFailure:Throwable?=null
             try {
@@ -1540,7 +1785,7 @@ class NativeRealTimerJourneyTest {
                         checkTarget(t,n,minSize=true,listTarget=true)
                         checkRowInterior(t,n,rowControl(0))
                     }
-                    same && sameList && full && shiftMatches && (normalProbe || minimalCorrection>0) && readTimer(t,0).rowRemaining!=null
+                    same && sameList && full && shiftMatches && (normalProbe || accessibilityNavigation || minimalCorrection>0) && readTimer(t,0).rowRemaining!=null
                 }.getOrDefault(false)}}catch(e:Throwable){
                     runCatching{
                         if(anchorTraceSink==null)record("start-anchor-failed","anchorAfterStart" to (anchorEvidence?:JsonNull))
@@ -1548,6 +1793,14 @@ class NativeRealTimerJourneyTest {
                     };throw e
                 }
                 record("start-anchor-verified","anchorAfterStart" to checkNotNull(anchorEvidence),"noPostStartTestSwipe" to JsonPrimitive(true))
+                if(accessibilityNavigation){
+                    check(navigationAtFirstTap==accessibilityActionCount && physicalRevealCount==0)
+                    val positive=checkNotNull(anchorEvidence).getValue("minimalCorrectionPx").jsonPrimitive.int>0
+                    record("start-anchor-verified","localAnchorEvidenceKind" to str(if(positive)"positive-correction" else "interior-already-visible"),
+                        "noPostStartTestNavigation" to JsonPrimitive(true),
+                        "navigationAtFirstTap" to JsonPrimitive(checkNotNull(navigationAtFirstTap)),
+                        "navigationAfterAnchor" to JsonPrimitive(accessibilityActionCount))
+                }
             }catch(e:Throwable){anchorFailure=e;throw e}
             finally{
                 if(anchorTraceArmed){
@@ -1602,6 +1855,11 @@ class NativeRealTimerJourneyTest {
                 if(distinct.size<5)SystemClock.sleep(250)
             }
             screenshot("running");record("ticking-verified","sampledSeconds" to JsonArray(samples),"distinctVisibleSeconds" to JsonPrimitive(distinct.size),"noScrollToBanner" to JsonPrimitive(true))
+            if(accessibilityNavigation){
+                check(navigationAtFirstTap==accessibilityActionCount && physicalRevealCount==0)
+                record("ticking-verified","noTestNavigationFirstStartThroughSamples" to JsonPrimitive(true),
+                    "navigationAfterInitialSamples" to JsonPrimitive(accessibilityActionCount))
+            }
             if(normalProbe){
                 menu("Cancelar descanso")
                 waitReal{app.timer.state()==null && onMain{_,vm->vm.state.rest==null}}

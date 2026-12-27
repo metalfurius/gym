@@ -78,7 +78,7 @@ elif mode=='normal':
         assert 'running' in a['committedRealFrames'] and (root/'native-live-qa-timer-normal-probe-running.png').stat().st_size>0
     else:
         assert a['stage']=='normal-probe-failed-clean' and a['normalProbePassed'] is False
-elif mode=='compact':
+elif mode in ('compact','compact-accessibility'):
     import json,pathlib,sys
     root=pathlib.Path(sys.argv[1]);a=json.loads((root/'native-live-qa-timer-multi.json').read_text())
     assert a['stage']=='verified' and a['screenWidthDp']==320 and a['fontScale']==1.5
@@ -89,7 +89,27 @@ elif mode=='compact':
     assert a['distinctVisibleSeconds']>=5 and len(set(x['visibleRemaining'] for x in a['sampledSeconds']))>=5
     assert a['noPostStartTestSwipe'] is True
     anchor=a['anchorAfterStart'];assert all(anchor[k] is True for k in ['sameOwnedGeneration','sameListGeometry','actualFullRow','minimalShiftMatches','withoutTestSwipe'])
-    assert anchor['minimalCorrectionPx']>0 and 0<=anchor['elapsedMs']<=5000 and abs(anchor['observedCorrectionPx']-anchor['minimalCorrectionPx'])<=2
+    if mode=='compact':
+        assert anchor['minimalCorrectionPx']>0 and 0<=anchor['elapsedMs']<=5000 and abs(anchor['observedCorrectionPx']-anchor['minimalCorrectionPx'])<=2
+        assert 'localNavigationVenue' not in a
+    else:
+        assert json.loads((root/'local-navigation-mode.json').read_text())=={'mode':'accessibility-page','alternateLocalOnly':True}
+        assert a['localNavigationVenue']=='platform-accessibility-page' and a['localPhysicalRevealCount']==0
+        assert a['noPostStartTestNavigation'] is True and a['noTestNavigationFirstStartThroughSamples'] is True
+        assert 0<=a['navigationAtFirstTap']==a['navigationAfterAnchor']==a['navigationAfterInitialSamples']<=a['localAccessibilityActionCount']
+        assert 0<a['localAccessibilityActionCount']<=84 and len(a['localAccessibilityProofs'])==a['localAccessibilityActionCount']
+        for proof in a['localAccessibilityProofs']:
+            assert proof['action'] in ('FORWARD','BACKWARD','UP','DOWN')
+            assert (proof['action'] in ('FORWARD','DOWN'))==proof['forward']
+            assert all(proof[k] is True for k in ['sameAppWindowList','sameOwnerGeneration','sameCapture','imeClear','actionAccepted','actualMovement'])
+            assert proof['crossedOppositeEdge'] is False and proof['passedVisibleTarget'] is False and (proof['targetProgress'] or proof['movedKnownMarkers']>0)
+            assert 0<=proof['actualActionMs']<=5000
+        buttons=a['buttonProofs']
+        assert all(x['physicalTap'] is True for x in buttons)
+        assert {0,1,2}<={x['set'] for x in buttons if x['kind']=='ROW' and x['viewportRequired'] and x['min48Required'] and x['sameFreshPathsAndGeometry']}
+        assert any(x['kind']=='SAVE_WORKOUT' and x['viewportRequired'] and x['min48Required'] for x in buttons)
+        assert anchor['minimalCorrectionPx']>=0 and 0<=anchor['elapsedMs']<=5000 and abs(anchor['observedCorrectionPx']-anchor['minimalCorrectionPx'])<=2
+        assert a['localAnchorEvidenceKind']==('positive-correction' if anchor['minimalCorrectionPx']>0 else 'interior-already-visible')
     verify_actual_anchor_trace(a,anchor)
     assert [x['set'] for x in a['directStartPins']]==[1,2,3]
     assert [x['duration'] for x in a['directStartPins']]==[12,12,10]

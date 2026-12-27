@@ -1552,3 +1552,61 @@ cerrado si no hay carril válido/presupuesto/contexto. No desplazamiento
 por selector difuso, recuperación artificial, swipe de prueba o toque
 parcial; primera fila/normal/otros bordes/carriles y producto intactos.
 No nuevas cuentas persistentes, no gate relajar ni publicación APK.
+
+### Venue local alternativa, explícitamente navegación de accesibilidad
+
+Exact head `594508c433dcece105b406c1baeaeee91dae3bdd`, tree
+`3673a030f935f15ff8b14e9416ec0255c421e81d`. Ordinario run52173054873
+job161332453098 artifact18000768740 ZIP29.105.148 SHA256
+`d4e10a4128c30e94dc949f86e22d840b0a774b41217d835ab1589993fd954d51`,
+CRC OK, 13 suites77/77 únicas 0fail/error/skip y diez workflows verdes.
+APK unsigned11.853.483 SHA256
+`dfa017b0c26e45e8a3bab39b65dc56483bc16d9cff4ed6fb3f2e89ce7e21a2b0`
+CRC; **mismos bytes** que APK unsigned del diagnóstico local d69bcb
+artifact18000337858 con los dos anchor reales positivos259/106px.
+Local run52173054846 job161332453562 artifact18001137814 ZIP187.044
+SHA256 `359c61a2afdcda1b71632e6cd0125786e21f6c6db87cd1f5b3e22b340f5539e1`,
+CRC; cuatro APK/isolation/demo Auth/fixture/layout/teardown OK.
+Normal otra vez completo, anchor259/23/0, receipt11ms no posttap swipe,
+pin530ms/159 tras rawVM, 16 muestras reales12→8, Cancel/restauración
+exactos. Compacto NO llegó primer toque: x160 y440→200 649ms, row
+label603–616 parent603–640 recortado, viejo corrector x160 y557→437
+913ms y después Activity CREATED/no app/foco slots3–6, mismo capture.
+No alcanzó la nueva rama de déficit pequeño de serie2/3. Se preserva este
+rojo y los resultados positivos previos; no se demuestra causalidad de
+gestos del SO. Basta de cambiar carriles físicos por ensayo/error.
+
+Diagnóstico local adicional explícito: workflow automático PR135
+`accessibility-page` elegido antes del proceso compacto, etiqueta de
+artefacto/mode receipt/host propios; el dispatch local físico previo
+permanece `physical`, normal sigue físico y **workflow live íntegro
+físico/anchor positivo sin modificaciones**. Solo opt-in .timerqa demo
+con scope owner/gen/capture exacto. Para preparar la visibilidad de
+controles se permite una acción estándar de navegación de accesibilidad
+en el único LazyColumn real visible/enabled/scrollable/noeditable
+del mismo app. [API oficial de acciones de accesibilidad](https://developer.android.com/reference/android/view/accessibility/AccessibilityNodeInfo.AccessibilityAction).
+Dos árboles actuales exactos verifican root/window/list path/rect,
+overlay/IME/foco/RESUMED y scope, objetivo ausente o mismo borde
+real estable, sin acción si está completo, ambiguo o cambió.
+Reobtiene del root real el nodo exacto por su path, verifica paquete/
+window/bounds/acción soportada FORWARD/BACKWARD o UP/DOWN, y un único
+performAction de página, sin argumentos fraccionales, sin CLICK,
+SHOW_ON_SCREEN, TO_POSITION ni estado/selector directo de Compose.
+Recicla los nodos. Mismo slot real, reserva, 5s/max7/300ms y
+estabilidad≥200ms, 4dp/48 donde se exigían. Después verifica otra
+vez ventana/lista/scope/target y movimiento real por progreso del
+control exacto o geometría de marcadores conocidos en la misma lista;
+bool accepted solo no basta; pérdida de target, borde opuesto,
+no movimiento, error/deadline => rojo, nunca fallback a gesto físico.
+Todos los taps del workout/field/menu/save siguen físicos, sin cambiar
+entrada de valores ni pruebas/cronómetro/default/offline/lock/guardado/
+lectura y limpieza. Report alternativo enum, conteos y geometría segura,
+cero swipes de navegación física y **cero navegación de cualquier tipo
+del primer START hasta terminar sus muestras** (movimiento del propio
+anchor se sigue probando). Si esta nueva preparación deja primera fila
+ya interior, puede demostrar ALREADY_VISIBLE sin movimiento por
+geometría/trace real, etiquetado explícito NO prueba anchor positivo
+compacto físico; si necesita corrección, misma prueba positiva real.
+Positivo previo con mismos bytes permanece. Ninguna sustitución del
+gate live, del físico ni de aceptación del dispositivo, sin nueva
+cuenta real ni cambio de producto. Diagnóstico pendiente de ejecución.
