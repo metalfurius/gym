@@ -1,0 +1,220 @@
+# Evidencia y límites del piloto Android
+
+Fecha de preparación: 2026-12-26. Base de la rama:
+`3b1bb8d882748854ac4b1f68f05800e2db8d2c70`.
+El objetivo 8 permanece **en curso**. Los resultados de la rama y los artefactos
+de CI deben asociarse al commit revisado; esta hoja no acredita una publicación.
+
+## Incidencia real de 0.1 y corrección 0.1.1
+
+El propietario informó un rechazo de servidor inmediatamente después del login
+en un Pixel 10a con Android 17. Se reprodujo con una cuenta de pruebas nueva:
+login correcto, GET de política global 200, GET de política propia inexistente
+404 y consulta de rutinas 200, frente a `BeginTransaction` 403
+`PERMISSION_DENIED`. Los Commit `verify` de una lectura existente y de una
+ausencia devolvieron 200 con el mismo tipo de token Firebase de cliente.
+
+La corrección usa transacciones optimistas completas como el SDK web. Verifica
+todo el conjunto leído, no solo los documentos escritos; en particular conserva
+el cerrojo de `session_revision` al congelar resultados semanales. Los reintentos
+CAS son acotados y no convierten un rechazo de permisos en éxito.
+
+El recorrido manual con código Kotlin real y editor JS real ha completado
+**17/17 fases contra Firebase real**, con credenciales privadas y datos
+sintéticos. La preparación anterior de la corrección completó **46 pruebas
+en 7 suites**, sin fallos, errores ni omisiones, además de lint y
+assembleRelease. Ese resultado no sustituye los del head final actual.
+
+La ejecución instalada [51991931139](https://github.com/metalfurius/gym/actions/runs/51991931139),
+del commit `a54282547a64ec7d1fc592360f8b05c3bf27b592`, ha comprobado el alta
+real, el 403 de la 0.1, el borrador y la cola offline, la actualización a código
+2 con autenticación/datos conservados y la sincronización inicial corregida.
+El proceso permaneció ausente durante 108.893 ms antes del aviso: la alarma
+llegó **91 ms después del objetivo**, sin red, con pantalla apagada y Doze
+forzado. Se usaron APK release y una misma clave efímera, separada de la firma
+personal. Esta ejecución se detuvo después al localizar el botón de descanso
+por su texto exacto; no acredita el segundo aviso ni el recorrido web.
+
+El selector se ha corregido sin cambiar el código de la app. El recorrido
+completo y sus informes redactados se registran en las
+[ejecuciones manuales de Browser Gates](https://github.com/metalfurius/gym/actions/workflows/browser-gates.yml?query=event%3Aworkflow_dispatch+branch%3Acodex%2Fandroid-native-app).
+Cada artefacto identifica el commit, los APK y el dispositivo de su ejecución.
+El resultado de Actions y sus artefactos son la evidencia de cada fase; un
+paso fallido no acredita los posteriores. La segunda alarma se mide con
+instrumentación activa y no se presenta como otra entrega desde proceso frío.
+
+El emulador es API 36: estos resultados no acreditan el Pixel 10a con Android
+17 indicado por el propietario. Permanecen abiertas las mediciones físicas y
+los casos de permisos, reinicio y demás condiciones del protocolo. Las dos
+revisiones independientes deben referirse al mismo head final del PR.
+
+## APK personal de la corrección
+
+APK `0.1.1-pilot`, versionCode 2, minSdk 26 y targetSdk 35. Tamaño: 11.807.158 bytes.
+SHA-256: `72d19b99fb365c2f92ad974ece3f1eee603d6d80f90e1fb76507a9b588aa947d`.
+Firma v2/v3 y alineado de 16 KiB verificados. Mantiene el certificado de 0.1:
+`8c92ae3e5eccea1326bffac2fde54bc9b1772e2faf955ca8bcc40fe1cd52bdee`.
+La actualización debe instalarse sobre 0.1 sin desinstalar ni borrar datos.
+La clave y la contraseña permanecen fuera de Git.
+
+## Evidencia histórica de 0.1
+
+Los resultados siguientes corresponden a la preparación inicial de 0.1;
+no sustituyen los de la corrección ni la aceptación física pendiente.
+
+| Comprobación | Evidencia disponible / estado |
+| --- | --- |
+| Web: app, offline, no-skips, lint | Ejecuciones locales pasadas sobre la base web conservada; repetir lint si cambia tooling JS |
+| Web: cobertura completa | 122 suites, 1.765 tests; sentencias 86,02 %, gate ≥70 % pasado |
+| Web: contrato de release | Verificado v2.8.10 y dos builds deterministas; no se cambian assets cacheados |
+| Android: suite completa | 45 pruebas, 0 fallos, 0 errores y 0 omitidas en 7 suites; ejecución local completa pasada |
+| Android↔editor web con reglas Firestore reales locales | 11 casos pasados: cola/replay, edición, conflictos, metadatos, backup, borrado y aislamiento; no equivale a Firebase real |
+| UI y recreación | 4 recorridos Compose/ActivityScenario pasados: edición de rutina, corrección, avisos repetidos y guardar durante recreación sin duplicar; simulación Robolectric API 28 |
+| Android lint y APK | lintDebug y lintVitalRelease pasados; assembleRelease pasado; APK personal firmado y alineado a 16 KiB verificado |
+| UI instalada y actualización con datos intactos | Pendiente de dispositivo; emulador sin KVM tuvo limitación de recursos durante arranque |
+| Pixel 10a y alarmas repetidas offline/bloqueo/Doze | Pendiente de acceso al dispositivo, versión Android y mediciones |
+| Cuenta real Android↔PC/PWA | Pendiente; no se han usado datos ni credenciales de producción en las pruebas locales |
+| Dos jueces independientes sobre el mismo head final | Requeridos en la propuesta #130, referidos al SHA exacto; la supervisión iterativa no los sustituye |
+
+La suite local cruzada utiliza el cliente REST Kotlin, SQLite, el editor JS
+existente y las reglas del repositorio sin relajarlas. Comprueba guardado y
+reapertura de cola, edición en ambos sentidos, cambios concurrentes,
+dependencias, tombstone de borrado, metadatos semanales desconocidos, backup y
+rechazo de otro propietario. Los datos y tokens son sintéticos y el destino
+está limitado a un proyecto `demo-` en loopback.
+
+El piloto de alarmas mide varios descansos manuales consecutivos de 60–180 s.
+Con permiso se usa una alarma visible `setAlarmClock`; sin él la entrega es
+inexacta y se advierte al usuario. Registrar desfase objetivo/entrega real,
+permisos, DND, ahorro, Doze, conectividad, pantalla y resultado por repetición.
+Umbral de aceptación con permisos: ≤5 s. No se infiere este resultado de
+Robolectric ni de una sola notificación en un emulador.
+
+Pruebas físicas adicionales: revocar permiso, pausar/reanudar, sustituir,
+cancelar, pulsar el aviso más de una vez, eliminar proceso, reiniciar, cambiar
+reloj y actualizar el APK con la misma clave, conservando borrador y outbox.
+Force-stop y No molestar mantienen las restricciones de Android.
+
+## Artefacto personal preparado
+
+APK `0.1.0-pilot`, versionCode 1, minSdk 26 y targetSdk 35. Tamaño: 11.807.158 bytes.
+SHA-256: `862e32756f23779f7ec1e78fec3f024f51081d43287236760590873cbc63aa2b`.
+Firma v2/v3 verificada, certificado RSA 3072; huella SHA-256 del certificado:
+`8c92ae3e5eccea1326bffac2fde54bc9b1772e2faf955ca8bcc40fe1cd52bdee`.
+Clave y contraseña se conservan fuera de Git; no se adjuntan al repositorio.
+La preparación y firma de este artefacto no acreditan instalación, publicación
+ni aceptación física. El código de aplicación coincide con `2a464e5`; los
+cambios posteriores de preparación afectan a pruebas, documentación y firma.
+
+## Recuperación del recorrido instalado
+
+La ejecución del head `c19ff9b45bf65752f1e77db5dc2bf04ae64ebc3a`,
+[51995105000](https://github.com/metalfurius/gym/actions/runs/51995105000),
+volvió a comprobar la actualización conservando borrador/cola y una alarma
+offline desde proceso ausente durante 109.432 ms, con 79 ms de retraso.
+El recorrido se detuvo después: el árbol de interfaz todavía mostraba Inicio
+al buscar el ejercicio inmediatamente después de pulsar «Continuar
+entrenamiento». Esta evidencia no acredita el segundo aviso ni las fases web.
+La prueba ahora exige el destino real visible y la misma captura conservada
+antes de buscar el control; no modifica la navegación ni los datos desde el test.
+Los resultados finales se deben verificar sobre el nuevo head, sin reutilizar
+una aprobación anterior ni presentar este ajuste como un resultado pasado.
+
+La ejecución de diagnóstico del head `26dfc216368acfba8c0572a437b4ae1da58b7597`,
+[52019207105](https://github.com/metalfurius/gym/actions/runs/52019207105),
+comprobó de nuevo la alarma fría offline (59 ms; 109.197 ms con proceso ausente),
+pero no estableció en 15 s la condición compuesta de navegación/captura/campo
+visible. No permite identificar cuál de sus predicados falló ni afirmar que
+Inicio fuese todavía la pantalla actual. La nueva instrumentación separa
+destino y captura de la visibilidad del campo tras desplazamiento normal,
+registra el motivo preciso y exige que la única pulsación real no esté cubierta
+por un snackbar. No aumenta tiempos ni omite la comprobación del valor 70.
+Una regresión local sintética adicional cubre reanudar la captura guardada
+desde Inicio tras recarga y recreación. Sus resultados quedan pendientes de
+la nueva ejecución; no se presenta como causa del fallo una hipótesis sin
+evidencia de la interfaz real.
+
+El diagnóstico del head `88f954044930b56f53e9bc66e089a5f95a2d54c4`,
+[52021006621](https://github.com/metalfurius/gym/actions/runs/52021006621),
+ya identifica la obstrucción real: Inicio conservaba la cuenta y captura
+correctas, con Activity reanudada y foco de ventana, pero el snackbar offline
+cubría el centro del botón «Continuar entrenamiento». La prueba se detuvo
+antes de pulsar, tras comprobar las coordenadas, sin atribuirlo a pérdida
+del borrador ni a un fallo de navegación. La alarma fría pasó otra vez
+(95 ms; 105.575 ms con proceso ausente).
+
+La ejecución del head `fc58c44f2e5cd0f31511cbde73e31f1ba40a2e9d`,
+[52022727983](https://github.com/metalfurius/gym/actions/runs/52022727983),
+comprobó la alarma fría offline (88 ms; 108.937 ms con proceso ausente). Un
+único gesto normal descubrió el botón, pero sus coordenadas aún variaron
+antes del toque: la prueba volvió a detenerse sin pulsar. La captura, cuenta,
+foco y Activity se conservaron. Esa evidencia no acredita navegación ni las
+fases posteriores, ni distingue por sí sola inercia de scroll de una recarga
+de la disposición mientras cambia el estado de sincronización.
+
+La corrección de usabilidad coloca la acción principal de Inicio justo
+después de la fecha, seguida del aviso de sincronización, antes de las
+métricas secundarias. Conserva textos, callback, estado offline y todas las
+funciones. Su altura mínima de 56 dp permite crecer con texto grande sin
+recortarlo. No es un cambio de temática ni modifica datos o servicios.
+
+El recorrido instalado exige ahora el botón inicialmente visible, sin
+scroll para descubrirlo. Mantiene los límites originales de 5 s para foco,
+visibilidad y estabilidad geométrica, un único toque físico libre de
+obstrucciones, 15 s para el destino/captura y la comprobación del valor 70,
+el segundo aviso y el recorrido web. La nueva regresión local sintética usa
+320 dp y fuente al 150 %, comprueba el aviso offline realmente visible,
+texto sin recorte y toque real a la misma captura sin descartar el aviso.
+Las nuevas pruebas y artefactos siguen pendientes del head final; no se
+presenta la ejecución fallida como una aprobación ni como aceptación física.
+
+La suite del head `055301fa0c3896fcfa91ebfbf5b321df11d32355`,
+[52024669155](https://github.com/metalfurius/gym/actions/runs/52024669155),
+completó las 47 regresiones anteriores, pero falló en la nueva comprobación
+de texto sin desbordamiento a 320 dp y fuente al 150 %. La anchura real,
+fuente, visibilidad del aviso y punto de toque libre sí se verificaron. No
+se omite el requisito: el diagnóstico registra tamaño, restricciones,
+párrafo y líneas del texto fusionado y no fusionado para distinguir una
+limitación de medidas de un recorte real antes de modificar el diseño.
+
+El recorrido instalado de ese mismo head,
+[52024731610](https://github.com/metalfurius/gym/actions/runs/52024731610),
+comprobó el botón inicialmente visible sin scroll, un toque físico y la
+misma captura con valor 70. La alarma fría llegó a los 99 ms después del
+objetivo tras 106.973 ms con proceso ausente. También superó la comprobación
+de la segunda alarma offline con instrumentación activa, pero no conservó
+su desfase exacto en el artefacto porque el informe final era posterior.
+Falló al intentar forzar `ActivityScenario.moveToState(RESUMED)` desde Inicio
+del sistema tras apagar/encender pantalla. No se acreditan guardado ni web.
+
+La prueba usa ahora la entrada registrada MAIN/LAUNCHER de la app, sin extras
+de captura ni flags que borren la tarea, y comprueba paquete en primer plano,
+Activity reanudada/con foco, sesión/cuenta/captura y valor 70 antes de guardar.
+No equivale a una pulsación física del icono ni del aviso; sí ejerce la entrada
+normal y sus callbacks reales en lugar de fijar el estado del ciclo de vida.
+Se conservan los límites de alarmas y las fases de sincronización/web. Los
+informes parciales solo contienen geometría, fases, tiempos y booleanos
+sintéticos y sobreviven a un fallo posterior; no sustituyen el éxito completo.
+
+El diagnóstico del head `a3a395d6a98e6c87a2069d4d10d481a82fc672a6`
+([52026460070](https://github.com/metalfurius/gym/actions/runs/52026460070),
+segundo intento tras un 429 de dependencias) midió el texto de 23 caracteres
+como una línea de 23 px, caja 24×36 y párrafo 200×36. Solo falló el eje
+horizontal; no había límite de altura. Coincide exactamente con el código
+oficial Robolectric 4.14.1: su modo gráfico LEGACY predeterminado sustituye
+la medida de texto por el número de caracteres. El test de accesibilidad,
+únicamente ese método, usa ahora GraphicsMode.NATIVE y conserva todas las
+comprobaciones de 320 dp, 150 %, aviso real, texto sin desbordamiento y toque.
+Se registran también medidas correctas al pasar; no se reduce tipografía ni
+se modifica la app para acomodar una medida simulada. La nueva prueba y el
+recorrido instalado completo deben aprobar antes de cualquier entrega.
+
+Una fase instalada separada verifica además el texto real del emulador API 36
+con viewport de 320×640 dp y fuente al 150 %. Exige aviso offline visible,
+control inicial estable, completo y libre de obstrucciones, texto sin
+recorte y un toque físico a la misma captura/valor 70; guarda métricas y dos
+capturas de pantalla sintéticas. Se restauran y verifican los overrides
+originales de tamaño, densidad y fuente, incluso ante fallo, antes del
+recorrido principal y de medir su segunda alarma. Un fallo al restaurar
+impide continuar. No se cambia reloj, producto, identidad ni cuenta personal.
+Esta nueva evidencia sigue pendiente del head final.

@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "id": "2026-12-26-android-workout-first",
+  "date": "2026-12-26",
+  "impact": "update",
+  "summary": "Prioriza la acción nativa de entrenamiento antes de avisos y métricas; conserva feedback offline y añade regresión de toque con texto grande.",
+  "documents": ["README.md"],
+  "evidence": ["android/VALIDATION.md", "android/app/src/main/java/es/codeoverdose/gym/ui/GymApp.kt", "android/app/src/test/java/es/codeoverdose/gym/EditorRecreationTest.kt"]
+}

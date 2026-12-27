@@ -1,0 +1,22 @@
+// Explicit, manual production QA tier. Not part of normal tests or CI.
+def configPath = gradle.startParameter.projectProperties['gym.liveQaConfig']
+def outputPath = gradle.startParameter.projectProperties['gym.liveQaOutput']
+if (!configPath || !outputPath || gradle.startParameter.projectProperties['gym.liveQaConsent'] != 'isolated-gymm-178fb') {
+    throw new GradleException('Live QA requires an isolated account config, new external output directory and explicit consent.')
+}
+gradle.afterProject { p ->
+    if (p.path == ':app') {
+        def config = new File(configPath).canonicalFile
+        def output = new File(outputPath).canonicalFile
+        def repo = p.rootProject.projectDir.parentFile.canonicalFile
+        if (!config.isFile() || config.toPath().startsWith(repo.toPath()) || output.toPath().startsWith(repo.toPath())) {
+            throw new GradleException('Live QA credentials and output must be outside Git.')
+        }
+        p.android.sourceSets.getByName('test').java.srcDir(new File(p.rootProject.projectDir, 'live-qa/src'))
+        p.tasks.withType(Test).configureEach {
+            systemProperty('gym.liveQaConfig', config.path)
+            systemProperty('gym.liveQaOutput', output.path)
+            filter { includeTestsMatching('es.codeoverdose.gym.live.LiveFirebaseTest') }
+        }
+    }
+}

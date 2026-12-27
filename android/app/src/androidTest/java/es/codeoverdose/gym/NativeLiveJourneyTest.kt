@@ -1,0 +1,412 @@
+package es.codeoverdose.gym
+
+import android.app.NotificationManager
+import android.content.Context
+import android.os.SystemClock
+import android.net.ConnectivityManager
+import android.net.NetworkCapabilities
+import android.provider.Settings
+import androidx.compose.ui.test.*
+import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.getOrNull
+import androidx.compose.ui.text.AnnotatedString
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.ViewModelProvider
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
+import androidx.test.uiautomator.UiDevice
+import es.codeoverdose.gym.data.*
+import kotlinx.coroutines.runBlocking
+import kotlinx.serialization.json.*
+import org.junit.*
+import org.junit.runner.RunWith
+import java.io.File
+import java.time.Instant
+import java.time.temporal.ChronoUnit
+import java.util.UUID
+
+/** Explicit manual tier on installed release APKs. Creates only synthetic QA
+ * accounts; ordinary CI never dispatches this production-service journey. */
+@RunWith(AndroidJUnit4::class)
+class NativeLiveJourneyTest {
+    @get:Rule val compose=createAndroidComposeRule<MainActivity>()
+    private val instrumentation get()=InstrumentationRegistry.getInstrumentation()
+    private val app get()=instrumentation.targetContext.applicationContext as GymApplication
+    private val device get()=UiDevice.getInstance(instrumentation)
+    private val fixtureFile get()=File(app.filesDir,"native-live-qa-fixture.json")
+    private fun model()=ViewModelProvider(compose.activity)[GymViewModel::class.java]
+    private fun fixture()=json.parseToJsonElement(fixtureFile.readText()).jsonObject
+    private fun shell(command:String):String=android.os.ParcelFileDescriptor.AutoCloseInputStream(instrumentation.uiAutomation.executeShellCommand(command)).bufferedReader().use{it.readText()}
+    private fun waitFor(timeout:Long=45000,condition:()->Boolean){val end=SystemClock.elapsedRealtime()+timeout;while(!condition()){check(SystemClock.elapsedRealtime()<end){"Native live QA timed out"};SystemClock.sleep(250)}}
+    private fun tap(text:String){compose.onNodeWithText(text).performClick()}
+    private fun scrollTo(text:String){compose.onNode(hasScrollToIndexAction()).performScrollToNode(hasText(text))}
+    private fun offline(value:Boolean){
+        shell("cmd connectivity airplane-mode ${if(value)"enable" else "disable"}");shell("svc wifi ${if(value)"disable" else "enable"}")
+        val manager=app.getSystemService(ConnectivityManager::class.java)
+        waitFor(30000){
+            val airplane=Settings.Global.getInt(app.contentResolver,Settings.Global.AIRPLANE_MODE_ON,0)
+            if(value)airplane==1 && manager.activeNetwork==null
+            else airplane==0 && manager.getNetworkCapabilities(manager.activeNetwork)?.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED)==true
+        }
+        if(value)check(shell("cmd wifi status").contains("disabled",ignoreCase=true))
+    }
+    @Before fun consentAndLanguage(){
+        check(InstrumentationRegistry.getArguments().getString("gymLiveQa")=="isolated-gymm-178fb")
+        check(BuildConfig.FIREBASE_PROJECT=="gymm-178fb")
+        compose.runOnIdle{model().language("es")}
+    }
+    @Test fun prepareBaseline() {
+        check(androidx.core.content.pm.PackageInfoCompat.getLongVersionCode(app.packageManager.getPackageInfo(app.packageName,0))==1L)
+        check(app.auth.account==null)
+        val email="gym-android-pilot-${UUID.randomUUID().toString().replace("-","")}@example.invalid"
+        val password=UUID.randomUUID().toString()+UUID.randomUUID().toString()
+        // The host can redact assertion output even if typing/login fails.
+        fixtureFile.writeText(obj("email" to str(email),"password" to str(password),"createdAt" to str(Instant.now().toString())).toString())
+        compose.onNodeWithText("Crear cuenta").performScrollTo().performClick()
+        compose.onNodeWithText("Crear una cuenta").assertExists()
+        compose.onNode(hasSetTextAction() and hasText("Correo electrónico")).performScrollTo().performTextInput(email)
+        compose.onNode(hasSetTextAction() and hasText("Contraseña")).performScrollTo().performTextInput(password)
+        compose.activityRule.scenario.onActivity { activity ->
+            activity.getSystemService(android.view.inputmethod.InputMethodManager::class.java)
+                .hideSoftInputFromWindow(activity.window.decorView.windowToken,0)
+        }
+        compose.onNodeWithText("Crear cuenta").performScrollTo().performClick()
+        waitFor{app.auth.account!=null || (!model().state.busy && model().state.message!=null)}
+        check(app.auth.account!=null){"Synthetic signup failed: ${model().state.message}"}
+        compose.waitUntil(45000){compose.onAllNodesWithText("Rutinas").fetchSemanticsNodes().isNotEmpty()}
+        val uid=app.auth.account!!.uid
+        // Reproduce the shipped 0.1 failure in the actual installed binary.
+        val failure=runCatching{runBlocking{app.repository.refresh(app.auth.scope())}}.exceptionOrNull()
+        check(failure is ApiFailure && failure.status==403)
+        compose.mainClock.advanceTimeBy(6000);compose.waitForIdle()
+        offline(true)
+        tap("Rutinas");compose.onNodeWithContentDescription("Crear rutina").performClick()
+        compose.onNode(hasSetTextAction() and hasText("Nombre de la rutina")).performTextInput("APK device QA")
+        compose.onNode(hasSetTextAction() and hasText("Nombre del ejercicio")).performTextInput("APK strength QA")
+        compose.onNode(hasSetTextAction() and hasText("Series")).performTextReplacement("1")
+        scrollTo("Guardar rutina");tap("Guardar rutina")
+        compose.waitUntil(30000){compose.onAllNodesWithText("Tus rutinas").fetchSemanticsNodes().isNotEmpty()}
+        compose.mainClock.advanceTimeBy(6000);compose.waitForIdle();SystemClock.sleep(4500)
+        val routine=app.database.pending(uid).single{it.kind=="routine.save"}.entity
+        scrollTo("Entrenar");tap("Entrenar")
+        compose.waitUntil(30000){compose.onAllNodesWithText("Peso corporal, kg (opcional)").fetchSemanticsNodes().isNotEmpty()}
+        compose.onNode(hasSetTextAction() and hasText("Peso corporal, kg (opcional)")).performTextReplacement("70")
+        val blank=hasSetTextAction() and SemanticsMatcher.expectValue(SemanticsProperties.EditableText,AnnotatedString(""))
+        compose.onAllNodes(blank)[0].performTextReplacement("12,5")
+        compose.onAllNodes(blank)[0].performTextReplacement("8")
+        compose.onNode(hasText("00:00") and hasClickAction()).performScrollTo().performClick()
+        compose.onNode(hasSetTextAction() and hasText("Duración, segundos")).performTextReplacement("120")
+        tap("Iniciar descanso")
+        val rest=app.timer.state()!!;check(rest.scheduled)
+        fixtureFile.writeText(obj("email" to str(email),"password" to str(password),"uid" to str(uid),"createdAt" to str(Instant.now().toString()),
+            "routine" to str(routine),"capture" to str(rest.capture),"dueEpoch" to JsonPrimitive(rest.startEpoch+120000)).toString())
+        device.pressHome();device.sleep()
+    }
+    @Test fun verifyCompactHomeEntry() {
+        check(androidx.core.content.pm.PackageInfoCompat.getLongVersionCode(app.packageManager.getPackageInfo(app.packageName,0))==2L)
+        val f=fixture();val uid=f.getValue("uid").jsonPrimitive.content;val capture=f.getValue("capture").jsonPrimitive.content
+        check(app.auth.account?.uid==uid && f.getValue("email").jsonPrimitive.content.startsWith("gym-android-pilot-"))
+        offline(true)
+        check(compose.activity.resources.configuration.screenWidthDp==320)
+        check(kotlin.math.abs(compose.density.fontScale-1.5f)<.001f)
+        val rootWidth=compose.onRoot().fetchSemanticsNode().boundsInRoot.width/compose.density.density
+        check(kotlin.math.abs(rootWidth-320f)<.5f)
+        val dismiss=SemanticsMatcher.keyIsDefined(SemanticsActions.Dismiss)
+        compose.waitUntil(5000){compose.onAllNodes(dismiss).fetchSemanticsNodes().isNotEmpty()}
+        compose.onNodeWithText("Sin conexión. Tus cambios se conservan en este dispositivo.").assertIsDisplayed()
+        compose.onNodeWithText("Hoy").assertIsSelected()
+        val resume=compose.onNodeWithText("Continuar entrenamiento")
+        var previous:androidx.compose.ui.geometry.Rect?=null
+        var compactPreflightFailure:Throwable?=null
+        try { compose.waitUntil(5000) {
+            runCatching {
+                resume.assertIsDisplayed().assertIsEnabled()
+                val bounds=resume.fetchSemanticsNode().boundsInRoot
+                val list=compose.onNode(hasScrollToIndexAction()).fetchSemanticsNode()
+                val viewport=list.boundsInRoot
+                check(list.config.getOrNull(SemanticsProperties.VerticalScrollAxisRange)?.value?.invoke()==0f) { "Compact Home list has scrolled" }
+                check(bounds.width>0 && bounds.height>0 && bounds.left>=viewport.left && bounds.right<=viewport.right &&
+                    bounds.top>=viewport.top && bounds.bottom<=viewport.bottom) { "Compact action is not fully in its viewport" }
+                val overlays=compose.onAllNodes(dismiss).fetchSemanticsNodes().map { it.boundsInRoot }
+                check(overlays.isNotEmpty() && overlays.none { it.width>0 && it.height>0 && it.contains(bounds.center) }) { "Compact action hit point is not exposed under an active notice" }
+                compose.runOnIdle {
+                    check(compose.activity.lifecycle.currentState==Lifecycle.State.RESUMED && compose.activity.hasWindowFocus()) { "Compact Activity is not resumed/focused" }
+                    check(model().editors.screen.value=="home" && model().state.draft?.get("captureId")==str(capture)) { "Compact Home capture mismatch" }
+                }
+                val stable=bounds==previous;previous=bounds;stable
+            }.onFailure { compactPreflightFailure=it }.getOrDefault(false)
+        } } catch(failure:Throwable) {
+            throw AssertionError("Compact Home preflight failed; last=${compactPreflightFailure?.message}\n${compose.onRoot().printToString()}",failure)
+        }
+        val buttonBounds=resume.fetchSemanticsNode().boundsInRoot
+        val overlayBounds=compose.onAllNodes(dismiss).fetchSemanticsNodes().map { it.boundsInRoot }
+        check(buttonBounds==previous && overlayBounds.isNotEmpty() && overlayBounds.none { it.contains(buttonBounds.center) })
+        check(device.takeScreenshot(File(app.filesDir,"native-live-qa-compact-home.png")))
+        val layouts=mutableListOf<androidx.compose.ui.text.TextLayoutResult>()
+        resume.performSemanticsAction(SemanticsActions.GetTextLayoutResult) { it(layouts) }
+        check(layouts.isNotEmpty())
+        val metrics=JsonArray(layouts.map { result -> obj("text" to str(result.layoutInput.text.text),
+            "width" to JsonPrimitive(result.size.width),"height" to JsonPrimitive(result.size.height),
+            "paragraphWidth" to JsonPrimitive(result.multiParagraph.width),"paragraphHeight" to JsonPrimitive(result.multiParagraph.height),
+            "lineCount" to JsonPrimitive(result.lineCount),"widthOverflow" to JsonPrimitive(result.didOverflowWidth),
+            "heightOverflow" to JsonPrimitive(result.didOverflowHeight),"fontScale" to JsonPrimitive(result.layoutInput.density.fontScale)) })
+        val compactFile=File(app.filesDir,"native-live-qa-compact.json")
+        var compact=obj("stage" to str("compact-layout-observed"),"screenWidthDp" to JsonPrimitive(rootWidth),
+            "fontScale" to JsonPrimitive(compose.density.fontScale),"buttonBounds" to str(buttonBounds.toString()),
+            "overlayBounds" to JsonArray(overlayBounds.map { str(it.toString()) }),"homeScrolled" to JsonPrimitive(false),"textMetrics" to metrics)
+        compactFile.writeText(compact.toString())
+        check(layouts.none { it.hasVisualOverflow }) { "Real compact action text overflow: $metrics" }
+        compose.onNodeWithText("Sin conexión. Tus cambios se conservan en este dispositivo.").assertIsDisplayed()
+        check(resume.fetchSemanticsNode().boundsInRoot==buttonBounds)
+        val finalList=compose.onNode(hasScrollToIndexAction()).fetchSemanticsNode()
+        val finalOverlays=compose.onAllNodes(dismiss).fetchSemanticsNodes().map { it.boundsInRoot }
+        check(finalList.config.getOrNull(SemanticsProperties.VerticalScrollAxisRange)?.value?.invoke()==0f)
+        check(finalOverlays.isNotEmpty() && finalOverlays.none { it.width>0 && it.height>0 && it.contains(buttonBounds.center) })
+        compose.runOnIdle {
+            check(compose.activity.lifecycle.currentState==Lifecycle.State.RESUMED && compose.activity.hasWindowFocus())
+            check(model().editors.screen.value=="home" && model().state.account?.uid==uid && model().state.draft?.get("captureId")==str(capture))
+        }
+        check(resume.fetchSemanticsNode().boundsInRoot==buttonBounds)
+        resume.performTouchInput { click(center) }
+        var compactDestinationFailure:Throwable?=null
+        try { compose.waitUntil(15000) {
+            runCatching {
+                compose.runOnIdle {
+                    check(compose.activity.lifecycle.currentState==Lifecycle.State.RESUMED && compose.activity.hasWindowFocus())
+                    check(model().editors.screen.value=="session" && model().state.account?.uid==uid &&
+                        model().state.draft?.get("captureId")==str(capture))
+                }
+                compose.onNodeWithText("Entrenamiento").assertIsDisplayed();true
+            }.onFailure { compactDestinationFailure=it }.getOrDefault(false)
+        } } catch(failure:Throwable) {
+            throw AssertionError("Compact Resume destination failed; last=${compactDestinationFailure?.message}\n${compose.onRoot().printToString()}",failure)
+        }
+        compose.onNode(hasScrollToIndexAction()).performScrollToNode(hasText("Peso corporal, kg (opcional)"))
+        compose.onNode(hasSetTextAction() and hasText("Peso corporal, kg (opcional)"))
+            .performScrollTo().assertIsDisplayed()
+            .assert(SemanticsMatcher.expectValue(SemanticsProperties.EditableText,AnnotatedString("70")))
+        check(app.database.draft(uid)?.get("captureId")==str(capture))
+        check(device.takeScreenshot(File(app.filesDir,"native-live-qa-compact-workout.png")))
+        compact=compact.with("stage" to str("compact-touch-verified"),"singlePhysicalResumeTap" to JsonPrimitive(true),
+            "preservedCaptureAndBodyweightVerified" to JsonPrimitive(true),"textFits" to JsonPrimitive(true))
+        compactFile.writeText(compact.toString())
+    }
+    @Test fun verifyUpgradeAndSync() {
+        check(androidx.core.content.pm.PackageInfoCompat.getLongVersionCode(app.packageManager.getPackageInfo(app.packageName,0))==2L)
+        val f=fixture();val uid=f.getValue("uid").jsonPrimitive.content
+        check(f.getValue("email").jsonPrimitive.content.startsWith("gym-android-pilot-"));check(app.auth.account?.uid==uid)
+        val capture=f.getValue("capture").jsonPrimitive.content
+        val draft=app.database.draft(uid)!!;check(draft["captureId"]==str(capture))
+        val set=draft.getValue("exercises").jsonArray[0].jsonObject.getValue("sets").jsonArray[0].jsonObject
+        check(set["weight"]==str("12,5") && set["reps"]==str("8"))
+        check(app.database.pending(uid).any{it.kind=="routine.save"})
+        // The host observes the cold notification before starting this second
+        // instrumentation process (which may clear notifications on startup).
+        val observed=json.parseToJsonElement(File("/data/local/tmp/gym-cold-alarm-observed.json").readText()).jsonObject
+        val late=observed.getValue("postTime").jsonPrimitive.long-f.getValue("dueEpoch").jsonPrimitive.long
+        check(late in 0..5000){"Cold offline alarm exceeded the five-second target"}
+        check(app.timer.state()!!.notified)
+        offline(false)
+        compose.waitUntil(45000){compose.onAllNodesWithContentDescription("Sincronizar").fetchSemanticsNodes().isNotEmpty()}
+        compose.onNodeWithContentDescription("Sincronizar").performClick()
+        waitFor{app.database.pending(uid).isEmpty()}
+        compose.waitUntil(30000){compose.onAllNodesWithText("Continuar entrenamiento").fetchSemanticsNodes().isNotEmpty()}
+        val resume=compose.onNodeWithText("Continuar entrenamiento")
+        // The workout-first Home action must be usable without scrolling.
+        val dismissOverlay=SemanticsMatcher.keyIsDefined(SemanticsActions.Dismiss)
+        fun hitEvidence():JsonObject {
+            val bounds=resume.fetchSemanticsNode().boundsInRoot
+            val overlays=compose.onAllNodes(dismissOverlay).fetchSemanticsNodes().map { it.boundsInRoot }
+            var resumed=false;var focused=false
+            compose.runOnIdle {
+                resumed=compose.activity.lifecycle.currentState==Lifecycle.State.RESUMED
+                focused=compose.activity.hasWindowFocus()
+            }
+            return obj("buttonBounds" to str(bounds.toString()),
+                "dismissOverlayBounds" to JsonArray(overlays.map { str(it.toString()) }),
+                "buttonCenterCovered" to JsonPrimitive(overlays.any { it.width>0 && it.height>0 && it.contains(bounds.center) }),
+                "activityResumed" to JsonPrimitive(resumed),"windowFocused" to JsonPrimitive(focused))
+        }
+        val initialHitEvidence=hitEvidence()
+        fun navigationFailure(stage:String,failure:Throwable):AssertionError {
+            var state="unavailable"
+            runCatching {
+                compose.runOnIdle {
+                    val vm=model()
+                    state="screen=${vm.editors.screen.value}, ownerMatches=${vm.editors.owner==uid}, " +
+                        "accountMatches=${vm.state.account?.uid==uid}, captureMatches=${vm.state.draft?.get("captureId")==str(capture)}, " +
+                        "draftPresent=${vm.state.draft!=null}, lifecycle=${compose.activity.lifecycle.currentState}, " +
+                        "windowFocused=${compose.activity.hasWindowFocus()}"
+                }
+            }.onFailure { state="Activity diagnostic unavailable: ${it.javaClass.simpleName}" }
+            val tree=runCatching { compose.onRoot().printToString() }
+                .getOrElse { "Root diagnostic unavailable: ${it.javaClass.simpleName}" }
+            val currentHit=runCatching { hitEvidence().toString() }
+                .getOrElse { "Hit diagnostic unavailable: ${it.javaClass.simpleName}" }
+            return AssertionError("$stage; $state; initialHit=$initialHitEvidence; currentHit=$currentHit\n$tree",failure)
+        }
+        var priorResumeBounds:androidx.compose.ui.geometry.Rect?=null
+        var preflightFailure:Throwable?=null
+        try {
+            compose.waitUntil(5000) {
+                runCatching {
+                    resume.assertIsDisplayed().assertIsEnabled()
+                    val bounds=resume.fetchSemanticsNode().boundsInRoot
+                    val viewport=compose.onNode(hasScrollToIndexAction()).fetchSemanticsNode().boundsInRoot
+                    check(bounds.width>0 && bounds.height>0 && bounds.left>=viewport.left && bounds.right<=viewport.right &&
+                        bounds.top>=viewport.top && bounds.bottom<=viewport.bottom) { "Resume is not fully in its viewport" }
+                    val hit=hitEvidence()
+                    check(hit.getValue("activityResumed").jsonPrimitive.boolean) { "Activity is not resumed" }
+                    check(hit.getValue("windowFocused").jsonPrimitive.boolean) { "Activity window is not focused" }
+                    check(!hit.getValue("buttonCenterCovered").jsonPrimitive.boolean) { "A dismissible overlay covers the actual Resume hit point" }
+                    val settled=bounds==priorResumeBounds
+                    priorResumeBounds=bounds
+                    settled
+                }.onFailure { preflightFailure=it }.getOrDefault(false)
+            }
+        } catch(failure:Throwable) {
+            throw navigationFailure("Resume preflight failed; last=${preflightFailure?.message}",failure)
+        }
+        val acceptedHitEvidence=hitEvidence()
+        if(!acceptedHitEvidence.getValue("activityResumed").jsonPrimitive.boolean ||
+            !acceptedHitEvidence.getValue("windowFocused").jsonPrimitive.boolean ||
+            acceptedHitEvidence.getValue("buttonCenterCovered").jsonPrimitive.boolean ||
+            resume.fetchSemanticsNode().boundsInRoot!=priorResumeBounds) {
+            throw navigationFailure("Resume hit point changed before the single touch: $acceptedHitEvidence",
+                IllegalStateException("Resume hit point is no longer usable"))
+        }
+        // One ordinary physical tap, only after its real hit point is usable.
+        // Never set navigation or change the preserved workout from this test.
+        resume.performTouchInput { click(center) }
+        var destinationFailure:Throwable?=null
+        var navigationStage="destination"
+        try {
+            compose.waitUntil(15000) {
+                runCatching {
+                    compose.runOnIdle {
+                        check(compose.activity.lifecycle.currentState==Lifecycle.State.RESUMED) { "Activity is not resumed after Resume" }
+                        check(model().editors.screen.value=="session") { "Destination is not session" }
+                        check(model().state.draft?.get("captureId")==str(capture)) { "Destination does not contain the preserved capture" }
+                    }
+                    compose.onNodeWithText("Entrenamiento").assertIsDisplayed()
+                    true
+                }.onFailure { destinationFailure=it }.getOrDefault(false)
+            }
+            destinationFailure=null
+            navigationStage="preserved bodyweight layout/value"
+            // This field follows the rest banner and may be below the fold.
+            // Scroll normally, then verify its actual preserved editable value.
+            compose.onNode(hasScrollToIndexAction()).performScrollToNode(hasText("Peso corporal, kg (opcional)"))
+            compose.onNode(hasSetTextAction() and hasText("Peso corporal, kg (opcional)"))
+                .performScrollTo().assertIsDisplayed()
+                .assert(SemanticsMatcher.expectValue(SemanticsProperties.EditableText,AnnotatedString("70")))
+        } catch(failure:Throwable) {
+            throw navigationFailure("Resume $navigationStage failed; last=${destinationFailure?.message}; acceptedHit=$acceptedHitEvidence",failure)
+        }
+        val progressFile=File(app.filesDir,"native-live-qa-progress.json")
+        var phaseProgress=obj("stage" to str("resume-verified"),"candidateVersion" to JsonPrimitive(2),
+            "coldOfflineAlarmLateMs" to JsonPrimitive(late),"singlePhysicalResumeTap" to JsonPrimitive(true),
+            "resumeHomeScrolled" to JsonPrimitive(false),"resumeDestinationAndPreservedBodyweightVerified" to JsonPrimitive(true),
+            "resumeInitialHit" to initialHitEvidence,"resumeAcceptedHit" to acceptedHitEvidence)
+        progressFile.writeText(phaseProgress.toString())
+        // Lazy scrolling searches descendants before their semantics are merged.
+        // Find the exercise text first, then its single merged rest control.
+        val restButton=hasClickAction() and SemanticsMatcher("clickable rest duration") { node ->
+            node.config.getOrNull(SemanticsProperties.Text)?.any { Regex("\\d+:\\d{2}").matches(it.text) }==true
+        }
+        try {
+            compose.onNode(hasScrollToIndexAction()).performScrollToNode(hasText("APK strength QA",substring=true))
+            compose.onNode(restButton).performScrollTo().performClick()
+        } catch(failure:AssertionError) {
+            throw AssertionError("Rest control unavailable after scrolling to its exercise:\n${compose.onRoot().printToString()}",failure)
+        }
+        compose.onNode(hasSetTextAction() and hasText("Duración, segundos")).performTextReplacement("60")
+        tap("Iniciar descanso")
+        val next=app.timer.state()!!;val due=next.startEpoch+60000
+        offline(true);device.pressHome();device.sleep()
+        waitFor(75000){app.getSystemService(NotificationManager::class.java).activeNotifications.any{it.id==42 && it.postTime>=due}}
+        val second=app.getSystemService(NotificationManager::class.java).activeNotifications.single{it.id==42}
+        check(second.postTime-due in 0..5000){"Repeated offline alarm exceeded the five-second target"}
+        phaseProgress=phaseProgress.with("stage" to str("repeated-alarm-verified"),
+            "repeatedOfflineAlarmLateMs" to JsonPrimitive(second.postTime-due),"secondAlarmProcess" to str("warm-instrumented"))
+        progressFile.writeText(phaseProgress.toString())
+        device.wakeUp();shell("wm dismiss-keyguard")
+        // Waking the display leaves Launcher foreground after pressHome. Use
+        // the app's registered launcher entry, not a synthetic lifecycle setter.
+        // No capture extras or task-clearing flags are injected.
+        val launcherResult=shell("am start -W -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -n es.codeoverdose.gym/.MainActivity")
+        try {
+            check(launcherResult.contains("Status: ok") && !launcherResult.contains("Error",ignoreCase=true)) { "Launcher entry failed: $launcherResult" }
+            waitFor(15000){device.currentPackageName==app.packageName}
+            compose.waitUntil(15000) {
+                runCatching {
+                    compose.runOnIdle {
+                        check(compose.activity.lifecycle.currentState==Lifecycle.State.RESUMED && compose.activity.hasWindowFocus())
+                        val acceptedIntent=compose.activity.intent
+                        check(acceptedIntent.action==android.content.Intent.ACTION_MAIN &&
+                            acceptedIntent.hasCategory(android.content.Intent.CATEGORY_LAUNCHER) &&
+                            acceptedIntent.component?.className==MainActivity::class.java.name && !acceptedIntent.hasExtra("capture"))
+                        check(model().editors.screen.value=="session")
+                        check(model().state.account?.uid==uid && model().state.draft?.get("captureId")==str(capture))
+                    }
+                    compose.onNodeWithText("Entrenamiento").assertIsDisplayed()
+                    true
+                }.getOrDefault(false)
+            }
+            compose.onNode(hasScrollToIndexAction()).performScrollToNode(hasText("Peso corporal, kg (opcional)"))
+            compose.onNode(hasSetTextAction() and hasText("Peso corporal, kg (opcional)"))
+                .performScrollTo().assertIsDisplayed()
+                .assert(SemanticsMatcher.expectValue(SemanticsProperties.EditableText,AnnotatedString("70")))
+        } catch(failure:Throwable) {
+            throw navigationFailure("Launcher re-entry failed; currentPackage=${device.currentPackageName}; result=$launcherResult",failure)
+        }
+        phaseProgress=phaseProgress.with("stage" to str("launcher-reopened"),"launcherReentryVerified" to JsonPrimitive(true))
+        progressFile.writeText(phaseProgress.toString())
+        compose.mainClock.advanceTimeBy(6000);compose.waitForIdle();SystemClock.sleep(4500)
+        scrollTo("Guardar entrenamiento");tap("Guardar entrenamiento")
+        waitFor{app.database.pending(uid).any{it.kind=="session.create"&&it.entity==capture}}
+        check(app.database.draft(uid)!!.getValue("submitted").jsonPrimitive.boolean)
+        val queued=app.database.pending(uid).single{it.kind=="session.create"&&it.entity==capture}
+        val expected=queued.payload.getValue("fields").jsonObject.let{fields->
+            // Firestore stores Timestamp values at microsecond precision.
+            fields.with("fecha" to timestamp(Instant.parse(requireNotNull(fields["fecha"].scalar())).truncatedTo(ChronoUnit.MICROS)))
+        }
+        val expectedHash=hash(encodeFields(expected))
+        File(app.filesDir,"native-live-qa-expected.json").writeText(obj("captureId" to str(capture),"fieldsHash" to str(expectedHash),"fields" to encodeFields(expected)).toString())
+        offline(false)
+        compose.waitUntil(45000){compose.onAllNodesWithContentDescription("Sincronizar").fetchSemanticsNodes().isNotEmpty()}
+        compose.onNodeWithContentDescription("Sincronizar").performClick()
+        waitFor{app.database.pending(uid).isEmpty()&&app.database.draft(uid)==null}
+        val session=app.repository.sessions(uid,false).single{it.id==capture}
+        check(hash(encodeFields(session.fields))==expectedHash){"Full typed session differs from the frozen offline intent"}
+        check(session.fields["ejercicios"].values()[0].fields()["sets"].values()[0].fields().double("peso")==12.5)
+        val report=obj("baselineVersion" to JsonPrimitive(1),"candidateVersion" to JsonPrimitive(2),"preservedDraftAndQueue" to JsonPrimitive(true),
+            "coldOfflineAlarmLateMs" to JsonPrimitive(late),"repeatedOfflineAlarmLateMs" to JsonPrimitive(second.postTime-due),"secondAlarmProcess" to str("warm-instrumented"),"fullTypedOfflineIntentMatched" to JsonPrimitive(true),"savedAndSynchronized" to JsonPrimitive(true),
+            "resumeInitialHit" to initialHitEvidence,"resumeAcceptedHit" to acceptedHitEvidence,
+            "resumeHomeScrolled" to JsonPrimitive(false),"launcherReentryVerified" to JsonPrimitive(true),
+            "singlePhysicalResumeTap" to JsonPrimitive(true),"resumeDestinationAndPreservedBodyweightVerified" to JsonPrimitive(true))
+        File(app.filesDir,"native-live-qa-result.json").writeText(report.toString())
+    }
+    @Test fun verifyWebEditAndCleanup() {
+        val f=fixture();val uid=f.getValue("uid").jsonPrimitive.content;val capture=f.getValue("capture").jsonPrimitive.content
+        check(app.auth.account?.uid==uid)
+        waitFor{app.repository.sessions(uid,false).any{it.id==capture && it.fields.string("nombreEntrenamiento")=="Web APK QA"}}
+        tap("Historial");compose.onNodeWithText("Web APK QA").performScrollTo().performClick()
+        compose.onNodeWithText("Corregir").performScrollTo().performClick()
+        compose.onNode(hasSetTextAction() and hasText("Web APK QA")).performTextReplacement("APK final QA")
+        tap("Guardar cambios")
+        waitFor{app.database.pending(uid).isEmpty() && app.repository.sessions(uid,false).any{it.id==capture&&it.fields.string("nombreEntrenamiento")=="APK final QA"}}
+        // Only this newly created account and its recorded fixtures are touched.
+        runBlocking {
+            app.repository.deleteSession(app.auth.scope(),capture);app.repository.sync(app.auth.scope())
+            val routine=app.repository.routines(uid,false).single{it.id==f.getValue("routine").jsonPrimitive.content}
+            app.repository.deleteRoutine(app.auth.scope(),routine);app.repository.sync(app.auth.scope())
+        }
+        check(app.database.pending(uid).isEmpty())
+        val result=File(app.filesDir,"native-live-qa-result.json")
+        result.writeText(json.parseToJsonElement(result.readText()).jsonObject.with("webEditRoundTrip" to JsonPrimitive(true),"fixtureCleanup" to JsonPrimitive(true)).toString())
+        app.auth.logout()
+    }
+}

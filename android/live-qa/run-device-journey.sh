@@ -1,0 +1,186 @@
+#!/usr/bin/env bash
+set -euo pipefail
+sdk="${ANDROID_HOME:?ANDROID_HOME required}"
+evidence="${GYM_DEVICE_QA_EVIDENCE:?External evidence directory required}"
+private="${RUNNER_TEMP:?RUNNER_TEMP required}/gym-native-private"
+mkdir -p "$evidence" "$private"
+chmod 700 "$private"
+build_tools="$sdk/build-tools/35.0.0"
+test_apk=android/app/build/outputs/apk/androidTest/release/app-release-androidTest.apk
+candidate=android/app/build/outputs/apk/release/app-release.apk
+baseline="$private/baseline.apk"
+"$build_tools/zipalign" -f -P 16 4 "$GYM_BASELINE_UNSIGNED_APK" "$private/baseline-aligned.apk"
+"$build_tools/apksigner" sign --ks "${GYM_QA_KEYSTORE:?Explicit ephemeral QA key required}" --ks-key-alias androiddebugkey --ks-pass pass:android --out "$baseline" "$private/baseline-aligned.apk"
+adb install "$baseline"
+adb install "$test_apk"
+python3 - "$baseline" "$candidate" "$test_apk" "$build_tools/apksigner" "$evidence/apk-metadata.json" <<'PY'
+import hashlib,json,os,re,subprocess,sys
+result={'workflowSha':os.environ['GITHUB_SHA'],'workflowRun':os.environ['GITHUB_RUN_ID'],'artifacts':{}}
+for label,path in zip(['baseline','candidate','instrumentation'],sys.argv[1:4]):
+    check=subprocess.check_output([sys.argv[4],'verify','--print-certs',path],text=True)
+    cert=re.search(r'Signer #1 certificate SHA-256 digest: ([a-f0-9]{64})',check).group(1)
+    result['artifacts'][label]={'sha256':hashlib.sha256(open(path,'rb').read()).hexdigest(),'certificateSha256':cert}
+assert len({x['certificateSha256'] for x in result['artifacts'].values()})==1
+result['device']={key:subprocess.check_output(['adb','shell','getprop',prop],text=True).strip() for key,prop in [('api','ro.build.version.sdk'),('release','ro.build.version.release'),('fingerprint','ro.build.fingerprint')]}
+assert result['device']['api']=='36'
+json.dump(result,open(sys.argv[5],'w'),indent=2)
+PY
+adb shell pm grant es.codeoverdose.gym android.permission.POST_NOTIFICATIONS
+adb shell appops set es.codeoverdose.gym SCHEDULE_EXACT_ALARM allow
+run_phase() {
+    local method="$1"
+    local log="$evidence/$method.txt"
+    local raw="$private/$method.raw.txt"
+    adb shell am instrument -w -e gymLiveQa isolated-gymm-178fb -e class "es.codeoverdose.gym.NativeLiveJourneyTest#$method" es.codeoverdose.gym.test/androidx.test.runner.AndroidJUnitRunner > "$raw" 2>&1 || true
+    adb root > /dev/null
+    adb wait-for-device
+    adb pull /data/user/0/es.codeoverdose.gym/files/native-live-qa-fixture.json "$private/account.json" > /dev/null
+    chmod 600 "$private/account.json"
+    # This report contains only synthetic booleans, timing and UI geometry.
+    # Keep completed phases even when a later installed assertion fails.
+    if adb shell test -f /data/user/0/es.codeoverdose.gym/files/native-live-qa-progress.json; then
+        adb pull /data/user/0/es.codeoverdose.gym/files/native-live-qa-progress.json "$evidence/progress-$method.json" > /dev/null
+    fi
+    if [ "$method" = verifyCompactHomeEntry ]; then
+        for name in native-live-qa-compact.json native-live-qa-compact-home.png native-live-qa-compact-workout.png; do
+            if adb shell test -f "/data/user/0/es.codeoverdose.gym/files/$name"; then
+                adb pull "/data/user/0/es.codeoverdose.gym/files/$name" "$evidence/$name" > /dev/null
+            fi
+        done
+    fi
+    python3 - "$private/account.json" "$raw" "$log" <<'PY'
+import json,re,sys
+config=json.load(open(sys.argv[1]));text=open(sys.argv[2]).read()
+for key in ['password','email']:
+    if config.get(key):text=text.replace(config[key],'[REDACTED]')
+text=re.sub(r'eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+','[REDACTED_TOKEN]',text)
+open(sys.argv[3],'w').write(text)
+PY
+    python3 - "$log" <<'PY'
+import sys
+s=open(sys.argv[1]).read()
+if 'OK (1 test)' not in s or 'FAILURES!!!' in s or 'INSTRUMENTATION_FAILED' in s:
+    raise SystemExit('Installed APK journey failed; see its isolated test report.')
+PY
+}
+run_phase prepareBaseline
+adb root
+adb wait-for-device
+adb pull /data/user/0/es.codeoverdose.gym/files/native-live-qa-fixture.json "$private/account.json"
+chmod 600 "$private/account.json"
+adb install -r "$candidate"
+adb shell pidof es.codeoverdose.gym > "$evidence/pid-before-kill.txt" || true
+python3 - "$evidence/process-observation.json" "$private/account.json" <<'PY'
+import json,subprocess,sys,time
+due=json.load(open(sys.argv[2]))['dueEpoch'];end=time.monotonic()+45;attempts=0
+while time.monotonic()<end:
+    # Package replacement receivers can briefly keep the process important.
+    # Normal am kill only kills eligible background processes; never force-stop.
+    subprocess.run(['adb','shell','am','kill','es.codeoverdose.gym'],check=True,capture_output=True)
+    attempts+=1;time.sleep(.3)
+    p=subprocess.run(['adb','shell','pidof','es.codeoverdose.gym'],capture_output=True,text=True)
+    if not p.stdout.strip():
+        now=int(subprocess.check_output(['adb','shell','date','+%s'],text=True).strip())*1000
+        assert due-now>=15000,'Insufficient cold observation window before alarm'
+        json.dump({'absentAfterKill':True,'normalKillAttempts':attempts,'coldWindowMs':due-now},open(sys.argv[1],'w'));break
+    time.sleep(.7)
+else:raise SystemExit('Target process still running after normal am kill')
+PY
+adb shell dumpsys battery unplug
+adb shell dumpsys deviceidle force-idle
+python3 - "$private/account.json" "$evidence/cold-alarm.json" "$evidence/process-observation.json" <<'PY'
+import json,re,subprocess,sys,time
+fixture=json.load(open(sys.argv[1]));due=fixture['dueEpoch'];end=time.monotonic()+150
+assert fixture['email'].startswith('gym-android-pilot-') and fixture['email'].endswith('@example.invalid')
+while time.monotonic()<end:
+    now=int(subprocess.check_output(['adb','shell','date','+%s'],text=True).strip())*1000
+    p=subprocess.run(['adb','shell','pidof','es.codeoverdose.gym'],capture_output=True,text=True)
+    if p.stdout.strip() and now<due-2000:
+        process=json.load(open(sys.argv[3]));process['unexpectedEarlyPid']=[int(x) for x in p.stdout.split()]
+        json.dump(process,open(sys.argv[3],'w'))
+        raise SystemExit('Target process restarted before the alarm delivery window; cold condition not established')
+    text=subprocess.check_output(['adb','shell','dumpsys','notification','--noredact'],text=True)
+    active=re.search(r'^  Notification List:\s*\n(.*?)(?=^  \S|\Z)',text,re.M|re.S)
+    blocks=active.group(1).split('NotificationRecord(')[1:] if active else []
+    for block in blocks:
+        if not re.search(r'\bpkg=es\.codeoverdose\.gym(?:\s|,|\))',block[:500]) or not re.search(r'\bid=42\b',block[:500]):continue
+        # NotificationRecord.dump on current Android exposes mUpdateTimeMs,
+        # initialized from StatusBarNotification.postTime (creation can be older).
+        field='mUpdateTimeMs'
+        stamp=re.search(r'\bmUpdateTimeMs=(\d+)',block)
+        if not stamp:
+            field='postTime';stamp=re.search(r'\bpostTime=(\d+)',block)
+        if stamp and int(stamp.group(1))>=due:
+            result={'package':'es.codeoverdose.gym','id':42,'sourceField':field,'postTime':int(stamp.group(1)),'lateMs':int(stamp.group(1))-due}
+            assert 0<=result['lateMs']<=5000,'Cold alarm missed timing target'
+            p=subprocess.run(['adb','shell','pidof','es.codeoverdose.gym'],capture_output=True,text=True)
+            assert p.stdout.strip(),'No target process observed after cold alarm'
+            process=json.load(open(sys.argv[3]));assert process['absentAfterKill']
+            process['pidAfterAlarm']=[int(x) for x in p.stdout.split()]
+            json.dump(process,open(sys.argv[3],'w'))
+            json.dump(result,open(sys.argv[2],'w'));raise SystemExit(0)
+    time.sleep(1)
+raise SystemExit('No cold offline notification delivered after APK upgrade')
+PY
+adb push "$evidence/cold-alarm.json" /data/local/tmp/gym-cold-alarm-observed.json
+adb shell dumpsys deviceidle unforce
+adb shell input keyevent KEYCODE_WAKEUP
+adb shell wm dismiss-keyguard
+# Separate real-renderer accessibility phase. Restore the exact original
+# display/font overrides before the main second-alarm timing journey.
+original_size_state=$(adb shell wm size | tr -d '\r')
+original_density_state=$(adb shell wm density | tr -d '\r')
+original_font=$(adb shell settings get system font_scale | tr -d '\r')
+original_size_override=$(printf '%s\n' "$original_size_state" | sed -n 's/^Override size: //p')
+original_density_override=$(printf '%s\n' "$original_density_state" | sed -n 's/^Override density: //p')
+restore_display() {
+    local failed=0
+    if [ -n "$original_size_override" ]; then adb shell wm size "$original_size_override" > /dev/null || failed=1
+    else adb shell wm size reset > /dev/null || failed=1; fi
+    if [ -n "$original_density_override" ]; then adb shell wm density "$original_density_override" > /dev/null || failed=1
+    else adb shell wm density reset > /dev/null || failed=1; fi
+    if [ "$original_font" = null ]; then adb shell settings delete system font_scale > /dev/null || failed=1
+    else adb shell settings put system font_scale "$original_font" > /dev/null || failed=1; fi
+    local restored_size_state restored_density_state restored_font
+    restored_size_state=$(adb shell wm size | tr -d '\r') || failed=1
+    restored_density_state=$(adb shell wm density | tr -d '\r') || failed=1
+    restored_font=$(adb shell settings get system font_scale | tr -d '\r') || failed=1
+    [ "$restored_size_state" = "$original_size_state" ] || failed=1
+    [ "$restored_density_state" = "$original_density_state" ] || failed=1
+    [ "$restored_font" = "$original_font" ] || failed=1
+    python3 - "$evidence/display-restoration.json" "$original_size_state" "$original_density_state" "$original_font" "$restored_size_state" "$restored_density_state" "$restored_font" "$failed" <<'PY' || failed=1
+import json,sys
+before=dict(zip(['size','density','fontScale'],sys.argv[2:5]))
+after=dict(zip(['size','density','fontScale'],sys.argv[5:8]))
+json.dump({'original':before,'restored':after,'displayConfigurationRestored':sys.argv[8]=='0'},open(sys.argv[1],'w'),indent=2)
+PY
+    return "$failed"
+}
+trap restore_display EXIT
+adb shell wm density 160
+adb shell wm size 320x640
+adb shell settings put system font_scale 1.5
+run_phase verifyCompactHomeEntry
+if restore_display; then trap - EXIT; else trap - EXIT; exit 1; fi
+run_phase verifyUpgradeAndSync
+adb root
+adb wait-for-device
+adb pull /data/user/0/es.codeoverdose.gym/files/native-live-qa-expected.json "$evidence/frozen-offline-intent.json"
+session_id=$(python3 - "$private/account.json" <<'PY'
+import json,sys,uuid
+value=json.load(open(sys.argv[1]))['capture'];uuid.UUID(value);print(value)
+PY
+)
+node android/live-qa/web-peer.mjs "$private/account.json" read "$session_id" > "$evidence/web-read.json"
+python3 - "$evidence/frozen-offline-intent.json" "$evidence/web-read.json" <<'PY'
+import json,sys
+expected=json.load(open(sys.argv[1]));actual=json.load(open(sys.argv[2]))
+assert actual['fieldsHash']==expected['fieldsHash'],'Web readback differs from the complete frozen offline intent'
+PY
+node android/live-qa/web-peer.mjs "$private/account.json" edit "$session_id" 'Web APK QA' > "$evidence/web-edit.json"
+run_phase verifyWebEditAndCleanup
+adb root
+adb wait-for-device
+adb pull /data/user/0/es.codeoverdose.gym/files/native-live-qa-result.json "$evidence/installed-result.json"
+adb shell dumpsys battery reset
+printf '%s\n' 'Installed release APK, 0.1 upgrade, offline cold/repeated alarms and real web round trip passed.'

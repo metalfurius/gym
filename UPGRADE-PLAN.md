@@ -4,6 +4,8 @@ Last reviewed: December 4, 2026
 
 ## Scope and Status
 
+Owner-approved extension: **objective 8 — native Android with permanent web/PWA compatibility** is now in progress. The initial channel is a personally installed signed APK. Saved sessions, routines and account preferences synchronize in both directions; drafts and rest alarms remain device-local. The first new capability is configurable between-set rest notifications. [Scope, stages and acceptance](docs/roadmap/08-android-native.md). Published v2.8.10 remains the web baseline; no Android delivery is claimed.
+
 This is the ordered product and technical backlog. The published baseline is **v2.8.10**, from
 [main at 14770d0](https://github.com/metalfurius/gym/commit/14770d04d37ff2b31da4879e6ec2b599ec986172).
 Objectives **1, 2, 3, 5, 6 and 7 are accepted and published**, each after two independent GPT-6.1-Sol xhigh approvals of its identical final source SHA.
@@ -99,7 +101,7 @@ Implementation plans and criterion IDs for all seven original objectives are in
 close an objective whose required operational/device evidence is still outstanding.
 
 Production, sync, Daily Hub, backup, saved-workout editing and module boundaries are complete.
-No active work remains in the agreed delivery scope. The owner explicitly deferred the physical iOS criterion
+The original delivery scope is complete. Objective 8 is now active under the owner-approved extension. The owner explicitly deferred the physical iOS criterion
 on December 4; it stays unexecuted and is retained for a future resumption. No delivery dates are committed.
 
 | Order | Priority | Improvement | State | Completion condition |
