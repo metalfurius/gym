@@ -1502,3 +1502,53 @@ reanudado y una corrección positiva con requested/consumed coherentes
 con geometría ±2px (o ALREADY_VISIBLE sin scroll si cabe); ningún evento
 omitido/cancelado en esa corrección exitosa. No gate reducido ni nueva
 cuenta persistente. Aún pendiente compilación y ejecución exactas.
+
+### Anchor real corregido, primera serie compacta completa; falta segunda fila
+
+Exact head `d69bcb0e85ae68ba4f66ce846ec4a52de1e4a284`, tree
+`35e89ffecd8627097ddea829f9401bea6fc66143`; local run52170818966
+job161325279830 artifact18000337858 ZIP336.426 SHA256
+`a5b88ef9f07f776b3059a96bea02271918a53f10278400f3ad33fe20b2f2072f`
+CRC OK. Gradle, cuatro APK/aislamiento/guardas/session fixture/layout/
+teardown todos OK. **Anclaje real demostrado en ambas ventanas**:
+normal pin285, row pre[90,1673,990,1820] y post[90,1699,990,1846]
+lista nueva[0,495,1080,1857], requested=consumed=observado259px,
+margen11px, 13ms receipt sin swipe; 23 eventos, omitidos0, frame real
+reanudado y un único movimiento. Normal completo: pin767ms/143 tras
+raw+VM, 14 muestras genuinas12→8 y cinco segundos distintos, pin y fila,
+Cancel real y restauración exacta. Compacto pin128, fila
+pre[34,479,286,590]→post[34,501,286,612] lista[0,208,320,616],
+requested=consumed=observado106px, margen4px, 7ms receipt sin swipe,
+23/0, un frame/corrección real; pin330ms/125 tras raw+VM.
+16 muestras12→8 y cinco segundos distintos, pausa2222ms, expiry00,
+medido13s, una alerta5ms tarde, frames reales running/paused/expired.
+No se afirma segunda/tercera serie/guardado/lock en este intento.
+
+Fallo del arnés ANTES del toque segunda serie: tras dos gestos interiores
+159px x160 y496→337, costes reales843/1544ms (segundo48.25ms/paso),
+slot3 candidato corrector estable tras312ms, acción[34,511,286,622]
+label[34,511,286,616], lista[0,208,320,616], root[0,0,320,640].
+Exactamente6px recorte por borde inferior y 4px margen => déficit10px;
+parent completo contenido en root y bottom622<640. Corrección anterior
+120dp/32 pasos reserva1280+300; tiempo restante1445ms (elapsed3555),
+no gesto/tap adicional, no cambio de owner/captura/foco probado ahí.
+No es fallo del anchor ni del reloj. Ordinario run52170818971
+job161325279764 HTTP429 oficial nativeruntime-dist-compat1.0.16 en
+generateDebugUnitTestLintModel sin XML/artefacto, no repetir hasta
+recuperación/cadencia, sin cambio de origen.
+
+Único ajuste de arnés propuesto: solo compacta, filas2/3 posteriores,
+exacta y estable BOTTOM, acción real ≥48dp y root-contained, bottom
+estrictamente antes de root, label/contexto/ancestry/list intersection
+válidos del selector existente, parte recortada real positiva y déficit
+incl margen≤16dp. Reusa mismos carriles centrales finitos, recorrido
+natural pequeño48–64dp (preferir48) y16 pasos para ese déficit conocido,
+padded4dp ambos extremos, resguardo24dp/insets/root/list/path/overlay,
+scope/foco y segunda prueba fresca del mismo borde/deficit sin cambio.
+Reserva más conservadora60ms/paso+300=1260 basada en coste observado,
+mismos5s/7 slots/300 settle y estabilidad≥200ms, 4dp/48 completos antes
+del único tap existente. No se garantiza que otro settle quepa: fail
+cerrado si no hay carril válido/presupuesto/contexto. No desplazamiento
+por selector difuso, recuperación artificial, swipe de prueba o toque
+parcial; primera fila/normal/otros bordes/carriles y producto intactos.
+No nuevas cuentas persistentes, no gate relajar ni publicación APK.

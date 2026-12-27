@@ -841,6 +841,20 @@ class NativeRealTimerJourneyTest {
                 if(edge==RowEdge.INTERIOR)checkTarget(t,control.action,minSize=true,listTarget=true)
                 return RowRevealObservation(stableButton(t,control),Rect(list),edge)
             }
+            fun shallowBottomDeficit(t:Tree,row:RowRevealObservation?,list:Rect):Int? {
+                // Only the later compact rows, and only an actual tiny
+                // bottom clip of the complete exact actionable parent.
+                // Never infer a direction from a hidden/root-clipped row.
+                if(normalProbe || (expectedRow!=1 && expectedRow!=2))return null
+                val exact=row?:return null
+                if(exact.edge!=RowEdge.BOTTOM)return null
+                val action=exact.button.actionRect;val label=exact.button.labelRect
+                if(action.bottom<=list.bottom || action.bottom>=t.rootBounds.bottom || !contained(action,t.rootBounds) ||
+                    action.width()/density<48f || action.height()/density<48f || action.top<list.top+rowMargin ||
+                    !contained(label,action) || !contained(label,list) || !Rect.intersects(action,list))return null
+                val deficit=maxOf(action.bottom,label.bottom)-(list.bottom-rowMargin)
+                return deficit.takeIf{it in 1..kotlin.math.ceil(16*density.toDouble()).toInt()}
+            }
             fun noteRow(row:RowRevealObservation?):Long {
                 if(row==null){resetRow();return 0L}
                 val now=SystemClock.elapsedRealtime()
@@ -962,7 +976,9 @@ class NativeRealTimerJourneyTest {
                         maxOf(list.top+margin,t.rootBounds.top+margin,c.decorBounds.top+inset.top+margin),
                         minOf(list.right-margin,t.rootBounds.right-margin,c.decorBounds.right-inset.right-margin),
                         minOf(list.bottom-margin,t.rootBounds.bottom-margin,c.decorBounds.bottom-inset.bottom-margin))
-                    val minTravel=kotlin.math.ceil(96*density.toDouble()).toInt()
+                    val smallDeficit=shallowBottomDeficit(t,row,list)
+                    val shallowCorrection=smallDeficit!=null
+                    val minTravel=kotlin.math.ceil((if(shallowCorrection)48 else 96)*density.toDouble()).toInt()
                     fun actualAction(n:Node)=n.visible && n.enabled && (n.clickable||n.actionClick||n.editable)
                     fun laneRejection(snap:Tree,window:Window,lane:SwipeLane):String? {
                         val path=lane.path
@@ -1007,7 +1023,7 @@ class NativeRealTimerJourneyTest {
                     val fixedRejects=linkedMapOf<String,Int>()
                     val xs=listOf(50,42,58,34,66,26,74,18,82)
                     fun tryFixed(lane:SwipeLane):Boolean {
-                        val reason=laneRejection(t,own,lane)
+                        val reason=laneRejection(t,own,lane)?:if(shallowCorrection && !paddedEndpointsClear(t,lane))"padded-action"else null
                         if(reason!=null)fixedRejects[reason]=(fixedRejects[reason]?:0)+1
                         return reason==null
                     }
@@ -1017,7 +1033,13 @@ class NativeRealTimerJourneyTest {
                         if(correction){
                             // Known stable edge: make one modest, slow
                             // correction, not another long blind fling.
-                            for(travelDp in listOf(120,112,104,96))for(centerFraction in listOf(50,42,58,34,66,26,74,18,82)){
+                            // Actual later-row bottom clip was only 6px
+                            // (+4 margin), yet a 120dp/32-step correction
+                            // could not fit the remaining real budget. For
+                            // this exact shallow edge use one small normal
+                            // drag, still measured/padded in the same lane.
+                            val travels=if(shallowCorrection)listOf(48,56,64)else listOf(120,112,104,96)
+                            for(travelDp in travels)for(centerFraction in listOf(50,42,58,34,66,26,74,18,82)){
                                 val travel=kotlin.math.ceil(travelDp*density.toDouble()).toInt()
                                 val center=safe.top+safe.height()*centerFraction/100
                                 val upper=center-travel/2
@@ -1077,7 +1099,9 @@ class NativeRealTimerJourneyTest {
                         "fixedRejections" to counts(fixedRejects),"derivedGap" to JsonPrimitive(derivedGap),"gapXs" to JsonPrimitive(gapXs),
                         "gapCount" to JsonPrimitive(gapCount),"gapConsideredLanes" to JsonPrimitive(gapConsidered),"gapExcessiveSets" to JsonPrimitive(excessiveGapSets),
                         "gapClearancePx" to JsonPrimitive(gapClearance),"gapBudgetExhausted" to JsonPrimitive(gapBudgetExhausted),"gapRejections" to counts(gapRejects),
-                        "matches" to JsonPrimitive(t.nodes.count(predicate)),"row" to (if(rowSelector!=null)rowShape(row,stable)else JsonNull))
+                        "matches" to JsonPrimitive(t.nodes.count(predicate)),"row" to (if(rowSelector!=null)rowShape(row,stable)else JsonNull),
+                        "shallowBottomCorrection" to JsonPrimitive(shallowCorrection),
+                        "shallowDeficitPx" to (smallDeficit?.let{JsonPrimitive(it)}?:JsonNull))
                     if(lane==null){receipt(slot,RevealReadiness.NO_SAFE_LANE,c,*geometry);error("No safe natural interior list drag")}
                     val fresh=context()
                     if(!fresh.scoped){receipt(slot,RevealReadiness.SCOPE_LOST,fresh,*geometry);error("Workout scope changed before interior drag")}
@@ -1131,8 +1155,10 @@ class NativeRealTimerJourneyTest {
                     // newly partial/moving exact control or changed passive
                     // gap instead consumes the existing settle slot; don't
                     // inject an old path/direction into the fresh viewport.
+                    val finalSmallDeficit=shallowBottomDeficit(finalTree,finalRow,list)
                     if(!laneSafe(finalTree,finalOwn,lane) || gapSelector!=null && gapTargetBefore!=gapTargetAfter ||
-                        derivedGap && !paddedEndpointsClear(finalTree,lane)){
+                        (derivedGap || shallowCorrection) && !paddedEndpointsClear(finalTree,lane) ||
+                        shallowCorrection && finalSmallDeficit!=smallDeficit){
                         resetRow();readinessSlots++;receipt(slot,RevealReadiness.GEOMETRY_CHANGED,fresh,*geometry);settle();return@repeat
                     }
                     val gapDirection=if(gapSelector!=null && finalFound!=null){
@@ -1156,9 +1182,14 @@ class NativeRealTimerJourneyTest {
                     // and normal observations reached ~36ms/step. Compact
                     // 32 steps reserve a conservative 40ms/step plus the
                     // unchanged 300ms settle within the same 5s/max7 slots.
-                    val steps=if(rowSelector!=null){if(normalProbe)48 else 32}else 24
+                    // The exact shallow later-row case needs only a small
+                    // natural correction, not the prior 120dp distance.
+                    // 16 steps at a conservative 60ms/step (observed worst
+                    // 1544/32≈48.25) plus the SAME 300ms settle. No future
+                    // slot/clock/deadline is granted by selecting it.
+                    val steps=if(shallowCorrection)16 else if(rowSelector!=null){if(normalProbe)48 else 32}else 24
                     val nominalGestureMs=steps*5L
-                    val measuredReserveMs=if(rowSelector!=null)steps*(if(normalProbe)25L else 40L)
+                    val measuredReserveMs=if(shallowCorrection)steps*60L else if(rowSelector!=null)steps*(if(normalProbe)25L else 40L)
                         else if(gapSelector!=null)steps*40L else 0L
                     receipt(slot,RevealReadiness.SWIPE_CANDIDATE,fresh,*geometry,
                         "actualX" to JsonPrimitive(lane.x),"fromY" to JsonPrimitive(from),"toY" to JsonPrimitive(to),
@@ -1166,7 +1197,9 @@ class NativeRealTimerJourneyTest {
                         "higherWindowClear" to JsonPrimitive(true),"dismissibleOverlayClear" to JsonPrimitive(true),
                         "sameFreshWindowAndGeometry" to JsonPrimitive(true),"steps" to JsonPrimitive(steps),
                         "nominalGestureMs" to JsonPrimitive(nominalGestureMs),"measuredReserveMs" to JsonPrimitive(measuredReserveMs),"correctiveDirection" to (finalRow?.let{str(it.edge.name)}?:JsonNull),
-                        "freshRow" to (if(rowSelector!=null)rowShape(finalRow,finalStable)else JsonNull))
+                        "freshRow" to (if(rowSelector!=null)rowShape(finalRow,finalStable)else JsonNull),
+                        "freshShallowDeficitPx" to (finalSmallDeficit?.let{JsonPrimitive(it)}?:JsonNull),
+                        "remainingBeforeGestureMs" to JsonPrimitive(deadline-SystemClock.elapsedRealtime()))
                     check(owned() && deadline-SystemClock.elapsedRealtime()>=measuredReserveMs+300L){"Workout not ready within shared reveal deadline"}
                     val dragStarted=SystemClock.elapsedRealtime()
                     check(device.swipe(lane.x,from,lane.x,to,steps)){"Actual list drag failed"}
