@@ -218,3 +218,39 @@ originales de tamaño, densidad y fuente, incluso ante fallo, antes del
 recorrido principal y de medir su segunda alarma. Un fallo al restaurar
 impide continuar. No se cambia reloj, producto, identidad ni cuenta personal.
 Esta nueva evidencia sigue pendiente del head final.
+
+
+## Piloto de fiabilidad aceptado y siguiente corte de chrome (2026-12-27)
+
+El head final `b5f96e16eff885871de5899f85476deb59b9effa` aprobó las 48
+pruebas nativas y los cuatro recorridos instalados requeridos. Se integró
+como `7041b6099fb49da786757b4cdd53f74a47f2d738`, con árbol completo idéntico.
+Los ocho workflows de main, Pages y dos barridos canónicos fueron positivos;
+el APK sin firmar de main es idéntico byte a byte al candidato aprobado.
+La [evidencia exacta y sus capturas](evidence/2026-12-27-pilot-reliability.md)
+distingue emulador, alarma fría/caliente, entrada launcher y límites físicos.
+
+Sus capturas reales de 320 dp / 150 % muestran una acción principal ya
+legible y libre, pero iconos de estado oscuros sobre fondo oscuro y etiquetas
+de navegación partidas dentro de palabras. El corte 0.1.2 no cambia la
+identidad visual ni el backend: usa el detector del tema propio en
+SystemBarStyle.auto, manteniendo los scrims/contraste de AndroidX, y un
+contenedor Material3 sin huecos fijos solo bajo 360 dp. Conserva los
+NavigationBarItem estándar, tamaño tipográfico, etiquetas y semántica.
+
+Las regresiones sintéticas usan el renderizador NATIVE para texto real a
+320 dp / 150 %, destinos completos de al menos 48 dp y toques a las cinco
+pestañas en ES/EN. Los casos API 28 verifican el tema de la app frente a cada
+tema del sistema, colores de scrim, cambio desde Ajustes y recreación.
+Una nueva fase instalada independiente verifica en API 36 las mismas
+etiquetas/destinos, iconos y contraste mantenido, con dos capturas reales de
+Inicio en claro y oscuro. Cambia idioma/tema por sus controles normales y
+los devuelve a ES/oscuro. El recorrido original de actualización, entrada
+principal sin scroll, alarma fría y repetida, captura, sincronización y web
+sigue siendo obligatorio con sus límites intactos. Se restauran y verifican
+los overrides originales antes de la segunda alarma.
+
+Cada nuevo head requiere CI, los cinco recorridos instalados y dos jueces
+independientes sobre ese SHA. La evidencia 0.1.1 no es aceptación 0.1.2 ni
+valida el Pixel físico, una pulsación real del aviso o un APK firmado
+personalmente. La firma conserva la identidad existente y queda separada.

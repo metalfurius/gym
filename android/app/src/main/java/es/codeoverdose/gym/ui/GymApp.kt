@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -66,7 +67,7 @@ private val LightColors=lightColorScheme(primary=Color(0xFF3B6D24),onPrimary=Col
                         navigationIcon={ if(screen !in tabs) IconButton(onClick={ screen="home" }) { Icon(Icons.AutoMirrored.Filled.ArrowBack,l("Volver","Back")) } },
                         actions={ if(state.syncing) CircularProgressIndicator(Modifier.size(20.dp),strokeWidth=2.dp) else IconButton(onClick=vm::refresh) { Icon(Icons.Default.Sync,l("Sincronizar","Sync")) };Spacer(Modifier.width(8.dp)) },
                         colors=TopAppBarDefaults.topAppBarColors(containerColor=MaterialTheme.colorScheme.background)) },
-                    bottomBar={ if(screen in tabs) NavigationBar(containerColor=MaterialTheme.colorScheme.surface) {
+                    bottomBar={ if(screen in tabs) GymNavigationBar {
                         tabs.forEachIndexed { index,tab -> NavigationBarItem(selected=screen==tab,onClick={ screen=tab },icon={ Icon(icons[index],labels[index]) },label={ Text(labels[index],fontSize=10.sp) }) }
                     } }) { padding ->
                     Box(Modifier.padding(padding).fillMaxSize()) {
@@ -89,6 +90,23 @@ private val LightColors=lightColorScheme(primary=Color(0xFF3B6D24),onPrimary=Col
                     confirmButton={TextButton(onClick=vm::confirmImport,enabled=!state.busy){Text(l("Importar copias","Import copies"))}},dismissButton={TextButton(onClick=vm::cancelImport){Text(l("Cancelar","Cancel"))}}) }
             }
         }
+    }
+}
+
+/** Keep stock Material3 items and semantics. Only compact containers drop
+ * the fixed inter-item gaps so large-text labels can use their full tab width. */
+@Composable private fun GymNavigationBar(content:@Composable RowScope.()->Unit) {
+    BoxWithConstraints {
+        if(maxWidth<360.dp) {
+            Surface(color=MaterialTheme.colorScheme.surface,
+                contentColor=contentColorFor(MaterialTheme.colorScheme.surface),
+                tonalElevation=NavigationBarDefaults.Elevation) {
+                Row(Modifier.fillMaxWidth()
+                    .windowInsetsPadding(NavigationBarDefaults.windowInsets)
+                    .defaultMinSize(minHeight=80.dp).selectableGroup(),
+                    verticalAlignment=Alignment.CenterVertically,content=content)
+            }
+        } else NavigationBar(containerColor=MaterialTheme.colorScheme.surface,content=content)
     }
 }
 

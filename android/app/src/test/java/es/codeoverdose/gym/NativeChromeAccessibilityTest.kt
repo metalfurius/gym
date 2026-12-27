@@ -1,0 +1,126 @@
+package es.codeoverdose.gym
+
+import android.content.res.Configuration
+import android.graphics.Color
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.*
+import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.core.view.WindowCompat
+import androidx.lifecycle.ViewModelProvider
+import org.junit.*
+import org.junit.Assert.*
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+
+/** Synthetic/offline only, using the same test application as the editor journeys. */
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk=[28],application=EditorRecreationTest.EditorApplication::class)
+class NativeChromeAccessibilityTest {
+    @get:Rule val compose=createAndroidComposeRule<MainActivity>()
+    private fun model()=ViewModelProvider(compose.activity)[GymViewModel::class.java]
+    @Before fun initialLoad() {
+        lateinit var vm:GymViewModel
+        compose.runOnIdle{vm=model()}
+        compose.waitUntil(5000){!vm.state.syncing}
+        compose.mainClock.advanceTimeBy(5000);compose.waitForIdle()
+    }
+    private fun tab(label:String)=compose.onNode(hasText(label) and
+        SemanticsMatcher.expectValue(SemanticsProperties.Role,Role.Tab))
+    private fun recreate() {
+        compose.waitForIdle();compose.mainClock.advanceTimeBy(1000);compose.waitForIdle()
+        val previous=compose.mainClock.autoAdvance;compose.mainClock.autoAdvance=false
+        try {compose.activityRule.scenario.recreate()} finally {compose.mainClock.autoAdvance=previous}
+        compose.waitForIdle()
+    }
+    private fun assertBars(dark:Boolean) {
+        compose.runOnIdle {
+            assertEquals(dark,model().state.dark)
+            val window=compose.activity.window
+            val controller=WindowCompat.getInsetsController(window,window.decorView)
+            assertEquals(!dark,controller.isAppearanceLightStatusBars)
+            assertEquals(!dark,controller.isAppearanceLightNavigationBars)
+            assertEquals(Color.TRANSPARENT,window.statusBarColor)
+            // API 28 must retain the exact AndroidX navigation contrast scrims.
+            assertEquals(if(dark)Color.argb(0x80,0x1b,0x1b,0x1b) else Color.argb(0xe6,255,255,255),window.navigationBarColor)
+        }
+    }
+    private fun revealSetting(title:String) {
+        compose.onNode(hasScrollToIndexAction()).performScrollToNode(hasText(title))
+        compose.onNodeWithText(title).performScrollTo().assertIsDisplayed()
+    }
+    private fun exerciseThemeToggleAndRecreation() {
+        assertBars(true)
+        tab("Ajustes").assertIsDisplayed().performTouchInput {click(center)}
+        revealSetting("Tema oscuro")
+        compose.onNode(isToggleable()).performScrollTo().assertIsDisplayed().assertIsOn().performTouchInput {click(center)}
+        compose.waitForIdle();assertBars(false)
+        recreate();assertBars(false)
+        revealSetting("Tema oscuro")
+        compose.onNode(isToggleable()).performScrollTo().assertIsDisplayed().assertIsOff().performTouchInput {click(center)}
+        compose.waitForIdle();assertBars(true)
+    }
+    @Test @Config(qualifiers="notnight")
+    fun `system bars follow app theme and recreation while device theme is light`() {
+        assertEquals(Configuration.UI_MODE_NIGHT_NO,compose.activity.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK)
+        exerciseThemeToggleAndRecreation()
+    }
+    @Test @Config(qualifiers="night")
+    fun `system bars follow app theme and recreation while device theme is dark`() {
+        assertEquals(Configuration.UI_MODE_NIGHT_YES,compose.activity.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK)
+        exerciseThemeToggleAndRecreation()
+    }
+    @Test @Config(qualifiers="w320dp-h640dp-port-mdpi")
+    @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    fun `compact large text navigation retains complete labels and real tab targets in both languages`() {
+        val originalScale=RuntimeEnvironment.getFontScale()
+        try {
+            RuntimeEnvironment.setFontScale(1.5f);recreate()
+            compose.mainClock.advanceTimeBy(5000);compose.waitForIdle()
+            assertEquals(320f,compose.onRoot().fetchSemanticsNode().boundsInRoot.width/compose.density.density,.5f)
+            assertEquals(1.5f,compose.density.fontScale,.001f)
+            val keys=listOf("home","routines","history","progress","settings")
+            fun inspectAndTouch(labels:List<String>) {
+                val root=compose.onRoot().fetchSemanticsNode().boundsInRoot
+                val rectangles=labels.map { title ->
+                    val item=tab(title).assertIsDisplayed().assertIsEnabled()
+                    val bounds=item.fetchSemanticsNode().boundsInRoot
+                    assertTrue("Small navigation target $title: $bounds",bounds.width/compose.density.density>=48f && bounds.height/compose.density.density>=48f)
+                    assertTrue(bounds.left>=root.left && bounds.right<=root.right && bounds.top>=root.top && bounds.bottom<=root.bottom)
+                    val label=compose.onNode(hasText(title) and SemanticsMatcher.keyIsDefined(SemanticsActions.GetTextLayoutResult),useUnmergedTree=true)
+                    val results=mutableListOf<androidx.compose.ui.text.TextLayoutResult>()
+                    label.performSemanticsAction(SemanticsActions.GetTextLayoutResult){it(results)}
+                    assertTrue(results.isNotEmpty())
+                    assertTrue("Navigation label must fit completely on one line: $title; ${results.map{listOf(it.size,it.lineCount,it.hasVisualOverflow)}}",
+                        results.all{it.lineCount==1 && !it.hasVisualOverflow && it.layoutInput.density.fontScale==1.5f})
+                    val labelBounds=label.fetchSemanticsNode().boundsInRoot
+                    assertTrue(labelBounds.left>=bounds.left && labelBounds.right<=bounds.right && labelBounds.top>=bounds.top && labelBounds.bottom<=bounds.bottom)
+                    bounds
+                }
+                rectangles.zipWithNext().forEach{(a,b)->assertTrue("Navigation targets overlap",a.right<=b.left+.5f)}
+                labels.forEachIndexed { index,title ->
+                    val item=tab(title)
+                    val bounds=item.fetchSemanticsNode().boundsInRoot
+                    val overlays=compose.onAllNodes(SemanticsMatcher.keyIsDefined(SemanticsActions.Dismiss)).fetchSemanticsNodes()
+                    assertTrue(overlays.none{it.boundsInRoot.contains(bounds.center)})
+                    item.performTouchInput {click(center)}
+                    compose.waitForIdle();tab(title).assertIsSelected()
+                    compose.runOnIdle{assertEquals(keys[index],model().editors.screen.value)}
+                }
+            }
+            inspectAndTouch(listOf("Hoy","Rutinas","Historial","Progreso","Ajustes"))
+            revealSetting("Idioma: Español")
+            compose.onNodeWithText("Idioma: Español").performTouchInput{click(center)}
+            compose.onNodeWithText("English").assertIsDisplayed().performTouchInput{click(center)};compose.waitForIdle()
+            inspectAndTouch(listOf("Today","Routines","History","Progress","Settings"))
+            revealSetting("Language: English")
+            compose.onNodeWithText("Language: English").performTouchInput{click(center)}
+            compose.onNodeWithText("Español").assertIsDisplayed().performTouchInput{click(center)};compose.waitForIdle()
+            tab("Hoy").performTouchInput {click(center)};tab("Hoy").assertIsSelected()
+        } finally {RuntimeEnvironment.setFontScale(originalScale)}
+    }
+}

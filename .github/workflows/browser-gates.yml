@@ -38,7 +38,7 @@ permissions:
 
 jobs:
     android-native-live:
-        if: github.event_name == 'workflow_dispatch' && inputs.android_native_qa == true && github.ref == 'refs/heads/codex/android-native-app'
+        if: github.event_name == 'workflow_dispatch' && inputs.android_native_qa == true && github.ref == 'refs/heads/codex/android-native-a11y'
         uses: ./.github/workflows/android-live-qa.yml
         permissions:
             contents: read

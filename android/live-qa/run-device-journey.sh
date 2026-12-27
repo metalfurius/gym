@@ -48,6 +48,13 @@ run_phase() {
             fi
         done
     fi
+    if [ "$method" = verifyCompactChrome ]; then
+        for name in native-live-qa-chrome.json native-live-qa-compact-dark.png native-live-qa-compact-light.png; do
+            if adb shell test -f "/data/user/0/es.codeoverdose.gym/files/$name"; then
+                adb pull "/data/user/0/es.codeoverdose.gym/files/$name" "$evidence/$name" > /dev/null
+            fi
+        done
+    fi
     python3 - "$private/account.json" "$raw" "$log" <<'PY'
 import json,re,sys
 config=json.load(open(sys.argv[1]));text=open(sys.argv[2]).read()
@@ -160,6 +167,7 @@ trap restore_display EXIT
 adb shell wm density 160
 adb shell wm size 320x640
 adb shell settings put system font_scale 1.5
+run_phase verifyCompactChrome
 run_phase verifyCompactHomeEntry
 if restore_display; then trap - EXIT; else trap - EXIT; exit 1; fi
 run_phase verifyUpgradeAndSync

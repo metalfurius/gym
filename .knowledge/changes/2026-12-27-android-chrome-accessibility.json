@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "id": "2026-12-27-android-chrome-accessibility",
+  "date": "2026-12-27",
+  "impact": "update",
+  "summary": "Vincula barras de sistema al tema de Gym y conserva etiquetas nativas completas en navegación compacta; registra evidencia anterior y exige texto, contraste y toques reales ES/EN.",
+  "documents": ["README.md", "TESTING-PLAN.md"],
+  "evidence": ["android/README.md", "android/VALIDATION.md", "android/evidence/2026-12-27-pilot-reliability.md", "android/app/src/main/java/es/codeoverdose/gym/MainActivity.kt", "android/app/src/main/java/es/codeoverdose/gym/ui/GymApp.kt", "android/app/src/test/java/es/codeoverdose/gym/NativeChromeAccessibilityTest.kt", "android/app/src/androidTest/java/es/codeoverdose/gym/NativeLiveJourneyTest.kt"]
+}

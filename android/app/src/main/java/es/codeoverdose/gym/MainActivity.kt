@@ -2,6 +2,7 @@ package es.codeoverdose.gym
 
 import android.Manifest
 import android.content.Intent
+import android.graphics.Color
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
@@ -9,6 +10,7 @@ import android.provider.Settings
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.SystemBarStyle
 import androidx.activity.viewModels
 import androidx.compose.runtime.*
 import es.codeoverdose.gym.ui.GymApp
@@ -18,14 +20,26 @@ class MainActivity : ComponentActivity() {
     var requestedCapture by mutableStateOf<String?>(null); private set
     var requestedEvent by mutableLongStateOf(0L); private set
     override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState);enableEdgeToEdge()
+        super.onCreate(savedInstanceState);applySystemBarTheme(model.state.dark)
         requestedCapture=if(savedInstanceState?.containsKey("rest.capture")==true)savedInstanceState.getString("rest.capture") else intent?.getStringExtra("capture")
         requestedEvent=savedInstanceState?.getLong("rest.event") ?: 1L
-        setContent { GymApp(model,requestedCapture,requestedEvent,
+        setContent {
+            val dark=model.state.dark
+            LaunchedEffect(dark) { applySystemBarTheme(dark) }
+            GymApp(model,requestedCapture,requestedEvent,
             requestNotifications={ if(Build.VERSION.SDK_INT>=33) requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS),33) },
             requestExact={ if(Build.VERSION.SDK_INT>=31) startActivity(Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM,Uri.parse("package:$packageName"))) },
             exportFile={ name,data -> runCatching{model.prepareExport(name,data);createDocument.launch(name)}.onFailure{model.message(it.message)} },
             importRoutines={ importDocument.launch(arrayOf("application/json","text/plain")) }) }
+    }
+    private fun applySystemBarTheme(dark:Boolean) {
+        // Preserve AndroidX auto contrast protection, including legacy navigation
+        // scrims, but detect Gym's persisted theme rather than the device theme.
+        enableEdgeToEdge(
+            statusBarStyle=SystemBarStyle.auto(Color.TRANSPARENT,Color.TRANSPARENT) { dark },
+            navigationBarStyle=SystemBarStyle.auto(
+                Color.argb(0xe6,255,255,255),Color.argb(0x80,0x1b,0x1b,0x1b)
+            ) { dark })
     }
     private val createDocument=registerForActivityResult(androidx.activity.result.contract.ActivityResultContracts.CreateDocument("application/json")) { uri ->
         model.completeExport(uri)

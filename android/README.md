@@ -1,7 +1,7 @@
 # Gym Android
 
 Cliente Kotlin/Jetpack Compose, `es.codeoverdose.gym`, Android 8 o posterior
-(API 26), compilación y destino API 35. Versión `0.1.1-pilot`, código 2.
+(API 26), compilación y destino API 35. Versión `0.1.2-pilot`, código 3.
 Comparte las cuentas Firebase y los contratos existentes con web/PC/PWA. La web
 sigue siendo un cliente permanente. El alcance aprobado está en
 [objetivo 8](../docs/roadmap/08-android-native.md).
@@ -65,9 +65,9 @@ incluye nombres de fase; las credenciales quedan en el mecanismo privado.
 Este recorrido no se presenta como una prueba del APK instalado.
 
 El recorrido de APK instalado se activa manualmente desde **Browser Gates**,
-en la rama `codex/android-native-app`, con `android_native_qa=true`. Usa un
+en la rama `codex/android-native-a11y`, con `android_native_qa=true`. Usa un
 emulador API 36 acelerado, crea su propia cuenta sintética, instala la 0.1 del
-artefacto histórico verificado y actualiza a 0.1.1. Ambos APK se firman con una
+artefacto histórico verificado y actualiza a 0.1.2. Ambos APK se firman con una
 clave efímera del runner; la firma personal no se envía a GitHub. Comprueba
 borrador/cola/autenticación conservados, alarma offline desde proceso frío,
 dos descansos consecutivos y sincronización/edición con el cliente web real.
@@ -78,6 +78,22 @@ Estas comprobaciones se ejecutan solo con la autorización expresa para QA real;
 push, PR y los ocho casos originales de navegador mantienen sus condiciones.
 Una prueba API 36 no acredita el Pixel 10a con Android 17. Las pruebas físicas
 siguen separadas y el objetivo permanece en curso hasta su aceptación.
+
+La fase compacta de chrome comprueba separadamente barras de sistema con
+el tema claro/oscuro de la app, protección de contraste Android conservada,
+etiquetas completas en ES/EN a 320 dp y fuente al 150 %, y destinos de al
+menos 48 dp mediante toques reales. Conserva los cinco elementos Material3;
+solo elimina sus separaciones fijas en contenedores inferiores a 360 dp.
+No reduce la fuente ni oculta etiquetas. Cambia las preferencias mediante
+Ajustes y vuelve a ES/oscuro antes del recorrido original, que sigue exigido
+sin relajar plazos ni verificaciones. Tamaño, densidad y escala originales
+se restauran y verifican; fallar la restauración detiene el recorrido.
+
+La [evidencia fijada del piloto 0.1.1](evidence/2026-12-27-pilot-reliability.md)
+no acepta automáticamente un candidato posterior. Las comprobaciones del
+nuevo SHA deben incluir la suite y los cinco recorridos instalados completos.
+La firma personal sigue siendo un paso separado, con la misma identidad
+existente; no se sustituye su clave para resolver un bloqueo de acceso.
 
 Los APK se generan en `app/build/outputs/apk/`. El debug utiliza una firma de
 desarrollo; el release queda sin firmar. La distribución personal debe usar
