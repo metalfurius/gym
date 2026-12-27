@@ -16,7 +16,10 @@ import androidx.compose.runtime.*
 import es.codeoverdose.gym.ui.GymApp
 
 class MainActivity : ComponentActivity() {
-    private val model: GymViewModel by viewModels()
+    // Bind this Application without the default process-singleton factory
+    // capturing a previous Application. The Activity's ViewModelStore still
+    // owns retention (GymViewModel has no SavedStateHandle constructor).
+    private val model: GymViewModel by viewModels { androidx.lifecycle.ViewModelProvider.AndroidViewModelFactory(application) }
     var requestedCapture by mutableStateOf<String?>(null); private set
     var requestedEvent by mutableLongStateOf(0L); private set
     override fun onCreate(savedInstanceState: Bundle?) {

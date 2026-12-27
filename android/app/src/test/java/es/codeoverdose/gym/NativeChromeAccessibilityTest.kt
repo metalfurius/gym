@@ -25,9 +25,25 @@ class NativeChromeAccessibilityTest {
     private fun model()=ViewModelProvider(compose.activity)[GymViewModel::class.java]
     @Before fun initialLoad() {
         lateinit var vm:GymViewModel
-        compose.runOnIdle{vm=model()}
+        compose.runOnUiThread{
+            vm=model();check(vm.app is EditorRecreationTest.EditorApplication){"Unexpected synthetic chrome fixture: ${vm.app.javaClass.simpleName}"}
+            assertSame(RuntimeEnvironment.getApplication(),vm.app)
+            assertEquals("owner",vm.app.auth.account?.uid)
+            println("Synthetic chrome fixture worker=${System.getProperty("org.gradle.test.worker")} app=${vm.app.javaClass.simpleName}")
+            // Baseline only, before the real theme toggles/recreation checks.
+            vm.language("es");vm.dark(true)
+        }
         compose.waitUntil(5000){!vm.state.syncing}
         compose.mainClock.advanceTimeBy(5000);compose.waitForIdle()
+        compose.runOnIdle {
+            assertEquals("es",vm.state.language);assertTrue(vm.state.dark)
+            assertEquals("es",vm.app.database.local("language"));assertEquals("dark",vm.app.database.local("theme"))
+        }
+    }
+    @After fun restoreSyntheticPreferences() {
+        val previous=compose.mainClock.autoAdvance;compose.mainClock.autoAdvance=false
+        try {compose.runOnUiThread{val vm=model();check(vm.app is EditorRecreationTest.EditorApplication);vm.language("es");vm.dark(true)}}
+        finally {compose.mainClock.autoAdvance=previous}
     }
     private fun tab(label:String)=compose.onNode(hasText(label) and
         SemanticsMatcher.expectValue(SemanticsProperties.Role,Role.Tab))

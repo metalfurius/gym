@@ -42,7 +42,7 @@ run_phase() {
         adb pull /data/user/0/es.codeoverdose.gym/files/native-live-qa-progress.json "$evidence/progress-$method.json" > /dev/null
     fi
     if [ "$method" = verifyCompactHomeEntry ]; then
-        for name in native-live-qa-compact.json native-live-qa-compact-home.png native-live-qa-compact-workout.png; do
+        for name in native-live-qa-compact.json native-live-qa-compact-home.png native-live-qa-compact-workout.png native-live-qa-compact-set.png native-live-qa-compact-set.json; do
             if adb shell test -f "/data/user/0/es.codeoverdose.gym/files/$name"; then
                 adb pull "/data/user/0/es.codeoverdose.gym/files/$name" "$evidence/$name" > /dev/null
             fi
@@ -56,7 +56,14 @@ run_phase() {
         done
     fi
     if [ "$method" = verifyUpgradeAndSync ]; then
-        for name in native-live-qa-default-chrome.json native-live-qa-default-dark.png native-live-qa-default-light.png native-live-qa-default-en-dark.png native-live-qa-default-en-light.png; do
+        for name in native-live-qa-default-chrome.json native-live-qa-default-dark.png native-live-qa-default-light.png native-live-qa-default-en-dark.png native-live-qa-default-en-light.png native-live-qa-default-set.png native-live-qa-default-set.json native-live-qa-default-rest-active.png native-live-qa-default-rest-active.json; do
+            if adb shell test -f "/data/user/0/es.codeoverdose.gym/files/$name"; then
+                adb pull "/data/user/0/es.codeoverdose.gym/files/$name" "$evidence/$name" > /dev/null
+            fi
+        done
+    fi
+    if [ "$method" = verifyNormalEnglishCrono ]; then
+        for name in native-live-qa-en-crono.json native-live-qa-en-crono-fields.png native-live-qa-en-crono-dialog.png native-live-qa-en-crono-running.png native-live-qa-en-crono-paused.png native-live-qa-en-crono-failure.png; do
             if adb shell test -f "/data/user/0/es.codeoverdose.gym/files/$name"; then
                 adb pull "/data/user/0/es.codeoverdose.gym/files/$name" "$evidence/$name" > /dev/null
             fi
@@ -176,11 +183,39 @@ adb shell wm size 320x640
 adb shell settings put system font_scale 1.5
 run_phase verifyCompactChrome
 run_phase verifyCompactHomeEntry
+python3 - "$evidence" <<'PY'
+import json,pathlib,sys
+root=pathlib.Path(sys.argv[1]);a=json.loads((root/'native-live-qa-compact.json').read_text())
+assert a['workoutFrameCommitted'] is True and set(a['actualWorkoutTextBounds'])=={'Entrenamiento','70'}
+assert (root/'native-live-qa-compact-workout.png').stat().st_size>0
+PY
 if restore_display; then trap - EXIT; else trap - EXIT; exit 1; fi
 run_phase verifyUpgradeAndSync
 adb root
 adb wait-for-device
 adb pull /data/user/0/es.codeoverdose.gym/files/native-live-qa-expected.json "$evidence/frozen-offline-intent.json"
+adb pull /data/user/0/es.codeoverdose.gym/files/native-live-qa-result.json "$evidence/installed-result-before-web.json"
+# Add the real EN/light diagnostic only after original cold/warm/save evidence.
+# The original web comparison and cleanup still run unchanged on success.
+run_phase verifyNormalEnglishCrono
+python3 - "$evidence" <<'PY'
+import json,pathlib,sys
+root=pathlib.Path(sys.argv[1]);prefix='native-live-qa-en-crono'
+a=json.loads((root/(prefix+'.json')).read_text())
+assert a['stage']=='verified'
+for key in ['originalSavedSessionVerified','typedFieldsVerified','newUnsavedCapture','actualDialogFocused','rawAndVmTimerVerified','pausedStableRealSecond','resumeNewGenerationVerified','cancelledRawAndVm','preservedCaptureAndValues','realDiscardVerified','preferencesRestoredByUi','restDurationRestored','originalSavedSessionAndQueueUnchanged','networkRestored','actualFieldsFrameCommitted','actualImeWindowAbsent','interactiveWindowsFlagsRestored']:
+    assert a[key] is True,key
+assert set(a['actualFieldTextBounds'])=={'Workout','12,5','8'}
+if a['backForVisibleIme']:
+    assert a['backDownInjected'] is True and a['backUpInjected'] is True
+    before=a['imeBeforeBack']
+    assert all(before[k] is True for k in ['appVisible','imePresent','imeVisible','imeInsetsVisible']) and before['visibleImeBounds']
+else:
+    assert a['backDownInjected'] is None and a['backUpInjected'] is None
+assert a['imeAfter']=={'appVisible':True,'imePresent':False,'imeVisible':False,'imeInsetsVisible':False,'visibleImeBounds':[]}
+for suffix in ['fields','dialog','running','paused']:
+    assert (root/(prefix+'-'+suffix+'.png')).stat().st_size>0,suffix
+PY
 session_id=$(python3 - "$private/account.json" <<'PY'
 import json,sys,uuid
 value=json.load(open(sys.argv[1]))['capture'];uuid.UUID(value);print(value)

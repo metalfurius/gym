@@ -9,9 +9,9 @@ const browserStart = workflow.indexOf('    browser:\n');
 const liveStart = workflow.indexOf('\n    real-sync-qa:');
 const browser = workflow.slice(browserStart, liveStart).trimEnd();
 const gateLines = browser.match(/^ {8}if: .+$/gm) || [];
-const nativeOnlyExpression = "!(github.event_name == 'workflow_dispatch' && inputs.android_native_qa == true && github.ref == 'refs/heads/codex/android-native-a11y' && inputs.real_firebase_qa == false && inputs.real_editor_qa == false)";
+const nativeOnlyExpression = "!(github.event_name == 'workflow_dispatch' && inputs.android_native_qa == true && github.ref == 'refs/heads/codex/android-native-crono' && inputs.real_firebase_qa == false && inputs.real_editor_qa == false)";
 const guardLine = '        if: ${{ ' + nativeOnlyExpression + ' }}';
-const expectedNativeExpression = "github.event_name == 'workflow_dispatch' && inputs.android_native_qa == true && github.ref == 'refs/heads/codex/android-native-a11y'";
+const expectedNativeExpression = "github.event_name == 'workflow_dispatch' && inputs.android_native_qa == true && github.ref == 'refs/heads/codex/android-native-crono'";
 const nativeExpression = workflow.match(/^ {4}android-native-live:\n {8}if: (.+)$/m)?.[1];
 const sha256 = source => crypto.createHash('sha256').update(source).digest('hex');
 const context = (eventName, ref, native, sync, editor) => ({
@@ -44,7 +44,7 @@ describe('Browser Gates native-only dispatch boundary', () => {
     });
 
     it('preserves triggers, input defaults, exact native authorization, other manual jobs and permissions byte-for-byte', () => {
-        expect(sha256(workflow.slice(0, browserStart))).toBe('1171c758fe2371cfbda9a90792c3b58a0632fa2b9f206474cb842eeb594da1fe');
+        expect(sha256(workflow.slice(0, browserStart))).toBe('374d7eafde8997b7426ce9652c231c829253bc447218402db00f7531141a8c5f');
         expect(sha256(workflow.slice(liveStart))).toBe('763f9037aaeadee70a346c8b29fd64788c658e0ce3766c3f58e312c524d01220');
         expect(nativeExpression).toBe(expectedNativeExpression);
         const called = fs.readFileSync(new URL('../../.github/workflows/android-live-qa.yml', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
@@ -70,14 +70,14 @@ describe('Browser Gates native-only dispatch boundary', () => {
             }
         }
         // A normal manual run receives the false defaults pinned in the header.
-        const manual = context('workflow_dispatch', 'refs/heads/codex/android-native-a11y', false, false, false);
+        const manual = context('workflow_dispatch', 'refs/heads/codex/android-native-crono', false, false, false);
         expect(evaluate(actualExpression, manual)).toBe(true);
         expect(evaluate(nativeExpression, manual)).toBe(false);
     });
 
     it('runs all original browsers except one exact native-only boolean/event/ref combination', () => {
         const events = ['pull_request', 'push', 'workflow_dispatch', 'schedule', 'repository_dispatch'];
-        const refs = ['refs/heads/codex/android-native-a11y', 'refs/heads/main', 'refs/heads/codex/android-native-a11y-extra', 'refs/tags/codex/android-native-a11y'];
+        const refs = ['refs/heads/codex/android-native-crono', 'refs/heads/main', 'refs/heads/codex/android-native-crono-extra', 'refs/tags/codex/android-native-crono'];
         let skipped = 0;
         for (const eventName of events) {
             for (const ref of refs) {

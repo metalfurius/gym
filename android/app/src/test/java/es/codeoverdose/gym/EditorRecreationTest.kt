@@ -28,7 +28,7 @@ class EditorRecreationTest {
         override fun createDatabase():GymDatabase {
             deleteDatabase("gym-native-v1.db")
             return GymDatabase(this).also { db ->
-                db.local("language","es")
+                db.local("language","es");db.local("theme","dark")
                 db.replace("owner","routines",listOf(WireDocument("projects/demo-gym-sync/databases/(default)/documents/users/owner/routines/routine",
                     obj("name" to text("Rutina original"),"exercises" to arrayValue(listOf(mapValue(obj("name" to text("Sentadilla"),"type" to text("strength"),"sets" to int(1)))))),"2026-12-01T10:00:00Z")),true)
                 db.replace("owner","sessions",listOf(WireDocument("projects/demo-gym-sync/databases/(default)/documents/users/owner/sesiones_entrenamiento/session",
@@ -45,7 +45,21 @@ class EditorRecreationTest {
     @get:Rule val compose=AndroidComposeTestRule(nativeRule) { rule ->
         var current:MainActivity?=null;rule.scenario.onActivity{current=it};requireNotNull(current)
     }
-    @Before fun letInitialOfflineNoticeFinish() {
+    @Before fun initializeEditorFixture() {
+        compose.runOnUiThread {
+            val vm=androidx.lifecycle.ViewModelProvider(compose.activity)[GymViewModel::class.java]
+            check(vm.app is EditorApplication){"Unexpected synthetic editor fixture: ${vm.app.javaClass.simpleName}"}
+            assertSame(org.robolectric.RuntimeEnvironment.getApplication(),vm.app)
+            assertEquals("owner",vm.app.auth.account?.uid)
+            println("Synthetic editor fixture worker=${System.getProperty("org.gradle.test.worker")} app=${vm.app.javaClass.simpleName}")
+            vm.language("es");vm.dark(true)
+            assertEquals("es",vm.app.database.local("language"));assertEquals("dark",vm.app.database.local("theme"))
+            assertEquals("es",vm.state.language);assertTrue(vm.state.dark)
+        }
+        letInitialOfflineNoticeFinish()
+    }
+    // Called also after recreation: deliberately does not reset preferences.
+    private fun letInitialOfflineNoticeFinish() {
         lateinit var vm:GymViewModel
         compose.runOnIdle {vm=androidx.lifecycle.ViewModelProvider(compose.activity)[GymViewModel::class.java]}
         compose.waitUntil(5000){!vm.state.syncing}
@@ -57,6 +71,7 @@ class EditorRecreationTest {
     }
     private fun recreateActivity() {
         compose.waitForIdle()
+        val retained=compose.runOnIdle{androidx.lifecycle.ViewModelProvider(compose.activity)[GymViewModel::class.java]}
         compose.mainClock.advanceTimeBy(1000)
         compose.waitForIdle()
         // ActivityScenario drains the Android looper itself. Freeze Compose's
@@ -64,6 +79,11 @@ class EditorRecreationTest {
         val previous=compose.mainClock.autoAdvance;compose.mainClock.autoAdvance=false
         try {compose.activityRule.scenario.recreate()} finally {compose.mainClock.autoAdvance=previous}
         compose.waitForIdle()
+        compose.runOnIdle {
+            assertSame(retained,androidx.lifecycle.ViewModelProvider(compose.activity)[GymViewModel::class.java])
+            assertSame(org.robolectric.RuntimeEnvironment.getApplication(),retained.app)
+            assertEquals("owner",retained.app.auth.account?.uid)
+        }
     }
     @Test fun `existing routine baseline and unsaved form survive Activity recreation`() {
         compose.onNodeWithText("Rutinas").performClick()

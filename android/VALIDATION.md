@@ -332,3 +332,297 @@ app. La aceptación requiere diez workflows ordinarios nuevos, los ocho
 browsers reales y las cinco fases instaladas en el nuevo SHA, además de dos
 revisiones independientes. No reutiliza un resultado anterior ni acredita la
 prueba física en Pixel/Android 17 o una distribución firmada.
+
+
+## Crono, primer corte de diseño (2026-12-27)
+
+El piloto de accesibilidad 0.1.2 quedó aprobado con los diez workflows de PR
+y las cinco fases instaladas en el SHA `4e00648854d3f257d6ab116e613fae1fe3ec8745`,
+[run nativo exclusivo 52042122761](https://github.com/metalfurius/gym/actions/runs/52042122761).
+El merge `68afd2117b4df14f6713150485b0e3b66c403425` conservó el árbol completo
+`ecf5a963c1c2e8cb511ab7543721f194860ad82e`, los ocho workflows de main y Pages.
+Native main necesitó un único reintento por 429 de Maven antes de compilar o
+probar; su intento 2 verificó 57 casos y el mismo APK sin firmar
+`9b2e04a1c5543b68a6339bb98048a636834ae1541b653569a7f1d9ec2d85ec1c`.
+El piloto no acredita firma personal ni el Pixel físico.
+
+El siguiente candidato 0.1.3/código 4 aplica el concepto Crono elegido por el
+propietario. Oscuro bosque/lima y claro coherente, cabecera compacta, navegación
+accesible sin indicador morado, Inicio orientado al entrenamiento y cifras
+numéricas reales. Los campos diferencian explícitamente peso corporal, carga
+por serie y repeticiones. El arco representa tiempo restante real; el texto
+medido, estado pausado/cumplido y las acciones se conservan. Sin animación
+continua nueva, fuente externa, cambio de identidad, esquema o lógica de alarma.
+
+El gate manual se traslada exclusivamente a `codex/android-native-crono` en los
+dos predicados originales, sin ampliar ninguna autorización ni omitir la matriz
+ordinaria. Las regresiones mantienen los hashes del cuerpo original y de los
+otros jobs; se actualiza el hash del prefijo por la única rama sustituida.
+Los cinco recorridos instalados mantienen el cold/warm, límites, datos y
+round-trip. Se añaden capturas de consola y arco activo, toque real y modificación temporal
+de valores sintéticos restaurados antes del round-trip,
+las cuales necesitan resultados de este SHA; no se anticipa su aprobación.
+
+
+### Diagnóstico de CI del primer candidato Crono
+
+El SHA `bd5ef66c49e4ff8e7490526eedc1213613386d1c`, ejecución ordinaria Native
+[52060322492](https://github.com/metalfurius/gym/actions/runs/52060322492),
+compiló las clases y produjo 61 casos. Intento 1, artefacto `17956910040`
+SHA-256 `ece3cd28e9eb9d0c73e82cab40084f54135da923f0057ad8e7e5a460d0d43c37`:
+20 aprobados (incluidos los dos CronoStyle), 41 fallidos durante la descarga
+de `android-all-instrumented:9-robolectric-4913185-2-i7` por HTTP 429. No hubo
+APK ni verificación del render para esos 41 casos.
+
+El único reintento autorizado, artefacto `17956437281` SHA-256
+`d7076e73bb0843514f38394d950b6cdbb000cf1d54b8be5492abb0c670a25f97`,
+ejecutó 61/6 fallos reales: tres pruebas antiguas de chrome encontraron la
+preferencia clara en vez de oscura antes de medir etiquetas; una prueba antigua
+no encontró la pestaña Rutinas en ES. El nuevo recorrido EN/claro había
+cambiado preferencias persistentes en el mismo fixture y el teardown solo
+restauraba fuente. El botón Entrenar del recorrido normal medía 223×40 dp;
+el compacto sí alcanzó los valores de entrenamiento persistidos pero agotó
+5 s tras el toque de confirmar descanso. Ese artefacto no registró la geometría
+ni estado del diálogo, por lo que no demuestra la causa del timeout.
+
+La corrección aísla la base de datos de las pruebas Crono en un directorio
+sintético distinto y restaura idioma/tema/descanso/borrador aun ante fallo.
+El botón Entrenar tiene mínimo visible 48 dp. El diálogo de descanso conserva
+advertencias y callbacks pero permite desplazar su cuerpo limitado y deja sus
+acciones visibles con targets mínimos. Se toca el campo de duración, se comprueba
+el valor editable y se usa el token de **la ventana del diálogo** para ocultar
+el teclado (no el de Activity). Se exige un único toque a la confirmación
+completa, cierre y estado real persistido; la prueba instalada verifica insets
+reales y conserva la referencia al temporizador y su plazo original. Se recogen
+diagnósticos sintéticos si vuelve a fallar. No se cambia la lógica de temporizador,
+no se reduce ningún gate ni se reclasifican los intentos fallidos.
+
+
+La siguiente verificación `6118d8d1fa98967804a91cefd31aeb9c19f06d09`, Native
+[52061983049](https://github.com/metalfurius/gym/actions/runs/52061983049),
+artefacto `17957290962` (SHA-256
+`852a324e37655d837affc1aaec8dffea10d30e953a889e3271138b993e334912`),
+produjo 55/61: el nuevo diagnóstico compacto demuestra confirmación real
+(190×48 dp dentro de diálogo 320×522), temporizador persistido de 45 s en
+marcha y VM de 45 s, sin error de aplicación; el árbol posterior era Activity
+sin el diálogo. La espera compuesta no pasó y no se verificó pausa/continuación.
+En normal EN/claro se llegó a la acción de descanso pero el `waitForIdle`
+global posterior a abrir el modal detectó `AppNotIdleException` durante 60 s;
+el propio teardown, que usaba `runOnIdle`, también agotó 60 s y no pudo
+restaurar estado. Los cuatro tests antiguos volvieron a observar preferencias
+iniciales distintas de las esperadas. El hecho de aislar el fichero Crono no
+prueba aún el origen exacto de ese estado en otras pruebas; no demuestra una
+regresión de contraste, navegación o reloj.
+
+La corrección siguiente es solo del harness sintético: antes de congelar el
+reloj virtual se revela la acción real; se avanzan frames finitos y solo se drenan
+mensajes ya vencidos del looper de Robolectric, sin adelantar su reloj, durante el
+modal y temporizador, se comprueba cada cláusula persistida y publicada en
+hilo UI sin esperar idle global, el cierre de la ventana original y ausencia
+de semántica del diálogo. Se usa desplazamiento normal del listado a su panel
+de descanso y toques reales con target/viewport/overlay comprobados; arco
+muestreado, pausa, reanudación con generación nueva y cancelación se validan
+contra el estado real, sin modificarlo por test. El teardown usa hilo UI sin
+idle y preserva el error original. Las suites sintéticas anteriores fijan ES y
+oscuro una sola vez antes del recorrido, no durante recreación, y mantienen
+los mismos criterios de estado y render. No se cambian los límites de espera
+ni ningún byte de la aplicación respecto de `6118d8d`; los cinco recorridos
+instalados y respectivas capturas siguen pendientes de prueba nueva.
+
+
+El SHA `37a3dafe5a5a7e4ab3a9c63580e661704c2a3e2f`, ejecución Native
+[52063740704](https://github.com/metalfurius/gym/actions/runs/52063740704),
+artefacto `17958055779` (SHA-256
+`a3150250c5e7a254b6a17c401060567994680b9767f73703de128bc60439747d`),
+produjo 56/61 casos en 11 suites. El recorrido Crono compacto completo
+(320 dp, 150 %, ES/oscuro) pasó los campos, confirmación real de 45 s,
+arco, pausa, reanudación y cancelación. En el normal EN/claro, después del
+toque para abrir el modal y el avance de frames finitos, la lectura de
+semántica de su raíz en línea 153 produjo `AppNotIdleException` (60 s), antes
+de editar la duración. Cuatro casos antiguos abortaron su precondición
+explícita: su ViewModel recibió `CronoApplication` y no la clase configurada
+`EditorApplication`. Esto acredita contaminación real del fixture en el
+proceso de test reutilizado, no un fallo de contraste o datos de producción.
+
+Aislamiento del siguiente gate: Gradle `Test.forkEvery=1` con el límite de
+un proceso concurrente ya existente. Ambos recorridos Crono usan exactamente
+el mismo harness, ahora en dos clases concretas con su configuración gráfica,
+qualifiers y aplicación explícitos. Se añade la precondición de identidad
+entre la aplicación del VM y la de Robolectric en las tres suites afectadas,
+además del propietario y base Crono aislada. Se registran IDs del worker
+y clase sintética para acreditar procesos distintos (y dimensiones Crono),
+sin datos de cuenta reales. Se conservan los 61 casos (ahora 12 suites) y cada assertion,
+plazo, callback y datos observados. No se filtran pruebas ni se cambia el
+workflow, el producto o la prueba instalada. La documentación oficial de
+Gradle describe el aislamiento por clase para estado estático del framework
+que no se reinicializa; el resultado de un worker separado para EN/claro
+todavía debe demostrar que su modal es estable.
+
+
+El SHA `f328c85170ada64d4619e34d8132376a873db4b6`, Native
+[52064755775](https://github.com/metalfurius/gym/actions/runs/52064755775),
+artefacto `17957284392` SHA-256
+`8bb5b8b8751b08d72840796c797d6c89ec72efa7f6cb0af34a67a8165b4d8b53`,
+produjo 53/61 en 12 suites. Los workers 1 y 3 confirman separación de las dos
+variantes Crono; compacto pasó por segunda vez, EN/claro en worker aislado
+falló exactamente en el acceso a semántica del diálogo (109526 intentos en
+60 s). Los siete fallos nuevos de identidad de suites antiguas son instancias
+distintas de la misma clase EditorApplication: varias ejecuciones reutilizan
+el mismo objeto previo en el VM mientras RuntimeEnvironment informa una
+nueva aplicación. No se retira esa comprobación. La revisión de fuentes
+fijadas Lifecycle 2.9.0 y Activity 1.10.1 identificó la causa: el factory
+SavedStateViewModelFactory por defecto delega en AndroidViewModelFactory
+getInstance(application), singleton que captura la primera Application;
+GymViewModel tiene solo constructor Application. MainActivity usa el
+constructor público del factory para su Application actual, sin cambiar el
+ViewModelStore ni la retención. Las recreaciones comprueban ahora identidad
+del VM, aplicación real y propietario retenidos. Los workers y las 61
+pruebas ordinarias se conservan. El harness EN registra estado real de
+ventana/attach/layout antes del acceso que falla, sin modificar idleness.
+
+Diagnóstico instalado adicional autorizado, no sustitución de una prueba roja:
+la sexta fase ocurre **después** de los dos avisos offline originales, guardado
+y hash local confirmados, **antes** del readback/edición/cleanup web existente.
+Sobre la misma cuenta de QA y rutina sintéticas, sin nuevas cuentas ni
+escrituras en servidor, crea por UI otro borrador sin enviar; EN/claro real,
+anchura normal, toques y campos 70/12,5/8, ventana enfocada y teclado oculto,
+confirmación única de 45 s, plazo de 5 s para disco/VM e identidad del
+temporizador, arco muestreado, pausa estable durante al menos un segundo real,
+reanudación con generación nueva y cancelación. Los controles nucleares de
+entrenamiento tienen targets de 48 dp o más; los de preparación/restauración
+de preferencias conservan el toque físico visible y no obstruido del gate
+chrome existente. Descarta solo ese borrador
+por UI, restaura preferencias por UI y rest.duration/red del fixture; verifica
+que el registro guardado, cola y fichero congelado exactos no cambiaron. Se
+guardan diagnósticos incluso ante fallo y cuatro PNG+JSON requeridos ante
+éxito. No se adelanta ni sustituye el aviso warm original; no se guarda la
+segunda captura. El readback, edición y limpieza web siguen siendo obligatorios.
+Un fallo de fase conserva el resultado rojo y los artefactos parciales;
+como hasta ahora, no acredita la limpieza remota que todavía no ocurrió.
+No se anticipa ningún resultado de la sexta fase ni se acepta un gate
+ordinario rojo; toda entrega sigue sujeta a dos jueces y CI exacta.
+
+
+El SHA `022111aef8d656d477869f2710611b805d271b84`, Native ordinaria
+[52066493097](https://github.com/metalfurius/gym/actions/runs/52066493097),
+artefacto `17958757504` SHA-256
+`d28fca084dd47911568b6dcd99f98ca9c862e4fdf25937b9ea23224c927f277c`,
+produjo 60/61 en 12 suites. Los 6 Editor y 5 Chrome pasaron los nuevos
+guards de identidad, dueño y retención tras cambiar el factory. Solo EN/claro
+falló en la lectura de semántica de raíz: diálogo nuevo y mostrado, root real
+adjunto/resumed de 411×316, `layoutRequested=false` pero
+`hasPendingMeasureOrLayout=true`; root Activity 411×891 no tenía trabajo
+pendiente. La revisión de fuentes fijadas Compose UI1.8 y Robolectric4.14.1
+explica el desajuste: el idling de Robolectric solicita layout pero no tiene
+el draw real que completa la colocación pendiente. La API pública exclusiva
+de pruebas `RootForTest.measureAndLayoutForTest()` de Compose ejecuta el
+measure/layout real pendiente con las restricciones actuales, sin fabricar
+medidas ni reiniciar el registro. Se invoca **una vez**, solo si la raíz
+del diálogo nuevo mostrado/adherido/resumed tiene dimensiones reales no
+cero y trabajo pendiente; se exige que siga siendo válida y no tenga layout
+pendiente antes de las mismas assertions de semántica, toques y temporizador
+del recorrido completo. Sin ampliar esperas, inyectar foco, tocar producto
+ni eludir idleness.
+
+El diagnóstico instalado del mismo SHA
+[52066568663](https://github.com/metalfurius/gym/actions/runs/52066568663),
+artefacto `17958164632` SHA-256
+`edeb4fd2cf14eeeda0373ded94d0550b7686874da6969692db06afd2522293f0`
+(1.328.617 bytes), se completó con los seis `OK (1 test)` en API36, candidato
+código4, misma firma efímera de QA para candidato/base/instrumentación.
+Cold 83 ms tras 105471 ms de proceso ausente, warm 7 ms; round-trip del hash
+`66e93b08fbaf9387c75f66031d7bd33f7c794cb896cf0f24e17769e5ba8cbf57`,
+reapertura launcher, sincronización, edición web y limpieza verificados.
+EN/claro real 411 dp/1.0: confirmación focalizada 45 s y arco real
+0,99556 frente a fracción calculada 0,98891; pausa estable 1,1 s, reanudación
+con generación nueva, cancelación, descarte y restauración de preferencias,
+duración/red y sesión original. Esto confirma el modal real frente al fallo
+exclusivo del harness anterior; **no acepta el test ordinario que falló**.
+
+La inspección efectiva de los PNG de ese artefacto encontró dos defectos de
+evidencia (no de los recorridos de interacción que pasaron):
+`native-live-qa-compact-workout.png` todavía mostraba Inicio tras la transición
+a entrenamiento, y `native-live-qa-en-crono-fields.png` aún mostraba el teclado
+sobre los números pese al check de insets. Las capturas no se retocan ni se
+reclasifican. Para la siguiente prueba real se exige la misma sesión/captura,
+título y valores visibles con bounds reales en la ventana de accesibilidad
+de Android, dos observaciones estables, y callback público de frame
+commit del decor hardware real tras una única invalidación normal. El frame
+commit prueba envío al swap chain, no se presume scanout; se comprueba de
+nuevo la sesión/texto y se toma el PNG completo para revisión visual de los
+dos jueces. En EN se exige ventana real de aplicación, ausencia de ventana
+IME e insets ocultos; como máximo un Back si la IME sigue visiblemente
+presente tras el asentamiento normal, y se restaura el flag de ventanas.
+Los nuevos recibos de frame/IME son obligatorios y cada comprobación de
+preparación de captura queda en 5 s, sin cambiar los gates de interacción,
+plazos de alarma o datos.
+
+Próximos candidatos de polish independientes (no bloquean este corte ni
+son funcionalidades nuevas): el punto de parada Material a la derecha de
+la barra semanal con 00/03 puede sugerir avance; en rutina sin objetivo
+de repeticiones aparece «Objetivo: 1 series · reps» / «Goal: 1 sets · reps».
+Se ven respectivamente en `native-live-qa-default-dark.png` y
+`native-live-qa-en-crono-running.png` del artefacto anterior, solo datos de
+fixture. Corregir representación de objetivo vacío/pluralización y punto
+de progreso de manera acotada en siguiente revisión tras aceptar Crono.
+
+
+La prueba ordinaria `92aebd8e688977725432019f5f4c0fdc4aadd0ce` Native
+[52068744174](https://github.com/metalfurius/gym/actions/runs/52068744174),
+artefacto `17960285503` SHA-256
+`e23f1c1a250c6cb5bc0e1424e600c7726ff93d07890f3afe99a0c935337045d6`
+produjo 60/61. El método público sí completó el layout inicial real
+(pendiente true→false, mismas 411×316). Pasaron lectura de semántica del
+diálogo, campo duración mostrado y geometría; el siguiente `AppNotIdleException`
+se produjo en `assertIsFocused` después del toque físico al campo y frame
+finito (línea 194), antes de escribir el valor. No se ha omitido ni declarado
+aprobada esa interacción. El harness aplica el método documentado pendiente-only
+una sola vez por transición real conocida: apertura, toque de foco, edición y
+ocultación IME, siempre la misma raíz del diálogo real aún mostrado/adherido
+y con geometría existente, prueba de pending antes y después y sin forzar
+foco, medir otra ventana, repetir toques, modificar plazos o saltar idleness.
+Los checks originales de foco, valor editable, geometría, tiempo, resto de
+controles y los 61 casos siguen intactos; compacto no usa el helper. La nueva
+prueba instalada de las capturas sincronizadas sigue pendiente del SHA final.
+
+
+El SHA `dcba0796dbe93717b8b2c9ee1941b9fcf1472efc` obtuvo 61/61 casos
+ordinarios sin skips en 12 suites, los cuatro eventos con pending real
+true→false y las diez workflows ordinarias / ocho browsers verdes. Native
+[52069768274](https://github.com/metalfurius/gym/actions/runs/52069768274),
+artefacto `17959199945` SHA-256
+`bcd4a5c4d7e17ea77fc562f70afa67ecbc8386013073a9ed9c52439ddab3d008`.
+APK sin firma 11.804.331 bytes,
+`62f14e9f4c963710ae35d4e494cf2a011c4f38796066c9f233396570ac197136`,
+paquete es.codeoverdose.gym código4/0.1.3-pilot.
+
+La siguiente ejecución instalada
+[52070883856](https://github.com/metalfurius/gym/actions/runs/52070883856),
+artefacto `17960104913` SHA-256
+`b047ad5c22e9c2472215829045f2c6a0357ed1707a7f55036003389fe0a33ea3`,
+acreditó las cuatro primeras fases, frame real compact + título/70 visibles
+(`native-live-qa-compact-workout.png`, revisado visualmente: entrenamiento
+y 70 arriba de snackbar), cold95 ms tras110980 ms ausente, warm11 ms,
+launcher y guardado original. EN falló antes de la captura de campos en
+`check(device.pressBack())` (línea886). Había ventana IME observada por
+accesibilidad, después del check original de insets ocultos. El retorno
+booleano de UiDevice es acuse de evento de ventana, no prueba del destino
+del toque; esta ejecución no demuestra ni cierre de teclado ni ausencia
+de navegación. Tampoco acredita readback/edición/cleanup web siguientes.
+
+Se corrige exclusivamente la preparación de captura: si los insets ya
+indican IME oculta y aún hay ventana accesible saliente, **no enviar Back**;
+esperar desaparición real. Único Back solo con app visible, ventana IME
+real visible e insets actuales confirmando IME visible, después de asentarse.
+Se espera naturalmente bajo el mismo plazo hasta ausencia real o dos
+observaciones estables de IME visible e insets activos; solo con una última
+comprobación inmediata del mismo workout y geometría real se usa la API pública
+síncrona UiAutomation.injectInputEvent para el único par BACK DOWN/UP,
+sin la espera implícita ni el acuse ambiguo de UiDevice. Ambos retornos
+deben ser true y se exige estado posterior independiente del mismo
+workout/capture y ausencia de IME real e insets ocultos; no segundo Back.
+Sin Back, ambos retornos permanecen null. Se registran estados reales
+ventana/insets antes/después y el host exige esos recibos. Se registra el resultado parcial
+de campos persistidos antes de la captura para distinguir el gate visual.
+El plazo total de 5 s, frame comprometido, geometría y PNG real se mantienen,
+sin cambios de producto ni pérdida de los seis recorridos.

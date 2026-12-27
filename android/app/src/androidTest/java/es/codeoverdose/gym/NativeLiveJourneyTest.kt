@@ -7,6 +7,7 @@ import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
 import android.provider.Settings
 import androidx.compose.ui.test.*
+import androidx.compose.ui.platform.ViewRootForTest
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.SemanticsActions
@@ -52,6 +53,77 @@ class NativeLiveJourneyTest {
             else airplane==0 && manager.getNetworkCapabilities(manager.activeNetwork)?.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED)==true
         }
         if(value)check(shell("cmd wifi status").contains("disabled",ignoreCase=true))
+    }
+    // Screenshot readiness is separate from the existing Compose semantic
+    // gates: observe the actual Android accessibility window and a hardware
+    // frame submitted by that same Activity. Do not modify any screenshot.
+    private fun visualRemaining(deadline:Long):Long=(deadline-SystemClock.elapsedRealtime()).also{check(it>0){"Actual screenshot readiness exceeded 5 seconds"}}
+    private fun visualWait(deadline:Long,description:String,condition:()->Boolean) {
+        while(true) {
+            visualRemaining(deadline)
+            val ready=condition()
+            check(SystemClock.elapsedRealtime()<deadline){"Actual screenshot readiness failed: $description"}
+            if(ready)return
+            SystemClock.sleep(minOf(100L,visualRemaining(deadline)))
+        }
+    }
+    private fun sameWorkout(uid:String,capture:String):Boolean=compose.runOnUiThread {
+        compose.activity.lifecycle.currentState==Lifecycle.State.RESUMED && compose.activity.hasWindowFocus() &&
+            model().editors.screen.value=="session" && model().state.account?.uid==uid && app.auth.account?.uid==uid &&
+            model().state.draft?.get("captureId")==str(capture) && app.database.draft(uid)?.get("captureId")==str(capture)
+    }
+    private fun platformTextBounds(expected:Map<String,Boolean>):Map<String,String> {
+        val result=linkedMapOf<String,String>()
+        val root=instrumentation.uiAutomation.rootInActiveWindow ?: return result
+        // Never traverse an IME or other app's active accessibility tree.
+        if(root.packageName?.toString()!=app.packageName){root.recycle();return result}
+        val ambiguous=mutableSetOf<String>()
+        val width=device.displayWidth;val height=device.displayHeight
+        fun visit(node:android.view.accessibility.AccessibilityNodeInfo) {
+            try {
+                val label=node.text?.toString();val editable=label?.let{expected[it]}
+                if(label!=null && editable!=null && node.packageName?.toString()==app.packageName && node.isVisibleToUser && (!editable || node.isEditable)) {
+                    val b=android.graphics.Rect();node.getBoundsInScreen(b)
+                    if(!b.isEmpty && b.left>=0 && b.top>=0 && b.right<=width && b.bottom<=height) {
+                        val position=b.toShortString();val previous=result.putIfAbsent(label,position)
+                        if(previous!=null && previous!=position)ambiguous.add(label)
+                    }
+                }
+                for(i in 0 until node.childCount)node.getChild(i)?.let{visit(it)}
+            }finally{node.recycle()}
+        }
+        visit(root);ambiguous.forEach{result.remove(it)};return result
+    }
+    private fun stablePlatformText(deadline:Long,uid:String,capture:String,expected:Map<String,Boolean>):Map<String,String> {
+        var previous:Map<String,String>?=null
+        visualWait(deadline,"visible actual app text $expected") {
+            val current=platformTextBounds(expected)
+            if(!sameWorkout(uid,capture) || current.keys!=expected.keys){previous=null;false}
+            else {val stable=current==previous;previous=current;stable}
+        }
+        return requireNotNull(previous)
+    }
+    private fun committedWorkoutFrame(deadline:Long,uid:String,capture:String) {
+        check(android.os.Build.VERSION.SDK_INT>=29 && android.os.Looper.myLooper()!=android.os.Looper.getMainLooper())
+        check(sameWorkout(uid,capture))
+        val latch=java.util.concurrent.CountDownLatch(1);val callback=Runnable{latch.countDown()}
+        val view=compose.runOnUiThread{compose.activity.window.decorView}
+        val observer=compose.runOnUiThread {
+            check(view===compose.activity.window.decorView && view.isAttachedToWindow && view.isShown && view.isHardwareAccelerated)
+            view.viewTreeObserver.also{check(it.isAlive)}
+        }
+        try {
+            compose.runOnUiThread {
+                check(observer.isAlive && view===compose.activity.window.decorView && view.isAttachedToWindow)
+                observer.registerFrameCommitCallback(callback);view.postInvalidateOnAnimation()
+            }
+            check(latch.await(visualRemaining(deadline),java.util.concurrent.TimeUnit.MILLISECONDS)){"Actual workout frame was not committed"}
+        }finally{compose.runOnUiThread{if(observer.isAlive)observer.unregisterFrameCommitCallback(callback)}}
+        // Frame submission is not proof of display scanout. Allow the real
+        // UI to settle, recheck visibility, then capture the full display.
+        device.waitForIdle(minOf(750L,visualRemaining(deadline)))
+        check(sameWorkout(uid,capture) && compose.runOnUiThread{view===compose.activity.window.decorView && view.isAttachedToWindow && view.isShown})
+        visualRemaining(deadline)
     }
     @Before fun consentAndLanguage(){
         check(InstrumentationRegistry.getArguments().getString("gymLiveQa")=="isolated-gymm-178fb")
@@ -107,7 +179,7 @@ class NativeLiveJourneyTest {
     }
     @Test fun verifyCompactChrome()=verifyChrome(compact=true)
     private fun verifyChrome(compact:Boolean) {
-        check(installedVersionCode()==3L)
+        check(installedVersionCode()==4L)
         val f=fixture();val uid=f.getValue("uid").jsonPrimitive.content;val capture=f.getValue("capture").jsonPrimitive.content
         check(app.auth.account?.uid==uid && f.getValue("email").jsonPrimitive.content.startsWith("gym-android-pilot-"))
         offline(true)
@@ -250,8 +322,73 @@ class NativeLiveJourneyTest {
             "allTabsPhysicalTouchVerified" to JsonPrimitive(true),"devicePreferencesRestored" to JsonPrimitive(true),
             "preservedCaptureVerified" to JsonPrimitive(true)).toString())
     }
+    private fun verifyCronoSetInputs(compact:Boolean,uid:String,capture:String) {
+        val prefix=if(compact)"native-live-qa-compact" else "native-live-qa-default"
+        // The original exposed Resume + notice gate has already passed. Allow
+        // its normal transient notice to expire before touching numeric fields.
+        val dismiss=SemanticsMatcher.keyIsDefined(SemanticsActions.Dismiss)
+        compose.waitUntil(5000){compose.onAllNodes(dismiss).fetchSemanticsNodes().isEmpty()}
+        scrollTo("1. APK strength QA")
+        val observations=mutableListOf<JsonObject>()
+        fun verifyInput(label:String,description:String,field:String,expected:String,temporary:String):SemanticsNodeInteraction {
+            val node=compose.onNode(hasSetTextAction() and hasContentDescription(description))
+            val labelNode=compose.onNode(hasText(label) and SemanticsMatcher.keyIsDefined(SemanticsActions.GetTextLayoutResult),useUnmergedTree=true)
+            labelNode.performScrollTo()
+            node.performScrollTo().assertIsDisplayed().assertIsEnabled()
+                .assert(SemanticsMatcher.expectValue(SemanticsProperties.EditableText,AnnotatedString(expected)))
+            val bounds=node.fetchSemanticsNode().boundsInRoot
+            val viewport=compose.onNode(hasScrollToIndexAction()).fetchSemanticsNode().boundsInRoot
+            check(bounds.width/compose.density.density>=48f && bounds.height/compose.density.density>=48f)
+            check(bounds.left>=viewport.left && bounds.right<=viewport.right && bounds.top>=viewport.top && bounds.bottom<=viewport.bottom)
+            check(compose.onAllNodes(dismiss).fetchSemanticsNodes().none{it.boundsInRoot.contains(bounds.center)})
+            labelNode.assertIsDisplayed()
+            val labelBounds=labelNode.fetchSemanticsNode().boundsInRoot
+            check(labelBounds.left>=viewport.left && labelBounds.right<=viewport.right && labelBounds.top>=viewport.top && labelBounds.bottom<=viewport.bottom)
+            val layouts=mutableListOf<androidx.compose.ui.text.TextLayoutResult>()
+            labelNode.performSemanticsAction(SemanticsActions.GetTextLayoutResult){it(layouts)}
+            check(layouts.isNotEmpty() && layouts.all{!it.hasVisualOverflow && !it.isLineEllipsized(it.lineCount-1) && it.getLineEnd(it.lineCount-1,visibleEnd=true)==label.length})
+            compose.runOnIdle {check(model().state.draft?.get("captureId")==str(capture) && model().state.account?.uid==uid && compose.activity.hasWindowFocus())}
+            node.performTouchInput{click(center)};node.assertIsFocused()
+            // A real edit, not a no-op re-entry, exercises the new callback.
+            // Restore the original typed intent before any later alarm/save gate.
+            fun assertStored(value:String) {
+                val saved=app.database.draft(uid)!!
+                val row=saved.getValue("exercises").jsonArray[0].jsonObject.getValue("sets").jsonArray[0].jsonObject
+                check(saved["captureId"]==str(capture) && saved["bodyweight"]==str("70") && row[field]==str(value))
+            }
+            node.performTextReplacement(temporary)
+            node.assert(SemanticsMatcher.expectValue(SemanticsProperties.EditableText,AnnotatedString(temporary)))
+            assertStored(temporary)
+            node.performTextReplacement(expected)
+            node.assert(SemanticsMatcher.expectValue(SemanticsProperties.EditableText,AnnotatedString(expected)))
+            assertStored(expected)
+            compose.activityRule.scenario.onActivity{activity -> activity.getSystemService(android.view.inputmethod.InputMethodManager::class.java)
+                .hideSoftInputFromWindow(activity.window.decorView.windowToken,0)}
+            compose.waitUntil(5000){
+                var hidden=false
+                compose.runOnIdle{hidden=androidx.core.view.ViewCompat.getRootWindowInsets(compose.activity.window.decorView)
+                    ?.isVisible(androidx.core.view.WindowInsetsCompat.Type.ime())==false}
+                hidden
+            }
+            compose.waitForIdle()
+            observations.add(obj("label" to str(label),"bounds" to str(bounds.toString()),"labelBounds" to str(labelBounds.toString()),"focusedByPhysicalTouch" to JsonPrimitive(true),
+                "temporaryEditPersisted" to JsonPrimitive(true),"originalValueRestored" to JsonPrimitive(true),"labelFits" to JsonPrimitive(true)))
+            return node
+        }
+        val load=verifyInput("Carga kg","Ejercicio 1, Serie 1, Carga kg","weight","12,5","13,5")
+        val reps=verifyInput("Repeticiones","Ejercicio 1, Serie 1, Repeticiones","reps","8","9")
+        load.performScrollTo().assertIsDisplayed();reps.performScrollTo().assertIsDisplayed();load.assertIsDisplayed()
+        // Both fields must be visibly reachable; the image contains only this
+        // isolated synthetic workout. No account/settings imagery is captured.
+        check(device.takeScreenshot(File(app.filesDir,"$prefix-set.png")))
+        val saved=app.database.draft(uid)!!;val set=saved.getValue("exercises").jsonArray[0].jsonObject.getValue("sets").jsonArray[0].jsonObject
+        check(saved["captureId"]==str(capture) && saved["bodyweight"]==str("70") && set["weight"]==str("12,5") && set["reps"]==str("8"))
+        File(app.filesDir,"$prefix-set.json").writeText(obj("screenWidthDp" to JsonPrimitive(compose.activity.resources.configuration.screenWidthDp),
+            "fontScale" to JsonPrimitive(compose.density.fontScale),"inputs" to JsonArray(observations),
+            "captureAndTypedValuesPreserved" to JsonPrimitive(true),"bodyweightSeparate" to JsonPrimitive(true)).toString())
+    }
     @Test fun verifyCompactHomeEntry() {
-        check(installedVersionCode()==3L)
+        check(installedVersionCode()==4L)
         val f=fixture();val uid=f.getValue("uid").jsonPrimitive.content;val capture=f.getValue("capture").jsonPrimitive.content
         check(app.auth.account?.uid==uid && f.getValue("email").jsonPrimitive.content.startsWith("gym-android-pilot-"))
         offline(true)
@@ -289,6 +426,12 @@ class NativeLiveJourneyTest {
         val buttonBounds=resume.fetchSemanticsNode().boundsInRoot
         val overlayBounds=compose.onAllNodes(dismiss).fetchSemanticsNodes().map { it.boundsInRoot }
         check(buttonBounds==previous && overlayBounds.isNotEmpty() && overlayBounds.none { it.contains(buttonBounds.center) })
+        check(buttonBounds.height/compose.density.density>=64f)
+        val pendingNotice=compose.onNodeWithText("1 cambio local · sincronización pendiente").assertIsDisplayed()
+        val noticeBounds=pendingNotice.fetchSemanticsNode().boundsInRoot
+        val viewBounds=compose.onNode(hasScrollToIndexAction()).fetchSemanticsNode().boundsInRoot
+        check(noticeBounds.top>=buttonBounds.bottom && noticeBounds.left>=viewBounds.left && noticeBounds.right<=viewBounds.right && noticeBounds.bottom<=viewBounds.bottom)
+        check(overlayBounds.none{it.width>0 && it.height>0 && it.overlaps(noticeBounds)})
         check(device.takeScreenshot(File(app.filesDir,"native-live-qa-compact-home.png")))
         val layouts=mutableListOf<androidx.compose.ui.text.TextLayoutResult>()
         resume.performSemanticsAction(SemanticsActions.GetTextLayoutResult) { it(layouts) }
@@ -301,7 +444,8 @@ class NativeLiveJourneyTest {
         val compactFile=File(app.filesDir,"native-live-qa-compact.json")
         var compact=obj("stage" to str("compact-layout-observed"),"screenWidthDp" to JsonPrimitive(rootWidth),
             "fontScale" to JsonPrimitive(compose.density.fontScale),"buttonBounds" to str(buttonBounds.toString()),
-            "overlayBounds" to JsonArray(overlayBounds.map { str(it.toString()) }),"homeScrolled" to JsonPrimitive(false),"textMetrics" to metrics)
+            "overlayBounds" to JsonArray(overlayBounds.map { str(it.toString()) }),"persistentNoticeBounds" to str(noticeBounds.toString()),
+            "persistentNoticeExposed" to JsonPrimitive(true),"homeScrolled" to JsonPrimitive(false),"textMetrics" to metrics)
         compactFile.writeText(compact.toString())
         check(layouts.none { it.hasVisualOverflow }) { "Real compact action text overflow: $metrics" }
         compose.onNodeWithText("Sin conexión. Tus cambios se conservan en este dispositivo.").assertIsDisplayed()
@@ -334,13 +478,24 @@ class NativeLiveJourneyTest {
             .performScrollTo().assertIsDisplayed()
             .assert(SemanticsMatcher.expectValue(SemanticsProperties.EditableText,AnnotatedString("70")))
         check(app.database.draft(uid)?.get("captureId")==str(capture))
+        val visualDeadline=SystemClock.elapsedRealtime()+5000L
+        val expectedVisual=mapOf("Entrenamiento" to false,"70" to true)
+        val platformBounds=stablePlatformText(visualDeadline,uid,capture,expectedVisual)
+        committedWorkoutFrame(visualDeadline,uid,capture)
+        compose.onNodeWithText("Entrenamiento").assertIsDisplayed()
+        compose.onNode(hasSetTextAction() and hasText("Peso corporal, kg (opcional)")).assertIsDisplayed()
+            .assert(SemanticsMatcher.expectValue(SemanticsProperties.EditableText,AnnotatedString("70")))
+        check(platformTextBounds(expectedVisual)==platformBounds && platformTextBounds(mapOf("Continuar entrenamiento" to false)).isEmpty())
+        check(sameWorkout(uid,capture));visualRemaining(visualDeadline)
         check(device.takeScreenshot(File(app.filesDir,"native-live-qa-compact-workout.png")))
         compact=compact.with("stage" to str("compact-touch-verified"),"singlePhysicalResumeTap" to JsonPrimitive(true),
-            "preservedCaptureAndBodyweightVerified" to JsonPrimitive(true),"textFits" to JsonPrimitive(true))
+            "preservedCaptureAndBodyweightVerified" to JsonPrimitive(true),"textFits" to JsonPrimitive(true),
+            "workoutFrameCommitted" to JsonPrimitive(true),"actualWorkoutTextBounds" to JsonObject(platformBounds.mapValues{str(it.value)}))
         compactFile.writeText(compact.toString())
+        verifyCronoSetInputs(compact=true,uid=uid,capture=capture)
     }
     @Test fun verifyUpgradeAndSync() {
-        check(installedVersionCode()==3L)
+        check(installedVersionCode()==4L)
         val f=fixture();val uid=f.getValue("uid").jsonPrimitive.content
         check(f.getValue("email").jsonPrimitive.content.startsWith("gym-android-pilot-"));check(app.auth.account?.uid==uid)
         val capture=f.getValue("capture").jsonPrimitive.content
@@ -461,6 +616,7 @@ class NativeLiveJourneyTest {
             "resumeHomeScrolled" to JsonPrimitive(false),"resumeDestinationAndPreservedBodyweightVerified" to JsonPrimitive(true),
             "resumeInitialHit" to initialHitEvidence,"resumeAcceptedHit" to acceptedHitEvidence)
         progressFile.writeText(phaseProgress.toString())
+        verifyCronoSetInputs(compact=false,uid=uid,capture=capture)
         // Lazy scrolling searches descendants before their semantics are merged.
         // Find the exercise text first, then its single merged rest control.
         val restButton=hasClickAction() and SemanticsMatcher("clickable rest duration") { node ->
@@ -468,13 +624,54 @@ class NativeLiveJourneyTest {
         }
         try {
             compose.onNode(hasScrollToIndexAction()).performScrollToNode(hasText("APK strength QA",substring=true))
-            compose.onNode(restButton).performScrollTo().performClick()
+            val control=compose.onNode(restButton).performScrollTo().assertIsDisplayed().assertIsEnabled()
+            val bounds=control.fetchSemanticsNode().boundsInRoot
+            check(bounds.width/compose.density.density>=48f && bounds.height/compose.density.density>=48f)
+            check(compose.onAllNodes(dismissOverlay).fetchSemanticsNodes().none{it.boundsInRoot.contains(bounds.center)})
+            control.performTouchInput{click(center)}
         } catch(failure:AssertionError) {
             throw AssertionError("Rest control unavailable after scrolling to its exercise:\n${compose.onRoot().printToString()}",failure)
         }
-        compose.onNode(hasSetTextAction() and hasText("Duración, segundos")).performTextReplacement("60")
-        tap("Iniciar descanso")
+        val duration=compose.onNode(hasSetTextAction() and hasText("Duración, segundos")).performScrollTo().assertIsDisplayed()
+        duration.performTouchInput{click(center)};duration.assertIsFocused().performTextReplacement("60")
+        duration.assert(SemanticsMatcher.expectValue(SemanticsProperties.EditableText,AnnotatedString("60")))
+        // A Material Dialog owns its own window, not the Activity token.
+        val dialogView=(duration.fetchSemanticsNode().root as ViewRootForTest).view
+        compose.runOnIdle{dialogView.context.getSystemService(android.view.inputmethod.InputMethodManager::class.java)
+            .hideSoftInputFromWindow(dialogView.windowToken,0)}
+        compose.waitUntil(5000){var hidden=false;compose.runOnIdle{hidden=androidx.core.view.ViewCompat.getRootWindowInsets(dialogView)
+            ?.isVisible(androidx.core.view.WindowInsetsCompat.Type.ime())==false};hidden}
+        val confirm=compose.onNodeWithText("Iniciar descanso").assertIsDisplayed().assertIsEnabled()
+        val confirmBounds=confirm.fetchSemanticsNode().boundsInRoot
+        val dialogMatcher=SemanticsMatcher.keyIsDefined(SemanticsProperties.IsDialog)
+        val dialogNode=compose.onNode(dialogMatcher).fetchSemanticsNode();val dialog=dialogNode.boundsInRoot
+        check(confirm.fetchSemanticsNode().root==dialogNode.root)
+        check(confirmBounds.width/compose.density.density>=48f && confirmBounds.height/compose.density.density>=48f){"Rest confirm target below 48dp: $confirmBounds"}
+        check(confirmBounds.left>=dialog.left && confirmBounds.right<=dialog.right && confirmBounds.top>=dialog.top && confirmBounds.bottom<=dialog.bottom){"Rest confirm $confirmBounds clipped by dialog $dialog"}
+        compose.runOnIdle{check(dialogView.hasWindowFocus()){ "Rest confirmation dialog is not focused" }}
+        val previousGeneration=app.timer.state()?.generation
+        confirm.performTouchInput{click(center)}
+        try {compose.waitUntil(5000){
+            val persisted=app.timer.state()
+            var published=false;compose.runOnIdle{published=model().state.rest?.generation==persisted?.generation}
+            persisted?.let{it.duration==60L && it.generation!=previousGeneration && it.running && it.owner==uid && it.capture==capture}==true &&
+                published && compose.onAllNodes(dialogMatcher).fetchSemanticsNodes().isEmpty()
+        }} catch(failure:Throwable) {
+            val persisted=app.timer.state();val tree=runCatching{compose.onNode(dialogMatcher).printToString()}
+                .getOrElse{runCatching{compose.onRoot().printToString()}.getOrDefault("No stable root")}
+            throw AssertionError("Second real rest confirmation did not establish new timer: bounds=$confirmBounds dialog=$dialog duration=${persisted?.duration} running=${persisted?.running} samePreviousGeneration=${persisted?.generation==previousGeneration} message=${model().state.message}\n$tree",failure)
+        }
         val next=app.timer.state()!!;val due=next.startEpoch+60000
+        // Capture the new actual running gauge in the existing second rest.
+        // Do not start a third alarm, reset its clock or change the deadline.
+        scrollTo("Descanso en curso");compose.onNodeWithText("Descanso en curso").performScrollTo().assertIsDisplayed()
+        val gauge=compose.onNodeWithContentDescription("Descanso restante").assertIsDisplayed()
+        val fraction=gauge.fetchSemanticsNode().config[SemanticsProperties.ProgressBarRangeInfo].current
+        check(fraction>0f && fraction<=1f && app.timer.state()?.generation==next.generation)
+        check(device.takeScreenshot(File(app.filesDir,"native-live-qa-default-rest-active.png")))
+        File(app.filesDir,"native-live-qa-default-rest-active.json").writeText(obj("remainingFraction" to JsonPrimitive(fraction),
+            "durationSeconds" to JsonPrimitive(next.duration),"running" to JsonPrimitive(next.running),"existingAlarm" to JsonPrimitive(true)).toString())
+        check(app.timer.remaining(next)>=45000L){"Running-rest visual check consumed too much of the existing alarm window"}
         offline(true);device.pressHome();device.sleep()
         waitFor(75000){app.getSystemService(NotificationManager::class.java).activeNotifications.any{it.id==42 && it.postTime>=due}}
         val second=app.getSystemService(NotificationManager::class.java).activeNotifications.single{it.id==42}
@@ -538,6 +735,347 @@ class NativeLiveJourneyTest {
             "resumeHomeScrolled" to JsonPrimitive(false),"launcherReentryVerified" to JsonPrimitive(true),
             "singlePhysicalResumeTap" to JsonPrimitive(true),"resumeDestinationAndPreservedBodyweightVerified" to JsonPrimitive(true))
         File(app.filesDir,"native-live-qa-result.json").writeText(report.toString())
+    }
+    /** Separate real EN/light diagnostic: after both original delivered alarm
+     * gates and the original saved session, before its unchanged web roundtrip.
+     * No second account or saved workout, and no change to original alarm timing. */
+    @Test fun verifyNormalEnglishCrono() {
+        check(installedVersionCode()==4L)
+        check(compose.activity.resources.configuration.screenWidthDp>=360 && kotlin.math.abs(compose.density.fontScale-1f)<.001f)
+        val f=fixture();val uid=f.getValue("uid").jsonPrimitive.content
+        val originalCapture=f.getValue("capture").jsonPrimitive.content;val routine=f.getValue("routine").jsonPrimitive.content
+        val fixtureEmail=f.getValue("email").jsonPrimitive.content
+        check(fixtureEmail.startsWith("gym-android-pilot-") && app.auth.account?.uid==uid && app.auth.account?.email==fixtureEmail)
+        check(app.repository.routines(uid,false).single().id==routine)
+        compose.runOnIdle{check(model().app===app && model().state.account?.uid==uid && model().state.account?.email==fixtureEmail)}
+        check(app.database.draft(uid)==null && app.timer.state()==null && app.database.pending(uid).isEmpty())
+        val beforeDuration=app.database.setting(uid,"rest.duration")
+        val beforeLanguage=app.database.local("language");val beforeTheme=app.database.local("theme")
+        check(beforeLanguage=="es" && beforeTheme=="dark" && beforeDuration=="60")
+        val expectedFile=File(app.filesDir,"native-live-qa-expected.json")
+        val expectedBytes=expectedFile.readBytes()
+        val expected=json.parseToJsonElement(expectedFile.readText()).jsonObject.getValue("fieldsHash").jsonPrimitive.content
+        val recordedSessions=app.repository.sessions(uid,false).associate{it.id to hash(encodeFields(it.fields))}
+        check(recordedSessions[originalCapture]==expected && recordedSessions.size==1)
+        val reportFile=File(app.filesDir,"native-live-qa-en-crono.json")
+        var report=obj("stage" to str("preflight"),"screenWidthDp" to JsonPrimitive(compose.activity.resources.configuration.screenWidthDp),
+            "fontScale" to JsonPrimitive(compose.density.fontScale),"originalSavedSessionVerified" to JsonPrimitive(true))
+        fun record(stage:String,vararg values:Pair<String,JsonElement>) {
+            report=report.with("stage" to str(stage),*values)
+            reportFile.writeText(report.toString())
+        }
+        fun image(suffix:String)=check(device.takeScreenshot(File(app.filesDir,"native-live-qa-en-crono-$suffix.png")))
+        record("preflight")
+        val dismiss=SemanticsMatcher.keyIsDefined(SemanticsActions.Dismiss)
+        val dialogMatcher=SemanticsMatcher.keyIsDefined(SemanticsProperties.IsDialog)
+        fun contained(b:androidx.compose.ui.geometry.Rect,within:androidx.compose.ui.geometry.Rect)=
+            b.width>0 && b.height>0 && b.left>=within.left && b.top>=within.top && b.right<=within.right && b.bottom<=within.bottom
+        fun target(node:SemanticsNodeInteraction,viewport:Boolean=true,minSize:Boolean=true):androidx.compose.ui.geometry.Rect {
+            if(viewport)node.performScrollTo()
+            node.assertIsDisplayed().assertIsEnabled()
+            val b=node.fetchSemanticsNode().boundsInRoot
+            val root=compose.onRoot().fetchSemanticsNode().boundsInRoot
+            check(contained(b,root)) { "Control outside Activity root: $b / $root" }
+            if(minSize)check(b.width/compose.density.density>=48f && b.height/compose.density.density>=48f){"Control below 48dp: $b"}
+            if(viewport) {
+                val list=compose.onNode(hasScrollToIndexAction()).fetchSemanticsNode().boundsInRoot
+                check(contained(b,list)){"Control outside list: $b / $list"}
+            }
+            check(compose.onAllNodes(dismiss).fetchSemanticsNodes().none{it.boundsInRoot.contains(b.center)})
+            compose.runOnIdle{check(compose.activity.hasWindowFocus() && compose.activity.lifecycle.currentState==Lifecycle.State.RESUMED)}
+            return b
+        }
+        fun touch(node:SemanticsNodeInteraction,viewport:Boolean=true,minSize:Boolean=true):androidx.compose.ui.geometry.Rect {
+            val b=target(node,viewport,minSize);node.performTouchInput{click(center)};compose.waitForIdle();return b
+        }
+        fun hideIme(field:SemanticsNodeInteraction?=null) {
+            val view=if(field==null)compose.activity.window.decorView else (field.fetchSemanticsNode().root as ViewRootForTest).view
+            compose.runOnIdle{view.context.getSystemService(android.view.inputmethod.InputMethodManager::class.java).hideSoftInputFromWindow(view.windowToken,0)}
+            compose.waitUntil(5000){compose.runOnUiThread{androidx.core.view.ViewCompat.getRootWindowInsets(view)?.isVisible(androidx.core.view.WindowInsetsCompat.Type.ime())==false}}
+        }
+        fun typed(node:SemanticsNodeInteraction,value:String):androidx.compose.ui.geometry.Rect {
+            val b=touch(node);node.assertIsFocused().performTextReplacement(value)
+            node.assert(SemanticsMatcher.expectValue(SemanticsProperties.EditableText,AnnotatedString(value)));hideIme();return b
+        }
+        fun selectLanguage(title:String) {
+            // The open dropdown has its own root, not the Activity list.
+            val item=compose.onNodeWithText(title).assertIsDisplayed().assertIsEnabled()
+            val view=(item.fetchSemanticsNode().root as ViewRootForTest).view
+            val b=item.fetchSemanticsNode().boundsInRoot
+            check(contained(b,androidx.compose.ui.geometry.Rect(0f,0f,view.width.toFloat(),view.height.toFloat())))
+            item.performTouchInput{click(center)};compose.waitForIdle()
+        }
+        fun restoreViaUi() {
+            touch(compose.onNodeWithText("Settings"),false)
+            scrollTo("Dark theme");touch(compose.onNode(isToggleable()).assertIsOff(),minSize=false)
+            scrollTo("Language: English");touch(compose.onNodeWithText("Language: English"),minSize=false)
+            selectLanguage("Español")
+            touch(compose.onNodeWithText("Hoy"),false)
+            compose.runOnIdle{check(model().state.language=="es" && model().state.dark)}
+        }
+        var diagnosticCapture:String?=null
+        var failure:Throwable?=null
+        try {
+            offline(true)
+            compose.mainClock.advanceTimeBy(5000);compose.waitForIdle()
+            compose.waitUntil(5000){compose.onAllNodes(dismiss).fetchSemanticsNodes().isEmpty()}
+            touch(compose.onNodeWithText("Ajustes"),false)
+            scrollTo("Tema oscuro");touch(compose.onNode(isToggleable()).assertIsOn(),minSize=false)
+            scrollTo("Idioma: Español");touch(compose.onNodeWithText("Idioma: Español"),minSize=false)
+            selectLanguage("English")
+            compose.runOnIdle{check(model().state.language=="en" && !model().state.dark)}
+            touch(compose.onNodeWithText("Routines"),false)
+            scrollTo("Train");val trainBounds=touch(compose.onNodeWithText("Train"))
+            val body=compose.onNode(hasSetTextAction() and hasText("Bodyweight, kg (optional)"))
+            compose.waitUntil(5000){compose.onAllNodes(hasSetTextAction() and hasText("Bodyweight, kg (optional)")).fetchSemanticsNodes().isNotEmpty()}
+            val newDraft=app.database.draft(uid)!!;val capture=newDraft.getValue("captureId").jsonPrimitive.content
+            check(capture!=originalCapture && newDraft["routineId"]==str(routine) && newDraft["userId"]==str(uid) && newDraft["submitted"]?.jsonPrimitive?.booleanOrNull!=true)
+            diagnosticCapture=capture
+            // Enter a distinct temporary bodyweight through the real field,
+            // then set 70 as in the ordinary EN journey.
+            typed(body,"71");check(app.database.draft(uid)?.get("bodyweight")==str("71"))
+            val bodyBounds=typed(body,"70")
+            scrollTo("1. APK strength QA")
+            val load=compose.onNode(hasSetTextAction() and hasContentDescription("Exercise 1, Set 1, Load kg"))
+            val reps=compose.onNode(hasSetTextAction() and hasContentDescription("Exercise 1, Set 1, Repetitions"))
+            val loadBounds=typed(load,"12,5");val repsBounds=typed(reps,"8")
+            fun preservedFields() {
+                val saved=app.database.draft(uid)!!;val row=saved.getValue("exercises").jsonArray[0].jsonObject.getValue("sets").jsonArray[0].jsonObject
+                check(saved["captureId"]==str(capture) && saved["bodyweight"]==str("70") && row["weight"]==str("12,5") && row["reps"]==str("8"))
+            }
+            preservedFields()
+            record("fields-typed-before-visual","typedFieldsVerified" to JsonPrimitive(true),"newUnsavedCapture" to JsonPrimitive(true),
+                "touchBoundsPx" to obj("train" to str(trainBounds.toString()),"bodyweight" to str(bodyBounds.toString()),
+                    "load" to str(loadBounds.toString()),"repetitions" to str(repsBounds.toString())),"density" to JsonPrimitive(compose.density.density))
+            val visualDeadline=SystemClock.elapsedRealtime()+5000L
+            val automation=instrumentation.uiAutomation
+            val info=requireNotNull(automation.serviceInfo);val originalFlags=info.flags
+            val retrieve=android.accessibilityservice.AccessibilityServiceInfo.FLAG_RETRIEVE_INTERACTIVE_WINDOWS
+            check((info.capabilities and android.accessibilityservice.AccessibilityServiceInfo.CAPABILITY_CAN_RETRIEVE_WINDOW_CONTENT)!=0)
+            data class Windows(val appVisible:Boolean,val imePresent:Boolean,val imeVisible:Boolean,val visibleImeBounds:List<String>)
+            fun windows():Windows {
+                check((automation.serviceInfo.flags and retrieve)!=0)
+                var matchingApp=false;var present=false;var visible=false;val bounds=mutableListOf<String>()
+                for(window in automation.windows)try {
+                    if(window.type!=android.view.accessibility.AccessibilityWindowInfo.TYPE_APPLICATION && window.type!=android.view.accessibility.AccessibilityWindowInfo.TYPE_INPUT_METHOD)continue
+                    val root=window.root
+                    try {
+                        if(window.type==android.view.accessibility.AccessibilityWindowInfo.TYPE_APPLICATION && root!=null && root.packageName?.toString()==app.packageName && root.isVisibleToUser)matchingApp=true
+                        if(window.type==android.view.accessibility.AccessibilityWindowInfo.TYPE_INPUT_METHOD) {
+                            present=true
+                            val b=android.graphics.Rect();window.getBoundsInScreen(b)
+                            if(!b.isEmpty && android.graphics.Rect.intersects(b,android.graphics.Rect(0,0,device.displayWidth,device.displayHeight)) && root?.isVisibleToUser==true){visible=true;bounds.add(b.toShortString())}
+                        }
+                    }finally{root?.recycle()}
+                }finally{window.recycle()}
+                return Windows(matchingApp,present,visible,bounds.sorted())
+            }
+            fun imeInsetsVisible():Boolean?=compose.runOnUiThread{androidx.core.view.ViewCompat.getRootWindowInsets(compose.activity.window.decorView)?.isVisible(androidx.core.view.WindowInsetsCompat.Type.ime())}
+            fun noKeyboard():Boolean {
+                val w=windows();return w.appVisible && !w.imePresent && imeInsetsVisible()==false
+            }
+            fun windowReceipt(w:Windows,insets:Boolean?)=obj("appVisible" to JsonPrimitive(w.appVisible),"imePresent" to JsonPrimitive(w.imePresent),
+                "imeVisible" to JsonPrimitive(w.imeVisible),"imeInsetsVisible" to (insets?.let{JsonPrimitive(it)} ?: JsonNull),
+                "visibleImeBounds" to JsonArray(w.visibleImeBounds.map{str(it)}))
+            var visualFailure:Throwable?=null;var backForIme=false
+            var backDownInjected:Boolean?=null;var backUpInjected:Boolean?=null
+            var platformFields:Map<String,String> = emptyMap()
+            try {
+                info.flags=originalFlags or retrieve;automation.serviceInfo=info
+                check((automation.serviceInfo.flags and retrieve)!=0)
+                // Insets may already say hidden while accessibility still
+                // reports the outgoing IME window. Back at that transition is
+                // unsafe: it could navigate out of the real workout. Wait for
+                // actual window removal, and use one Back only when BOTH
+                // actual window visibility and current insets confirm an IME.
+                device.waitForIdle(minOf(750L,visualRemaining(visualDeadline)))
+                check(sameWorkout(uid,capture))
+                val firstWindows=windows();val firstInsets=imeInsetsVisible()
+                record("ime-visual-preflight","imeBefore" to windowReceipt(firstWindows,firstInsets))
+                var lastWindows=firstWindows;var lastInsets=firstInsets
+                var previousVisible:Windows?=null;var stableVisible=false
+                try {
+                    // Natural wait under the original shared visual deadline.
+                    // A late keyboard opening must itself become observably
+                    // stable; a disappearing accessibility window alone is
+                    // never enough to trigger Back.
+                    visualWait(visualDeadline,"actual IME absent or stably visible") {
+                        lastWindows=windows();lastInsets=imeInsetsVisible()
+                        val same=sameWorkout(uid,capture)
+                        val visible=same && lastWindows.appVisible && lastWindows.imeVisible && lastInsets==true
+                        stableVisible=visible && previousVisible?.visibleImeBounds==lastWindows.visibleImeBounds
+                        previousVisible=lastWindows.takeIf{visible}
+                        (same && lastWindows.appVisible && !lastWindows.imePresent && lastInsets==false) || stableVisible
+                    }
+                    if(stableVisible) {
+                        val candidate=lastWindows
+                        record("ime-back-candidate","imeCandidate" to windowReceipt(candidate,lastInsets))
+                        // Fresh guard immediately before the only optional
+                        // real key; if transition progressed, just wait.
+                        val before=windows();val beforeInsets=imeInsetsVisible()
+                        if(before.appVisible && before.imeVisible && before.visibleImeBounds==candidate.visibleImeBounds && beforeInsets==true && sameWorkout(uid,capture)) {
+                            visualRemaining(visualDeadline)
+                            // One ordinary BACK key, down/up using supported
+                            // synchronous public API (not UiDevice's event ack).
+                            val at=SystemClock.uptimeMillis();val code=android.view.KeyEvent.KEYCODE_BACK
+                            fun key(action:Int)=android.view.KeyEvent(at,SystemClock.uptimeMillis(),action,code,0,0,
+                                android.view.KeyCharacterMap.VIRTUAL_KEYBOARD,0,0,android.view.InputDevice.SOURCE_KEYBOARD)
+                            backForIme=true
+                            var downFailure:Throwable?=null
+                            try{backDownInjected=automation.injectInputEvent(key(android.view.KeyEvent.ACTION_DOWN),true)}
+                            catch(e:Throwable){downFailure=e;throw e}
+                            finally {
+                                // Complete this same key with UP (not a retry),
+                                // even if sending DOWN threw or consumed time.
+                                try{backUpInjected=automation.injectInputEvent(key(android.view.KeyEvent.ACTION_UP),true)}
+                                catch(release:Throwable){if(downFailure!=null)downFailure!!.addSuppressed(release) else throw release}
+                            }
+                            record("ime-back-sent","imeBeforeBack" to windowReceipt(before,beforeInsets),
+                                "backDownInjected" to JsonPrimitive(backDownInjected!!),"backUpInjected" to JsonPrimitive(backUpInjected!!))
+                            visualRemaining(visualDeadline)
+                            check(backDownInjected==true && backUpInjected==true && sameWorkout(uid,capture))
+                        }else record("ime-wait-natural","imeFinalGuard" to windowReceipt(before,beforeInsets))
+                    }
+                    visualWait(visualDeadline,"actual keyboard window absent"){
+                        lastWindows=windows();lastInsets=imeInsetsVisible()
+                        lastWindows.appVisible && !lastWindows.imePresent && lastInsets==false && sameWorkout(uid,capture)
+                    }
+                }catch(e:Throwable){runCatching{record("ime-absence-failed","imeLast" to windowReceipt(lastWindows,lastInsets))};throw e}
+                record("ime-absent","imeAfter" to windowReceipt(lastWindows,lastInsets),"backForVisibleIme" to JsonPrimitive(backForIme),
+                    "backDownInjected" to (backDownInjected?.let{JsonPrimitive(it)} ?: JsonNull),
+                    "backUpInjected" to (backUpInjected?.let{JsonPrimitive(it)} ?: JsonNull))
+                load.performScrollTo().assertIsDisplayed();reps.performScrollTo().assertIsDisplayed();load.assertIsDisplayed()
+                load.assert(SemanticsMatcher.expectValue(SemanticsProperties.EditableText,AnnotatedString("12,5")))
+                reps.assert(SemanticsMatcher.expectValue(SemanticsProperties.EditableText,AnnotatedString("8")))
+                val expected=mapOf("Workout" to false,"12,5" to true,"8" to true)
+                platformFields=stablePlatformText(visualDeadline,uid,capture,expected)
+                committedWorkoutFrame(visualDeadline,uid,capture)
+                check(noKeyboard() && sameWorkout(uid,capture) && platformTextBounds(expected)==platformFields)
+                load.assertIsDisplayed().assert(SemanticsMatcher.expectValue(SemanticsProperties.EditableText,AnnotatedString("12,5")))
+                reps.assertIsDisplayed().assert(SemanticsMatcher.expectValue(SemanticsProperties.EditableText,AnnotatedString("8")))
+                val viewport=compose.onNode(hasScrollToIndexAction()).fetchSemanticsNode().boundsInRoot
+                check(contained(load.fetchSemanticsNode().boundsInRoot,viewport) && contained(reps.fetchSemanticsNode().boundsInRoot,viewport))
+                preservedFields();visualRemaining(visualDeadline);image("fields")
+            }catch(e:Throwable){
+                visualFailure=e
+                runCatching { record("ime-visual-failed","imeFailureStage" to report.getValue("stage"),"backForVisibleIme" to JsonPrimitive(backForIme),
+                    "backDownInjected" to (backDownInjected?.let{JsonPrimitive(it)} ?: JsonNull),
+                    "backUpInjected" to (backUpInjected?.let{JsonPrimitive(it)} ?: JsonNull)) }
+                throw e
+            }
+            finally {
+                try{val current=requireNotNull(automation.serviceInfo);current.flags=originalFlags;automation.serviceInfo=current;check(automation.serviceInfo.flags==originalFlags)}
+                catch(restore:Throwable){if(visualFailure!=null)visualFailure!!.addSuppressed(restore) else throw restore}
+            }
+            record("typed", "typedFieldsVerified" to JsonPrimitive(true),"newUnsavedCapture" to JsonPrimitive(true),
+                "touchBoundsPx" to obj("train" to str(trainBounds.toString()),"bodyweight" to str(bodyBounds.toString()),
+                    "load" to str(loadBounds.toString()),"repetitions" to str(repsBounds.toString())),"density" to JsonPrimitive(compose.density.density),
+                "actualFieldsFrameCommitted" to JsonPrimitive(true),"actualImeWindowAbsent" to JsonPrimitive(true),
+                "interactiveWindowsFlagsRestored" to JsonPrimitive(true),"backForVisibleIme" to JsonPrimitive(backForIme),
+                "backDownInjected" to (backDownInjected?.let{JsonPrimitive(it)} ?: JsonNull),
+                "backUpInjected" to (backUpInjected?.let{JsonPrimitive(it)} ?: JsonNull),"actualFieldTextBounds" to JsonObject(platformFields.mapValues{str(it.value)}))
+            val rest=compose.onNode(hasText("00:00") and hasClickAction())
+            // Opening exactly once, with the real target visible and unoccluded.
+            val restBounds=target(rest);rest.performTouchInput{click(center)}
+            record("rest-open-tapped","restRowBounds" to str(restBounds.toString()))
+            val initial=compose.onNode(dialogMatcher).fetchSemanticsNode()
+            val dialogView=(initial.root as ViewRootForTest).view
+            val duration=compose.onNode(hasSetTextAction() and hasText("Duration, seconds")).assertIsDisplayed().assertIsEnabled()
+            check(duration.fetchSemanticsNode().root==initial.root)
+            val durationBounds=duration.fetchSemanticsNode().boundsInRoot
+            check(contained(durationBounds,initial.boundsInRoot) && durationBounds.width/compose.density.density>=48f && durationBounds.height/compose.density.density>=48f)
+            compose.runOnIdle{check(dialogView.hasWindowFocus())}
+            duration.performTouchInput{click(center)};duration.assertIsFocused().performTextReplacement("45")
+            duration.assert(SemanticsMatcher.expectValue(SemanticsProperties.EditableText,AnnotatedString("45")));hideIme(duration)
+            val dialog=compose.onNode(dialogMatcher).fetchSemanticsNode()
+            val confirm=compose.onNodeWithText("Start rest").assertIsDisplayed().assertIsEnabled()
+            val confirmBounds=confirm.fetchSemanticsNode().boundsInRoot
+            check(confirm.fetchSemanticsNode().root==dialog.root && dialog.root==initial.root && contained(confirmBounds,dialog.boundsInRoot))
+            check(confirmBounds.width/compose.density.density>=48f && confirmBounds.height/compose.density.density>=48f)
+            compose.runOnIdle{check(dialogView.hasWindowFocus())}
+            image("dialog")
+            record("dialog-ready","actualDialogFocused" to JsonPrimitive(true),"durationBounds" to str(durationBounds.toString()),"confirmBounds" to str(confirmBounds.toString()))
+            confirm.performTouchInput{click(center)}
+            var condition=""
+            fun restMatches(running:Boolean,previous:String?=null,closed:Boolean=false):Boolean=compose.runOnUiThread {
+                val p=app.timer.state();val v=model().state.rest
+                condition="persisted=${p!=null}, owner=${p?.owner==uid}, capture=${p?.capture==capture}, running=${p?.running}, vmMatches=${p!=null && v?.generation==p.generation}, detached=${!dialogView.isAttachedToWindow}"
+                p!=null && p.owner==uid && p.capture==capture && p.running==running && p.duration==45L &&
+                    v!=null && v.generation==p.generation && v.running==running && v.duration==45L && v.owner==uid && v.capture==capture &&
+                    (previous==null || p.generation!=previous) && (!closed || !dialogView.isAttachedToWindow)
+            }
+            fun awaitRest(running:Boolean,previous:String?=null,closed:Boolean=false) {
+                try{compose.waitUntil(5000){restMatches(running,previous,closed)}}catch(e:Throwable){throw AssertionError("EN rest failed: $condition",e)}
+            }
+            awaitRest(true,closed=true);compose.onNode(dialogMatcher).assertDoesNotExist()
+            compose.onNode(hasScrollToIndexAction()).performScrollToIndex(1)
+            compose.onNodeWithText("Rest in progress").assertIsDisplayed()
+            val gauge=compose.onNodeWithContentDescription("Remaining rest").assertIsDisplayed()
+            fun fraction()=gauge.fetchSemanticsNode().config[SemanticsProperties.ProgressBarRangeInfo].current
+            val running=app.timer.state()!!;val actual=fraction()
+            val expectedFraction=es.codeoverdose.gym.ui.cronoRestFraction(app.timer.remaining(running),running.duration)
+            check(actual>0f && actual<=1f && kotlin.math.abs(actual-expectedFraction)<=.08f)
+            image("running");record("running","rawAndVmTimerVerified" to JsonPrimitive(true),"actualFraction" to JsonPrimitive(actual),"sampledFraction" to JsonPrimitive(expectedFraction))
+            val toggle=compose.onNodeWithContentDescription("Pause or resume")
+            touch(toggle);awaitRest(false);compose.onNodeWithText("Rest paused").assertIsDisplayed()
+            val pausedFraction=fraction();val pausedRemaining=app.timer.remaining(app.timer.state()!!)
+            check(kotlin.math.abs(pausedFraction-es.codeoverdose.gym.ui.cronoRestFraction(pausedRemaining,45L))<=.08f)
+            SystemClock.sleep(1100);compose.mainClock.advanceTimeBy(1000);compose.waitForIdle()
+            check(kotlin.math.abs(pausedFraction-fraction())<=.0001f && app.timer.remaining(app.timer.state()!!)==pausedRemaining)
+            image("paused");record("paused","pausedStableRealSecond" to JsonPrimitive(true))
+            touch(toggle);awaitRest(true,running.generation);compose.onNodeWithText("Rest in progress").assertIsDisplayed()
+            check(!app.timer.state()!!.notified)
+            touch(compose.onNodeWithContentDescription("Cancel rest"))
+            compose.waitUntil(5000){compose.runOnUiThread{app.timer.state()==null && model().state.rest==null}}
+            compose.waitUntil(5000){app.getSystemService(NotificationManager::class.java).activeNotifications.none{it.id==41 || it.id==42}}
+            preservedFields();body.performScrollTo().assertIsDisplayed().assert(SemanticsMatcher.expectValue(SemanticsProperties.EditableText,AnnotatedString("70")))
+            record("cancelled","resumeNewGenerationVerified" to JsonPrimitive(true),"cancelledRawAndVm" to JsonPrimitive(true),"preservedCaptureAndValues" to JsonPrimitive(true))
+            scrollTo("Discard current workout");touch(compose.onNodeWithText("Discard current workout"),minSize=false)
+            val discard=compose.onNodeWithText("Discard").assertIsDisplayed().assertIsEnabled()
+            val discardDialog=compose.onNode(dialogMatcher).fetchSemanticsNode()
+            check(discard.fetchSemanticsNode().root==discardDialog.root && contained(discard.fetchSemanticsNode().boundsInRoot,discardDialog.boundsInRoot))
+            discard.performTouchInput{click(center)}
+            compose.waitUntil(5000){compose.runOnUiThread{app.database.draft(uid)==null && model().state.draft==null && app.timer.state()==null}}
+            restoreViaUi()
+            record("discarded","realDiscardVerified" to JsonPrimitive(true),"preferencesRestoredByUi" to JsonPrimitive(true))
+        }catch(e:Throwable){
+            failure=e
+            // Never screenshot Settings, auth or account data even when
+            // synthetic: only the distinct, owned workout screen is safe.
+            runCatching {
+                val workout=compose.runOnUiThread{diagnosticCapture!=null && model().editors.screen.value=="session" &&
+                    model().state.account?.uid==uid && model().state.draft?.get("captureId")==str(diagnosticCapture!!)}
+                if(workout)image("failure")
+            }
+            runCatching{record("failed","failedAt" to report.getValue("stage"),"failureType" to str(e.javaClass.simpleName))}
+            throw e
+        }
+        finally {
+            try {
+                check(app.auth.account?.uid==uid && app.auth.account?.email==fixtureEmail)
+                val remaining=app.database.draft(uid)
+                if(remaining!=null) {
+                    // Failure-only cleanup of a distinct local, unsubmitted
+                    // synthetic capture. Never touch the original saved record.
+                    check(failure!=null && remaining["userId"]==str(uid) && remaining["routineId"]==str(routine) &&
+                        remaining["captureId"]!=str(originalCapture) && remaining["submitted"]?.jsonPrimitive?.booleanOrNull!=true &&
+                        (diagnosticCapture==null || remaining["captureId"]==str(diagnosticCapture!!)))
+                    app.timer.state()?.let{check(it.owner==uid && it.capture==remaining["captureId"]?.jsonPrimitive?.content)}
+                    app.timer.cancel(uid);app.database.saveDraft(uid,null)
+                }
+                if(failure!=null)app.timer.state()?.let { stale ->
+                    check(diagnosticCapture!=null && stale.owner==uid && stale.capture==diagnosticCapture)
+                    app.timer.cancel(uid)
+                }
+                check(app.timer.state()==null && app.database.draft(uid)==null)
+                if(failure!=null)compose.runOnUiThread{model().language("es");model().dark(true)}
+                app.database.setting(uid,"rest.duration",beforeDuration,true)
+                check(app.database.setting(uid,"rest.duration")==beforeDuration && app.database.local("language")==beforeLanguage && app.database.local("theme")==beforeTheme)
+                check(app.database.pending(uid).isEmpty() && app.repository.sessions(uid,false).associate{it.id to hash(encodeFields(it.fields))}==recordedSessions && expectedFile.readBytes().contentEquals(expectedBytes))
+            }catch(cleanup:Throwable){if(failure!=null)failure!!.addSuppressed(cleanup) else throw cleanup}
+            finally {try{offline(false)}catch(network:Throwable){if(failure!=null)failure!!.addSuppressed(network) else throw network}}
+        }
+        record("verified","restDurationRestored" to JsonPrimitive(true),"originalSavedSessionAndQueueUnchanged" to JsonPrimitive(true),"networkRestored" to JsonPrimitive(true))
     }
     @Test fun verifyWebEditAndCleanup() {
         val f=fixture();val uid=f.getValue("uid").jsonPrimitive.content;val capture=f.getValue("capture").jsonPrimitive.content

@@ -15,8 +15,8 @@ android {
         applicationId = "es.codeoverdose.gym"
         minSdk = 26
         targetSdk = 35
-        versionCode = 3
-        versionName = "0.1.2-pilot"
+        versionCode = 4
+        versionName = "0.1.3-pilot"
         buildConfigField("String", "FIREBASE_PROJECT", "\"${webValue("projectId")}\"")
         buildConfigField("String", "FIREBASE_API_KEY", "\"${webValue("apiKey")}\"")
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
@@ -47,6 +47,10 @@ android {
 tasks.withType<Test>().configureEach {
     maxHeapSize = "1g"
     maxParallelForks = 1
+    // Native-graphics Robolectric cases observed a prior Application in
+    // other configured fixtures in a reused worker. Isolate each class in
+    // its own JVM; keep the existing sequential test gate and reports.
+    forkEvery = 1L
     systemProperty("gym.repositoryRoot", rootProject.file("..").absolutePath)
     systemProperty("robolectric.dependency.repo.url", "https://repo.maven.apache.org/maven2")
     System.getProperties().stringPropertyNames().filter {

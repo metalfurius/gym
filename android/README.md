@@ -65,7 +65,7 @@ incluye nombres de fase; las credenciales quedan en el mecanismo privado.
 Este recorrido no se presenta como una prueba del APK instalado.
 
 El recorrido de APK instalado se activa manualmente desde **Browser Gates**,
-en la rama `codex/android-native-a11y`, con `android_native_qa=true` y
+en la rama `codex/android-native-crono`, con `android_native_qa=true` y
 `real_firebase_qa=false`, `real_editor_qa=false`. Este modo explícito ejecuta
 solo el recorrido nativo: los ocho fixtures de navegador no se duplican y
 figuran como no aplicables, no como aprobados. Las ejecuciones normales de PR
@@ -73,7 +73,7 @@ y push siguen exigiendo los ocho, igual que el manual predeterminado, otra
 rama o una combinación con otra opción QA. El gate nativo conserva su rama y
 autorización exactas. Usa un
 emulador API 36 acelerado, crea su propia cuenta sintética, instala la 0.1 del
-artefacto histórico verificado y actualiza a 0.1.2. Ambos APK se firman con una
+artefacto histórico verificado y actualiza a 0.1.3. Ambos APK se firman con una
 clave efímera del runner; la firma personal no se envía a GitHub. Comprueba
 borrador/cola/autenticación conservados, alarma offline desde proceso frío,
 dos descansos consecutivos y sincronización/edición con el cliente web real.
@@ -159,3 +159,31 @@ alarma. El umbral del piloto es desfase ≤5 s con los permisos necesarios; un
 resultado fuera del umbral impide dar por aceptado ese modo de entrega.
 Las dos revisiones independientes del mismo commit final siguen siendo
 obligatorias según [CONTRIBUTING](../CONTRIBUTING.md).
+
+
+### Crono: primer corte Home y entrenamiento
+
+El concepto B elegido mantiene el tema oscuro de bosque/lima y una alternativa
+clara coherente, con preferencia persistida. La cabecera pierde el eslogan, la
+navegación conserva sus cinco etiquetas y destinos, y el color activo es el
+acento de Gym, no el indicador morado. Inicio mantiene la acción de entrenamiento
+primero, el aviso de sincronización visible y las métricas reales en segundo plano.
+
+El peso corporal es un campo separado de la carga por serie; los campos de carga
+y repeticiones tienen etiquetas y contexto accesibles, tamaño numérico con la
+fuente monoespaciada del sistema, y se apilan cuando el espacio/escala no basta.
+Los modos, carga adicional de peso corporal, notas, edición, acciones y datos
+siguen siendo los mismos. El único arco de descanso representa la fracción de
+**tiempo restante** del temporizador existente; no crea otro reloj, animación de
+avance ni alarma. Se muestran estado real, tiempo restante y medido, pausa o
+reanudación, cancelación y aviso sin confirmar, sin añadir controles ficticios.
+
+La validación añadida exige edición y toque de campos reales, geometría y contraste
+compactos/normales, los controles de pausa/reanudar/cancelar, y capturas instaladas
+con datos sintéticos de los campos y del segundo descanso real. Las cinco fases
+instaladas y sus límites previos se conservan. Se añade el recorrido EN/claro
+real con otro borrador local del fixture sintético, tras guardar y verificar
+la sesión original y antes de su round-trip web; confirma, pausa, reanuda y
+cancela el descanso y descarta solo ese nuevo borrador. La prueba ordinaria
+EN/claro todavía es obligatoria. El APK 0.1.3-pilot (código 4) solo podrá
+distribuirse con firma personal verificada y las pruebas pertinentes.
