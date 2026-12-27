@@ -49,6 +49,9 @@ class EditorRecreationTest {
         compose.runOnUiThread {
             val vm=androidx.lifecycle.ViewModelProvider(compose.activity)[GymViewModel::class.java]
             check(vm.app is EditorApplication){"Unexpected synthetic editor fixture: ${vm.app.javaClass.simpleName}"}
+            assertSame(org.robolectric.RuntimeEnvironment.getApplication(),vm.app)
+            assertEquals("owner",vm.app.auth.account?.uid)
+            println("Synthetic editor fixture worker=${System.getProperty("org.gradle.test.worker")} app=${vm.app.javaClass.simpleName}")
             vm.language("es");vm.dark(true)
             assertEquals("es",vm.app.database.local("language"));assertEquals("dark",vm.app.database.local("theme"))
             assertEquals("es",vm.state.language);assertTrue(vm.state.dark)

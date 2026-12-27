@@ -27,6 +27,9 @@ class NativeChromeAccessibilityTest {
         lateinit var vm:GymViewModel
         compose.runOnUiThread{
             vm=model();check(vm.app is EditorRecreationTest.EditorApplication){"Unexpected synthetic chrome fixture: ${vm.app.javaClass.simpleName}"}
+            assertSame(RuntimeEnvironment.getApplication(),vm.app)
+            assertEquals("owner",vm.app.auth.account?.uid)
+            println("Synthetic chrome fixture worker=${System.getProperty("org.gradle.test.worker")} app=${vm.app.javaClass.simpleName}")
             // Baseline only, before the real theme toggles/recreation checks.
             vm.language("es");vm.dark(true)
         }

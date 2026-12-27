@@ -22,10 +22,7 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
 /** The actual screen and persisted capture, with a dedicated synthetic loopback-only app. */
-@RunWith(RobolectricTestRunner::class)
-@Config(sdk=[28],application=CronoTrainingTest.CronoApplication::class)
-@GraphicsMode(GraphicsMode.Mode.NATIVE)
-class CronoTrainingTest {
+abstract class CronoTrainingJourney {
     // Use a distinct Robolectric application to avoid reusing the older editor
     // suite's sandbox/DB. Still loopback-only, never production data or auth.
     class CronoApplication:GymApplication() {
@@ -99,7 +96,7 @@ class CronoTrainingTest {
         if(compose.mainClock.autoAdvance)compose.waitForIdle() else frame()
     }
     private fun scopedCapture():JsonObject=vm().app.database.draft("owner")!!
-    private fun exerciseTraining(width:Float,scale:Float,english:Boolean=false) {
+    protected fun exerciseTraining(width:Float,scale:Float,english:Boolean=false) {
         fun l(es:String,en:String)=if(english)en else es
         val bodyTitle=l("Peso corporal, kg (opcional)","Bodyweight, kg (optional)")
         val original=RuntimeEnvironment.getFontScale()
@@ -115,6 +112,10 @@ class CronoTrainingTest {
             assertEquals(width,compose.onRoot().fetchSemanticsNode().boundsInRoot.width/compose.density.density,.5f)
             assertEquals(scale,compose.density.fontScale,.001f)
             compose.runOnIdle{
+                check(vm().app is CronoApplication){"Unexpected synthetic Crono fixture: ${vm().app.javaClass.simpleName}"}
+                assertSame(RuntimeEnvironment.getApplication(),vm().app)
+                assertEquals("owner",vm().app.auth.account?.uid)
+                println("Synthetic Crono fixture worker=${System.getProperty("org.gradle.test.worker")} app=${vm().app.javaClass.simpleName} width=$width scale=$scale")
                 assertEquals("es",vm().state.language);assertTrue(vm().state.dark)
                 assertNull(vm().app.database.draft("owner"));assertNull(vm().app.timer.state())
             }
@@ -252,8 +253,20 @@ class CronoTrainingTest {
             } finally {RuntimeEnvironment.setFontScale(original);compose.mainClock.autoAdvance=originalAutoAdvance}
         }
     }
-    @Test @Config(qualifiers="w320dp-h640dp-port-mdpi")
-    fun `compact Crono real load reps bodyweight and timer controls remain usable at large text`()=exerciseTraining(320f,1.5f)
-    @Test @Config(qualifiers="w411dp-h891dp-port-mdpi")
-    fun `normal light English Crono real load reps bodyweight and timer controls remain usable`()=exerciseTraining(411f,1f,english=true)
+}
+
+// A new JVM per concrete class excludes the previously observed cross-class
+// Android application reuse, and isolates the two rendering/modal variants.
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk=[28],application=CronoTrainingJourney.CronoApplication::class,qualifiers="w320dp-h640dp-port-mdpi")
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+class CronoTrainingTest:CronoTrainingJourney() {
+    @Test fun `compact Crono real load reps bodyweight and timer controls remain usable at large text`()=exerciseTraining(320f,1.5f)
+}
+
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk=[28],application=CronoTrainingJourney.CronoApplication::class,qualifiers="w411dp-h891dp-port-mdpi")
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+class CronoNormalTrainingTest:CronoTrainingJourney() {
+    @Test fun `normal light English Crono real load reps bodyweight and timer controls remain usable`()=exerciseTraining(411f,1f,english=true)
 }

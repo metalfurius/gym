@@ -97,9 +97,12 @@ and already-open-client updating remain separate, unverified gates.
   compact Home Resume action must remain exposed while the ordinary offline
   notice is active, without hiding it or scrolling to reach Resume.
 - `CronoStyleTest` checks the real two-scheme text/control contrast and bounded
-  remaining-time fraction. `CronoTrainingTest` exercises actual numeric fields,
-  durable typed values, one real rest-dialog confirmation and pause/resume/cancel through physical Compose touches
-  at 320 dp / 150% in ES/dark and normal width in EN/light; finite manual frames only in the synthetic modal/timer test, with real UI state, touch bounds, dialog closure and disk/VM checks.
+  remaining-time fraction. `CronoTrainingTest` and `CronoNormalTrainingTest`
+  exercise the same real numeric fields, durable typed values, one real rest-dialog confirmation and pause/resume/cancel through physical Compose touches
+  at 320 dp / 150% in ES/dark and normal width in EN/light, respectively; finite manual frames only in the synthetic modal/timer tests, with real UI state, touch bounds, dialog closure and disk/VM checks.
+  The Android unit-test gate runs one JVM per class, sequentially, with all 61
+  cases still required; it isolates classes against the observed previous-Application leakage
+  without dropping any assertion or filtering either rendering configuration.
 - Installed QA checks the preserved 70 kg bodyweight *separately* from 12,5 kg
   and 8 reps, actual label/field bounds, physical input focus, actual temporary local edits and exact restoration, and
   a true remaining-time indicator in the existing second rest. Collect both

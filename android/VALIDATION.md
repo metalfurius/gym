@@ -428,3 +428,32 @@ oscuro una sola vez antes del recorrido, no durante recreación, y mantienen
 los mismos criterios de estado y render. No se cambian los límites de espera
 ni ningún byte de la aplicación respecto de `6118d8d`; los cinco recorridos
 instalados y respectivas capturas siguen pendientes de prueba nueva.
+
+
+El SHA `37a3dafe5a5a7e4ab3a9c63580e661704c2a3e2f`, ejecución Native
+[52063740704](https://github.com/metalfurius/gym/actions/runs/52063740704),
+artefacto `17958055779` (SHA-256
+`a3150250c5e7a254b6a17c401060567994680b9767f73703de128bc60439747d`),
+produjo 56/61 casos en 11 suites. El recorrido Crono compacto completo
+(320 dp, 150 %, ES/oscuro) pasó los campos, confirmación real de 45 s,
+arco, pausa, reanudación y cancelación. En el normal EN/claro, después del
+toque para abrir el modal y el avance de frames finitos, la lectura de
+semántica de su raíz en línea 153 produjo `AppNotIdleException` (60 s), antes
+de editar la duración. Cuatro casos antiguos abortaron su precondición
+explícita: su ViewModel recibió `CronoApplication` y no la clase configurada
+`EditorApplication`. Esto acredita contaminación real del fixture en el
+proceso de test reutilizado, no un fallo de contraste o datos de producción.
+
+Aislamiento del siguiente gate: Gradle `Test.forkEvery=1` con el límite de
+un proceso concurrente ya existente. Ambos recorridos Crono usan exactamente
+el mismo harness, ahora en dos clases concretas con su configuración gráfica,
+qualifiers y aplicación explícitos. Se añade la precondición de identidad
+entre la aplicación del VM y la de Robolectric en las tres suites afectadas,
+además del propietario y base Crono aislada. Se registran IDs del worker
+y clase sintética para acreditar procesos distintos (y dimensiones Crono),
+sin datos de cuenta reales. Se conservan los 61 casos (ahora 12 suites) y cada assertion,
+plazo, callback y datos observados. No se filtran pruebas ni se cambia el
+workflow, el producto o la prueba instalada. La documentación oficial de
+Gradle describe el aislamiento por clase para estado estático del framework
+que no se reinicializa; el resultado de un worker separado para EN/claro
+todavía debe demostrar que su modal es estable.
