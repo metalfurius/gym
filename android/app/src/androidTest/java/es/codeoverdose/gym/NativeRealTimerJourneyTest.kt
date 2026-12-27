@@ -7,6 +7,7 @@ import android.net.NetworkCapabilities
 import android.os.Bundle
 import android.os.SystemClock
 import android.provider.Settings
+import android.view.KeyEvent
 import android.view.MotionEvent
 import android.view.Window as AndroidWindow
 import android.view.accessibility.AccessibilityNodeInfo
@@ -88,6 +89,7 @@ class NativeRealTimerJourneyTest {
         val direct get()=parent.path==label.path
         fun identity()=StableButton(windowId,label.path,Rect(label.rect),parent.path,Rect(parent.rect))
     }
+    private data class VerifiedWorkoutInput(val key:LocalWorkoutField,val pre:FieldTapTarget,val proof:JsonObject)
     private fun <T> onMain(block:(MainActivity,GymViewModel)->T):T {
         var result:Result<T>?=null
         activityRule.scenario.onActivity{a->result=runCatching{block(a,ViewModelProvider(a)[GymViewModel::class.java])}}
@@ -481,10 +483,15 @@ class NativeRealTimerJourneyTest {
             target.visible && target.enabled && target.editable && target.clickable &&
             target.actionClick && !target.scrollable
     }
-    private fun Tree.focusedWorkoutField(key:LocalWorkoutField,tap:FieldTapTarget):FocusedWorkoutField? {
+    private fun Tree.focusedWorkoutField(key:LocalWorkoutField,tap:FieldTapTarget,requireFocus:Boolean=true):FocusedWorkoutField? {
         if(windowId!=tap.windowId)return null
         val label=nodes.filter{it.visible && key.exact(it)}.singleOrNull()?:return null
-        val parent=nodes.filter{it.visible && it.editable && it.focused}.singleOrNull()?:return null
+        val focused=nodes.filter{it.visible && it.editable && it.focused}
+        // Read-only after IME disappearance, not an input target: the same
+        // precise editable may naturally no longer have input focus.
+        val parent=if(requireFocus)focused.singleOrNull()?:return null else
+            nodes.singleOrNull{it.visible && it.editable && it.path==tap.path && it.rect==tap.rect}?:return null
+        if(focused.any{it.path!=parent.path})return null
         if(label.desc!=key.literal || !label.enabled || parent.path!=tap.path || parent.rect!=tap.rect ||
             !parent.enabled || !parent.clickable || !parent.actionClick || parent.scrollable ||
             label.rect!=parent.rect || !contained(parent.rect,rootBounds))return null
@@ -1729,7 +1736,7 @@ class NativeRealTimerJourneyTest {
             }
         }
         fun fieldValue(predicate:(Node)->Boolean,value:String,modal:Boolean=false,traceThirdLoad:Boolean=false,
-            workoutField:LocalWorkoutField?=null):JsonObject? {
+            workoutField:LocalWorkoutField?=null):VerifiedWorkoutInput? {
             check(workoutField==null || accessibilityNavigation && !modal)
             check(!traceThirdLoad || workoutField==LocalWorkoutField.THIRD_LOAD)
             val originalWindow=tree().windowId
@@ -1809,11 +1816,11 @@ class NativeRealTimerJourneyTest {
                 }.getOrDefault(false)
             }
             waitReal{runCatching{tree(true,originalWindow).focusedWorkoutField(workoutField,pre)?.parent?.text==value}.getOrDefault(false)}
-            return obj("field" to str(workoutField.name),"mode" to str(if(focused.direct)"same-node" else "immediate-passive-child"),
+            return VerifiedWorkoutInput(workoutField,pre,obj("field" to str(workoutField.name),"mode" to str(if(focused.direct)"same-node" else "immediate-passive-child"),
                 "physicalTap" to JsonPrimitive(true),"sameFreshPreTap" to JsonPrimitive(true),
                 "sameFocusedPreTapParent" to JsonPrimitive(true),"sameFreshFocusAndLabel" to JsonPrimitive(true),
                 "actualSetText" to JsonPrimitive(true),"exactVisibleValue" to JsonPrimitive(true),
-                "parentRect" to bounds(focused.parent.rect),"labelRect" to bounds(focused.label.rect))
+                "parentRect" to bounds(focused.parent.rect),"labelRect" to bounds(focused.label.rect)))
         }
         fun hideIme(workout:Boolean=true){
             val deadline=SystemClock.elapsedRealtime()+5000L
@@ -1828,6 +1835,85 @@ class NativeRealTimerJourneyTest {
                 check(device.pressBack()){"Real keyboard Back failed"}
             }
             waitReal((deadline-SystemClock.elapsedRealtime()).coerceAtLeast(1L)){!imeVisible() && (!workout || !imeInsets())}
+        }
+        fun hideLocalTypedIme(input:VerifiedWorkoutInput,set:Int,load:Boolean,value:String,workoutWindow:Int):JsonObject {
+            check(accessibilityNavigation && set==2 && input.pre.windowId==workoutWindow &&
+                input.key==(if(load)LocalWorkoutField.THIRD_LOAD else LocalWorkoutField.THIRD_REPS))
+            val started=SystemClock.elapsedRealtime();val deadline=started+5000L
+            val expectedRest=checkNotNull(app.timer.state())
+            check(expectedRest.owner==uid && expectedRest.capture==capture && expectedRest.running)
+            fun sameTimer()=onMain{_,vm->
+                fun matches(r:RestState?)=r?.let{it.owner==uid && it.capture==capture && it.generation==expectedRest.generation &&
+                    it.exercise==expectedRest.exercise && it.set==expectedRest.set && it.duration==expectedRest.duration && it.running}==true
+                matches(app.timer.state()) && matches(vm.state.rest)
+            }
+            fun exactDraftValue()=row(set)[if(load)"weight" else "reps"]==str(value)
+            fun exactVisibleValue(requireFocus:Boolean)=runCatching{
+                tree(true,workoutWindow).focusedWorkoutField(input.key,input.pre,requireFocus=requireFocus)?.parent?.text==value
+            }.getOrDefault(false)
+            fun remaining()=deadline-SystemClock.elapsedRealtime()
+            var stage="pre-ime-readiness"
+            var beforeWindow:Boolean?=null;var beforeInsets:Boolean?=null
+            var keyAttempted=false;var keyInjected:Boolean?=null
+            var postVerified=false
+            fun proof()=obj("mode" to str(when{
+                keyAttempted->"one-back-key"
+                beforeWindow==false && beforeInsets==false->"already-clear"
+                else->"unverified"
+            }),
+                "stage" to str(stage),"beforeImeWindow" to (beforeWindow?.let{JsonPrimitive(it)}?:JsonNull),
+                "beforeImeInsets" to (beforeInsets?.let{JsonPrimitive(it)}?:JsonNull),
+                "keyAttempted" to JsonPrimitive(keyAttempted),"keyInjected" to (keyInjected?.let{JsonPrimitive(it)}?:JsonNull),
+                "imeWindowAbsent" to JsonPrimitive(postVerified),"imeInsetsAbsent" to JsonPrimitive(postVerified),
+                "sameOwnedWindowAndTimer" to JsonPrimitive(postVerified),"exactVisibleValueAfter" to JsonPrimitive(postVerified),
+                "exactDraftValueBeforeAndAfter" to JsonPrimitive(postVerified),
+                "elapsedMs" to JsonPrimitive(SystemClock.elapsedRealtime()-started))
+            try {
+                // No key on a departing keyboard/insets mismatch. All
+                // readiness, injection and dismissal share the old deadline.
+                while(true){
+                    check(remaining()>0L){"Local typed IME readiness exceeded existing budget"}
+                    check(owned(focus=false) && sameTimer()){"Local typed workout scope changed before keyboard dismissal"}
+                    val shown=imeVisible();val insets=imeInsets()
+                    if(shown==insets && exactDraftValue() && exactVisibleValue(requireFocus=shown) &&
+                        owned(focus=!shown) && sameTimer()){
+                        // Final real agreement after the exact field/scope
+                        // check, before the sole possible Back key.
+                        val freshShown=imeVisible();val freshInsets=imeInsets()
+                        if(freshShown==shown && freshInsets==insets){
+                            check(owned(focus=!shown) && sameTimer()){"Local typed workout scope changed immediately before Back"}
+                            if(imeVisible()==shown && imeInsets()==insets){
+                                check(remaining()>0L)
+                                beforeWindow=shown;beforeInsets=insets
+                                if(shown){
+                                    stage="one-back-key";keyAttempted=true
+                                    // Same genuine BACK key input; unlike
+                                    // pressBack(), do not depend on a separate
+                                    // incidental window-content event receipt.
+                                    keyInjected=device.pressKeyCode(KeyEvent.KEYCODE_BACK)
+                                    check(keyInjected==true){"Actual keyboard Back key injection failed"}
+                                }
+                                break
+                            }
+                        }
+                    }
+                    val left=remaining();check(left>0L)
+                    SystemClock.sleep(minOf(50L,left))
+                }
+                stage="post-ime-verification"
+                val left=remaining();check(left>0L)
+                waitReal(left){
+                    check(owned(focus=false) && sameTimer()){"Local typed workout scope changed during keyboard dismissal"}
+                    !imeVisible() && !imeInsets() && owned() && exactVisibleValue(requireFocus=false) && exactDraftValue() &&
+                        owned() && sameTimer()
+                }
+                check(remaining()>=0L)
+                postVerified=true;stage="verified"
+                return proof()
+            }catch(e:Throwable){
+                runCatching{record("local-typed-ime-failed","localTypedImeFailure" to proof())}
+                throw e
+            }
         }
         fun menu(value:String){click(button("Opciones de descanso"));click(button(value),modal=true)}
         fun restDialog(seconds:Long,confirm:String){
@@ -1863,18 +1949,23 @@ class NativeRealTimerJourneyTest {
                 if(load)LocalWorkoutField.THIRD_LOAD else LocalWorkoutField.THIRD_REPS
             }else null
             val fieldProof=fieldValue(field,value,traceThirdLoad=traceThirdLoad,workoutField=localField)
+            if(fieldProof!=null)report=report.with("pendingLocalWorkoutField" to fieldProof.proof)
             if(proveIme){
                 waitReal{imeVisible() && imeInsets()}
                 val observed=readTimer(tree(true,workoutWindow),set,requireRow=false)
                 check(observed.remaining>=0 && owned(focus=false))
             }
-            hideIme()
+            val imeProof=if(fieldProof!=null){
+                hideLocalTypedIme(fieldProof,set,load,value,workoutWindow)
+            }else {
+                hideIme();null
+            }
             waitReal{row(set)[if(load)"weight" else "reps"]==str(value)}
             check(owned())
             if(fieldProof!=null){
                 check(workoutFieldProofs.size<4)
-                workoutFieldProofs+=fieldProof.with("exactDraftValue" to JsonPrimitive(true))
-                report=report.with("localWorkoutFieldProofs" to JsonArray(workoutFieldProofs.toList()))
+                workoutFieldProofs+=fieldProof.proof.with("exactDraftValue" to JsonPrimitive(true),"imeDismissal" to checkNotNull(imeProof))
+                report=report.with("localWorkoutFieldProofs" to JsonArray(workoutFieldProofs.toList())).without("pendingLocalWorkoutField")
             }
         }
         val committedRealFrames=mutableListOf<String>()

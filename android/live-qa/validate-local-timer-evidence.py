@@ -133,6 +133,14 @@ elif mode in ('compact','compact-accessibility'):
             assert field['mode'] in ('same-node','immediate-passive-child')
             assert all(field[k] is True for k in ['physicalTap','sameFreshPreTap','sameFocusedPreTapParent','sameFreshFocusAndLabel','actualSetText','exactVisibleValue','exactDraftValue'])
             assert field['parentRect']==field['labelRect'] and field['parentRect'][0]<field['parentRect'][2] and field['parentRect'][1]<field['parentRect'][3]
+            ime=field['imeDismissal']
+            assert ime['stage']=='verified' and 0<=ime['elapsedMs']<=5000
+            assert all(ime[k] is True for k in ['imeWindowAbsent','imeInsetsAbsent','sameOwnedWindowAndTimer','exactVisibleValueAfter','exactDraftValueBeforeAndAfter'])
+            if ime['mode']=='one-back-key':
+                assert all(ime[k] is True for k in ['beforeImeWindow','beforeImeInsets','keyAttempted','keyInjected'])
+            else:
+                assert ime['mode']=='already-clear'
+                assert all(ime[k] is False for k in ['beforeImeWindow','beforeImeInsets','keyAttempted']) and ime['keyInjected'] is None
         buttons=a['buttonProofs']
         assert all(x['physicalTap'] is True for x in buttons)
         assert {0,1,2}<={x['set'] for x in buttons if x['kind']=='ROW' and x['viewportRequired'] and x['min48Required'] and x['sameFreshPathsAndGeometry']}

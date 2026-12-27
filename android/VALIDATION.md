@@ -1792,3 +1792,51 @@ genérico, no fuzzy/otra acción ni otro foco, sin relajar geometría,
 tiempo, reloj, normal/físico/live o producto. Para Repeticiones se
 aplica únicamente si misma relación exacta se acredita; no afirmamos
 que se haya observado aún. Pendiente ejecución exacta.
+
+
+### Input real verificado; cierre del teclado por Back y resultado observable
+
+Exact head `334f2dccd6a068500eecbeb2047b1d02eff3de82`
+tree `fd0b6c09f1e6f2c2a1f6584db911769d29c02f5b`, Android ordinario
+run52184592649 job161369805091 artifact18005423372 ZIP29.105.227
+SHA256 `9290f0783888ee3e1cf57bc02ca89bbc315cf33e8b76b1a6d0e178891c120443`,
+CRC, 13 suites77/77 y diez workflows verdes, mismo unsigned
+dfa017b0c26e45e8a3bab39b65dc56483bc16d9cff4ed6fb3f2e89ce7e21a2b0.
+Local alternate run52184592676 job161369805078 artifact18005813880
+ZIP321.201 SHA256 `96641c87a2671d878b6db90ef5bce74e7743555cf8a6dfc7ed961c2d75718e83`,
+CRC, normal completo/teardown correcto, compacta cinco segundos
+distintos, pausa2201ms, expiración00/medido13/aviso2ms, dos starts12
+pin311 y237ms, cinco páginas reales incl BACKWARD terminal verificada
+y quitar/añadir físicos (DB3). Nuevo resolver de carga serie3 pasó
+identidad/foco/SET_TEXT y valor visible exacto14; falla después al
+cerrar teclado línea1828 (retorno false de pressBack), ANTES de la
+comprobación DB posterior. PNG sintética del mismo entrenamiento
+muestra 14 contorno verde, teclado ausente y pin00:07 serie2.
+No afirmar que DB se comprobó ni que el retorno false implica que
+no se inyectó tecla. El código oficial AndroidX UiDevice documenta
+la diferencia de esperar evento de contenido tras pressBack frente
+a enviar keycode directamente:
+https://android.googlesource.com/platform/frameworks/support/+/f599b1e09861171c2f8aa742a72c4b3df4189b24/test/uiautomator/uiautomator/src/main/java/androidx/test/uiautomator/UiDevice.java
+y documentación oficial https://developer.android.com/reference/androidx/test/uiautomator/UiDevice.
+No se ha inspeccionado la release exacta 2.3.0 desde su enlace; la
+diferencia explica una posibilidad, no prueba la causa del retorno.
+
+Solo inputs typed auditados de serie3 del modo local alternate: se
+mantiene un único presupuesto real5s desde readiness de teclado hasta
+verificación. Exacto valor UI en mismo campo pre path/rect/window/
+label y DB, mismo owner/gen/capture/foreground/workout y timer target/
+gen/duración raw+VM. Si window IME e insets verdaderamente ambos
+visibles y acuerdo fresco tras guard, enviar UNA misma tecla
+KEYCODE_BACK por UiDevice.pressKeyCode, retorno true obligatorio.
+Jamás primero pressBack, segundo Back, fallback o ignorar false.
+Si ambas señales ya ausentes, ninguna tecla y receipt explícito
+already-clear; discordancia solo observa tiempo restante. Después
+de Back único o cierre natural, ambas señales realmente ausentes,
+mismo owner/window/scope/timer y app enfocado, exacto valor visible
+del mismo campo y DB; lectura post sin foco permitido solo mismo
+identidad estricta y sin otro editable enfocado, nunca es destino de
+input. Cualquier incertidumbre/timeout falla cerrada. Host exige
+bools y discriminación cero/una tecla y ≤5s para los cuatro inputs;
+original hideIME/DB/owned posterior mantiene su comprobación,
+pending proof ya visible si posterior paso falla. Sin tocar generic/
+modal/normal/físico/live ni producto. Exacta CI todavía pendiente.
