@@ -149,13 +149,50 @@ class NativeRealTimerJourneyTest {
         check(matches.size==1){"Unique workout list viewport required"}
         return matches.single().rect
     }
+    private enum class KnownButton(val literal:String) {
+        REST_OPTIONS("Opciones de descanso"),CHANGE_DEFAULT("Cambiar predeterminado"),
+        CHANGE_DURATION("Cambiar duración de este descanso"),REMOVE_LAST("Quitar última"),
+        ADD_SET("+ Serie"),SAVE_WORKOUT("Guardar entrenamiento"),SAVE_DEFAULT("Guardar predeterminado"),
+        RESTART("Reiniciar"),SYNC("Sincronizar")
+    }
+    // Only source-audited actual buttons (not generic predicates or editable
+    // inputs) can resolve a literal label to its immediate action parent.
+    private data class ExactButton(val named:KnownButton?=null,val set:Int?=null):(Node)->Boolean {
+        init{require((named==null)!=(set==null));require(set==null || set in 0..2)}
+        override fun invoke(n:Node):Boolean {
+            if(set!=null)return n.desc=="Ejercicio 1, Serie "+(set+1)+", Control descanso"
+            val literal=checkNotNull(named).literal
+            return n.text==literal || n.desc==literal
+        }
+    }
     private fun Tree.action(predicate:(Node)->Boolean):Node? {
+        if(predicate is ExactButton)return exactButtonControl(predicate)?.action
+        // Existing generic/field selector stays unchanged.
         val matches=nodes.filter{it.visible && it.enabled && (it.clickable||it.editable) && predicate(it)}
         check(matches.size<=1){"Ambiguous actual control"}
         return matches.singleOrNull()
     }
-    private data class HomeResumeControl(val label:Node,val action:Node)
-    private fun Tree.homeResumeControl():HomeResumeControl? {
+    private data class ResolvedButton(val label:Node,val action:Node)
+    private fun Tree.exactButtonControl(predicate:ExactButton):ResolvedButton? {
+        val labels=nodes.filter{it.visible && it.enabled && predicate(it)}
+        check(labels.size<=1){"Ambiguous literal actual button"}
+        val label=labels.singleOrNull() ?: return null
+        fun button(n:Node)=n.visible && n.enabled && n.clickable && n.actionClick && !n.editable && !n.scrollable
+        val action=if(button(label))label else {
+            if(label.clickable || label.actionClick || label.editable || label.scrollable || label.path.isEmpty())return null
+            val parent=nodes.singleOrNull{it.path==label.path.dropLast(1)} ?: return null
+            // API36 actual row label and its action have identical full
+            // bounds. Equality is legitimate for this unique immediate
+            // parent, never a reason to search a higher ancestor.
+            if(!button(parent) || !contained(label.rect,parent.rect))return null
+            parent
+        }
+        if(!contained(action.rect,rootBounds) || !contained(label.rect,action.rect))return null
+        if(nodes.any{it.path.size>action.path.size && it.path.take(action.path.size)==action.path &&
+                it.visible && it.enabled && (it.clickable || it.actionClick || it.editable || it.scrollable)})return null
+        return ResolvedButton(label,action)
+    }
+    private fun Tree.homeResumeControl():ResolvedButton? {
         // The actual Compose Home button on API36 exposes one literal text
         // leaf and its immediate clickable parent. Never climb the scroll
         // container or infer an action from a label substring or coordinate.
@@ -173,7 +210,7 @@ class NativeRealTimerJourneyTest {
         // A nested independent action makes a center tap ambiguous.
         if(nodes.any{it.path.size>action.path.size && it.path.take(action.path.size)==action.path &&
                 it.visible && it.enabled && (it.clickable || it.actionClick || it.editable || it.scrollable)})return null
-        return HomeResumeControl(label,action)
+        return ResolvedButton(label,action)
     }
     private enum class ControlReadiness { CLICK_READY, LIST_REVEAL }
     private fun controlFailureShape(t:Tree?,predicate:(Node)->Boolean,kind:ControlReadiness):JsonObject {
@@ -256,7 +293,8 @@ class NativeRealTimerJourneyTest {
             "matchedContextCount" to JsonPrimitive(matches.size),"candidates" to JsonArray(candidates))
     }
     private fun label(value:String):(Node)->Boolean={n->n.desc==value || n.text==value}
-    private fun rowControl(set:Int):(Node)->Boolean={n->n.desc=="Ejercicio 1, Serie "+(set+1)+", Control descanso"}
+    private fun button(value:String):ExactButton=ExactButton(named=KnownButton.entries.single{it.literal==value})
+    private fun rowControl(set:Int):ExactButton=ExactButton(set=set)
     private fun parseTime(value:String):Long {
         check(timerPattern.matches(value));val p=value.split(":");return p[0].toLong()*60+p[1].toLong().also{check(it in 0..59)}
     }
@@ -276,7 +314,7 @@ class NativeRealTimerJourneyTest {
         check(statuses.size==1){"Unique actual pinned rest status required"}
         var row:Long?=null;var rowBounds:Rect?=null
         if(requireRow) {
-            val n=checkNotNull(t.action(rowControl(set))){"Active series contextual button not visible"}
+            val n=checkNotNull(t.exactButtonControl(rowControl(set))){"Active series contextual button not visible"}.action
             check(contained(n.rect,list) && n.rect.width()/density>=48f && n.rect.height()/density>=48f)
             val scope=t.nodes.filter{it.visible && it.path.take(n.path.size)==n.path && contained(it.rect,n.rect)}
             val texts=scope.mapNotNull{it.text}
@@ -291,14 +329,18 @@ class NativeRealTimerJourneyTest {
         // Failure-only useful topology; export only timer-shaped values and
         // bounds, never arbitrary node strings/descriptions from the tree.
         val rows=t.nodes.filter{it.visible && rowControl(set)(it)}
+        val resolved=runCatching{t.exactButtonControl(rowControl(set))}.getOrNull()
+        // Diagnostic only: preserve exact label subtree evidence when
+        // action proof fails; actual readTimer never uses this fallback.
+        val rowRoots=resolved?.let{listOf(it.action)}?:rows
         val viewport=runCatching{t.listViewport()}.getOrNull()
         fun known(n:Node)=obj("bounds" to bounds(n.rect),"times" to JsonArray(
             n.text?.let{timerPattern.findAll(it).take(4).map{m->str(m.value)}.toList()}.orEmpty()),
             "remainingLabel" to JsonPrimitive(n.text?.contains("Restante")==true))
-        val rowNodes=t.nodes.filter{n->n.visible && rows.any{r->n.path.take(r.path.size)==r.path}}
+        val rowNodes=t.nodes.filter{n->n.visible && rowRoots.any{r->n.path.take(r.path.size)==r.path && contained(n.rect,r.rect)}}
         val above=t.nodes.filter{n->n.visible && viewport!=null && n.rect.bottom<=viewport.top && n.text?.let(timerPattern::matches)==true}
         return obj("rootBounds" to bounds(t.rootBounds),"listBounds" to (viewport?.let(::bounds)?:JsonNull),
-            "visibleExactRowCount" to JsonPrimitive(rows.size),"rowTimerNodes" to JsonArray(rowNodes.filter{it.text?.let{v->timerPattern.containsMatchIn(v)}==true || it.text?.contains("Restante")==true}.take(12).map(::known)),
+            "visibleExactRowCount" to JsonPrimitive(rows.size),"resolvedRowAction" to JsonPrimitive(resolved!=null),"rowTimerNodes" to JsonArray(rowNodes.filter{it.text?.let{v->timerPattern.containsMatchIn(v)}==true || it.text?.contains("Restante")==true}.take(12).map(::known)),
             "pinnedTimeNodes" to JsonArray(above.take(8).map(::known)))
     }
     private fun imeVisible():Boolean=automation.windows.map { w->try{
@@ -364,6 +406,7 @@ class NativeRealTimerJourneyTest {
             check(t.nodes.none{it.visible && it.dismissable && n.path.take(it.path.size)!=it.path &&
                 it.rect.contains(n.rect.centerX(),n.rect.centerY())}){"Actual dismissible overlay intercepts control"}
         }
+        val buttonProofs=mutableListOf<JsonElement>()
         fun click(predicate:(Node)->Boolean,screen:String="session",modal:Boolean=false,minSize:Boolean=true,listTarget:Boolean=false,guard:(()->Boolean)?=null,homeDiagnostic:Boolean=false){
             if(homeDiagnostic){
                 // Home only: resolve the literal label's own action or the
@@ -419,28 +462,48 @@ class NativeRealTimerJourneyTest {
                 }
             }
             val first=tree()
-            val firstHome=if(homeDiagnostic)checkNotNull(first.homeResumeControl())else null
-            val target=firstHome?.action ?: checkNotNull(first.action(predicate))
+            val firstResolved=when {
+                homeDiagnostic->checkNotNull(first.homeResumeControl())
+                predicate is ExactButton->checkNotNull(first.exactButtonControl(predicate))
+                else->null
+            }
+            val target=firstResolved?.action ?: checkNotNull(first.action(predicate))
             checkTarget(first,target,minSize,listTarget)
             check(guard?.invoke()?:owned(screen,focus=!modal))
             val last=tree()
-            val lastHome=if(homeDiagnostic)checkNotNull(last.homeResumeControl())else null
-            val n=lastHome?.action ?: checkNotNull(last.action(predicate))
+            val lastResolved=when {
+                homeDiagnostic->checkNotNull(last.homeResumeControl())
+                predicate is ExactButton->checkNotNull(last.exactButtonControl(predicate))
+                else->null
+            }
+            val n=lastResolved?.action ?: checkNotNull(last.action(predicate))
             checkTarget(last,n,minSize,listTarget)
             check(first.windowId==last.windowId && n.rect==target.rect){"Actual target changed before single tap"}
-            if(homeDiagnostic){
-                check(firstHome!=null && lastHome!=null && firstHome.label.path==lastHome.label.path && firstHome.label.rect==lastHome.label.rect &&
-                    firstHome.action.path==lastHome.action.path && firstHome.action.rect==lastHome.action.rect){"Home label/action geometry changed before single tap"}
+            if(homeDiagnostic || predicate is ExactButton){
+                check(firstResolved!=null && lastResolved!=null && firstResolved.label.path==lastResolved.label.path &&
+                    firstResolved.label.rect==lastResolved.label.rect && firstResolved.action.path==lastResolved.action.path &&
+                    firstResolved.action.rect==lastResolved.action.rect){"Exact label/action geometry changed before single tap"}
             }
             check(guard?.invoke()?:owned(screen,focus=!modal))
             check(device.click(n.rect.centerX(),n.rect.centerY())){"Actual physical tap failed"}
             if(homeDiagnostic){
-                val control=checkNotNull(lastHome)
+                val control=checkNotNull(lastResolved)
                 record("home-resume-tapped","homeResumePhysicalTap" to JsonPrimitive(true),"homeResumeControl" to obj(
                     "mode" to str(if(control.label.path==control.action.path)"same-node" else "immediate-parent"),
                     "labelDepth" to JsonPrimitive(control.label.path.size),"labelBounds" to bounds(control.label.rect),
                     "actionDepth" to JsonPrimitive(control.action.path.size),"actionBounds" to bounds(control.action.rect),
                     "sameFreshPathsAndGeometry" to JsonPrimitive(true),"actualViewportAnd48dp" to JsonPrimitive(true)))
+            }else if(predicate is ExactButton && buttonProofs.size<32){
+                val control=checkNotNull(lastResolved)
+                buttonProofs+=obj("kind" to str(predicate.named?.name?:"ROW"),"set" to (predicate.set?.let{JsonPrimitive(it)}?:JsonNull),
+                    "mode" to str(if(control.label.path==control.action.path)"same-node" else "immediate-parent"),
+                    "labelDepth" to JsonPrimitive(control.label.path.size),"labelBounds" to bounds(control.label.rect),
+                    "actionDepth" to JsonPrimitive(control.action.path.size),"actionBounds" to bounds(control.action.rect),
+                    "viewportRequired" to JsonPrimitive(listTarget),"min48Required" to JsonPrimitive(minSize),
+                    "sameFreshPathsAndGeometry" to JsonPrimitive(true),"physicalTap" to JsonPrimitive(true))
+                // Only after the tap; keep the bounded receipt in memory until
+                // an existing report write, with no extra clock/frame work.
+                report=report.with("buttonProofs" to JsonArray(buttonProofs.toList()))
             }
         }
         val revealProofs=mutableListOf<JsonElement>()
@@ -636,7 +699,7 @@ class NativeRealTimerJourneyTest {
             }
             waitReal((deadline-SystemClock.elapsedRealtime()).coerceAtLeast(1L)){!imeVisible() && (!workout || !imeInsets())}
         }
-        fun menu(value:String){click(label("Opciones de descanso"));click(label(value),modal=true)}
+        fun menu(value:String){click(button("Opciones de descanso"));click(button(value),modal=true)}
         fun restDialog(seconds:Long,confirm:String){
             val field:(Node)->Boolean={n->n.text=="Duración, segundos" || n.desc=="Duración, segundos" ||
                 n.text?.contains("Duración, segundos")==true || n.desc?.contains("Duración, segundos")==true ||
@@ -647,8 +710,8 @@ class NativeRealTimerJourneyTest {
             waitReal{runCatching{tree().nodes.any{it.visible && field(it)}}.getOrDefault(false)}
             val modalInput:(Node)->Boolean={n->n.editable && n.visible}
             fieldValue(modalInput,seconds.toString(),modal=true)
-            hideIme(workout=false);click(label(confirm),modal=true)
-            waitReal{runCatching{tree().action(label(confirm))==null && owned()}.getOrDefault(false)}
+            hideIme(workout=false);click(button(confirm),modal=true)
+            waitReal{runCatching{tree().action(button(confirm))==null && owned()}.getOrDefault(false)}
         }
         fun typed(set:Int,load:Boolean,value:String,proveIme:Boolean=false){
             val field=label("Ejercicio 1, Serie "+(set+1)+", "+if(load)"Carga kg" else "Repeticiones")
@@ -809,10 +872,10 @@ class NativeRealTimerJourneyTest {
             val oneMeasured=row(0)["rest"].contentOrNull()!!
             check(parseTime(oneMeasured)>=overrun.measured && parseTime(oneMeasured)==(resumed.accumulated+two.startElapsed-resumed.startElapsed)/1000 &&
                 row(0)["weight"]==str("12") && row(0)["reps"]==str("8"))
-            reveal(label("Quitar última"));click(label("Quitar última"),listTarget=true)
+            reveal(button("Quitar última"));click(button("Quitar última"),listTarget=true)
             waitReal{draft().getValue("exercises").jsonArray[0].jsonObject.getValue("sets").jsonArray.size==2}
             check(app.timer.state()?.let{it.generation==two.generation && it.set==1 && it.duration==12L && it.running}==true)
-            reveal(label("+ Serie"));click(label("+ Serie"),listTarget=true);waitReal{draft().getValue("exercises").jsonArray[0].jsonObject.getValue("sets").jsonArray.size==3}
+            reveal(button("+ Serie"));click(button("+ Serie"),listTarget=true);waitReal{draft().getValue("exercises").jsonArray[0].jsonObject.getValue("sets").jsonArray.size==3}
             typed(2,true,"14");typed(2,false,"10")
             menu("Cambiar predeterminado");restDialog(10,"Guardar predeterminado")
             waitReal{app.database.setting(uid,"rest.default.duration")=="10"}
@@ -833,7 +896,7 @@ class NativeRealTimerJourneyTest {
             val expected=((45000-(reopening-longThird.startElapsed)).coerceAtLeast(0)+999)/1000
             check(kotlin.math.abs(afterLock-expected)<=1 && app.timer.state()?.generation==longThird.generation)
             typed(2,true,"501",proveIme=true)
-            reveal(label("Guardar entrenamiento"));click(label("Guardar entrenamiento"),listTarget=true)
+            reveal(button("Guardar entrenamiento"));click(button("Guardar entrenamiento"),listTarget=true)
             waitReal{tree().nodes.any{it.visible && it.text?.contains("Valor fuera del intervalo")==true}}
             waitReal{onMain{_,vm->!vm.state.busy}}
             check(app.timer.state()?.let{it.generation==longThird.generation && it.running && it.capture==capture && it.set==2}==true &&
@@ -843,7 +906,7 @@ class NativeRealTimerJourneyTest {
             record("lock-and-refusal-verified","lockLauncherReentry" to JsonPrimitive(true),"imeCounterVisible" to JsonPrimitive(true),
                 "invalidSavePreservedTimer" to JsonPrimitive(true),"overrideDidNotChangeDefault" to JsonPrimitive(true))
             val preSaveMeasured=readTimer(tree(),2,false).measured;check(preSaveMeasured>0 && app.timer.state()?.generation==longThird.generation)
-            reveal(label("Guardar entrenamiento"));click(label("Guardar entrenamiento"),listTarget=true)
+            reveal(button("Guardar entrenamiento"));click(button("Guardar entrenamiento"),listTarget=true)
             waitReal(45000){app.database.pending(uid).any{it.kind=="session.create"&&it.entity==capture}}
             val queued=app.database.pending(uid).single{it.kind=="session.create"&&it.entity==capture}
             check(app.timer.state()==null && draft()["submitted"]==JsonPrimitive(true))
@@ -860,11 +923,11 @@ class NativeRealTimerJourneyTest {
                 "originalHash" to str(originalHash),"defaultDuration" to str("10"),"restoreDefault" to str(priorDefault),"restoreLast" to str(priorLast),
                 "process" to JsonPrimitive(android.os.Process.myPid())).toString())
             offline(false)
-            waitReal(45000){tree().action(label("Sincronizar"))!=null}
+            waitReal(45000){tree().action(button("Sincronizar"))!=null}
             // This is the existing native queued-save retry, not a test-only
             // repository call; the submitted capture may be back on Home.
             val destination=onMain{_,vm->vm.editors.screen.value}
-            click(label("Sincronizar"),screen=destination,minSize=false,guard={
+            click(button("Sincronizar"),screen=destination,minSize=false,guard={
                 onMain{a,vm->
                     val local=app.database.draft(uid)
                     a.lifecycle.currentState==Lifecycle.State.RESUMED && a.hasWindowFocus() && vm.editors.screen.value==destination &&

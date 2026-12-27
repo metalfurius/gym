@@ -947,3 +947,33 @@ paquete-app si no ready; no se exportan nombres/contents externos,
 no se relanza la app ni se simula el reloj. Ordinaria 52115759450
 art17978274253: 71/71,10 workflows y ocho casos navegador verdes,
 mismo unsigned. Falta prueba temporal completa.
+
+
+El instalado [52118062929](https://github.com/metalfurius/gym/actions/runs/52118062929)
+head 9b8e260a4de82ca9550010984bfd9984cc38c66a, artefacto 17979229565,
+ZIP1439374 SHA-256 2fc0ca973fbc79bb3d83a4f3a94a3a2c512d57f8af63cc0fe5264b32b8399a06,
+CRC válido, pasó seis invocaciones y toque Home. Hubo dos drags interiores
+reales, x160 y440→200 y y464→248 (240/216px), zona segura
+[54,104,266,584]; todas las etapas mantuvieron RESUMED/foco/dueño/captura.
+El primer control de serie fue revelado. Descripción exacta única, hijo
+visible/habilitado sin ACTION_CLICK profundidad10 y padre inmediato
+CLICK visible/habilitado, no editable ni desplazable profundidad9;
+ambos [34,378,286,489], viewport [0,80,320,616]. El selector antiguo
+requería acción en mismo nodo, siguió revelando y falló por falta de
+línea segura: no empezó descanso. La geometría interior queda sin cambios.
+Dos estructuras reales de renderer (Home y fila) justifican resolver
+solo botones explícitos de tipo finito: descripción exacta de series0–2,
+etiquetas exactas de menú/opciones/agregar/quitar/guardar/confirmar
+predeterminado/reiniciar/sincronizar. Etiqueta visible/habilitada única,
+acción propia CLICK o padre inmediato CLICK contenedor (igualdad de
+rectángulo demostrada en fila), sin edición/desplazamiento ni acción
+descendiente competidora. No se resuelven hints, coincidencias difusas,
+predicados genéricos ni campos editables. Dos árboles actuales con
+ventana/rutas/límites de etiqueta y acción iguales, mismos guards,
+viewport/48dp según contrato original y único toque físico. Revelado
+y lectura de contador contextual usan el mismo botón resuelto y su
+subárbol real, valores y etiquetas únicas del mismo árbol; pruebas
+temporales, layout, gestures y producto intactos. Recibo acotado
+de botones tras toque en memoria y escritura existente, sin retraso
+extra para reloj. Ordinaria 52117987606 art17979443307: 71/71,
+10 workflows y ocho casos navegador verdes, mismo unsigned.
