@@ -38,13 +38,13 @@ permissions:
 
 jobs:
     android-native-live:
-        if: github.event_name == 'workflow_dispatch' && inputs.android_native_qa == true && github.ref == 'refs/heads/codex/android-native-crono'
+        if: github.event_name == 'workflow_dispatch' && inputs.android_native_qa == true && github.ref == 'refs/heads/codex/android-native-previous-session'
         uses: ./.github/workflows/android-live-qa.yml
         permissions:
             contents: read
             actions: read
     browser:
-        if: ${{ !(github.event_name == 'workflow_dispatch' && inputs.android_native_qa == true && github.ref == 'refs/heads/codex/android-native-crono' && inputs.real_firebase_qa == false && inputs.real_editor_qa == false) }}
+        if: ${{ !(github.event_name == 'workflow_dispatch' && inputs.android_native_qa == true && github.ref == 'refs/heads/codex/android-native-previous-session' && inputs.real_firebase_qa == false && inputs.real_editor_qa == false) }}
         name: Browser / ${{ matrix.os }} / ${{ matrix.case }}
         runs-on: ${{ matrix.os }}
         timeout-minutes: 12

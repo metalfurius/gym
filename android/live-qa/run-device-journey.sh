@@ -5,6 +5,7 @@ evidence="${GYM_DEVICE_QA_EVIDENCE:?External evidence directory required}"
 private="${RUNNER_TEMP:?RUNNER_TEMP required}/gym-native-private"
 mkdir -p "$evidence" "$private"
 chmod 700 "$private"
+python3 android/live-qa/pre-fixture-diagnostic.py --self-test
 build_tools="$sdk/build-tools/35.0.0"
 test_apk=android/app/build/outputs/apk/androidTest/release/app-release-androidTest.apk
 candidate=android/app/build/outputs/apk/release/app-release.apk
@@ -31,11 +32,46 @@ run_phase() {
     local method="$1"
     local log="$evidence/$method.txt"
     local raw="$private/$method.raw.txt"
-    adb shell am instrument -w -e gymLiveQa isolated-gymm-178fb -e class "es.codeoverdose.gym.NativeLiveJourneyTest#$method" es.codeoverdose.gym.test/androidx.test.runner.AndroidJUnitRunner > "$raw" 2>&1 || true
-    adb root > /dev/null
-    adb wait-for-device
-    adb pull /data/user/0/es.codeoverdose.gym/files/native-live-qa-fixture.json "$private/account.json" > /dev/null
-    chmod 600 "$private/account.json"
+    local test_class=es.codeoverdose.gym.NativeLiveJourneyTest
+    if [ "$method" = prepareBaseline ]; then test_class=es.codeoverdose.gym.NativeBaselineJourneyTest; fi
+    local instrument_exit=0 adb_root_exit=0 adb_wait_exit=-1 fixture_check_exit=-1 fixture_pull_exit=-1 fixture_parse_exit=-1
+    adb shell am instrument -w -e gymLiveQa isolated-gymm-178fb -e class "$test_class#$method" es.codeoverdose.gym.test/androidx.test.runner.AndroidJUnitRunner > "$raw" 2>&1 || instrument_exit=$?
+    adb root > /dev/null || adb_root_exit=$?
+    if [ "$adb_root_exit" -eq 0 ]; then
+        adb_wait_exit=0
+        adb wait-for-device || adb_wait_exit=$?
+    fi
+    if [ "$adb_wait_exit" -eq 0 ]; then
+        fixture_check_exit=0
+        adb shell test -f /data/user/0/es.codeoverdose.gym/files/native-live-qa-fixture.json || fixture_check_exit=$?
+    fi
+    if [ "$fixture_check_exit" -eq 0 ]; then
+        fixture_pull_exit=0
+        adb pull /data/user/0/es.codeoverdose.gym/files/native-live-qa-fixture.json "$private/account.json" > /dev/null || fixture_pull_exit=$?
+    fi
+    if [ "$fixture_pull_exit" -eq 0 ]; then
+        chmod 600 "$private/account.json"
+        fixture_parse_exit=0
+        # Only the dedicated synthetic fixture can authorize redaction and
+        # further phases. Never print an unreadable/invalid fixture.
+        python3 - "$private/account.json" <<'PYFIXTURE' || fixture_parse_exit=$?
+import json,re,sys
+try:
+    config=json.load(open(sys.argv[1]))
+    assert isinstance(config,dict) and re.fullmatch(r'gym-android-pilot-[a-f0-9]{32}@example\.invalid',config.get('email',''))
+    assert isinstance(config.get('password'),str) and config['password']
+except (OSError,ValueError,TypeError,AssertionError):
+    raise SystemExit(1)
+PYFIXTURE
+    fi
+    if [ "$fixture_parse_exit" -ne 0 ]; then
+        # Raw instrumentation output may contain credentials, even when the
+        # fixture is missing or unreadable. Export only fixed allowlist
+        # indicators; never fall back to the raw log and never upgrade.
+        python3 android/live-qa/pre-fixture-diagnostic.py "$raw" "$evidence/$method-pre-fixture.json" "$method" "$instrument_exit" "$adb_root_exit" "$adb_wait_exit" "$fixture_check_exit" "$fixture_pull_exit" "$fixture_parse_exit"
+        echo "Installed QA fixture unavailable; see allowlisted diagnostic." >&2
+        return 1
+    fi
     # This report contains only synthetic booleans, timing and UI geometry.
     # Keep completed phases even when a later installed assertion fails.
     if adb shell test -f /data/user/0/es.codeoverdose.gym/files/native-live-qa-progress.json; then
@@ -62,6 +98,13 @@ run_phase() {
             fi
         done
     fi
+    if [ "$method" = verifyCompactPreviousSession ]; then
+        for name in native-live-qa-previous-compact.json native-live-qa-previous-compact-reference.png native-live-qa-previous-compact-filled.png; do
+            if adb shell test -f "/data/user/0/es.codeoverdose.gym/files/$name"; then
+                adb pull "/data/user/0/es.codeoverdose.gym/files/$name" "$evidence/$name" > /dev/null
+            fi
+        done
+    fi
     if [ "$method" = verifyNormalEnglishCrono ]; then
         for name in native-live-qa-en-crono.json native-live-qa-en-crono-fields.png native-live-qa-en-crono-dialog.png native-live-qa-en-crono-running.png native-live-qa-en-crono-paused.png native-live-qa-en-crono-failure.png; do
             if adb shell test -f "/data/user/0/es.codeoverdose.gym/files/$name"; then
@@ -77,10 +120,10 @@ for key in ['password','email']:
 text=re.sub(r'eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+','[REDACTED_TOKEN]',text)
 open(sys.argv[3],'w').write(text)
 PY
-    python3 - "$log" <<'PY'
+    python3 - "$log" "$instrument_exit" <<'PY'
 import sys
 s=open(sys.argv[1]).read()
-if 'OK (1 test)' not in s or 'FAILURES!!!' in s or 'INSTRUMENTATION_FAILED' in s:
+if int(sys.argv[2]) != 0 or 'OK (1 test)' not in s or 'FAILURES!!!' in s or 'INSTRUMENTATION_FAILED' in s:
     raise SystemExit('Installed APK journey failed; see its isolated test report.')
 PY
 }
@@ -169,7 +212,8 @@ restore_display() {
     [ "$restored_size_state" = "$original_size_state" ] || failed=1
     [ "$restored_density_state" = "$original_density_state" ] || failed=1
     [ "$restored_font" = "$original_font" ] || failed=1
-    python3 - "$evidence/display-restoration.json" "$original_size_state" "$original_density_state" "$original_font" "$restored_size_state" "$restored_density_state" "$restored_font" "$failed" <<'PY' || failed=1
+    local receipt="${1:-display-restoration.json}"
+    python3 - "$evidence/$receipt" "$original_size_state" "$original_density_state" "$original_font" "$restored_size_state" "$restored_density_state" "$restored_font" "$failed" <<'PY' || failed=1
 import json,sys
 before=dict(zip(['size','density','fontScale'],sys.argv[2:5]))
 after=dict(zip(['size','density','fontScale'],sys.argv[5:8]))
@@ -195,6 +239,25 @@ adb root
 adb wait-for-device
 adb pull /data/user/0/es.codeoverdose.gym/files/native-live-qa-expected.json "$evidence/frozen-offline-intent.json"
 adb pull /data/user/0/es.codeoverdose.gym/files/native-live-qa-result.json "$evidence/installed-result-before-web.json"
+# The original timed journey already ran at the restored display. Re-enter
+# compact mode only for a new local reference capture, then restore again.
+# The two restoration receipts are independent; never overwrite the first.
+trap 'restore_display display-restoration-previous.json' EXIT
+adb shell wm density 160
+adb shell wm size 320x640
+adb shell settings put system font_scale 1.5
+run_phase verifyCompactPreviousSession
+python3 - "$evidence" <<'PYQA'
+import json,pathlib,sys
+root=pathlib.Path(sys.argv[1]);prefix='native-live-qa-previous-compact'
+a=json.loads((root/(prefix+'.json')).read_text())
+assert a['stage']=='verified' and a['screenWidthDp']==320 and a['fontScale']==1.5
+for key in ['sourceIsOriginalConfirmed','visibleDateAndHint','noImplicitFill','singlePhysicalFillTap','onlyExpectedFieldsChanged','actualReferenceFrame','actualFilledFrame','realDiscardVerified','originalSavedSessionAndQueueUnchanged','restAndPreferencesUnchanged','networkRestored']:
+    assert a[key] is True,key
+for suffix in ['reference','filled']:
+    assert (root/(prefix+'-'+suffix+'.png')).stat().st_size>0,suffix
+PYQA
+if restore_display display-restoration-previous.json; then trap - EXIT; else trap - EXIT; exit 1; fi
 # Add the real EN/light diagnostic only after original cold/warm/save evidence.
 # The original web comparison and cleanup still run unchanged on success.
 run_phase verifyNormalEnglishCrono
@@ -203,7 +266,7 @@ import json,pathlib,sys
 root=pathlib.Path(sys.argv[1]);prefix='native-live-qa-en-crono'
 a=json.loads((root/(prefix+'.json')).read_text())
 assert a['stage']=='verified'
-for key in ['originalSavedSessionVerified','typedFieldsVerified','newUnsavedCapture','actualDialogFocused','rawAndVmTimerVerified','pausedStableRealSecond','resumeNewGenerationVerified','cancelledRawAndVm','preservedCaptureAndValues','realDiscardVerified','preferencesRestoredByUi','restDurationRestored','originalSavedSessionAndQueueUnchanged','networkRestored','actualFieldsFrameCommitted','actualImeWindowAbsent','interactiveWindowsFlagsRestored']:
+for key in ['originalSavedSessionVerified','typedFieldsVerified','newUnsavedCapture','actualDialogFocused','rawAndVmTimerVerified','pausedStableRealSecond','resumeNewGenerationVerified','cancelledRawAndVm','preservedCaptureAndValues','realDiscardVerified','preferencesRestoredByUi','restDurationRestored','originalSavedSessionAndQueueUnchanged','networkRestored','actualFieldsFrameCommitted','actualImeWindowAbsent','interactiveWindowsFlagsRestored','previousSourceConfirmed','previousDateAndHintFit','noImplicitPreviousFill','singlePreviousFillTap','manualWeightPreserved','previousFillOnlyRepetitions']:
     assert a[key] is True,key
 assert set(a['actualFieldTextBounds'])=={'Workout','12,5','8'}
 if a['backForVisibleIme']:

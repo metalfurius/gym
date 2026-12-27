@@ -4,6 +4,7 @@ import android.content.ContentValues
 import android.content.Context
 import android.database.sqlite.SQLiteDatabase
 import android.database.sqlite.SQLiteOpenHelper
+import es.codeoverdose.gym.domain.PreviousHistoryVersion
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.serialization.json.*
 
@@ -13,7 +14,18 @@ data class SnapshotState(val complete: Boolean, val observedAt: Long, val revisi
 
 class GymDatabase(context: Context) : SQLiteOpenHelper(context, "gym-native-v1.db", null, 1) {
     val changes = MutableStateFlow(0L)
+    private val referenceVersions=mutableMapOf<String,PreviousHistoryVersion>()
     init { setWriteAheadLoggingEnabled(true) }
+    @Synchronized override fun onOpen(db:SQLiteDatabase) {
+        super.onOpen(db)
+        // No offer may survive a helper connection reopening, even if this
+        // same SQLiteOpenHelper/owner object is reused.
+        referenceVersions.clear()
+    }
+    @Synchronized override fun close() {
+        super.close()
+        referenceVersions.clear()
+    }
     override fun onConfigure(db: SQLiteDatabase) { db.execSQL("PRAGMA synchronous=FULL") }
     override fun onCreate(db: SQLiteDatabase) {
         db.execSQL("CREATE TABLE documents(owner TEXT NOT NULL,kind TEXT NOT NULL,id TEXT NOT NULL,raw TEXT NOT NULL,PRIMARY KEY(owner,kind,id))")
@@ -26,6 +38,13 @@ class GymDatabase(context: Context) : SQLiteOpenHelper(context, "gym-native-v1.d
         db.execSQL("CREATE TABLE local_state(key TEXT PRIMARY KEY,value TEXT NOT NULL)")
     }
     override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) { error("Unsupported database migration") }
+    // Only confirmed sessions or their outbox eligibility affect references.
+    // Opaque identities are unique per owner and DB instance; no schema or
+    // persistent counters. Called under this same monitor, before changed().
+    // Nested rollback may conservatively invalidate but never restore a token.
+    @Synchronized fun previousReferenceVersion(owner:String)=referenceVersions.getOrPut(owner){PreviousHistoryVersion()}
+    private fun referenceChanged(owner:String){referenceVersions[owner]=PreviousHistoryVersion()}
+    private fun sessionOperation(kind:String)=kind.startsWith("session.")
     private fun changed() { changes.value += 1 }
     @Synchronized fun <T> atomic(action:()->T):T {
         val db=writableDatabase;db.beginTransaction()
@@ -61,6 +80,7 @@ class GymDatabase(context: Context) : SQLiteOpenHelper(context, "gym-native-v1.d
                 "complete" to if (complete) "1" else "0", "observed" to System.currentTimeMillis().toString(), "revision" to revision.toString()), SQLiteDatabase.CONFLICT_REPLACE)
             db.setTransactionSuccessful()
         } finally { db.endTransaction() }
+        if(kind=="sessions")referenceChanged(owner)
         changed()
     }
     @Synchronized fun putDocument(owner: String, kind: String, document: WireDocument?, id: String) {
@@ -70,6 +90,7 @@ class GymDatabase(context: Context) : SQLiteOpenHelper(context, "gym-native-v1.d
             writableDatabase.putVerified("documents", null, content("owner" to owner, "kind" to kind, "id" to id,
                 "raw" to document.raw().toString()), SQLiteDatabase.CONFLICT_REPLACE)
         }
+        if(kind=="sessions")referenceChanged(owner)
         changed()
     }
     @Synchronized fun pending(owner: String): List<PendingOperation> = readableDatabase.rawQuery(
@@ -84,12 +105,16 @@ class GymDatabase(context: Context) : SQLiteOpenHelper(context, "gym-native-v1.d
             "payload" to payload.toString(), "status" to "pending","parent" to parent))
     }
     @Synchronized fun enqueue(owner: String, id: String, kind: String, entity: String, payload: JsonObject, parent: String? = null) {
-        insertOperation(writableDatabase, owner, id, kind, entity, payload,parent); changed()
+        insertOperation(writableDatabase, owner, id, kind, entity, payload,parent)
+        if(sessionOperation(kind))referenceChanged(owner)
+        changed()
     }
     @Synchronized fun enqueueBatch(owner:String,operations:List<PendingOperation>) {
         val db=writableDatabase;db.beginTransaction()
         try { operations.forEach { require(it.owner==owner);insertOperation(db,owner,it.id,it.kind,it.entity,it.payload,it.parent) };db.setTransactionSuccessful() }
-        finally { db.endTransaction() };changed()
+        finally { db.endTransaction() }
+        if(operations.any{sessionOperation(it.kind)})referenceChanged(owner)
+        changed()
     }
     @Synchronized fun submit(owner: String, id: String, payload: JsonObject, draft: JsonObject?) {
         val db = writableDatabase; db.beginTransaction()
@@ -103,19 +128,23 @@ class GymDatabase(context: Context) : SQLiteOpenHelper(context, "gym-native-v1.d
                 "raw" to draft.with("submitted" to JsonPrimitive(true)).toString()), SQLiteDatabase.CONFLICT_REPLACE)
             db.setTransactionSuccessful()
         } finally { db.endTransaction() }
+        referenceChanged(owner)
         changed()
     }
     @Synchronized fun stateOperation(id: String, owner: String, state: String, message: String?) {
         require(state in listOf("pending", "blocked", "conflict", "dismissed","dependency"))
         val db=writableDatabase;db.beginTransaction()
+        lateinit var kind:String
         try {
-            val previous=db.rawQuery("SELECT status FROM outbox WHERE owner=? AND op_id=?",arrayOf(owner,id)).use{check(it.moveToFirst());it.getString(0)}
+            val previous=db.rawQuery("SELECT status,kind FROM outbox WHERE owner=? AND op_id=?",arrayOf(owner,id)).use{check(it.moveToFirst());kind=it.getString(1);it.getString(0)}
             if(state=="dismissed")require(previous in listOf("conflict","dependency")) { "No se puede descartar una operación de resultado incierto" }
             check(db.update("outbox", content("status" to state, "error" to message), "op_id=? AND owner=?", arrayOf(id, owner)) == 1)
             if(state=="conflict") db.putVerified("acknowledgements",null,content("owner" to owner,"op_id" to id,"status" to "conflict"),SQLiteDatabase.CONFLICT_REPLACE)
             if(state=="dismissed" && previous=="dependency")db.putVerified("acknowledgements",null,content("owner" to owner,"op_id" to id,"status" to "cancelled"),SQLiteDatabase.CONFLICT_REPLACE)
             db.setTransactionSuccessful()
-        } finally { db.endTransaction() }; changed()
+        } finally { db.endTransaction() }
+        if(sessionOperation(kind))referenceChanged(owner)
+        changed()
     }
     @Synchronized fun outcome(owner: String,id: String): String? = readableDatabase.rawQuery("SELECT status FROM acknowledgements WHERE owner=? AND op_id=?",arrayOf(owner,id)).use { if(it.moveToFirst()) it.getString(0) else null }
     @Synchronized fun acknowledge(operation: PendingOperation, document: WireDocument?, kind: String? = null) {
@@ -138,6 +167,7 @@ class GymDatabase(context: Context) : SQLiteOpenHelper(context, "gym-native-v1.d
             invalidateBackup(db,operation.owner)
             db.setTransactionSuccessful()
         } finally { db.endTransaction() }
+        if(kind=="sessions" || sessionOperation(operation.kind))referenceChanged(operation.owner)
         changed()
     }
     @Synchronized fun draft(owner: String): JsonObject? = readableDatabase.rawQuery("SELECT raw FROM drafts WHERE owner=?", arrayOf(owner)).use {
