@@ -16,10 +16,12 @@ import org.junit.Assert.*
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
+import org.robolectric.Shadows
+import android.os.Looper
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
-/** The actual screen and persisted capture, with the existing synthetic loopback-only app. */
+/** The actual screen and persisted capture, with a dedicated synthetic loopback-only app. */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk=[28],application=CronoTrainingTest.CronoApplication::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -55,15 +57,30 @@ class CronoTrainingTest {
     private fun show(title:String) {
         compose.onNode(hasScrollToIndexAction()).performScrollToNode(hasText(title,substring=true))
     }
+    // Robolectric tests run on its main looper. IO reload publishes through
+    // Android Dispatcher.Main; advancing Compose frames alone would not drain
+    // those already-due posts. Never advance the Android looper's time or run
+    // future tasks, and never pump unbounded virtual frames.
+    private fun drainDueMain()=Shadows.shadowOf(Looper.getMainLooper()).idle()
+    private fun frame() {
+        if(!compose.mainClock.autoAdvance){drainDueMain();compose.mainClock.advanceTimeByFrame();drainDueMain()}
+    }
+    private fun finiteFrames(milliseconds:Long) {
+        drainDueMain();compose.mainClock.advanceTimeBy(milliseconds);drainDueMain()
+    }
     private fun touch(node:SemanticsNodeInteraction) {
-        node.performScrollTo().assertIsDisplayed().assertIsEnabled()
+        if(compose.mainClock.autoAdvance)node.performScrollTo()
+        node.assertIsDisplayed().assertIsEnabled()
         val b=node.fetchSemanticsNode().boundsInRoot
         val root=compose.onRoot().fetchSemanticsNode().boundsInRoot
+        val viewport=compose.onNode(hasScrollToIndexAction()).fetchSemanticsNode().boundsInRoot
         assertTrue("Touch target must be at least 48dp: $b",b.width>=48*compose.density.density && b.height>=48*compose.density.density)
         assertTrue(b.left>=root.left && b.top>=root.top && b.right<=root.right && b.bottom<=root.bottom)
+        assertTrue("Touch target $b not fully within list viewport $viewport",b.left>=viewport.left && b.top>=viewport.top && b.right<=viewport.right && b.bottom<=viewport.bottom)
         val overlays=compose.onAllNodes(SemanticsMatcher.keyIsDefined(SemanticsActions.Dismiss)).fetchSemanticsNodes()
         assertTrue(overlays.none{it.boundsInRoot.contains(b.center)})
-        node.performTouchInput{click(center)};compose.waitForIdle()
+        node.performTouchInput{click(center)}
+        if(compose.mainClock.autoAdvance)compose.waitForIdle() else frame()
     }
     private fun input(description:String)=compose.onNode(hasSetTextAction() and hasContentDescription(description))
     private fun body(title:String)=compose.onNode(hasSetTextAction() and hasText(title))
@@ -75,17 +92,18 @@ class CronoTrainingTest {
     }
     private fun hideIme(field:SemanticsNodeInteraction?=null) {
         val view=if(field==null)compose.activity.window.decorView else (field.fetchSemanticsNode().root as ViewRootForTest).view
-        compose.runOnIdle {view.context.getSystemService(android.view.inputmethod.InputMethodManager::class.java).hideSoftInputFromWindow(view.windowToken,0)}
+        compose.runOnUiThread {view.context.getSystemService(android.view.inputmethod.InputMethodManager::class.java).hideSoftInputFromWindow(view.windowToken,0)}
         // API 28 Robolectric may return no insets for a test window. A real
-        // device check below separately requires non-null hidden IME insets.
-        compose.waitUntil(5000){var hidden=false;compose.runOnIdle{hidden=ViewCompat.getRootWindowInsets(view)?.isVisible(WindowInsetsCompat.Type.ime())!=true};hidden}
-        compose.waitForIdle()
+        // device check separately requires non-null hidden IME insets.
+        compose.waitUntil(5000){frame();compose.runOnUiThread{ViewCompat.getRootWindowInsets(view)?.isVisible(WindowInsetsCompat.Type.ime())!=true}}
+        if(compose.mainClock.autoAdvance)compose.waitForIdle() else frame()
     }
     private fun scopedCapture():JsonObject=vm().app.database.draft("owner")!!
     private fun exerciseTraining(width:Float,scale:Float,english:Boolean=false) {
         fun l(es:String,en:String)=if(english)en else es
         val bodyTitle=l("Peso corporal, kg (opcional)","Bodyweight, kg (optional)")
         val original=RuntimeEnvironment.getFontScale()
+        val originalAutoAdvance=compose.mainClock.autoAdvance
         var testFailure:Throwable?=null
         try {
             settle()
@@ -119,48 +137,102 @@ class CronoTrainingTest {
                 val d=scopedCapture();val row=d.getValue("exercises").jsonArray[0].jsonObject.getValue("sets").jsonArray[0].jsonObject
                 assertEquals(capture,d["captureId"]);assertEquals(str("70"),d["bodyweight"]);assertEquals(str("12,5"),row["weight"]);assertEquals(str("8"),row["reps"])
             }
-            // Actual rest row, not a fake control or inferred visual arc.
-            touch(compose.onNode(hasClickAction() and hasText("00:00")))
-            val duration=compose.onNode(hasSetTextAction() and hasText(l("Duración, segundos","Duration, seconds"))).performScrollTo().assertIsDisplayed()
-            duration.performTouchInput{click(center)};duration.assertIsFocused().performTextReplacement("45");verifyValue(duration,"45")
+            // Modal and active timer have their own frame work. A global
+            // auto-advanced idle loop is not a readiness condition for them.
+            // Keep every actual touch/assertion and drive finite test frames
+            // within each original five-second wall-clock readiness bound.
+            // Reveal the row using the real list scroll *before* freezing.
+            // performScrollTo can itself wait for a scroll animation, so do
+            // not call that looping helper while virtual frames are manual.
+            val restRow=compose.onNode(hasClickAction() and hasText("00:00")).performScrollTo().assertIsDisplayed()
+            compose.mainClock.autoAdvance=false
+            val captureId=requireNotNull(capture?.jsonPrimitive?.content)
+            val dialogMatcher=SemanticsMatcher.keyIsDefined(SemanticsProperties.IsDialog)
+            touch(restRow)
+            finiteFrames(320)
+            val initialDialog=compose.onNode(dialogMatcher).fetchSemanticsNode()
+            val duration=compose.onNode(hasSetTextAction() and hasText(l("Duración, segundos","Duration, seconds"))).assertIsDisplayed()
+            val inputBounds=duration.fetchSemanticsNode().boundsInRoot;val dialogBounds=initialDialog.boundsInRoot
+            assertEquals(initialDialog.root,duration.fetchSemanticsNode().root)
+            assertTrue("Duration input target below 48dp: $inputBounds",inputBounds.width/compose.density.density>=48f && inputBounds.height/compose.density.density>=48f)
+            assertTrue("Duration input $inputBounds outside actual dialog $dialogBounds",inputBounds.left>=dialogBounds.left && inputBounds.right<=dialogBounds.right && inputBounds.top>=dialogBounds.top && inputBounds.bottom<=dialogBounds.bottom)
+            duration.performTouchInput{click(center)};frame()
+            duration.assertIsFocused().performTextReplacement("45");frame();verifyValue(duration,"45")
             hideIme(duration)
             val confirm=compose.onNodeWithText(l("Iniciar descanso","Start rest")).assertIsDisplayed().assertIsEnabled()
             val confirmBounds=confirm.fetchSemanticsNode().boundsInRoot
             assertTrue("Rest confirm target must be >=48dp: $confirmBounds",confirmBounds.width/compose.density.density>=48f && confirmBounds.height/compose.density.density>=48f)
-            val dialogMatcher=SemanticsMatcher.keyIsDefined(SemanticsProperties.IsDialog)
             val dialogNode=compose.onNode(dialogMatcher).fetchSemanticsNode();val dialog=dialogNode.boundsInRoot
+            val dialogView=(dialogNode.root as ViewRootForTest).view
             assertEquals(dialogNode.root,confirm.fetchSemanticsNode().root)
             assertTrue("Rest confirm $confirmBounds is not fully inside dialog $dialog",confirmBounds.left>=dialog.left && confirmBounds.right<=dialog.right && confirmBounds.top>=dialog.top && confirmBounds.bottom<=dialog.bottom)
             confirm.performTouchInput{click(center)}
+            var last=emptyMap<String,Boolean>()
             try {compose.waitUntil(5000){
-                val persisted=vm().app.timer.state()
-                persisted?.duration==45L && persisted.running && persisted.owner=="owner" && persisted.capture==capture?.jsonPrimitive?.content &&
-                    vm().state.rest?.generation==persisted.generation && compose.onAllNodes(dialogMatcher).fetchSemanticsNodes().isEmpty()
+                frame()
+                val snapshot=compose.runOnUiThread {
+                    val persisted=vm().app.timer.state();val published=vm().state.rest
+                    linkedMapOf("duration45" to (persisted?.duration==45L),"running" to (persisted?.running==true),
+                        "owner" to (persisted?.owner=="owner"),"capture" to (persisted?.capture==captureId),
+                        "publishedGeneration" to (persisted!=null && published?.generation==persisted.generation),
+                        "publishedDuration45" to (published?.duration==45L),"publishedRunning" to (published?.running==true),
+                        "publishedOwner" to (published?.owner=="owner"),"publishedCapture" to (published?.capture==captureId),
+                        "originalDialogDetached" to !dialogView.isAttachedToWindow)
+                }
+                last=snapshot
+                snapshot.values.all{it}
             }}catch(failure:Throwable){
                 val persisted=vm().app.timer.state()
-                val tree=runCatching{compose.onNode(SemanticsMatcher.keyIsDefined(SemanticsProperties.IsDialog)).printToString()}
+                val tree=runCatching{compose.onNode(dialogMatcher).printToString()}
                     .getOrElse{runCatching{compose.onRoot().printToString()}.getOrDefault("No stable root")}
-                throw AssertionError("Rest confirm failed: bounds=$confirmBounds dialog=$dialog persistedDuration=${persisted?.duration} running=${persisted?.running} vmDuration=${vm().state.rest?.duration} busy=${vm().state.busy} message=${vm().state.message}\n$tree",failure)
+                throw AssertionError("Rest confirm failed: bounds=$confirmBounds dialog=$dialog conditions=$last persistedDuration=${persisted?.duration} running=${persisted?.running} vmDuration=${vm().state.rest?.duration} busy=${vm().state.busy} message=${vm().state.message}\n$tree",failure)
             }
-            show(l("Descanso en curso","Rest in progress"))
+            // The original window must really detach and also lose its
+            // Compose dialog semantics. Inspect once, not in an idle loop.
+            frame();compose.onNode(dialogMatcher).assertDoesNotExist()
+            // The actual rest panel is LazyColumn item 1 (after the session
+            // heading). Use its real scroll action, then wait for the actual
+            // visible status and gauge before touching the controls.
+            compose.onNode(hasScrollToIndexAction()).performScrollToIndex(1);frame()
+            fun awaitStatus(title:String) {
+                finiteFrames(32)
+                compose.onNodeWithText(title).assertIsDisplayed()
+            }
+            awaitStatus(l("Descanso en curso","Rest in progress"))
             val gauge=compose.onNodeWithContentDescription(l("Descanso restante","Remaining rest")).assertIsDisplayed()
             fun fraction()=gauge.fetchSemanticsNode().config[SemanticsProperties.ProgressBarRangeInfo].current
-            assertTrue(fraction()>0f && fraction()<=1f)
+            val activeFraction=fraction()
+            assertTrue(activeFraction>0f && activeFraction<=1f)
+            val expectedActive=compose.runOnUiThread { val r=vm().app.timer.state()!!;es.codeoverdose.gym.ui.cronoRestFraction(vm().app.timer.remaining(r),r.duration) }
+            assertEquals("Gauge must reflect the actual sampled timer",expectedActive,activeFraction,.08f)
+            val activeGeneration=compose.runOnUiThread{vm().app.timer.state()!!.generation}
+            fun awaitRest(running:Boolean,previous:String?=null) {
+                var detail=""
+                try {compose.waitUntil(5000){frame();compose.runOnUiThread {
+                    val p=vm().app.timer.state();val v=vm().state.rest
+                    detail="persisted=${p!=null}, owner=${p?.owner=="owner"}, capture=${p?.capture==captureId}, running=${p?.running}, vmMatches=${p!=null && v?.generation==p.generation}"
+                    p!=null && p.owner=="owner" && p.capture==captureId && p.running==running &&
+                        p.duration==45L && v!=null && v.generation==p.generation && v.running==running && v.duration==45L &&
+                        v.owner=="owner" && v.capture==captureId && (previous==null || p.generation!=previous)
+                }}}catch(failure:Throwable){throw AssertionError("Rest state after real control: $detail",failure)}
+            }
             touch(compose.onNodeWithContentDescription(l("Pausar o reanudar","Pause or resume")))
-            compose.waitUntil(5000){vm().state.rest?.running==false}
-            compose.onNodeWithText(l("Descanso en pausa","Rest paused")).assertIsDisplayed()
-            val frozen=fraction();compose.mainClock.advanceTimeBy(1000);compose.waitForIdle();assertEquals(frozen,fraction(),.0001f)
+            awaitRest(false);awaitStatus(l("Descanso en pausa","Rest paused"))
+            val frozen=fraction();finiteFrames(1000);frame();assertEquals(frozen,fraction(),.0001f)
             touch(compose.onNodeWithContentDescription(l("Pausar o reanudar","Pause or resume")))
-            compose.waitUntil(5000){vm().state.rest?.running==true}
-            compose.onNodeWithText(l("Descanso en curso","Rest in progress")).assertIsDisplayed()
+            awaitRest(true,activeGeneration);awaitStatus(l("Descanso en curso","Rest in progress"))
             touch(compose.onNodeWithContentDescription(l("Cancelar descanso","Cancel rest")))
-            compose.waitUntil(5000){vm().state.rest==null}
+            compose.waitUntil(5000){frame();compose.runOnUiThread{vm().app.timer.state()==null && vm().state.rest==null}}
+            compose.mainClock.autoAdvance=originalAutoAdvance;compose.waitForIdle()
             assertEquals(capture,scopedCapture()["captureId"])
             show(bodyTitle);body(bodyTitle).performScrollTo().assertIsDisplayed();verifyValue(body(bodyTitle),"70")
         } catch(failure:Throwable) {testFailure=failure;throw failure}
         finally {
             try {
-                if(::model.isInitialized) compose.runOnIdle {
+                compose.mainClock.autoAdvance=false
+                // Cleanup must not wait on the very idle resource that may
+                // have failed. Direct UI-thread DB/prefs reset is fixture-only.
+                if(::model.isInitialized) compose.runOnUiThread {
                     check(model.app.auth.account?.uid=="owner")
                     // Restore only this synthetic fixture even if a test failed
                     // before the real Cancel action. Never affect another suite.
@@ -173,10 +245,11 @@ class CronoTrainingTest {
                     assertNull(model.app.database.draft("owner"));assertNull(model.app.timer.state())
                     assertEquals("es",model.app.database.local("language"));assertEquals("dark",model.app.database.local("theme"))
                 }
+                drainDueMain()
             } catch(cleanup:Throwable) {
                 val originalFailure=testFailure
                 if(originalFailure!=null)originalFailure.addSuppressed(cleanup) else throw cleanup
-            } finally {RuntimeEnvironment.setFontScale(original)}
+            } finally {RuntimeEnvironment.setFontScale(original);compose.mainClock.autoAdvance=originalAutoAdvance}
         }
     }
     @Test @Config(qualifiers="w320dp-h640dp-port-mdpi")

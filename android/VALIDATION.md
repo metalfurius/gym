@@ -396,3 +396,35 @@ completa, cierre y estado real persistido; la prueba instalada verifica insets
 reales y conserva la referencia al temporizador y su plazo original. Se recogen
 diagnósticos sintéticos si vuelve a fallar. No se cambia la lógica de temporizador,
 no se reduce ningún gate ni se reclasifican los intentos fallidos.
+
+
+La siguiente verificación `6118d8d1fa98967804a91cefd31aeb9c19f06d09`, Native
+[52061983049](https://github.com/metalfurius/gym/actions/runs/52061983049),
+artefacto `17957290962` (SHA-256
+`852a324e37655d837affc1aaec8dffea10d30e953a889e3271138b993e334912`),
+produjo 55/61: el nuevo diagnóstico compacto demuestra confirmación real
+(190×48 dp dentro de diálogo 320×522), temporizador persistido de 45 s en
+marcha y VM de 45 s, sin error de aplicación; el árbol posterior era Activity
+sin el diálogo. La espera compuesta no pasó y no se verificó pausa/continuación.
+En normal EN/claro se llegó a la acción de descanso pero el `waitForIdle`
+global posterior a abrir el modal detectó `AppNotIdleException` durante 60 s;
+el propio teardown, que usaba `runOnIdle`, también agotó 60 s y no pudo
+restaurar estado. Los cuatro tests antiguos volvieron a observar preferencias
+iniciales distintas de las esperadas. El hecho de aislar el fichero Crono no
+prueba aún el origen exacto de ese estado en otras pruebas; no demuestra una
+regresión de contraste, navegación o reloj.
+
+La corrección siguiente es solo del harness sintético: antes de congelar el
+reloj virtual se revela la acción real; se avanzan frames finitos y solo se drenan
+mensajes ya vencidos del looper de Robolectric, sin adelantar su reloj, durante el
+modal y temporizador, se comprueba cada cláusula persistida y publicada en
+hilo UI sin esperar idle global, el cierre de la ventana original y ausencia
+de semántica del diálogo. Se usa desplazamiento normal del listado a su panel
+de descanso y toques reales con target/viewport/overlay comprobados; arco
+muestreado, pausa, reanudación con generación nueva y cancelación se validan
+contra el estado real, sin modificarlo por test. El teardown usa hilo UI sin
+idle y preserva el error original. Las suites sintéticas anteriores fijan ES y
+oscuro una sola vez antes del recorrido, no durante recreación, y mantienen
+los mismos criterios de estado y render. No se cambian los límites de espera
+ni ningún byte de la aplicación respecto de `6118d8d`; los cinco recorridos
+instalados y respectivas capturas siguen pendientes de prueba nueva.
