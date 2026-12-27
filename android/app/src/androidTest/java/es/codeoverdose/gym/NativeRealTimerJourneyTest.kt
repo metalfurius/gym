@@ -7,6 +7,8 @@ import android.net.NetworkCapabilities
 import android.os.Bundle
 import android.os.SystemClock
 import android.provider.Settings
+import android.view.MotionEvent
+import android.view.Window as AndroidWindow
 import android.view.accessibility.AccessibilityNodeInfo
 import android.view.accessibility.AccessibilityWindowInfo
 import androidx.core.view.ViewCompat
@@ -173,6 +175,41 @@ class NativeRealTimerJourneyTest {
         return matches.singleOrNull()
     }
     private data class ResolvedButton(val label:Node,val action:Node)
+    private data class StableButton(val windowId:Int,val labelPath:List<Int>,val labelRect:Rect,val actionPath:List<Int>,val actionRect:Rect)
+    private fun stableButton(t:Tree,b:ResolvedButton)=StableButton(t.windowId,b.label.path,Rect(b.label.rect),b.action.path,Rect(b.action.rect))
+    private data class TapArm(val expected:Rect,val elapsed:Long,val uptime:Long)
+    /** Test-only observer of actual Activity input delivery. The original
+     * Window.Callback receives each event exactly once and its answer is
+     * returned unchanged. This does not assert the Compose onClick callback. */
+    private class FirstTapObserver(private val original:AndroidWindow.Callback):AndroidWindow.Callback by original {
+        @Volatile var arm:TapArm?=null
+        private val events=mutableListOf<JsonObject>()
+        override fun dispatchTouchEvent(event:MotionEvent):Boolean {
+            val observed=arm
+            val detail=if(observed==null)null else runCatching {
+                val kind=when(event.actionMasked){
+                    MotionEvent.ACTION_DOWN->"DOWN"
+                    MotionEvent.ACTION_UP->"UP"
+                    MotionEvent.ACTION_CANCEL->"CANCEL"
+                    else->null
+                }
+                if(kind==null)null else {
+                    val x=event.rawX;val y=event.rawY
+                    obj("kind" to str(kind),"pointerCount" to JsonPrimitive(event.pointerCount),
+                        "x" to (if(x.isFinite())JsonPrimitive(x)else JsonNull),
+                        "y" to (if(y.isFinite())JsonPrimitive(y)else JsonNull),
+                        "insideExpected" to JsonPrimitive(x.isFinite() && y.isFinite() && observed.expected.contains(x.toInt(),y.toInt())),
+                        "eventFromArmUptimeMs" to JsonPrimitive(event.eventTime-observed.uptime),
+                        "deliveryFromArmElapsedMs" to JsonPrimitive(SystemClock.elapsedRealtime()-observed.elapsed))
+                }
+            }.getOrNull()
+            val handled=original.dispatchTouchEvent(event)
+            if(detail!=null)runCatching{synchronized(events){if(events.size<8)events+=detail.with("originalHandled" to JsonPrimitive(handled))}}
+            return handled
+        }
+        fun receipt()=synchronized(events){JsonArray(events.toList())}
+    }
+    private data class TapBinding(val window:AndroidWindow,val original:AndroidWindow.Callback,val observer:FirstTapObserver)
     private fun Tree.exactButtonControl(predicate:ExactButton):ResolvedButton? {
         val labels=nodes.filter{it.visible && it.enabled && predicate(it)}
         check(labels.size<=1){"Ambiguous literal actual button"}
@@ -407,7 +444,58 @@ class NativeRealTimerJourneyTest {
                 it.rect.contains(n.rect.centerX(),n.rect.centerY())}){"Actual dismissible overlay intercepts control"}
         }
         val buttonProofs=mutableListOf<JsonElement>()
-        fun click(predicate:(Node)->Boolean,screen:String="session",modal:Boolean=false,minSize:Boolean=true,listTarget:Boolean=false,guard:(()->Boolean)?=null,homeDiagnostic:Boolean=false){
+        var lastSwipeEndElapsed:Long?=null
+        var firstTraceBoot:Int?=null
+        fun restReceipt(raw:RestState?,set:Int,duration:Long,previous:String?,reference:Long):JsonObject {
+            if(raw==null)return obj("present" to JsonPrimitive(false))
+            return obj("present" to JsonPrimitive(true),"ownerMatch" to JsonPrimitive(raw.owner==uid),
+                "captureMatch" to JsonPrimitive(raw.capture==capture),"exerciseMatch" to JsonPrimitive(raw.exercise==0),
+                "setMatch" to JsonPrimitive(raw.set==set),"exercise" to JsonPrimitive(raw.exercise),"set" to JsonPrimitive(raw.set),
+                "duration" to JsonPrimitive(raw.duration),"durationMatch" to JsonPrimitive(raw.duration==duration),
+                "running" to JsonPrimitive(raw.running),"scheduled" to JsonPrimitive(raw.scheduled),"notified" to JsonPrimitive(raw.notified),
+                "differentFromPrevious" to JsonPrimitive(previous==null || raw.generation!=previous),
+                "startRelativeMs" to JsonPrimitive(raw.startElapsed-reference),"accumulatedMs" to JsonPrimitive(raw.accumulated),
+                "sameBoot" to (firstTraceBoot?.let{JsonPrimitive(raw.boot==it)}?:JsonNull))
+        }
+        fun firstStartSnapshot(duration:Long,reference:Long)=onMain{a,vm->
+            val raw=app.timer.state();val v=vm.state
+            val dbDraft=app.database.draft(uid)
+            val scope=runCatching{app.auth.scope()}.getOrNull()
+            fun setting(key:String):JsonObject {
+                val value=app.database.setting(uid,key)
+                val numeric=value.toLongOrNull()?.takeIf{it in 1..86400}
+                return obj("present" to JsonPrimitive(value.isNotEmpty()),"validDuration" to (numeric?.let{JsonPrimitive(it)}?:JsonNull))
+            }
+            fun draftFlags(d:JsonObject?):JsonObject {
+                val exercise=d?.get("exercises")?.jsonArray?.getOrNull(0)?.jsonObject
+                val row=exercise?.get("sets")?.jsonArray?.getOrNull(0)?.jsonObject
+                val rest=row?.get("rest").contentOrNull()
+                return obj("present" to JsonPrimitive(d!=null),"ownerMatch" to JsonPrimitive(d?.get("userId").contentOrNull()==uid),
+                    "captureMatch" to JsonPrimitive(d?.get("captureId").contentOrNull()==capture),
+                    "submitted" to JsonPrimitive(d?.get("submitted")?.jsonPrimitive?.booleanOrNull==true),
+                    "strength" to JsonPrimitive(exercise?.get("type").contentOrNull()=="strength"),"rowExists" to JsonPrimitive(row!=null),
+                    "knownLoad" to JsonPrimitive(row?.get("weight")==str("12")),"knownReps" to JsonPrimitive(row?.get("reps")==str("8")),
+                    "measuredSeconds" to (rest?.takeIf(timerPattern::matches)?.let{runCatching{JsonPrimitive(parseTime(it))}.getOrNull()}?:JsonNull))
+            }
+            obj("relativeMs" to JsonPrimitive(SystemClock.elapsedRealtime()-reference),
+                "resumed" to JsonPrimitive(a.lifecycle.currentState==Lifecycle.State.RESUMED),"focus" to JsonPrimitive(a.hasWindowFocus()),
+                "screenSession" to JsonPrimitive(vm.editors.screen.value=="session"),
+                "authOwnerMatch" to JsonPrimitive(app.auth.account?.uid==uid),"vmOwnerMatch" to JsonPrimitive(v.account?.uid==uid),
+                "scopeOwnerMatch" to JsonPrimitive(scope?.uid==uid),"vmScopeGenerationMatch" to JsonPrimitive(scope!=null && v.ownerGeneration==scope.generation),
+                "busy" to JsonPrimitive(v.busy),"syncing" to JsonPrimitive(v.syncing),"messagePresent" to JsonPrimitive(v.message!=null),
+                "default" to setting("rest.default.duration"),"legacyLast" to setting("rest.duration"),
+                "vmDefault" to (v.restDefaultDuration?.let{JsonPrimitive(it)}?:JsonNull),
+                "rawRest" to restReceipt(raw,0,duration,null,reference),"vmRest" to restReceipt(v.rest,0,duration,null,reference),
+                "rawVmGenerationMatch" to JsonPrimitive(raw!=null && v.rest?.generation==raw.generation),
+                "dbDraft" to draftFlags(dbDraft),"vmDraft" to draftFlags(v.draft),"draftsEqual" to JsonPrimitive(dbDraft!=null && dbDraft==v.draft))
+        }
+        fun click(predicate:(Node)->Boolean,screen:String="session",modal:Boolean=false,minSize:Boolean=true,listTarget:Boolean=false,guard:(()->Boolean)?=null,homeDiagnostic:Boolean=false,firstRowDuration:Long?=null){
+            val traceStart=SystemClock.elapsedRealtime()
+            var stableCandidate:StableButton?=null
+            var stableSince=0L
+            var stableChanges=0
+            if(firstRowDuration!=null)check(predicate is ExactButton && predicate.set==0 && !homeDiagnostic && screen=="session" && !modal && minSize && listTarget && guard==null)
+
             if(homeDiagnostic){
                 // Home only: resolve the literal label's own action or the
                 // observed immediate actionable parent. Keep the five-second
@@ -455,10 +543,44 @@ class NativeRealTimerJourneyTest {
                 }finally{observeHomeRoot=false;homeRootReceipt=null}
             }else {
                 var observed:Tree?=null
-                try{waitReal{runCatching{tree().also{observed=it}.action(predicate)!=null}.getOrDefault(false)}}
+                try{waitReal{runCatching{
+                    val t=tree().also{observed=it}
+                    if(firstRowDuration==null)t.action(predicate)!=null else {
+                        val control=t.exactButtonControl(predicate as ExactButton)
+                        if(control==null){stableCandidate=null;false}else {
+                            checkTarget(t,control.action,minSize,listTarget)
+                            val actual=stableButton(t,control);val now=SystemClock.elapsedRealtime()
+                            if(stableCandidate!=actual){stableCandidate=actual;stableSince=now;stableChanges++;false}
+                            else now-stableSince>=200L
+                        }
+                    }
+                }.getOrElse{stableCandidate=null;false}}}
                 catch(e:Throwable){
-                    runCatching{record("control-readiness-failed","controlReadiness" to controlFailureShape(observed,predicate,ControlReadiness.CLICK_READY))}
+                    runCatching{
+                        if(firstRowDuration!=null)report=report.with("firstRowStableReadiness" to obj(
+                            "candidateChanges" to JsonPrimitive(stableChanges),
+                            "stableMs" to (if(stableCandidate!=null)JsonPrimitive(SystemClock.elapsedRealtime()-stableSince)else JsonNull),
+                            "readinessElapsedMs" to JsonPrimitive(SystemClock.elapsedRealtime()-traceStart)))
+                        record("control-readiness-failed","controlReadiness" to controlFailureShape(observed,predicate,ControlReadiness.CLICK_READY))
+                    }
                     throw e
+                }
+            }
+            var binding:TapBinding?=null
+            var tapFailure:Throwable?=null
+            var tapArm:TapArm?=null
+            try {
+            if(firstRowDuration!=null) {
+                firstTraceBoot=runCatching{app.timer.boot()}.getOrNull()
+                val before=runCatching{firstStartSnapshot(firstRowDuration,traceStart)}.getOrNull()
+                report=report.with("firstRowBeforeTap" to (before?:JsonNull),
+                    "firstRowStableReadiness" to obj("candidateChanges" to JsonPrimitive(stableChanges),
+                        "stableMs" to JsonPrimitive(SystemClock.elapsedRealtime()-stableSince),
+                        "readinessElapsedMs" to JsonPrimitive(SystemClock.elapsedRealtime()-traceStart)))
+                binding=onMain{a,_->
+                    val w=a.window;val original=checkNotNull(w.callback)
+                    val observer=FirstTapObserver(original);w.callback=observer
+                    TapBinding(w,original,observer)
                 }
             }
             val first=tree()
@@ -484,7 +606,15 @@ class NativeRealTimerJourneyTest {
                     firstResolved.label.rect==lastResolved.label.rect && firstResolved.action.path==lastResolved.action.path &&
                     firstResolved.action.rect==lastResolved.action.rect){"Exact label/action geometry changed before single tap"}
             }
+            if(firstRowDuration!=null){
+                check(stableCandidate==stableButton(first,checkNotNull(firstResolved)) &&
+                    stableCandidate==stableButton(last,checkNotNull(lastResolved))){"Settled row changed before single tap"}
+            }
             check(guard?.invoke()?:owned(screen,focus=!modal))
+            binding?.let{b->
+                tapArm=TapArm(Rect(n.rect),SystemClock.elapsedRealtime(),SystemClock.uptimeMillis())
+                b.observer.arm=tapArm
+            }
             check(device.click(n.rect.centerX(),n.rect.centerY())){"Actual physical tap failed"}
             if(homeDiagnostic){
                 val control=checkNotNull(lastResolved)
@@ -504,6 +634,39 @@ class NativeRealTimerJourneyTest {
                 // Only after the tap; keep the bounded receipt in memory until
                 // an existing report write, with no extra clock/frame work.
                 report=report.with("buttonProofs" to JsonArray(buttonProofs.toList()))
+            }
+            }catch(e:Throwable){tapFailure=e;throw e}
+            finally {
+                binding?.let{b->
+                    b.observer.arm=null
+                    // Restore the known old window even if ActivityScenario
+                    // can no longer obtain the current Activity. Never replace
+                    // a different callback which is not our own wrapper.
+                    val restored=runCatching{
+                        var outcome:Result<Unit>?=null
+                        // Catch inside the real main Runnable, then unwrap
+                        // on the instrumentation thread, never crash Looper.
+                        instrumentation.runOnMainSync{outcome=runCatching{
+                            check(b.window.callback===b.observer){"Actual window callback changed during first tap"}
+                            b.window.callback=b.original
+                            check(b.window.callback===b.original)
+                        }}
+                        checkNotNull(outcome).getOrThrow()
+                    }
+                    val verified=restored.mapCatching{onMain{a,_->
+                        check(a.window===b.window && b.window.callback===b.original){"Actual Activity window changed during first tap"}
+                    }}
+                    // No disk I/O before or during the touch. Next existing
+                    // report/failure persists the bounded actual delivery.
+                    report=report.with("firstRowTouchDelivery" to obj(
+                        "armed" to JsonPrimitive(tapArm!=null),"callbackRestored" to JsonPrimitive(restored.isSuccess),
+                        "sameActivityWindow" to JsonPrimitive(verified.isSuccess),
+                        "expectedBounds" to (tapArm?.let{bounds(it.expected)}?:JsonNull),
+                        "tapRelativeMs" to (tapArm?.let{JsonPrimitive(it.elapsed-traceStart)}?:JsonNull),
+                        "lastSwipeToTapMs" to (tapArm?.let{a->lastSwipeEndElapsed?.let{JsonPrimitive(a.elapsed-it)}}?:JsonNull),
+                        "events" to b.observer.receipt()))
+                    verified.exceptionOrNull()?.let{failure->tapFailure?.addSuppressed(failure)?:throw failure}
+                }
             }
         }
         val revealProofs=mutableListOf<JsonElement>()
@@ -665,6 +828,7 @@ class NativeRealTimerJourneyTest {
                         "sameFreshWindowAndGeometry" to JsonPrimitive(true))
                     check(owned() && deadline-SystemClock.elapsedRealtime()>=300L){"Workout not ready within shared reveal deadline"}
                     check(device.swipe(lane.x,from,lane.x,to,24)){"Actual list drag failed"}
+                    lastSwipeEndElapsed=SystemClock.elapsedRealtime()
                     swipes++;interiorSwipes++
                     settle()
                 }
@@ -768,19 +932,62 @@ class NativeRealTimerJourneyTest {
             committedRealFrames+=name
             record("hardware-frame-verified","committedRealFrames" to JsonArray(committedRealFrames.map(::str)))
         }
-        fun current(set:Int,duration:Long,previous:String?=null):RestState {
-            waitReal{
-                val raw=app.timer.state()
-                raw!=null && raw.owner==uid && raw.capture==capture && raw.exercise==0 && raw.set==set && raw.duration==duration &&
-                    raw.running && (previous==null || raw.generation!=previous) &&
-                    onMain{_,vm->vm.state.rest?.generation==raw.generation && vm.state.rest?.running==true}
+        fun current(set:Int,duration:Long,previous:String?=null,traceFirst:Boolean=false):RestState {
+            val started=SystemClock.elapsedRealtime()
+            val states=mutableListOf<JsonObject>();var last:JsonObject?=null;var lastShape:JsonObject?=null;var polls=0
+            try {
+                waitReal{
+                    val raw=app.timer.state()
+                    val rawReady=raw!=null && raw.owner==uid && raw.capture==capture && raw.exercise==0 && raw.set==set && raw.duration==duration &&
+                        raw.running && (previous==null || raw.generation!=previous)
+                    var vmShape:JsonElement=JsonNull
+                    // Exactly the original short-circuit: no extra main
+                    // callback when the persisted predicate is false.
+                    val vmReady=if(rawReady)onMain{_,vm->
+                        val value=vm.state.rest
+                        val actual=checkNotNull(raw)
+                        val ready=value?.generation==actual.generation && value?.running==true
+                        if(traceFirst)vmShape=obj("rest" to restReceipt(value,set,duration,previous,started),
+                            "generationMatch" to JsonPrimitive(value?.generation==actual.generation),"ready" to JsonPrimitive(ready))
+                        ready
+                    }else false
+                    if(traceFirst){
+                        polls++
+                        val shape=obj("raw" to restReceipt(raw,set,duration,previous,started),"rawReady" to JsonPrimitive(rawReady),"vmWhenEvaluated" to vmShape)
+                        last=shape.with("elapsedMs" to JsonPrimitive(SystemClock.elapsedRealtime()-started))
+                        if(shape!=lastShape && states.size<7)states+=checkNotNull(last)
+                        lastShape=shape
+                    }
+                    rawReady && vmReady
+                }
+            }catch(e:Throwable){
+                if(traceFirst){
+                    val trace=states.toMutableList().apply{last?.let{if(lastOrNull()!=it)add(it)}}
+                    // Persist the original poll evidence before optional
+                    // read-only final Activity/draft/default/visible flags.
+                    runCatching{record("first-row-start-failed","firstRowCurrentWait" to obj("polls" to JsonPrimitive(polls),
+                        "elapsedMs" to JsonPrimitive(SystemClock.elapsedRealtime()-started),"states" to JsonArray(trace)))}
+                    val after=runCatching{firstStartSnapshot(duration,started)}.getOrNull()
+                    val visible=runCatching{
+                        val t=tree()
+                        obj("exactRowCount" to JsonPrimitive(t.nodes.count{it.visible && rowControl(set)(it)}),
+                            "startVerb" to JsonPrimitive(t.nodes.any{it.visible && it.text=="Iniciar descanso"}),
+                            "remainingLabel" to JsonPrimitive(t.nodes.any{it.visible && it.text=="Restante"}),
+                            "pinnedStatus" to JsonPrimitive(t.nodes.any{it.visible && it.text in setOf("Descanso en curso","Descanso en pausa","Descanso cumplido")}),
+                            "firstDefaultModal" to JsonPrimitive(t.nodes.any{it.visible && it.text in setOf("Guardar e iniciar","Duración, segundos")}))
+                    }.getOrNull()
+                    runCatching{record("first-row-start-failed","firstRowAfterWait" to (after?:JsonNull),"firstRowVisibleAfter" to (visible?:JsonNull))}
+                }
+                throw e
             }
             return checkNotNull(app.timer.state())
         }
         val directPins=mutableListOf<JsonElement>()
         fun direct(set:Int,duration:Long,previous:String?=null,forward:Boolean=true):RestState {
             reveal(rowControl(set),forward,expectedRow=set)
-            val low=SystemClock.elapsedRealtime();click(rowControl(set),listTarget=true);val raw=current(set,duration,previous);val high=SystemClock.elapsedRealtime()
+            val traceFirst=set==0 && previous==null
+            val low=SystemClock.elapsedRealtime();click(rowControl(set),listTarget=true,firstRowDuration=if(traceFirst)duration else null)
+            val raw=current(set,duration,previous,traceFirst);val high=SystemClock.elapsedRealtime()
             check(raw.startElapsed in low..high && raw.accumulated==0L)
             check(tree().nodes.none{it.visible && (it.text=="Guardar e iniciar" || it.text=="Duración, segundos")})
             // Immediately see the pin before any subsequent scroll, proving

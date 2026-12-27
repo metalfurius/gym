@@ -977,3 +977,34 @@ temporales, layout, gestures y producto intactos. Recibo acotado
 de botones tras toque en memoria y escritura existente, sin retraso
 extra para reloj. Ordinaria 52117987606 art17979443307: 71/71,
 10 workflows y ocho casos navegador verdes, mismo unsigned.
+
+
+El instalado [52120421296](https://github.com/metalfurius/gym/actions/runs/52120421296)
+head 3db6a34273a726a89a202cbad350769f8140a964, artefacto 17981290637,
+ZIP1432428 SHA-256 5d06e90178561553ad1438cf18106028d4441991103b902544cccc8f0baf8e96,
+CRC válido, pasó seis invocaciones, Home y revelado real (dos drags
+interiores, mismo scope/foco), botón fila0 literal y padre inmediato
+[34,255,286,366], 48dp/viewport y dos árboles iguales, un toque físico
+inyectado. Falló current() en 5s antes del pin o primera muestra:
+captura PNG real del mismo entrenamiento muestra serie1 12kg×8,
+«Iniciar descanso» y «Medido 00:01», sin pin ni modal. La medida
+puede proceder del descanso preparatorio cancelado; no está probado
+si llegó el callback de Compose, si la acción fue rechazada o si el
+estado real/VM no coincidió.
+Solo para el primer toque de fila, dentro del mismo waitReal5s se exige
+estabilidad de rutas/rectángulos/ventana durante ≥200ms y se conserva la
+comprobación de dos árboles finales, sin otro gesto ni espera ampliada.
+Recibo de entrada real en Activity mediante delegado temporal
+Window.Callback, original recibe cada evento exactamente una vez y
+retorna su resultado; se guarda DOWN/UP/CANCEL, coords/tiempos/handled,
+restauración en finally de la ventana original si conserva exactamente
+nuestro delegado, incluso si la Activity cambió; después se exige la
+misma ventana/Activity para continuar. Nunca se reemplaza otro callback.
+No equivale a afirmar que se ejecutó onClick.
+Antes del toque y al fallo, lectura sin mutar de scope/generación,
+draft/serie/medida, default SQL/legacy/VM, raw/VM y flags conocido;
+durante los 5s se conserva el predicado/short-circuit y hasta ocho
+observaciones seguras (inicio/cambios/última), sin leer VM si el
+predicado raw no la consultaba. Se persiste recibo base antes de
+observación final opcional, sin datos/identificadores/mensajes libres,
+sin alterar producto/clock/gestos ni ocultar error. Falta prueba real.
