@@ -47,11 +47,13 @@ class NativeRealTimerJourneyTest {
     private val timerPattern=Regex("[0-9]{2,8}:[0-9]{2}")
     private data class Node(val path:List<Int>,val text:String?,val desc:String?,val hint:String?,val rect:Rect,
         val visible:Boolean,val enabled:Boolean,val clickable:Boolean,val editable:Boolean,val focused:Boolean,val scrollable:Boolean,
-        val dismissable:Boolean)
+        val dismissable:Boolean,val actionClick:Boolean)
     private data class Window(val id:Int,val layer:Int,val type:Int,val active:Boolean,val focused:Boolean,val rect:Rect)
     private data class Tree(val windowId:Int,val rootBounds:Rect,val nodes:List<Node>,val windows:List<Window>)
     private data class UiTimer(val remaining:Long,val rowRemaining:Long?,val measured:Long,val status:String,
         val pinBounds:Rect,val rowBounds:Rect?,val listBounds:Rect)
+    private var observeHomeRoot=false
+    private var homeRootReceipt:JsonObject?=null
     private fun <T> onMain(block:(MainActivity,GymViewModel)->T):T {
         var result:Result<T>?=null
         activityRule.scenario.onActivity{a->result=runCatching{block(a,ViewModelProvider(a)[GymViewModel::class.java])}}
@@ -84,6 +86,14 @@ class NativeRealTimerJourneyTest {
     // it; do not inspect keyboard text. All screenshots are same-owned workout.
     private fun appRoot(imeAllowed:Boolean,expectedWindow:Int?=null):AccessibilityNodeInfo {
         val active=automation.rootInActiveWindow
+        if(observeHomeRoot){
+            val matches=active?.packageName?.toString()==app.packageName
+            val rect=if(matches)Rect().also{r->active?.getBoundsInScreen(r)} else null
+            // No traversal or strings from a non-app active window.
+            homeRootReceipt=obj("activeRootPresent" to JsonPrimitive(active!=null),"activeRootIsApp" to JsonPrimitive(matches),
+                "activeAppRootBounds" to (rect?.let(::bounds)?:JsonNull),
+                "activeAppRootVisible" to JsonPrimitive(matches && active?.isVisibleToUser==true))
+        }
         if(active?.packageName?.toString()==app.packageName && (expectedWindow==null || active.windowId==expectedWindow))return active
         active?.recycle()
         check(imeAllowed){"Actual app accessibility window not active"}
@@ -108,7 +118,8 @@ class NativeRealTimerJourneyTest {
             if(pkg!=null && pkg!=app.packageName)return
             val r=Rect();n.getBoundsInScreen(r)
             nodes+=Node(path,n.text?.toString(),n.contentDescription?.toString(),n.hintText?.toString(),r,n.isVisibleToUser,n.isEnabled,n.isClickable,n.isEditable,n.isFocused,n.isScrollable,
-                n.isDismissable || n.actionList.any{it.id==AccessibilityNodeInfo.AccessibilityAction.ACTION_DISMISS.id})
+                n.isDismissable || n.actionList.any{it.id==AccessibilityNodeInfo.AccessibilityAction.ACTION_DISMISS.id},
+                n.actionList.any{it.id==AccessibilityNodeInfo.AccessibilityAction.ACTION_CLICK.id})
             for(i in 0 until n.childCount)n.getChild(i)?.let{child->try{walk(child,path+i)}finally{child.recycle()}}
         }
         try{walk(root,emptyList())}finally{root.recycle()}
@@ -128,6 +139,37 @@ class NativeRealTimerJourneyTest {
         val matches=nodes.filter{it.visible && it.enabled && (it.clickable||it.editable) && predicate(it)}
         check(matches.size<=1){"Ambiguous actual control"}
         return matches.singleOrNull()
+    }
+    private fun homeReadinessShape(t:Tree?,category:String):JsonObject {
+        val target="Continuar entrenamiento"
+        val spaces=Regex("\\s+")
+        fun exact(s:String?)=s==target
+        fun normalized(s:String?)=s?.trim()?.replace(spaces," ")==target
+        fun contains(s:String?)=s?.contains(target)==true
+        fun matched(n:Node)=listOf(n.text,n.desc,n.hint).any{exact(it)||normalized(it)||contains(it)}
+        fun flags(n:Node)=obj("depth" to JsonPrimitive(n.path.size),"rect" to bounds(n.rect),"visible" to JsonPrimitive(n.visible),
+            "enabled" to JsonPrimitive(n.enabled),"clickable" to JsonPrimitive(n.clickable),"editable" to JsonPrimitive(n.editable),
+            "actionClick" to JsonPrimitive(n.actionClick),"scrollable" to JsonPrimitive(n.scrollable))
+        val all=t?.nodes.orEmpty();val matches=all.filter(::matched)
+        val candidates=matches.take(8).map{n->
+            val ancestors=all.filter{a->a.path.size<n.path.size && n.path.take(a.path.size)==a.path}.sortedByDescending{it.path.size}.take(6)
+            flags(n).with("exactText" to JsonPrimitive(exact(n.text)),"exactDescription" to JsonPrimitive(exact(n.desc)),"exactHint" to JsonPrimitive(exact(n.hint)),
+                "normalizedText" to JsonPrimitive(normalized(n.text)),"normalizedDescription" to JsonPrimitive(normalized(n.desc)),"normalizedHint" to JsonPrimitive(normalized(n.hint)),
+                "containsText" to JsonPrimitive(contains(n.text)),"containsDescription" to JsonPrimitive(contains(n.desc)),"containsHint" to JsonPrimitive(contains(n.hint)),
+                "ancestors" to JsonArray(ancestors.map{a->flags(a).with("containsLabelBounds" to JsonPrimitive(contained(n.rect,a.rect)))}))
+        }
+        val window=t?.let{snapshot->snapshot.windows.singleOrNull{it.id==snapshot.windowId}}
+        val listCandidates=if(t==null)0 else all.count{it.visible && it.scrollable && !it.editable && it.rect.width()>=t.rootBounds.width()*.6f && it.rect.height()>=48*density}
+        return obj("category" to str(category),"root" to (homeRootReceipt?:JsonNull),"treeAvailable" to JsonPrimitive(t!=null),
+            "nodeCount" to JsonPrimitive(all.size),"rootBounds" to (t?.rootBounds?.let(::bounds)?:JsonNull),
+            "rootWindow" to (window?.let{obj("type" to JsonPrimitive(it.type),"layer" to JsonPrimitive(it.layer),"active" to JsonPrimitive(it.active),
+                "focused" to JsonPrimitive(it.focused),"rect" to bounds(it.rect))}?:JsonNull),
+            "listViewportCandidates" to JsonPrimitive(listCandidates),
+            "exactTargetCount" to JsonPrimitive(all.count{exact(it.text)||exact(it.desc)||exact(it.hint)}),
+            "sameNodeActionCount" to JsonPrimitive(all.count{it.visible&&it.enabled&&(it.clickable||it.editable)&&(it.text==target||it.desc==target)}),
+            "matchedLabelCount" to JsonPrimitive(matches.size),"knownLabelCandidates" to JsonArray(candidates),
+            "alternativeStartPresent" to JsonPrimitive(all.any{it.text=="Empezar entrenamiento"||it.desc=="Empezar entrenamiento"}),
+            "englishResumePresent" to JsonPrimitive(all.any{it.text=="Resume workout"||it.desc=="Resume workout"}))
     }
     private fun label(value:String):(Node)->Boolean={n->n.desc==value || n.text==value}
     private fun rowControl(set:Int):(Node)->Boolean={n->n.desc=="Ejercicio 1, Serie "+(set+1)+", Control descanso"}
@@ -238,8 +280,51 @@ class NativeRealTimerJourneyTest {
             check(t.nodes.none{it.visible && it.dismissable && n.path.take(it.path.size)!=it.path &&
                 it.rect.contains(n.rect.centerX(),n.rect.centerY())}){"Actual dismissible overlay intercepts control"}
         }
-        fun click(predicate:(Node)->Boolean,screen:String="session",modal:Boolean=false,minSize:Boolean=true,listTarget:Boolean=false,guard:(()->Boolean)?=null){
-            waitReal{runCatching{tree().action(predicate)!=null}.getOrDefault(false)}
+        fun click(predicate:(Node)->Boolean,screen:String="session",modal:Boolean=false,minSize:Boolean=true,listTarget:Boolean=false,guard:(()->Boolean)?=null,homeDiagnostic:Boolean=false){
+            if(homeDiagnostic){
+                // Only readiness of the exact Home Resume action. Keep its
+                // existing predicate and five-second deadline. Capture finite
+                // first/changed/last topology receipts, no raw labels.
+                val traceStart=SystemClock.elapsedRealtime()
+                val states=mutableListOf<JsonObject>();var last:JsonObject?=null;var lastShape:JsonObject?=null;var polls=0
+                observeHomeRoot=true
+                try {
+                    waitReal{
+                        polls++;homeRootReceipt=null;var t:Tree?=null;var category="no-same-node-action"
+                        val found=try{val snapshot=tree();t=snapshot;val node=snapshot.action(predicate)
+                            if(node!=null)category="same-node-action";node!=null
+                        }catch(e:Throwable){
+                            category=when(e.message){
+                                "Actual app accessibility window not active"->"active-root-unavailable"
+                                "Actual app accessibility tree exceeds bound"->"tree-bound"
+                                "Ambiguous actual control"->"ambiguous-action"
+                                else->if(e is SecurityException)"security" else "tree-or-action-error"
+                            };false
+                        }
+                        val shape=homeReadinessShape(t,category)
+                        last=shape.with("elapsedMs" to JsonPrimitive(SystemClock.elapsedRealtime()-traceStart))
+                        if(shape!=lastShape && states.size<7)states+=checkNotNull(last)
+                        lastShape=shape
+                        found
+                    }
+                }catch(e:Throwable){
+                    val trace=states.toMutableList().apply{last?.let{if(lastOrNull()!=it)add(it)}}
+                    val initial=obj("polls" to JsonPrimitive(polls),"elapsedMs" to JsonPrimitive(SystemClock.elapsedRealtime()-traceStart),
+                        "serviceFlags" to (runCatching{JsonPrimitive(automation.serviceInfo.flags)}.getOrNull()?:JsonNull),"states" to JsonArray(trace))
+                    // Preserve the actual readiness observations before any
+                    // additional main-thread lookup on the failure path.
+                    record("home-resume-readiness-failed","homeResumeReadiness" to initial)
+                    val homeFlags=runCatching{onMain{a,vm->obj("resumed" to JsonPrimitive(a.lifecycle.currentState==Lifecycle.State.RESUMED),
+                        "windowFocused" to JsonPrimitive(a.hasWindowFocus()),"screenHome" to JsonPrimitive(vm.editors.screen.value=="home"),
+                        "sameOwner" to JsonPrimitive(vm.state.account?.uid==uid && app.auth.account?.uid==uid),
+                        "sameCapture" to JsonPrimitive(vm.state.draft?.get("captureId")==str(capture) && app.database.draft(uid)?.get("captureId")==str(capture)),
+                        "decorAttached" to JsonPrimitive(a.window.decorView.isAttachedToWindow),"decorShown" to JsonPrimitive(a.window.decorView.isShown),
+                        "decorHardware" to JsonPrimitive(a.window.decorView.isHardwareAccelerated),
+                        "decorWidth" to JsonPrimitive(a.window.decorView.width),"decorHeight" to JsonPrimitive(a.window.decorView.height))}}.getOrNull()
+                    record("home-resume-readiness-failed","homeResumeReadiness" to initial.with("homeState" to (homeFlags?:JsonNull)))
+                    throw e
+                }finally{observeHomeRoot=false;homeRootReceipt=null}
+            }else waitReal{runCatching{tree().action(predicate)!=null}.getOrDefault(false)}
             val first=tree();val target=checkNotNull(first.action(predicate));checkTarget(first,target,minSize,listTarget)
             check(guard?.invoke()?:owned(screen,focus=!modal))
             val last=tree();val n=checkNotNull(last.action(predicate));checkTarget(last,n,minSize,listTarget)
@@ -392,7 +477,7 @@ class NativeRealTimerJourneyTest {
             automation.serviceInfo=info;check(automation.serviceInfo.flags and android.accessibilityservice.AccessibilityServiceInfo.FLAG_RETRIEVE_INTERACTIVE_WINDOWS!=0)
             check(onMain{a,_->a.resources.configuration.screenWidthDp==320 && kotlin.math.abs(a.resources.configuration.fontScale-1.5f)<.001f})
             offline(true)
-            waitReal{owned("home")};click(label("Continuar entrenamiento"),screen="home",listTarget=true)
+            waitReal{owned("home")};click(label("Continuar entrenamiento"),screen="home",listTarget=true,homeDiagnostic=true)
             waitReal{owned()};waitReal{runCatching{tree().nodes.any{it.visible && it.text=="Entrenamiento"}}.getOrDefault(false)}
             record("real-window-prepared","ordinaryRecomposerVenue" to JsonPrimitive(true),"samePreparedCapture" to JsonPrimitive(true))
             val one=direct(0,12)

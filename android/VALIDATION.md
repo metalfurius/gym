@@ -820,3 +820,44 @@ solamente un recibo estático de etapas con el mismo reloj monótono JVM,
 vaciado/sincronizado en test-results: regla/fixture/recreación, campos,
 modal, frames, layout previo/activo, acciones y restauración. No se
 alteran esperas, comprobaciones, procesos, timeout ni producto.
+
+### Primera entrada a la Activity de reloj ordinario
+
+El instalado [52105930599](https://github.com/metalfurius/gym/actions/runs/52105930599)
+head 1f9f99497fe44ba3bb0abccd091521b00637eefa, artefacto 17974439759,
+ZIP1430073, SHA-256
+c008db903d452f79272de3d17d5953b19232e01d4a464cd6cac814db90385da5,
+CRC válido, pasó las seis invocaciones iniciales incluida la preparación
+de layout, cancelación y mismo borrador sin envío. El nuevo proceso
+normal confirmó la captura, dueño sintético, hash original, predeterminado,
+dimensiones y pantalla Home; no alcanzó el toque ni el primer descanso.
+Falló el plazo de 5s al buscar el control de continuar (líneas395→242→67);
+la condición de búsqueda no distingue raíz no disponible, nodo ausente,
+no accionable o ambiguo. No hay evidencia temporal ni causa de selección.
+No se modifica producto ni el selector ni el límite. Se recoge únicamente
+un recibo de disponibilidad de ese control: hasta ocho estados
+(inicio/cambios/último), categorías fijas, flags y geometría/visibilidad
+numérica de la raíz, ventana, nodo y ancestros, indicadores de coincidencia
+con la etiqueta conocida (no texto libre), ACTION_CLICK, viewport y
+dueño/captura/foco como booleanos. No se exportan capturas de Home, texto,
+cuentas ni contenido de otras ventanas.
+
+
+La ordinaria posterior [52105809547](https://github.com/metalfurius/gym/actions/runs/52105809547)
+head 1f9f99497fe44ba3bb0abccd091521b00637eefa, job161117175726,
+agotó el mismo límite a las 12:30:14.388Z, con CronoNormalTrainingTest EN
+STARTED 12:08:41.874Z, también aislado en su propio worker. Artefacto
+17976310335 ZIP212 SHA-256
+9c315f922a338767692c44eaaeafd0cd2bb5c41a025307a36d558b9fe24c5504,
+CRC válido, solo output.bin vacío, sin XML. No se conoce la causa.
+Se amplía únicamente el recibo de etapas a los dos métodos exactos
+(compacto/normal), con archivos separados, e incluye la interacción de
+idioma. Tras 60s una tarea daemon del JVM toma una sola muestra diagnóstica
+de los dos threads explícitamente conocidos (regla y callback UI ya
+existente). Primero guarda estado/etapa/disponibilidad y después, si puede,
+hasta 20 frames por thread de clases y métodos permitidos explícitamente,
+alias fijos y línea positiva, sin nombres/IDs de thread, datos ni stack
+global. Si coinciden, no duplica la muestra. No altera el reloj de Compose,
+el timeout, el número de pruebas, los workers, la ejecución de los gestos,
+las aserciones ni producto; al terminar cancela la tarea sin interrumpir
+ni esperar. Sin recibo de regla no puede determinarse su etapa.

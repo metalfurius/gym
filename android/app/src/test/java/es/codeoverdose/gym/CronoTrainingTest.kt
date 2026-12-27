@@ -24,6 +24,12 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import java.io.File
 import java.io.FileOutputStream
+import java.util.concurrent.Executors
+import java.util.concurrent.ScheduledExecutorService
+import java.util.concurrent.ScheduledFuture
+import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicBoolean
+import java.util.concurrent.atomic.AtomicReference
 import kotlin.time.TimeMark
 import kotlin.time.TimeSource
 
@@ -34,7 +40,7 @@ abstract class CronoTrainingJourney {
     private enum class CompactStage {
         RULE_ENTER,RULE_EXIT,INITIAL_SETTLE_BEGIN,INITIAL_SETTLE_END,SETTLE_VM_BEGIN,SETTLE_VM_END,SETTLE_SYNC_BEGIN,SETTLE_SYNC_END,
         SETTLE_ADVANCE_BEGIN,SETTLE_ADVANCE_END,SETTLE_IDLE_BEGIN,SETTLE_IDLE_END,PRE_RECREATE_IDLE_BEGIN,PRE_RECREATE_IDLE_END,
-        FONT_BEGIN,FONT_END,RECREATE_BEGIN,RECREATE_END,SECOND_SETTLE_BEGIN,SECOND_SETTLE_END,CONFIG_BEGIN,CONFIG_END,
+        FONT_BEGIN,FONT_END,RECREATE_BEGIN,RECREATE_END,SECOND_SETTLE_BEGIN,SECOND_SETTLE_END,CONFIG_BEGIN,CONFIG_END,LANGUAGE_BEGIN,LANGUAGE_END,
         ROUTINES_BEGIN,ROUTINES_END,TRAIN_BEGIN,TRAIN_END,BODY_BEGIN,BODY_END,LOAD_BEGIN,LOAD_END,REPS_BEGIN,REPS_END,
         DRAFT_BEGIN,DRAFT_END,ROW_REVEAL_BEGIN,ROW_REVEAL_END,INACTIVE_LAYOUT_BEGIN,INACTIVE_LAYOUT_END,
         ROW_LAYOUT_NODE_BEGIN,ROW_LAYOUT_NODE_END,ROW_LAYOUT_ACTION_BEGIN,ROW_LAYOUT_ACTION_END,ROW_LAYOUT_ASSERT_END,
@@ -45,30 +51,188 @@ abstract class CronoTrainingJourney {
         PAUSE_BEGIN,PAUSE_END,RESUME_BEGIN,RESUME_END,OPTIONS_BEGIN,OPTIONS_END,CANCEL_BEGIN,CANCEL_END,
         FINAL_CAPTURE_BEGIN,FINAL_CAPTURE_END,CLEANUP_BEGIN,CLEANUP_END,RESTORE_BEGIN,RESTORE_END
     }
-    private var compactTraceActive=false
-    private var compactTraceStart:TimeMark?=null
+    // Exact synthetic cases only. The watchdog observes two known thread
+    // references; it never enumerates the process, advances a test clock,
+    // asks the main thread to do work, or interrupts an existing test.
+    private enum class CronoCase(val fileStem:String,val className:String,val methodName:String) {
+        COMPACT("crono-compact","es.codeoverdose.gym.CronoTrainingTest",
+            "compact Crono real load reps bodyweight and timer controls remain usable at large text"),
+        NORMAL("crono-normal","es.codeoverdose.gym.CronoNormalTrainingTest",
+            "normal light English Crono real load reps bodyweight and timer controls remain usable")
+    }
+    private class CronoTrace(val case:CronoCase,val testThread:Thread,val start:TimeMark) {
+        val active=AtomicBoolean(true)
+        val stage=AtomicReference(CompactStage.RULE_ENTER)
+        val uiThread=AtomicReference<Thread?>(null)
+        var scheduler:ScheduledExecutorService?=null
+        var scheduled:ScheduledFuture<*>?=null
+        fun elapsed()=start.elapsedNow().inWholeMilliseconds.coerceAtLeast(0L)
+        fun file(suffix:String):File {
+            val root=File(requireNotNull(System.getProperty("gym.repositoryRoot")))
+            return File(root,"android/app/build/test-results/testDebugUnitTest/"+case.fileStem+suffix)
+                .also{it.parentFile!!.mkdirs()}
+        }
+    }
+    private var trace:CronoTrace?=null
     private fun compactStage(stage:CompactStage) {
-        if(!compactTraceActive)return
+        val receipt=trace ?: return
+        if(!receipt.active.get())return
+        receipt.stage.set(stage)
         // Failure of this read-only diagnostic cannot alter the existing
         // assertions or restoration; the ordinary timeout remains enforced.
         runCatching {
-            val root=File(requireNotNull(System.getProperty("gym.repositoryRoot")))
-            val file=File(root,"android/app/build/test-results/testDebugUnitTest/crono-compact-stages.jsonl")
-            file.parentFile!!.mkdirs()
-            val elapsed=requireNotNull(compactTraceStart).elapsedNow().inWholeMilliseconds.coerceAtLeast(0L)
-            FileOutputStream(file,stage!=CompactStage.RULE_ENTER).use{stream->
-                stream.write(("{\"stage\":\""+stage.name+"\",\"elapsedJvmMs\":"+elapsed+"}\n").toByteArray(Charsets.UTF_8))
+            FileOutputStream(receipt.file("-stages.jsonl"),stage!=CompactStage.RULE_ENTER).use{stream->
+                stream.write(("{\"stage\":\""+stage.name+"\",\"elapsedJvmMs\":"+receipt.elapsed()+"}\n").toByteArray(Charsets.UTF_8))
                 stream.flush();stream.fd.sync()
             }
         }
     }
+    // Only these exact class families and named methods may leave a stack
+    // frame. Never emit generated suffixes, raw file/class/method names,
+    // unknown frames, thread names/IDs, messages, arguments, or values.
+    private val watchdogClasses=mapOf(
+        "es.codeoverdose.gym.CronoTrainingJourney" to "CronoJourney",
+        "es.codeoverdose.gym.CronoTrainingTest" to "CronoCompact",
+        "es.codeoverdose.gym.CronoNormalTrainingTest" to "CronoNormal",
+        "es.codeoverdose.gym.GymViewModel" to "GymViewModel",
+        "es.codeoverdose.gym.GymApplication" to "GymApplication",
+        "es.codeoverdose.gym.MainActivity" to "MainActivity",
+        "es.codeoverdose.gym.data.GymDatabase" to "GymDatabase",
+        "es.codeoverdose.gym.data.GymRepository" to "GymRepository",
+        "es.codeoverdose.gym.data.AuthStore" to "AuthStore",
+        "es.codeoverdose.gym.timer.RestTimer" to "RestTimer",
+        "androidx.compose.ui.test.AndroidComposeUiTestEnvironment" to "ComposeEnvironment",
+        "androidx.compose.ui.test.junit4.AndroidComposeTestRule" to "ComposeRule",
+        "androidx.compose.ui.test.ComposeIdlingResource" to "ComposeIdle",
+        "androidx.compose.ui.test.RobolectricIdlingStrategy" to "RobolectricIdle",
+        "androidx.compose.ui.test.IdlingStrategy" to "IdlingStrategy",
+        "androidx.compose.ui.test.EspressoLink" to "EspressoLink",
+        "androidx.compose.ui.test.IdlingResourceRegistry" to "IdlingRegistry",
+        "androidx.compose.ui.test.SemanticsNodeInteraction" to "SemanticNode",
+        "androidx.compose.ui.test.SemanticsNodeInteractionCollection" to "SemanticNodes",
+        "androidx.compose.ui.test.TestContext" to "ComposeTestContext",
+        "androidx.compose.ui.test.MainTestClockImpl" to "ComposeClock",
+        "androidx.compose.ui.test.AndroidInputDispatcher" to "InputDispatcher",
+        "androidx.compose.ui.platform.AndroidComposeView" to "ComposeView",
+        "androidx.compose.ui.node.MeasureAndLayoutDelegate" to "MeasureLayout",
+        "androidx.compose.runtime.Recomposer" to "Recomposer",
+        "androidx.lifecycle.LifecycleRegistry" to "Lifecycle",
+        "androidx.lifecycle.RepeatOnLifecycleKt" to "RepeatLifecycle",
+        "androidx.test.core.app.ActivityScenario" to "ActivityScenario",
+        "org.robolectric.RobolectricTestRunner" to "RobolectricRunner",
+        "org.robolectric.internal.SandboxTestRunner" to "SandboxRunner",
+        "org.robolectric.android.internal.LocalActivityInvoker" to "ActivityInvoker",
+        "org.robolectric.android.internal.RoboMonitoringInstrumentation" to "RoboInstrumentation",
+        "org.robolectric.shadows.ShadowPausedLooper" to "PausedLooper",
+        "org.robolectric.shadows.ShadowLooper" to "ShadowLooper",
+        "android.os.Looper" to "Looper",
+        "android.os.Handler" to "Handler",
+        "android.database.sqlite.SQLiteDatabase" to "SQLiteDatabase",
+        "android.database.sqlite.SQLiteConnectionPool" to "SQLitePool",
+        "android.database.sqlite.SQLiteSession" to "SQLiteSession",
+        "java.lang.Thread" to "Thread",
+        "java.lang.Object" to "Object",
+        "java.util.concurrent.CountDownLatch" to "Latch",
+        "java.util.concurrent.FutureTask" to "Future",
+        "java.util.concurrent.CompletableFuture" to "CompletableFuture",
+        "java.util.concurrent.locks.AbstractQueuedSynchronizer" to "QueuedSync",
+        "java.util.concurrent.locks.AbstractQueuedSynchronizer.ConditionObject" to "QueuedCondition",
+        "java.util.concurrent.locks.LockSupport" to "LockSupport",
+        "java.util.concurrent.locks.ReentrantLock" to "Lock",
+        "java.util.concurrent.locks.ReentrantReadWriteLock" to "ReadWriteLock",
+        "jdk.internal.misc.Unsafe" to "Unsafe"
+    )
+    private val watchdogMethods=setOf(
+        CronoCase.COMPACT.methodName,CronoCase.NORMAL.methodName,
+        "exerciseTraining","settle","show","frame","finiteFrames","drainDueMain","activityTouchBounds","touch",
+        "popupTouch","replace","hideIme","verifyValue","assertRowCounterLayout","scopedCapture","finishDialogPlacement",
+        "reload","refresh","task","state","defaultDuration","atomic","scope","isCurrent","documents","snapshot",
+        "draft","saveDraft","setting","local","queueCapture","apply","restore","due","cancel","schedule",
+        "onCreate","onStart","onResume","onStop","onDestroy","recreate","launch","moveToState","onActivity",
+        "waitForIdle","waitForIdleSync","waitUntil","runOnIdle","runOnUiThread","runOnMainSync","runOnMainThread",
+        "runUntilIdle","isIdleNow","getIsIdleNow","waitForComposeRoots","waitForRoots","ensureRootIsDisplayed",
+        "fetchSemanticsNode","fetchSemanticsNodes","getAllSemanticsNodes","performScrollTo","performTouchInput",
+        "measureAndLayout","measureAndLayoutForTest","requestLayout","advanceTimeBy","advanceTimeByFrame",
+        "runRecomposeAndApplyChanges","repeatOnLifecycle","dispatchMessage","handleMessage","idle","loop","loopOnce",
+        "executeOnMainThread","call","invoke","invokeSuspend","run","get","getValue","await","awaitNanos","join",
+        "wait","sleep","park","parkNanos","parkUntil","lock","lockInterruptibly","acquire","acquireShared",
+        "acquireSharedInterruptibly","tryAcquire","tryAcquireShared","awaitConnection","acquireConnection",
+        "beginTransaction","endTransaction","execute","nativeExecute","executeForCursorWindow"
+    )
+    private fun watchdogMethod(name:String)=when(name) {
+        CronoCase.COMPACT.methodName,CronoCase.NORMAL.methodName->"testMethod"
+        in watchdogMethods->name
+        else->null
+    }
+    private fun threadReceipt(thread:Thread?,collectStack:Boolean)=buildJsonObject {
+        put("available",thread!=null)
+        if(thread!=null) {
+            put("state",thread.state.name)
+            if(collectStack) {
+                val stack=thread.stackTrace
+                val accepted=stack.mapNotNull{frame->
+                    val alias=watchdogClasses[frame.className] ?: watchdogClasses[frame.className.substringBefore('$')]
+                    val method=watchdogMethod(frame.methodName)
+                    if(alias==null || method==null || frame.lineNumber<=0)null else buildJsonObject {
+                        put("class",alias);put("method",method);put("line",frame.lineNumber)
+                    }
+                }
+                put("totalFrames",stack.size)
+                put("omittedFrames",stack.size-minOf(accepted.size,20))
+                put("frames",JsonArray(accepted.take(20)))
+            }
+        }
+    }
+    private fun watchdog(receipt:CronoTrace) {
+        if(!receipt.active.get())return
+        // First persist state/availability: even a VM stack handshake
+        // which stalls cannot erase this preliminary receipt.
+        val ui=receipt.uiThread.get()
+        val same=ui===receipt.testThread
+        fun snapshot(stack:Boolean)=buildJsonObject {
+            put("stage",receipt.stage.get().name);put("elapsedJvmMs",receipt.elapsed())
+            put("stackCollected",stack);put("sameThread",same)
+            put("test",threadReceipt(receipt.testThread,stack))
+            put("ui",if(same)buildJsonObject{put("available",true);put("sameAsTest",true)}else threadReceipt(ui,stack))
+        }
+        val path=receipt.file("-watchdog.json")
+        fun write(path:File,value:JsonObject) {
+            FileOutputStream(path).use{stream->
+                stream.write(value.toString().toByteArray(Charsets.UTF_8))
+                stream.flush();stream.fd.sync()
+            }
+        }
+        write(path,snapshot(false))
+        if(!receipt.active.get())return
+        val detail=snapshot(true)
+        if(!receipt.active.get())return
+        // Preserve the first valid JSON even if detail serialization fails.
+        // Each exact case owns a different file and only one watchdog.
+        val pending=receipt.file("-watchdog.json.tmp")
+        write(pending,detail)
+        if(receipt.active.get()) {
+            java.nio.file.Files.move(pending.toPath(),path.toPath(),java.nio.file.StandardCopyOption.REPLACE_EXISTING)
+        }else pending.delete()
+    }
     @get:Rule(order=Int.MIN_VALUE) val compactTrace:TestWatcher=object:TestWatcher(){
         override fun starting(description:Description) {
-            compactTraceActive=description.methodName=="compact Crono real load reps bodyweight and timer controls remain usable at large text"
-            if(compactTraceActive)runCatching{compactTraceStart=TimeSource.Monotonic.markNow();compactStage(CompactStage.RULE_ENTER)}
-                .onFailure{compactTraceActive=false}
+            val case=CronoCase.entries.singleOrNull{it.className==description.className && it.methodName==description.methodName} ?: return
+            runCatching {
+                val receipt=CronoTrace(case,Thread.currentThread(),TimeSource.Monotonic.markNow())
+                trace=receipt
+                compactStage(CompactStage.RULE_ENTER)
+                val scheduler=Executors.newSingleThreadScheduledExecutor{r->Thread(r).apply{isDaemon=true}}
+                receipt.scheduler=scheduler
+                receipt.scheduled=scheduler.schedule({runCatching{watchdog(receipt)}},60,TimeUnit.SECONDS)
+            }
         }
-        override fun finished(description:Description){compactStage(CompactStage.RULE_EXIT)}
+        override fun finished(description:Description) {
+            compactStage(CompactStage.RULE_EXIT)
+            trace?.let{receipt->
+                receipt.active.set(false)
+                runCatching{receipt.scheduled?.cancel(false);receipt.scheduler?.shutdown()}
+            }
+        }
     }
     // Use a distinct Robolectric application to avoid reusing the older editor
     // suite's sandbox/DB. Still loopback-only, never production data or auth.
@@ -99,7 +263,10 @@ abstract class CronoTrainingJourney {
     private fun vm()=model
     private fun settle() {
         compactStage(CompactStage.SETTLE_VM_BEGIN)
-        compose.runOnIdle{model=ViewModelProvider(compose.activity)[GymViewModel::class.java]}
+        compose.runOnIdle{
+            trace?.uiThread?.compareAndSet(null,Thread.currentThread())
+            model=ViewModelProvider(compose.activity)[GymViewModel::class.java]
+        }
         compactStage(CompactStage.SETTLE_VM_END);compactStage(CompactStage.SETTLE_SYNC_BEGIN)
         compose.waitUntil(5000){!model.state.syncing}
         compactStage(CompactStage.SETTLE_SYNC_END);compactStage(CompactStage.SETTLE_ADVANCE_BEGIN)
@@ -270,11 +437,13 @@ abstract class CronoTrainingJourney {
             }
             compactStage(CompactStage.CONFIG_END)
             if(english) {
+                compactStage(CompactStage.LANGUAGE_BEGIN)
                 compose.onNodeWithText("Ajustes").performTouchInput{click(center)}
                 show("Tema oscuro");compose.onNode(isToggleable()).performScrollTo().assertIsOn().performTouchInput{click(center)}
                 show("Idioma: Español");compose.onNodeWithText("Idioma: Español").performScrollTo().assertIsDisplayed().performTouchInput{click(center)}
                 compose.onNodeWithText("English").assertIsDisplayed().performTouchInput{click(center)};compose.waitForIdle()
                 compose.runOnIdle{assertEquals("en",vm().state.language);assertFalse(vm().state.dark)}
+                compactStage(CompactStage.LANGUAGE_END)
             }
             compactStage(CompactStage.ROUTINES_BEGIN)
             compose.onNodeWithText(l("Rutinas","Routines")).performTouchInput{click(center)}
