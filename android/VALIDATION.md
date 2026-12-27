@@ -584,3 +584,45 @@ foco, medir otra ventana, repetir toques, modificar plazos o saltar idleness.
 Los checks originales de foco, valor editable, geometría, tiempo, resto de
 controles y los 61 casos siguen intactos; compacto no usa el helper. La nueva
 prueba instalada de las capturas sincronizadas sigue pendiente del SHA final.
+
+
+El SHA `dcba0796dbe93717b8b2c9ee1941b9fcf1472efc` obtuvo 61/61 casos
+ordinarios sin skips en 12 suites, los cuatro eventos con pending real
+true→false y las diez workflows ordinarias / ocho browsers verdes. Native
+[52069768274](https://github.com/metalfurius/gym/actions/runs/52069768274),
+artefacto `17959199945` SHA-256
+`bcd4a5c4d7e17ea77fc562f70afa67ecbc8386013073a9ed9c52439ddab3d008`.
+APK sin firma 11.804.331 bytes,
+`62f14e9f4c963710ae35d4e494cf2a011c4f38796066c9f233396570ac197136`,
+paquete es.codeoverdose.gym código4/0.1.3-pilot.
+
+La siguiente ejecución instalada
+[52070883856](https://github.com/metalfurius/gym/actions/runs/52070883856),
+artefacto `17960104913` SHA-256
+`b047ad5c22e9c2472215829045f2c6a0357ed1707a7f55036003389fe0a33ea3`,
+acreditó las cuatro primeras fases, frame real compact + título/70 visibles
+(`native-live-qa-compact-workout.png`, revisado visualmente: entrenamiento
+y 70 arriba de snackbar), cold95 ms tras110980 ms ausente, warm11 ms,
+launcher y guardado original. EN falló antes de la captura de campos en
+`check(device.pressBack())` (línea886). Había ventana IME observada por
+accesibilidad, después del check original de insets ocultos. El retorno
+booleano de UiDevice es acuse de evento de ventana, no prueba del destino
+del toque; esta ejecución no demuestra ni cierre de teclado ni ausencia
+de navegación. Tampoco acredita readback/edición/cleanup web siguientes.
+
+Se corrige exclusivamente la preparación de captura: si los insets ya
+indican IME oculta y aún hay ventana accesible saliente, **no enviar Back**;
+esperar desaparición real. Único Back solo con app visible, ventana IME
+real visible e insets actuales confirmando IME visible, después de asentarse.
+Se espera naturalmente bajo el mismo plazo hasta ausencia real o dos
+observaciones estables de IME visible e insets activos; solo con una última
+comprobación inmediata del mismo workout y geometría real se usa la API pública
+síncrona UiAutomation.injectInputEvent para el único par BACK DOWN/UP,
+sin la espera implícita ni el acuse ambiguo de UiDevice. Ambos retornos
+deben ser true y se exige estado posterior independiente del mismo
+workout/capture y ausencia de IME real e insets ocultos; no segundo Back.
+Sin Back, ambos retornos permanecen null. Se registran estados reales
+ventana/insets antes/después y el host exige esos recibos. Se registra el resultado parcial
+de campos persistidos antes de la captura para distinguir el gate visual.
+El plazo total de 5 s, frame comprometido, geometría y PNG real se mantienen,
+sin cambios de producto ni pérdida de los seis recorridos.

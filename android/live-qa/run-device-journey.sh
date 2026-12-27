@@ -206,6 +206,13 @@ assert a['stage']=='verified'
 for key in ['originalSavedSessionVerified','typedFieldsVerified','newUnsavedCapture','actualDialogFocused','rawAndVmTimerVerified','pausedStableRealSecond','resumeNewGenerationVerified','cancelledRawAndVm','preservedCaptureAndValues','realDiscardVerified','preferencesRestoredByUi','restDurationRestored','originalSavedSessionAndQueueUnchanged','networkRestored','actualFieldsFrameCommitted','actualImeWindowAbsent','interactiveWindowsFlagsRestored']:
     assert a[key] is True,key
 assert set(a['actualFieldTextBounds'])=={'Workout','12,5','8'}
+if a['backForVisibleIme']:
+    assert a['backDownInjected'] is True and a['backUpInjected'] is True
+    before=a['imeBeforeBack']
+    assert all(before[k] is True for k in ['appVisible','imePresent','imeVisible','imeInsetsVisible']) and before['visibleImeBounds']
+else:
+    assert a['backDownInjected'] is None and a['backUpInjected'] is None
+assert a['imeAfter']=={'appVisible':True,'imePresent':False,'imeVisible':False,'imeInsetsVisible':False,'visibleImeBounds':[]}
 for suffix in ['fields','dialog','running','paused']:
     assert (root/(prefix+'-'+suffix+'.png')).stat().st_size>0,suffix
 PY

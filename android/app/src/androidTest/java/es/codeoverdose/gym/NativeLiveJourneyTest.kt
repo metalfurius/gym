@@ -844,49 +844,106 @@ class NativeLiveJourneyTest {
                 check(saved["captureId"]==str(capture) && saved["bodyweight"]==str("70") && row["weight"]==str("12,5") && row["reps"]==str("8"))
             }
             preservedFields()
+            record("fields-typed-before-visual","typedFieldsVerified" to JsonPrimitive(true),"newUnsavedCapture" to JsonPrimitive(true),
+                "touchBoundsPx" to obj("train" to str(trainBounds.toString()),"bodyweight" to str(bodyBounds.toString()),
+                    "load" to str(loadBounds.toString()),"repetitions" to str(repsBounds.toString())),"density" to JsonPrimitive(compose.density.density))
             val visualDeadline=SystemClock.elapsedRealtime()+5000L
             val automation=instrumentation.uiAutomation
             val info=requireNotNull(automation.serviceInfo);val originalFlags=info.flags
             val retrieve=android.accessibilityservice.AccessibilityServiceInfo.FLAG_RETRIEVE_INTERACTIVE_WINDOWS
             check((info.capabilities and android.accessibilityservice.AccessibilityServiceInfo.CAPABILITY_CAN_RETRIEVE_WINDOW_CONTENT)!=0)
-            data class Windows(val appVisible:Boolean,val imePresent:Boolean,val imeVisible:Boolean)
+            data class Windows(val appVisible:Boolean,val imePresent:Boolean,val imeVisible:Boolean,val visibleImeBounds:List<String>)
             fun windows():Windows {
                 check((automation.serviceInfo.flags and retrieve)!=0)
-                var matchingApp=false;var present=false;var visible=false
+                var matchingApp=false;var present=false;var visible=false;val bounds=mutableListOf<String>()
                 for(window in automation.windows)try {
+                    if(window.type!=android.view.accessibility.AccessibilityWindowInfo.TYPE_APPLICATION && window.type!=android.view.accessibility.AccessibilityWindowInfo.TYPE_INPUT_METHOD)continue
                     val root=window.root
                     try {
                         if(window.type==android.view.accessibility.AccessibilityWindowInfo.TYPE_APPLICATION && root!=null && root.packageName?.toString()==app.packageName && root.isVisibleToUser)matchingApp=true
                         if(window.type==android.view.accessibility.AccessibilityWindowInfo.TYPE_INPUT_METHOD) {
                             present=true
                             val b=android.graphics.Rect();window.getBoundsInScreen(b)
-                            if(!b.isEmpty && android.graphics.Rect.intersects(b,android.graphics.Rect(0,0,device.displayWidth,device.displayHeight)) && root?.isVisibleToUser==true)visible=true
+                            if(!b.isEmpty && android.graphics.Rect.intersects(b,android.graphics.Rect(0,0,device.displayWidth,device.displayHeight)) && root?.isVisibleToUser==true){visible=true;bounds.add(b.toShortString())}
                         }
                     }finally{root?.recycle()}
                 }finally{window.recycle()}
-                return Windows(matchingApp,present,visible)
+                return Windows(matchingApp,present,visible,bounds.sorted())
             }
+            fun imeInsetsVisible():Boolean?=compose.runOnUiThread{androidx.core.view.ViewCompat.getRootWindowInsets(compose.activity.window.decorView)?.isVisible(androidx.core.view.WindowInsetsCompat.Type.ime())}
             fun noKeyboard():Boolean {
-                val w=windows()
-                val insetsHidden=compose.runOnUiThread{androidx.core.view.ViewCompat.getRootWindowInsets(compose.activity.window.decorView)?.isVisible(androidx.core.view.WindowInsetsCompat.Type.ime())==false}
-                return w.appVisible && !w.imePresent && insetsHidden
+                val w=windows();return w.appVisible && !w.imePresent && imeInsetsVisible()==false
             }
+            fun windowReceipt(w:Windows,insets:Boolean?)=obj("appVisible" to JsonPrimitive(w.appVisible),"imePresent" to JsonPrimitive(w.imePresent),
+                "imeVisible" to JsonPrimitive(w.imeVisible),"imeInsetsVisible" to (insets?.let{JsonPrimitive(it)} ?: JsonNull),
+                "visibleImeBounds" to JsonArray(w.visibleImeBounds.map{str(it)}))
             var visualFailure:Throwable?=null;var backForIme=false
+            var backDownInjected:Boolean?=null;var backUpInjected:Boolean?=null
             var platformFields:Map<String,String> = emptyMap()
             try {
                 info.flags=originalFlags or retrieve;automation.serviceInfo=info
                 check((automation.serviceInfo.flags and retrieve)!=0)
-                // The original inset check can report hidden before the
-                // actual IME window has disappeared. Allow the natural
-                // transition first, then only a single genuine Back if
-                // an input-method window is still visibly on this display.
+                // Insets may already say hidden while accessibility still
+                // reports the outgoing IME window. Back at that transition is
+                // unsafe: it could navigate out of the real workout. Wait for
+                // actual window removal, and use one Back only when BOTH
+                // actual window visibility and current insets confirm an IME.
                 device.waitForIdle(minOf(750L,visualRemaining(visualDeadline)))
                 check(sameWorkout(uid,capture))
-                if(windows().imeVisible) {
-                    check(device.pressBack());backForIme=true
-                    check(sameWorkout(uid,capture))
-                }
-                visualWait(visualDeadline,"actual keyboard window absent"){noKeyboard() && sameWorkout(uid,capture)}
+                val firstWindows=windows();val firstInsets=imeInsetsVisible()
+                record("ime-visual-preflight","imeBefore" to windowReceipt(firstWindows,firstInsets))
+                var lastWindows=firstWindows;var lastInsets=firstInsets
+                var previousVisible:Windows?=null;var stableVisible=false
+                try {
+                    // Natural wait under the original shared visual deadline.
+                    // A late keyboard opening must itself become observably
+                    // stable; a disappearing accessibility window alone is
+                    // never enough to trigger Back.
+                    visualWait(visualDeadline,"actual IME absent or stably visible") {
+                        lastWindows=windows();lastInsets=imeInsetsVisible()
+                        val same=sameWorkout(uid,capture)
+                        val visible=same && lastWindows.appVisible && lastWindows.imeVisible && lastInsets==true
+                        stableVisible=visible && previousVisible?.visibleImeBounds==lastWindows.visibleImeBounds
+                        previousVisible=lastWindows.takeIf{visible}
+                        (same && lastWindows.appVisible && !lastWindows.imePresent && lastInsets==false) || stableVisible
+                    }
+                    if(stableVisible) {
+                        val candidate=lastWindows
+                        record("ime-back-candidate","imeCandidate" to windowReceipt(candidate,lastInsets))
+                        // Fresh guard immediately before the only optional
+                        // real key; if transition progressed, just wait.
+                        val before=windows();val beforeInsets=imeInsetsVisible()
+                        if(before.appVisible && before.imeVisible && before.visibleImeBounds==candidate.visibleImeBounds && beforeInsets==true && sameWorkout(uid,capture)) {
+                            visualRemaining(visualDeadline)
+                            // One ordinary BACK key, down/up using supported
+                            // synchronous public API (not UiDevice's event ack).
+                            val at=SystemClock.uptimeMillis();val code=android.view.KeyEvent.KEYCODE_BACK
+                            fun key(action:Int)=android.view.KeyEvent(at,SystemClock.uptimeMillis(),action,code,0,0,
+                                android.view.KeyCharacterMap.VIRTUAL_KEYBOARD,0,0,android.view.InputDevice.SOURCE_KEYBOARD)
+                            backForIme=true
+                            var downFailure:Throwable?=null
+                            try{backDownInjected=automation.injectInputEvent(key(android.view.KeyEvent.ACTION_DOWN),true)}
+                            catch(e:Throwable){downFailure=e;throw e}
+                            finally {
+                                // Complete this same key with UP (not a retry),
+                                // even if sending DOWN threw or consumed time.
+                                try{backUpInjected=automation.injectInputEvent(key(android.view.KeyEvent.ACTION_UP),true)}
+                                catch(release:Throwable){if(downFailure!=null)downFailure!!.addSuppressed(release) else throw release}
+                            }
+                            record("ime-back-sent","imeBeforeBack" to windowReceipt(before,beforeInsets),
+                                "backDownInjected" to JsonPrimitive(backDownInjected!!),"backUpInjected" to JsonPrimitive(backUpInjected!!))
+                            visualRemaining(visualDeadline)
+                            check(backDownInjected==true && backUpInjected==true && sameWorkout(uid,capture))
+                        }else record("ime-wait-natural","imeFinalGuard" to windowReceipt(before,beforeInsets))
+                    }
+                    visualWait(visualDeadline,"actual keyboard window absent"){
+                        lastWindows=windows();lastInsets=imeInsetsVisible()
+                        lastWindows.appVisible && !lastWindows.imePresent && lastInsets==false && sameWorkout(uid,capture)
+                    }
+                }catch(e:Throwable){runCatching{record("ime-absence-failed","imeLast" to windowReceipt(lastWindows,lastInsets))};throw e}
+                record("ime-absent","imeAfter" to windowReceipt(lastWindows,lastInsets),"backForVisibleIme" to JsonPrimitive(backForIme),
+                    "backDownInjected" to (backDownInjected?.let{JsonPrimitive(it)} ?: JsonNull),
+                    "backUpInjected" to (backUpInjected?.let{JsonPrimitive(it)} ?: JsonNull))
                 load.performScrollTo().assertIsDisplayed();reps.performScrollTo().assertIsDisplayed();load.assertIsDisplayed()
                 load.assert(SemanticsMatcher.expectValue(SemanticsProperties.EditableText,AnnotatedString("12,5")))
                 reps.assert(SemanticsMatcher.expectValue(SemanticsProperties.EditableText,AnnotatedString("8")))
@@ -899,7 +956,13 @@ class NativeLiveJourneyTest {
                 val viewport=compose.onNode(hasScrollToIndexAction()).fetchSemanticsNode().boundsInRoot
                 check(contained(load.fetchSemanticsNode().boundsInRoot,viewport) && contained(reps.fetchSemanticsNode().boundsInRoot,viewport))
                 preservedFields();visualRemaining(visualDeadline);image("fields")
-            }catch(e:Throwable){visualFailure=e;throw e}
+            }catch(e:Throwable){
+                visualFailure=e
+                runCatching { record("ime-visual-failed","imeFailureStage" to report.getValue("stage"),"backForVisibleIme" to JsonPrimitive(backForIme),
+                    "backDownInjected" to (backDownInjected?.let{JsonPrimitive(it)} ?: JsonNull),
+                    "backUpInjected" to (backUpInjected?.let{JsonPrimitive(it)} ?: JsonNull)) }
+                throw e
+            }
             finally {
                 try{val current=requireNotNull(automation.serviceInfo);current.flags=originalFlags;automation.serviceInfo=current;check(automation.serviceInfo.flags==originalFlags)}
                 catch(restore:Throwable){if(visualFailure!=null)visualFailure!!.addSuppressed(restore) else throw restore}
@@ -909,7 +972,8 @@ class NativeLiveJourneyTest {
                     "load" to str(loadBounds.toString()),"repetitions" to str(repsBounds.toString())),"density" to JsonPrimitive(compose.density.density),
                 "actualFieldsFrameCommitted" to JsonPrimitive(true),"actualImeWindowAbsent" to JsonPrimitive(true),
                 "interactiveWindowsFlagsRestored" to JsonPrimitive(true),"backForVisibleIme" to JsonPrimitive(backForIme),
-                "actualFieldTextBounds" to JsonObject(platformFields.mapValues{str(it.value)}))
+                "backDownInjected" to (backDownInjected?.let{JsonPrimitive(it)} ?: JsonNull),
+                "backUpInjected" to (backUpInjected?.let{JsonPrimitive(it)} ?: JsonNull),"actualFieldTextBounds" to JsonObject(platformFields.mapValues{str(it.value)}))
             val rest=compose.onNode(hasText("00:00") and hasClickAction())
             // Opening exactly once, with the real target visible and unoccluded.
             val restBounds=target(rest);rest.performTouchInput{click(center)}
