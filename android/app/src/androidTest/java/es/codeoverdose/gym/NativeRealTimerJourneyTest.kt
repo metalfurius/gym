@@ -547,6 +547,8 @@ class NativeRealTimerJourneyTest {
             return b.action.path==n.path && b.action.rect==n.rect && gapButtonContext(t,b,list) && inside(b.action.rect) && inside(b.label.rect) &&
                 n.rect.width()/density>=48f && n.rect.height()/density>=48f
         }
+        var beforeFirstPinRow:Rect?=null
+        var beforeFirstPinList:Rect?=null
         fun click(predicate:(Node)->Boolean,screen:String="session",modal:Boolean=false,minSize:Boolean=true,listTarget:Boolean=false,guard:(()->Boolean)?=null,homeDiagnostic:Boolean=false,firstRowDuration:Long?=null){
             val traceStart=SystemClock.elapsedRealtime()
             var stableCandidate:StableButton?=null
@@ -685,6 +687,11 @@ class NativeRealTimerJourneyTest {
             }
             check(guard?.invoke()?:owned(screen,focus=!modal))
             if(stableMenu)check(SystemClock.elapsedRealtime()-traceStart<=5000L){"Dropdown readiness budget exceeded before physical tap"}
+            if(firstRowDuration!=null){
+                // Actual final target geometry directly before the one real
+                // user tap, not the earlier discovery/semantic estimate.
+                beforeFirstPinRow=Rect(n.rect);beforeFirstPinList=Rect(last.listViewport())
+            }
             binding?.let{b->
                 tapArm=TapArm(Rect(n.rect),SystemClock.elapsedRealtime(),SystemClock.uptimeMillis())
                 b.observer.arm=tapArm
@@ -1423,7 +1430,41 @@ class NativeRealTimerJourneyTest {
             record("real-window-prepared","ordinaryRecomposerVenue" to JsonPrimitive(true),"samePreparedCapture" to JsonPrimitive(true),
                 "sessionEntryViewport" to (if(normalProbe)JsonNull else checkNotNull(entryReceipt)))
             val one=direct(0,12)
-            reveal(rowControl(0),forward=true,expectedRow=0)
+            // The old compact proof needed a post-start test swipe because
+            // insertion of the pinned strip pushed the tapped row out of
+            // sight. Now require actual preservation of that row WITHOUT
+            // any such test drag, within the original five-second reveal
+            // budget, checking real pin displacement/compensation first.
+            val preRow=checkNotNull(beforeFirstPinRow);val preList=checkNotNull(beforeFirstPinList)
+            val anchorStarted=SystemClock.elapsedRealtime()
+            var anchorEvidence:JsonObject?=null
+            try{waitReal{runCatching{
+                val t=tree();val list=t.listViewport();val control=checkNotNull(t.exactButtonControl(rowControl(0)))
+                val n=control.action;val pinDelta=list.top-preList.top
+                val ordinaryBottom=preRow.top+pinDelta+n.rect.height()
+                val minimalCorrection=if(ordinaryBottom>list.bottom)ordinaryBottom-list.bottom+rowVerticalMargin else 0
+                val observedCorrection=preRow.top+pinDelta-n.rect.top
+                val sameList=pinDelta>0 && preList.left==list.left && preList.right==list.right && preList.bottom==list.bottom &&
+                    preList.height()-list.height()==pinDelta
+                val full=contained(n.rect,list) && contained(control.label.rect,n.rect) &&
+                    n.rect.top>=list.top+rowVerticalMargin && n.rect.bottom<=list.bottom-rowVerticalMargin &&
+                    n.rect.width()/density>=48f && n.rect.height()/density>=48f
+                val sameGeneration=app.timer.state()?.let{it.generation==one.generation && it.capture==capture && it.owner==uid}==true
+                val same=owned() && sameGeneration
+                val shiftMatches=kotlin.math.abs(observedCorrection-minimalCorrection)<=2
+                anchorEvidence=obj("beforeRow" to bounds(preRow),"beforeList" to bounds(preList),"afterRow" to bounds(n.rect),"afterList" to bounds(list),
+                    "pinDisplacementPx" to JsonPrimitive(pinDelta),"minimalCorrectionPx" to JsonPrimitive(minimalCorrection),"observedCorrectionPx" to JsonPrimitive(observedCorrection),
+                    "sameOwnedGeneration" to JsonPrimitive(same),"sameListGeometry" to JsonPrimitive(sameList),"actualFullRow" to JsonPrimitive(full),
+                    "minimalShiftMatches" to JsonPrimitive(shiftMatches),"withoutTestSwipe" to JsonPrimitive(true),"elapsedMs" to JsonPrimitive(SystemClock.elapsedRealtime()-anchorStarted))
+                if(full){
+                    checkTarget(t,n,minSize=true,listTarget=true)
+                    checkRowInterior(t,n,rowControl(0))
+                }
+                same && sameList && full && shiftMatches && (normalProbe || minimalCorrection>0) && readTimer(t,0).rowRemaining!=null
+            }.getOrDefault(false)}}catch(e:Throwable){
+                runCatching{record("start-anchor-failed","anchorAfterStart" to (anchorEvidence?:JsonNull))};throw e
+            }
+            record("start-anchor-verified","anchorAfterStart" to checkNotNull(anchorEvidence),"noPostStartTestSwipe" to JsonPrimitive(true))
             var previous:Long?=null;var previousSample=0L;var lastChange=SystemClock.elapsedRealtime()
             val distinct=mutableSetOf<Long>();val deadline=SystemClock.elapsedRealtime()+8000L
             while(distinct.size<5) {

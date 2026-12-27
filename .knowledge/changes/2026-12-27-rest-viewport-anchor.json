@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "id": "2026-12-27-rest-viewport-anchor",
+  "date": "2026-12-27",
+  "impact": "update",
+  "summary": "Ajuste visual de un solo anclaje al START explícito: preserva la serie previamente visible cuando insertar el pin la recorta por abajo; prueba real sin swipe posterior, conserva todos los gates temporales y de datos.",
+  "documents": ["TESTING-PLAN.md"],
+  "evidence": [
+    "android/VALIDATION.md",
+    "android/app/src/main/java/es/codeoverdose/gym/ui/RestViewportAnchor.kt",
+    "android/app/src/main/java/es/codeoverdose/gym/ui/WorkoutScreens.kt",
+    "android/app/src/test/java/es/codeoverdose/gym/ui/RestViewportAnchorTest.kt",
+    "android/app/src/androidTest/java/es/codeoverdose/gym/NativeRealTimerJourneyTest.kt",
+    "android/live-qa/run-device-journey.sh",
+    "android/live-qa/validate-local-timer-evidence.py"
+  ]
+}

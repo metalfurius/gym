@@ -27,6 +27,9 @@ elif mode=='normal':
         for key in ['ordinaryRecomposerVenue','samePreparedCapture','homeResumePhysicalTap','noScrollToBanner','realCancelVerified']:
             assert a[key] is True,key
         assert a['distinctVisibleSeconds']>=5 and len(set(x['visibleRemaining'] for x in a['sampledSeconds']))>=5
+        assert a['noPostStartTestSwipe'] is True
+        anchor=a['anchorAfterStart'];assert all(anchor[k] is True for k in ['sameOwnedGeneration','sameListGeometry','actualFullRow','minimalShiftMatches','withoutTestSwipe'])
+        assert 0<=anchor['elapsedMs']<=5000 and abs(anchor['observedCorrectionPx']-anchor['minimalCorrectionPx'])<=2
         assert len(a['directStartPins'])==1
         pin=a['directStartPins'][0]
         assert pin['set']==1 and pin['duration']==12 and pin['sameGeneration'] is True and 0<=pin['afterRawVmToPinMs']<=1000
@@ -54,6 +57,9 @@ elif mode=='compact':
     for key in ['originalSessionVerified','longCounterTextFit','longActiveRowTextFit','activeRowCounterWidthStable','counterWidthKeepsControlsStable','defaultEditDidNotChangeActiveRest','layoutOnlyCapturePreserved','preparatoryTimerCancelled','ordinaryRecomposerVenue','samePreparedCapture','noScrollToBanner','oneObservedAlert','threeDistinctSetStarts','sameDefaultTwoStarts','changedDefaultAppliedNextOnly','previousMeasuredRetained','unrelatedRemovalPreservedTimer','lockLauncherReentry','imeCounterVisible','invalidSavePreservedTimer','overrideDidNotChangeDefault','actualMultiSetSave','originalHashUnchanged','newSessionQueueEmpty']:
         assert a[key] is True,key
     assert a['distinctVisibleSeconds']>=5 and len(set(x['visibleRemaining'] for x in a['sampledSeconds']))>=5
+    assert a['noPostStartTestSwipe'] is True
+    anchor=a['anchorAfterStart'];assert all(anchor[k] is True for k in ['sameOwnedGeneration','sameListGeometry','actualFullRow','minimalShiftMatches','withoutTestSwipe'])
+    assert anchor['minimalCorrectionPx']>0 and 0<=anchor['elapsedMs']<=5000 and abs(anchor['observedCorrectionPx']-anchor['minimalCorrectionPx'])<=2
     assert [x['set'] for x in a['directStartPins']]==[1,2,3]
     assert [x['duration'] for x in a['directStartPins']]==[12,12,10]
     for pin in a['directStartPins']:

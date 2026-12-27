@@ -186,3 +186,19 @@ de clases/configuración/rutas locales. El gate release real íntegro, ambas
 revisiones independientes, CI ordinario y verificación de dispositivo final
 siguen siendo requisitos. Véase `android/VALIDATION.md` para evidencia exacta
 por etapa y límites (no se trata de una APK de entrega).
+
+### Mantener a la vista la serie que inició el descanso
+
+En el diagnóstico real normal/compacto, una sola pulsación física de
+START debe insertar el pin y conservar visible el mismo botón activo sin
+arrastre del arnés. Compacto320/150 prueba desplazamiento positivo que
+habría recortado la fila al insertar el nuevo panel; la corrección es el
+mínimo overflow+4dp, medida contra la posición real y el viewport
+sin cambios de ancho/borde inferior. Normal/interior no debe desplazarse
+si ya cabe. Pruebas puras rechazan movimiento previo del usuario,
+layout/viewport ambiguo, fila inicialmente recortada, acción fallida,
+otro owner/captura/generación o descanso no elegible; ningún anclaje
+persiste, ni se arma por restauración o ticks. Después de la geometría se
+mantienen las mismas muestras reales, pausa/expiración/series/guardado,
+lectura posterior y limpieza del fixture. El ajuste visual no es prueba
+de sincronización ni aceptación Pixel.

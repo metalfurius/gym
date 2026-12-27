@@ -1301,3 +1301,58 @@ intersección positiva action/label, horizontal dentro de lista y el label
 contenido en acción/lista/root. Literal visible sin acción/contexto exactos
 consume slot existente sin arrastre (árbol inicial y fresco), ambigüedad
 falla cerrado; nunca se trata como ausencia para un scroll ciego.
+
+### Preservar la fila que acaba de activar el usuario
+
+Local run52160522813, head `92d11836850027897d3400af5930c0a2260c6fdd`,
+tree `1d3ab36fbd18780e66fb1d5883024a7367217081`, artifact17996049066,
+ZIP178.196 bytes SHA256 `8eadce8f38a4f9d9d99943b19344d3aef28096572ed90283e5592519a0da3ae4`,
+CRC verificado. Construcción/aislamiento/guardas/servicios locales, fixture,
+lector web, layout y teardown OK. Normal411/100 completo, 13 muestras
+10→6 pin=serie, cinco segundos distintos, pin421ms (166 tras raw+VM),
+Cancel real y restauración exacta. Compacto: viewport inicial[0,80,320,616],
+fila[34,481,286,592] estable204ms, un DOWN/UP físico manejado,
+default12 raw/VM y pin461ms (131 tras raw+VM), pero tras insertar el pin la
+lista pasa a[0,208,320,616] (+128) y la misma acción empieza en y609,
+su label[34,609,286,616] solo7px visible. El arrastre corrector de test
+x160/y580→460 (32 pasos,1082ms) perdió Activity RESUMED/foco, mismo
+owner/captura. No hubo otra interacción ni samples compactos nuevos; no se
+atribuye causalidad al gesto Android, sí se observa el desplazamiento de
+128px por insertar el panel arriba. No se alcanzó Quitar última. Evidencia
+compacta positiva anterior permanece. Ordinary retry run52160522796
+job161294713201 art17997266734 ZIP29.026.666 SHA256
+`321821379ea94ce4ffd51da4ba8e3b1f2a913a5031150f5d7590625ae20ec0ca`,
+CRC, 72/72 no fail/error/skip; unsigned11.820.715 SHA256
+`59626818fde3b0765b1ed4920381c5cbf81fb45202984b73f7f25f453a41f2cb`.
+El primer intento fue HTTP429, no fallo de aserción.
+
+Corrección visual de producto acotada: solo un START explícito aceptado
+desde sin panel, con botón real previamente completo en un viewport idle,
+captura las coordenadas de layout no recortadas, owner/generación/captura/
+ejercicio/serie y ventana real. Conserva hasta una imagen efímera de la fila
+tocada, no un mapa ni un índice aprendido. Una vez que el pin tiene altura
+real y el layout es coherente, se comprueba el mismo target/generación
+vigente, ventana/foco/RESUMED y sin IME, lista de mismo ancho y borde
+inferior, mismo índice/offset idle, desplazamiento igual a altura del pin
+y fila aún adjunta. Si solo se recortó por abajo, corrige una vez sin
+animación el mínimo overflow+4dp (acotado por desplazamiento/crecimiento
+de fila y tamaño disponible), scroll estándar prioridad Default: gana el
+usuario. Ya visible: no mueve. No busca una fila ni toca temporizador,
+DB, alarmas, preferencias, backend, permisos ni web. Primera configuración
+solo con la misma geometría y foco originales; duda u otra ventana omite
+el ajuste. Se abandona al cambiar scope/estado de descanso/ventana/IME,
+scroll/viewport o detach, al fallar START o si el layout no es coherente.
+La misma identidad real de view/token y epoch de foco/attachment se
+comprueba al mover: una pausa o pérdida de foco intermedia invalida incluso
+si se recupera antes del siguiente frame. Se comprueba lectura monotónica
+fresca no expirada antes de corregir, sin escrituras ni cambios al reloj.
+Restore, ticks, pausa, reanudar, reemplazos, reiniciar y acciones rechazadas
+no arman corrección. Cuatro pruebas puras nuevas de geometría y elegibilidad,
+incluida situación real compacta e interior normal, sin sustituir prueba
+real. La prueba ventana real debe demostrar pin y misma fila completa sin
+NINGÚN swipe del arnés después de ese primer toque, comparar desplazamiento
+y corrección medida con tolerancia geométrica2px, margen4dp y 48dp en ambas configuraciones,
+y luego todos los cinco segundos originales y fases temporales, tres
+series/guardado/web. Si en normal sigue completa no se exige movimiento.
+Receipts y validadores host adicionales, no se cambia ningún límite de
+tiempo/reloj; esta revisión aún requiere compilación y pruebas exactas.

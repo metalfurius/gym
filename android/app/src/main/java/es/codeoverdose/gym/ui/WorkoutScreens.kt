@@ -4,6 +4,14 @@ import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.ui.layout.LayoutCoordinates
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.layout.positionInRoot
+import androidx.compose.ui.platform.LocalView
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
@@ -35,6 +43,10 @@ import es.codeoverdose.gym.data.*
 import es.codeoverdose.gym.domain.*
 import es.codeoverdose.gym.timer.*
 import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import android.view.View
+import android.view.ViewTreeObserver
+import android.os.IBinder
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
 import kotlinx.coroutines.delay
@@ -116,6 +128,22 @@ private fun loads(l:(String,String)->String)=listOf("external" to l("Carga exter
     }
 }
 
+private class RestAnchorPosition { var coordinates:LayoutCoordinates?=null }
+private class PendingRestAnchor {
+    var armed:ArmedRestAnchor?=null
+    var windowEpoch:Any=Any()
+    var focusTree:ViewTreeObserver?=null
+    fun invalidate(){armed=null;windowEpoch=Any()}
+}
+private data class RestAnchorWindow(val width:Int,val height:Int,val x:Int,val y:Int,val orientation:Int,val density:Int,val fontScale:Float,
+    val systemAndCutout:androidx.core.graphics.Insets,val view:View,val token:IBinder,val epoch:Any)
+private data class StartRestAnchor(val target:RestTarget,val row:RestAnchorPosition,val frame:RestAnchorFrame,val window:RestAnchorWindow)
+private data class ArmedRestAnchor(val candidate:StartRestAnchor,val restGeneration:String)
+private fun unclippedRestBounds(position:RestAnchorPosition):RestAnchorRect?=position.coordinates?.takeIf{it.isAttached}?.let{coords->
+    val origin=coords.positionInRoot();val size=coords.size
+    RestAnchorRect(origin.x,origin.y,origin.x+size.width,origin.y+size.height).takeIf{it.valid()}
+}
+
 @Composable fun SessionScreen(vm:GymViewModel,requestNotifications:()->Unit,requestExact:()->Unit,onDone:()->Unit) {
     val s=vm.state;val l:(String,String)->String=vm::copy;val draft=s.draft
     if(draft==null) { Column(Modifier.padding(20.dp)) { EmptyState(l("No hay entrenamiento activo","No active workout"),l("Elige una rutina para empezar.","Choose a routine to get started."));TextButton(onClick=onDone){Text(l("Volver","Back"))} };return }
@@ -130,6 +158,108 @@ private fun loads(l:(String,String)->String)=listOf("external" to l("Carga exter
     // active row. Neither animation nor list scrolling owns the timer.
     val reading=remember(active){mutableStateOf(active?.let(vm.app.timer::sample))}
     val lifecycle=LocalLifecycleOwner.current.lifecycle
+    val view=LocalView.current
+    val listState=rememberLazyListState()
+    val listPosition=remember(owner,generation,capture){RestAnchorPosition()}
+    val pendingAnchor=remember(owner,generation,capture){PendingRestAnchor()}
+    var armedGeneration by remember(owner,generation,capture){mutableStateOf<String?>(null)}
+    var pinnedHeight by remember(owner,generation,capture){mutableIntStateOf(0)}
+    val anchorMargin=with(LocalDensity.current){kotlin.math.ceil(4.dp.toPx()).toInt()}
+    val minimumTarget=with(LocalDensity.current){48.dp.toPx()}
+    // A lost focus/pause invalidates even an already consumed in-flight
+    // hint: resuming the same view/token must not replay an old correction.
+    DisposableEffect(lifecycle,view,pendingAnchor) {
+        val lifecycleObserver=LifecycleEventObserver{_,event->
+            if(event==Lifecycle.Event.ON_PAUSE || event==Lifecycle.Event.ON_STOP || event==Lifecycle.Event.ON_DESTROY)pendingAnchor.invalidate()
+        }
+        val focusListener=ViewTreeObserver.OnWindowFocusChangeListener{focused->if(!focused)pendingAnchor.invalidate()}
+        fun unbindFocus(){
+            pendingAnchor.focusTree?.takeIf{it.isAlive}?.removeOnWindowFocusChangeListener(focusListener)
+            pendingAnchor.focusTree=null
+        }
+        fun bindFocus(){
+            unbindFocus()
+            val tree=view.viewTreeObserver
+            if(view.isAttachedToWindow && tree.isAlive){tree.addOnWindowFocusChangeListener(focusListener);pendingAnchor.focusTree=tree}
+        }
+        val attachment=object:View.OnAttachStateChangeListener{
+            override fun onViewAttachedToWindow(v:View){pendingAnchor.invalidate();bindFocus()}
+            override fun onViewDetachedFromWindow(v:View){pendingAnchor.invalidate();unbindFocus()}
+        }
+        lifecycle.addObserver(lifecycleObserver);view.addOnAttachStateChangeListener(attachment);bindFocus()
+        onDispose {
+            pendingAnchor.invalidate();unbindFocus();view.removeOnAttachStateChangeListener(attachment);lifecycle.removeObserver(lifecycleObserver)
+        }
+    }
+    fun anchorWindow():RestAnchorWindow? {
+        if(lifecycle.currentState!=Lifecycle.State.RESUMED || !view.isAttachedToWindow || !view.isShown || !view.hasWindowFocus() || view.width<=0 || view.height<=0)return null
+        if(pendingAnchor.focusTree!==view.viewTreeObserver || pendingAnchor.focusTree?.isAlive!=true)return null
+        val token=view.windowToken?:return null
+        val insets=ViewCompat.getRootWindowInsets(view)?:return null
+        if(insets.isVisible(WindowInsetsCompat.Type.ime()))return null
+        val config=view.resources.configuration;val xy=IntArray(2);view.getLocationOnScreen(xy)
+        return RestAnchorWindow(view.width,view.height,xy[0],xy[1],config.orientation,config.densityDpi,config.fontScale,
+            insets.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()),view,token,pendingAnchor.windowEpoch)
+    }
+    fun sameAnchorWindow(expected:RestAnchorWindow):Boolean {
+        val actual=anchorWindow()?:return false
+        return actual.view===expected.view && actual.token===expected.token && actual==expected
+    }
+    fun anchorFrame(row:RestAnchorPosition):RestAnchorFrame? {
+        val viewport=unclippedRestBounds(listPosition)?:return null
+        val control=unclippedRestBounds(row)?:return null
+        val actual=listState.layoutInfo.viewportSize
+        if(kotlin.math.abs(actual.width-viewport.width)>1f || kotlin.math.abs(actual.height-viewport.height)>1f)return null
+        return RestAnchorFrame(control,viewport,listState.firstVisibleItemIndex,listState.firstVisibleItemScrollOffset)
+    }
+    fun scopeCurrent(target:RestTarget):Boolean=vm.app.auth.isCurrent(target.owner,target.ownerGeneration) &&
+        vm.state.account?.uid==target.owner && vm.state.ownerGeneration==target.ownerGeneration && vm.state.draft?.get("captureId").contentOrNull()==target.capture &&
+        vm.editors.screen.value=="session"
+    fun captureAnchor(action:RestAction,row:RestAnchorPosition):StartRestAnchor? {
+        if(action.operation!=RestOperation.START || action.observed!=null || vm.state.rest!=null || listState.isScrollInProgress || !scopeCurrent(action.target))return null
+        val window=anchorWindow()?:return null;val frame=anchorFrame(row)?:return null
+        if(!frame.row.inside(frame.list) || frame.row.width<minimumTarget || frame.row.height<minimumTarget)return null
+        return StartRestAnchor(action.target,row,frame,window)
+    }
+    fun admitRestAction(action:RestAction,candidate:StartRestAnchor?):Boolean {
+        // Snapshot is only a visual hint for an already-visible exact row.
+        // A stale/offscreen/IME/dialog/list-change hint never blocks the
+        // actual timer action and can never seek an unrelated row.
+        val valid=candidate?.takeIf{it.target==action.target && vm.state.rest==null && scopeCurrent(action.target) &&
+            !listState.isScrollInProgress && sameAnchorWindow(it.window) && anchorFrame(it.row)==it.frame}
+        val accepted=vm.restAction(action)
+        val generation=acceptedRestAnchorGeneration(action,accepted,vm.state.rest,vm.state.account?.uid,vm.state.ownerGeneration,
+            vm.state.draft?.get("captureId").contentOrNull())
+        if(valid!=null && generation!=null && scopeCurrent(action.target)) {
+            pendingAnchor.armed=ArmedRestAnchor(valid,generation)
+            pinnedHeight=0;armedGeneration=generation
+        }
+        return accepted
+    }
+    LaunchedEffect(armedGeneration,active?.generation,pinnedHeight) {
+        val armed=pendingAnchor.armed?:return@LaunchedEffect
+        val target=armed.candidate.target
+        fun exactScope():Boolean {
+            val current=vm.state.rest?:return false
+            return scopeCurrent(target) && sameRestAnchorTarget(target,current,vm.state.account?.uid,vm.state.ownerGeneration,
+                vm.state.draft?.get("captureId").contentOrNull()) && current.generation==armed.restGeneration &&
+                current.running && !current.notified && current.accumulated==0L && !vm.app.timer.sample(current).expired
+        }
+        if(active?.generation!=armed.restGeneration || !exactScope()){pendingAnchor.armed=null;return@LaunchedEffect}
+        if(pinnedHeight<=0)return@LaunchedEffect
+        // Consume once before any suspension or movement. If the frame/layout
+        // changes, user input wins, or the row detaches, simply skip; no retry
+        // is armed by a tick, restore, pause, restart or window recreation.
+        pendingAnchor.armed=null
+        withFrameNanos{}
+        if(!exactScope() || listState.isScrollInProgress || !sameAnchorWindow(armed.candidate.window))return@LaunchedEffect
+        val after=anchorFrame(armed.candidate.row)?:return@LaunchedEffect
+        val correction=restAnchorScroll(armed.candidate.frame,after,pinnedHeight,anchorMargin)?:return@LaunchedEffect
+        listState.scroll(MutatePriority.Default){
+            if(exactScope() && sameAnchorWindow(armed.candidate.window) && anchorFrame(armed.candidate.row)==after)
+                scrollBy(correction)
+        }
+    }
     LaunchedEffect(active,lifecycle) {
         if(active!=null)lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED){
             // Immediate independent monotonic resample on actual Activity
@@ -140,12 +270,14 @@ private fun loads(l:(String,String)->String)=listOf("external" to l("Carga exter
     }
     val activeTarget=active?.let{target(it.exercise,it.set)}
     Column(Modifier.fillMaxSize()) {
-        if(active!=null && activeTarget!=null)RestBanner(vm,active,reading,activeTarget,enabled=!s.busy,
-            onAdjust={prompt=RestPrompt(RestAction(activeTarget,active.fence(),RestOperation.RESTART),active.duration,false)},
-            onDefault={prompt=RestPrompt(null,s.restDefaultDuration,false)})
+        if(active!=null && activeTarget!=null)Box(Modifier.fillMaxWidth().onSizeChanged{pinnedHeight=it.height}) {
+            RestBanner(vm,active,reading,activeTarget,enabled=!s.busy,
+                onAdjust={prompt=RestPrompt(RestAction(activeTarget,active.fence(),RestOperation.RESTART),active.duration,false)},
+                onDefault={prompt=RestPrompt(null,s.restDefaultDuration,false)})
+        }
         // A reserved, independent layout slot, not a sheet/overlay nor a Lazy
         // item. The counter remains visible beside the current set.
-        LazyColumn(modifier=Modifier.weight(1f),contentPadding=PaddingValues(start=20.dp,end=20.dp,top=8.dp,bottom=20.dp),verticalArrangement=Arrangement.spacedBy(14.dp)) {
+        LazyColumn(state=listState,modifier=Modifier.weight(1f).onGloballyPositioned{listPosition.coordinates=it},contentPadding=PaddingValues(start=20.dp,end=20.dp,top=8.dp,bottom=20.dp),verticalArrangement=Arrangement.spacedBy(14.dp)) {
         item { SectionTitle(draft.getValue("routineName").jsonPrimitive.content,if(submitted) l("Guardado localmente · pendiente de verificar en la nube","Saved locally · awaiting cloud verification") else l("El progreso se conserva en este dispositivo","Progress is saved on this device")) }
         if(submitted) item { Panel { Text(l("Este envío conserva su identidad y sus valores originales. Sincroniza para verificar el resultado.","This submission keeps its original identity and values. Sync to verify its outcome."));Button(onClick=vm::refresh){Text(l("Sincronizar","Sync"))} } }
         item { OutlinedTextField(draft["bodyweight"].contentOrNull().orEmpty(),{ value->vm.draftChange { it.with("bodyweight" to str(value)) } },label={ Text(l("Peso corporal, kg (opcional)","Bodyweight, kg (optional)")) },keyboardOptions=KeyboardOptions(keyboardType=KeyboardType.Decimal),modifier=Modifier.fillMaxWidth(),enabled=!submitted && !s.busy,textStyle=cronoDigits(24)) }
@@ -165,12 +297,13 @@ private fun loads(l:(String,String)->String)=listOf("external" to l("Carga exter
                         val rowActive=active?.takeIf{it.exercise==index && it.set==setIndex}
                         CronoSetRow(vm,index,setIndex,row.jsonObject,bodyLoad=ex["load"].contentOrNull()=="bodyweight",enabled=!submitted && !s.busy,
                             restEnabled=rowTarget!=null && !submitted && !s.busy,active=rowActive,reading=reading,
-                            onRest={operation->
+                            onRest={operation,rowPosition->
                                 rowTarget?.let {
                                     val action=RestAction(it,active?.fence(),operation)
+                                    val anchor=captureAnchor(action,rowPosition)
                                     if(operation==RestOperation.START && s.restDefaultDuration==null)
-                                        prompt=RestPrompt(action,null,true)
-                                    else vm.restAction(action)
+                                        prompt=RestPrompt(action,null,true,anchor)
+                                    else admitRestAction(action,anchor)
                                 }
                             })
                     }
@@ -194,7 +327,7 @@ private fun loads(l:(String,String)->String)=listOf("external" to l("Carga exter
         val mode=when {request.firstDefault->RestDurationMode.FIRST;request.action!=null->RestDurationMode.OVERRIDE;else->RestDurationMode.DEFAULT}
         RestDurationDialog(l,mode,request.initial,requestNotifications,requestExact,vm.app.timer.notificationsAllowed(),vm.app.timer.exactAllowed(),
             onDismiss={prompt=null},onConfirm={seconds->
-                val ok=if(request.action!=null)vm.restAction(request.action.copy(duration=seconds,firstDefault=request.firstDefault))
+                val ok=if(request.action!=null)admitRestAction(request.action.copy(duration=seconds,firstDefault=request.firstDefault),request.anchor)
                     else if(owner!=null && generation!=null)vm.restDefault(owner,generation,seconds) else false
                 if(ok)prompt=null
                 else if(request.action!=null && request.action.observed!=vm.app.timer.state()?.fence()){
@@ -204,7 +337,7 @@ private fun loads(l:(String,String)->String)=listOf("external" to l("Carga exter
             })
     }
 }
-private data class RestPrompt(val action:RestAction?,val initial:Long?,val firstDefault:Boolean)
+private data class RestPrompt(val action:RestAction?,val initial:Long?,val firstDefault:Boolean,val anchor:StartRestAnchor?=null)
 enum class RestDurationMode { FIRST,DEFAULT,OVERRIDE }
 
 /** Explicit one-time setup, default edit, or restart of just this rest.
@@ -251,7 +384,8 @@ enum class RestDurationMode { FIRST,DEFAULT,OVERRIDE }
     }
 }
 @Composable private fun CronoSetRow(vm:GymViewModel,exerciseIndex:Int,setIndex:Int,row:JsonObject,bodyLoad:Boolean,enabled:Boolean,
-    restEnabled:Boolean,active:RestState?,reading:State<RestReading?>,onRest:(RestOperation)->Unit) {
+    restEnabled:Boolean,active:RestState?,reading:State<RestReading?>,onRest:(RestOperation,RestAnchorPosition)->Unit) {
+    val actionPosition=remember(exerciseIndex,setIndex){RestAnchorPosition()}
     val l:(String,String)->String=vm::copy
     val setTitle=l("Serie ${setIndex+1}","Set ${setIndex+1}")
     val loadLabel=if(bodyLoad)l("Carga adicional kg","Extra load kg") else l("Carga kg","Load kg")
@@ -311,7 +445,8 @@ enum class RestDurationMode { FIRST,DEFAULT,OVERRIDE }
                 Text(shown,Modifier.fillMaxWidth().testTag("rest-row-counter-$exerciseIndex-$setIndex"),style=counterStyle,textAlign=TextAlign.End)
             }
         }
-        OutlinedButton(onClick={onRest(operation)},enabled=restEnabled,modifier=Modifier.fillMaxWidth().heightIn(min=48.dp).semantics{contentDescription="$context, ${l("Control descanso","Rest control")}"},shape=RoundedCornerShape(10.dp)) {
+        OutlinedButton(onClick={onRest(operation,actionPosition)},enabled=restEnabled,modifier=Modifier.fillMaxWidth().heightIn(min=48.dp)
+            .onGloballyPositioned{actionPosition.coordinates=it}.semantics{contentDescription="$context, ${l("Control descanso","Rest control")}"},shape=RoundedCornerShape(10.dp)) {
             // Constraints here are the actual button interior after padding.
             BoxWithConstraints(Modifier.fillMaxWidth()) {
                 val interiorWidth=maxWidth
