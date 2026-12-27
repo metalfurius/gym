@@ -54,6 +54,77 @@ class NativeLiveJourneyTest {
         }
         if(value)check(shell("cmd wifi status").contains("disabled",ignoreCase=true))
     }
+    // Screenshot readiness is separate from the existing Compose semantic
+    // gates: observe the actual Android accessibility window and a hardware
+    // frame submitted by that same Activity. Do not modify any screenshot.
+    private fun visualRemaining(deadline:Long):Long=(deadline-SystemClock.elapsedRealtime()).also{check(it>0){"Actual screenshot readiness exceeded 5 seconds"}}
+    private fun visualWait(deadline:Long,description:String,condition:()->Boolean) {
+        while(true) {
+            visualRemaining(deadline)
+            val ready=condition()
+            check(SystemClock.elapsedRealtime()<deadline){"Actual screenshot readiness failed: $description"}
+            if(ready)return
+            SystemClock.sleep(minOf(100L,visualRemaining(deadline)))
+        }
+    }
+    private fun sameWorkout(uid:String,capture:String):Boolean=compose.runOnUiThread {
+        compose.activity.lifecycle.currentState==Lifecycle.State.RESUMED && compose.activity.hasWindowFocus() &&
+            model().editors.screen.value=="session" && model().state.account?.uid==uid && app.auth.account?.uid==uid &&
+            model().state.draft?.get("captureId")==str(capture) && app.database.draft(uid)?.get("captureId")==str(capture)
+    }
+    private fun platformTextBounds(expected:Map<String,Boolean>):Map<String,String> {
+        val result=linkedMapOf<String,String>()
+        val root=instrumentation.uiAutomation.rootInActiveWindow ?: return result
+        // Never traverse an IME or other app's active accessibility tree.
+        if(root.packageName?.toString()!=app.packageName){root.recycle();return result}
+        val ambiguous=mutableSetOf<String>()
+        val width=device.displayWidth;val height=device.displayHeight
+        fun visit(node:android.view.accessibility.AccessibilityNodeInfo) {
+            try {
+                val label=node.text?.toString();val editable=label?.let{expected[it]}
+                if(label!=null && editable!=null && node.packageName?.toString()==app.packageName && node.isVisibleToUser && (!editable || node.isEditable)) {
+                    val b=android.graphics.Rect();node.getBoundsInScreen(b)
+                    if(!b.isEmpty && b.left>=0 && b.top>=0 && b.right<=width && b.bottom<=height) {
+                        val position=b.toShortString();val previous=result.putIfAbsent(label,position)
+                        if(previous!=null && previous!=position)ambiguous.add(label)
+                    }
+                }
+                for(i in 0 until node.childCount)node.getChild(i)?.let{visit(it)}
+            }finally{node.recycle()}
+        }
+        visit(root);ambiguous.forEach{result.remove(it)};return result
+    }
+    private fun stablePlatformText(deadline:Long,uid:String,capture:String,expected:Map<String,Boolean>):Map<String,String> {
+        var previous:Map<String,String>?=null
+        visualWait(deadline,"visible actual app text $expected") {
+            val current=platformTextBounds(expected)
+            if(!sameWorkout(uid,capture) || current.keys!=expected.keys){previous=null;false}
+            else {val stable=current==previous;previous=current;stable}
+        }
+        return requireNotNull(previous)
+    }
+    private fun committedWorkoutFrame(deadline:Long,uid:String,capture:String) {
+        check(android.os.Build.VERSION.SDK_INT>=29 && android.os.Looper.myLooper()!=android.os.Looper.getMainLooper())
+        check(sameWorkout(uid,capture))
+        val latch=java.util.concurrent.CountDownLatch(1);val callback=Runnable{latch.countDown()}
+        val view=compose.runOnUiThread{compose.activity.window.decorView}
+        val observer=compose.runOnUiThread {
+            check(view===compose.activity.window.decorView && view.isAttachedToWindow && view.isShown && view.isHardwareAccelerated)
+            view.viewTreeObserver.also{check(it.isAlive)}
+        }
+        try {
+            compose.runOnUiThread {
+                check(observer.isAlive && view===compose.activity.window.decorView && view.isAttachedToWindow)
+                observer.registerFrameCommitCallback(callback);view.postInvalidateOnAnimation()
+            }
+            check(latch.await(visualRemaining(deadline),java.util.concurrent.TimeUnit.MILLISECONDS)){"Actual workout frame was not committed"}
+        }finally{compose.runOnUiThread{if(observer.isAlive)observer.unregisterFrameCommitCallback(callback)}}
+        // Frame submission is not proof of display scanout. Allow the real
+        // UI to settle, recheck visibility, then capture the full display.
+        device.waitForIdle(minOf(750L,visualRemaining(deadline)))
+        check(sameWorkout(uid,capture) && compose.runOnUiThread{view===compose.activity.window.decorView && view.isAttachedToWindow && view.isShown})
+        visualRemaining(deadline)
+    }
     @Before fun consentAndLanguage(){
         check(InstrumentationRegistry.getArguments().getString("gymLiveQa")=="isolated-gymm-178fb")
         check(BuildConfig.FIREBASE_PROJECT=="gymm-178fb")
@@ -407,9 +478,19 @@ class NativeLiveJourneyTest {
             .performScrollTo().assertIsDisplayed()
             .assert(SemanticsMatcher.expectValue(SemanticsProperties.EditableText,AnnotatedString("70")))
         check(app.database.draft(uid)?.get("captureId")==str(capture))
+        val visualDeadline=SystemClock.elapsedRealtime()+5000L
+        val expectedVisual=mapOf("Entrenamiento" to false,"70" to true)
+        val platformBounds=stablePlatformText(visualDeadline,uid,capture,expectedVisual)
+        committedWorkoutFrame(visualDeadline,uid,capture)
+        compose.onNodeWithText("Entrenamiento").assertIsDisplayed()
+        compose.onNode(hasSetTextAction() and hasText("Peso corporal, kg (opcional)")).assertIsDisplayed()
+            .assert(SemanticsMatcher.expectValue(SemanticsProperties.EditableText,AnnotatedString("70")))
+        check(platformTextBounds(expectedVisual)==platformBounds && platformTextBounds(mapOf("Continuar entrenamiento" to false)).isEmpty())
+        check(sameWorkout(uid,capture));visualRemaining(visualDeadline)
         check(device.takeScreenshot(File(app.filesDir,"native-live-qa-compact-workout.png")))
         compact=compact.with("stage" to str("compact-touch-verified"),"singlePhysicalResumeTap" to JsonPrimitive(true),
-            "preservedCaptureAndBodyweightVerified" to JsonPrimitive(true),"textFits" to JsonPrimitive(true))
+            "preservedCaptureAndBodyweightVerified" to JsonPrimitive(true),"textFits" to JsonPrimitive(true),
+            "workoutFrameCommitted" to JsonPrimitive(true),"actualWorkoutTextBounds" to JsonObject(platformBounds.mapValues{str(it.value)}))
         compactFile.writeText(compact.toString())
         verifyCronoSetInputs(compact=true,uid=uid,capture=capture)
     }
@@ -762,10 +843,73 @@ class NativeLiveJourneyTest {
                 val saved=app.database.draft(uid)!!;val row=saved.getValue("exercises").jsonArray[0].jsonObject.getValue("sets").jsonArray[0].jsonObject
                 check(saved["captureId"]==str(capture) && saved["bodyweight"]==str("70") && row["weight"]==str("12,5") && row["reps"]==str("8"))
             }
-            preservedFields();image("fields")
+            preservedFields()
+            val visualDeadline=SystemClock.elapsedRealtime()+5000L
+            val automation=instrumentation.uiAutomation
+            val info=requireNotNull(automation.serviceInfo);val originalFlags=info.flags
+            val retrieve=android.accessibilityservice.AccessibilityServiceInfo.FLAG_RETRIEVE_INTERACTIVE_WINDOWS
+            check((info.capabilities and android.accessibilityservice.AccessibilityServiceInfo.CAPABILITY_CAN_RETRIEVE_WINDOW_CONTENT)!=0)
+            data class Windows(val appVisible:Boolean,val imePresent:Boolean,val imeVisible:Boolean)
+            fun windows():Windows {
+                check((automation.serviceInfo.flags and retrieve)!=0)
+                var matchingApp=false;var present=false;var visible=false
+                for(window in automation.windows)try {
+                    val root=window.root
+                    try {
+                        if(window.type==android.view.accessibility.AccessibilityWindowInfo.TYPE_APPLICATION && root!=null && root.packageName?.toString()==app.packageName && root.isVisibleToUser)matchingApp=true
+                        if(window.type==android.view.accessibility.AccessibilityWindowInfo.TYPE_INPUT_METHOD) {
+                            present=true
+                            val b=android.graphics.Rect();window.getBoundsInScreen(b)
+                            if(!b.isEmpty && android.graphics.Rect.intersects(b,android.graphics.Rect(0,0,device.displayWidth,device.displayHeight)) && root?.isVisibleToUser==true)visible=true
+                        }
+                    }finally{root?.recycle()}
+                }finally{window.recycle()}
+                return Windows(matchingApp,present,visible)
+            }
+            fun noKeyboard():Boolean {
+                val w=windows()
+                val insetsHidden=compose.runOnUiThread{androidx.core.view.ViewCompat.getRootWindowInsets(compose.activity.window.decorView)?.isVisible(androidx.core.view.WindowInsetsCompat.Type.ime())==false}
+                return w.appVisible && !w.imePresent && insetsHidden
+            }
+            var visualFailure:Throwable?=null;var backForIme=false
+            var platformFields:Map<String,String> = emptyMap()
+            try {
+                info.flags=originalFlags or retrieve;automation.serviceInfo=info
+                check((automation.serviceInfo.flags and retrieve)!=0)
+                // The original inset check can report hidden before the
+                // actual IME window has disappeared. Allow the natural
+                // transition first, then only a single genuine Back if
+                // an input-method window is still visibly on this display.
+                device.waitForIdle(minOf(750L,visualRemaining(visualDeadline)))
+                check(sameWorkout(uid,capture))
+                if(windows().imeVisible) {
+                    check(device.pressBack());backForIme=true
+                    check(sameWorkout(uid,capture))
+                }
+                visualWait(visualDeadline,"actual keyboard window absent"){noKeyboard() && sameWorkout(uid,capture)}
+                load.performScrollTo().assertIsDisplayed();reps.performScrollTo().assertIsDisplayed();load.assertIsDisplayed()
+                load.assert(SemanticsMatcher.expectValue(SemanticsProperties.EditableText,AnnotatedString("12,5")))
+                reps.assert(SemanticsMatcher.expectValue(SemanticsProperties.EditableText,AnnotatedString("8")))
+                val expected=mapOf("Workout" to false,"12,5" to true,"8" to true)
+                platformFields=stablePlatformText(visualDeadline,uid,capture,expected)
+                committedWorkoutFrame(visualDeadline,uid,capture)
+                check(noKeyboard() && sameWorkout(uid,capture) && platformTextBounds(expected)==platformFields)
+                load.assertIsDisplayed().assert(SemanticsMatcher.expectValue(SemanticsProperties.EditableText,AnnotatedString("12,5")))
+                reps.assertIsDisplayed().assert(SemanticsMatcher.expectValue(SemanticsProperties.EditableText,AnnotatedString("8")))
+                val viewport=compose.onNode(hasScrollToIndexAction()).fetchSemanticsNode().boundsInRoot
+                check(contained(load.fetchSemanticsNode().boundsInRoot,viewport) && contained(reps.fetchSemanticsNode().boundsInRoot,viewport))
+                preservedFields();visualRemaining(visualDeadline);image("fields")
+            }catch(e:Throwable){visualFailure=e;throw e}
+            finally {
+                try{val current=requireNotNull(automation.serviceInfo);current.flags=originalFlags;automation.serviceInfo=current;check(automation.serviceInfo.flags==originalFlags)}
+                catch(restore:Throwable){if(visualFailure!=null)visualFailure!!.addSuppressed(restore) else throw restore}
+            }
             record("typed", "typedFieldsVerified" to JsonPrimitive(true),"newUnsavedCapture" to JsonPrimitive(true),
                 "touchBoundsPx" to obj("train" to str(trainBounds.toString()),"bodyweight" to str(bodyBounds.toString()),
-                    "load" to str(loadBounds.toString()),"repetitions" to str(repsBounds.toString())),"density" to JsonPrimitive(compose.density.density))
+                    "load" to str(loadBounds.toString()),"repetitions" to str(repsBounds.toString())),"density" to JsonPrimitive(compose.density.density),
+                "actualFieldsFrameCommitted" to JsonPrimitive(true),"actualImeWindowAbsent" to JsonPrimitive(true),
+                "interactiveWindowsFlagsRestored" to JsonPrimitive(true),"backForVisibleIme" to JsonPrimitive(backForIme),
+                "actualFieldTextBounds" to JsonObject(platformFields.mapValues{str(it.value)}))
             val rest=compose.onNode(hasText("00:00") and hasClickAction())
             // Opening exactly once, with the real target visible and unoccluded.
             val restBounds=target(rest);rest.performTouchInput{click(center)}

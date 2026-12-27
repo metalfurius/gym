@@ -501,3 +501,67 @@ Un fallo de fase conserva el resultado rojo y los artefactos parciales;
 como hasta ahora, no acredita la limpieza remota que todavía no ocurrió.
 No se anticipa ningún resultado de la sexta fase ni se acepta un gate
 ordinario rojo; toda entrega sigue sujeta a dos jueces y CI exacta.
+
+
+El SHA `022111aef8d656d477869f2710611b805d271b84`, Native ordinaria
+[52066493097](https://github.com/metalfurius/gym/actions/runs/52066493097),
+artefacto `17958757504` SHA-256
+`d28fca084dd47911568b6dcd99f98ca9c862e4fdf25937b9ea23224c927f277c`,
+produjo 60/61 en 12 suites. Los 6 Editor y 5 Chrome pasaron los nuevos
+guards de identidad, dueño y retención tras cambiar el factory. Solo EN/claro
+falló en la lectura de semántica de raíz: diálogo nuevo y mostrado, root real
+adjunto/resumed de 411×316, `layoutRequested=false` pero
+`hasPendingMeasureOrLayout=true`; root Activity 411×891 no tenía trabajo
+pendiente. La revisión de fuentes fijadas Compose UI1.8 y Robolectric4.14.1
+explica el desajuste: el idling de Robolectric solicita layout pero no tiene
+el draw real que completa la colocación pendiente. La API pública exclusiva
+de pruebas `RootForTest.measureAndLayoutForTest()` de Compose ejecuta el
+measure/layout real pendiente con las restricciones actuales, sin fabricar
+medidas ni reiniciar el registro. Se invoca **una vez**, solo si la raíz
+del diálogo nuevo mostrado/adherido/resumed tiene dimensiones reales no
+cero y trabajo pendiente; se exige que siga siendo válida y no tenga layout
+pendiente antes de las mismas assertions de semántica, toques y temporizador
+del recorrido completo. Sin ampliar esperas, inyectar foco, tocar producto
+ni eludir idleness.
+
+El diagnóstico instalado del mismo SHA
+[52066568663](https://github.com/metalfurius/gym/actions/runs/52066568663),
+artefacto `17958164632` SHA-256
+`edeb4fd2cf14eeeda0373ded94d0550b7686874da6969692db06afd2522293f0`
+(1.328.617 bytes), se completó con los seis `OK (1 test)` en API36, candidato
+código4, misma firma efímera de QA para candidato/base/instrumentación.
+Cold 83 ms tras 105471 ms de proceso ausente, warm 7 ms; round-trip del hash
+`66e93b08fbaf9387c75f66031d7bd33f7c794cb896cf0f24e17769e5ba8cbf57`,
+reapertura launcher, sincronización, edición web y limpieza verificados.
+EN/claro real 411 dp/1.0: confirmación focalizada 45 s y arco real
+0,99556 frente a fracción calculada 0,98891; pausa estable 1,1 s, reanudación
+con generación nueva, cancelación, descarte y restauración de preferencias,
+duración/red y sesión original. Esto confirma el modal real frente al fallo
+exclusivo del harness anterior; **no acepta el test ordinario que falló**.
+
+La inspección efectiva de los PNG de ese artefacto encontró dos defectos de
+evidencia (no de los recorridos de interacción que pasaron):
+`native-live-qa-compact-workout.png` todavía mostraba Inicio tras la transición
+a entrenamiento, y `native-live-qa-en-crono-fields.png` aún mostraba el teclado
+sobre los números pese al check de insets. Las capturas no se retocan ni se
+reclasifican. Para la siguiente prueba real se exige la misma sesión/captura,
+título y valores visibles con bounds reales en la ventana de accesibilidad
+de Android, dos observaciones estables, y callback público de frame
+commit del decor hardware real tras una única invalidación normal. El frame
+commit prueba envío al swap chain, no se presume scanout; se comprueba de
+nuevo la sesión/texto y se toma el PNG completo para revisión visual de los
+dos jueces. En EN se exige ventana real de aplicación, ausencia de ventana
+IME e insets ocultos; como máximo un Back si la IME sigue visiblemente
+presente tras el asentamiento normal, y se restaura el flag de ventanas.
+Los nuevos recibos de frame/IME son obligatorios y cada comprobación de
+preparación de captura queda en 5 s, sin cambiar los gates de interacción,
+plazos de alarma o datos.
+
+Próximos candidatos de polish independientes (no bloquean este corte ni
+son funcionalidades nuevas): el punto de parada Material a la derecha de
+la barra semanal con 00/03 puede sugerir avance; en rutina sin objetivo
+de repeticiones aparece «Objetivo: 1 series · reps» / «Goal: 1 sets · reps».
+Se ven respectivamente en `native-live-qa-default-dark.png` y
+`native-live-qa-en-crono-running.png` del artefacto anterior, solo datos de
+fixture. Corregir representación de objetivo vacío/pluralización y punto
+de progreso de manera acotada en siguiente revisión tras aceptar Crono.

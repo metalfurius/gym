@@ -183,6 +183,12 @@ adb shell wm size 320x640
 adb shell settings put system font_scale 1.5
 run_phase verifyCompactChrome
 run_phase verifyCompactHomeEntry
+python3 - "$evidence" <<'PY'
+import json,pathlib,sys
+root=pathlib.Path(sys.argv[1]);a=json.loads((root/'native-live-qa-compact.json').read_text())
+assert a['workoutFrameCommitted'] is True and set(a['actualWorkoutTextBounds'])=={'Entrenamiento','70'}
+assert (root/'native-live-qa-compact-workout.png').stat().st_size>0
+PY
 if restore_display; then trap - EXIT; else trap - EXIT; exit 1; fi
 run_phase verifyUpgradeAndSync
 adb root
@@ -197,8 +203,9 @@ import json,pathlib,sys
 root=pathlib.Path(sys.argv[1]);prefix='native-live-qa-en-crono'
 a=json.loads((root/(prefix+'.json')).read_text())
 assert a['stage']=='verified'
-for key in ['originalSavedSessionVerified','typedFieldsVerified','newUnsavedCapture','actualDialogFocused','rawAndVmTimerVerified','pausedStableRealSecond','resumeNewGenerationVerified','cancelledRawAndVm','preservedCaptureAndValues','realDiscardVerified','preferencesRestoredByUi','restDurationRestored','originalSavedSessionAndQueueUnchanged','networkRestored']:
+for key in ['originalSavedSessionVerified','typedFieldsVerified','newUnsavedCapture','actualDialogFocused','rawAndVmTimerVerified','pausedStableRealSecond','resumeNewGenerationVerified','cancelledRawAndVm','preservedCaptureAndValues','realDiscardVerified','preferencesRestoredByUi','restDurationRestored','originalSavedSessionAndQueueUnchanged','networkRestored','actualFieldsFrameCommitted','actualImeWindowAbsent','interactiveWindowsFlagsRestored']:
     assert a[key] is True,key
+assert set(a['actualFieldTextBounds'])=={'Workout','12,5','8'}
 for suffix in ['fields','dialog','running','paused']:
     assert (root/(prefix+'-'+suffix+'.png')).stat().st_size>0,suffix
 PY

@@ -156,13 +156,33 @@ abstract class CronoTrainingJourney {
             // can fail. No registry override, timeout extension or fake roots.
             if(english)compose.runOnUiThread {
                 val shown=org.robolectric.shadows.ShadowDialog.getLatestDialog()
+                val dialogRoots=mutableListOf<ViewRootForTest>()
                 fun inspect(view:android.view.View,where:String) {
-                    if(view is ViewRootForTest)println("EN modal $where attached=${view.view.isAttachedToWindow} parent=${view.view.parent!=null} layoutRequested=${view.view.isLayoutRequested} pendingMeasureOrLayout=${view.hasPendingMeasureOrLayout} resumed=${view.isLifecycleInResumedState} size=${view.view.width}x${view.view.height} measured=${view.view.measuredWidth}x${view.view.measuredHeight}")
+                    if(view is ViewRootForTest) {
+                        println("EN modal $where attached=${view.view.isAttachedToWindow} parent=${view.view.parent!=null} layoutRequested=${view.view.isLayoutRequested} pendingMeasureOrLayout=${view.hasPendingMeasureOrLayout} resumed=${view.isLifecycleInResumedState} size=${view.view.width}x${view.view.height} measured=${view.view.measuredWidth}x${view.view.measuredHeight}")
+                        if(where=="dialog")dialogRoots.add(view)
+                    }
                     if(view is android.view.ViewGroup)for(i in 0 until view.childCount)inspect(view.getChildAt(i),where)
                 }
                 println("EN modal newDialog=${shown!=null && shown!==priorShadowDialog} showing=${shown?.isShowing} focused=${shown?.window?.decorView?.hasWindowFocus()}")
                 inspect(compose.activity.window.decorView,"activity")
-                shown?.window?.decorView?.let{inspect(it,"dialog")}
+                check(shown!=null && shown!==priorShadowDialog && shown.isShowing)
+                val decor=requireNotNull(shown.window?.decorView)
+                check(decor.isAttachedToWindow && decor.isShown)
+                inspect(decor,"dialog")
+                val root=dialogRoots.single()
+                fun validRoot()=shown.isShowing && root.view.isAttachedToWindow && root.view.isShown && root.view.parent!=null &&
+                    root.isLifecycleInResumedState && root.view.width>0 && root.view.height>0 && root.view.measuredWidth>0 && root.view.measuredHeight>0
+                check(validRoot())
+                val pending=root.hasPendingMeasureOrLayout
+                // Robolectric has no real draw pass to complete pending Compose
+                // placement, even when Android's layoutRequested flag is clear.
+                // Compose 1.8's public test API executes only real pending
+                // measure/layout using the root's existing constraints. One
+                // call for this observed state, no forced sizes or idle bypass.
+                if(pending)root.measureAndLayoutForTest()
+                check(validRoot() && !root.hasPendingMeasureOrLayout){"Shown EN dialog still has pending Compose layout"}
+                println("EN modal layout completed by public test API=$pending pendingAfter=${root.hasPendingMeasureOrLayout} size=${root.view.width}x${root.view.height}")
             }
             val initialDialog=compose.onNode(dialogMatcher).fetchSemanticsNode()
             val duration=compose.onNode(hasSetTextAction() and hasText(l("Duración, segundos","Duration, seconds"))).assertIsDisplayed()

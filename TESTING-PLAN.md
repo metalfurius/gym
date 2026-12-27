@@ -103,6 +103,9 @@ and already-open-client updating remain separate, unverified gates.
   The Android unit-test gate runs one JVM per class, sequentially, with all 61
   cases still required; it isolates classes against the observed previous-Application leakage
   without dropping any assertion or filtering either rendering configuration.
+  For the observed shown EN dialog pending layout, use Compose's public
+  test-only pending measure/placement method once on that attached actual
+  measured root; require cleared layout before the unchanged semantics gate.
 - Installed QA checks the preserved 70 kg bodyweight *separately* from 12,5 kg
   and 8 reps, actual label/field bounds, physical input focus, actual temporary local edits and exact restoration, and
   a true remaining-time indicator in the existing second rest. Collect both
@@ -114,6 +117,11 @@ and already-open-client updating remain separate, unverified gates.
   inputs, 45-second dialog, timer/gauge/pause/resume/cancel and discard on a
   distinct, unsaved synthetic capture; restore local settings/network, verify
   exact prior session, pending queue and frozen fields, and emit four actual
-  screenshots plus the successful receipt. The ordinary EN/light test remains
+  screenshots plus the successful receipt. The compact workout and EN numeric
+  fields screenshots must follow real Android accessibility/window visibility,
+  a committed actual hardware frame, and rechecked same captured workout;
+  for fields, the input-method window must be absent as well as insets hidden.
+  Both screenshots require visual review of the full actual PNG, not inference
+  from a semantic tree. The ordinary EN/light test remains
   required; the diagnostic does not bypass that failing gate. No inferred
   physical Pixel acceptance or stable personal signing.
