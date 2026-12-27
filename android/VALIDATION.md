@@ -565,3 +565,22 @@ Se ven respectivamente en `native-live-qa-default-dark.png` y
 `native-live-qa-en-crono-running.png` del artefacto anterior, solo datos de
 fixture. Corregir representación de objetivo vacío/pluralización y punto
 de progreso de manera acotada en siguiente revisión tras aceptar Crono.
+
+
+La prueba ordinaria `92aebd8e688977725432019f5f4c0fdc4aadd0ce` Native
+[52068744174](https://github.com/metalfurius/gym/actions/runs/52068744174),
+artefacto `17960285503` SHA-256
+`e23f1c1a250c6cb5bc0e1424e600c7726ff93d07890f3afe99a0c935337045d6`
+produjo 60/61. El método público sí completó el layout inicial real
+(pendiente true→false, mismas 411×316). Pasaron lectura de semántica del
+diálogo, campo duración mostrado y geometría; el siguiente `AppNotIdleException`
+se produjo en `assertIsFocused` después del toque físico al campo y frame
+finito (línea 194), antes de escribir el valor. No se ha omitido ni declarado
+aprobada esa interacción. El harness aplica el método documentado pendiente-only
+una sola vez por transición real conocida: apertura, toque de foco, edición y
+ocultación IME, siempre la misma raíz del diálogo real aún mostrado/adherido
+y con geometría existente, prueba de pending antes y después y sin forzar
+foco, medir otra ventana, repetir toques, modificar plazos o saltar idleness.
+Los checks originales de foco, valor editable, geometría, tiempo, resto de
+controles y los 61 casos siguen intactos; compacto no usa el helper. La nueva
+prueba instalada de las capturas sincronizadas sigue pendiente del SHA final.

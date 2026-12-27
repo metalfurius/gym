@@ -104,8 +104,9 @@ and already-open-client updating remain separate, unverified gates.
   cases still required; it isolates classes against the observed previous-Application leakage
   without dropping any assertion or filtering either rendering configuration.
   For the observed shown EN dialog pending layout, use Compose's public
-  test-only pending measure/placement method once on that attached actual
-  measured root; require cleared layout before the unchanged semantics gate.
+  test-only pending measure/placement method once per real modal mutation
+  (open, physical focus, edit, IME close), only if pending on the same attached
+  actual measured root; require cleared layout before each unchanged semantic gate.
 - Installed QA checks the preserved 70 kg bodyweight *separately* from 12,5 kg
   and 8 reps, actual label/field bounds, physical input focus, actual temporary local edits and exact restoration, and
   a true remaining-time indicator in the existing second rest. Collect both

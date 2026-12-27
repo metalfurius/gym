@@ -154,6 +154,9 @@ abstract class CronoTrainingJourney {
             finiteFrames(320)
             // Capture actual created/root layout state before semantics idling
             // can fail. No registry override, timeout extension or fake roots.
+            var realDialog:android.app.Dialog?=null
+            var realDecor:android.view.View?=null
+            var realRoot:ViewRootForTest?=null
             if(english)compose.runOnUiThread {
                 val shown=org.robolectric.shadows.ShadowDialog.getLatestDialog()
                 val dialogRoots=mutableListOf<ViewRootForTest>()
@@ -170,33 +173,44 @@ abstract class CronoTrainingJourney {
                 val decor=requireNotNull(shown.window?.decorView)
                 check(decor.isAttachedToWindow && decor.isShown)
                 inspect(decor,"dialog")
-                val root=dialogRoots.single()
-                fun validRoot()=shown.isShowing && root.view.isAttachedToWindow && root.view.isShown && root.view.parent!=null &&
-                    root.isLifecycleInResumedState && root.view.width>0 && root.view.height>0 && root.view.measuredWidth>0 && root.view.measuredHeight>0
-                check(validRoot())
-                val pending=root.hasPendingMeasureOrLayout
-                // Robolectric has no real draw pass to complete pending Compose
-                // placement, even when Android's layoutRequested flag is clear.
-                // Compose 1.8's public test API executes only real pending
-                // measure/layout using the root's existing constraints. One
-                // call for this observed state, no forced sizes or idle bypass.
-                if(pending)root.measureAndLayoutForTest()
-                check(validRoot() && !root.hasPendingMeasureOrLayout){"Shown EN dialog still has pending Compose layout"}
-                println("EN modal layout completed by public test API=$pending pendingAfter=${root.hasPendingMeasureOrLayout} size=${root.view.width}x${root.view.height}")
+                realDialog=shown;realDecor=decor;realRoot=dialogRoots.single()
             }
+            // After each genuine modal mutation, Compose 1.8's documented
+            // test method finishes real pending placement that Robolectric's
+            // no-draw idling strategy leaves unprocessed. Explicitly one
+            // potential call at open, focus, edit, and IME close; no loop,
+            // synthetic focus, registry override, or extra clock advance.
+            fun finishDialogPlacement(stage:String) {
+                if(!english)return
+                compose.runOnUiThread {
+                    val shown=requireNotNull(realDialog);val decor=requireNotNull(realDecor);val root=requireNotNull(realRoot)
+                    fun validRoot()=org.robolectric.shadows.ShadowDialog.getLatestDialog()===shown && shown.isShowing && shown.window?.decorView===decor &&
+                        root.view.rootView===decor.rootView && root.view.isAttachedToWindow && root.view.isShown && root.view.parent!=null &&
+                        root.isLifecycleInResumedState && root.view.width>0 && root.view.height>0 && root.view.measuredWidth>0 && root.view.measuredHeight>0
+                    fun log(label:String) = println("EN modal stage=$stage $label pending=${root.hasPendingMeasureOrLayout} layoutRequested=${root.view.isLayoutRequested} size=${root.view.width}x${root.view.height} measured=${root.view.measuredWidth}x${root.view.measuredHeight}")
+                    check(validRoot());log("before")
+                    val pending=root.hasPendingMeasureOrLayout
+                    if(pending)root.measureAndLayoutForTest()
+                    check(validRoot() && !root.hasPendingMeasureOrLayout){"Shown EN dialog still has pending Compose layout at $stage"}
+                    log("after public test API=$pending")
+                }
+            }
+            finishDialogPlacement("open")
             val initialDialog=compose.onNode(dialogMatcher).fetchSemanticsNode()
+            if(english)assertSame(realRoot,initialDialog.root)
             val duration=compose.onNode(hasSetTextAction() and hasText(l("Duración, segundos","Duration, seconds"))).assertIsDisplayed()
             val inputBounds=duration.fetchSemanticsNode().boundsInRoot;val dialogBounds=initialDialog.boundsInRoot
             assertEquals(initialDialog.root,duration.fetchSemanticsNode().root)
             assertTrue("Duration input target below 48dp: $inputBounds",inputBounds.width/compose.density.density>=48f && inputBounds.height/compose.density.density>=48f)
             assertTrue("Duration input $inputBounds outside actual dialog $dialogBounds",inputBounds.left>=dialogBounds.left && inputBounds.right<=dialogBounds.right && inputBounds.top>=dialogBounds.top && inputBounds.bottom<=dialogBounds.bottom)
-            duration.performTouchInput{click(center)};frame()
-            duration.assertIsFocused().performTextReplacement("45");frame();verifyValue(duration,"45")
-            hideIme(duration)
+            duration.performTouchInput{click(center)};frame();finishDialogPlacement("focus")
+            duration.assertIsFocused().performTextReplacement("45");frame();finishDialogPlacement("edit");verifyValue(duration,"45")
+            hideIme(duration);finishDialogPlacement("ime-closed")
             val confirm=compose.onNodeWithText(l("Iniciar descanso","Start rest")).assertIsDisplayed().assertIsEnabled()
             val confirmBounds=confirm.fetchSemanticsNode().boundsInRoot
             assertTrue("Rest confirm target must be >=48dp: $confirmBounds",confirmBounds.width/compose.density.density>=48f && confirmBounds.height/compose.density.density>=48f)
             val dialogNode=compose.onNode(dialogMatcher).fetchSemanticsNode();val dialog=dialogNode.boundsInRoot
+            if(english)assertSame(realRoot,dialogNode.root)
             val dialogView=(dialogNode.root as ViewRootForTest).view
             assertEquals(dialogNode.root,confirm.fetchSemanticsNode().root)
             assertTrue("Rest confirm $confirmBounds is not fully inside dialog $dialog",confirmBounds.left>=dialog.left && confirmBounds.right<=dialog.right && confirmBounds.top>=dialog.top && confirmBounds.bottom<=dialog.bottom)
