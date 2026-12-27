@@ -697,3 +697,44 @@ caso STARTED/PASSED/FAILED/SKIPPED, sin stdout ni excepciones en consola;
 se mantienen informes XML, timeout, ejecución de cada caso y los gates.
 La siguiente ejecución mide el estado real; no se presupone que el código
 de ciclo de vida ni otro mecanismo causó la espera.
+
+### Localización del siguiente bloqueo (sin cambiar producto ni gates)
+
+El head ab9c7d4c1bce9a8f30b8ac75a39c05f5959846ce, árbol
+3f0deba5ca8bb8b5a96581d7e3aa787ffffa1c99, compiló las cuatro tareas Kotlin
+locales (producción debug/release, unit e instrumentación) y en CI confirmó
+la corrección de Volver, con la prueba instalada
+[52094223201](https://github.com/metalfurius/gym/actions/runs/52094223201):
+artefacto 17970507406, ZIP1437470, SHA-256
+b0fb3441fcc5ac79ed8d9fcd77ba59c6c60250c579af52672bd7b7d8e57f61a9.
+Cinco invocaciones reales completas, avisos cold56ms/warm10ms, controles
+48dp y recorrido EN/luz real. El nuevo multiserie compacto verificó el
+contador fijado 1440:00, cambio del predeterminado sin modificar el tiempo
+activo y geometría fija al bajar de dígitos. Falló en la lectura del texto
+del contador de la serie activa (1261→1166), tras leer el contador fijado
+visible. La condición común no distingue falta de resultado, desbordamiento,
+elipsis o final de línea; la captura anterior del contador largo no contiene
+la serie activa. Todavía no se han probado las cinco lecturas de segundos,
+la secuencia, guardado ni roundtrip nuevo. Se conservan las comprobaciones,
+cadencia y plazos; se añade solo recibo de fallo, con etiqueta fija, texto
+del cronómetro permitido, tamaños, constraints, líneas, geometría, resultado
+de acción, coincidencia de generación/propietario como booleanos, tiempos
+monótonos y muestras anteriores. Si sigue abierto el mismo entrenamiento
+sintético, se captura la pantalla real sin desplazamientos ni reintentos.
+
+La ordinaria [52094085332](https://github.com/metalfurius/gym/actions/runs/52094085332)
+del mismo árbol (merge ref 9e61dc80b4a1adf356cc1a60fac2e709e3502561)
+job 161079450436 agotó los 25 minutos. Tras las dos pruebas Crono UI, dos
+de estilo y cuatro de EditorRecreation en PASSED, el caso de Home/aviso
+offline/150% quedó STARTED a las 10:25:26.407Z hasta la cancelación
+10:45:59.885Z. Artefacto 17971655185, ZIP1680, SHA-256
+164c65f75faadbb59f8120504e60e07887a4ab889fb0a8937cdbb57cdc9adad9,
+sin XML (solo output.bin). La base 06b45e4, artefacto 17962540936,
+había pasado ese caso en 3,882s. El test no crea un descanso activo;
+no hay causa interna demostrada. Se añade un recibo estático de etapas
+exclusivo de ese caso, con tiempo monótono JVM, escritura vaciada/sincronizada
+antes y después de llamadas relevantes, antes de la regla Activity
+y durante fixture, recreación, aviso, geometría, toque y verificación.
+El archivo está dentro de test-results ya recogido incluso al fallar;
+no se añaden streams, contenido ni tiempos artificiales. Ninguna prueba,
+transición requerida, timeout, API, ni código de aplicación cambia aquí.

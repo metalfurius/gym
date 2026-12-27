@@ -18,6 +18,7 @@
     "android/app/src/main/java/es/codeoverdose/gym/ui/SettingsScreen.kt",
     "android/app/src/test/java/es/codeoverdose/gym/timer/RestTimerTest.kt",
     "android/app/src/test/java/es/codeoverdose/gym/CronoTrainingTest.kt",
+    "android/app/src/test/java/es/codeoverdose/gym/EditorRecreationTest.kt",
     "android/app/src/androidTest/java/es/codeoverdose/gym/NativeBaselineJourneyTest.kt",
     "android/app/src/androidTest/java/es/codeoverdose/gym/NativeLiveJourneyTest.kt",
     "android/live-qa/run-device-journey.sh",

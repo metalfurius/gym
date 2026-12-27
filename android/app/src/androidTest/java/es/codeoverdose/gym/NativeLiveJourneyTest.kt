@@ -1145,6 +1145,7 @@ class NativeLiveJourneyTest {
         record("preflight")
         var newCapture:String?=null
         var failure:Throwable?=null
+        val samples=mutableListOf<JsonElement>()
         fun nodeFor(set:Int)=compose.onNode(hasClickAction() and hasContentDescription("Ejercicio 1, Serie ${set+1}, Control descanso"))
         fun draft()=checkNotNull(app.database.draft(uid))
         fun row(set:Int)=draft().getValue("exercises").jsonArray[0].jsonObject.getValue("sets").jsonArray[set].jsonObject
@@ -1157,25 +1158,106 @@ class NativeLiveJourneyTest {
             }
             return checkNotNull(app.timer.state())
         }
-        fun readText(tag:String):String {
-            val text=compose.onNodeWithTag(tag,useUnmergedTree=true).assertIsDisplayed()
-            val n=text.fetchSemanticsNode()
-            val value=n.config[SemanticsProperties.Text].single().text
+        fun readText(tag:String,expected:es.codeoverdose.gym.timer.RestState?=null):String {
+            val begin=SystemClock.elapsedRealtime()
+            var stage="visibility"
+            var node:androidx.compose.ui.semantics.SemanticsNode?=null
+            var value:String?=null
+            var actionResult:Boolean?=null
             val layouts=mutableListOf<androidx.compose.ui.text.TextLayoutResult>()
-            text.performSemanticsAction(SemanticsActions.GetTextLayoutResult){it(layouts)}
-            check(layouts.isNotEmpty() && layouts.all{!it.hasVisualOverflow && !it.isLineEllipsized(it.lineCount-1) && it.getLineEnd(it.lineCount-1,true)==value.length}){"Counter text did not fit its actual layout"}
-            val root=compose.onAllNodes(isRoot()).fetchSemanticsNodes().single{it.root===n.root}
-            val b=n.boundsInRoot;val viewport=root.boundsInRoot
-            check(b.width>0 && b.height>0 && b.left>=viewport.left && b.top>=viewport.top && b.right<=viewport.right && b.bottom<=viewport.bottom)
-            check(layouts.all{b.width>=it.size.width-.5f && b.height>=it.size.height-.5f}){"Actual counter layout is clipped"}
-            return value
+            try {
+                val text=compose.onNodeWithTag(tag,useUnmergedTree=true).assertIsDisplayed()
+                stage="semantics"
+                val n=text.fetchSemanticsNode();node=n
+                val actual=n.config[SemanticsProperties.Text].single().text;value=actual
+                stage="layout-action"
+                text.performSemanticsAction(SemanticsActions.GetTextLayoutResult){actionResult=it(layouts)}
+                stage="layout-predicate"
+                check(layouts.isNotEmpty() && layouts.all{!it.hasVisualOverflow && !it.isLineEllipsized(it.lineCount-1) && it.getLineEnd(it.lineCount-1,true)==actual.length}){"Counter text did not fit its actual layout"}
+                stage="root-containment"
+                val root=compose.onAllNodes(isRoot()).fetchSemanticsNodes().single{it.root===n.root}
+                val b=n.boundsInRoot;val viewport=root.boundsInRoot
+                check(b.width>0 && b.height>0 && b.left>=viewport.left && b.top>=viewport.top && b.right<=viewport.right && b.bottom<=viewport.bottom)
+                stage="layout-containment"
+                check(layouts.all{b.width>=it.size.width-.5f && b.height>=it.size.height-.5f}){"Actual counter layout is clipped"}
+                return actual
+            } catch(failure:Throwable) {
+                // Keep the exact failed assertion and real cadence unchanged.
+                // Only on failure, save allowlisted timer text and real numeric
+                // layout data from the attempted read; no arbitrary node text,
+                // owner/capture identifiers, stack/messages, or fixture data.
+                val end=SystemClock.elapsedRealtime()
+                val safeTag=when(tag) {
+                    "rest-pinned-counter"->"pinned-counter"
+                    "rest-pinned-measured"->"pinned-measured"
+                    "rest-row-counter-0-0"->"active-row-1"
+                    else->"other-timer-tag"
+                }
+                fun safeTime(text:String?):JsonElement=if(text!=null && text.length<=48 &&
+                    (Regex("[0-9]{2,8}:[0-9]{2}").matches(text) ||
+                    Regex("Medido: [0-9]{2,8}:[0-9]{2} · Ej\\. [0-9]{1,3}, serie [0-9]{1,3}").matches(text)))str(text) else JsonNull
+                fun number(v:Float):JsonElement=if(v.isFinite())JsonPrimitive(v) else JsonNull
+                fun bounds(r:androidx.compose.ui.geometry.Rect?):JsonElement=if(r==null)JsonNull else
+                    JsonArray(listOf(r.left,r.top,r.right,r.bottom).map(::number))
+                runCatching {
+                    val layoutReceipts=layouts.map { layout ->
+                        runCatching {
+                        val input=layout.layoutInput;val inputText=input.text.text
+                        obj("text" to safeTime(inputText),"textLength" to JsonPrimitive(inputText.length),
+                            "matchesSemantics" to JsonPrimitive(inputText==value),
+                            "visualOverflow" to JsonPrimitive(layout.hasVisualOverflow),"widthOverflow" to JsonPrimitive(layout.didOverflowWidth),
+                            "heightOverflow" to JsonPrimitive(layout.didOverflowHeight),"lineCount" to JsonPrimitive(layout.lineCount),
+                            "lineEnds" to JsonArray((0 until minOf(layout.lineCount,16)).map { line ->
+                                obj("end" to JsonPrimitive(layout.getLineEnd(line,true)),"ellipsized" to JsonPrimitive(layout.isLineEllipsized(line)))
+                            }),
+                            "constraintWidth" to JsonArray(listOf(JsonPrimitive(input.constraints.minWidth),JsonPrimitive(input.constraints.maxWidth))),
+                            "constraintHeight" to JsonArray(listOf(JsonPrimitive(input.constraints.minHeight),JsonPrimitive(input.constraints.maxHeight))),
+                            "layoutSize" to JsonArray(listOf(JsonPrimitive(layout.size.width),JsonPrimitive(layout.size.height))),
+                            "fontScale" to number(input.density.fontScale),"density" to number(input.density.density),
+                            "fontSizeSp" to number(input.style.fontSize.value),"lineHeightSp" to number(input.style.lineHeight.value))
+                        }.getOrElse{obj("layoutReceiptAvailable" to JsonPrimitive(false))}
+                    }
+                    val file=File(app.filesDir,"native-live-qa-timer-layout-failure.json")
+                    var diagnostic=obj("tag" to str(safeTag),"failedCheck" to str(stage),"successfulSamples" to JsonPrimitive(samples.size),
+                        "priorSamples" to JsonArray(samples.toList()),"beginElapsedMs" to JsonPrimitive(begin),"failedElapsedMs" to JsonPrimitive(end),
+                        "semanticText" to safeTime(value),"semanticLength" to (value?.length?.let{JsonPrimitive(it)}?:JsonNull),
+                        "layoutActionResult" to (actionResult?.let{JsonPrimitive(it)}?:JsonNull),"layoutCount" to JsonPrimitive(layouts.size),
+                        "layouts" to JsonArray(layoutReceipts))
+                    // Save the initial attempted read before any additional
+                    // UI/DB lookup, which could itself be unavailable on error.
+                    file.writeText(diagnostic.toString())
+                    val rootBounds=runCatching { node?.let { n->compose.onAllNodes(isRoot()).fetchSemanticsNodes().singleOrNull{it.root===n.root}?.boundsInRoot } }.getOrNull()
+                    val listBounds=runCatching { node?.let { n->compose.onAllNodes(hasScrollToIndexAction()).fetchSemanticsNodes().singleOrNull{it.root===n.root}?.boundsInRoot } }.getOrNull()
+                    val raw=runCatching{app.timer.state()}.getOrNull()
+                    val capture=newCapture
+                    val owned=runCatching{capture!=null && sameWorkout(uid,capture)}.getOrDefault(false)
+                    val vmMatches=runCatching{compose.runOnUiThread{raw!=null && model().state.rest?.generation==raw.generation}}.getOrDefault(false)
+                    diagnostic=diagnostic.with("nodeBounds" to bounds(runCatching{node?.boundsInRoot}.getOrNull()),
+                        "activityRootBounds" to bounds(rootBounds),"listBounds" to bounds(listBounds),
+                        "screenDensity" to number(compose.density.density),"screenFontScale" to number(compose.density.fontScale),
+                        "sameOwnedWorkout" to JsonPrimitive(owned),"rawOwnerMatches" to JsonPrimitive(raw!=null && raw.owner==uid),
+                        "rawCaptureMatches" to JsonPrimitive(raw!=null && capture!=null && raw.capture==capture),
+                        "vmGenerationMatchesRaw" to JsonPrimitive(vmMatches),
+                        "expectedGenerationMatchesRaw" to (expected?.let{JsonPrimitive(raw?.generation==it.generation)}?:JsonNull))
+                    file.writeText(diagnostic.toString())
+                    // Do not scroll, wait/advance a frame, interact again, or
+                    // capture another screen. Photograph the current failure
+                    // only if the same synthetic workout is still foreground.
+                    val screenshot=runCatching{owned && capture!=null && sameWorkout(uid,capture) &&
+                        device.takeScreenshot(File(app.filesDir,"native-live-qa-timer-layout-failure.png"))}.getOrDefault(false)
+                    diagnostic=diagnostic.with("sameWorkoutFailureScreenshot" to JsonPrimitive(screenshot),
+                        "screenshotReceiptElapsedMs" to JsonPrimitive(SystemClock.elapsedRealtime()))
+                    file.writeText(diagnostic.toString())
+                }
+                throw failure
+            }
         }
         fun parseTime(value:String):Long {
             check(Regex("[0-9]{2,}:[0-9]{2}").matches(value))
             val pair=value.split(":")
             return pair[0].toLong()*60+pair[1].toLong().also{check(it in 0..59)}
         }
-        fun pinned()=parseTime(readText("rest-pinned-counter"))
+        fun pinned(expected:es.codeoverdose.gym.timer.RestState?=null)=parseTime(readText("rest-pinned-counter",expected))
         fun measured():Long {
             val text=readText("rest-pinned-measured")
             check(text.startsWith("Medido: "))
@@ -1215,7 +1297,6 @@ class NativeLiveJourneyTest {
             hideIme(view)
             compose.waitUntil(5000){row(set)[if(load)"weight" else "reps"]==str(value)}
         }
-        val samples=mutableListOf<JsonElement>()
         try {
             offline(true);compose.mainClock.advanceTimeBy(5000);compose.waitForIdle()
             compose.waitUntil(5000){compose.onAllNodes(SemanticsMatcher.keyIsDefined(SemanticsActions.Dismiss)).fetchSemanticsNodes().isEmpty()}
@@ -1257,8 +1338,8 @@ class NativeLiveJourneyTest {
             val deadline=SystemClock.elapsedRealtime()+8000L
             while(distinct.size<5){
                 check(SystemClock.elapsedRealtime()<deadline){"Fewer than four real second transitions"}
-                val low=SystemClock.elapsedRealtime();val shown=pinned()
-                val rowShown=parseTime(readText("rest-row-counter-0-0"))
+                val low=SystemClock.elapsedRealtime();val shown=pinned(one)
+                val rowShown=parseTime(readText("rest-row-counter-0-0",one))
                 val high=SystemClock.elapsedRealtime()
                 val minimum=((one.duration*1000-(high-one.startElapsed)).coerceAtLeast(0)+999)/1000
                 val maximum=((one.duration*1000-(low-one.startElapsed)).coerceAtLeast(0)+999)/1000
