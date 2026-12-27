@@ -1144,3 +1144,23 @@ collector bloquea, espera expira y helper libera auth SIN entrar DB, por
 lo que el fallo es acotado. Verifica VM y durable último43, tema, scope y
 cola intacta. Sin ampliar timeouts CI ni suprimir casos. El gate instalado
 normal+compacto sigue obligatorio tras CI ordinaria exacta verde.
+
+### Regresión de invalidación: readiness del Main simulado
+Run52149367923 head ac2eafed14b3bc721b9352b3f98010b60a304d3f,
+artefacto17990844808 ZIP52.344 SHA-256
+`9ad404edaaf935d26bc5e85a3253f1b85b9ba6feb9cea521e51b7e0da18157fa`
+CRC válido. 72 pruebas/1 fallo/0 errores/0 skips: las 71 previas pasan,
+incluido Home (90 etapas, RULE_EXIT2349ms), Crono compacto98/8648ms y
+normal100/8222ms. Único fallo nuevo before helper, marcador37 compuesto
+line544 ComposeTimeout5s; no llegó al rendezvous de locks. El estado de
+cada cláusula no estaba registrado, no se infiere causa del scheduler.
+En únicamente los dos waits ya existentes de 5s del caso nuevo, antes y
+después del helper finalizado, se drena Main real de Robolectric mediante
+`shadowOf(actualMain).idle()` (mismo helper due-only de Crono, sin avance de
+reloj/frame ni runToEnd, ningún drain mientras auth/DB retenidos). El Main
+se identifica en callback UI real original, se verifica identidad. Se
+conservan cláusulas exactas de subscripción/marker/generación/busy/sync de
+cada wait; receipts de hasta8 estados seguros (inicio/cambios/último,
+pre/post due Main, count, marker durable/VM, solo números37/41/43 y booleanos
+scope/flags) se escriben fsync solo al fallo sin lecturas adicionales.
+No reload/refresh explícito o modificación del producto/locks/tiempos.

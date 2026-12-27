@@ -540,9 +540,72 @@ class EditorRecreationTest {
         val pendingBefore=db.pending(scope.uid)
         // Prove the actual production subscriber is registered and has
         // delivered a DB-only invalidation, not an explicit VM refresh.
-        compose.runOnUiThread{db.setting(scope.uid,"rest.default.duration","37",true)}
-        compose.waitUntil(5000){db.changes.subscriptionCount.value==1 && vm.state.restDefaultDuration==37L &&
-            vm.state.ownerGeneration==scope.generation && !vm.state.busy && !vm.state.syncing}
+        val actualMain=compose.runOnUiThread{
+            val looper=checkNotNull(android.os.Looper.myLooper())
+            assertSame(android.os.Looper.getMainLooper(),looper)
+            db.setting(scope.uid,"rest.default.duration","37",true)
+            looper
+        }
+        fun awaitMarker(expected:Long,requireSubscription:Boolean){
+            check(expected in setOf(37L,43L) && requireSubscription==(expected==37L))
+            val started=TimeSource.Monotonic.markNow()
+            val states=mutableListOf<JsonObject>()
+            val previous=mutableMapOf<String,JsonObject>()
+            var last:JsonObject?=null
+            var polls=0
+            fun observe(phase:String):Boolean{
+                check(phase in setOf("before-due-main","after-due-main"))
+                val state=vm.state
+                val count=db.changes.subscriptionCount.value
+                val main=android.os.Looper.getMainLooper()===actualMain
+                val shape=buildJsonObject{
+                    put("phase",phase);put("subscriptionCount",count)
+                    put("subscriptionMatch",count==1)
+                    put("dbMarkerMatch",db.setting(scope.uid,"rest.default.duration")==expected.toString())
+                    put("vmMarkerMatch",state.restDefaultDuration==expected)
+                    put("vmKnownDuration",state.restDefaultDuration?.takeIf{it in setOf(37L,41L,43L)}?.let(::JsonPrimitive)?:JsonNull)
+                    put("ownerMatch",state.account?.uid==scope.uid)
+                    put("generationMatch",state.ownerGeneration==scope.generation)
+                    put("busy",state.busy);put("syncing",state.syncing);put("actualMain",main)
+                }
+                val receipt=shape.with("elapsedJvmMs" to JsonPrimitive(started.elapsedNow().inWholeMilliseconds.coerceAtLeast(0L)))
+                last=receipt
+                if(previous[phase]!=shape && states.size<7)states+=receipt
+                previous[phase]=shape
+                // The original exact predicates, including count=1 for the
+                // pre-rendezvous marker; no explicit reload or weaker gate.
+                return (!requireSubscription || count==1) && state.restDefaultDuration==expected &&
+                    state.ownerGeneration==scope.generation && !state.busy && !state.syncing
+            }
+            try{
+                compose.waitUntil(5000){
+                    polls++;observe("before-due-main")
+                    assertSame(actualMain,android.os.Looper.getMainLooper())
+                    // In this paused Robolectric venue only, service tasks
+                    // already due on the actual main Handler. No time advance,
+                    // frames, runToEndOfTasks, or drain during the lock test.
+                    org.robolectric.Shadows.shadowOf(actualMain).idle()
+                    observe("after-due-main")
+                }
+            }catch(failure:Throwable){
+                runCatching{
+                    val trace=states.toMutableList().apply{last?.let{if(lastOrNull()!=it)add(it)}}
+                    val root=File(requireNotNull(System.getProperty("gym.repositoryRoot")))
+                    val file=File(root,"android/app/build/test-results/testDebugUnitTest/db-invalidation-marker-"+expected+".json")
+                    file.parentFile!!.mkdirs()
+                    val diagnostic=buildJsonObject{
+                        put("expectedMarker",expected);put("polls",polls)
+                        put("elapsedJvmMs",started.elapsedNow().inWholeMilliseconds.coerceAtLeast(0L))
+                        put("states",JsonArray(trace))
+                    }
+                    FileOutputStream(file).use{stream->
+                        stream.write(diagnostic.toString().toByteArray(Charsets.UTF_8));stream.flush();stream.fd.sync()
+                    }
+                }
+                throw failure
+            }
+        }
+        awaitMarker(37L,requireSubscription=true)
         compose.waitForIdle()
         assertEquals(1,db.changes.subscriptionCount.value)
         val authHeld=CountDownLatch(1)
@@ -591,8 +654,9 @@ class EditorRecreationTest {
             workerFailure.get()?.let{throw AssertionError("Synthetic auth holder failed",it)}
             assertTrue("UI DB writer reentered auth instead of returning while auth was held",returnedWhileHeld.get())
             assertEquals("light" to "43",observed.get())
-            compose.waitUntil(5000){vm.state.restDefaultDuration==43L && vm.state.ownerGeneration==scope.generation &&
-                !vm.state.busy && !vm.state.syncing}
+            // Helper has finished and released auth before servicing the
+            // due Main Handler here; the actual rendezvous was unchanged.
+            awaitMarker(43L,requireSubscription=false)
             compose.runOnIdle{
                 assertEquals(scope.uid,vm.state.account?.uid)
                 assertEquals(scope.generation,vm.state.ownerGeneration)
