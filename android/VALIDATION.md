@@ -1035,3 +1035,49 @@ cronómetro/ritmo real, producto y cobertura compacta permanecen intactos.
 La misma exigencia de margen de fila se vuelve a comprobar en la preparación
 y los dos árboles del toque real. Los recibos solo guardan estado/bordes/
 rectángulos, duración física observada, tiempo y dirección seguros.
+
+### Diagnóstico real adicional en tamaño normal, sin sustituir compacto
+Run 52126675623, head 8e3ce4a0da3e5291f3ef6e50c69d5e04d04b71b1:
+artefacto 17983950598 (1.473.890 bytes, SHA-256
+`3f5ac13f526a85fbfab83cca0af2570808bdff124cfa7566e89005228d249634`, CRC
+válido). Las seis fases y entrada Home física pasan. El drag de fila central
+240px/120 pasos duró realmente 2673ms (~22,3ms/paso), no 600ms. Árbol
+fresco: etiqueta exacta [34,609,286,616] dentro del padre accionable
+[34,609,286,640], lista [0,80,320,616]. Hay intersección positiva inferior
+7px, foco/propietario/captura conservados. El antiguo `!contained` rechazó
+antes de clasificar borde; no hubo toque ni prueba de reloj. Se permite
+clasificar dirección de **un solo** borde vertical cuando la etiqueta
+exacta visible queda dentro del padre+lista+raíz, padre raíz/horizontal,
+ascendencia de lista e intersección positiva comprobadas. Cero/doble borde,
+ambigüedad o geometría desconocida fallan. No se permite tocar hasta margen
+vertical4dp + 48dp + estabilidad y guardas originales. Drags fila48 pasos,
+reserva real conservadora25ms/paso+300ms, corrección96–120dp, mismo máximo
+7 ranuras y plazo5s, sin cambiar producto ni compás de muestreo.
+
+El gate conserva las siete fases lógicas anteriores y añade **una**
+invocación instalada adicional de diagnóstico (10 invocaciones en total).
+Tras preparar la captura sintética no enviada con layout compacto, se
+restaura config normal411dp/100%, se fuerza cierre del proceso de pruebas
+Compose y se abre ActivityScenario ordinaria sin reloj virtual. Reutiliza
+la misma acción física, default12 real, pin≤1s, muestra contextual+pin del
+mismo árbol con cinco segundos reales distintos, intervalos/bracket/valor
+sin salto ni umbrales cambiados y PNG de frame hardware confirmado. Después
+Cancelar descanso por UI real, raw/VM ausentes; no se guarda otra sesión.
+Solo en esta fixture desechable se congela de antemano el borrador
+serializado/hash canónico, bytes de handoff/artefacto original/layout,
+hashes de sesión/rutina, default y legacy **reales** y cola vacía. Offline,
+propietario/generación/captura/rutina/no enviado exactos, timer→auth→DB
+atomic y sin busy/sync pendiente permiten restaurar exactamente snapshot y
+settings bajo guardas. Fallback de fallo cancela únicamente timer propio
+de esa captura/fila; nunca otra cuenta/sesión. Se verifica durable y VM,
+archivos/hash/rutina/cola, ausencia timer y restauración flags/red antes
+del recibo seguro; no se exporta snapshot ni identificadores/credenciales.
+Reporte/PNG normal separados, proceso nuevo, después vuelve320/150 y
+compacto revalida el hash preparado íntegro, PID distinto y todas las
+pruebas de tres series/pausa/cadencia/expiry/lock/guardado/web/limpieza previas.
+Si normal falla solo puede continuar compacto con recibo explícito fresco de
+restauración; rutas de reporte/PNG previamente ausentes y PID de layout
+coincidente. Agregado sigue rojo. La invocación normal conserva errexit del
+runner dentro de subshell separado y trap de display del padre. Si
+restauración incierta, aborta. No se
+presenta normal como sustituto de compacto ni como prueba física del Pixel.

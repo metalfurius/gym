@@ -8,7 +8,7 @@ from pathlib import Path
 
 PHASES = frozenset({
     "prepareBaseline", "verifyCompactChrome", "verifyCompactHomeEntry",
-    "verifyUpgradeAndSync", "verifyTimerMultiSet", "verifyTimerRealClock", "verifyTimerSessionCleanup",
+    "verifyUpgradeAndSync", "verifyTimerMultiSet", "verifyTimerRealClock", "verifyTimerNormalProbe", "verifyTimerSessionCleanup",
     "verifyNormalEnglishCrono", "verifyWebEditAndCleanup",
 })
 ERRORS = (
@@ -33,7 +33,7 @@ SYMBOLS = (
     "es.codeoverdose.gym.timer.RestTimer", "androidx.test.runner.AndroidJUnitRunner",
 )
 METHODS = frozenset({
-    "prepareBaseline", "consentAndLanguage", "consent", "verifyTimerRealClock", "installedVersionCode", "getApp",
+    "prepareBaseline", "consentAndLanguage", "consent", "verifyTimerRealClock", "verifyTimerNormalProbe", "verifyRealClock", "installedVersionCode", "getApp",
     "getFixtureFile", "model", "language", "onCreate", "onStart", "onResume",
     "invoke", "invokeSuspend", "<init>", "<clinit>", "run",
 })

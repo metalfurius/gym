@@ -34,7 +34,7 @@ run_phase() {
     local raw="$private/$method.raw.txt"
     local test_class=es.codeoverdose.gym.NativeLiveJourneyTest
     if [ "$method" = prepareBaseline ]; then test_class=es.codeoverdose.gym.NativeBaselineJourneyTest; fi
-    if [ "$method" = verifyTimerRealClock ]; then test_class=es.codeoverdose.gym.NativeRealTimerJourneyTest; fi
+    if [ "$method" = verifyTimerRealClock ] || [ "$method" = verifyTimerNormalProbe ]; then test_class=es.codeoverdose.gym.NativeRealTimerJourneyTest; fi
     local instrument_exit=0 adb_root_exit=0 adb_wait_exit=-1 fixture_check_exit=-1 fixture_pull_exit=-1 fixture_parse_exit=-1
     adb shell am instrument -w -e gymLiveQa isolated-gymm-178fb -e class "$test_class#$method" es.codeoverdose.gym.test/androidx.test.runner.AndroidJUnitRunner > "$raw" 2>&1 || instrument_exit=$?
     adb root > /dev/null || adb_root_exit=$?
@@ -75,7 +75,7 @@ PYFIXTURE
     fi
     # This report contains only synthetic booleans, timing and UI geometry.
     # Keep completed phases even when a later installed assertion fails.
-    if [ "$method" != verifyTimerRealClock ] && adb shell test -f /data/user/0/es.codeoverdose.gym/files/native-live-qa-progress.json; then
+    if [ "$method" != verifyTimerRealClock ] && [ "$method" != verifyTimerNormalProbe ] && adb shell test -f /data/user/0/es.codeoverdose.gym/files/native-live-qa-progress.json; then
         adb pull /data/user/0/es.codeoverdose.gym/files/native-live-qa-progress.json "$evidence/progress-$method.json" > /dev/null
     fi
     if [ "$method" = verifyCompactHomeEntry ]; then
@@ -110,6 +110,13 @@ PYFIXTURE
         for name in native-live-qa-timer-multi.json native-live-qa-timer-long.png native-live-qa-timer-running.png native-live-qa-timer-paused.png native-live-qa-timer-expired.png native-live-qa-timer-resumed.png native-live-qa-timer-cleanup.json native-live-qa-timer-layout-failure.json native-live-qa-timer-layout-failure.png native-live-qa-timer-real-failure.png; do
             if adb shell test -f "/data/user/0/es.codeoverdose.gym/files/$name"; then
                 adb pull "/data/user/0/es.codeoverdose.gym/files/$name" "$evidence/$name" > /dev/null
+            fi
+        done
+    fi
+    if [ "$method" = verifyTimerNormalProbe ]; then
+        for name in native-live-qa-timer-normal-probe.json native-live-qa-timer-normal-probe-running.png native-live-qa-timer-normal-probe-failure.png; do
+            if adb shell test -f "/data/user/0/es.codeoverdose.gym/files/$name"; then
+                adb pull "/data/user/0/es.codeoverdose.gym/files/$name" "$evidence/$name" > /dev/null || return 1
             fi
         done
     fi
@@ -284,8 +291,63 @@ for key in ['originalSessionVerified','longCounterTextFit','longActiveRowTextFit
 assert (root/'native-live-qa-timer-long.png').stat().st_size>0
 PYTIMERLAYOUT
 # The preparatory rest is cancelled and the exact unsent synthetic capture
-# committed. Leave the Compose instrumentation recomposer/process entirely.
-# No private handoff contents are pulled or exported here.
+# committed. First, add a separate ordinary 411dp/100% real-clock diagnostic.
+# It MUST restore the same exact disposable local prepared capture before
+# compact runs; a red diagnostic never turns the aggregate gate green.
+# Neither private handoff contents nor the raw fixture are evidence exports.
+restore_display display-restoration-normal-probe.json
+adb shell am force-stop es.codeoverdose.gym
+adb shell 'if pidof es.codeoverdose.gym >/dev/null; then exit 42; else code=$?; test "$code" -eq 1; fi'
+# One fresh normal receipt only; never continue with stale cleanup proof.
+for name in native-live-qa-timer-normal-probe.json native-live-qa-timer-normal-probe-running.png native-live-qa-timer-normal-probe-failure.png; do
+    test ! -e "$evidence/$name"
+    adb shell test ! -e "/data/user/0/es.codeoverdose.gym/files/$name"
+done
+# Invoke the existing fail-fast function in a standalone subshell. An
+# invocation in an if/|| list would suppress errexit inside the function.
+# Keep the parent's display-restoration trap, not a subshell EXIT trap.
+set +e
+( trap - EXIT; set -e; run_phase verifyTimerNormalProbe )
+normal_probe_exit=$?
+set -e
+python3 - "$evidence" "$normal_probe_exit" <<'PYNORMALPROBE'
+import json,pathlib,sys
+root=pathlib.Path(sys.argv[1]);exit_code=int(sys.argv[2])
+a=json.loads((root/'native-live-qa-timer-normal-probe.json').read_text())
+layout=json.loads((root/'native-live-qa-timer-multi.json').read_text())
+assert a['normalDiagnostic'] is True and a['screenWidthDp']==411 and a['fontScale']==1
+assert a['testProcess']==layout['testProcess'] and a['realTestProcess']!=layout['testProcess'] and layout['stage']=='layout-verified'
+for key in ['cleanupVerified','preparedHashRestored','serializedDraftRestored','originalFilesRoutineQueueUnchanged','ownerSettingsRestored','rawVmAbsentAndDraftRestored','interactiveWindowFlagsRestored','networkRestored']:
+    assert a[key] is True,key
+if exit_code==0:
+    assert a['stage']=='normal-probe-verified' and a['normalProbePassed'] is True
+    for key in ['ordinaryRecomposerVenue','samePreparedCapture','homeResumePhysicalTap','noScrollToBanner','realCancelVerified']:
+        assert a[key] is True,key
+    assert a['distinctVisibleSeconds']>=5 and len(set(x['visibleRemaining'] for x in a['sampledSeconds']))>=5
+    assert len(a['directStartPins'])==1
+    pin=a['directStartPins'][0]
+    assert pin['set']==1 and pin['duration']==12 and pin['sameGeneration'] is True and 0<=pin['afterRawVmToPinMs']<=1000
+    previous=None; last_change=None
+    for sample in a['sampledSeconds']:
+        assert max(0,sample['expectedMin']-1)<=sample['visibleRemaining']<=sample['expectedMax']+1
+        assert abs(sample['visibleActiveRowRemaining']-sample['visibleRemaining'])<=1
+        assert sample['visibleRemaining']>0 and all(sample[k] is True for k in ['rawGenerationMatches','rawOwnerCaptureMatches','vmGenerationMatches','resumedOwnedWorkout'])
+        tick=sample['highElapsedMs']; shown=sample['visibleRemaining']
+        if previous is None:last_change=tick
+        else:
+            assert 0<=previous[0]-shown<=1 and 0<=tick-previous[1]<=1500
+            if shown!=previous[0]:last_change=tick
+            else:assert tick-last_change<=1500
+        previous=(shown,tick)
+    assert 'running' in a['committedRealFrames'] and (root/'native-live-qa-timer-normal-probe-running.png').stat().st_size>0
+else:
+    assert a['stage']=='normal-probe-failed-clean' and a['normalProbePassed'] is False
+PYNORMALPROBE
+# The in-app fixture restoration and fresh-process preflight must both
+# prove the same prepared hash before the unchanged full compact gate.
+adb shell wm density 160
+adb shell wm size 320x640
+adb shell settings put system font_scale 1.5
 adb shell am force-stop es.codeoverdose.gym
 adb shell 'if pidof es.codeoverdose.gym >/dev/null; then exit 42; else code=$?; test "$code" -eq 1; fi'
 run_phase verifyTimerRealClock
@@ -293,6 +355,8 @@ python3 - "$evidence" <<'PYTIMER'
 import json,pathlib,sys
 root=pathlib.Path(sys.argv[1]);a=json.loads((root/'native-live-qa-timer-multi.json').read_text())
 assert a['stage']=='verified' and a['screenWidthDp']==320 and a['fontScale']==1.5
+normal=json.loads((root/'native-live-qa-timer-normal-probe.json').read_text())
+assert a['normalDiagnostic'] is False and a['realTestProcess']!=normal['realTestProcess']
 for key in ['originalSessionVerified','longCounterTextFit','longActiveRowTextFit','activeRowCounterWidthStable','counterWidthKeepsControlsStable','defaultEditDidNotChangeActiveRest','layoutOnlyCapturePreserved','preparatoryTimerCancelled','ordinaryRecomposerVenue','samePreparedCapture','noScrollToBanner','oneObservedAlert','threeDistinctSetStarts','sameDefaultTwoStarts','changedDefaultAppliedNextOnly','previousMeasuredRetained','unrelatedRemovalPreservedTimer','lockLauncherReentry','imeCounterVisible','invalidSavePreservedTimer','overrideDidNotChangeDefault','actualMultiSetSave','originalHashUnchanged','newSessionQueueEmpty']:
     assert a[key] is True,key
 assert a['distinctVisibleSeconds']>=5 and len(set(x['visibleRemaining'] for x in a['sampledSeconds']))>=5
@@ -371,4 +435,5 @@ adb root
 adb wait-for-device
 adb pull /data/user/0/es.codeoverdose.gym/files/native-live-qa-result.json "$evidence/installed-result.json"
 adb shell dumpsys battery reset
-printf '%s\n' 'Installed release APK, 0.1 upgrade, offline cold/repeated alarms, real multi-set countdown and web round trip passed.'
+[ "$normal_probe_exit" -eq 0 ] || { echo 'Additional normal-display real-clock diagnostic failed; compact results are separate.' >&2; exit 1; }
+printf '%s\n' 'Installed release APK, 0.1 upgrade, offline cold/repeated alarms, normal and compact real countdowns, multi-set and web round trip passed.'

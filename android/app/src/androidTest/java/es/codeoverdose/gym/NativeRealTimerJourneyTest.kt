@@ -156,7 +156,7 @@ class NativeRealTimerJourneyTest {
         REST_OPTIONS("Opciones de descanso"),CHANGE_DEFAULT("Cambiar predeterminado"),
         CHANGE_DURATION("Cambiar duración de este descanso"),REMOVE_LAST("Quitar última"),
         ADD_SET("+ Serie"),SAVE_WORKOUT("Guardar entrenamiento"),SAVE_DEFAULT("Guardar predeterminado"),
-        RESTART("Reiniciar"),SYNC("Sincronizar")
+        RESTART("Reiniciar"),SYNC("Sincronizar"),CANCEL_REST("Cancelar descanso")
     }
     // Only source-audited actual buttons (not generic predicates or editable
     // inputs) can resolve a literal label to its immediate action parent.
@@ -403,13 +403,17 @@ class NativeRealTimerJourneyTest {
         check(BuildConfig.FIREBASE_PROJECT=="gymm-178fb")
         check(androidx.core.content.pm.PackageInfoCompat.getLongVersionCode(app.packageManager.getPackageInfo(app.packageName,0))==5L)
     }
-    @Test fun verifyTimerRealClock(){
+    @Test fun verifyTimerRealClock()=verifyRealClock(normalProbe=false)
+    @Test fun verifyTimerNormalProbe()=verifyRealClock(normalProbe=true)
+    private fun verifyRealClock(normalProbe:Boolean){
         val fixture=json.parseToJsonElement(File(app.filesDir,"native-live-qa-fixture.json").readText()).jsonObject
         val uid=fixture.getValue("uid").jsonPrimitive.content;val original=fixture.getValue("capture").jsonPrimitive.content
         val routine=fixture.getValue("routine").jsonPrimitive.content
         check(fixture.getValue("email").jsonPrimitive.content.matches(Regex("gym-android-pilot-[a-f0-9]{32}@example\\.invalid")) &&
             app.auth.account?.uid==uid && app.auth.account?.email==fixture.getValue("email").jsonPrimitive.content)
-        val prepared=json.parseToJsonElement(File(app.filesDir,"native-live-qa-timer-prepared.json").readText()).jsonObject
+        val preparedFile=File(app.filesDir,"native-live-qa-timer-prepared.json")
+        val preparedBytes=preparedFile.readBytes()
+        val prepared=json.parseToJsonElement(preparedFile.readText()).jsonObject
         val capture=prepared.getValue("captureId").jsonPrimitive.content;java.util.UUID.fromString(capture)
         val originalHash=prepared.getValue("originalHash").jsonPrimitive.content
         val priorDefault=prepared.getValue("restoreDefault").jsonPrimitive.content;val priorLast=prepared.getValue("restoreLast").jsonPrimitive.content
@@ -419,14 +423,36 @@ class NativeRealTimerJourneyTest {
         fun confirmed()=app.repository.sessions(uid,false).associate{it.id to hash(encodeFields(it.fields))}
         fun draft()=checkNotNull(app.database.draft(uid))
         fun row(set:Int)=draft().getValue("exercises").jsonArray[0].jsonObject.getValue("sets").jsonArray[set].jsonObject
-        check(hash(draft())==prepared.getValue("draftHash").jsonPrimitive.content && draft()["captureId"]==str(capture) &&
-            draft()["userId"]==str(uid) && draft()["routineId"]==str(routine) && draft()["submitted"]==JsonPrimitive(false))
+        val preparedDraft=draft()
+        val preparedSerialized=preparedDraft.toString()
+        val preparedHash=prepared.getValue("draftHash").jsonPrimitive.content
+        check(hash(preparedDraft)==preparedHash && preparedDraft["captureId"]==str(capture) &&
+            preparedDraft["userId"]==str(uid) && preparedDraft["routineId"]==str(routine) && preparedDraft["submitted"]==JsonPrimitive(false))
         check(confirmed()==mapOf(original to originalHash) && app.repository.routines(uid,false).single().id==routine && app.database.pending(uid).isEmpty() &&
             app.timer.state()==null && app.database.setting(uid,"rest.default.duration")=="12" && app.database.local("language")=="es" && app.database.local("theme")=="dark")
-        val reportFile=File(app.filesDir,"native-live-qa-timer-multi.json")
-        var report=json.parseToJsonElement(reportFile.readText()).jsonObject
+        val layoutReport=File(app.filesDir,"native-live-qa-timer-multi.json")
+        val normalReport=File(app.filesDir,"native-live-qa-timer-normal-probe.json")
+        val reportFile=if(normalProbe)normalReport else layoutReport
+        var report=json.parseToJsonElement(layoutReport.readText()).jsonObject
         check(report["stage"]==str("layout-verified") && report["longActiveRowTextFit"]==JsonPrimitive(true) &&
             report["activeRowCounterWidthStable"]==JsonPrimitive(true) && report["preparatoryTimerCancelled"]==JsonPrimitive(true))
+        if(!normalProbe){
+            val restored=json.parseToJsonElement(normalReport.readText()).jsonObject
+            check(restored["cleanupVerified"]==JsonPrimitive(true) && restored["preparedHashRestored"]==JsonPrimitive(true) &&
+                restored["serializedDraftRestored"]==JsonPrimitive(true) && restored["testProcess"]==report["testProcess"] &&
+                restored.getValue("realTestProcess").jsonPrimitive.int!=android.os.Process.myPid())
+        }
+        // The additional normal-display diagnostic reuses ONLY this
+        // disposable unsent synthetic prepared capture. Its exact local
+        // snapshot is frozen before the ordinary UI changes the measurement.
+        val probeScope=if(normalProbe)app.auth.scope() else null
+        val probeDefault=if(normalProbe)app.database.setting(uid,"rest.default.duration") else null
+        val probeLegacy=if(normalProbe)app.database.setting(uid,"rest.duration") else null
+        fun routineHashes()=app.repository.routines(uid,false).associate{it.id to hash(encodeFields(it.fields))}
+        val probeRoutines=if(normalProbe)routineHashes() else null
+        val frozenLayoutReport=if(normalProbe)layoutReport.readBytes() else null
+        if(normalProbe)check(probeScope?.uid==uid && probeDefault=="12" && probeLegacy?.toLongOrNull()?.let{it in 1L..86400L}==true &&
+            probeRoutines?.keys==setOf(routine))
         fun record(stage:String,vararg entries:Pair<String,JsonElement>){report=report.with("stage" to str(stage),*entries);reportFile.writeText(report.toString())}
         fun owned(screen:String="session",focus:Boolean=true):Boolean=onMain { a,vm->
             a.lifecycle.currentState==Lifecycle.State.RESUMED && (!focus||a.hasWindowFocus()) &&
@@ -706,13 +732,22 @@ class NativeRealTimerJourneyTest {
                 val selector=rowSelector?:return null
                 val control=t.exactButtonControl(selector)?:return null
                 val r=control.action.rect
-                val top=r.top<list.top+rowMargin
-                val bottom=r.bottom>list.bottom-rowMargin
+                val label=control.label.rect
+                val top=r.top<list.top+rowMargin || label.top<list.top+rowMargin
+                val bottom=r.bottom>list.bottom-rowMargin || label.bottom>list.bottom-rowMargin
+                val horizontal=r.left>=list.left && r.right<=list.right
+                val insideListAncestor=t.nodes.singleOrNull{it.visible && it.scrollable && !it.editable && it.rect==list &&
+                    control.action.path.size>it.path.size && control.action.path.take(it.path.size)==it.path}!=null
+                // Bounds of the actionable parent can extend beyond one
+                // vertical list edge while the exact label has a positive
+                // visible intersection. That proves a direction, NOT a hit.
                 val edge=when{
-                    !contained(r,list)||!contained(r,t.rootBounds)||top&&bottom->RowEdge.UNKNOWN
+                    !horizontal||!insideListAncestor||!contained(r,t.rootBounds)||!contained(label,r)||
+                        !contained(label,list)||!contained(label,t.rootBounds)||!Rect.intersects(r,list)||
+                        !Rect.intersects(label,list)||top&&bottom->RowEdge.UNKNOWN
                     top->RowEdge.TOP
                     bottom->RowEdge.BOTTOM
-                    r.width()/density<48f||r.height()/density<48f->RowEdge.UNKNOWN
+                    !contained(r,list)||r.width()/density<48f||r.height()/density<48f->RowEdge.UNKNOWN
                     else->RowEdge.INTERIOR
                 }
                 if(edge==RowEdge.INTERIOR)checkTarget(t,control.action,minSize=true,listTarget=true)
@@ -925,19 +960,21 @@ class NativeRealTimerJourneyTest {
                     }
                     val from=if(down)lane.lower else lane.upper
                     val to=if(down)lane.upper else lane.lower
-                    // UIAutomator steps are nominally 5ms each; slower
-                    // physical row drags reduce inertial overshoot. The
-                    // shared deadline and 300ms natural settle remain.
-                    val steps=if(rowSelector!=null)120 else 24
+                    // Actual 120-step drag cost 2673ms (~22.3ms/step)
+                    // on this emulator, not nominal 600ms. Use bounded
+                    // measured 48-step row drags and reserve 25ms/step.
+                    // Shared 5s, max7 slots and 300ms settle unchanged.
+                    val steps=if(rowSelector!=null)48 else 24
                     val nominalGestureMs=steps*5L
+                    val measuredReserveMs=if(rowSelector!=null)steps*25L else 0L
                     receipt(slot,RevealReadiness.SWIPE_CANDIDATE,fresh,*geometry,
                         "actualX" to JsonPrimitive(lane.x),"fromY" to JsonPrimitive(from),"toY" to JsonPrimitive(to),
                         "travelPx" to JsonPrimitive(lane.lower-lane.upper),"startEndClear" to JsonPrimitive(true),
                         "higherWindowClear" to JsonPrimitive(true),"dismissibleOverlayClear" to JsonPrimitive(true),
                         "sameFreshWindowAndGeometry" to JsonPrimitive(true),"steps" to JsonPrimitive(steps),
-                        "nominalGestureMs" to JsonPrimitive(nominalGestureMs),"correctiveDirection" to (finalRow?.let{str(it.edge.name)}?:JsonNull),
+                        "nominalGestureMs" to JsonPrimitive(nominalGestureMs),"measuredReserveMs" to JsonPrimitive(measuredReserveMs),"correctiveDirection" to (finalRow?.let{str(it.edge.name)}?:JsonNull),
                         "freshRow" to (if(rowSelector!=null)rowShape(finalRow,finalStable)else JsonNull))
-                    check(owned() && deadline-SystemClock.elapsedRealtime()>=(if(rowSelector!=null)nominalGestureMs+300L else 300L)){"Workout not ready within shared reveal deadline"}
+                    check(owned() && deadline-SystemClock.elapsedRealtime()>=measuredReserveMs+300L){"Workout not ready within shared reveal deadline"}
                     val dragStarted=SystemClock.elapsedRealtime()
                     check(device.swipe(lane.x,from,lane.x,to,steps)){"Actual list drag failed"}
                     val dragEnded=SystemClock.elapsedRealtime()
@@ -1041,7 +1078,8 @@ class NativeRealTimerJourneyTest {
             device.waitForIdle(minOf(750L,left()))
             check(owned() && tree().windowId==window && onMain{activity,_->view===activity.window.decorView && view.isAttachedToWindow && view.isShown})
             left()
-            check(device.takeScreenshot(File(app.filesDir,"native-live-qa-timer-"+name+".png")))
+            val prefix=if(normalProbe)"native-live-qa-timer-normal-probe-" else "native-live-qa-timer-"
+            check(device.takeScreenshot(File(app.filesDir,prefix+name+".png")))
             check(owned() && tree().windowId==window);left()
             committedRealFrames+=name
             record("hardware-frame-verified","committedRealFrames" to JsonArray(committedRealFrames.map(::str)))
@@ -1117,12 +1155,76 @@ class NativeRealTimerJourneyTest {
             return raw
         }
         var failure:Throwable?=null
+        var probePassed=false
+        var probeRestored=false
+        var flagsRestored=false
+        var networkRestored=false
         val originalFlags=automation.serviceInfo.flags
         val samples=mutableListOf<JsonElement>()
+        fun exactProbeDraft(d:JsonObject?)=d?.get("userId")==str(uid) && d?.get("captureId")==str(capture) &&
+            d?.get("routineId")==str(routine) && d?.get("submitted")==JsonPrimitive(false) && capture!=original
+        fun verifyProbeFrozen(){
+            check(confirmed()==mapOf(original to originalHash) && routineHashes()==probeRoutines &&
+                app.database.pending(uid).isEmpty() && originalFile.readBytes().contentEquals(frozenOriginal) &&
+                preparedFile.readBytes().contentEquals(preparedBytes) &&
+                layoutReport.readBytes().contentEquals(checkNotNull(frozenLayoutReport)) &&
+                app.database.local("language")=="es" && app.database.local("theme")=="dark")
+        }
+        fun restoreNormalProbe(){
+            check(normalProbe)
+            val scope=checkNotNull(probeScope)
+            // Keep the fixture offline through the entire local reset.
+            offline(true)
+            // Successful probe cancelled in the ordinary UI. Failure-only
+            // fallback may cancel ONLY the matching unsent synthetic timer.
+            synchronized(app.timer){app.auth.withScope(scope){
+                check(app.auth.scope()==scope && exactProbeDraft(app.database.draft(uid)))
+                verifyProbeFrozen()
+                app.timer.state()?.let{raw->
+                    check(failure!=null && raw.owner==uid && raw.capture==capture && raw.exercise==0 && raw.set==0)
+                    app.timer.cancel(uid)
+                }
+                check(app.timer.state()==null)
+            }}
+            waitReal{onMain{_,vm->!vm.state.busy && !vm.state.syncing && vm.state.rest==null &&
+                vm.state.account?.uid==uid && vm.state.ownerGeneration==scope.generation && exactProbeDraft(vm.state.draft)}}
+            synchronized(app.timer){app.auth.withScope(scope){
+                check(app.timer.state()==null && app.auth.scope()==scope)
+                app.database.atomic{
+                    check(exactProbeDraft(app.database.draft(uid)))
+                    verifyProbeFrozen()
+                    // Explicit isolated test-fixture restoration, not a
+                    // product action, timing sample, cloud write or new data.
+                    if(app.database.draft(uid)?.toString()!=preparedSerialized)app.database.saveDraft(uid,preparedDraft)
+                    if(app.database.setting(uid,"rest.default.duration")!=probeDefault)
+                        app.database.setting(uid,"rest.default.duration",checkNotNull(probeDefault),true)
+                    if(app.database.setting(uid,"rest.duration")!=probeLegacy)
+                        app.database.setting(uid,"rest.duration",checkNotNull(probeLegacy),true)
+                }
+            }}
+            waitReal{onMain{_,vm->!vm.state.busy && !vm.state.syncing && vm.state.account?.uid==uid &&
+                vm.state.ownerGeneration==scope.generation && vm.state.rest==null &&
+                vm.state.draft?.toString()==preparedSerialized && vm.state.restDefaultDuration==probeDefault?.toLongOrNull()}}
+            synchronized(app.timer){app.auth.withScope(scope){
+                check(app.timer.state()==null && app.auth.scope()==scope && exactProbeDraft(app.database.draft(uid)) &&
+                    draft().toString()==preparedSerialized && hash(draft())==preparedHash &&
+                    app.database.setting(uid,"rest.default.duration")==probeDefault && app.database.setting(uid,"rest.duration")==probeLegacy)
+                verifyProbeFrozen()
+            }}
+        }
         try {
             val info=automation.serviceInfo;info.flags=originalFlags or android.accessibilityservice.AccessibilityServiceInfo.FLAG_RETRIEVE_INTERACTIVE_WINDOWS
             automation.serviceInfo=info;check(automation.serviceInfo.flags and android.accessibilityservice.AccessibilityServiceInfo.FLAG_RETRIEVE_INTERACTIVE_WINDOWS!=0)
-            check(onMain{a,_->a.resources.configuration.screenWidthDp==320 && kotlin.math.abs(a.resources.configuration.fontScale-1.5f)<.001f})
+            val expectedWidth=if(normalProbe)411 else 320
+            val expectedScale=if(normalProbe)1f else 1.5f
+            check(onMain{a,_->a.resources.configuration.screenWidthDp==expectedWidth && kotlin.math.abs(a.resources.configuration.fontScale-expectedScale)<.001f})
+            record("real-display-preflight","screenWidthDp" to JsonPrimitive(expectedWidth),"fontScale" to JsonPrimitive(expectedScale),
+                "realTestProcess" to JsonPrimitive(android.os.Process.myPid()),"normalDiagnostic" to JsonPrimitive(normalProbe))
+            if(normalProbe){
+                val manager=app.getSystemService(ConnectivityManager::class.java)
+                check(Settings.Global.getInt(app.contentResolver,Settings.Global.AIRPLANE_MODE_ON,0)==0 &&
+                    manager.getNetworkCapabilities(manager.activeNetwork)?.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED)==true)
+            }
             offline(true)
             waitReal{owned("home")};click(label("Continuar entrenamiento"),screen="home",listTarget=true,homeDiagnostic=true)
             waitReal{owned()};waitReal{runCatching{tree().nodes.any{it.visible && it.text=="Entrenamiento"}}.getOrDefault(false)}
@@ -1171,6 +1273,15 @@ class NativeRealTimerJourneyTest {
                 if(distinct.size<5)SystemClock.sleep(250)
             }
             screenshot("running");record("ticking-verified","sampledSeconds" to JsonArray(samples),"distinctVisibleSeconds" to JsonPrimitive(distinct.size),"noScrollToBanner" to JsonPrimitive(true))
+            if(normalProbe){
+                menu("Cancelar descanso")
+                waitReal{app.timer.state()==null && onMain{_,vm->vm.state.rest==null}}
+                check(owned() && exactProbeDraft(draft()) && app.database.pending(uid).isEmpty())
+                verifyProbeFrozen()
+                probePassed=true
+                record("normal-probe-cancelled","realCancelVerified" to JsonPrimitive(true))
+                return
+            }
             click(rowControl(0),listTarget=true);waitReal{app.timer.state()?.running==false && onMain{_,vm->vm.state.rest?.running==false}}
             val stopped=checkNotNull(app.timer.state());waitReal{runCatching{readTimer(tree(),0).status=="Descanso en pausa"}.getOrDefault(false)}
             val paused=readTimer(tree(),0);val pauseStart=SystemClock.elapsedRealtime()
@@ -1263,12 +1374,16 @@ class NativeRealTimerJourneyTest {
         }catch(e:Throwable){
             failure=e
             runCatching{record("failed","failedAt" to report.getValue("stage"),"failureType" to str(e.javaClass.simpleName))}
-            runCatching{if(owned() && tree().windowId>=0)device.takeScreenshot(File(app.filesDir,"native-live-qa-timer-real-failure.png"))}
+            runCatching{if(owned() && tree().windowId>=0)device.takeScreenshot(File(app.filesDir,
+                if(normalProbe)"native-live-qa-timer-normal-probe-failure.png" else "native-live-qa-timer-real-failure.png"))}
             throw e
         }finally{
             try {
                 check(app.auth.account?.uid==uid)
-                if(failure!=null)app.database.draft(uid)?.let{remaining->
+                if(normalProbe){
+                    restoreNormalProbe()
+                    probeRestored=true
+                }else if(failure!=null)app.database.draft(uid)?.let{remaining->
                     if(remaining["submitted"]==JsonPrimitive(false) && remaining["captureId"]==str(capture)){
                         app.timer.state()?.let{check(it.owner==uid && it.capture==capture)}
                         app.timer.cancel(uid);app.database.saveDraft(uid,null)
@@ -1276,9 +1391,30 @@ class NativeRealTimerJourneyTest {
                 }
             }catch(cleanup:Throwable){if(failure!=null)failure!!.addSuppressed(cleanup) else throw cleanup}
             finally{
-                try{val info=automation.serviceInfo;info.flags=originalFlags;automation.serviceInfo=info;check(automation.serviceInfo.flags==originalFlags)}
+                try{val info=automation.serviceInfo;info.flags=originalFlags;automation.serviceInfo=info;check(automation.serviceInfo.flags==originalFlags);flagsRestored=true}
                 catch(restore:Throwable){if(failure!=null)failure!!.addSuppressed(restore) else throw restore}
-                finally{try{offline(false)}catch(network:Throwable){if(failure!=null)failure!!.addSuppressed(network) else throw network}}
+                finally{try{offline(false);networkRestored=true}catch(network:Throwable){if(failure!=null)failure!!.addSuppressed(network) else throw network}}
+            }
+            if(normalProbe && probeRestored && flagsRestored && networkRestored){
+                try {
+                    // Verify again after restoring connectivity; no prepared
+                    // capture was ever submitted or exposed to the web peer.
+                    val scope=checkNotNull(probeScope)
+                    waitReal{onMain{_,vm->!vm.state.busy && !vm.state.syncing && vm.state.account?.uid==uid &&
+                        vm.state.ownerGeneration==scope.generation && vm.state.rest==null &&
+                        vm.state.draft?.toString()==preparedSerialized && vm.state.restDefaultDuration==probeDefault?.toLongOrNull()}}
+                    synchronized(app.timer){app.auth.withScope(scope){
+                        check(app.timer.state()==null && draft().toString()==preparedSerialized && hash(draft())==preparedHash &&
+                            app.database.setting(uid,"rest.default.duration")==probeDefault && app.database.setting(uid,"rest.duration")==probeLegacy)
+                        verifyProbeFrozen()
+                    }}
+                    record(if(probePassed && failure==null)"normal-probe-verified" else "normal-probe-failed-clean",
+                        "normalProbePassed" to JsonPrimitive(probePassed && failure==null),
+                        "cleanupVerified" to JsonPrimitive(true),"preparedHashRestored" to JsonPrimitive(true),
+                        "serializedDraftRestored" to JsonPrimitive(true),"originalFilesRoutineQueueUnchanged" to JsonPrimitive(true),
+                        "ownerSettingsRestored" to JsonPrimitive(true),"rawVmAbsentAndDraftRestored" to JsonPrimitive(true),
+                        "interactiveWindowFlagsRestored" to JsonPrimitive(true),"networkRestored" to JsonPrimitive(true))
+                }catch(cleanup:Throwable){if(failure!=null)failure!!.addSuppressed(cleanup) else throw cleanup}
             }
         }
     }
