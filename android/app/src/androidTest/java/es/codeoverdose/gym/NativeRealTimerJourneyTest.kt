@@ -607,7 +607,14 @@ class NativeRealTimerJourneyTest {
     }
     @Test fun verifyTimerRealClock()=verifyRealClock(normalProbe=false)
     @Test fun verifyTimerNormalProbe()=verifyRealClock(normalProbe=true)
-    private fun verifyRealClock(normalProbe:Boolean){
+    @Test fun verifyTimerDefaultFocused() {
+        check(checkNativeTimerQaVenue(app) && BuildConfig.LOCAL_TIMER_QA)
+        check(InstrumentationRegistry.getArguments().getString("gymLocalTimerScenario")=="default-focused")
+        verifyRealClock(normalProbe=false,focusedDefault=true)
+    }
+    private fun verifyRealClock(normalProbe:Boolean,focusedDefault:Boolean=false){
+        if(focusedDefault)check(!normalProbe && checkNativeTimerQaVenue(app) && BuildConfig.LOCAL_TIMER_QA &&
+            InstrumentationRegistry.getArguments().getString("gymLocalTimerScenario")=="default-focused")
         val fixture=json.parseToJsonElement(File(app.filesDir,"native-live-qa-fixture.json").readText()).jsonObject
         val uid=fixture.getValue("uid").jsonPrimitive.content;val original=fixture.getValue("capture").jsonPrimitive.content
         val routine=fixture.getValue("routine").jsonPrimitive.content
@@ -630,6 +637,7 @@ class NativeRealTimerJourneyTest {
         if(accessibilityNavigation)check(navigationArgument=="accessibility-page" && !normalProbe &&
             BuildConfig.LOCAL_TIMER_QA && app.packageName=="es.codeoverdose.gym.timerqa" &&
             InstrumentationRegistry.getArguments().getString("gymLocalTimerQa")=="demo-gym-sync-local-only")
+        if(focusedDefault)check(accessibilityNavigation)
         val accessibilityScope=if(accessibilityNavigation)app.auth.scope().also{check(it.uid==uid)} else null
         val preparedDraft=draft()
         val preparedSerialized=preparedDraft.toString()
@@ -640,11 +648,11 @@ class NativeRealTimerJourneyTest {
             app.timer.state()==null && app.database.setting(uid,"rest.default.duration")=="12" && app.database.local("language")=="es" && app.database.local("theme")=="dark")
         val layoutReport=File(app.filesDir,"native-live-qa-timer-multi.json")
         val normalReport=File(app.filesDir,"native-live-qa-timer-normal-probe.json")
-        val reportFile=if(normalProbe)normalReport else layoutReport
+        val reportFile=if(focusedDefault)File(app.filesDir,"native-local-default-focused.json") else if(normalProbe)normalReport else layoutReport
         var report=json.parseToJsonElement(layoutReport.readText()).jsonObject
         check(report["stage"]==str("layout-verified") && report["longActiveRowTextFit"]==JsonPrimitive(true) &&
             report["activeRowCounterWidthStable"]==JsonPrimitive(true) && report["preparatoryTimerCancelled"]==JsonPrimitive(true))
-        if(!normalProbe){
+        if(!normalProbe && !focusedDefault){
             val restored=json.parseToJsonElement(normalReport.readText()).jsonObject
             check(restored["cleanupVerified"]==JsonPrimitive(true) && restored["preparedHashRestored"]==JsonPrimitive(true) &&
                 restored["serializedDraftRestored"]==JsonPrimitive(true) && restored["testProcess"]==report["testProcess"] &&
@@ -661,6 +669,19 @@ class NativeRealTimerJourneyTest {
         val frozenLayoutReport=if(normalProbe)layoutReport.readBytes() else null
         if(normalProbe)check(probeScope?.uid==uid && probeDefault=="12" && probeLegacy?.toLongOrNull()?.let{it in 1L..86400L}==true &&
             probeRoutines?.keys==setOf(routine))
+        val focusedStateFile=File(app.filesDir,"native-local-default-state.json")
+        val focusedScope=if(focusedDefault)app.auth.scope() else null
+        val focusedRoutines=if(focusedDefault)routineHashesForDefault(uid) else null
+        if(focusedDefault){
+            check(!focusedStateFile.exists() && focusedScope?.uid==uid)
+            focusedStateFile.writeText(obj("owner" to str(uid),"capture" to str(capture),"routine" to str(routine),
+                "original" to str(original),"originalHash" to str(originalHash),"draft" to str(preparedSerialized),
+                "default" to str(app.database.setting(uid,"rest.default.duration")),"last" to str(app.database.setting(uid,"rest.duration")),
+                "routines" to JsonObject(checkNotNull(focusedRoutines).mapValues{str(it.value)}),
+                "preparedFileHash" to str(hash(str(String(preparedBytes,Charsets.UTF_8)))),
+                "originalFileHash" to str(hash(str(String(frozenOriginal,Charsets.UTF_8)))),
+                "layoutFileHash" to str(hash(str(layoutReport.readText()))),"process" to JsonPrimitive(android.os.Process.myPid())).toString())
+        }
         fun record(stage:String,vararg entries:Pair<String,JsonElement>){report=report.with("stage" to str(stage),*entries);reportFile.writeText(report.toString())}
         fun owned(screen:String="session",focus:Boolean=true):Boolean=onMain { a,vm->
             a.lifecycle.currentState==Lifecycle.State.RESUMED && (!focus||a.hasWindowFocus()) &&
@@ -1929,6 +1950,112 @@ class NativeRealTimerJourneyTest {
             hideIme(workout=false);click(button(confirm),modal=true)
             waitReal{runCatching{tree().action(button(confirm))==null && owned()}.getOrDefault(false)}
         }
+        fun focusedTimeline(raw:RestState,expected:RestState):Boolean =
+            raw.owner==expected.owner && raw.capture==expected.capture && raw.exercise==expected.exercise && raw.set==expected.set &&
+                raw.generation==expected.generation && raw.startElapsed==expected.startElapsed && raw.startEpoch==expected.startEpoch &&
+                raw.accumulated==expected.accumulated && raw.duration==expected.duration && raw.running==expected.running &&
+                raw.boot==expected.boot && ((raw.scheduled==expected.scheduled && raw.notified==expected.notified) ||
+                    (!expected.notified && expected.scheduled && raw.notified && !raw.scheduled &&
+                        SystemClock.elapsedRealtime()>=expected.startElapsed+expected.duration*1000-expected.accumulated &&
+                        app.getSystemService(NotificationManager::class.java).activeNotifications.any{it.id==42 &&
+                            it.postTime>=expected.startEpoch+expected.duration*1000-expected.accumulated}))
+        fun focusedConfirm(expected:RestState){
+            check(focusedDefault && accessibilityNavigation)
+            val selector=button("Guardar predeterminado")
+            val start=SystemClock.elapsedRealtime();val deadline=start+5000L
+            var candidate:Pair<Rect,StableButton>?=null;var since=0L;var changes=0
+            var finalTree:Tree?=null;var finalControl:ResolvedButton?=null
+            var lastShape:JsonObject?=null;var last:JsonObject?=null;val states=mutableListOf<JsonObject>()
+            fun note(reason:String,t:Tree?=null,b:ResolvedButton?=null,sameFresh:Boolean=false){
+                val shape=obj("reason" to str(reason),"windowSameAsCandidate" to JsonPrimitive(t!=null && candidate?.second?.windowId==t.windowId),
+                    "rootBounds" to (t?.rootBounds?.let(::bounds)?:JsonNull),"labelRect" to (b?.label?.rect?.let(::bounds)?:JsonNull),
+                    "actionRect" to (b?.action?.rect?.let(::bounds)?:JsonNull),"sameFreshIdentity" to JsonPrimitive(sameFresh),
+                    "stableMs" to JsonPrimitive(if(candidate==null)0L else SystemClock.elapsedRealtime()-since),"candidateChanges" to JsonPrimitive(changes))
+                last=shape.with("elapsedMs" to JsonPrimitive(SystemClock.elapsedRealtime()-start))
+                if(shape!=lastShape && states.size<7)states+=checkNotNull(last)
+                lastShape=shape
+            }
+            fun hardScope(){
+                val actualScope=checkNotNull(focusedScope)
+                check(app.auth.isCurrent(actualScope.uid,actualScope.generation) && app.auth.account?.uid==uid)
+                check(app.database.draft(uid)?.get("captureId")==str(capture) && app.database.draft(uid)?.get("userId")==str(uid) &&
+                    app.database.draft(uid)?.get("routineId")==str(routine) && app.database.draft(uid)?.get("submitted")==JsonPrimitive(false) && app.database.setting(uid,"rest.default.duration")=="12" &&
+                    app.timer.state()?.let{focusedTimeline(it,expected)}==true)
+                check(onMain{_,vm->vm.state.account?.uid==uid && vm.state.ownerGeneration==actualScope.generation &&
+                    vm.editors.screen.value=="session" && vm.state.draft?.get("captureId")==str(capture) &&
+                    vm.state.draft?.get("userId")==str(uid) && vm.state.draft?.get("routineId")==str(routine) && vm.state.restDefaultDuration==12L && vm.state.rest?.let{focusedTimeline(it,expected)}==true})
+            }
+            fun notReady(reason:String,t:Tree?=null,b:ResolvedButton?=null):Pair<Tree,ResolvedButton>?{
+                candidate=null;since=0L;note(reason,t,b);return null
+            }
+            fun snapshot():Pair<Tree,ResolvedButton>?{
+                hardScope()
+                val flags=onMain{a,_->(a.lifecycle.currentState==Lifecycle.State.RESUMED) to
+                    (ViewCompat.getRootWindowInsets(a.window.decorView)?.isVisible(WindowInsetsCompat.Type.ime())==false)}
+                if(!flags.first)return notReady("ACTIVITY_NOT_RESUMED")
+                if(!flags.second)return notReady("IME_INSETS_NOT_CLEAR")
+                val t=try{tree()}catch(e:ActiveRootUnavailable){return notReady("APP_ROOT_NOT_READY")}
+                if(t.windows.any{it.type==AccessibilityWindowInfo.TYPE_INPUT_METHOD && it.rect.width()>0 && it.rect.height()>0})
+                    return notReady("IME_WINDOW_NOT_CLEAR",t)
+                val labels=t.nodes.count{it.visible && it.enabled && selector(it)}
+                val titles=t.nodes.count{it.visible && it.text=="Descanso predeterminado"}
+                val fields=t.nodes.filter{it.visible && it.editable}
+                check(labels<=1 && titles<=1 && fields.size<=1){"Ambiguous focused default modal"}
+                val b=t.exactButtonControl(selector)?:return notReady("EXACT_CONTROL_NOT_READY",t)
+                if(titles!=1 || fields.singleOrNull()?.text!="10")return notReady("MODAL_INPUT_NOT_READY",t,b)
+                val own=t.windows.singleOrNull{it.id==t.windowId}?:return notReady("OWN_WINDOW_NOT_READY",t,b)
+                val n=b.action
+                val modalAncestor=t.nodes.any{it.visible && it.dismissable && n.path.size>it.path.size && n.path.take(it.path.size)==it.path && contained(n.rect,it.rect)}
+                val clear=t.windows.none{it.layer>own.layer && it.id!=own.id && it.rect.contains(n.rect.centerX(),n.rect.centerY())} &&
+                    t.nodes.none{it.visible && it.dismissable && n.path.take(it.path.size)!=it.path && it.rect.contains(n.rect.centerX(),n.rect.centerY())}
+                if(!modalAncestor || !clear || !(own.active||own.focused) || !contained(n.rect,t.rootBounds) ||
+                    n.rect.width()/density<48f || n.rect.height()/density<48f)return notReady("MODAL_GEOMETRY_NOT_READY",t,b)
+                checkTarget(t,n,true,false)
+                return t to b
+            }
+            try{
+                waitReal(5000){
+                    val initial=snapshot()?:return@waitReal false
+                    val (first,b)=initial;val key=Rect(first.rootBounds) to stableButton(first,b)
+                    val now=SystemClock.elapsedRealtime()
+                    if(candidate!=key){candidate=key;since=now;changes++}
+                    val stable=now-since
+                    var sameFresh=false
+                    if(stable>=200L){
+                        val fresh=snapshot()?:return@waitReal false
+                        val (second,c)=fresh
+                        sameFresh=key==(Rect(second.rootBounds) to stableButton(second,c))
+                        if(sameFresh){finalTree=second;finalControl=c}
+                        else{
+                            note("FINAL_IDENTITY_CHANGED",second,c)
+                            candidate=Rect(second.rootBounds) to stableButton(second,c);since=SystemClock.elapsedRealtime();changes++
+                        }
+                    }
+                    note(if(sameFresh)"READY" else "SETTLING",first,b,sameFresh)
+                    sameFresh && SystemClock.elapsedRealtime()<=deadline
+                }
+                val settledTree=checkNotNull(finalTree);val settledControl=checkNotNull(finalControl)
+                // Final actual snapshot after readiness, never reuse stale
+                // geometry if IME/window/lifecycle changed during hardScope.
+                val final=checkNotNull(snapshot())
+                val (t,b)=final
+                check((Rect(t.rootBounds) to stableButton(t,b))==(Rect(settledTree.rootBounds) to stableButton(settledTree,settledControl)) &&
+                    candidate==(Rect(t.rootBounds) to stableButton(t,b)))
+                check(SystemClock.elapsedRealtime()<=deadline)
+                check(device.click(b.action.rect.centerX(),b.action.rect.centerY()))
+                check(SystemClock.elapsedRealtime()<=deadline)
+                record("focused-default-confirmed","focusedModal" to obj("elapsedMs" to JsonPrimitive(SystemClock.elapsedRealtime()-start),
+                    "stableMs" to JsonPrimitive(SystemClock.elapsedRealtime()-since),"candidateChanges" to JsonPrimitive(changes),
+                    "rootBounds" to bounds(t.rootBounds),"labelRect" to bounds(b.label.rect),"actionRect" to bounds(b.action.rect),
+                    "onePhysicalTap" to JsonPrimitive(true),"sameFreshIdentity" to JsonPrimitive(true),"inputExactlyTen" to JsonPrimitive(true),
+                    "defaultBeforeTwelve" to JsonPrimitive(true),"sameTimelineBeforeTap" to JsonPrimitive(true),"windowVerified" to JsonPrimitive(t.windowId>=0)))
+            }catch(e:Throwable){
+                runCatching{if(last==null)note("HARD_SCOPE_OR_SECURITY_FAILURE")}
+                runCatching{record("focused-default-modal-failed","focusedModalFailure" to obj("elapsedMs" to JsonPrimitive(SystemClock.elapsedRealtime()-start),
+                    "states" to JsonArray(states.toMutableList().apply{last?.let{if(lastOrNull()!=it)add(it)}})))}
+                throw e
+            }
+        }
         fun typed(set:Int,load:Boolean,value:String,proveIme:Boolean=false,traceThirdLoad:Boolean=false){
             check(!traceThirdLoad || accessibilityNavigation && set==2 && load && !proveIme)
             val field=label("Ejercicio 1, Serie "+(set+1)+", "+if(load)"Carga kg" else "Repeticiones")
@@ -2052,7 +2179,7 @@ class NativeRealTimerJourneyTest {
         val directPins=mutableListOf<JsonElement>()
         fun direct(set:Int,duration:Long,previous:String?=null,forward:Boolean=true):RestState {
             reveal(rowControl(set),forward,expectedRow=set)
-            val traceFirst=set==0 && previous==null
+            val traceFirst=set==0 && previous==null && !focusedDefault
             val low=SystemClock.elapsedRealtime();click(rowControl(set),listTarget=true,firstRowDuration=if(traceFirst)duration else null)
             val raw=current(set,duration,previous,traceFirst);val high=SystemClock.elapsedRealtime()
             check(raw.startElapsed in low..high && raw.accumulated==0L)
@@ -2070,6 +2197,7 @@ class NativeRealTimerJourneyTest {
             return raw
         }
         var failure:Throwable?=null
+        var focusedPassed=false
         var probePassed=false
         var probeRestored=false
         var flagsRestored=false
@@ -2189,6 +2317,47 @@ class NativeRealTimerJourneyTest {
                 "sessionEntryViewport" to (if(normalProbe)JsonNull else checkNotNull(entryReceipt)))
             if(accessibilityNavigation)record("real-window-prepared","localNavigationVenue" to str("platform-accessibility-page"),
                 "localAccessibilityActionCount" to JsonPrimitive(0),"localPhysicalRevealCount" to JsonPrimitive(0))
+            if(focusedDefault){
+                record("focused-default-started","focusedLocalOnly" to JsonPrimitive(true),"notIntegratedAcceptance" to JsonPrimitive(true))
+                val first=direct(0,12)
+                SystemClock.sleep(1100)
+                val second=direct(1,12,first.generation)
+                val measuredFirst=row(0)["rest"].contentOrNull()!!
+                check(first.boot==second.boot && first.boot==app.timer.boot() && parseTime(measuredFirst)>0 &&
+                    parseTime(measuredFirst)==(first.accumulated+second.startElapsed-first.startElapsed)/1000)
+                menu("Cambiar predeterminado")
+                waitReal{runCatching{tree().nodes.any{it.visible && (it.text=="Duración, segundos" || it.desc=="Duración, segundos" ||
+                    it.hint?.contains("Duración, segundos")==true)}}.getOrDefault(false)}
+                fieldValue({it.visible && it.editable},"10",modal=true)
+                hideIme(workout=false)
+                focusedConfirm(second)
+                waitReal{app.database.setting(uid,"rest.default.duration")=="10" &&
+                    onMain{_,vm->vm.state.restDefaultDuration==10L} && runCatching{tree().action(button("Guardar predeterminado"))==null && owned()}.getOrDefault(false)}
+                check(app.timer.state()?.let{focusedTimeline(it,second)}==true &&
+                    onMain{_,vm->vm.state.rest?.let{focusedTimeline(it,second)}==true})
+                val third=direct(2,10,second.generation)
+                val measuredSecond=row(1)["rest"].contentOrNull()!!
+                check(third.boot==first.boot && parseTime(measuredSecond)>0 &&
+                    parseTime(measuredSecond)==(second.accumulated+third.startElapsed-second.startElapsed)/1000 && row(0)["rest"]==str(measuredFirst))
+                menu("Cancelar descanso")
+                waitReal{app.timer.state()==null && onMain{_,vm->vm.state.rest==null}}
+                check(owned() && confirmed()==mapOf(original to originalHash) && routineHashesForDefault(uid)==focusedRoutines &&
+                    app.database.pending(uid).isEmpty() && draft()["submitted"]==JsonPrimitive(false))
+                check(focusedKnownRows(draft(),measuredFirst,measuredSecond))
+                val state=json.parseToJsonElement(focusedStateFile.readText()).jsonObject
+                focusedStateFile.writeText(state.with("afterDraft" to str(draft().toString()),"afterDraftHash" to str(hash(draft())),
+                    "firstMeasured" to str(measuredFirst),"secondMeasured" to str(measuredSecond)).toString())
+                focusedPassed=true
+                record("focused-default-actions-verified","threePhysicalStarts" to JsonPrimitive(true),"timelineUnchangedDuringDefault" to JsonPrimitive(true),
+                    "nextOnlyTen" to JsonPrimitive(true),"exactPriorMeasured" to JsonPrimitive(true),"realCancelVerified" to JsonPrimitive(true),
+                    "noSessionSubmitted" to JsonPrimitive(true),"directStartPins" to JsonArray(directPins.toList()),
+                    "forceStopPersistencePending" to JsonPrimitive(true),
+                    "handoffMeasuredSeconds" to JsonArray(listOf(JsonPrimitive(parseTime(measuredFirst)),JsonPrimitive(parseTime(measuredSecond)))),
+                    "handoffElapsedMs" to JsonArray(listOf(JsonPrimitive(first.accumulated+second.startElapsed-first.startElapsed),
+                        JsonPrimitive(second.accumulated+third.startElapsed-second.startElapsed))),
+                    "rowButtonProofs" to JsonArray(buttonProofs.filter{it.jsonObject["kind"]?.jsonPrimitive?.content=="ROW"}))
+                return
+            }
             val one:RestState
             var anchorFailure:Throwable?=null
             try {
@@ -2414,7 +2583,9 @@ class NativeRealTimerJourneyTest {
         }finally{
             try {
                 check(app.auth.account?.uid==uid)
-                if(normalProbe){
+                if(focusedDefault){
+                    if(failure!=null || !focusedPassed)restoreFocusedDefaultFixture()
+                }else if(normalProbe){
                     restoreNormalProbe()
                     probeRestored=true
                 }else if(failure!=null)app.database.draft(uid)?.let{remaining->
@@ -2428,6 +2599,12 @@ class NativeRealTimerJourneyTest {
                 try{val info=automation.serviceInfo;info.flags=originalFlags;automation.serviceInfo=info;check(automation.serviceInfo.flags==originalFlags);flagsRestored=true}
                 catch(restore:Throwable){if(failure!=null)failure!!.addSuppressed(restore) else throw restore}
                 finally{try{offline(false);networkRestored=true}catch(network:Throwable){if(failure!=null)failure!!.addSuppressed(network) else throw network}}
+            }
+            if(focusedDefault && (!focusedPassed || failure!=null) && networkRestored){
+                try{verifyFocusedDefaultRestored()}catch(cleanup:Throwable){if(failure!=null)failure!!.addSuppressed(cleanup) else throw cleanup}
+            }
+            if(focusedDefault && focusedPassed && failure==null && flagsRestored && networkRestored){
+                record("focused-default-actions-verified","interactiveWindowFlagsRestored" to JsonPrimitive(true),"networkRestored" to JsonPrimitive(true))
             }
             if(normalProbe && probeRestored && flagsRestored && networkRestored){
                 try {
@@ -2452,4 +2629,111 @@ class NativeRealTimerJourneyTest {
             }
         }
     }
+    private fun focusedDefaultNetwork(offline:Boolean){
+        shell("cmd connectivity airplane-mode "+if(offline)"enable" else "disable")
+        shell("svc wifi "+if(offline)"disable" else "enable")
+        val manager=app.getSystemService(ConnectivityManager::class.java)
+        waitReal(30000){
+            val airplane=Settings.Global.getInt(app.contentResolver,Settings.Global.AIRPLANE_MODE_ON,0)
+            if(offline)airplane==1 && manager.activeNetwork==null else airplane==0 &&
+                manager.getNetworkCapabilities(manager.activeNetwork)?.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED)==true
+        }
+    }
+    private fun routineHashesForDefault(uid:String)=app.repository.routines(uid,false).associate{it.id to hash(encodeFields(it.fields))}
+    private fun focusedKnownRows(d:JsonObject,first:String,second:String):Boolean {
+        val rows=d.getValue("exercises").jsonArray.single().jsonObject.getValue("sets").jsonArray.map{it.jsonObject}
+        return rows.size==3 && rows[0]["rest"]==str(first) && rows[1]["rest"]==str(second) &&
+            rows.map{it["weight"]}==listOf(str("12"),str("13"),str("14")) &&
+            rows.map{it["reps"]}==listOf(str("8"),str("9"),str("10"))
+    }
+    private fun focusedStoredState():JsonObject {
+        check(checkNativeTimerQaVenue(app) && BuildConfig.LOCAL_TIMER_QA)
+        val state=json.parseToJsonElement(File(app.filesDir,"native-local-default-state.json").readText()).jsonObject
+        val fixture=json.parseToJsonElement(File(app.filesDir,"native-live-qa-fixture.json").readText()).jsonObject
+        val record=json.parseToJsonElement(File(app.filesDir,"native-live-qa-timer-prepared.json").readText()).jsonObject
+        val snapshot=state.getValue("draft").jsonPrimitive.content;val d=json.parseToJsonElement(snapshot).jsonObject
+        check(state["owner"]==fixture["uid"] && state["original"]==fixture["capture"] && state["routine"]==fixture["routine"] &&
+            state["capture"]==record["captureId"] && state["capture"]!=state["original"] && state["default"]==str("12") &&
+            state.getValue("last").jsonPrimitive.content.toLongOrNull()?.let{it in 1L..86400L}==true && d.toString()==snapshot &&
+            d["userId"]==state["owner"] && d["captureId"]==state["capture"] && d["routineId"]==state["routine"] &&
+            d["submitted"]==JsonPrimitive(false) && hash(d)==record.getValue("draftHash").jsonPrimitive.content && state["originalHash"]==record["originalHash"])
+        return state
+    }
+    private fun verifyFocusedDefaultRestored(){
+        val state=focusedStoredState();val uid=state.getValue("owner").jsonPrimitive.content
+        val scope=app.auth.scope();check(scope.uid==uid)
+        val snapshot=state.getValue("draft").jsonPrimitive.content
+        waitReal{onMain{_,vm->vm.state.account?.uid==uid && vm.state.ownerGeneration==scope.generation && vm.state.rest==null &&
+            vm.state.draft?.toString()==snapshot && vm.state.restDefaultDuration==state.getValue("default").jsonPrimitive.content.toLong()}}
+        check(app.auth.isCurrent(uid,scope.generation) && app.timer.state()==null && app.database.pending(uid).isEmpty() &&
+            app.database.draft(uid)?.toString()==snapshot && app.database.setting(uid,"rest.default.duration")==state.getValue("default").jsonPrimitive.content &&
+            app.database.setting(uid,"rest.duration")==state.getValue("last").jsonPrimitive.content &&
+            routineHashesForDefault(uid)==state.getValue("routines").jsonObject.mapValues{it.value.jsonPrimitive.content} &&
+            app.repository.sessions(uid,false).associate{it.id to hash(encodeFields(it.fields))}==mapOf(state.getValue("original").jsonPrimitive.content to state.getValue("originalHash").jsonPrimitive.content))
+        for((file,key) in listOf("native-live-qa-expected.json" to "originalFileHash","native-live-qa-timer-prepared.json" to "preparedFileHash","native-live-qa-timer-multi.json" to "layoutFileHash"))
+            check(hash(str(File(app.filesDir,file).readText()))==state.getValue(key).jsonPrimitive.content)
+    }
+    private fun restoreFocusedDefaultFixture(){
+        check(checkNativeTimerQaVenue(app) && BuildConfig.LOCAL_TIMER_QA)
+        val state=focusedStoredState()
+        val uid=state.getValue("owner").jsonPrimitive.content;val capture=state.getValue("capture").jsonPrimitive.content
+        val original=state.getValue("original").jsonPrimitive.content;val routine=state.getValue("routine").jsonPrimitive.content
+        val snapshot=state.getValue("draft").jsonPrimitive.content
+        val prepared=json.parseToJsonElement(snapshot).jsonObject
+        val scope=app.auth.scope();check(scope.uid==uid && capture!=original)
+        fun safe(){
+            val d=checkNotNull(app.database.draft(uid))
+            check(app.auth.scope()==scope && d["userId"]==str(uid) && d["captureId"]==str(capture) &&
+                d["routineId"]==str(routine) && d["submitted"]==JsonPrimitive(false) && app.database.pending(uid).isEmpty())
+            check(app.repository.sessions(uid,false).associate{it.id to hash(encodeFields(it.fields))}==mapOf(original to state.getValue("originalHash").jsonPrimitive.content))
+            check(routineHashesForDefault(uid)==state.getValue("routines").jsonObject.mapValues{it.value.jsonPrimitive.content})
+            for((file,key) in listOf("native-live-qa-expected.json" to "originalFileHash","native-live-qa-timer-prepared.json" to "preparedFileHash", "native-live-qa-timer-multi.json" to "layoutFileHash"))
+                check(hash(str(File(app.filesDir,file).readText()))==state.getValue(key).jsonPrimitive.content)
+        }
+        focusedDefaultNetwork(true)
+        // A scoped synthetic fixture reset only, never a product transition or
+        // a measurement. No pending/submitted/unknown capture can be touched.
+        synchronized(app.timer){app.auth.withScope(scope){
+            safe();app.timer.state()?.let{check(it.owner==uid && it.capture==capture);app.timer.cancel(uid)}
+            app.database.atomic{safe();app.database.saveDraft(uid,prepared)
+                app.database.setting(uid,"rest.default.duration",state.getValue("default").jsonPrimitive.content,true)
+                app.database.setting(uid,"rest.duration",state.getValue("last").jsonPrimitive.content,true)}
+        }}
+        waitReal{onMain{_,vm->vm.state.account?.uid==uid && vm.state.ownerGeneration==scope.generation && vm.state.rest==null &&
+            vm.state.draft?.toString()==snapshot && vm.state.restDefaultDuration==state.getValue("default").jsonPrimitive.content.toLong()}}
+        safe();check(app.timer.state()==null && app.database.draft(uid)?.toString()==snapshot &&
+            app.database.setting(uid,"rest.default.duration")==state.getValue("default").jsonPrimitive.content &&
+            app.database.setting(uid,"rest.duration")==state.getValue("last").jsonPrimitive.content)
+    }
+    @Test fun verifyTimerDefaultFocusedPersistence(){
+        check(checkNativeTimerQaVenue(app) && BuildConfig.LOCAL_TIMER_QA &&
+            InstrumentationRegistry.getArguments().getString("gymLocalTimerScenario")=="default-focused")
+        val state=focusedStoredState()
+        check(android.os.Process.myPid()!=state.getValue("process").jsonPrimitive.int)
+        val uid=state.getValue("owner").jsonPrimitive.content;val scope=app.auth.scope();check(scope.uid==uid)
+        val snapshot=state.getValue("afterDraft").jsonPrimitive.content
+        var passed=false;var primary:Throwable?=null
+        try {
+            waitReal{onMain{a,vm->a.lifecycle.currentState==Lifecycle.State.RESUMED && a.hasWindowFocus() &&
+                vm.state.account?.uid==uid && vm.state.ownerGeneration==scope.generation && app.auth.isCurrent(uid,scope.generation) &&
+                vm.state.restDefaultDuration==10L && vm.state.rest==null && vm.state.draft?.toString()==snapshot}}
+            check(app.database.setting(uid,"rest.default.duration")=="10" && app.timer.state()==null && app.database.pending(uid).isEmpty() &&
+                app.database.draft(uid)?.toString()==snapshot && hash(checkNotNull(app.database.draft(uid)))==state.getValue("afterDraftHash").jsonPrimitive.content)
+            check(focusedKnownRows(checkNotNull(app.database.draft(uid)),state.getValue("firstMeasured").jsonPrimitive.content,
+                state.getValue("secondMeasured").jsonPrimitive.content))
+            passed=true
+        }catch(e:Throwable){primary=e;throw e}
+        finally{
+            var cleanupFailure:Throwable?=null
+            fun clean(block:()->Unit){try{block()}catch(e:Throwable){if(cleanupFailure==null)cleanupFailure=e else cleanupFailure!!.addSuppressed(e)}}
+            clean{restoreFocusedDefaultFixture()};clean{focusedDefaultNetwork(false)};clean{verifyFocusedDefaultRestored()}
+            cleanupFailure?.let{if(primary!=null)primary!!.addSuppressed(it) else throw it}
+        }
+        check(passed)
+        File(app.filesDir,"native-local-default-persistence.json").writeText(obj("forceStopNotNormalKill" to JsonPrimitive(true),
+            "differentActualProcess" to JsonPrimitive(true),"sameActualOwner" to JsonPrimitive(true),"currentScopeMatchesVm" to JsonPrimitive(true),
+            "defaultTenPersisted" to JsonPrimitive(true),"exactDraftAndMeasurementsPersisted" to JsonPrimitive(true),
+            "fixtureRestored" to JsonPrimitive(true),"restoredAfterOnline" to JsonPrimitive(true),"rawVmTimerAbsent" to JsonPrimitive(true),"originalRoutineQueueUntouched" to JsonPrimitive(true)).toString())
+    }
+
 }

@@ -42,6 +42,38 @@ if mode=='layout':
     for key in ['originalSessionVerified','longCounterTextFit','longActiveRowTextFit','activeRowCounterWidthStable','counterWidthKeepsControlsStable','defaultEditDidNotChangeActiveRest','layoutOnlyCapturePreserved','preparatoryTimerCancelled']:
         assert a[key] is True,key
     assert (root/'native-live-qa-timer-long.png').stat().st_size>0
+elif mode=='default-focused':
+    root=Path(sys.argv[1])
+    a=json.loads((root/'native-local-default-focused.json').read_text())
+    b=json.loads((root/'native-local-default-persistence.json').read_text())
+    assert a['stage']=='focused-default-actions-verified' and a['focusedLocalOnly'] is True and a['notIntegratedAcceptance'] is True
+    assert a['screenWidthDp']==320 and a['fontScale']==1.5
+    assert all(a[k] is True for k in ['threePhysicalStarts','timelineUnchangedDuringDefault','nextOnlyTen','exactPriorMeasured',
+        'realCancelVerified','noSessionSubmitted','forceStopPersistencePending','interactiveWindowFlagsRestored','networkRestored'])
+    pins=a['directStartPins']
+    assert len(pins)==3 and [x['set'] for x in pins]==[1,2,3] and [x['duration'] for x in pins]==[12,12,10]
+    assert all(x['sameGeneration'] is True and 0<=x['afterRawVmToPinMs']<=1000 for x in pins)
+    modal=a['focusedModal']
+    assert 200<=modal['stableMs'] and 0<=modal['elapsedMs']<=5000
+    assert all(modal[k] is True for k in ['onePhysicalTap','sameFreshIdentity','inputExactlyTen','defaultBeforeTwelve','sameTimelineBeforeTap','windowVerified'])
+    assert all(b[k] is True for k in ['forceStopNotNormalKill','differentActualProcess','sameActualOwner','currentScopeMatchesVm',
+        'defaultTenPersisted','exactDraftAndMeasurementsPersisted','fixtureRestored','restoredAfterOnline','rawVmTimerAbsent','originalRoutineQueueUntouched'])
+    assert len(a['handoffElapsedMs'])==len(a['handoffMeasuredSeconds'])==2
+    assert all(ms>0 and ms//1000==seconds and seconds>0 for ms,seconds in zip(a['handoffElapsedMs'],a['handoffMeasuredSeconds']))
+    assert modal['candidateChanges']>=1
+    rows=a['rowButtonProofs']
+    assert len(rows)==3 and [x['set'] for x in rows]==[0,1,2]
+    for row in rows:
+        assert row['kind']=='ROW' and row['mode'] in ('same-node','immediate-parent')
+        assert all(row[k] is True for k in ['physicalTap','sameFreshPathsAndGeometry','viewportRequired','min48Required'])
+        action,label=row['actionBounds'],row['labelBounds']
+        assert action[0]<=label[0]<label[2]<=action[2] and action[1]<=label[1]<label[3]<=action[3]
+        assert action[2]-action[0]>=48 and action[3]-action[1]>=48
+    for key in ['rootBounds','labelRect','actionRect']:
+        rect=modal[key];assert len(rect)==4 and rect[0]<rect[2] and rect[1]<rect[3]
+    for method in ['verifyTimerDefaultFocused','verifyTimerDefaultFocusedPersistence']:
+        assert json.loads((root/(method+'-status.json')).read_text())['oneTestPassed'] is True
+    assert json.loads((root/'local-original-after.json').read_text())==json.loads((root/'local-original-read.json').read_text())
 elif mode=='normal':
     import json,pathlib,sys
     root=pathlib.Path(sys.argv[1]);exit_code=int(sys.argv[2])

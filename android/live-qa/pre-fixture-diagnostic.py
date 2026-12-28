@@ -9,7 +9,7 @@ from pathlib import Path
 PHASES = frozenset({
     "prepareLocalTimerFixture", "guardLocalTransport", "verifyLocalOfflineTransport", "prepareBaseline", "verifyCompactChrome", "verifyCompactHomeEntry",
     "verifyUpgradeAndSync", "verifyTimerMultiSet", "verifyTimerRealClock", "verifyTimerNormalProbe", "verifyTimerSessionCleanup",
-    "verifyNormalEnglishCrono", "verifyWebEditAndCleanup",
+    "verifyNormalEnglishCrono", "verifyWebEditAndCleanup", "verifyTimerDefaultFocused", "verifyTimerDefaultFocusedPersistence",
 })
 ERRORS = (
     "java.lang.AssertionError", "java.lang.VerifyError",
@@ -35,7 +35,7 @@ SYMBOLS = (
 )
 METHODS = frozenset({
     "prepareLocalTimerFixture", "guardLocalTransport", "verifyLocalOfflineTransport", "prepareBaseline", "consentAndLanguage", "consent", "verifyTimerRealClock", "verifyTimerNormalProbe", "verifyRealClock", "installedVersionCode", "getApp",
-    "getFixtureFile", "model", "language", "onCreate", "onStart", "onResume",
+    "verifyTimerDefaultFocused", "verifyTimerDefaultFocusedPersistence", "getFixtureFile", "model", "language", "onCreate", "onStart", "onResume",
     "invoke", "invokeSuspend", "<init>", "<clinit>", "run",
 })
 MARKERS = {

@@ -7,6 +7,9 @@ umask 077
 private="$RUNNER_TEMP/gym-local-timer-private"
 evidence="$GYM_LOCAL_TIMER_EVIDENCE"
 navigation_mode=${GYM_LOCAL_TIMER_NAVIGATION:-physical}
+scenario=${GYM_LOCAL_TIMER_SCENARIO:-integrated}
+[[ "$scenario" == integrated || "$scenario" == default-focused ]]
+if [ "$scenario" = default-focused ]; then [[ "$navigation_mode" == accessibility-page ]]; fi
 [[ "$navigation_mode" == physical || "$navigation_mode" == accessibility-page ]]
 mkdir -p "$private" "$evidence"
 python3 - "$evidence/local-navigation-mode.json" "$navigation_mode" <<'PYNAV'
@@ -121,8 +124,11 @@ pull_if_present() {
 phase() {
     local method="$1" test_class="$2" raw="$private/$1.raw" status=0
     local -a navigation_args=()
-    if [ "$method" = verifyTimerRealClock ] && [ "$navigation_mode" = accessibility-page ]; then
+    if { [ "$method" = verifyTimerRealClock ] || [ "$method" = verifyTimerDefaultFocused ]; } && [ "$navigation_mode" = accessibility-page ]; then
         navigation_args=(-e gymLocalNavigationMode accessibility-page)
+    fi
+    if [[ "$method" == verifyTimerDefaultFocused || "$method" == verifyTimerDefaultFocusedPersistence ]]; then
+        navigation_args+=(-e gymLocalTimerScenario default-focused)
     fi
     adb shell am instrument -w -e gymLocalTimerQa demo-gym-sync-local-only "${navigation_args[@]}" -e class "es.codeoverdose.gym.$test_class#$method" "$instrumentation" > "$raw" 2>&1 || status=$?
     # Never copy raw instrument text or the credential file into evidence,
@@ -141,6 +147,10 @@ PY
         verifyLocalOfflineTransport) pull_if_present local-timer-offline-model.json "$evidence/local-timer-offline-model.json" ;;
         verifyTimerMultiSet|verifyTimerRealClock|verifyTimerSessionCleanup)
             for name in native-live-qa-timer-multi.json native-live-qa-timer-long.png native-live-qa-timer-running.png native-live-qa-timer-paused.png native-live-qa-timer-expired.png native-live-qa-timer-resumed.png native-live-qa-timer-cleanup.json native-live-qa-timer-layout-failure.json native-live-qa-timer-layout-failure.png native-live-qa-timer-real-failure.png; do
+                pull_if_present "$name" "$evidence/$name"
+            done ;;
+        verifyTimerDefaultFocused|verifyTimerDefaultFocusedPersistence)
+            for name in native-local-default-focused.json native-local-default-persistence.json; do
                 pull_if_present "$name" "$evidence/$name"
             done ;;
         verifyTimerNormalProbe)
@@ -186,6 +196,20 @@ adb shell wm size 320x640
 adb shell settings put system font_scale 1.5
 phase verifyTimerMultiSet NativeLiveJourneyTest
 python3 android/live-qa/validate-local-timer-evidence.py layout "$evidence"
+if [ "$scenario" = default-focused ]; then
+    # Explicit separate focused diagnostic only. Integrated acceptance below
+    # remains unchanged; focused success cannot certify that gate.
+    adb shell am force-stop "$pkg"
+    adb shell "if pidof $pkg >/dev/null; then exit 42; else code=\$?; test \"\$code\" -eq 1; fi"
+    phase verifyTimerDefaultFocused NativeRealTimerJourneyTest
+    adb shell am force-stop "$pkg"
+    adb shell "if pidof $pkg >/dev/null; then exit 42; else code=\$?; test \"\$code\" -eq 1; fi"
+    phase verifyTimerDefaultFocusedPersistence NativeRealTimerJourneyTest
+    NODE_USE_ENV_PROXY=0 NO_PROXY=127.0.0.1 node android/live-qa/timer-local-peer.mjs "$private/account.json" read "$original_id" > "$evidence/local-original-after.json"
+    python3 android/live-qa/validate-local-timer-evidence.py default-focused "$evidence"
+    printf '%s\n' 'Focused local default and force-stop persistence only; NOT integrated, live, upgrade or physical acceptance.'
+    exit 0
+fi
 restore_display
 adb shell am force-stop "$pkg"
 adb shell "if pidof $pkg >/dev/null; then exit 42; else code=\$?; test \"\$code\" -eq 1; fi"

@@ -211,3 +211,20 @@ mínimo medido (o ningún movimiento si ya cabe), además de la misma
 geometría sin arrastre posterior a la pulsación. El test puro distingue
 medición ausente/obsoleta, positiva exacta, invalidación y nuevo callback
 del mismo tamaño; no sustituye el recorrido real.
+
+### Additive focused local default diagnostic (2026-12-28)
+
+The separate additive `android-focused-default-qa.yml` is scoped to the same-repository draft PR135,
+exact approved branch and base. It checks actual merge parents and exact reviewed-head tree provenance.
+Its own job/artifact name cannot satisfy the integrated timer gate. The existing PR local workflow
+remains unchanged. Each future PR135 head update triggers both diagnostics until a separately reviewed
+lifecycle change removes the focused workflow; it does not replace or cancel integrated acceptance. `GYM_LOCAL_TIMER_SCENARIO=default-focused` prepares a distinct
+unsent synthetic capture, then real Activity/UIAutomator physical taps/input start 12/12/10 rests with
+exact monotonic measured handoffs. Only this focused default-confirm control waits for an exact own
+modal label/action/window and fresh matching snapshots stable at least 200ms, within the original
+five-second deadline including the one physical tap. Default must still be12 before confirmation;
+setting10 must preserve the active timeline and apply next only. Natural due delivery is not frozen.
+A force-stopped new process reads exact default/draft before guarded synthetic snapshot restoration.
+This is NOT a normal-kill, integrated compact, live-service, upgrade or physical-device result. Original
+integrated methods, runner default, validators, automatic workflow and release gates remain mandatory.
+One focused run is evidence only for this named scenario; failure stops, with no blind retries.

@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "id": "2026-12-28-focused-local-default-qa",
+  "date": "2026-12-28",
+  "impact": "update",
+  "summary": "Diagnóstico local focalizado aditivo de predeterminado next-only y persistencia tras force-stop sin alterar gates integrales.",
+  "documents": ["TESTING-PLAN.md"],
+  "evidence": ["android/app/src/androidTest/java/es/codeoverdose/gym/NativeRealTimerJourneyTest.kt", "android/live-qa/run-timer-local-qa.sh", "android/live-qa/validate-local-timer-evidence.py", ".github/workflows/android-focused-default-qa.yml"]
+}
