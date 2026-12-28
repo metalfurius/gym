@@ -228,3 +228,18 @@ A force-stopped new process reads exact default/draft before guarded synthetic s
 This is NOT a normal-kill, integrated compact, live-service, upgrade or physical-device result. Original
 integrated methods, runner default, validators, automatic workflow and release gates remain mandatory.
 One focused run is evidence only for this named scenario; failure stops, with no blind retries.
+
+The local accessibility-navigation **default-save only** diagnostic binds the actual Compose modal's
+accessibility window to its unique own-process, attached, shown, focused non-Activity global root.
+Its own nonnull root IME insets and the actual IME window must agree within the original five-second
+keyboard phase. Already-clear means zero Back keys; otherwise exactly one successful genuine
+`KEYCODE_BACK` injection, with no retry/fallback. Before and after, exact title/input, owner/capture/auth
+generation and persisted/VM timer timeline remain guarded. Missing dialog mapping/insets is unknown,
+not clear. Focused confirm uses this dialog root rather than Activity insets; its original stable-control
+predicate/deadline/tap stays intact. The original integrated physical Confirm path is unchanged.
+Passive post-confirm observations independently distinguish modal absence from owned/focused state,
+DB/VM default10, busy/error presence, lifecycle, exact app roots and timer continuity. Bounded changed
+samples always retain the last sample, with null for unavailable readings and no raw account/tree/error
+content. They do not replace the original success predicates or extend their deadlines. Override45,
+original live/normal paths, workflows, validators and release/physical-device gates remain unchanged.
+No new successful run, product-fault cause, signed APK or release is established by these diagnostics.

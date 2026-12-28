@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "id": "2026-12-28-default-modal-ime-diagnostic",
+  "date": "2026-12-28",
+  "impact": "update",
+  "summary": "Diagnóstico local de teclado del modal predeterminado con su propia ventana/insets y recibos pasivos postconfirmación sin relajar gates ni plazos.",
+  "documents": ["TESTING-PLAN.md"],
+  "evidence": ["android/app/src/androidTest/java/es/codeoverdose/gym/NativeRealTimerJourneyTest.kt"]
+}

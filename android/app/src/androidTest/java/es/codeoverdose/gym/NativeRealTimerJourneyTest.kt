@@ -9,6 +9,7 @@ import android.os.SystemClock
 import android.provider.Settings
 import android.view.KeyEvent
 import android.view.MotionEvent
+import android.view.inspector.WindowInspector
 import android.view.Window as AndroidWindow
 import android.view.accessibility.AccessibilityNodeInfo
 import android.view.accessibility.AccessibilityWindowInfo
@@ -566,6 +567,26 @@ class NativeRealTimerJourneyTest {
         else w.root?.let{root->try{root.isVisibleToUser}finally{root.recycle()}}==true
     }finally{w.recycle()}}.any{it}
     private fun imeInsets():Boolean=onMain{a,_->ViewCompat.getRootWindowInsets(a.window.decorView)?.isVisible(WindowInsetsCompat.Type.ime())==true}
+    private data class DefaultModalImeRoot(val view:android.view.View?,val token:android.os.IBinder?,val count:Int,val own:Boolean,
+        val nonActivity:Boolean,val attached:Boolean,val shown:Boolean,val focused:Boolean,val ime:Boolean?) {
+        val ready get()=count==1 && view!=null && token!=null && own && nonActivity && attached && shown && focused && ime!=null
+    }
+    // Public process-local roots only. Match the *actual dialog* accessibility
+    // window; Activity decor insets cannot establish a Compose dialog's IME.
+    // Missing roots/insets stay unknown and fail closed, never "already clear".
+    private fun defaultModalImeRoot(windowId:Int):DefaultModalImeRoot=onMain{a,_->
+        val roots=if(android.os.Build.VERSION.SDK_INT>=29)WindowInspector.getGlobalWindowViews().filter{view->
+            if(view.context.packageName!=app.packageName)false else {
+                val node=view.createAccessibilityNodeInfo()
+                try{node?.windowId==windowId}finally{node?.recycle()}
+            }
+        }else emptyList()
+        val root=roots.singleOrNull()
+        DefaultModalImeRoot(root,root?.windowToken,roots.size,root?.context?.packageName==app.packageName,
+            root!=null && root!==a.window.decorView && root.rootView===root,
+            root?.isAttachedToWindow==true,root?.isShown==true,root?.hasWindowFocus()==true,
+            root?.let{ViewCompat.getRootWindowInsets(it)?.isVisible(WindowInsetsCompat.Type.ime())})
+    }
     private fun setFocusedText(target:Node,value:String,windowId:Int,workout:FocusedWorkoutField?=null,finalOwned:(()->Boolean)?=null){
         val root=appRoot(true,windowId);val chain=mutableListOf(root)
         try {
@@ -1937,19 +1958,6 @@ class NativeRealTimerJourneyTest {
             }
         }
         fun menu(value:String){click(button("Opciones de descanso"));click(button(value),modal=true)}
-        fun restDialog(seconds:Long,confirm:String){
-            val field:(Node)->Boolean={n->n.text=="Duración, segundos" || n.desc=="Duración, segundos" ||
-                n.text?.contains("Duración, segundos")==true || n.desc?.contains("Duración, segundos")==true ||
-                n.hint?.contains("Duración, segundos")==true}
-            // TextField's editable semantic text becomes the typed number.
-            // Once focused, the sole editable input in the active app dialog
-            // remains identifiable without its placeholder/label text.
-            waitReal{runCatching{tree().nodes.any{it.visible && field(it)}}.getOrDefault(false)}
-            val modalInput:(Node)->Boolean={n->n.editable && n.visible}
-            fieldValue(modalInput,seconds.toString(),modal=true)
-            hideIme(workout=false);click(button(confirm),modal=true)
-            waitReal{runCatching{tree().action(button(confirm))==null && owned()}.getOrDefault(false)}
-        }
         fun focusedTimeline(raw:RestState,expected:RestState):Boolean =
             raw.owner==expected.owner && raw.capture==expected.capture && raw.exercise==expected.exercise && raw.set==expected.set &&
                 raw.generation==expected.generation && raw.startElapsed==expected.startElapsed && raw.startEpoch==expected.startEpoch &&
@@ -1959,7 +1967,204 @@ class NativeRealTimerJourneyTest {
                         SystemClock.elapsedRealtime()>=expected.startElapsed+expected.duration*1000-expected.accumulated &&
                         app.getSystemService(NotificationManager::class.java).activeNotifications.any{it.id==42 &&
                             it.postTime>=expected.startEpoch+expected.duration*1000-expected.accumulated}))
-        fun focusedConfirm(expected:RestState){
+        fun hideDefaultModalIme(windowId:Int,expected:RestState):DefaultModalImeRoot{
+            check(accessibilityNavigation && BuildConfig.LOCAL_TIMER_QA && expected.owner==uid && expected.capture==capture)
+            val started=SystemClock.elapsedRealtime();val deadline=started+5000L
+            val selector=button("Guardar predeterminado")
+            var stage="readiness";var beforeWindow:Boolean?=null;var beforeInsets:Boolean?=null
+            var keyAttempted=false;var keyInjected:Boolean?=null;var verified=false
+            var lastImeWindow:Boolean?=null
+            var postImeWindow:Boolean?=null;var postImeInsets:Boolean?=null
+            var postSameRoot:Boolean?=null;var postSameToken:Boolean?=null
+            var boundRoot:DefaultModalImeRoot?=null;var lastRoot:DefaultModalImeRoot?=null
+            fun remaining()=deadline-SystemClock.elapsedRealtime()
+            fun hardScope(){
+                check(owned(focus=false) && app.database.setting(uid,"rest.default.duration")=="12" &&
+                    app.database.draft(uid)?.let{it["userId"]==str(uid) && it["routineId"]==str(routine) && it["submitted"]==JsonPrimitive(false)}==true &&
+                    app.timer.state()?.let{focusedTimeline(it,expected)}==true)
+                check(onMain{_,vm->vm.state.restDefaultDuration==12L &&
+                    vm.state.draft?.let{it["userId"]==str(uid) && it["routineId"]==str(routine) && it["submitted"]==JsonPrimitive(false)}==true &&
+                    vm.state.rest?.let{focusedTimeline(it,expected)}==true})
+            }
+            fun snapshot():Pair<Boolean,DefaultModalImeRoot>? {
+                hardScope()
+                val t=runCatching{tree(true,windowId)}.getOrNull()?:return null
+                val fields=t.nodes.filter{it.visible && it.editable}
+                val titles=t.nodes.count{it.visible && it.text=="Descanso predeterminado"}
+                check(titles<=1 && fields.size<=1){"Ambiguous owned default modal"}
+                if(titles!=1 || fields.singleOrNull()?.text!="10" || t.exactButtonControl(selector)==null)return null
+                val own=t.windows.singleOrNull{it.id==windowId}?:return null
+                if(own.type!=AccessibilityWindowInfo.TYPE_APPLICATION || !(own.active||own.focused))return null
+                val root=defaultModalImeRoot(windowId);lastRoot=root
+                if(!root.ready || boundRoot?.let{it.view!==root.view || it.token!==root.token}==true)return null
+                val shown=imeVisible();lastImeWindow=shown
+                hardScope()
+                return shown to root
+            }
+            fun proof()=obj("stage" to str(stage),"elapsedMs" to JsonPrimitive(SystemClock.elapsedRealtime()-started),
+                "beforeImeWindow" to (beforeWindow?.let{JsonPrimitive(it)}?:JsonNull),
+                "beforeDialogImeInsets" to (beforeInsets?.let{JsonPrimitive(it)}?:JsonNull),
+                "lastImeWindow" to (lastImeWindow?.let{JsonPrimitive(it)}?:JsonNull),
+                "lastDialogImeInsets" to (lastRoot?.ime?.let{JsonPrimitive(it)}?:JsonNull),
+                "postImeWindow" to (postImeWindow?.let{JsonPrimitive(it)}?:JsonNull),
+                "postDialogImeInsets" to (postImeInsets?.let{JsonPrimitive(it)}?:JsonNull),
+                "postSameBoundRoot" to (postSameRoot?.let{JsonPrimitive(it)}?:JsonNull),
+                "postSameBoundToken" to (postSameToken?.let{JsonPrimitive(it)}?:JsonNull),
+                "dialogRootCount" to (lastRoot?.let{JsonPrimitive(it.count)}?:JsonNull),
+                "dialogRootNonActivity" to (lastRoot?.let{JsonPrimitive(it.nonActivity)}?:JsonNull),
+                "dialogRootAttached" to (lastRoot?.let{JsonPrimitive(it.attached)}?:JsonNull),
+                "dialogRootShown" to (lastRoot?.let{JsonPrimitive(it.shown)}?:JsonNull),
+                "dialogRootFocused" to (lastRoot?.let{JsonPrimitive(it.focused)}?:JsonNull),
+                "dialogInsetsAvailable" to (lastRoot?.let{JsonPrimitive(it.ime!=null)}?:JsonNull),
+                "mode" to str(if(keyAttempted)"one-back-key" else if(verified)"already-clear" else "unverified"),
+                "keyAttempted" to JsonPrimitive(keyAttempted),"keyInjected" to (keyInjected?.let{JsonPrimitive(it)}?:JsonNull),
+                "sameDialogAndExactInput" to JsonPrimitive(verified),"bothImeAbsent" to JsonPrimitive(verified),
+                "sameOwnedTimeline" to JsonPrimitive(verified))
+            try {
+                while(true){
+                    check(remaining()>0L){"Default modal IME readiness exceeded original budget"}
+                    val first=snapshot()
+                    if(first!=null && first.first==first.second.ime){
+                        val fresh=snapshot()
+                        if(fresh!=null && fresh.first==first.first && fresh.second.ime==first.second.ime && fresh.second.view===first.second.view && fresh.second.token===first.second.token){
+                            hardScope()
+                            // Reobserve both actual IME signals after the last
+                            // scope reads, immediately before the only key.
+                            val armedRoot=defaultModalImeRoot(windowId);val armedShown=imeVisible()
+                            lastRoot=armedRoot;lastImeWindow=armedShown
+                            if(armedRoot.ready && armedRoot.view===fresh.second.view && armedRoot.token===fresh.second.token &&
+                                armedRoot.ime==fresh.second.ime && armedShown==fresh.first){
+                                check(remaining()>0L)
+                                beforeWindow=armedShown;beforeInsets=armedRoot.ime;boundRoot=armedRoot
+                                if(armedShown){
+                                    stage="one-back-key";keyAttempted=true
+                                    keyInjected=device.pressKeyCode(KeyEvent.KEYCODE_BACK)
+                                    check(keyInjected==true){"Actual default modal Back key injection failed"}
+                                }
+                                break
+                            }
+                        }
+                    }
+                    val left=remaining();check(left>0L);SystemClock.sleep(minOf(50L,left))
+                }
+                stage="post-ime-verification"
+                val left=remaining();check(left>0L)
+                waitReal(left){
+                    postImeWindow=runCatching{imeVisible()}.getOrNull()
+                    val postRoot=runCatching{defaultModalImeRoot(windowId)}.getOrNull()
+                    postImeInsets=postRoot?.ime
+                    postSameRoot=postRoot?.let{it.view!=null && it.view===boundRoot?.view}
+                    postSameToken=postRoot?.let{it.token!=null && it.token===boundRoot?.token}
+                    val actual=snapshot()
+                    if(actual!=null){
+                        postImeWindow=actual.first;postImeInsets=actual.second.ime
+                        postSameRoot=actual.second.view===boundRoot?.view;postSameToken=actual.second.token===boundRoot?.token
+                    }
+                    actual!=null && !actual.first && actual.second.ime==false && actual.second.view===boundRoot?.view && actual.second.token===boundRoot?.token
+                }
+                check(remaining()>=0L);verified=true;stage="verified"
+                record("default-modal-ime-verified","defaultModalIme" to proof())
+                return checkNotNull(lastRoot)
+            }catch(e:Throwable){
+                runCatching{record("default-modal-ime-failed","defaultModalIme" to proof())};throw e
+            }
+        }
+        fun waitDefaultPostConfirm(windowId:Int,expected:RestState,requireDefaults:Boolean){
+            check(accessibilityNavigation && BuildConfig.LOCAL_TIMER_QA)
+            val started=SystemClock.elapsedRealtime()
+            val samples=mutableListOf<JsonObject>();var previous:JsonObject?=null;var last:JsonObject?=null;var passed=false
+            fun nullable(value:Boolean?)=value?.let{JsonPrimitive(it)}?:JsonNull
+            fun safe(block:()->Boolean)=nullable(runCatching(block).getOrNull())
+            fun sample(){
+                // Independent observations only; neither these clauses nor
+                // their availability replace the original success predicate.
+                val activeFlags=runCatching{
+                    val active=automation.rootInActiveWindow
+                    try{(active!=null) to (active?.packageName?.toString()==app.packageName)}finally{active?.recycle()}
+                }.getOrNull()
+                val t=runCatching{tree()}.getOrNull()
+                val windowFlags=runCatching{
+                    var modalPresent=false;var ownRoots=0
+                    for(w in automation.windows)try{
+                        if(w.id==windowId)modalPresent=true
+                        if(w.type==AccessibilityWindowInfo.TYPE_APPLICATION){val r=w.root;try{if(r?.packageName?.toString()==app.packageName)ownRoots++}finally{r?.recycle()}}
+                    }finally{w.recycle()}
+                    modalPresent to ownRoots
+                }.getOrNull()
+                val modalTree=if(windowFlags?.first==true)runCatching{tree(true,windowId)}.getOrNull()else null
+                fun modalFlag(block:(Tree)->Boolean):JsonElement=when(windowFlags?.first){
+                    false->JsonPrimitive(false)
+                    true->nullable(modalTree?.let{runCatching{block(it)}.getOrNull()})
+                    null->JsonNull
+                }
+                val vm=runCatching{onMain{a,v->obj(
+                    "lifecycleResumed" to JsonPrimitive(a.lifecycle.currentState==Lifecycle.State.RESUMED),
+                    "activityFocused" to JsonPrimitive(a.hasWindowFocus()),"screenSession" to JsonPrimitive(v.editors.screen.value=="session"),
+                    "vmBusy" to JsonPrimitive(v.state.busy),"vmMessagePresent" to JsonPrimitive(v.state.message!=null),
+                    "vmOwnerMatches" to JsonPrimitive(v.state.account?.uid==uid),
+                    "vmOwnerGenerationMatches" to JsonPrimitive(accessibilityScope?.let{v.state.ownerGeneration==it.generation}==true),
+                    "vmCaptureMatches" to JsonPrimitive(v.state.draft?.get("captureId")==str(capture)),
+                    "vmDefaultTen" to JsonPrimitive(v.state.restDefaultDuration==10L),
+                    "vmTimelineContinuous" to JsonPrimitive(v.state.rest?.let{focusedTimeline(it,expected)}==true))}}.getOrNull()
+                val shape=obj("modalWindowPresent" to nullable(windowFlags?.first),"activeRootPresent" to nullable(activeFlags?.first),
+                    "activeRootIsApp" to nullable(activeFlags?.second),"appRootCount" to (windowFlags?.second?.let{JsonPrimitive(it)}?:JsonNull),
+                    "activeTreeAvailable" to JsonPrimitive(t!=null),
+                    "activeActionAbsent" to safe{checkNotNull(t).action(button("Guardar predeterminado"))==null},
+                    "boundModalTreeAvailable" to JsonPrimitive(modalTree!=null),
+                    "modalConfirmPresent" to modalFlag{it.action(button("Guardar predeterminado"))!=null},
+                    "modalTitlePresent" to modalFlag{it.nodes.any{n->n.visible && n.text=="Descanso predeterminado"}},
+                    "modalExactTenPresent" to modalFlag{it.nodes.filter{n->n.visible && n.editable}.singleOrNull()?.text=="10"},
+                    "modalValidationErrorPresent" to modalFlag{it.nodes.any{n->n.visible && n.text=="Elige entre 1 y 86400 segundos"}},
+                    "owned" to safe{owned()},"dbDefaultTen" to safe{app.database.setting(uid,"rest.default.duration")=="10"},
+                    "authOwnerMatches" to safe{app.auth.account?.uid==uid},
+                    "authGenerationMatches" to safe{checkNotNull(accessibilityScope).let{app.auth.isCurrent(it.uid,it.generation)}},
+                    "dbOwnerMatches" to safe{app.database.draft(uid)?.get("userId")==str(uid)},
+                    "dbCaptureMatches" to safe{app.database.draft(uid)?.get("captureId")==str(capture)},
+                    "dbTimelineContinuous" to safe{app.timer.state()?.let{focusedTimeline(it,expected)}==true},
+                    "vm" to (vm?:JsonNull))
+                val timed=shape.with("elapsedMs" to JsonPrimitive(SystemClock.elapsedRealtime()-started))
+                if(previous!=shape && samples.size<7)samples+=timed
+                previous=shape;last=timed
+            }
+            try {
+                waitReal{
+                    sample()
+                    // Exact old predicates, including original owned() focus.
+                    if(requireDefaults)app.database.setting(uid,"rest.default.duration")=="10" &&
+                        onMain{_,vm->vm.state.restDefaultDuration==10L} && runCatching{tree().action(button("Guardar predeterminado"))==null && owned()}.getOrDefault(false)
+                    else runCatching{tree().action(button("Guardar predeterminado"))==null && owned()}.getOrDefault(false)
+                }
+                passed=true
+            }finally{
+                last?.let{if(samples.lastOrNull()!=it)samples+=it}
+                record(if(passed)"default-post-confirm-verified" else "default-post-confirm-failed","defaultPostConfirm" to obj(
+                    "originalPredicatePassed" to JsonPrimitive(passed),"focusedRequiresDefaults" to JsonPrimitive(requireDefaults),
+                    "elapsedMs" to JsonPrimitive(SystemClock.elapsedRealtime()-started),"samples" to JsonArray(samples)))
+            }
+        }
+        fun restDialog(seconds:Long,confirm:String){
+            val field:(Node)->Boolean={n->n.text=="Duración, segundos" || n.desc=="Duración, segundos" ||
+                n.text?.contains("Duración, segundos")==true || n.desc?.contains("Duración, segundos")==true ||
+                n.hint?.contains("Duración, segundos")==true}
+            // TextField's editable semantic text becomes the typed number.
+            // Once focused, the sole editable input in the active app dialog
+            // remains identifiable without its placeholder/label text.
+            waitReal{runCatching{tree().nodes.any{it.visible && field(it)}}.getOrDefault(false)}
+            val localDefault=accessibilityNavigation && BuildConfig.LOCAL_TIMER_QA && confirm=="Guardar predeterminado"
+            val modalWindow=if(localDefault)tree().windowId else -1
+            val expected=if(localDefault)checkNotNull(app.timer.state()) else null
+            val modalInput:(Node)->Boolean={n->n.editable && n.visible}
+            fieldValue(modalInput,seconds.toString(),modal=true)
+            if(localDefault){
+                check(seconds==10L)
+                hideDefaultModalIme(modalWindow,checkNotNull(expected));click(button(confirm),modal=true)
+                waitDefaultPostConfirm(modalWindow,expected,requireDefaults=false)
+            }else{
+                hideIme(workout=false);click(button(confirm),modal=true)
+                waitReal{runCatching{tree().action(button(confirm))==null && owned()}.getOrDefault(false)}
+            }
+        }
+        fun focusedConfirm(expected:RestState,modalWindow:Int,keyboardRoot:DefaultModalImeRoot){
             check(focusedDefault && accessibilityNavigation)
             val selector=button("Guardar predeterminado")
             val start=SystemClock.elapsedRealtime();val deadline=start+5000L
@@ -1990,11 +2195,10 @@ class NativeRealTimerJourneyTest {
             }
             fun snapshot():Pair<Tree,ResolvedButton>?{
                 hardScope()
-                val flags=onMain{a,_->(a.lifecycle.currentState==Lifecycle.State.RESUMED) to
-                    (ViewCompat.getRootWindowInsets(a.window.decorView)?.isVisible(WindowInsetsCompat.Type.ime())==false)}
-                if(!flags.first)return notReady("ACTIVITY_NOT_RESUMED")
-                if(!flags.second)return notReady("IME_INSETS_NOT_CLEAR")
-                val t=try{tree()}catch(e:ActiveRootUnavailable){return notReady("APP_ROOT_NOT_READY")}
+                if(!onMain{a,_->a.lifecycle.currentState==Lifecycle.State.RESUMED})return notReady("ACTIVITY_NOT_RESUMED")
+                val dialog=defaultModalImeRoot(modalWindow)
+                if(!dialog.ready || dialog.ime!=false || dialog.view!==keyboardRoot.view || dialog.token!==keyboardRoot.token)return notReady("DIALOG_IME_INSETS_NOT_CLEAR")
+                val t=try{tree(expectedWindow=modalWindow)}catch(e:ActiveRootUnavailable){return notReady("APP_ROOT_NOT_READY")}
                 if(t.windows.any{it.type==AccessibilityWindowInfo.TYPE_INPUT_METHOD && it.rect.width()>0 && it.rect.height()>0})
                     return notReady("IME_WINDOW_NOT_CLEAR",t)
                 val labels=t.nodes.count{it.visible && it.enabled && selector(it)}
@@ -2328,11 +2532,11 @@ class NativeRealTimerJourneyTest {
                 menu("Cambiar predeterminado")
                 waitReal{runCatching{tree().nodes.any{it.visible && (it.text=="Duración, segundos" || it.desc=="Duración, segundos" ||
                     it.hint?.contains("Duración, segundos")==true)}}.getOrDefault(false)}
+                val defaultModalWindow=tree().windowId
                 fieldValue({it.visible && it.editable},"10",modal=true)
-                hideIme(workout=false)
-                focusedConfirm(second)
-                waitReal{app.database.setting(uid,"rest.default.duration")=="10" &&
-                    onMain{_,vm->vm.state.restDefaultDuration==10L} && runCatching{tree().action(button("Guardar predeterminado"))==null && owned()}.getOrDefault(false)}
+                val defaultKeyboardRoot=hideDefaultModalIme(defaultModalWindow,second)
+                focusedConfirm(second,defaultModalWindow,defaultKeyboardRoot)
+                waitDefaultPostConfirm(defaultModalWindow,second,requireDefaults=true)
                 check(app.timer.state()?.let{focusedTimeline(it,second)}==true &&
                     onMain{_,vm->vm.state.rest?.let{focusedTimeline(it,second)}==true})
                 val third=direct(2,10,second.generation)
