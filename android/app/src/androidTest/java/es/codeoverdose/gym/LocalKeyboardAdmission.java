@@ -7,6 +7,48 @@ final class LocalKeyboardAdmission {
         if(window==null || insets==null || !window.equals(insets))return UNKNOWN;
         return window ? BACK : CLEAR;
     }
+    static boolean ordinaryTypedPreScope(boolean rawOwner,boolean rawDraft,boolean queue,boolean rawDefault,boolean rawTimeline,
+        boolean vmOwnedNativeSession,boolean vmOwner,boolean vmDraft,boolean vmDefault,boolean vmTimeline) {
+        return rawOwner && rawDraft && queue && rawDefault && rawTimeline && vmOwnedNativeSession && vmOwner &&
+            vmDraft && vmDefault && vmTimeline;
+    }
+    static boolean ordinaryTypedPreSource(boolean sameRoot,boolean sameField,boolean exactCurrentRoleLabel,
+        boolean exactActualFocus,boolean sameNative,boolean strictGeometry) {
+        return sameRoot && sameField && exactCurrentRoleLabel && exactActualFocus && sameNative && strictGeometry;
+    }
+    // Ordinary local typed workout input: a false/false IME snapshot
+    // while the just-acted editable is still input-focused may precede
+    // a queued keyboard show. It is never permission for a no-key exit.
+    static int typedImeDecision(Boolean window,Boolean insets,int count,boolean idPresent,
+        boolean exactCurrent,boolean actualSameFocus,boolean actualNoFocus,boolean backAlreadyAttempted) {
+        if(!exactCurrent || actualSameFocus==actualNoFocus)return UNKNOWN;
+        int decision=imeDecision(window,insets);
+        if(decision==BACK && count==1 && idPresent && actualSameFocus && !backAlreadyAttempted)return BACK;
+        if(decision==CLEAR && count==0 && !idPresent && (actualNoFocus || backAlreadyAttempted && actualSameFocus))return CLEAR;
+        return UNKNOWN;
+    }
+    // Read-only stability, charged against the SAME existing five-second
+    // dismissal clock. Geometry/identity/IME/focus mismatch resets it.
+    static final class TypedClearStability {
+        final long deadline;
+        private long previous,since=-1;
+        private Object candidate;
+        private int observations;
+        TypedClearStability(long started) {
+            if(started<0 || started>Long.MAX_VALUE-5000)throw new IllegalStateException("Invalid typed IME clock");
+            previous=started;deadline=started+5000;
+        }
+        boolean observe(long now,Object key,boolean exactClear) {
+            if(now<previous || now>=deadline)throw new IllegalStateException("Typed IME deadline exceeded");
+            previous=now;
+            if(!exactClear || key==null){candidate=null;since=-1;observations=0;return false;}
+            if(!key.equals(candidate)){candidate=key;since=now;observations=1;return false;}
+            observations++;
+            return observations>=2 && now-since>=500;
+        }
+        long stableMs(){return since<0 ? 0 : previous-since;}
+        int observations(){return observations;}
+    }
     static boolean defaultContent(int titles,int fields,int confirms,int cancels,String value) {
         return titles==1 && fields==1 && confirms==1 && cancels==1 && "12".equals(value);
     }

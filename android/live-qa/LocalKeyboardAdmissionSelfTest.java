@@ -10,6 +10,56 @@ final class LocalKeyboardAdmissionSelfTest {
             int expected=w==null||i==null||!w.equals(i)?-1:w?1:0;
             ok(LocalKeyboardAdmission.imeDecision(w,i)==expected);
         }
+        // Before the original SET_TEXT, not merely after the edit, both
+        // raw and VM must identify the exact same untouched origin and
+        // actual native/focused source. Every clause is necessary.
+        boolean[] preScope=new boolean[10];Arrays.fill(preScope,true);ok(typedPreScope(preScope));
+        for(int i=0;i<preScope.length;i++){preScope[i]=false;ok(!typedPreScope(preScope));preScope[i]=true;}
+        boolean[] preSource=new boolean[6];Arrays.fill(preSource,true);ok(typedPreSource(preSource));
+        for(int i=0;i<preSource.length;i++){preSource[i]=false;ok(!typedPreSource(preSource));preSource[i]=true;}
+        // The actual just-tapped editable may request IME asynchronously.
+        // Focused false/false cannot be already-clear; actual same focus +
+        // exactly one bound real IME may arm exactly the existing Back.
+        ok(LocalKeyboardAdmission.typedImeDecision(false,false,0,false,true,true,false,false)==-1);
+        ok(LocalKeyboardAdmission.typedImeDecision(true,true,1,true,true,true,false,false)==1);
+        ok(LocalKeyboardAdmission.typedImeDecision(true,true,1,true,true,true,false,true)==-1);
+        ok(LocalKeyboardAdmission.typedImeDecision(false,false,0,false,true,false,true,false)==0);
+        ok(LocalKeyboardAdmission.typedImeDecision(false,false,0,false,true,true,false,true)==0);
+        ok(LocalKeyboardAdmission.typedImeDecision(false,false,0,false,true,false,true,true)==0);
+        for(Boolean w:values)for(Boolean i:values)if(w==null || i==null || !w.equals(i)){
+            ok(LocalKeyboardAdmission.typedImeDecision(w,i,0,false,true,false,true,false)==-1);
+            ok(LocalKeyboardAdmission.typedImeDecision(w,i,1,true,true,true,false,false)==-1);
+        }
+        for(int count:new int[]{-1,0,2})ok(LocalKeyboardAdmission.typedImeDecision(true,true,count,true,true,true,false,false)==-1);
+        for(int count:new int[]{-1,1,2})ok(LocalKeyboardAdmission.typedImeDecision(false,false,count,false,true,false,true,false)==-1);
+        ok(LocalKeyboardAdmission.typedImeDecision(true,true,1,false,true,true,false,false)==-1);
+        ok(LocalKeyboardAdmission.typedImeDecision(false,false,0,true,true,false,true,false)==-1);
+        ok(LocalKeyboardAdmission.typedImeDecision(true,true,1,true,false,true,false,false)==-1);
+        ok(LocalKeyboardAdmission.typedImeDecision(false,false,0,false,false,false,true,false)==-1);
+        ok(LocalKeyboardAdmission.typedImeDecision(true,true,1,true,true,false,true,false)==-1);
+        ok(LocalKeyboardAdmission.typedImeDecision(false,false,0,false,true,true,true,false)==-1);
+        ok(LocalKeyboardAdmission.typedImeDecision(false,false,0,false,true,false,false,false)==-1);
+        ok(LocalKeyboardAdmission.typedImeDecision(false,false,0,false,true,false,false,true)==-1);
+        Object clearKey=new Object(),changedKey=new Object();
+        LocalKeyboardAdmission.TypedClearStability quiet=new LocalKeyboardAdmission.TypedClearStability(0);
+        ok(!quiet.observe(24,clearKey,true));ok(!quiet.observe(523,clearKey,true));
+        ok(quiet.observe(524,clearKey,true));ok(quiet.stableMs()==500 && quiet.observations()==3);
+        ok(!quiet.observe(525,null,false));ok(quiet.stableMs()==0 && quiet.observations()==0);
+        ok(!quiet.observe(550,clearKey,true));ok(!quiet.observe(1049,clearKey,true));
+        ok(!quiet.observe(1050,changedKey,true));ok(!quiet.observe(1549,changedKey,true));
+        ok(quiet.observe(1550,changedKey,true));
+        // Late IME show and reappearance after the sole key reset all
+        // clear stability; neither can mint a second key or a no-key proof.
+        ok(!quiet.observe(1551,null,false));ok(!quiet.observe(1600,clearKey,true));
+        ok(!quiet.observe(2099,clearKey,true));ok(!quiet.observe(2100,null,false));
+        ok(!quiet.observe(2150,clearKey,true));ok(quiet.observe(2650,clearKey,true));
+        rejected(()->quiet.observe(5000,clearKey,true));rejected(()->quiet.observe(2649,clearKey,true));
+        LocalKeyboardAdmission.TypedClearStability late=new LocalKeyboardAdmission.TypedClearStability(0);
+        ok(!late.observe(4499,clearKey,true));ok(late.observe(4999,clearKey,true));
+        LocalKeyboardAdmission.TypedClearStability tooLate=new LocalKeyboardAdmission.TypedClearStability(0);
+        ok(!tooLate.observe(4500,clearKey,true));rejected(()->tooLate.observe(5000,clearKey,true));
+        rejected(()->new LocalKeyboardAdmission.TypedClearStability(-1));
+        rejected(()->new LocalKeyboardAdmission.TypedClearStability(Long.MAX_VALUE));
         ok(LocalKeyboardAdmission.defaultContent(1,1,1,1,"12"));
         for(int n:new int[]{0,2}){
             ok(!LocalKeyboardAdmission.defaultContent(n,1,1,1,"12"));ok(!LocalKeyboardAdmission.defaultContent(1,n,1,1,"12"));
@@ -378,6 +428,12 @@ final class LocalKeyboardAdmissionSelfTest {
         rejected(()->backwards.observe(9,a,true));rejected(()->new LocalKeyboardAdmission.Stability(-1));
         rejected(()->new LocalKeyboardAdmission.Stability(Long.MAX_VALUE));
         System.out.println("Local keyboard admission self-test: "+tests+" cases passed");
+    }
+    static boolean typedPreScope(boolean[] f){
+        return LocalKeyboardAdmission.ordinaryTypedPreScope(f[0],f[1],f[2],f[3],f[4],f[5],f[6],f[7],f[8],f[9]);
+    }
+    static boolean typedPreSource(boolean[] f){
+        return LocalKeyboardAdmission.ordinaryTypedPreSource(f[0],f[1],f[2],f[3],f[4],f[5]);
     }
     static boolean finalBackArm(boolean[] f){
         return LocalKeyboardAdmission.invalidLoadFinalBackArm(f[0],f[1],f[2],f[3],f[4]);

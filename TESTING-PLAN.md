@@ -752,6 +752,66 @@ Original physical path/rect stays in the evidence; a current changed
 path/rect is admitted only via positive actual same-source rebind.
 This avoids applying the old pre-tap fixed geometry to a different
 post-IME viewport, without waiving the original clear target check.
+The separately scoped ordinary local typed third LOAD14, REPS10 and
+later correction LOAD14 keyboard-dismissal receipt now observes the
+late keyboard request without extending its original five-second clock.
+The exact deffc36e integrated artifact 18150804460, SHA256
+982890c4e3b4773957347c9b66b95e5e2d3733645605e065f0cb683787c1ced9,
+proved one physical tap, one actual SET_TEXT14, visible value and raw
+draft, but recorded already-clear in 24ms. The following reps reveal
+exhausted its existing slots with no action; screenshot showed the
+late real numeric IME. It did not reach the new 501 or stationary MOVE
+stages. This establishes premature clear evidence, not an internal
+platform branch observation.
+Source: the existing CronoSetField uses enabled OutlinedTextField and
+numeric KeyboardOptions. Pinned [Compose foundation Android 1.8.0](https://dl.google.com/dl/android/maven2/androidx/compose/foundation/foundation-android/1.8.0/foundation-android-1.8.0-sources.jar),
+SHA256 d9e7045107f495cf5748b518aabaa6fd2e4ab4340ad435ddda73831b477d89e4,
+CoreTextField.kt 314–318 and 369–373/932–941 starts input on focus or
+requests keyboard display on tap. Pinned Compose UI Android 1.8.0
+TextInputServiceAndroid.android.kt 199–217 and 260–272 queues StartInput
+and processes input commands on a scheduled frame; 303–331 and 468–475
+lead to platform input restart/show. Thus visible text and focus do
+not by themselves settle the asynchronous keyboard request.
+Only these ordinary local fields carry cloned exact actual root and
+editable source identities from the original successful SET_TEXT,
+bound to the actual native Activity decor/token/window. Before the
+unchanged single SET_TEXT, after the original finalOwned check, verify
+the full raw and VM identical unedited origin (not raw only), owner/
+generation, native Activity and session/window scope, empty queue,
+default/timeline, same actual addressed root/editable source, fresh
+strict path/rect/role/actions/value and actual unique input focus,
+positive direct or passive immediate label and strict full target
+higher-window geometry. Reprove full scope and refresh the same
+reciprocal actual source chain and exact node immediately before the
+unchanged action; clone the acted source only after verified success.
+No waits or extra action prior to the original SET_TEXT; this
+pre-action proof is linked to the ordinary typed receipt. No other
+input is added. Each read-only dismissal observation retains the
+original strict pre-tap field path/rect, full >=48dp owned geometry,
+exact direct or positively checked passive immediate label, exact value
+and role, actual root/source and input focus, raw/VM exact expected
+whole edit-only draft/default/owner/capture/timeline and empty queue.
+Both actual IME signals must be known and agree; shown means one real
+owned bound input-method window and actual Activity insets true.
+No Back or no-key exit from unknown, discordant, unsafely focused,
+incoherent or changed owned geometry. Even false/false with the exact
+just-tapped editable still focused remains pending, not already-clear.
+If actual bound IME is shown with exact current focus/value/ownership
+in two fresh agreeing snapshots, send the original sole physical Back.
+No repeat if the IME reappears. Before a no-key exit, both actual
+signals must be absent (zero visible IME windows, no ID, actual
+nullable insets false) with positively absent actual input focus,
+same current owned proof continuously observed for >=500ms, and final
+fresh exact clear reproof. After the one Back, use the same 500ms
+stable clear proof, now permitting only the exact acted field to stay
+focused or no actual input focus; never alternate focus. Any unknown
+or unstable observation resets clear stability. Final reproof includes
+fresh actual native/IME/windows after full field/focus and raw/VM
+scope. Closed evidence links the real signal counts and presence,
+actual before/after focus, stable duration/observations and original
+key outcome, with no raw identities or extra time.
+The 501-specific retained-source input/Back, focused default, normal,
+live and all other keyboard routes are unchanged.
 All other keyboard-dismissal callers, invalid-save refusal, valid save,
 sync, web/cleanup, earlier inputs, focused, ordinary and physical/live
 gates remain unchanged.

@@ -401,6 +401,30 @@ def verify_local_invalid_load_back(m,input_receipt,reveal,ime):
     else:
         assert m['keyInjected'] is None and ime['mode']=='already-clear' and m['higherBeforeBack'] is None
 
+def verify_ordinary_typed_ime(ime):
+    m=ime['ordinaryTypedImeStability']
+    flags={'sameActedEditableAndRoot','sameNativeActivityRootTokenWindow','preActionWholeRawVmOriginAndSource','exactWholeRawVmEditOnly',
+        'sameOwnerCaptureTimelineDefaultQueue','strictOriginalFieldPathGeometryRole','actualUniqueInputFocusOrAbsent',
+        'freshActualImeWindowInsetsMetadata','finalClearKeyReproved','oneBackMaximum','noAdditionalNavigation'}
+    fields={'beforeFocusOnActedField','afterFocusOnActedField','beforeBoundImeShown','stableClearMs','stableClearObservations','elapsedMs',
+        'beforeNoInputFocus','afterNoInputFocus','beforeImeWindowCount','beforeImeIdPresent','afterImeWindowCount','afterImeIdPresent',
+        'afterImeWindowShown','afterImeInsetsShown'}
+    assert type(m) is dict and set(m)==flags|fields and all(m[k] is True for k in flags)
+    assert all(type(m[k]) is bool for k in ('beforeFocusOnActedField','afterFocusOnActedField','beforeBoundImeShown',
+        'beforeNoInputFocus','afterNoInputFocus','beforeImeIdPresent','afterImeIdPresent','afterImeWindowShown','afterImeInsetsShown'))
+    assert all(type(m[k]) is int for k in ('stableClearMs','stableClearObservations','elapsedMs','beforeImeWindowCount','afterImeWindowCount'))
+    assert m['beforeNoInputFocus']!=m['beforeFocusOnActedField'] and m['afterNoInputFocus']!=m['afterFocusOnActedField']
+    assert m['afterImeWindowCount']==0 and not any(m[k] for k in ('afterImeIdPresent','afterImeWindowShown','afterImeInsetsShown'))
+    assert 500<=m['stableClearMs']<=m['elapsedMs']<=5000 and 3<=m['stableClearObservations']<=128
+    assert m['elapsedMs']==ime['elapsedMs'] and ime['stage']=='verified'
+    assert m['beforeBoundImeShown']==m['beforeFocusOnActedField']==ime['beforeImeWindow']==ime['beforeImeInsets']==ime['keyAttempted']
+    assert all(ime[k] is True for k in ('imeWindowAbsent','imeInsetsAbsent','sameOwnedWindowAndTimer','exactVisibleValueAfter','exactDraftValueBeforeAndAfter'))
+    if m['beforeBoundImeShown']:
+        assert ime['mode']=='one-back-key' and ime['keyInjected'] is True and m['beforeImeWindowCount']==1 and m['beforeImeIdPresent'] is True
+    else:
+        assert ime['mode']=='already-clear' and ime['keyInjected'] is None and m['afterFocusOnActedField'] is False
+        assert m['beforeImeWindowCount']==0 and m['beforeImeIdPresent'] is False
+
 def verify_post_return_ime(m):
     flags={'boundCurrentActivityRoot','sameSemanticRepsField','freshPreActionScopeAndIme','sameOwnedTimeline','defaultTenUnchanged',
         'exactLoadAndRepsPreserved','sameBoundRootAndToken','priorActualThirdInputs','phaseAwareClippedReadOnlyFields','bothImeAbsent'}
@@ -729,6 +753,46 @@ if mode=='keyboard-self-test':
         try:verify_local_invalid_load_input(bad,drag)
         except (AssertionError,KeyError,TypeError):tests+=1
         else:raise AssertionError('New or unverified higher window accepted at readback')
+    # Ordinary scoped typed fields must observe stable actual clear,
+    # not a synchronous old false/false while the keyboard request is queued.
+    typed_flags={'sameActedEditableAndRoot','sameNativeActivityRootTokenWindow','preActionWholeRawVmOriginAndSource','exactWholeRawVmEditOnly',
+        'sameOwnerCaptureTimelineDefaultQueue','strictOriginalFieldPathGeometryRole','actualUniqueInputFocusOrAbsent',
+        'freshActualImeWindowInsetsMetadata','finalClearKeyReproved','oneBackMaximum','noAdditionalNavigation'}
+    typed={**dict.fromkeys(typed_flags,True),'beforeFocusOnActedField':True,'afterFocusOnActedField':True,
+        'beforeBoundImeShown':True,'beforeNoInputFocus':False,'afterNoInputFocus':False,'beforeImeWindowCount':1,'beforeImeIdPresent':True,
+        'afterImeWindowCount':0,'afterImeIdPresent':False,'afterImeWindowShown':False,'afterImeInsetsShown':False,
+        'stableClearMs':500,'stableClearObservations':3,'elapsedMs':800}
+    typed_ime={'ordinaryTypedImeStability':typed,'elapsedMs':800,'stage':'verified','mode':'one-back-key',
+        'beforeImeWindow':True,'beforeImeInsets':True,'keyAttempted':True,'keyInjected':True,
+        **dict.fromkeys(('imeWindowAbsent','imeInsetsAbsent','sameOwnedWindowAndTimer','exactVisibleValueAfter','exactDraftValueBeforeAndAfter'),True)}
+    verify_ordinary_typed_ime(typed_ime);tests+=1
+    clear_typed=deepcopy(typed_ime);clear_typed.update(mode='already-clear',beforeImeWindow=False,beforeImeInsets=False,keyAttempted=False,keyInjected=None)
+    clear_typed['ordinaryTypedImeStability'].update(beforeFocusOnActedField=False,afterFocusOnActedField=False,beforeBoundImeShown=False,
+        beforeNoInputFocus=True,afterNoInputFocus=True,beforeImeWindowCount=0,beforeImeIdPresent=False)
+    verify_ordinary_typed_ime(clear_typed);tests+=1
+    back_no_focus=deepcopy(typed_ime);back_no_focus['ordinaryTypedImeStability'].update(afterFocusOnActedField=False,afterNoInputFocus=True)
+    verify_ordinary_typed_ime(back_no_focus);tests+=1
+    for k,v in [(k,False) for k in typed_flags]+[('stableClearMs',24),('stableClearMs',499),('stableClearMs',801),('stableClearMs',True),
+        ('stableClearObservations',1),('stableClearObservations',2),('stableClearObservations',129),
+        ('elapsedMs',5001),('elapsedMs',799),('beforeBoundImeShown',False),('beforeFocusOnActedField',False),('afterFocusOnActedField',None),
+        ('beforeNoInputFocus',True),('afterNoInputFocus',True),('beforeImeWindowCount',0),('beforeImeWindowCount',2),('beforeImeWindowCount',True),
+        ('beforeImeIdPresent',False),('afterImeWindowCount',1),('afterImeWindowCount',False),('afterImeIdPresent',True),
+        ('afterImeWindowShown',True),('afterImeInsetsShown',True),('unknown',True)]:
+        bad=deepcopy(typed_ime);bad['ordinaryTypedImeStability'][k]=v
+        try:verify_ordinary_typed_ime(bad)
+        except (AssertionError,KeyError,TypeError):tests+=1
+        else:raise AssertionError('Incorrect ordinary bound typed IME proof accepted')
+    for k,v in [('afterFocusOnActedField',True),('beforeFocusOnActedField',True),('beforeBoundImeShown',True),('beforeNoInputFocus',False),('afterNoInputFocus',False),
+        ('beforeImeWindowCount',1),('beforeImeIdPresent',True),('stableClearMs',24)]:
+        bad=deepcopy(clear_typed);bad['ordinaryTypedImeStability'][k]=v
+        try:verify_ordinary_typed_ime(bad)
+        except (AssertionError,KeyError,TypeError):tests+=1
+        else:raise AssertionError('Premature focused ordinary IME clear accepted')
+    for k,v in [('keyInjected',None),('keyAttempted',False),('beforeImeInsets',False),('beforeImeWindow',False),('mode','already-clear'),('imeWindowAbsent',False)]:
+        bad=deepcopy(typed_ime);bad[k]=v
+        try:verify_ordinary_typed_ime(bad)
+        except (AssertionError,KeyError,TypeError):tests+=1
+        else:raise AssertionError('Ordinary typed IME action mismatch accepted')
     # The scoped Back consumes the same retained 501 source. No extra
     # key in already-clear mode; no handle exception in the clear phase.
     back_flags={'sameRetainedSourceBeforeAndAfter','currentReciprocalOwnedPaths','exact501AndWholeRawVmDraftQueue',
@@ -951,7 +1015,12 @@ elif mode in ('compact','compact-accessibility'):
         assert [f['field'] for f in fields]==['THIRD_LOAD','THIRD_REPS','THIRD_LOAD','THIRD_LOAD']
         assert fields[2]['parentRect']==a['localInvalidLoadInput']['readbackBounds']
         verify_local_invalid_load_back(a['localInvalidLoadBack'],a['localInvalidLoadInput'],a['localInvalidLoadReveal'],fields[2]['imeDismissal'])
-        for field in fields:
+        for index,field in enumerate(fields):
+            if index==2:
+                assert 'ordinaryTypedImeStability' not in field['imeDismissal'] and 'preActionWholeRawVmOriginAndSource' not in field
+            else:
+                assert field['preActionWholeRawVmOriginAndSource'] is True
+                verify_ordinary_typed_ime(field['imeDismissal'])
             assert field['mode'] in ('same-node','immediate-passive-child')
             assert all(field[k] is True for k in ['physicalTap','sameFreshPreTap','sameFocusedPreTapParent','sameFreshFocusAndLabel','actualSetText','exactVisibleValue','exactDraftValue'])
             assert field['parentRect']==field['labelRect'] and field['parentRect'][0]<field['parentRect'][2] and field['parentRect'][1]<field['parentRect'][3]

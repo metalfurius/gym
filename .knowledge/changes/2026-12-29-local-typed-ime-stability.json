@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "id": "2026-12-29-local-typed-ime-stability",
+  "date": "2026-12-29",
+  "impact": "update",
+  "summary": "Prevent premature ordinary local typed-workout IME clear evidence by retaining the actual acted field/root and requiring stable current actual IME/focus/scope proof before no-key or after the sole original Back.",
+  "documents": [
+    "TESTING-PLAN.md"
+  ],
+  "evidence": [
+    "android/app/src/androidTest/java/es/codeoverdose/gym/NativeRealTimerJourneyTest.kt",
+    "android/app/src/androidTest/java/es/codeoverdose/gym/LocalKeyboardAdmission.java",
+    "android/live-qa/LocalKeyboardAdmissionSelfTest.java",
+    "android/live-qa/validate-local-timer-evidence.py"
+  ]
+}
