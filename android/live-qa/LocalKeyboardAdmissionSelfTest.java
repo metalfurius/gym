@@ -4,6 +4,9 @@ final class LocalKeyboardAdmissionSelfTest {
     static int tests=0;
     static void ok(boolean value){tests++;if(!value)throw new AssertionError("Keyboard admission case "+tests);}
     static void rejected(Runnable action){tests++;try{action.run();}catch(IllegalStateException expected){return;}throw new AssertionError("Keyboard negative accepted "+tests);}
+    static boolean expiryAdmission(boolean[] f,int candidates,int matches){
+        return LocalKeyboardAdmission.modalExpiryAdmission(f[0],f[1],f[2],f[3],f[4],f[5],f[6],f[7],f[8],f[9],f[10],candidates,matches);
+    }
     public static void main(String[] args){
         Boolean[] values={null,Boolean.FALSE,Boolean.TRUE};
         for(Boolean w:values)for(Boolean i:values){
@@ -91,6 +94,52 @@ final class LocalKeyboardAdmissionSelfTest {
         ok(LocalKeyboardAdmission.overrideHandlePhase(false,true));
         ok(!LocalKeyboardAdmission.overrideHandlePhase(true,false)); // target45 must bind same/absent handle
         ok(LocalKeyboardAdmission.overrideHandlePhase(true,true));
+        // The narrow due transition is never a generic draft mismatch
+        // escape: every independent source, scope, clock and edit proof is
+        // necessary, exact one candidate and at most seven.
+        for(long duration:new long[]{10,12}){
+            for(long lateMs:new long[]{0,99,999,1000,4999,5000}){
+                long[] c=LocalKeyboardAdmission.modalExpiryCandidates(duration,0,lateMs,lateMs,5000);
+                ok(c.length==2+lateMs/1000 && c[0]==duration-1 && c[c.length-1]==duration+lateMs/1000);
+                for(int i=1;i<c.length;i++)ok(c[i]==c[i-1]+1);
+                ok(Arrays.equals(c,LocalKeyboardAdmission.modalExpiryCandidates(duration,duration*1000-100,lateMs,lateMs,0)));
+            }
+            for(long lateMs:new long[]{-1,-100,5001,Long.MAX_VALUE}){
+                ok(LocalKeyboardAdmission.modalExpiryCandidates(duration,0,lateMs,lateMs,0).length==0);
+                ok(LocalKeyboardAdmission.modalExpiryCandidates(duration,0,0,0,lateMs).length==0);
+            }
+            // The raw sample happened before the next integer second.
+            // A slower VM/notification bracket never opens that second.
+            ok(Arrays.equals(LocalKeyboardAdmission.modalExpiryCandidates(duration,0,900,1100,100),
+                new long[]{duration-1,duration}));
+            ok(Arrays.equals(LocalKeyboardAdmission.modalExpiryCandidates(duration,0,1000,1100,100),
+                new long[]{duration-1,duration,duration+1}));
+            for(long badBracket:new long[]{-1,899,5001,Long.MAX_VALUE})
+                ok(LocalKeyboardAdmission.modalExpiryCandidates(duration,0,900,badBracket,100).length==0);
+            for(long accum:new long[]{-1,duration*1000-99,Long.MAX_VALUE})
+                ok(LocalKeyboardAdmission.modalExpiryCandidates(duration,accum,0,0,0).length==0);
+        }
+        for(long duration:new long[]{0,9,11,45,Long.MAX_VALUE})
+            ok(LocalKeyboardAdmission.modalExpiryCandidates(duration,0,0,0,0).length==0);
+        boolean[] expiry=new boolean[11];Arrays.fill(expiry,true);
+        for(int candidates=2;candidates<=7;candidates++)ok(expiryAdmission(expiry,candidates,1));
+        for(int i=0;i<expiry.length;i++){
+            expiry[i]=false;ok(!expiryAdmission(expiry,2,1));expiry[i]=true;
+        }
+        for(int count:new int[]{-1,0,1,8,100})ok(!expiryAdmission(expiry,count,1));
+        for(int count:new int[]{-1,0,2,3,7})ok(!expiryAdmission(expiry,7,count));
+
+        // Preserve the post-raw exact timeline even when draft data is
+        // untouched; and accept only the actual untagged production id42.
+        ok(LocalKeyboardAdmission.modalExpiryTimeline(true,true));
+        ok(!LocalKeyboardAdmission.modalExpiryTimeline(true,false));
+        ok(!LocalKeyboardAdmission.modalExpiryTimeline(false,true));
+        ok(!LocalKeyboardAdmission.modalExpiryTimeline(false,false));
+        ok(LocalKeyboardAdmission.modalExpiryAlert(1,"rest-done",null));
+        for(String tag:new String[]{"","foreign","rest-done"})ok(!LocalKeyboardAdmission.modalExpiryAlert(1,"rest-done",tag));
+        for(String channel:new String[]{null,"rest-active","foreign"})ok(!LocalKeyboardAdmission.modalExpiryAlert(1,channel,null));
+        for(int count:new int[]{0,2,3})ok(!LocalKeyboardAdmission.modalExpiryAlert(count,"rest-done",null));
+
         // Strict pre-tap remains unchanged. Only non-action markers in
         // the proven IME-shown native phase can be absent.
         ok(LocalKeyboardAdmission.semanticMarker(0,false,true));

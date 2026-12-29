@@ -5232,36 +5232,196 @@ class NativeRealTimerJourneyTest {
             val beforeValue=if(integratedOverride)"10"else "12";val requestedValue=if(integratedOverride)"45"else "10"
             val selector=button(mode.confirm)
             var scopeClauses:JsonObject?=null;var integratedScopeClauses:JsonObject?=null
+            val integrated=integratedDefault || integratedOverride
+            // Only the two integrated modal inputs may see one legitimate
+            // autonomous expiry write. No action or additional waiting is
+            // authorized by this fence; every other draft change stays fatal.
+            var integratedBaseline=frozenIntegratedDraft
+            var priorCompleteScheduled=false
+            var lockedExpiryTimer:RestState?=null;var lockedAlertPostTime:Long?=null
+            var expiryTransition:JsonObject?=null;var expiryDiagnostic:JsonObject?=null
+            var subsequentLockedScopes=0
+            val dueElapsed=expected.startElapsed+expected.duration*1000-expected.accumulated
+            val dueEpoch=expected.startEpoch+expected.duration*1000-expected.accumulated
+            val notifiedExpected=expected.copy(notified=true,scheduled=false)
+            fun activeRest(d:JsonObject?):JsonElement?=
+                (((d?.get("exercises") as? JsonArray)?.getOrNull(expected.exercise) as? JsonObject)
+                    ?.get("sets") as? JsonArray)?.getOrNull(expected.set)?.let{(it as? JsonObject)?.get("rest")}
+            // Bounded redacted classification: no keys, values, identifiers
+            // or arbitrary tree/draft text are written to the evidence.
+            fun changedFields(a:JsonElement?,b:JsonElement?,left:Int=8,depth:Int=0):Int{
+                if(a==b || left==0)return 0
+                if(depth>=12)return left
+                var count=0
+                when{
+                    a is JsonObject && b is JsonObject->for(key in a.keys+b.keys){
+                        count+=changedFields(a[key],b[key],left-count,depth+1);if(count==left)break
+                    }
+                    a is JsonArray && b is JsonArray && a.size==b.size->for(i in a.indices){
+                        count+=changedFields(a[i],b[i],left-count,depth+1);if(count==left)break
+                    }
+                    else->return 1
+                }
+                return count
+            }
+            fun recordModalScope(stage:String,entry:Pair<String,JsonElement>,failure:Boolean=false){
+                val extra=if(failure)expiryDiagnostic?.let{(receiptPrefix+"ExpiryDraftDiagnostic") to it}
+                else expiryTransition?.let{(receiptPrefix+"ExpiryDraftTransition") to
+                    it.with("subsequentLockedScopeChecks" to JsonPrimitive(subsequentLockedScopes),
+                        "lockedThroughLastCompleteScope" to JsonPrimitive(true))}
+                if(extra==null)record(stage,entry)else record(stage,entry,extra)
+            }
+            data class ModalScopeVm(val clauses:List<Boolean>,val draft:JsonObject?,val timer:RestState?,val pendingEmpty:Boolean)
             fun hardScope(){
                 scopeClauses=null;integratedScopeClauses=null
+                // RestTimer.state/due/restore use the same synchronized
+                // monitor. Bracket ALL integrated draft/VM/alert reads so a
+                // partially published deliverDue cannot mint a transition.
+                val timerBefore=if(integrated)app.timer.state()else null
                 val scope=app.auth.scope()
                 val rawOwner=scope==accessibilityScope && scope.uid==uid
                 val rawDefault=app.database.setting(uid,"rest.default.duration")==mode.defaultBefore.toString()
                 val rawCurrent=draft()
+                // The first raw draft is the earliest changed publication
+                // being proved. Later scope work must never enlarge its
+                // possible measured-seconds interval.
+                val rawDraftObservedElapsed=if(integrated)SystemClock.elapsedRealtime()else -1L
                 val rawDraft=rawCurrent.let{it["captureId"]==str(capture) && it["userId"]==str(uid) && it["routineId"]==str(routine) && it["submitted"]==JsonPrimitive(false)}
-                val rawTimeline=app.timer.state()?.let{focusedTimeline(it,expected)}==true
-                val vm=onMain{a,v->val base=listOf(a.lifecycle.currentState==Lifecycle.State.RESUMED && v.editors.screen.value=="session",
-                    v.state.account?.uid==uid && v.state.ownerGeneration==scope.generation,v.state.restDefaultDuration==mode.defaultBefore,
-                    v.state.draft?.let{it["captureId"]==str(capture) && it["userId"]==str(uid) && it["routineId"]==str(routine) && it["submitted"]==JsonPrimitive(false)}==true,
-                    v.state.rest?.let{focusedTimeline(it,expected)}==true)
-                    if(integratedDefault || integratedOverride)base+listOf(v.state.draft==frozenIntegratedDraft,v.state.draft==rawCurrent)else base}
+                val rawTimeline=(if(integrated)timerBefore else app.timer.state())?.let{focusedTimeline(it,expected)}==true
+                val (vm,vmDraft,vmTimer,vmQueueEmpty)=onMain{a,v->val state=v.state
+                    val base=listOf(a.lifecycle.currentState==Lifecycle.State.RESUMED && v.editors.screen.value=="session",
+                    state.account?.uid==uid && state.ownerGeneration==scope.generation,state.restDefaultDuration==mode.defaultBefore,
+                    state.draft?.let{it["captureId"]==str(capture) && it["userId"]==str(uid) && it["routineId"]==str(routine) && it["submitted"]==JsonPrimitive(false)}==true,
+                    state.rest?.let{focusedTimeline(it,expected)}==true)
+                    ModalScopeVm(base,if(integrated)state.draft else null,if(integrated)state.rest else null,
+                        !integrated || state.pending.isEmpty())}
                 scopeClauses=obj("rawOwnerGeneration" to JsonPrimitive(rawOwner),"rawDefault" to JsonPrimitive(rawDefault),
                     "rawDraftScope" to JsonPrimitive(rawDraft),"rawTimeline" to JsonPrimitive(rawTimeline),
                     "vmResumedSession" to JsonPrimitive(vm[0]),"vmOwnerGeneration" to JsonPrimitive(vm[1]),
                     "vmDefault" to JsonPrimitive(vm[2]),"vmDraftScope" to JsonPrimitive(vm[3]),"vmTimeline" to JsonPrimitive(vm[4]))
-                if(integratedDefault || integratedOverride){
+                if(integrated){
                     val rows=((rawCurrent["exercises"] as? JsonArray)?.singleOrNull() as? JsonObject)?.get("sets") as? JsonArray
                     val third=rows?.getOrNull(2) as? JsonObject
                     val exactThird=rows?.size==3 && third?.get("weight")==str("14") && third?.get("reps")==str("10")
-                    val rawFrozen=frozenIntegratedDraft!=null && rawCurrent==frozenIntegratedDraft && app.database.draft(uid)==frozenIntegratedDraft
+                    val databaseDraft=app.database.draft(uid)
                     val queueEmpty=app.database.pending(uid).isEmpty()
                     val noNavigation=accessibilityActionCount==integratedNavigationBefore && physicalRevealCount==integratedRevealBefore
-                    integratedScopeClauses=obj("sameFrozenRawDraft" to JsonPrimitive(rawFrozen),
-                        "sameFrozenVmDraft" to JsonPrimitive(vm[5]),"sameRawVmDraft" to JsonPrimitive(vm[6]),
+                    val ownAlerts=app.getSystemService(NotificationManager::class.java).activeNotifications.filter{
+                        it.id==42 && it.packageName==app.packageName}
+                    val ownUntagged=ownAlerts.singleOrNull()?.let{it.tag==null}==true
+                    val alert=ownAlerts.singleOrNull()?.takeIf{
+                        LocalKeyboardAdmission.modalExpiryAlert(ownAlerts.size,it.notification.channelId,it.tag)}
+                    val sameBoot=app.timer.boot()==expected.boot
+                    val timerAfter=app.timer.state()
+                    val timerAfterObservedElapsed=SystemClock.elapsedRealtime()
+                    val rawTimelineAfter=timerAfter?.let{focusedTimeline(it,expected)}==true
+                    val rawTimelineBoth=LocalKeyboardAdmission.modalExpiryTimeline(rawTimeline,rawTimelineAfter)
+                    val clockOrder=timerAfterObservedElapsed>=rawDraftObservedElapsed
+                    scopeClauses=checkNotNull(scopeClauses).with("rawTimeline" to JsonPrimitive(rawTimelineBoth))
+                    val rawVmSame=rawCurrent==vmDraft && rawCurrent==databaseDraft
+                    val basePass=rawOwner && rawDefault && rawDraft && rawTimelineBoth && clockOrder && vm.all{it}
+                    val oldScope=basePass && exactThird && queueEmpty && noNavigation
+                    val sameOwnerAfter=app.auth.scope()==scope
+                    val strictScope=oldScope && sameOwnerAfter && vmQueueEmpty
+                    val before=checkNotNull(integratedBaseline)
+                    val draftFrozen=rawCurrent==before && databaseDraft==before && vmDraft==before
+                    val exactMode=expected.owner==uid && expected.capture==capture && expected.exercise==0 && expected.running &&
+                        expected.scheduled && !expected.notified &&
+                        (integratedDefault && !integratedOverride && expected.set==1 && expected.duration==12L ||
+                         integratedOverride && !integratedDefault && expected.set==2 && expected.duration==10L)
+                    val exactNewBracket=timerBefore==notifiedExpected && timerAfter==notifiedExpected
+                    val exactNewVm=vmTimer==notifiedExpected
+                    val observedLate=rawDraftObservedElapsed-dueElapsed
+                    val bracketLate=timerAfterObservedElapsed-dueElapsed
+                    val alertLate=alert?.let{it.postTime-dueEpoch}
+                    val exactAlert=alert!=null && alertLate!=null && alertLate in 0L..5000L
+                    // Preserve the actual failing original clauses before
+                    // attempting any exceptional positive admission.
+                    integratedScopeClauses=obj("sameFrozenRawDraft" to JsonPrimitive(rawCurrent==before && databaseDraft==before),
+                        "sameFrozenVmDraft" to JsonPrimitive(vmDraft==before),"sameRawVmDraft" to JsonPrimitive(vmDraft==rawCurrent),
                         "exactThirdLoad14Reps10" to JsonPrimitive(exactThird),"queueEmpty" to JsonPrimitive(queueEmpty),
-                        "navigationUnchanged" to JsonPrimitive(noNavigation),"rawOwnerDefaultTimelineAndVmScope" to JsonPrimitive(
-                            rawOwner && rawDefault && rawDraft && rawTimeline && vm.take(5).all{it}))
-                    check(rawFrozen && exactThird && queueEmpty && noNavigation)
+                        "navigationUnchanged" to JsonPrimitive(noNavigation),"rawOwnerDefaultTimelineAndVmScope" to JsonPrimitive(basePass))
+                    val locked=lockedExpiryTimer
+                    if(locked!=null || !draftFrozen){
+                        val oldZero=activeRest(before)==str("00:00")
+                        val changedRest=activeRest(rawCurrent)
+                        val actualRestChanged=changedRest!=null && changedRest!=activeRest(before)
+                        val literal=(changedRest as? JsonPrimitive)?.takeIf{it.isString}?.content
+                        val onlyActiveRest=literal!=null && actualRestChanged &&
+                            runCatching{rawCurrent==es.codeoverdose.gym.domain.Capture.editSet(before,expected.exercise,expected.set,"rest",literal)}.getOrDefault(false)
+                        val fieldCount=changedFields(before,rawCurrent)
+                        val candidateSeconds=if(locked==null)LocalKeyboardAdmission.modalExpiryCandidates(
+                            expected.duration,expected.accumulated,observedLate,bracketLate,alertLate?:-1L)else LongArray(0)
+                        // Independently use the actual production elapsed
+                        // formula/floor. The finite candidate interval is
+                        // at most seven integers, never parsed arbitrary text.
+                        val sourceBounds=candidateSeconds.isNotEmpty() &&
+                            candidateSeconds.first()==expected.elapsed(dueElapsed-100L,dueEpoch-100L,expected.boot)/1000L &&
+                            candidateSeconds.last()==expected.elapsed(rawDraftObservedElapsed,dueEpoch+observedLate,expected.boot)/1000L
+                        val matches=if(sourceBounds && oldZero && onlyActiveRest && fieldCount==1 && rawVmSame)
+                            candidateSeconds.filter{seconds->
+                                val value=es.codeoverdose.gym.domain.elapsedText(seconds)
+                                value!="00:00" && runCatching{rawCurrent==es.codeoverdose.gym.domain.Capture.editSet(
+                                    before,expected.exercise,expected.set,"rest",value)}.getOrDefault(false)
+                            }else emptyList()
+                        val lockIntact=locked!=null && timerBefore==locked && timerAfter==locked && vmTimer==locked &&
+                            sameBoot && strictScope && draftFrozen && rawVmSame && alert!=null && alert.postTime==lockedAlertPostTime
+                        expiryDiagnostic=obj("diagnosticOnly" to JsonPrimitive(true),"mode" to str(mode.name),
+                            "priorCompleteScheduledNoAlert" to JsonPrimitive(priorCompleteScheduled),
+                            "exactMode" to JsonPrimitive(exactMode),"sameExactNewRawTimerBracket" to JsonPrimitive(exactNewBracket),
+                            "sameExactNewVmTimer" to JsonPrimitive(exactNewVm),"sameBoot" to JsonPrimitive(sameBoot),
+                            "sameRawTimelineAfter" to JsonPrimitive(rawTimelineAfter),"rawBeforeBracketClockOrder" to JsonPrimitive(clockOrder),
+                            "scopeAndOwnerUnchanged" to JsonPrimitive(strictScope),"rawVmQueueEmpty" to JsonPrimitive(queueEmpty && vmQueueEmpty),
+                            "rawDatabaseVmMatch" to JsonPrimitive(rawVmSame),"oldActiveRestZero" to JsonPrimitive(oldZero),
+                            "activeRestChanged" to JsonPrimitive(actualRestChanged),"onlyActiveRestChanged" to JsonPrimitive(onlyActiveRest),
+                            "differentFieldCountCappedAt8" to JsonPrimitive(fieldCount),"ownAlertCountCappedAt2" to JsonPrimitive(minOf(2,ownAlerts.size)),
+                            "exactOwnRestDoneAlert" to JsonPrimitive(exactAlert),"ownAlertUntagged" to JsonPrimitive(ownUntagged),
+                            "observerLateMs" to JsonPrimitive(observedLate.coerceIn(-1L,5001L)),
+                            "bracketLateMs" to JsonPrimitive(bracketLate.coerceIn(-1L,5001L)),
+                            "alertLateMs" to (alertLate?.let{JsonPrimitive(it.coerceIn(-1L,5001L))}?:JsonNull),
+                            "sourceCandidateBounds" to JsonPrimitive(sourceBounds),"candidateCount" to JsonPrimitive(candidateSeconds.size),
+                            "matchingCandidateCount" to JsonPrimitive(matches.size),"priorRebase" to JsonPrimitive(locked!=null),
+                            "lockedScopeIntact" to JsonPrimitive(lockIntact))
+                        if(locked!=null){
+                            check(lockIntact){"Integrated expiry draft lock changed"}
+                            subsequentLockedScopes=minOf(255,subsequentLockedScopes+1)
+                        }else{
+                            check(LocalKeyboardAdmission.modalExpiryAdmission(priorCompleteScheduled,exactMode,exactNewBracket,exactNewVm,
+                                sameBoot,strictScope,rawVmSame,oldZero,actualRestChanged && onlyActiveRest && fieldCount==1,
+                                exactAlert,sourceBounds,candidateSeconds.size,matches.size)){"Integrated draft changed without exact autonomous expiry proof"}
+                            // Every current draft publication equals exactly
+                            // one production editSet result. Lock both the
+                            // new timer and actual alert; no second rebase.
+                            integratedBaseline=rawCurrent
+                            lockedExpiryTimer=checkNotNull(timerAfter);lockedAlertPostTime=checkNotNull(alert).postTime
+                            expiryTransition=obj("mode" to str(mode.name),"setIndex" to JsonPrimitive(expected.set),
+                                "durationSeconds" to JsonPrimitive(expected.duration),"priorCompleteScheduledNoAlert" to JsonPrimitive(true),
+                                "sameExactNewRawTimerBracket" to JsonPrimitive(true),"sameExactNewVmTimer" to JsonPrimitive(true),
+                                "sameRawTimelineAfter" to JsonPrimitive(rawTimelineAfter),"rawBeforeBracketClockOrder" to JsonPrimitive(clockOrder),
+                                "sameBoot" to JsonPrimitive(true),"scopeAndOwnerUnchanged" to JsonPrimitive(true),"rawVmQueueEmpty" to JsonPrimitive(true),
+                                "rawDatabaseVmMatch" to JsonPrimitive(true),"oldActiveRestZero" to JsonPrimitive(true),
+                                "onlyActiveRestChanged" to JsonPrimitive(true),"differentFieldCount" to JsonPrimitive(fieldCount),
+                                "exactOwnRestDoneAlert" to JsonPrimitive(true),"ownAlertUntagged" to JsonPrimitive(ownUntagged),
+                                "observerLateMs" to JsonPrimitive(observedLate),"bracketLateMs" to JsonPrimitive(bracketLate),
+                                "alertLateMs" to JsonPrimitive(checkNotNull(alertLate)),"sourceCandidateBounds" to JsonPrimitive(true),
+                                "lowerMeasuredSeconds" to JsonPrimitive(candidateSeconds.first()),"upperMeasuredSeconds" to JsonPrimitive(candidateSeconds.last()),
+                                "candidateCount" to JsonPrimitive(candidateSeconds.size),"matchingCandidateCount" to JsonPrimitive(matches.size),
+                                "measuredSeconds" to JsonPrimitive(matches.single()),"oneRebase" to JsonPrimitive(true))
+                            priorCompleteScheduled=false
+                        }
+                    }
+                    val frozen=checkNotNull(integratedBaseline)
+                    val rawFrozen=rawCurrent==frozen && databaseDraft==frozen
+                    val vmFrozen=vmDraft==frozen
+                    integratedScopeClauses=obj("sameFrozenRawDraft" to JsonPrimitive(rawFrozen),
+                        "sameFrozenVmDraft" to JsonPrimitive(vmFrozen),"sameRawVmDraft" to JsonPrimitive(vmDraft==rawCurrent),
+                        "exactThirdLoad14Reps10" to JsonPrimitive(exactThird),"queueEmpty" to JsonPrimitive(queueEmpty),
+                        "navigationUnchanged" to JsonPrimitive(noNavigation),"rawOwnerDefaultTimelineAndVmScope" to JsonPrimitive(basePass))
+                    check(rawFrozen && vmFrozen && vmDraft==rawCurrent && oldScope)
+                    // The last complete frozen sample alone can arm a
+                    // transition. No inferred notification or partial VM.
+                    if(lockedExpiryTimer==null)priorCompleteScheduled=exactMode && strictScope && sameBoot &&
+                        timerBefore==expected && timerAfter==expected && vmTimer==expected && ownAlerts.isEmpty()
                 }
                 check(rawOwner && rawDefault && rawDraft && rawTimeline && vm.all{it})
             }
@@ -5347,8 +5507,8 @@ class NativeRealTimerJourneyTest {
                 runCatching{val failure=obj(
                     "physicalTapAttempted" to JsonPrimitive(tapAttempted),"clauses" to (preLast?:JsonNull),"scope" to (scopeClauses?:JsonNull),
                     "elapsedMs" to JsonPrimitive(SystemClock.elapsedRealtime()-tapStarted))
-                    record(stagePrefix+"-pre-tap-failed",(receiptPrefix+"PreTapFailure") to
-                        if(integratedDefault || integratedOverride)failure.with("integratedScope" to (integratedScopeClauses?:JsonNull))else failure)};throw e
+                    recordModalScope(stagePrefix+"-pre-tap-failed",(receiptPrefix+"PreTapFailure") to
+                        (if(integratedDefault || integratedOverride)failure.with("integratedScope" to (integratedScopeClauses?:JsonNull))else failure),failure=true)};throw e
             }
             val tapElapsedMs=SystemClock.elapsedRealtime()-tapStarted
             val beforeField=before.field;val bound=before.root
@@ -5571,7 +5731,7 @@ class NativeRealTimerJourneyTest {
                 if(integratedDefault || integratedOverride){
                     check(acted && integratedDualImeBeforeSetText && integratedDualImeReadback)
                     val inputRoot=shownInputRoot(checkNotNull(acceptedKey).imeWindow)
-                    record(stagePrefix+"-input-verified",(receiptPrefix+"Input") to obj("mode" to str(mode.name),
+                    recordModalScope(stagePrefix+"-input-verified",(receiptPrefix+"Input") to obj("mode" to str(mode.name),
                         "integratedOnly" to JsonPrimitive(true),"input" to inputReceipt,
                         "genuineDualImeBeforeSetText" to JsonPrimitive(integratedDualImeBeforeSetText),
                         "genuineDualImeAtReadback" to JsonPrimitive(integratedDualImeReadback),
@@ -5586,10 +5746,10 @@ class NativeRealTimerJourneyTest {
                 runCatching{val failure=obj("onePhysicalFieldTap" to JsonPrimitive(true),
                     "setTextAttempted" to JsonPrimitive(acted),"elapsedMs" to JsonPrimitive(SystemClock.elapsedRealtime()-started),
                     "scope" to (scopeClauses?:JsonNull),"states" to JsonArray(trace))
-                    record(stagePrefix+"-input-failed",(receiptPrefix+"InputFailure") to if(integratedDefault || integratedOverride)failure.with(
+                    recordModalScope(stagePrefix+"-input-failed",(receiptPrefix+"InputFailure") to (if(integratedDefault || integratedOverride)failure.with(
                         "integratedScope" to (integratedScopeClauses?:JsonNull),
                         "genuineDualImeBeforeSetText" to JsonPrimitive(integratedDualImeBeforeSetText),
-                        "genuineDualImeAtReadback" to JsonPrimitive(integratedDualImeReadback))else failure)}
+                        "genuineDualImeAtReadback" to JsonPrimitive(integratedDualImeReadback))else failure),failure=true)}
                 throw e
             }
         }

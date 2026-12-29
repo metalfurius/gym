@@ -468,6 +468,70 @@ by only exact reviewed substitutions and retain all previous SHA
 goldens; default/focused/hybrid and nonlocal/physical behavior and
 receipts stay unchanged.
 
+Exact edca0820 integrated artifact 18188159762 (291107 bytes) proved
+the actual DEFAULT_SAVE SET_TEXT, dual shown IME and literal 10 readback,
+then rejected the final whole frozen draft comparison although raw/VM
+matched and the original third row, owner, default, timer and queue
+checks held. The artifact does not identify which field changed. The
+production timer has one legitimate concurrent draft writer:
+`RestTimer.deliverDue` under its synchronized timer monitor changes the
+same running generation from scheduled/unnotified to
+unscheduled/notified, posts actual notification id42, and saves only
+`Capture.editSet(draft, exercise, set, "rest",
+elapsedText(reading(...).measuredSeconds))`. The current evidence is not
+proof that this caused the observed failure.
+
+In just the two integrated local DEFAULT_SAVE/OVERRIDE input phases,
+keep the original whole-draft equality except for **one positively
+proven autonomous expiry** of the exact bound active timer (exercise0,
+set index1 / 12s or index2 / 10s respectively). The previous last
+complete actual scope must still have the frozen whole raw/DB/VM draft,
+exact scheduled/unnotified raw timer bracket and same VM timer,
+current boot, owner/default/third14+10, empty raw+VM queue, unchanged
+navigation and zero actual own notification id42. On a changed draft
+the same existing hard-scope observation must bracket all raw,
+independent DB, single immutable VM and notification reads between
+two exact synchronized RestTimer.state() readings. Both raw timers
+and VM must equal the original entire timer with only
+notified=true/scheduled=false. Every integrated scope, including an
+unchanged draft, also requires the already-read second raw timer
+to satisfy the original exact timeline guard. No partial publication,
+foreign owner, changed boot/generation/timeline or stale/multiple/
+wrong-channel/tagged alert can qualify. The actual unique untagged
+package/id42/channel-rest-done post must be 0..5000ms after its due
+epoch. Capture monotonic time immediately after the first raw draft
+read, before the VM/DB/alert/bracket work. It and the later second
+raw-bracket sample must both be in 0..5000ms after the exact due
+elapsed time, in that order. The source permits delivery up to
+100ms early and floors measured seconds. Independently verify the
+source elapsed formula; enumerate only its finite 2..7 canonical
+seconds from due-100ms to the **first raw draft** upper sample. A
+later bracket crossing an integer second (e.g. first +900ms, later
++1100ms) cannot admit that later measured second. The prior active rest must be exactly 00:00 and the
+whole independent raw/DB/VM draft must equal exactly one actual
+production Capture.editSet candidate with just the changed active
+rest leaf. Extra fields, different row, missing/duplicate candidates,
+noncanonical values or other changes remain failures. Lock the new
+whole draft, exact notified timer and actual alert postTime for every
+subsequent original scope, with no second rebase.
+
+The optional, mode-specific integratedDefaultExpiryDraftTransition or
+integratedOverrideExpiryDraftTransition records only fixed redacted
+clauses, relative timing/candidate/count fields and final lock proof;
+it never replaces required exact input, IME, confirm or downstream
+receipts. Without this exact event the original receipt shapes are
+unchanged. Failure-only redacted diagnostics classify the changed
+active-rest/other-field count capped at 8, raw/DB/VM equality, prior
+witness, state brackets, boot/owner/queue, actual alert and bounded
+timing/candidate counts. No arbitrary draft strings/IDs, unbounded
+trace, extra UI read/poll, gesture, action, sleep, reset or extended
+deadline. The original pre-tap, input and readback waits, focused and
+physical/general paths, SET_TEXT/Back maximum and confirm are
+unchanged. Source inverse projection pins the exact edca helper and
+all earlier SHA goldens; the pure time/admission, whole-equality
+model and strict receipt controls cover negative cases. These are
+not proof of a real installed expiry or a successful APK.
+
 The integrated override still verifies actual timer replacement
 (set 3, 45 s, new generation), default10 unchanged, lock/launcher,
 invalid save, valid save and web/cleanup. The

@@ -67,6 +67,36 @@ final class LocalKeyboardAdmission {
     static boolean overrideHandlePhase(boolean readback,boolean sameOrAbsent) {
         return !readback || sameOrAbsent;
     }
+    // A due callback accepts the last 100 ms. RestReading floors measured
+    // seconds, so in these two fixed integrated modes the finite canonical
+    // interval is [duration-1, duration+floor(observerLateMs/1000)].
+    // Unknown clocks, reboot/stale-alert cases and wider intervals never
+    // create candidates. The actual Kotlin caller independently evaluates
+    // the production RestState.elapsed formula and whole Capture.editSet.
+    static long[] modalExpiryCandidates(long duration,long accumulated,long observerLateMs,long bracketLateMs,long alertLateMs) {
+        if((duration!=12 && duration!=10) || accumulated<0 || accumulated>duration*1000-100 ||
+            observerLateMs<0 || observerLateMs>5000 || bracketLateMs<observerLateMs || bracketLateMs>5000 ||
+            alertLateMs<0 || alertLateMs>5000)return new long[0];
+        long low=duration-1,high=duration+observerLateMs/1000;
+        long[] result=new long[(int)(high-low+1)];
+        for(int i=0;i<result.length;i++)result[i]=low+i;
+        return result;
+    }
+    static boolean modalExpiryAlert(int ownCount,String channel,String tag) {
+        return ownCount==1 && "rest-done".equals(channel) && tag==null;
+    }
+    static boolean modalExpiryTimeline(boolean rawTimelineBefore,boolean rawTimelineAfter) {
+        return rawTimelineBefore && rawTimelineAfter;
+    }
+    static boolean modalExpiryAdmission(boolean priorCompleteScheduledNoAlert,boolean exactMode,boolean exactRawTimerBracket,
+        boolean exactVmTimer,boolean sameBoot,boolean wholeOriginalScope,boolean rawDatabaseVmMatch,
+        boolean oldActiveRestZero,boolean exactlyOneChangedActiveRest,boolean exactOwnRestDoneAlert,
+        boolean exactSourceBounds,int candidateCount,int matchingCandidateCount) {
+        return priorCompleteScheduledNoAlert && exactMode && exactRawTimerBracket && exactVmTimer && sameBoot &&
+            wholeOriginalScope && rawDatabaseVmMatch && oldActiveRestZero && exactlyOneChangedActiveRest &&
+            exactOwnRestDoneAlert && exactSourceBounds && candidateCount>=2 && candidateCount<=7 && matchingCandidateCount==1;
+    }
+
     // A previously exact, bound modal marker may be absent while IME
     // occludes it. If exported, it must remain unique and on its exact path.
     static boolean semanticMarker(int count,boolean exactPath,boolean noContradiction) {

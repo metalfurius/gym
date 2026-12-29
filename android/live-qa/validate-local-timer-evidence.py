@@ -124,10 +124,60 @@ def verify_integrated_override_input(report):
     assert hand['oneBackAttempted']==ime['keyAttempted']
     assert hand['naturallyAlreadyClear']==(ime['mode']=='already-clear')
 
+EXPIRY_TRANSITION_FLAGS=frozenset({'priorCompleteScheduledNoAlert','sameExactNewRawTimerBracket','sameExactNewVmTimer',
+    'sameRawTimelineAfter','rawBeforeBracketClockOrder','ownAlertUntagged','sameBoot','scopeAndOwnerUnchanged','rawVmQueueEmpty','rawDatabaseVmMatch','oldActiveRestZero','onlyActiveRestChanged',
+    'exactOwnRestDoneAlert','sourceCandidateBounds','oneRebase','lockedThroughLastCompleteScope'})
+EXPIRY_TRANSITION_NUMBERS=frozenset({'setIndex','durationSeconds','differentFieldCount','observerLateMs','bracketLateMs','alertLateMs',
+    'lowerMeasuredSeconds','upperMeasuredSeconds','candidateCount','matchingCandidateCount','measuredSeconds','subsequentLockedScopeChecks'})
+EXPIRY_DIAGNOSTIC_FLAGS=frozenset({'diagnosticOnly','priorCompleteScheduledNoAlert','exactMode','sameExactNewRawTimerBracket',
+    'sameExactNewVmTimer','sameRawTimelineAfter','rawBeforeBracketClockOrder','ownAlertUntagged','sameBoot','scopeAndOwnerUnchanged','rawVmQueueEmpty','rawDatabaseVmMatch','oldActiveRestZero',
+    'activeRestChanged','onlyActiveRestChanged','exactOwnRestDoneAlert','sourceCandidateBounds','priorRebase','lockedScopeIntact'})
+EXPIRY_DIAGNOSTIC_NUMBERS={'differentFieldCountCappedAt8':(0,8),'ownAlertCountCappedAt2':(0,2),
+    'observerLateMs':(-1,5001),'bracketLateMs':(-1,5001),'candidateCount':(0,7),'matchingCandidateCount':(0,7)}
+
+
+def verify_integrated_expiry_transition(report,mode):
+    # Optional only on the two integrated modes; an absent receipt leaves
+    # all original mandatory input/IME/confirm proofs unchanged. A present
+    # receipt must be the one exact positive transition, not a diagnostic.
+    assert mode in ('DEFAULT_SAVE','OVERRIDE')
+    assert not any(prefix+'ExpiryDraftDiagnostic' in report for prefix in ('integratedDefault','integratedOverride'))
+    prefix='integratedDefault' if mode=='DEFAULT_SAVE' else 'integratedOverride'
+    other='integratedOverride' if mode=='DEFAULT_SAVE' else 'integratedDefault'
+    assert other+'ExpiryDraftTransition' not in report or other+'Input' in report
+    key=prefix+'ExpiryDraftTransition'
+    if key not in report:return
+    assert prefix+'Input' in report
+    x=report[key]
+    assert type(x) is dict and set(x)==EXPIRY_TRANSITION_FLAGS|EXPIRY_TRANSITION_NUMBERS|{'mode'} and x['mode']==mode
+    assert all(x[k] is True for k in EXPIRY_TRANSITION_FLAGS)
+    assert all(type(x[k]) is int for k in EXPIRY_TRANSITION_NUMBERS)
+    set_index,duration=(1,12) if mode=='DEFAULT_SAVE' else (2,10)
+    assert x['setIndex']==set_index and x['durationSeconds']==duration
+    assert x['differentFieldCount']==1 and x['matchingCandidateCount']==1
+    assert 0<=x['observerLateMs']<=x['bracketLateMs']<=5000 and 0<=x['alertLateMs']<=5000
+    assert x['lowerMeasuredSeconds']==duration-1 and x['upperMeasuredSeconds']==duration+x['observerLateMs']//1000
+    assert x['candidateCount']==x['upperMeasuredSeconds']-x['lowerMeasuredSeconds']+1 and 2<=x['candidateCount']<=7
+    assert x['lowerMeasuredSeconds']<=x['measuredSeconds']<=x['upperMeasuredSeconds']
+    assert 0<=x['subsequentLockedScopeChecks']<=255
+
+
+def verify_integrated_expiry_diagnostic(x):
+    # Redacted failure shape, never positive admission.
+    assert type(x) is dict and set(x)==EXPIRY_DIAGNOSTIC_FLAGS|set(EXPIRY_DIAGNOSTIC_NUMBERS)|{'mode','alertLateMs'}
+    assert x['mode'] in ('DEFAULT_SAVE','OVERRIDE') and x['diagnosticOnly'] is True
+    assert all(type(x[k]) is bool for k in EXPIRY_DIAGNOSTIC_FLAGS)
+    for k,(lo,hi) in EXPIRY_DIAGNOSTIC_NUMBERS.items():
+        assert type(x[k]) is int and lo<=x[k]<=hi
+    assert x['alertLateMs'] is None or type(x['alertLateMs']) is int and -1<=x['alertLateMs']<=5001
+    assert x['matchingCandidateCount']<=x['candidateCount']
+
+
 def verify_integrated_override_modal(report):
     assert 'overrideModalFailure' not in report
     verify_local_modal(report,'OVERRIDE','overrideModal','overrideModalIme')
     verify_integrated_override_input(report)
+    verify_integrated_expiry_transition(report,'OVERRIDE')
 
 def verify_integrated_default_native_diagnostic(m):
     # Failure diagnostic only; valid shape never implies modal admission.
@@ -167,6 +217,7 @@ def verify_integrated_default_modal(report):
     assert 'focusedModal' not in report and 'integratedDefaultModalFailure' not in report
     verify_local_modal(report,'DEFAULT_SAVE','integratedDefaultModal','defaultModalIme')
     verify_integrated_default_input(report)
+    verify_integrated_expiry_transition(report,'DEFAULT_SAVE')
     post=report['defaultPostConfirm']
     assert type(post) is dict and set(post)=={'originalPredicatePassed','focusedRequiresDefaults','elapsedMs','samples',
         'integratedFinalSample','sameCompleteActualSampleAndOriginalPredicate'}
@@ -1914,6 +1965,76 @@ elif mode=='modal-self-test':
                 integratedOverrideInput={**dict.fromkeys(integrated_flags,True),'mode':'OVERRIDE','input':override_core,'scope':dict.fromkeys(scope_flags,True)},
                 integratedOverrideImeHandoff={**dict.fromkeys(hand_flags,True),'oneBackAttempted':True,'naturallyAlreadyClear':False})
             verify_integrated_default_modal(both);verify_integrated_override_modal(both);tests+=2
+            for expiry_mode,prefix,set_index,duration in (('DEFAULT_SAVE','integratedDefault',1,12),('OVERRIDE','integratedOverride',2,10)):
+                expiry_key=prefix+'ExpiryDraftTransition'
+                expiry_check=verify_integrated_default_modal if expiry_mode=='DEFAULT_SAVE' else verify_integrated_override_modal
+                for late in (0,99,999,1000,4999,5000):
+                    for measured in (duration-1,duration+late//1000):
+                        valid={**dict.fromkeys(EXPIRY_TRANSITION_FLAGS,True),'mode':expiry_mode,
+                            'setIndex':set_index,'durationSeconds':duration,'differentFieldCount':1,
+                            'observerLateMs':late,'bracketLateMs':late,'alertLateMs':min(late,5000),'lowerMeasuredSeconds':duration-1,
+                            'upperMeasuredSeconds':duration+late//1000,'candidateCount':2+late//1000,
+                            'matchingCandidateCount':1,'measuredSeconds':measured,'subsequentLockedScopeChecks':0}
+                        actual=deepcopy(both);actual[expiry_key]=valid;expiry_check(actual);tests+=1
+                crossing=deepcopy(valid);crossing.update(observerLateMs=900,bracketLateMs=1100,
+                    alertLateMs=100,upperMeasuredSeconds=duration,candidateCount=2,measuredSeconds=duration)
+                cross_report=deepcopy(both);cross_report[expiry_key]=crossing;expiry_check(cross_report);tests+=1
+                too_late=deepcopy(cross_report);too_late[expiry_key].update(
+                    upperMeasuredSeconds=duration+1,candidateCount=3,measuredSeconds=duration+1)
+                try:expiry_check(too_late)
+                except (AssertionError,KeyError,TypeError):tests+=1
+                else:raise AssertionError('Later bracket enlarged first raw draft measurement bound')
+                valid=deepcopy(valid);valid['subsequentLockedScopeChecks']=255
+                actual=deepcopy(both);actual[expiry_key]=valid;expiry_check(actual);tests+=1
+                negatives=[(k,False) for k in EXPIRY_TRANSITION_FLAGS]+[(k,True) for k in EXPIRY_TRANSITION_NUMBERS]+[
+                    ('mode','OVERRIDE' if expiry_mode=='DEFAULT_SAVE' else 'DEFAULT_SAVE'),('setIndex',3-set_index),
+                    ('durationSeconds',10 if duration==12 else 12),('differentFieldCount',0),('differentFieldCount',2),
+                    ('observerLateMs',-1),('observerLateMs',5001),('bracketLateMs',-1),('bracketLateMs',4999),('bracketLateMs',5001),('alertLateMs',-1),('alertLateMs',5001),
+                    ('lowerMeasuredSeconds',duration-2),('upperMeasuredSeconds',duration+6),('candidateCount',8),
+                    ('candidateCount',0),('matchingCandidateCount',0),('matchingCandidateCount',2),
+                    ('measuredSeconds',duration-2),('measuredSeconds',duration+6),('subsequentLockedScopeChecks',-1),
+                    ('subsequentLockedScopeChecks',256),('unknown',True)]
+                for k,v in negatives:
+                    bad=deepcopy(actual);bad[expiry_key][k]=v
+                    try:expiry_check(bad)
+                    except (AssertionError,KeyError,TypeError):tests+=1
+                    else:raise AssertionError('Invalid expiry draft transition accepted')
+                for k in valid:
+                    bad=deepcopy(actual);del bad[expiry_key][k]
+                    try:expiry_check(bad)
+                    except (AssertionError,KeyError,TypeError):tests+=1
+                    else:raise AssertionError('Missing expiry draft transition field accepted')
+                bad=deepcopy(actual);bad[prefix+'ExpiryDraftDiagnostic']={}
+                try:expiry_check(bad)
+                except (AssertionError,KeyError,TypeError):tests+=1
+                else:raise AssertionError('Diagnostic accepted as positive expiry proof')
+                bad=deepcopy(actual);bad[expiry_key]=None
+                try:expiry_check(bad)
+                except (AssertionError,KeyError,TypeError):tests+=1
+                else:raise AssertionError('Null transition accepted')
+                diagnostic={**dict.fromkeys(EXPIRY_DIAGNOSTIC_FLAGS,False),
+                    'diagnosticOnly':True,'mode':expiry_mode,'differentFieldCountCappedAt8':8,
+                    'ownAlertCountCappedAt2':2,'observerLateMs':5001,'bracketLateMs':5001,'candidateCount':0,'matchingCandidateCount':0,'alertLateMs':None}
+                verify_integrated_expiry_diagnostic(diagnostic);tests+=1
+                for k,v in [('unknown','private text'),('diagnosticOnly',False),('mode','unknown'),
+                    ('differentFieldCountCappedAt8',9),('ownAlertCountCappedAt2',3),('observerLateMs',5002),
+                    ('bracketLateMs',5002),('alertLateMs',-2),('alertLateMs',True),('candidateCount',8),('matchingCandidateCount',1),
+                    ('sameBoot',1),('rawVmQueueEmpty',None)]:
+                    bad=deepcopy(diagnostic);bad[k]=v
+                    try:verify_integrated_expiry_diagnostic(bad)
+                    except (AssertionError,KeyError,TypeError):tests+=1
+                    else:raise AssertionError('Expiry diagnostic schema negative accepted')
+            both_expiry=deepcopy(both)
+            for expiry_mode,prefix,set_index,duration in (('DEFAULT_SAVE','integratedDefault',1,12),('OVERRIDE','integratedOverride',2,10)):
+                both_expiry[prefix+'ExpiryDraftTransition']={**dict.fromkeys(EXPIRY_TRANSITION_FLAGS,True),'mode':expiry_mode,
+                    'setIndex':set_index,'durationSeconds':duration,'differentFieldCount':1,'observerLateMs':1200,'bracketLateMs':1300,
+                    'alertLateMs':100,'lowerMeasuredSeconds':duration-1,'upperMeasuredSeconds':duration+1,
+                    'candidateCount':3,'matchingCandidateCount':1,'measuredSeconds':duration,'subsequentLockedScopeChecks':3}
+            verify_integrated_default_modal(both_expiry);verify_integrated_override_modal(both_expiry);tests+=2
+            orphan=deepcopy(integrated);orphan['integratedOverrideExpiryDraftTransition']=both_expiry['integratedOverrideExpiryDraftTransition']
+            try:verify_integrated_default_modal(orphan)
+            except (AssertionError,KeyError,TypeError):tests+=1
+            else:raise AssertionError('Orphan cross-mode transition accepted')
             override_natural=deepcopy(both)
             override_natural['overrideModalIme'].update(mode='already-clear',beforeImeWindow=False,beforeDialogImeInsets=False,keyAttempted=False,keyInjected=None)
             override_natural['integratedOverrideImeHandoff'].update(oneBackAttempted=False,naturallyAlreadyClear=True)
@@ -2088,7 +2209,8 @@ elif mode=='default-focused':
     verify_keyboard_input(a['focusedDefaultInput'])
     verify_focused_cancel(a['focusedCancelSettling'])
     assert not any(k in a for k in ('integratedDefaultModal','integratedDefaultInput','integratedDefaultImeHandoff',
-            'integratedOverrideInput','integratedOverrideImeHandoff'))
+            'integratedOverrideInput','integratedOverrideImeHandoff','integratedDefaultExpiryDraftTransition','integratedOverrideExpiryDraftTransition',
+            'integratedDefaultExpiryDraftDiagnostic','integratedOverrideExpiryDraftDiagnostic'))
     assert not any(k in a for k in ('localInvalidRefusal','localLoadCorrectionPhysical','localLoadCorrectionInput','localLoadCorrectionBack'))
     verify_local_modal(a,'DEFAULT_SAVE','focusedModal','defaultModalIme')
     modal=a['focusedModal']
@@ -2164,7 +2286,8 @@ elif mode in ('compact','compact-accessibility'):
         assert anchor['minimalCorrectionPx']>0 and 0<=anchor['elapsedMs']<=5000 and abs(anchor['observedCorrectionPx']-anchor['minimalCorrectionPx'])<=2
         assert 'localNavigationVenue' not in a and 'localInvalidLoadReveal' not in a and 'localInvalidLoadInput' not in a and 'localInvalidLoadBack' not in a
         assert not any(k in a for k in ('integratedDefaultModal','integratedDefaultInput','integratedDefaultImeHandoff',
-            'integratedOverrideInput','integratedOverrideImeHandoff'))
+            'integratedOverrideInput','integratedOverrideImeHandoff','integratedDefaultExpiryDraftTransition','integratedOverrideExpiryDraftTransition',
+            'integratedDefaultExpiryDraftDiagnostic','integratedOverrideExpiryDraftDiagnostic'))
         assert not any(k in a for k in ('localInvalidRefusal','localLoadCorrectionPhysical','localLoadCorrectionInput','localLoadCorrectionBack'))
     else:
         assert json.loads((root/'local-navigation-mode.json').read_text())=={'mode':'accessibility-page','alternateLocalOnly':True}
