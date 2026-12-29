@@ -243,3 +243,19 @@ samples always retain the last sample, with null for unavailable readings and no
 content. They do not replace the original success predicates or extend their deadlines. Override45,
 original live/normal paths, workflows, validators and release/physical-device gates remain unchanged.
 No new successful run, product-fault cause, signed APK or release is established by these diagnostics.
+
+
+The local-only offline diagnostic additionally retains a safe, closed-schema observation
+of the existing sequential `AUTH_FORCE_TOKEN` and `REPOSITORY_REFRESH` attempts before
+the original compound assertion. The latter names a repository operation, not a proven
+Firestore wire request. Its fixed result category, allowlisted status/RPC or null, elapsed
+time, connection-open deltas, network absence and scope continuity are diagnostic only.
+The runner stages and schema-validates this observation privately before publishing
+it in evidence and checking instrumentation success, including a red result. A pass
+requires the validated receipt; the original success model and restore path remain
+unchanged. The schema self-test rejects duplicate keys, raw-text/unknown fields and unsafe values.
+Focused default-button readiness carries passive per-clause facts with their exact
+owned accessibility snapshot: ancestor/occlusion/focus/containment/density/minimum size.
+Timing is recorded separately from bounded first/changed/last deduplication. Five-second budgets, exact assertions,
+stable fresh identity and one actual tap are preserved. No extra accessibility query,
+retry, fallback, product change or acceptance of pending live/physical gates is implied.

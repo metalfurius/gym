@@ -240,3 +240,26 @@ vuelta a la app, alerta, duración predeterminada/override, texto ancho,
 persistencia y guardado, comparación web y eliminación exacta de la sesión
 adicional. Siete fases lógicas, nueve invocaciones; se conservan las seis
 previas. La aceptación del Pixel físico y firma personal siguen independientes.
+
+
+### Diagnóstico pasivo por cláusula (29 de diciembre)
+
+El diagnóstico local conserva las llamadas secuenciales originales y sus límites
+al comprobar el modo sin red. Antes de la aserción original, guarda por separado
+las observaciones `AUTH_FORCE_TOKEN` y `REPOSITORY_REFRESH`: tipo de resultado
+fijo, estado/RPC permitidos o nulos, tiempo, diferencia del contador de aperturas,
+ausencia de red y continuidad del propietario. `REPOSITORY_REFRESH` describe la
+operación del repositorio, no demuestra que Firestore haya recibido una petición.
+El runner extrae a almacenamiento privado y valida ese JSON de esquema cerrado,
+sin claves duplicadas, antes de publicarlo como evidencia y comprobar el resultado
+de instrumentación, también si falla. Aprobar exige el recibo validado. El recibo
+de éxito anterior sigue siendo independiente; una observación válida no convierte un rojo en aprobado.
+No se exportan nombres de clase, mensajes, respuestas, credenciales o identidades.
+
+La espera existente del botón de predeterminado conserva su plazo de cinco
+segundos, estabilidad, verificación final y único toque físico. Su recibo añade
+solo cláusulas de la misma instantánea ya obtenida: ancestro modal, intercepción
+de ventana o nodo, actividad/foco, contención, densidad y tamaño real en dp.
+Se retienen primera/cambios acotados y última observación, sin nuevas consultas
+de interfaz, teclas, esperas ni destinos alternativos. Los criterios integral,
+servicio real, actualización y Pixel físico continúan pendientes y separados.

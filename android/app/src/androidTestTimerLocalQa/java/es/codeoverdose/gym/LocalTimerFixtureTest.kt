@@ -6,6 +6,8 @@ import android.net.NetworkCapabilities
 import android.os.SystemClock
 import android.provider.Settings
 import kotlinx.coroutines.withTimeout
+import kotlinx.coroutines.TimeoutCancellationException
+import kotlinx.coroutines.CancellationException
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import es.codeoverdose.gym.data.*
@@ -124,8 +126,44 @@ class LocalTimerFixtureTest {
         try{
             shell("cmd connectivity airplane-mode enable");shell("svc wifi disable");awaitNetwork(true)
             val before=LocalTimerRoute.openCount()
+            val observations=mutableListOf<JsonObject>()
+            fun observe(operation:String,started:Long,opens:Long,failure:Throwable?) {
+                check(operation in setOf("AUTH_FORCE_TOKEN","REPOSITORY_REFRESH"))
+                val knownStatus=setOf(0,400,401,403,404,408,409,429,500,502,503,504)
+                val knownRpc=setOf("UNAVAILABLE","DEADLINE_EXCEEDED","UNAUTHENTICATED","PERMISSION_DENIED","ABORTED",
+                    "FAILED_PRECONDITION","INVALID_ARGUMENT","NOT_FOUND","ALREADY_EXISTS","RESOURCE_EXHAUSTED","INTERNAL","UNKNOWN")
+                // Fixed labels only: never export exception text, raw class
+                // names, response bodies, tokens or fixture identities.
+                val kind=when(failure){
+                    null->"NONE"
+                    is ApiFailure->"API_FAILURE"
+                    is TimeoutCancellationException->"TIMEOUT"
+                    is CancellationException->"CANCELLATION"
+                    else->"OTHER"
+                }
+                val api=failure as? ApiFailure
+                observations+=obj("operation" to str(operation),"kind" to str(kind),
+                    "status" to (api?.status?.takeIf{it in knownStatus}?.let{JsonPrimitive(it)}?:JsonNull),
+                    "rpc" to (api?.rpc?.takeIf{it in knownRpc}?.let(::str)?:JsonNull),
+                    "statusAllowed" to JsonPrimitive(api!=null && api.status in knownStatus),
+                    "rpcAllowed" to JsonPrimitive(api!=null && api.rpc in knownRpc),
+                    "elapsedMs" to JsonPrimitive(SystemClock.elapsedRealtime()-started),
+                    "openDelta" to JsonPrimitive(LocalTimerRoute.openCount()-opens),
+                    "networkAbsent" to JsonPrimitive(manager.activeNetwork==null),
+                    "sameScope" to JsonPrimitive(app.auth.isCurrent(scope.uid,scope.generation)))
+            }
+            val authStarted=SystemClock.elapsedRealtime();val authOpens=LocalTimerRoute.openCount()
             val authFailure=runCatching{withTimeout(5000){app.auth.token(scope,true)}}.exceptionOrNull()
+            observe("AUTH_FORCE_TOKEN",authStarted,authOpens,authFailure)
+            val repositoryStarted=SystemClock.elapsedRealtime();val repositoryOpens=LocalTimerRoute.openCount()
             val firestoreFailure=runCatching{withTimeout(5000){app.repository.refresh(scope)}}.exceptionOrNull()
+            observe("REPOSITORY_REFRESH",repositoryStarted,repositoryOpens,firestoreFailure)
+            // Persist before the unchanged assertion, including on a red
+            // result. The original success-only model remains separate.
+            File(app.filesDir,"local-timer-offline-observation.json").writeText(obj("schemaVersion" to JsonPrimitive(1),
+                "operations" to JsonArray(observations),"networkAbsent" to JsonPrimitive(manager.activeNetwork==null),
+                "openDelta" to JsonPrimitive(LocalTimerRoute.openCount()-before),
+                "sameScope" to JsonPrimitive(app.auth.isCurrent(scope.uid,scope.generation))).toString())
             check(authFailure is ApiFailure && authFailure.status==0 && authFailure.rpc=="UNAVAILABLE" &&
                 firestoreFailure is ApiFailure && firestoreFailure.status==0 && firestoreFailure.rpc=="UNAVAILABLE")
             check(manager.activeNetwork==null && LocalTimerRoute.openCount()==before && app.auth.isCurrent(scope.uid,scope.generation))

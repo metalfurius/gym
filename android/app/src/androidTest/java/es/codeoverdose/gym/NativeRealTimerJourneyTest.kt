@@ -2171,12 +2171,13 @@ class NativeRealTimerJourneyTest {
             var candidate:Pair<Rect,StableButton>?=null;var since=0L;var changes=0
             var finalTree:Tree?=null;var finalControl:ResolvedButton?=null
             var lastShape:JsonObject?=null;var last:JsonObject?=null;val states=mutableListOf<JsonObject>()
-            fun note(reason:String,t:Tree?=null,b:ResolvedButton?=null,sameFresh:Boolean=false){
+            fun note(reason:String,t:Tree?=null,b:ResolvedButton?=null,sameFresh:Boolean=false,geometryClauses:JsonObject?=null){
                 val shape=obj("reason" to str(reason),"windowSameAsCandidate" to JsonPrimitive(t!=null && candidate?.second?.windowId==t.windowId),
                     "rootBounds" to (t?.rootBounds?.let(::bounds)?:JsonNull),"labelRect" to (b?.label?.rect?.let(::bounds)?:JsonNull),
                     "actionRect" to (b?.action?.rect?.let(::bounds)?:JsonNull),"sameFreshIdentity" to JsonPrimitive(sameFresh),
-                    "stableMs" to JsonPrimitive(if(candidate==null)0L else SystemClock.elapsedRealtime()-since),"candidateChanges" to JsonPrimitive(changes))
-                last=shape.with("elapsedMs" to JsonPrimitive(SystemClock.elapsedRealtime()-start))
+                    "geometryClauses" to (geometryClauses?:JsonNull),"candidateChanges" to JsonPrimitive(changes))
+                val sampled=SystemClock.elapsedRealtime()
+                last=shape.with("stableMs" to JsonPrimitive(if(candidate==null)0L else sampled-since),"elapsedMs" to JsonPrimitive(sampled-start))
                 if(shape!=lastShape && states.size<7)states+=checkNotNull(last)
                 lastShape=shape
             }
@@ -2190,10 +2191,10 @@ class NativeRealTimerJourneyTest {
                     vm.editors.screen.value=="session" && vm.state.draft?.get("captureId")==str(capture) &&
                     vm.state.draft?.get("userId")==str(uid) && vm.state.draft?.get("routineId")==str(routine) && vm.state.restDefaultDuration==12L && vm.state.rest?.let{focusedTimeline(it,expected)}==true})
             }
-            fun notReady(reason:String,t:Tree?=null,b:ResolvedButton?=null):Pair<Tree,ResolvedButton>?{
-                candidate=null;since=0L;note(reason,t,b);return null
+            fun notReady(reason:String,t:Tree?=null,b:ResolvedButton?=null,geometryClauses:JsonObject?=null):Triple<Tree,ResolvedButton,JsonObject>?{
+                candidate=null;since=0L;note(reason,t,b,geometryClauses=geometryClauses);return null
             }
-            fun snapshot():Pair<Tree,ResolvedButton>?{
+            fun snapshot():Triple<Tree,ResolvedButton,JsonObject>?{
                 hardScope()
                 if(!onMain{a,_->a.lifecycle.currentState==Lifecycle.State.RESUMED})return notReady("ACTIVITY_NOT_RESUMED")
                 val dialog=defaultModalImeRoot(modalWindow)
@@ -2212,30 +2213,48 @@ class NativeRealTimerJourneyTest {
                 val modalAncestor=t.nodes.any{it.visible && it.dismissable && n.path.size>it.path.size && n.path.take(it.path.size)==it.path && contained(n.rect,it.rect)}
                 val clear=t.windows.none{it.layer>own.layer && it.id!=own.id && it.rect.contains(n.rect.centerX(),n.rect.centerY())} &&
                     t.nodes.none{it.visible && it.dismissable && n.path.take(it.path.size)!=it.path && it.rect.contains(n.rect.centerX(),n.rect.centerY())}
+                // Observe only this already-collected owned tree. No new
+                // accessibility query, fallback target or extra waiting.
+                val actualDensity=density
+                val geometryClauses=obj("modalAncestor" to JsonPrimitive(modalAncestor),
+                    "higherWindowClear" to JsonPrimitive(t.windows.none{it.layer>own.layer && it.id!=own.id && it.rect.contains(n.rect.centerX(),n.rect.centerY())}),
+                    "dismissibleSiblingClear" to JsonPrimitive(t.nodes.none{it.visible && it.dismissable && n.path.take(it.path.size)!=it.path && it.rect.contains(n.rect.centerX(),n.rect.centerY())}),
+                    "activeOrFocused" to JsonPrimitive(own.active||own.focused),"active" to JsonPrimitive(own.active),"focused" to JsonPrimitive(own.focused),
+                    "containedInRoot" to JsonPrimitive(contained(n.rect,t.rootBounds)),
+                    "density" to JsonPrimitive(actualDensity),"actionWidthPx" to JsonPrimitive(n.rect.width()),"actionHeightPx" to JsonPrimitive(n.rect.height()),
+                    "actionWidthDp" to JsonPrimitive(n.rect.width()/actualDensity),"actionHeightDp" to JsonPrimitive(n.rect.height()/actualDensity),
+                    "widthAtLeast48Dp" to JsonPrimitive(n.rect.width()/actualDensity>=48f),"heightAtLeast48Dp" to JsonPrimitive(n.rect.height()/actualDensity>=48f),
+                    "modalAncestorPathCount" to JsonPrimitive(t.nodes.count{it.visible && it.dismissable && n.path.size>it.path.size && n.path.take(it.path.size)==it.path}),
+                    "modalAncestorCount" to JsonPrimitive(t.nodes.count{it.visible && it.dismissable && n.path.size>it.path.size && n.path.take(it.path.size)==it.path && contained(n.rect,it.rect)}),
+                    "higherWindowInterceptorCount" to JsonPrimitive(t.windows.count{it.layer>own.layer && it.id!=own.id && it.rect.contains(n.rect.centerX(),n.rect.centerY())}),
+                    "dismissibleSiblingInterceptorCount" to JsonPrimitive(t.nodes.count{it.visible && it.dismissable && n.path.take(it.path.size)!=it.path && it.rect.contains(n.rect.centerX(),n.rect.centerY())}))
                 if(!modalAncestor || !clear || !(own.active||own.focused) || !contained(n.rect,t.rootBounds) ||
-                    n.rect.width()/density<48f || n.rect.height()/density<48f)return notReady("MODAL_GEOMETRY_NOT_READY",t,b)
+                    n.rect.width()/density<48f || n.rect.height()/density<48f)return notReady("MODAL_GEOMETRY_NOT_READY",t,b,geometryClauses)
                 checkTarget(t,n,true,false)
-                return t to b
+                // Carry the facts with their own tree/control through the
+                // initial, fresh and final snapshots; never share a mutable
+                // slot overwritten by a second snapshot.
+                return Triple(t,b,geometryClauses)
             }
             try{
                 waitReal(5000){
                     val initial=snapshot()?:return@waitReal false
-                    val (first,b)=initial;val key=Rect(first.rootBounds) to stableButton(first,b)
+                    val (first,b,firstGeometry)=initial;val key=Rect(first.rootBounds) to stableButton(first,b)
                     val now=SystemClock.elapsedRealtime()
                     if(candidate!=key){candidate=key;since=now;changes++}
                     val stable=now-since
                     var sameFresh=false
                     if(stable>=200L){
                         val fresh=snapshot()?:return@waitReal false
-                        val (second,c)=fresh
+                        val (second,c,secondGeometry)=fresh
                         sameFresh=key==(Rect(second.rootBounds) to stableButton(second,c))
                         if(sameFresh){finalTree=second;finalControl=c}
                         else{
-                            note("FINAL_IDENTITY_CHANGED",second,c)
+                            note("FINAL_IDENTITY_CHANGED",second,c,geometryClauses=secondGeometry)
                             candidate=Rect(second.rootBounds) to stableButton(second,c);since=SystemClock.elapsedRealtime();changes++
                         }
                     }
-                    note(if(sameFresh)"READY" else "SETTLING",first,b,sameFresh)
+                    note(if(sameFresh)"READY" else "SETTLING",first,b,sameFresh,firstGeometry)
                     sameFresh && SystemClock.elapsedRealtime()<=deadline
                 }
                 val settledTree=checkNotNull(finalTree);val settledControl=checkNotNull(finalControl)

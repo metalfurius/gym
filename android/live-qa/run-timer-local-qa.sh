@@ -41,6 +41,7 @@ export ANDROID_SERIAL="$serial"
 [ "$(adb shell getprop ro.kernel.qemu | tr -d '\r')" = 1 ]
 [ "$(adb shell getprop ro.build.version.sdk | tr -d '\r')" = 36 ]
 python3 android/live-qa/check-local-variant-artifacts.py --self-test
+python3 android/live-qa/validate-offline-observation.py --self-test
 python3 android/live-qa/check-local-variant-artifacts.py "$aapt" "$apksigner" "$base/debug/app-debug.apk" "$base/release/app-release-unsigned.apk" "$local_apk" "$test_apk" "$evidence/variant-isolation.json"
 # Exact successful device lookup: an adb or package-manager error must not
 # be mistaken for absence. Report only this filtered synthetic package check.
@@ -144,7 +145,22 @@ PY
     case "$method" in
         guardLocalTransport) pull_if_present local-timer-guard.json "$evidence/local-timer-guard.json" ;;
         prepareLocalTimerFixture) pull_if_present local-timer-fixture.json "$evidence/local-timer-fixture.json" ;;
-        verifyLocalOfflineTransport) pull_if_present local-timer-offline-model.json "$evidence/local-timer-offline-model.json" ;;
+        verifyLocalOfflineTransport)
+            pull_if_present local-timer-offline-model.json "$evidence/local-timer-offline-model.json"
+            # Stage untrusted/possibly partial bytes privately. The always-
+            # upload evidence directory must never contain a rejected receipt.
+            test ! -e "$private/local-timer-offline-observation.json"
+            test ! -e "$evidence/local-timer-offline-observation.json"
+            pull_if_present local-timer-offline-observation.json "$private/local-timer-offline-observation.json"
+            if [ -f "$private/local-timer-offline-observation.json" ]; then
+                python3 android/live-qa/validate-offline-observation.py "$private/local-timer-offline-observation.json"
+                mv "$private/local-timer-offline-observation.json" "$evidence/local-timer-offline-observation.json"
+            else
+                python3 - "$evidence/$method-status.json" <<'PYOBS'
+import json,sys
+assert json.load(open(sys.argv[1]))['oneTestPassed'] is False,'Passing local offline phase requires its observation receipt.'
+PYOBS
+            fi ;;
         verifyTimerMultiSet|verifyTimerRealClock|verifyTimerSessionCleanup)
             for name in native-live-qa-timer-multi.json native-live-qa-timer-long.png native-live-qa-timer-running.png native-live-qa-timer-paused.png native-live-qa-timer-expired.png native-live-qa-timer-resumed.png native-live-qa-timer-cleanup.json native-live-qa-timer-layout-failure.json native-live-qa-timer-layout-failure.png native-live-qa-timer-real-failure.png; do
                 pull_if_present "$name" "$evidence/$name"

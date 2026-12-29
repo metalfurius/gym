@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "id": "2026-12-29-native-timer-clause-observation",
+  "date": "2026-12-29",
+  "impact": "update",
+  "summary": "Diagnóstico local pasivo y seguro por cláusula de transporte sin red y geometría modal, sin modificar criterios ni producto.",
+  "documents": [
+    "TESTING-PLAN.md"
+  ],
+  "evidence": [
+    "android/app/src/androidTestTimerLocalQa/java/es/codeoverdose/gym/LocalTimerFixtureTest.kt",
+    "android/app/src/androidTest/java/es/codeoverdose/gym/NativeRealTimerJourneyTest.kt",
+    "android/live-qa/run-timer-local-qa.sh",
+    "android/live-qa/validate-offline-observation.py",
+    "android/README.md"
+  ]
+}
