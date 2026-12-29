@@ -485,6 +485,39 @@ zero. Original physical tap, real SET_TEXT501/IME reopening, invalid
 refusal, valid save, sync, web readback/cleanup and all other local
 page, normal, compact and physical/live gates remain unchanged.
 
+The next exact integrated run (02791829) proved the single passive
+gesture and its complete callback (33 events, 48 actual samples), with
+scope/draft/queue/timer unchanged. The first post-delivery sampled tree
+still described the old top-clipped target; the actual fresh-node compound
+checks were false. The screenshot showed the field interior but cannot
+establish which individual live-node clause failed or count as movement.
+Only after the verified single gesture and callback restoration, a separate
+read-only fresh-node proof now reports actual positive path ownership,
+refresh, exact bound payload/role, current text/description/hint/class/
+state, full actual action IDs against the snapshot, current real input
+focus, and actual bounds independently. The native Activity/root/token,
+application window, list geometry, IME clear, unique exact reps10/load14,
+no foreign/dismissible overlay, complete raw/VM draft/queue/owner/default/
+45-second timeline must all hold. An unequal field/reps/label bounds
+pair may only consume one existing read-only 300ms poll slot when both
+positive actual/tree geometries are same-width/height vertical movements
+within the same owned list, without reverse/regression versus pre-drag
+and last coherent sample or opposite-edge crossing. A different or
+unknown non-geometry clause (including a missing/failed refresh),
+list/root change, or direction violation fails closed. The transient
+clears candidate stability and does not enter movement history; no
+action, additional drag, page, fallback, clock or larger deadline.
+The original remaining 5s/7-slot budget and same physical tap/typed501
+gate still require coherent signed positive full >=48dp plus margin and
+>=200ms stable actual geometry with a final fresh coherent readback.
+The closed receipt records the original gesture slot, each ordered
+read-only sample/final observation with clause booleans and synthetic
+fixture bounds (no raw strings or identities); the validator rejects
+missing slots, non-geometry failures, inconsistent bounds/geometry-only
+classification, wrong direction, or stability credited through a
+transient. Focused default and all ordinary/physical/live gates are
+unchanged.
+
 Pinned references: Google Maven compose-bom/2025.04.01 POM and official
 foundation-android/1.8.0 and ui-android/1.8.0 sources JARs. The source-audited
 files are AndroidCursorHandle.android.kt, AndroidSelectionHandles.android.kt,

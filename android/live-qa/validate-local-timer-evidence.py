@@ -111,6 +111,78 @@ def verify_reps_focus(m):
     else:
         assert all(m[k] is False for k in flags)
 
+def verify_post_drag_readbacks(m):
+    # Closed local-only receipt: no incoherent observation can count as
+    # movement/stability, nor authorize the original physical field tap.
+    rows=m['postDragReadbacks']
+    assert type(rows) is list and len(rows)<=14
+    if m['mode']=='already-interior':
+        assert rows==[] and m['gestureSlot'] is None
+        return
+    assert len(rows)>=3 and type(m['gestureSlot']) is int and 2<=m['gestureSlot']<=m['slotsUsed']-2
+    flags={'scopeVerified','sameRootListWindow','freshNativeRoot','freshImeClear','freshWindowClear',
+        'exactKnownRepsAndFocus','listBoundsSame','allNonGeometry','directional'}
+    node_flags={'ownedPath','refreshed','payload','roles','actions','inputFocus','complete','boundPayloadRole','positiveOwnedIntersection','directional'}
+    names=None;baseline={};last={};previous=None;stable_since=None;stable_target=None;stable_key=None
+    vp=m['listBounds'];initial=m['beforeTarget'];ending=m['afterTarget'];margin=m['marginPx']
+    def positive(r):
+        return type(r) is list and len(r)==4 and all(type(x) is int for x in r) and vp[0]<=r[0]<r[2]<=vp[2] and r[1]<r[3] and r[1]<vp[3] and r[3]>vp[1]
+    def directional(old,good,r):
+        assert all(positive(x) for x in (old,good,r))
+        return old[0]==good[0]==r[0] and old[2]==good[2]==r[2] and old[3]-old[1]==good[3]-good[1]==r[3]-r[1] and old[1]<=good[1]<=r[1] and r[3]<=vp[3]
+    for row in rows:
+        assert type(row) is dict and set(row)==flags|{'slot','stage','elapsedMs','allBoundsEqual','classification','nodes'}
+        assert all(row[k] is True for k in flags)
+        assert type(row['slot']) is int and 3<=row['slot']<=m['slotsUsed'] and type(row['elapsedMs']) is int and 0<=row['elapsedMs']<5000 and row['elapsedMs']<=m['elapsedMs']
+        assert row['stage'] in ('sample','final')
+        if previous is None:
+            assert row['stage']=='sample' and row['slot']==m['gestureSlot']+1
+        else:
+            assert row['elapsedMs']>=previous['elapsedMs']
+            if row['stage']=='final':
+                assert row['slot']==previous['slot'] and previous['stage']=='sample' and previous['classification']=='coherent'
+            else:
+                assert row['slot']==previous['slot']+1 and row['elapsedMs']-previous['elapsedMs']>=300
+        nodes=row['nodes'];assert type(nodes) is dict and set(nodes) in ({'list','load','reps'},{'list','load','reps','repsLabel'})
+        if names is None:names=set(nodes)
+        assert set(nodes)==names
+        equal=[]
+        for kind,n in nodes.items():
+            assert type(n) is dict and set(n)==node_flags|{'sameBounds','treeBounds','actualBounds','beforeBounds','lastCoherentBounds'}
+            assert all(n[k] is True for k in node_flags)
+            t,a,b,g=(n[k] for k in ('treeBounds','actualBounds','beforeBounds','lastCoherentBounds'))
+            assert all(positive(r) for r in (t,a,b,g))
+            if kind not in baseline:baseline[kind]=b
+            assert b==baseline[kind] and g==last.get(kind,b)
+            if kind=='list':assert t==a==b==g==vp
+            else:
+                assert directional(b,g,t) and directional(b,g,a)
+                if kind=='load':assert b==initial
+            assert type(n['sameBounds']) is bool and n['sameBounds']==(t==a)
+            equal.append(t==a)
+        coherent=all(equal)
+        assert type(row['allBoundsEqual']) is bool and row['allBoundsEqual']==coherent
+        assert row['classification']==('coherent' if coherent else 'geometry-only')
+        t=nodes['load']['treeBounds']
+        if not coherent:
+            stable_since=None;stable_target=None;stable_key=None
+        else:
+            last={kind:n['treeBounds'] for kind,n in nodes.items()}
+            progressed=t[1]>initial[1] and t[1]>=vp[1]+margin and t[3]<=vp[3]-margin
+            key={kind:n['treeBounds'] for kind,n in nodes.items()}
+            if not progressed:
+                stable_since=None;stable_target=None;stable_key=None
+            elif stable_key!=key:
+                stable_since=row['elapsedMs'];stable_target=t;stable_key=key
+            if row['stage']=='final':
+                assert progressed and previous is not None and previous['nodes']['load']['treeBounds']==t
+        previous=row
+    assert previous['stage']=='final' and previous['classification']=='coherent' and previous['slot']==m['slotsUsed']
+    assert stable_target==ending and stable_since is not None and previous['elapsedMs']-stable_since>=200
+    # Final receipt is allowed to include the fresh post-stability readback
+    # overhead; stability cannot exceed total since first coherent sample.
+    assert m['postStableMs']<=previous['elapsedMs']-stable_since+1
+
 def verify_local_invalid_load_reveal(m,physical_count):
     import math
     flags={'keyScopeVerified','sameCurrentRootListField','bothImeClear','sameRawVmTimelineAndValues',
@@ -118,7 +190,7 @@ def verify_local_invalid_load_reveal(m,physical_count):
     ints={'elapsedMs','preStableMs','postStableMs','slotsUsed','physicalRevealCount','marginPx','touchSlopPx',
         'minimumTravelPx','maximumTravelPx','deficitPx','opposingSlackPx','travelPx','steps'}
     assert set(m)==flags|ints|{'mode','physicalAttempted','physicalInjected','listBounds','beforeTarget','afterTarget',
-        'safeBounds','density','lane','gestureMs','preFocusProof','postFocusProof','passiveStartBounds','ownedUpControl','upControlBounds','actualTouchDelivery'}
+        'safeBounds','density','lane','gestureMs','preFocusProof','postFocusProof','passiveStartBounds','ownedUpControl','upControlBounds','actualTouchDelivery','postDragReadbacks','gestureSlot'}
     assert all(m[k] is True for k in flags) and all(type(m[k]) is int for k in ints)
     verify_reps_focus(m['preFocusProof']);verify_reps_focus(m['postFocusProof'])
     assert 200<=m['preStableMs']<=m['elapsedMs']<=5000 and 200<=m['postStableMs']<=m['elapsedMs'] and 2<=m['slotsUsed']<=7
@@ -179,6 +251,7 @@ def verify_local_invalid_load_reveal(m,physical_count):
         assert m['mode']=='already-interior' and m['physicalAttempted'] is False and m['physicalInjected'] is None and physical_count==0
         assert before==after and m['deficitPx']==0 and travel==0 and m['steps']==0
         assert all(m[k] is None for k in ('lane','safeBounds','gestureMs','passiveStartBounds','ownedUpControl','upControlBounds','actualTouchDelivery'))
+    verify_post_drag_readbacks(m)
 
 def verify_keyboard_input(m):
     flags={'onePhysicalFieldTap','oneActualSetText','sameNativeDialogAndToken','sameSemanticField',
@@ -278,7 +351,7 @@ if mode=='keyboard-self-test':
     reveal_flags={'keyScopeVerified','sameCurrentRootListField','bothImeClear','sameRawVmTimelineAndValues',
         'accessibilityActionsUnchanged','exactFullPhysicalTarget','wholeDraftAndQueueFrozen','noAlternateInputFocus'}
     drag={**dict.fromkeys(reveal_flags,True),'mode':'one-top-drag','elapsedMs':1400,'preStableMs':250,'postStableMs':250,
-        'slotsUsed':4,'physicalAttempted':True,'physicalInjected':True,'physicalRevealCount':1,
+        'slotsUsed':4,'gestureSlot':2,'physicalAttempted':True,'physicalInjected':True,'physicalRevealCount':1,
         'listBounds':[0,208,320,483],'beforeTarget':[34,188,155,258],'afterTarget':[34,231,155,301],
         'safeBounds':[24,232,296,459],'density':1.0,'marginPx':4,'touchSlopPx':8,'minimumTravelPx':48,'maximumTravelPx':64,
         'deficitPx':24,'opposingSlackPx':221,'travelPx':48,'lane':[100,396,444],'steps':32,'gestureMs':500,
@@ -288,7 +361,43 @@ if mode=='keyboard-self-test':
             'events':[{'action':a,'pointers':1,'pointerId':7,'downFromArmMs':1,'current':{'x':100,'y':y,'fromArmMs':ms},
                 'historySize':len(hist),'history':[{'x':100,'y':hy,'fromArmMs':ht} for hy,ht in hist],'originalHandled':True}
                 for a,y,ms,hist in [(0,396,1,[]),(2,410,20,[(400,10)]),(2,440,100,[]),(1,444,120,[])]]}}
+    rbflags={'scopeVerified','sameRootListWindow','freshNativeRoot','freshImeClear','freshWindowClear','exactKnownRepsAndFocus','listBoundsSame','allNonGeometry','directional'}
+    rnflags={'ownedPath','refreshed','payload','roles','actions','inputFocus','complete','boundPayloadRole','positiveOwnedIntersection','directional'}
+    def rbnode(tree,live,before,last):
+        return {**dict.fromkeys(rnflags,True),'sameBounds':tree==live,'treeBounds':tree,'actualBounds':live,
+            'beforeBounds':before,'lastCoherentBounds':last}
+    old=drag['beforeTarget'];new=drag['afterTarget'];vp=drag['listBounds']
+    rold=[165,188,286,258];rnew=[165,231,286,301]
+    def readback(slot,stage,elapsed,tree,live,rt,ra,last,rlast):
+        equal=tree==live and rt==ra
+        return {**dict.fromkeys(rbflags,True),'slot':slot,'stage':stage,'elapsedMs':elapsed,'classification':'coherent' if equal else 'geometry-only',
+            'allBoundsEqual':equal,'nodes':{'list':rbnode(vp,vp,vp,vp),'load':rbnode(tree,live,old,last),'reps':rbnode(rt,ra,rold,rlast)}}
+    drag['postDragReadbacks']=[readback(3,'sample',1000,new,new,rnew,rnew,old,rold),
+        readback(4,'sample',1300,new,new,rnew,rnew,new,rnew),readback(4,'final',1350,new,new,rnew,rnew,new,rnew)]
     verify_local_invalid_load_reveal(drag,1);tests+=1
+    delayed=deepcopy(drag);delayed.update(elapsedMs=2000,slotsUsed=5,postDragReadbacks=[
+        readback(3,'sample',1000,old,new,rold,rnew,old,rold),readback(4,'sample',1300,new,new,rnew,rnew,old,rold),
+        readback(5,'sample',1600,new,new,rnew,rnew,new,rnew),readback(5,'final',1650,new,new,rnew,rnew,new,rnew)])
+    verify_local_invalid_load_reveal(delayed,1);tests+=1
+    for path,value in [((0,k),False) for k in rbflags]+[((0,'nodes','load',k),False) for k in rnflags]+[
+        ((0,'classification'),'coherent'),((0,'allBoundsEqual'),True),((0,'elapsedMs'),5000),
+        ((0,'slot'),2),((0,'stage'),'final'),((0,'nodes','list','sameBounds'),False),
+        ((0,'nodes','load','actualBounds'),[34,187,155,257]),((0,'nodes','load','actualBounds'),[35,231,156,301]),
+        ((0,'nodes','load','actualBounds'),[34,414,155,484]),((0,'nodes','load','actualBounds'),None),
+        ((0,'nodes','load','sameBounds'),True),((1,'nodes','load','lastCoherentBounds'),new),
+        ((2,'elapsedMs'),1500),((3,'classification'),'geometry-only'),((3,'stage'),'sample')]:
+        bad=deepcopy(delayed);target=bad['postDragReadbacks']
+        for k in path[:-1]:target=target[k]
+        target[path[-1]]=value
+        try:verify_local_invalid_load_reveal(bad,1)
+        except (AssertionError,KeyError,TypeError):tests+=1
+        else:raise AssertionError('Post-drag geometry-only negative accepted')
+    for rows in ([],delayed['postDragReadbacks'][:2],delayed['postDragReadbacks'][1:],delayed['postDragReadbacks']*5):
+        bad=deepcopy(delayed);bad['postDragReadbacks']=rows
+        try:verify_local_invalid_load_reveal(bad,1)
+        except (AssertionError,KeyError,TypeError):tests+=1
+        else:raise AssertionError('Incomplete post-drag receipt accepted')
+
     for k,v in [(k,False) for k in reveal_flags]+[('mode','other'),('elapsedMs',5001),('preStableMs',199),('postStableMs',199),
         ('slotsUsed',8),('physicalInjected',False),('physicalRevealCount',0),('deficitPx',0),('opposingSlackPx',47),
         ('travelPx',47),('lane',[160,350,302]),('lane',[0,300,348]),('afterTarget',[34,182,155,252]),
@@ -314,7 +423,7 @@ if mode=='keyboard-self-test':
     natural={**drag,'mode':'already-interior','elapsedMs':400,'preStableMs':200,'postStableMs':200,'slotsUsed':2,
         'physicalAttempted':False,'physicalInjected':None,'physicalRevealCount':0,'beforeTarget':drag['afterTarget'],
         'deficitPx':0,'opposingSlackPx':178,'travelPx':0,'lane':None,'safeBounds':None,'steps':0,'gestureMs':None,
-        'passiveStartBounds':None,'ownedUpControl':None,'upControlBounds':None,'actualTouchDelivery':None}
+        'passiveStartBounds':None,'ownedUpControl':None,'upControlBounds':None,'actualTouchDelivery':None,'postDragReadbacks':[],'gestureSlot':None}
     verify_local_invalid_load_reveal(natural,0);tests+=1
     for k,v in [('physicalAttempted',True),('physicalInjected',True),('physicalRevealCount',1),('travelPx',48),('steps',32),('gestureMs',500),('lane',[160,300,348]),('beforeTarget',drag['beforeTarget'])]:
         bad=deepcopy(natural);bad[k]=v

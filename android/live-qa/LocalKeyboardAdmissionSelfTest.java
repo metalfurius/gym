@@ -188,6 +188,37 @@ final class LocalKeyboardAdmissionSelfTest {
         ok(!LocalKeyboardAdmission.topProgress(188,258,231,302,208,483,4));
         ok(!LocalKeyboardAdmission.topProgress(210,280,231,301,208,483,4));
         ok(!LocalKeyboardAdmission.topProgress(188,200,231,243,208,483,4));
+        boolean[] readback=new boolean[11];Arrays.fill(readback,true);
+        ok(postReadback(readback,1440,3)==LocalKeyboardAdmission.COHERENT);
+        readback[10]=false;ok(postReadback(readback,1440,3)==LocalKeyboardAdmission.GEOMETRY_ONLY);
+        for(int i=0;i<10;i++){
+            readback[i]=false;ok(postReadback(readback,1440,3)==LocalKeyboardAdmission.REJECTED);
+            readback[10]=true;ok(postReadback(readback,1440,3)==LocalKeyboardAdmission.REJECTED);
+            readback[i]=true;readback[10]=false;
+        }
+        ok(postReadback(readback,4999,7)==LocalKeyboardAdmission.GEOMETRY_ONLY);
+        ok(postReadback(readback,5000,7)==LocalKeyboardAdmission.REJECTED);
+        ok(postReadback(readback,-1,3)==LocalKeyboardAdmission.REJECTED);
+        ok(postReadback(readback,1440,2)==LocalKeyboardAdmission.REJECTED);
+        ok(postReadback(readback,1440,8)==LocalKeyboardAdmission.REJECTED);
+        ok(postRect(188,258,188,258,188,258));
+        ok(postRect(188,258,188,258,227,297));
+        ok(postRect(188,258,227,297,227,297));
+        ok(!postRect(188,258,227,297,226,296));
+        ok(!postRect(188,258,188,258,187,257));
+        ok(!postRect(188,258,188,258,227,298));
+        ok(!postRect(188,258,188,258,414,484));
+        ok(!postRect(138,208,138,208,138,208));
+        ok(!postRect(188,258,187,257,227,297));
+        ok(!LocalKeyboardAdmission.postDragRect(34,188,155,258,34,188,155,258,35,227,156,297,208,483));
+        // A geometry-only observation resets stability rather than counting
+        // the visible screenshot or actual unequal bounds as movement.
+        LocalKeyboardAdmission.Stability post=new LocalKeyboardAdmission.Stability(0);
+        ok(!post.observe(1000,"same",true));
+        ok(!post.observe(1199,"same",false));
+        ok(!post.observe(1200,"same",true));
+        ok(!post.observe(1399,"same",true));
+        ok(post.observe(1400,"same",true));
         boolean[] tapFlags=new boolean[6];Arrays.fill(tapFlags,true);ok(preTap(tapFlags));
         for(int i=0;i<tapFlags.length;i++){tapFlags[i]=false;ok(!preTap(tapFlags));tapFlags[i]=true;}
         boolean[] flags=new boolean[10];Arrays.fill(flags,true);
@@ -212,6 +243,12 @@ final class LocalKeyboardAdmissionSelfTest {
         rejected(()->backwards.observe(9,a,true));rejected(()->new LocalKeyboardAdmission.Stability(-1));
         rejected(()->new LocalKeyboardAdmission.Stability(Long.MAX_VALUE));
         System.out.println("Local keyboard admission self-test: "+tests+" cases passed");
+    }
+    static int postReadback(boolean[] f,long elapsed,int slots){
+        return LocalKeyboardAdmission.postDragReadback(f[0],f[1],f[2],f[3],f[4],f[5],f[6],f[7],f[8],f[9],f[10],elapsed,slots);
+    }
+    static boolean postRect(int bt,int bb,int lt,int lb,int at,int ab){
+        return LocalKeyboardAdmission.postDragRect(34,bt,155,bb,34,lt,155,lb,34,at,155,ab,208,483);
     }
     static boolean handle(boolean[] f){
         return LocalKeyboardAdmission.ownedSelectionHandle(f[0],f[1],f[2],f[3],f[4],f[5],f[6],f[7],f[8],f[9],f[10],f[11],f[12],f[13]);

@@ -111,6 +111,30 @@ final class LocalKeyboardAdmission {
                 (long)afterTop>= (long)viewportTop+margin &&
                 (long)afterBottom<= (long)viewportBottom-margin;
     }
+    // After a fully observed single drag, a geometry-only incoherence
+    // never constitutes movement or stability. Only an original read-only
+    // slot can be consumed and all non-geometric/live predicates must hold.
+    static final int REJECTED=-1, GEOMETRY_ONLY=0, COHERENT=1;
+    static int postDragReadback(boolean soleGesture,boolean validRestoredDelivery,boolean sameContext,
+        boolean nonGeometry,boolean root,boolean imeClear,boolean windowClear,boolean exactRepsFocus,
+        boolean sameListBounds,boolean directional,boolean allBoundsEqual,long elapsed,int slots) {
+        if(!soleGesture || !validRestoredDelivery || !sameContext || !nonGeometry || !root || !imeClear ||
+           !windowClear || !exactRepsFocus || !sameListBounds || !directional ||
+           elapsed<0 || elapsed>=5000 || slots<3 || slots>7)return REJECTED;
+        return allBoundsEqual ? COHERENT : GEOMETRY_ONLY;
+    }
+    // Both stale tree and live node geometries independently have to be
+    // positive, same-size vertical translations of the bound pre-drag
+    // field, never regressing below the last coherent sample.
+    static boolean postDragRect(int bl,int bt,int br,int bb,int ll,int lt,int lr,int lb,
+        int al,int at,int ar,int ab,int viewportTop,int viewportBottom) {
+        return bl<br && bt<bb && ll<lr && lt<lb && al<ar && at<ab && viewportTop<viewportBottom &&
+            bl==ll && ll==al && br==lr && lr==ar &&
+            (long)bb-bt==(long)lb-lt && (long)lb-lt==(long)ab-at &&
+            lt>=bt && lb>=bb && at>=lt && ab>=lb &&
+            bt<viewportBottom && bb>viewportTop && lt<viewportBottom && lb>viewportTop &&
+            at<viewportBottom && ab>viewportTop && ab<=viewportBottom;
+    }
     // Actual Activity callback sequence for the ONE passive-down drag.
     // Android MotionEvent actions: DOWN=0, UP=1, MOVE=2, CANCEL=3.
     static boolean dragDelivery(int x,int upper,int lower,int touchSlop,int[] actions,int[] pointers,int[] pointerIds,
