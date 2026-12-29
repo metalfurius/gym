@@ -570,7 +570,7 @@ def verify_focused_cancel(m):
 def verify_focus_viewport_discards(m,density):
     count=m['focusViewportDiscardCount'];items=m['focusViewportDiscards']
     assert type(count) is int and type(items) is list and 0<=count==len(items)<=3
-    assert count+m['preActionRearmCount']+m['peripheralRefreshRecoveryCount']<=3
+    assert count+m['preActionRearmCount']+m['peripheralRefreshRecoveryCount']+m['focusRefreshRecoveryCount']<=3
     flags={'priorCompleteReadyKey','sameRetainedSources','completeReciprocalCurrentTree','sameResolvedList','exactCurrentRootBounds',
         'sameRootNongeometry','sameLoadNongeometry','sameListNongeometryExceptProvenCount','sameExactPriorLabelSourceRole',
         'fullGeometryInPriorDirectAndCurrentViews','sameActualFocusAndValue','sameNativeIme','sameKnownHandle',
@@ -619,6 +619,50 @@ def verify_focus_viewport_discards(m,density):
         else:assert (last['nextCoherentRoot'],last['nextCoherentViewport'],last['nextCoherentField'])==(
             m['armedRootBounds'],m['armedListBounds'],m['armedBounds'])
 
+def verify_focus_refresh_recoveries(m):
+    count=m['focusRefreshRecoveryCount'];items=m['focusRefreshRecoveries']
+    # Initial FOCUS locks the one exact prior/current proved key. No
+    # second initial recovery or mixing with a pending viewport discard.
+    assert type(count) is int and type(items) is list and 0<=count==len(items)<=1
+    assert count+m['focusViewportDiscardCount']+m['preActionRearmCount']+m['peripheralRefreshRecoveryCount']<=3
+    assert not(count and m['focusViewportDiscardCount'])
+    flags={'entireIncompleteEnumerationDiscarded','sameCriticalRetainedRootListLoad','sameActualAppRoot',
+        'allSixActualCriticalEndpointsExact','samePriorCurrentActualChainMembership','failedActualSourceAndParentReproved',
+        'sameExactLoadLabel','sameActualRepsTenAndLabel','sameActualFocus','sameNativeActivity','sameActualBoundIme',
+        'sameActualHigherProof','exactWholeRawVmScope','finalNativeImeReproved','allowed','noSetTextAttempted',
+        'stabilityReset','exactPreviouslyProvenKeyRequired','nextCompleteActualTreeAgreed',
+        'nextCompleteFailedSourceAndParentExact','nextCompleteEndpointSourcesAndChainsExact'}
+    node_flags={'ownedBefore','sameActualSource','ownedAfter','knownPriorSource','actualSamePriorParent',
+        'freshParentExactPriorRolePayloadGeometry','uniqueCurrentReciprocalIndex','independentChildRefreshTrue',
+        'samePriorCurrentSourceRolePayloadGeometry','actualChildParentReciprocal','finalFreshParentExact','finalFreshSourceExact',
+        'eligibleReadOnlyDiscard'}
+    roles={'Editable','Clickable','ActionClick','Scrollable','Dismissable','Focused','LongClickable','InputFocusable'}
+    role_fields={prefix+role for prefix in ('prior','current') for role in roles}
+    number_fields={prefix+name for prefix in ('prior','current') for name in ('ChildCount','ActionCount')}
+    endpoints={'root','list','load','loadLabel','reps','repsLabel'}
+    for x in items:
+        assert type(x) is dict and set(x)==flags|{'focusNode','priorReadyElapsedMs','currentActualEndpointChains','elapsedMs','nextCoherentElapsedMs'}
+        assert all(x[k] is True for k in flags)
+        node=x['focusNode']
+        assert type(node) is dict and set(node)==node_flags|role_fields|number_fields|{
+            'depth','refreshReturned','priorBroadCritical','priorActualProtectedChain','actualPriorEndpointChains'}
+        assert all(node[k] is True for k in node_flags) and node['refreshReturned'] is False
+        assert type(node['depth']) is int and 1<=node['depth']<=40
+        assert all(type(node[k]) is bool for k in role_fields|{'priorBroadCritical','priorActualProtectedChain'})
+        assert all(type(node[k]) is int and 0<=node[k]<=2048 for k in number_fields)
+        assert all(node['prior'+r]==node['current'+r] for r in roles|{'ChildCount','ActionCount'})
+        prior=node['actualPriorEndpointChains'];current=x['currentActualEndpointChains']
+        assert type(prior) is dict and set(prior)==endpoints and all(type(v) is bool for v in prior.values())
+        assert type(current) is dict and set(current)==endpoints and all(type(v) is bool for v in current.values()) and prior==current
+        assert node['priorActualProtectedChain']==any(prior.values())
+        assert prior['root'] is False # a successful reciprocal child proof has depth >=1
+        assert not node['priorActualProtectedChain'] or node['priorBroadCritical']
+        assert all(type(x[k]) is int for k in ('priorReadyElapsedMs','elapsedMs','nextCoherentElapsedMs'))
+        assert 0<=x['priorReadyElapsedMs']<x['elapsedMs']<x['nextCoherentElapsedMs']<m['elapsedMs']
+        assert 200<=m['stableMs']<=m['elapsedMs']-x['nextCoherentElapsedMs']
+        rest=[y['elapsedMs'] for y in m['preActionRearms']]+[y['elapsedMs'] for y in m['peripheralRefreshRecoveries']]
+        if rest:assert min(rest)-x['nextCoherentElapsedMs']>=200
+
 def verify_local_invalid_load_input(m,reveal,correction=False):
     # Separate direct semantic proof of the one already physically
     # tapped invalid value, not a shortcut for any other field.
@@ -631,7 +675,7 @@ def verify_local_invalid_load_input(m,reveal,correction=False):
         'physicalTapBounds','armedBounds','armedListBounds','armedRootBounds','readbackBounds','readbackListBounds','readbackRootBounds',
         'armedLabelMode','readbackLabelMode','armedPassiveLabelActions','readbackPassiveLabelActions',
         'higherBeforeSetText','higherReadback','finalPreActionClauses','preActionRearmCount','preActionRearms','peripheralRefreshRecoveryCount','peripheralRefreshRecoveries'}
-    if not correction:fields|={'focusViewportDiscardCount','focusViewportDiscards'}
+    if not correction:fields|={'focusViewportDiscardCount','focusViewportDiscards','focusRefreshRecoveryCount','focusRefreshRecoveries'}
     assert type(m) is dict and set(m)==flags|fields and all(m[k] is True for k in flags)
     assert type(m['currentPathChangedFromPhysicalTap']) is bool and type(m['currentRectChangedFromPhysicalTap']) is bool
     assert all(type(m[k]) is int for k in ('stableMs','elapsedMs','readbackElapsedMs'))
@@ -656,7 +700,9 @@ def verify_local_invalid_load_input(m,reveal,correction=False):
     assert after<=before
     verify_invalid_pre_action_rearms(m)
     verify_peripheral_recoveries(m)
-    if not correction:verify_focus_viewport_discards(m,density)
+    if not correction:
+        verify_focus_viewport_discards(m,density)
+        verify_focus_refresh_recoveries(m)
 
 def verify_local_invalid_load_back(m,input_receipt,reveal,ime,correction=False):
     flags={'sameRetainedSourceBeforeAndAfter','currentReciprocalOwnedPaths',
@@ -1070,8 +1116,67 @@ if mode=='keyboard-self-test':
         'readbackPassiveLabelActions':selection_proof,'higherBeforeSetText':region_handle,'higherReadback':region,
         'finalPreActionClauses':final_compound,'preActionRearmCount':0,'preActionRearms':[],
         'peripheralRefreshRecoveryCount':0,'peripheralRefreshRecoveries':[],
-        'focusViewportDiscardCount':0,'focusViewportDiscards':[]}
+        'focusViewportDiscardCount':0,'focusViewportDiscards':[],'focusRefreshRecoveryCount':0,'focusRefreshRecoveries':[]}
     verify_local_invalid_load_input(invalid,drag);tests+=1
+    refresh_flags={'entireIncompleteEnumerationDiscarded','sameCriticalRetainedRootListLoad','sameActualAppRoot',
+        'allSixActualCriticalEndpointsExact','samePriorCurrentActualChainMembership','failedActualSourceAndParentReproved',
+        'sameExactLoadLabel','sameActualRepsTenAndLabel','sameActualFocus','sameNativeActivity','sameActualBoundIme',
+        'sameActualHigherProof','exactWholeRawVmScope','finalNativeImeReproved','allowed','noSetTextAttempted',
+        'stabilityReset','exactPreviouslyProvenKeyRequired','nextCompleteActualTreeAgreed',
+        'nextCompleteFailedSourceAndParentExact','nextCompleteEndpointSourcesAndChainsExact'}
+    refresh_node_flags={'ownedBefore','sameActualSource','ownedAfter','knownPriorSource','actualSamePriorParent',
+        'freshParentExactPriorRolePayloadGeometry','uniqueCurrentReciprocalIndex','independentChildRefreshTrue',
+        'samePriorCurrentSourceRolePayloadGeometry','actualChildParentReciprocal','finalFreshParentExact','finalFreshSourceExact','eligibleReadOnlyDiscard'}
+    role_suffixes={'Editable','Clickable','ActionClick','Scrollable','Dismissable','Focused','LongClickable','InputFocusable'}
+    endpoint_keys={'root','list','load','loadLabel','reps','repsLabel'}
+    node_roles={prefix+k:k in ('Clickable','ActionClick') for prefix in ('prior','current') for k in role_suffixes}
+    generic_membership=dict.fromkeys(endpoint_keys,False)
+    focus_node={**dict.fromkeys(refresh_node_flags,True),**node_roles,'priorChildCount':2,'currentChildCount':2,
+        'priorActionCount':3,'currentActionCount':3,'depth':7,'refreshReturned':False,'priorBroadCritical':True,
+        'priorActualProtectedChain':False,'actualPriorEndpointChains':generic_membership}
+    focus_refresh={**dict.fromkeys(refresh_flags,True),'focusNode':focus_node,'currentActualEndpointChains':generic_membership,
+        'priorReadyElapsedMs':150,'elapsedMs':300,'nextCoherentElapsedMs':400}
+    refresh_ready=deepcopy(invalid);refresh_ready.update(focusRefreshRecoveryCount=1,focusRefreshRecoveries=[focus_refresh])
+    verify_local_invalid_load_input(refresh_ready,drag);tests+=1
+    protected=deepcopy(refresh_ready);pn=protected['focusRefreshRecoveries'][0]['focusNode']
+    members=dict.fromkeys(endpoint_keys,False);members['load']=True;members['loadLabel']=True
+    pn.update(priorActualProtectedChain=True,actualPriorEndpointChains=members,priorEditable=True,currentEditable=True,priorFocused=True,currentFocused=True)
+    protected['focusRefreshRecoveries'][0]['currentActualEndpointChains']=members
+    verify_local_invalid_load_input(protected,drag);tests+=1
+    passive_other=deepcopy(refresh_ready);pn=passive_other['focusRefreshRecoveries'][0]['focusNode']
+    pn.update(priorBroadCritical=False,priorClickable=False,currentClickable=False,priorActionClick=False,currentActionClick=False)
+    verify_local_invalid_load_input(passive_other,drag);tests+=1
+    for key in refresh_flags:
+        bad=deepcopy(refresh_ready);bad['focusRefreshRecoveries'][0][key]=False
+        try:verify_local_invalid_load_input(bad,drag)
+        except (AssertionError,KeyError,TypeError):tests+=1
+        else:raise AssertionError('Incomplete actual critical source reproof accepted: '+key)
+    for key,val in [(k,False) for k in refresh_node_flags]+[('refreshReturned',True),('refreshReturned',None),
+        ('priorActualProtectedChain',True),('depth',0),('depth',41),('currentEditable',True),('currentActionCount',2),
+        ('currentFocused',True),('currentChildCount',3),('currentInputFocusable',True),('priorChildCount',True),
+        ('actualPriorEndpointChains',{}),('unknown',True)]:
+        bad=deepcopy(refresh_ready);bad['focusRefreshRecoveries'][0]['focusNode'][key]=val
+        try:verify_local_invalid_load_input(bad,drag)
+        except (AssertionError,KeyError,TypeError):tests+=1
+        else:raise AssertionError('Unproven same actual independent FOCUS refresh accepted: '+key)
+    for target in (protected,refresh_ready):
+        bad=deepcopy(target);bad['focusRefreshRecoveries'][0]['currentActualEndpointChains']={**target['focusRefreshRecoveries'][0]['currentActualEndpointChains'],
+            'reps':True}
+        try:verify_local_invalid_load_input(bad,drag)
+        except (AssertionError,KeyError,TypeError):tests+=1
+        else:raise AssertionError('Changed actual protected ancestry accepted')
+    for key,val in [('priorReadyElapsedMs',300),('nextCoherentElapsedMs',300),('nextCoherentElapsedMs',799),
+        ('elapsedMs',400),('currentActualEndpointChains',{}),('nextCompleteActualTreeAgreed',False)]:
+        bad=deepcopy(refresh_ready);bad['focusRefreshRecoveries'][0][key]=val
+        try:verify_local_invalid_load_input(bad,drag)
+        except (AssertionError,KeyError,TypeError):tests+=1
+        else:raise AssertionError('Unbounded or incomplete fresh FOCUS enumeration')
+    for val in (0,2,4,True):
+        bad=deepcopy(refresh_ready);bad['focusRefreshRecoveryCount']=val
+        try:verify_local_invalid_load_input(bad,drag)
+        except (AssertionError,KeyError,TypeError):tests+=1
+        else:raise AssertionError('Invalid FOCUS refresh recovery count')
+
     discard_flags={'priorCompleteReadyKey','sameRetainedSources','completeReciprocalCurrentTree','sameResolvedList','exactCurrentRootBounds',
         'sameRootNongeometry','sameLoadNongeometry','sameListNongeometryExceptProvenCount','sameExactPriorLabelSourceRole',
         'fullGeometryInPriorDirectAndCurrentViews','sameActualFocusAndValue','sameNativeIme','sameKnownHandle',
@@ -1087,6 +1192,10 @@ if mode=='keyboard-self-test':
     discarded=deepcopy(invalid);discarded.update(focusViewportDiscardCount=1,focusViewportDiscards=[discard],
         armedListBounds=newer_viewport,readbackListBounds=newer_viewport)
     verify_local_invalid_load_input(discarded,drag);tests+=1
+    both_initial=deepcopy(discarded);both_initial.update(focusRefreshRecoveryCount=1,focusRefreshRecoveries=[focus_refresh])
+    try:verify_local_invalid_load_input(both_initial,drag)
+    except (AssertionError,KeyError,TypeError):tests+=1
+    else:raise AssertionError('Mixed initial recovery after actual locked FOCUS key accepted')
     no_count=deepcopy(discarded);no_count['focusViewportDiscards'][0].update(listChildCountChanged=False,currentListChildCount=5,traversedListChildCount=5)
     verify_local_invalid_load_input(no_count,drag);tests+=1
     two_discards=deepcopy(discarded);two_discards['focusViewportDiscardCount']=2
@@ -1239,6 +1348,10 @@ if mode=='keyboard-self-test':
     try:verify_local_invalid_load_input(bad,drag)
     except (AssertionError,KeyError,TypeError):tests+=1
     else:raise AssertionError('Compressed combined rearm interval accepted')
+    too_many_refresh=deepcopy(thrice);too_many_refresh.update(focusRefreshRecoveryCount=1,focusRefreshRecoveries=[focus_refresh])
+    try:verify_local_invalid_load_input(too_many_refresh,drag)
+    except (AssertionError,KeyError,TypeError):tests+=1
+    else:raise AssertionError('FOCUS refresh used separate recovery budget')
     excessive=deepcopy(thrice);excessive.update(focusViewportDiscardCount=1,focusViewportDiscards=[discard])
     try:verify_local_invalid_load_input(excessive,drag)
     except (AssertionError,KeyError,TypeError):tests+=1
@@ -1502,6 +1615,7 @@ if mode=='keyboard-self-test':
         else:raise AssertionError('Extra Back or clear-IME popup allowance accepted')
     correction=deepcopy(invalid);correction['exact14SourceReadback']=correction.pop('exact501SourceReadback')
     del correction['focusViewportDiscardCount'];del correction['focusViewportDiscards']
+    del correction['focusRefreshRecoveryCount'];del correction['focusRefreshRecoveries']
     correction_back=deepcopy(back);correction_back['exact14AndWholeRawVmDraftQueue']=correction_back.pop('exact501AndWholeRawVmDraftQueue')
     correction_back.update(stableClearMs=500,stableClearObservations=3,noKeyRequiresActualNoFocus=True,actualBothImeClearFinal=True)
     refusal_keys={'actualRefusalAndErrorDismissed','priorPhysical501InputAndBack','exactUnsubmittedRawVm501AndRepsTen',

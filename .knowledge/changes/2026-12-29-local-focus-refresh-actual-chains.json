@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "id": "2026-12-29-local-focus-refresh-actual-chains",
+  "date": "2026-12-29",
+  "impact": "update",
+  "summary": "Initial local501 FOCUS only: discard a complete failed scan after positive same-source independent refresh and exact actual endpoint/ancestor role, geometry, scope and full fresh tree reproof.",
+  "documents": ["TESTING-PLAN.md"],
+  "evidence": [
+    "android/app/src/androidTest/java/es/codeoverdose/gym/NativeRealTimerJourneyTest.kt",
+    "android/live-qa/validate-local-timer-evidence.py"
+  ]
+}

@@ -1069,6 +1069,46 @@ rectangle to equal the enumerated root bounds, never a mixed root
 geometry. Focused, normal and live routes
 retain their original predicates.
 
+The exact local integrated artifact 18166588154 at 7625bf53 (SHA256
+a153ae0caac24055ed0ce5ba844a013ff12079d9a5b74da797c0e9a6dbaa6be8)
+proved the new complete actual integrated default closure sample at
+276ms and exact initial local501 FOCUS at396/531ms. It then recorded
+an explicit provider refresh=false at722ms for a known same owned
+actual source, depth7; the former broad actionable/ancestor set
+classified it critical and the passive-leaf predicate false. The
+actual failed role is unknown. Only initial INVALID/501 FOCUS after a
+prior complete actual ready key can discard this separate incomplete
+scan. Defer classification until that explicit refresh=false, known
+prior source, same actual window/ownership on both sides. The
+previously positively refreshed actual parent must be the same prior
+parent, with exact full role/payload/actions/geometry; independently
+enumerate its actual children by equality, not cached path, require
+one uniquely reciprocal actual child at the exact index, a separate
+successful provider refresh and exact prior/current role/payload,
+actions/focus/geometry of the same actual source, then final refresh
+of the parent/child and unique reciprocal relation. No action occurs
+on this source. A generic actionable node/ancestor is neither blanket
+allowed nor the same as an actual protected endpoint. Construct the
+six exact prior actual parent chains from retained root/list/load and
+actual load-label/reps/reps-label identities in the complete previous
+inventory; re-prove every current actual chain and exact actual same
+source membership, including when the failed node itself is a
+protected endpoint or ancestor. Reprove all exact critical current
+root/list/load/label/reps geometry, actual app root/input focus, native
+Activity/token/IME/known higher marker and whole raw/VM scope/queue;
+re-read the recovered source and parent by actual identity. No
+geometry/path waiver: an independently refreshed changed source is
+not pollable under this exception. Discard the ENTIRE incomplete
+enumeration, no omitted node, reset >=200ms and require a fresh
+complete actual tree with the same exact positively re-proved locked
+key, positively finding the recovered actual source/parent and six
+endpoint sources/ancestries again in that complete refreshed inventory,
+before the original one SET_TEXT. No second initial recovery after
+this lock and no separate budget: shared existing max3 and 5s with
+the other old re-arm/peripheral/viewport paths. Correction, other
+phases, actual refusal/save/sync/web/cleanup and physical/live gates
+are unchanged.
+
 Pinned references: Google Maven compose-bom/2025.04.01 POM and official
 foundation-android/1.8.0 and ui-android/1.8.0 sources JARs. The source-audited
 files are AndroidCursorHandle.android.kt, AndroidSelectionHandles.android.kt,

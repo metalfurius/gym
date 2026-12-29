@@ -1014,11 +1014,17 @@ class NativeRealTimerJourneyTest {
         fun recycle(){entries.forEach{it.source.recycle()}}
         fun index(source:AccessibilityNodeInfo):Int=entries.indexOfFirst{it.source==source}
     }
-    private class ScopedPeripheralScan(val prior:ScopedOwnedInventory?,val allow:Boolean){
+    private class ScopedPeripheralScan(val prior:ScopedOwnedInventory?,val allow:Boolean,
+        val focusChains:(()->Map<String,Set<Int>>)?=null){
         var next:ScopedOwnedInventory?=null
         var failure:JsonObject?=null
+        var focusFailure:JsonObject?=null
         fun recycleNext(){next?.recycle();next=null}
     }
+    private class ScopedFocusRefreshMiss(val source:AccessibilityNodeInfo,val receipt:JsonObject):
+        IllegalStateException("Independently reacquired exact initial FOCUS source")
+    private class ScopedFocusRefreshReobserve(val exactKey:LocalInvalidInputKey,val missedPriorIndex:Int,val receipt:JsonObject):
+        IllegalStateException("Discarded entire incomplete initial FOCUS scan")
     private class ScopedPeripheralMiss(val source:AccessibilityNodeInfo,val receipt:JsonObject):IllegalStateException("Known passive peripheral refresh returned false")
     private class ScopedPeripheralReobserve(val exactKey:LocalInvalidInputKey,val receipt:JsonObject):IllegalStateException("Discarded entire peripheral-incomplete scan")
     private fun peripheralPassiveLeaf(n:Node):Boolean{
@@ -1122,17 +1128,20 @@ class NativeRealTimerJourneyTest {
     // identity. Every visited relationship is reciprocal and unique.
     // An old index may never nominate a new source.
     private fun dragCurrentPath(n:AccessibilityNodeInfo,root:AccessibilityNodeInfo,list:AccessibilityNodeInfo,
-        window:Int,deadline:Long,requireList:Boolean,forbiddenSource:AccessibilityNodeInfo?=null):List<Int> {
+        window:Int,deadline:Long,requireList:Boolean,forbiddenSource:AccessibilityNodeInfo?=null,
+        observeActualAncestor:((AccessibilityNodeInfo)->Unit)?=null):List<Int> {
         val held=mutableListOf<AccessibilityNodeInfo>();val indices=mutableListOf<Int>()
         var child=AccessibilityNodeInfo.obtain(n);held+=child
         var listSeen=child==list
         try{
             refreshedDragNode(child,window,deadline)
+            observeActualAncestor?.invoke(child)
             if(forbiddenSource!=null)check(child!=forbiddenSource)
             while(child!=root){
                 check(indices.size<40)
                 val parent=checkNotNull(child.parent);held+=parent
                 refreshedDragNode(parent,window,deadline)
+                observeActualAncestor?.invoke(parent)
                 if(forbiddenSource!=null)check(parent!=forbiddenSource)
                 check(held.dropLast(1).none{it==parent}){"Actual source ancestry cycle"}
                 val count=parent.childCount;check(count in 1..2048)
@@ -1245,6 +1254,119 @@ class NativeRealTimerJourneyTest {
                 val prior=scoped.prior;val index=prior?.index(before)?:-1
                 val priorNode=if(index>=0)prior?.entries?.get(index)else null
                 val known=priorNode!=null && ownedDragNode(priorNode.source,window) && priorNode.source==n
+                val focusChains=scoped.focusChains
+                if(focusChains!=null && !refreshed && ownedBefore && same && ownedAfter && known){
+                    scoped.failure=diagnostic(refreshed,same,ownedAfter,known)
+                    val saved=checkNotNull(priorNode);val inventory=checkNotNull(prior)
+                    val priorParent=saved.parentIndex?.let{inventory.entries[it]}
+                    val membership=focusChains().mapValues{(_,chain)->index in chain}
+                    val protected=membership.values.any{it}
+                    val role=checkNotNull(saved.node.postDragRole)
+                    fun category()=obj("priorBroadCritical" to JsonPrimitive(index in inventory.critical),
+                        "priorActualProtectedChain" to JsonPrimitive(protected),"actualPriorEndpointChains" to JsonObject(membership.mapValues{JsonPrimitive(it.value)}),
+                        "priorEditable" to JsonPrimitive(saved.node.editable),"priorClickable" to JsonPrimitive(saved.node.clickable),
+                        "priorActionClick" to JsonPrimitive(saved.node.actionClick),"priorScrollable" to JsonPrimitive(saved.node.scrollable),
+                        "priorDismissable" to JsonPrimitive(saved.node.dismissable),"priorFocused" to JsonPrimitive(saved.node.focused),
+                        "priorLongClickable" to JsonPrimitive(role.longClickable),"priorInputFocusable" to JsonPrimitive(role.inputFocusable),
+                        "priorChildCount" to JsonPrimitive(role.childCount),"priorActionCount" to JsonPrimitive(role.actions.size))
+                    var parentIdentity=false;var parentExact=false;var uniqueIndex=false;var independentRefresh=false
+                    var sourceExact=false;var parentReciprocal=false;var finalParentExact=false;var finalSourceExact=false
+                    var actualCurrent:Node?=null
+                    fun roleFlag(value:Boolean?)=value?.let{JsonPrimitive(it)}?:JsonNull
+                    fun roleCount(value:Int?)=value?.let{JsonPrimitive(it)}?:JsonNull
+                    fun proof(allowed:Boolean)=category().with("currentEditable" to roleFlag(actualCurrent?.editable),
+                        "currentClickable" to roleFlag(actualCurrent?.clickable),"currentActionClick" to roleFlag(actualCurrent?.actionClick),
+                        "currentScrollable" to roleFlag(actualCurrent?.scrollable),"currentDismissable" to roleFlag(actualCurrent?.dismissable),
+                        "currentFocused" to roleFlag(actualCurrent?.focused),"currentLongClickable" to roleFlag(actualCurrent?.postDragRole?.longClickable),
+                        "currentInputFocusable" to roleFlag(actualCurrent?.postDragRole?.inputFocusable),
+                        "currentChildCount" to roleCount(actualCurrent?.postDragRole?.childCount),
+                        "currentActionCount" to roleCount(actualCurrent?.postDragRole?.actions?.size),"depth" to JsonPrimitive(path.size),"refreshReturned" to JsonPrimitive(false),
+                        "ownedBefore" to JsonPrimitive(ownedBefore),"sameActualSource" to JsonPrimitive(same),"ownedAfter" to JsonPrimitive(ownedAfter),
+                        "knownPriorSource" to JsonPrimitive(known),"actualSamePriorParent" to JsonPrimitive(parentIdentity),
+                        "freshParentExactPriorRolePayloadGeometry" to JsonPrimitive(parentExact),"uniqueCurrentReciprocalIndex" to JsonPrimitive(uniqueIndex),
+                        "independentChildRefreshTrue" to JsonPrimitive(independentRefresh),"samePriorCurrentSourceRolePayloadGeometry" to JsonPrimitive(sourceExact),
+                        "actualChildParentReciprocal" to JsonPrimitive(parentReciprocal),"finalFreshParentExact" to JsonPrimitive(finalParentExact),
+                        "finalFreshSourceExact" to JsonPrimitive(finalSourceExact),"eligibleReadOnlyDiscard" to JsonPrimitive(allowed))
+                    scoped.focusFailure=proof(false)
+                    if(parent!=null && path.isNotEmpty() && priorParent!=null && priorParent.source==parent){
+                        refreshedDragNode(parent,window,deadline);parentIdentity=parent==priorParent.source
+                        parentExact=dragNode(parent,path.dropLast(1))==priorParent.node
+                        scoped.focusFailure=proof(false)
+                        if(parentIdentity && parentExact){
+                            val count=parent.childCount;check(count in 1..2048)
+                            var matched:AccessibilityNodeInfo?=null;var matches=0;var foundIndex=-1
+                            try{
+                                // Locate by actual source equality, never use
+                                // the failed node's previous child index to
+                                // nominate a different current input target.
+                                for(j in 0 until count){
+                                    check(SystemClock.elapsedRealtime()<deadline)
+                                    val child=checkNotNull(parent.getChild(j))
+                                    try{
+                                        check(ownedDragNode(child,window))
+                                        if(child==before){matches++;foundIndex=j;if(matched==null)matched=AccessibilityNodeInfo.obtain(child)}
+                                    }finally{child.recycle()}
+                                }
+                                uniqueIndex=matches==1 && foundIndex==path.last() && path==saved.node.path
+                                scoped.focusFailure=proof(false)
+                                val again=matched
+                                if(uniqueIndex && again!=null){
+                                    val previous=AccessibilityNodeInfo.obtain(again)
+                                    try{
+                                        independentRefresh=again.refresh() && again==previous && again==before &&
+                                            ownedDragNode(again,window) && SystemClock.elapsedRealtime()<deadline
+                                    }finally{previous.recycle()}
+                                    if(independentRefresh)actualCurrent=dragNode(again,path)
+                                    sourceExact=independentRefresh && actualCurrent?.let{it==saved.node && dragExact(it,saved.node)}==true
+                                    val back=if(sourceExact)again.parent else null
+                                    try{
+                                        if(back!=null){refreshedDragNode(back,window,deadline);parentReciprocal=back==parent && back==priorParent.source}
+                                    }finally{back?.recycle()}
+                                    scoped.focusFailure=proof(false)
+                                    if(sourceExact && parentReciprocal){
+                                        refreshedDragNode(parent,window,deadline);finalParentExact=parent==priorParent.source &&
+                                            dragNode(parent,path.dropLast(1))==priorParent.node && parent.childCount==count
+                                        refreshedDragNode(again,window,deadline)
+                                        finalSourceExact=again==before && dragNode(again,path)==saved.node
+                                        // Reprove current unique reciprocal
+                                        // parent index after both refreshes.
+                                        var finalMatches=0;var finalIndex=-1
+                                        for(j in 0 until parent.childCount){
+                                            check(SystemClock.elapsedRealtime()<deadline)
+                                            val child=checkNotNull(parent.getChild(j))
+                                            try{
+                                                check(ownedDragNode(child,window))
+                                                if(child==again){
+                                                    refreshedDragNode(child,window,deadline)
+                                                    val p=checkNotNull(child.parent)
+                                                    try{refreshedDragNode(p,window,deadline);check(p==parent)}finally{p.recycle()}
+                                                    finalMatches++;finalIndex=j
+                                                }
+                                            }finally{child.recycle()}
+                                        }
+                                        uniqueIndex=uniqueIndex && finalMatches==1 && finalIndex==foundIndex
+                                        refreshedDragNode(parent,window,deadline)
+                                        finalParentExact=finalParentExact && parent==priorParent.source &&
+                                            dragNode(parent,path.dropLast(1))==priorParent.node && parent.childCount==count
+                                        refreshedDragNode(again,window,deadline)
+                                        actualCurrent=dragNode(again,path)
+                                        finalSourceExact=finalSourceExact && again==before && actualCurrent==saved.node
+                                        val lastBack=checkNotNull(again.parent)
+                                        try{refreshedDragNode(lastBack,window,deadline);parentReciprocal=parentReciprocal && lastBack==parent}
+                                        finally{lastBack.recycle()}
+                                        val allowed=parentIdentity && parentExact && uniqueIndex && independentRefresh && sourceExact &&
+                                            parentReciprocal && finalParentExact && finalSourceExact && SystemClock.elapsedRealtime()<deadline
+                                        scoped.focusFailure=proof(allowed)
+                                        if(allowed)throw ScopedFocusRefreshMiss(AccessibilityNodeInfo.obtain(again),checkNotNull(scoped.focusFailure))
+                                    }
+                                }
+                            }finally{matched?.recycle()}
+                        }
+                    }
+                    // A missing, replaced, unrefreshed or changed source is
+                    // never silently skipped or retried as another node.
+                    error("Exact initial FOCUS source could not be independently reacquired")
+                }
                 val passive=known && same && ownedAfter && samePeripheralRole(checkNotNull(priorNode).node,dragNode(n,path))
                 val outside=known && index !in checkNotNull(prior).critical && kept.values.none{it.source==n}
                 var reciprocal=false;var currentParentNonAction=false;var independentChildRefresh=false;var uniqueChildIndex=false
@@ -2769,9 +2891,14 @@ class NativeRealTimerJourneyTest {
             var enumerationFailure:JsonObject?=null
             val peripheralRecoveries=mutableListOf<JsonObject>()
             val focusViewportDiscards=mutableListOf<JsonObject>()
+            val focusRefreshRecoveries=mutableListOf<JsonObject>()
+            var focusRefreshFailure:JsonObject?=null
+            var pendingFocusRefreshKey:LocalInvalidInputKey?=null
+            var pendingFocusRefreshIndex:Int?=null
+            var pendingFocusRefreshComplete=false
             var pendingFocusDiscardKey:LocalInvalidInputKey?=null
             var lastReadyElapsed:Long?=null
-            fun readOnlyRecoveryCount()=preActionRearms.size+peripheralRecoveries.size+focusViewportDiscards.size
+            fun readOnlyRecoveryCount()=preActionRearms.size+peripheralRecoveries.size+focusViewportDiscards.size+focusRefreshRecoveries.size
             var lastTree:Tree?=null;var lastOwn:Window?=null;var lastKeyboard:Window?=null;var lastClip:Rect?=null
             val states=mutableListOf<JsonObject>();var stateCount=0
             val labelCopies=mutableListOf<AccessibilityNodeInfo>()
@@ -2890,6 +3017,110 @@ class NativeRealTimerJourneyTest {
                     }finally{critical.values.forEach{it.source.recycle()}}
                 }finally{miss.source.recycle()}
             }
+            fun focusEndpoints(prior:ScopedOwnedInventory,priorKey:LocalInvalidInputKey):Map<String,ScopedOwnedSource>{
+                fun exact(source:AccessibilityNodeInfo)=prior.entries.single{it.source==source}
+                val loadLabel=exact(priorKey.labelSource)
+                val repsLabel=prior.entries.single{LocalWorkoutField.THIRD_REPS.exact(it.node)}
+                val repsField=if(repsLabel.node.editable)repsLabel else prior.entries[checkNotNull(repsLabel.parentIndex)]
+                return linkedMapOf("root" to exact(rootSource),"list" to exact(checkNotNull(kept["list"]).source),
+                    "load" to exact(loadSource),"loadLabel" to loadLabel,"reps" to repsField,"repsLabel" to repsLabel)
+            }
+            fun focusChains(prior:ScopedOwnedInventory,priorKey:LocalInvalidInputKey):Map<String,Set<Int>> =
+                focusEndpoints(prior,priorKey).mapValues{(_,item)->
+                    val chain=mutableSetOf<Int>();var at:Int?=prior.index(item.source)
+                    while(at!=null){val index=checkNotNull(at);check(index in prior.entries.indices && chain.add(index))
+                        at=prior.entries[index].parentIndex}
+                    chain.toSet()}
+            fun recoverFocusRefresh(miss:ScopedFocusRefreshMiss,deadline:Long,stage:String):Nothing{
+                try{
+                    val prior=checkNotNull(priorInventory);val priorKey=checkNotNull(priorReadyKey)
+                    val priorElapsed=checkNotNull(lastReadyElapsed);val missedIndex=prior.index(miss.source)
+                    check(edit==LocalLoadEdit.INVALID && stage=="FOCUS" && !acted && accepted==null && rearmedKey==null &&
+                        pendingFocusDiscardKey==null && pendingFocusRefreshKey==null && readOnlyRecoveryCount()<3 &&
+                        missedIndex>=0 && hardScope(false))
+                    val endpointMap=focusEndpoints(prior,priorKey);val chains=focusChains(prior,priorKey)
+                    val priorMembership=chains.mapValues{(_,chain)->missedIndex in chain}
+                    val recordedMembership=miss.receipt["actualPriorEndpointChains"] as? JsonObject
+                    check(recordedMembership==JsonObject(priorMembership.mapValues{JsonPrimitive(it.value)}))
+                    val currentMembership=linkedMapOf<String,Boolean>()
+                    val critical=readRetainedDragSources(kept,window,deadline)
+                    try{
+                        val r=checkNotNull(critical["root"]);val l=checkNotNull(critical["list"]);val f=checkNotNull(critical["load"])
+                        val exactRetained=r.source==rootSource && l.source==checkNotNull(kept["list"]).source && f.source==loadSource &&
+                            r.node==priorKey.rootNode && r.node.rect==priorKey.root && l.node==priorKey.listNode && l.node.rect==priorKey.viewport &&
+                            f.node==priorKey.field && f.node.text==edit.before && f.node.focused
+                        val actualRoot=appRoot(true,window)
+                        val rootExact=try{refreshedDragNode(actualRoot,window,deadline);actualRoot==rootSource && dragNode(actualRoot,emptyList())==r.node}
+                            finally{actualRoot.recycle()}
+                        fun exactEndpoint(name:String,item:ScopedOwnedSource):Boolean{
+                            val current=AccessibilityNodeInfo.obtain(item.source);var member=false
+                            try{
+                                refreshedDragNode(current,window,deadline)
+                                val path=dragCurrentPath(current,r.source,l.source,window,deadline,name !in setOf("root","list"),
+                                    observeActualAncestor={ancestor->if(ancestor==miss.source)member=true})
+                                refreshedDragNode(current,window,deadline)
+                                currentMembership[name]=member
+                                return current==item.source && path==item.node.path && dragNode(current,path)==item.node
+                            }finally{current.recycle()}
+                        }
+                        val endpointsExact=endpointMap.mapValues{(name,item)->exactEndpoint(name,item)}.values.all{it}
+                        val actualMembershipMatches=currentMembership==priorMembership
+                        val missed=prior.entries[missedIndex];val missedParent=prior.entries[checkNotNull(missed.parentIndex)]
+                        val again=AccessibilityNodeInfo.obtain(miss.source)
+                        val exactMissed=try{
+                            refreshedDragNode(again,window,deadline)
+                            val currentPath=dragCurrentPath(again,r.source,l.source,window,deadline,false)
+                            refreshedDragNode(again,window,deadline)
+                            val p=checkNotNull(again.parent)
+                            try{refreshedDragNode(p,window,deadline)
+                                again==missed.source && p==missedParent.source && currentPath==missed.node.path &&
+                                    dragNode(again,currentPath)==missed.node && dragNode(p,currentPath.dropLast(1))==missedParent.node}
+                            finally{p.recycle()}
+                        }finally{again.recycle()}
+                        val loadLabel=checkNotNull(endpointMap["loadLabel"]);val repsField=checkNotNull(endpointMap["reps"])
+                        val repsLabel=checkNotNull(endpointMap["repsLabel"]);val rep=repsField.node
+                        val exactLoadLabel=loadLabel.node==priorKey.label && (if(loadLabel.source==loadSource)
+                            priorKey.label.path==priorKey.field.path && f.node.desc==key.literal
+                            else currentPassiveRepsLabel(f.source,loadLabel.source,priorKey.label,window,deadline,priorKey.viewport,true,key))
+                        val exactReps=rep.text=="10" && rep.visible && rep.enabled && rep.editable && !rep.focused &&
+                            rep.clickable && rep.actionClick && contained(rep.rect,priorKey.viewport) && contained(rep.rect,priorKey.root) &&
+                            (if(repsLabel.source==repsField.source)rep.desc==LocalWorkoutField.THIRD_REPS.literal
+                             else currentPassiveRepsLabel(repsField.source,repsLabel.source,repsLabel.node,window,deadline,
+                                 priorKey.viewport,true,LocalWorkoutField.THIRD_REPS))
+                        val focus=actualFocus(loadSource,deadline,edit.before)
+                        val native=checkNotNull(localActivityImeRoot(window));val ime=localImeWindow()
+                        val exactNative=LocalModalAdmission.sameNative(hand.root.decor,hand.root.token,native.decor,native.token) &&
+                            nativeParent(native).window===hand.window && native.bounds==priorKey.nativeBounds &&
+                            contained(r.node.rect,native.bounds) && contained(l.node.rect,r.node.rect) &&
+                            contained(f.node.rect,l.node.rect) && f.node.rect.width()/density>=48f && f.node.rect.height()/density>=48f
+                        val exactIme=native.ime==true && ime.shown==true && ime.count==1 && ime.windowId==priorKey.imeWindow
+                        val higher=nativeInputHigherRegion(checkNotNull(lastTree),checkNotNull(lastOwn),checkNotNull(lastKeyboard),
+                            checkNotNull(lastClip),nativeParent(native))
+                        val exactHigher=higher.clear && higher.handle==priorKey.handle
+                        val scope=hardScope(false)
+                        val freshNative=checkNotNull(localActivityImeRoot(window));val freshIme=localImeWindow()
+                        val finalNativeIme=LocalModalAdmission.sameNative(native.decor,native.token,freshNative.decor,freshNative.token) &&
+                            nativeParent(freshNative).window===hand.window && freshNative.bounds==native.bounds && freshNative.ime==true && freshIme==ime
+                        val allow=exactRetained && rootExact && endpointsExact && actualMembershipMatches && exactMissed &&
+                            exactLoadLabel && exactReps && focus && exactNative && exactIme && exactHigher && scope && finalNativeIme &&
+                            readOnlyRecoveryCount()<3 && SystemClock.elapsedRealtime()<deadline
+                        val proof=obj("focusNode" to miss.receipt,"priorReadyElapsedMs" to JsonPrimitive(priorElapsed),
+                            "entireIncompleteEnumerationDiscarded" to JsonPrimitive(true),"sameCriticalRetainedRootListLoad" to JsonPrimitive(exactRetained),
+                            "sameActualAppRoot" to JsonPrimitive(rootExact),"allSixActualCriticalEndpointsExact" to JsonPrimitive(endpointsExact),
+                            "currentActualEndpointChains" to JsonObject(currentMembership.mapValues{JsonPrimitive(it.value)}),
+                            "samePriorCurrentActualChainMembership" to JsonPrimitive(actualMembershipMatches),
+                            "failedActualSourceAndParentReproved" to JsonPrimitive(exactMissed),
+                            "sameExactLoadLabel" to JsonPrimitive(exactLoadLabel),"sameActualRepsTenAndLabel" to JsonPrimitive(exactReps),
+                            "sameActualFocus" to JsonPrimitive(focus),"sameNativeActivity" to JsonPrimitive(exactNative),
+                            "sameActualBoundIme" to JsonPrimitive(exactIme),"sameActualHigherProof" to JsonPrimitive(exactHigher),
+                            "exactWholeRawVmScope" to JsonPrimitive(scope),"finalNativeImeReproved" to JsonPrimitive(finalNativeIme),
+                            "allowed" to JsonPrimitive(allow),"noSetTextAttempted" to JsonPrimitive(!acted))
+                        note("FOCUS_REFRESH_DISCARD_PROOF",proof)
+                        check(allow){"Initial FOCUS source recovery did not have complete actual critical reproof"}
+                        throw ScopedFocusRefreshReobserve(priorKey,missedIndex,proof)
+                    }finally{critical.values.forEach{it.source.recycle()}}
+                }finally{miss.source.recycle()}
+            }
             fun sameNonGeometry(a:Node,b:Node)=a.copy(path=b.path,rect=b.rect)==b
             fun sameListExceptCount(a:Node,b:Node):Boolean{
                 val ar=a.postDragRole?:return false;val br=b.postDragRole?:return false
@@ -2918,11 +3149,16 @@ class NativeRealTimerJourneyTest {
                 }
                 val direct=readRetainedDragSources(kept,window,deadline)
                 var actualLabelCopy:AccessibilityNodeInfo?=null
+                val focusRecoveryChains:(()->Map<String,Set<Int>>)?=if(edit==LocalLoadEdit.INVALID && stage=="FOCUS" && !reading && !acted &&
+                    accepted==null && rearmedKey==null && pendingFocusDiscardKey==null && pendingFocusRefreshKey==null &&
+                    readOnlyRecoveryCount()<3 && priorReadyKey!=null && priorInventory!=null && lastReadyElapsed!=null)
+                    ({focusChains(checkNotNull(priorInventory),checkNotNull(priorReadyKey))})else null
                 val scan=if(!reading)ScopedPeripheralScan(priorInventory,stage in setOf("FINAL","ARMED") && accepted!=null &&
-                    accepted==priorReadyKey && readOnlyRecoveryCount()<3)else null
+                    accepted==priorReadyKey && readOnlyRecoveryCount()<3,focusRecoveryChains)else null
                 try{
                     val enumeration=try{freshDragTree(kept,window,deadline,imeAllowed=true,labelKind="load",labelField=key,peripheralScan=scan)}
                     catch(miss:ScopedPeripheralMiss){recoverPeripheral(miss,deadline,stage)}
+                    catch(miss:ScopedFocusRefreshMiss){recoverFocusRefresh(miss,deadline,stage)}
                     actualLabelCopy=enumeration.repsChildLabel;val t=enumeration.tree
                     val own=t.windows.singleOrNull{it.id==window}
                     val keyboard=t.windows.singleOrNull{it.id==ime.windowId && it.type==AccessibilityWindowInfo.TYPE_INPUT_METHOD}
@@ -3105,6 +3341,31 @@ class NativeRealTimerJourneyTest {
                     val readyKey=LocalInvalidInputKey(Rect(t.rootBounds),Rect(native.bounds),Rect(list.rect),window,checkNotNull(ime.windowId),
                         checkNotNull(enumeration.matches["root"]),list,field,checkNotNull(label),held,higher?.handle)
                     if(scan!=null){
+                        if(pendingFocusRefreshKey!=null){
+                            // This is the next COMPLETE, independently
+                            // refreshed reciprocal enumeration. In addition
+                            // to the ordinary exact critical key, positively
+                            // find the recovered source/parent and every
+                            // exact critical endpoint again by source
+                            // equality. No silent disappearance/omission.
+                            val old=checkNotNull(priorInventory);val complete=checkNotNull(scan.next)
+                            val missedIndex=checkNotNull(pendingFocusRefreshIndex);val oldMissed=old.entries[missedIndex]
+                            val currentIndex=complete.index(oldMissed.source);check(currentIndex>=0)
+                            val currentMissed=complete.entries[currentIndex]
+                            val oldParent=old.entries[checkNotNull(oldMissed.parentIndex)]
+                            val currentParent=complete.entries[checkNotNull(currentMissed.parentIndex)]
+                            val missedExact=currentMissed.source==oldMissed.source && currentMissed.node==oldMissed.node &&
+                                currentParent.source==oldParent.source && currentParent.node==oldParent.node
+                            val oldKey=checkNotNull(pendingFocusRefreshKey)
+                            val previousEndpoints=focusEndpoints(old,oldKey);val currentEndpoints=focusEndpoints(complete,readyKey)
+                            val endpointsExact=previousEndpoints.keys==currentEndpoints.keys && previousEndpoints.all{(name,item)->
+                                val actual=checkNotNull(currentEndpoints[name]);actual.source==item.source && actual.node==item.node}
+                            val oldMembership=focusChains(old,oldKey).mapValues{(_,chain)->missedIndex in chain}
+                            val newMembership=focusChains(complete,readyKey).mapValues{(_,chain)->currentIndex in chain}
+                            check(readyKey==oldKey && missedExact && endpointsExact && oldMembership==newMembership){
+                                "Recovered FOCUS source or actual critical chains absent/changed in complete fresh enumeration"}
+                            pendingFocusRefreshComplete=true
+                        }
                         priorInventory?.recycle();priorInventory=scan.next;scan.next=null
                         priorReadyKey=if(priorInventory!=null)readyKey else null
                         if(priorReadyKey!=null)lastReadyElapsed=SystemClock.elapsedRealtime()-started
@@ -3112,6 +3373,7 @@ class NativeRealTimerJourneyTest {
                     return readyKey
                 }finally{
                     if(scan?.failure!=null)enumerationFailure=scan.failure
+                    if(scan?.focusFailure!=null)focusRefreshFailure=scan.focusFailure
                     scan?.recycleNext()
                     actualLabelCopy?.recycle();direct.values.forEach{it.source.recycle()}
                 }
@@ -3141,6 +3403,19 @@ class NativeRealTimerJourneyTest {
                                 "nextCoherentRootBoundsExact" to JsonPrimitive(newRootExact),"nextCoherentElapsedMs" to JsonPrimitive(lockedAt),"nextCoherentViewport" to bounds(next.viewport),
                                 "nextCoherentRoot" to bounds(next.root),"nextCoherentField" to bounds(next.field.rect))
                         pendingFocusDiscardKey=null;rearmedKey=next
+                    }
+                    if(pendingFocusRefreshKey!=null && next!=null){
+                        check(pendingFocusRefreshComplete && pendingFocusRefreshIndex!=null &&
+                            next==pendingFocusRefreshKey && next.rootNode.rect==next.root &&
+                            next.listNode.rect==next.viewport && contained(next.viewport,next.root) &&
+                            contained(next.field.rect,next.viewport) && next.field.rect==next.label.rect)
+                        val i=focusRefreshRecoveries.lastIndex
+                        focusRefreshRecoveries[i]=focusRefreshRecoveries[i].with(
+                            "nextCompleteActualTreeAgreed" to JsonPrimitive(true),
+                            "nextCompleteFailedSourceAndParentExact" to JsonPrimitive(pendingFocusRefreshComplete),
+                            "nextCompleteEndpointSourcesAndChainsExact" to JsonPrimitive(pendingFocusRefreshComplete),
+                            "nextCoherentElapsedMs" to JsonPrimitive(SystemClock.elapsedRealtime()-started))
+                        pendingFocusRefreshKey=null;pendingFocusRefreshIndex=null;pendingFocusRefreshComplete=false
                     }
                     // After a positively explained transition, only that
                     // exact newly proven key may earn fresh stability.
@@ -3342,6 +3617,15 @@ class NativeRealTimerJourneyTest {
                     check(SystemClock.elapsedRealtime()<=stable.deadline)
                     actionElapsed=SystemClock.elapsedRealtime()-started
                 }finally{direct.values.forEach{it.source.recycle()}}
+                }catch(reobserve:ScopedFocusRefreshReobserve){
+                    check(edit==LocalLoadEdit.INVALID && !acted && readOnlyRecoveryCount()<3 &&
+                        SystemClock.elapsedRealtime()<stable.deadline && pendingFocusRefreshKey==null && rearmedKey==null)
+                    stable.observe(SystemClock.elapsedRealtime(),null,false)
+                    focusRefreshRecoveries+=reobserve.receipt.with("elapsedMs" to JsonPrimitive(SystemClock.elapsedRealtime()-started),
+                        "stabilityReset" to JsonPrimitive(true),"exactPreviouslyProvenKeyRequired" to JsonPrimitive(true))
+                    pendingFocusRefreshKey=reobserve.exactKey;pendingFocusRefreshIndex=reobserve.missedPriorIndex
+                    pendingFocusRefreshComplete=false;rearmedKey=reobserve.exactKey;accepted=null
+                    continue@armLoop
                 }catch(reobserve:ScopedPeripheralReobserve){
                     check(!acted && readOnlyRecoveryCount()<3 && SystemClock.elapsedRealtime()<stable.deadline)
                     stable.observe(SystemClock.elapsedRealtime(),null,false)
@@ -3388,9 +3672,10 @@ class NativeRealTimerJourneyTest {
                     "readbackPassiveLabelActions" to (read.label.takeIf{it.path!=read.field.path}?.let{passiveDragActionProof(it,key.literal)}?:JsonNull),
                     "higherBeforeSetText" to checkNotNull(armedHigher),
                     "higherReadback" to checkNotNull(readbackHigher))
-                check(pendingFocusDiscardKey==null)
+                check(pendingFocusDiscardKey==null && pendingFocusRefreshKey==null && pendingFocusRefreshIndex==null)
                 record(edit.stage+"-input-verified",edit.inputReceipt to if(edit==LocalLoadEdit.INVALID)inputReceipt.with(
-                    "focusViewportDiscardCount" to JsonPrimitive(focusViewportDiscards.size),"focusViewportDiscards" to JsonArray(focusViewportDiscards))else inputReceipt)
+                    "focusViewportDiscardCount" to JsonPrimitive(focusViewportDiscards.size),"focusViewportDiscards" to JsonArray(focusViewportDiscards),
+                    "focusRefreshRecoveryCount" to JsonPrimitive(focusRefreshRecoveries.size),"focusRefreshRecoveries" to JsonArray(focusRefreshRecoveries))else inputReceipt)
                 val carried=LocalInvalidAfterInput(hand,edited,read.copy(labelSource=AccessibilityNodeInfo.obtain(read.labelSource)))
                 try{
                     return VerifiedWorkoutInput(key,pre,obj("field" to str(key.name),"mode" to str(if(read.label.path==read.field.path)"same-node"else "immediate-passive-child"),
@@ -3409,7 +3694,9 @@ class NativeRealTimerJourneyTest {
                     "preActionRearmCount" to JsonPrimitive(preActionRearms.size),"preActionRearms" to JsonArray(preActionRearms),
                     "peripheralRefreshRecoveryCount" to JsonPrimitive(peripheralRecoveries.size),"peripheralRefreshRecoveries" to JsonArray(peripheralRecoveries),
                     "enumerationFailure" to (enumerationFailure?:JsonNull),
-                    "focusViewportDiscardCount" to JsonPrimitive(focusViewportDiscards.size),"focusViewportDiscards" to JsonArray(focusViewportDiscards)))}
+                    "focusViewportDiscardCount" to JsonPrimitive(focusViewportDiscards.size),"focusViewportDiscards" to JsonArray(focusViewportDiscards),
+                    "focusRefreshRecoveryCount" to JsonPrimitive(focusRefreshRecoveries.size),"focusRefreshRecoveries" to JsonArray(focusRefreshRecoveries),
+                    "focusRefreshFailure" to (focusRefreshFailure?:JsonNull)))}
                 throw e
             }finally{priorInventory?.recycle();labelCopies.forEach{it.recycle()}}
         }
