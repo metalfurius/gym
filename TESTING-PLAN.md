@@ -307,3 +307,42 @@ focused default still verifies actual next-only 10 s, preserved prior measured
 rests and process persistence. The local runner requires deterministic exact
 admission negative cases and strict mode-specific actual tap/IME receipts,
 without relaxing the remaining original gates or claiming physical acceptance.
+
+The local focused-default input phase keeps its original single physical field
+tap but binds its exact title, numeric field=12, confirm, Cancel, path and
+rect to the unique native provider/root/token and two fresh pre-tap snapshots
+with both actual IME signals clear, within the original five-second tap budget.
+No generic active-window editable fallback is used. It then binds the same semantic numeric field to the actual separate Compose
+dialog and root/token while the IME is positively shown. Its post-focus geometry
+may naturally differ from the pre-IME rectangle. Within the original absolute
+five-second focus budget, the exact post-focus path/rect/window, title, confirm,
+Cancel, native provider, owner/capture/default and raw/VM timeline must stay
+stable for 200 ms. The final fresh actual editable node is refreshed, all
+editable/focused/visible/enabled/rect/package/window/action/value clauses are
+checked on that same node, and one ACTION_SET_TEXT enters 10. There is no
+second tap or text-action retry. The existing five-second readback also
+requires exact value 10 in the same semantic field and bound native dialog,
+with expected title, confirm and Cancel and scope before/after, not an
+unrelated editable 10 or stale rectangle. Bound-IME dismissal,
+confirmation, third set and force-stop persistence gates remain mandatory.
+
+After the local integrated 45-second override and actual lock/launcher timer
+continuity assertion, the ordinary restored keyboard is handled before the
+unchanged invalid-input reveal. The CURRENT resumed Activity decor/token/window
+is bound (not a token captured before lock), with the exact third-row reps=10,
+load=14, owner/capture/default=10 and continuous raw/VM timer. Two actual signals
+must agree: a unique visible IME window and non-null owned decor IME insets.
+After database/VM scope reads, fresh exact field/root binding and both actual
+IME signals (including the same IME window identity) are re-observed directly
+before any key. Both shown admits one genuine Back; both clear admits no Back; pre-action
+unknown/disagreement, foreign focus or replaced root fails closed. During the
+single Back's normal animation only read-only observations wait within the same
+standard five-second keyboard allowance; they cannot inject another key or
+pass until both signals are clear and the same semantic fields/root/timeline
+are reverified with current post-collapse geometry. The original reveal budget,
+real typing of invalid 501 (which must reopen IME), refusal, valid offline save,
+synchronization, web readback and teardown remain unchanged. This is local-only
+user-input QA, not a new production focus policy or a physical-device claim.
+The exact pure keyboard predicates/state machine and closed receipt validators
+run deterministic negative tests before device mutation; only fixed labels,
+booleans/counts/bounds/timing are recorded, never raw text, paths or tokens.

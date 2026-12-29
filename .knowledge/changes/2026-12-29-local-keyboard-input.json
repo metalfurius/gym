@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "id": "2026-12-29-local-keyboard-input",
+  "date": "2026-12-29",
+  "impact": "update",
+  "summary": "Bind local default text input and the resumed workout keyboard to actual owned native windows without weakening timer or physical/live gates.",
+  "documents": [
+    "TESTING-PLAN.md"
+  ],
+  "evidence": [
+    "android/app/src/androidTest/java/es/codeoverdose/gym/NativeRealTimerJourneyTest.kt",
+    "android/app/src/androidTest/java/es/codeoverdose/gym/LocalKeyboardAdmission.java",
+    "android/live-qa/LocalKeyboardAdmissionSelfTest.java",
+    "android/live-qa/verify-local-keyboard-admission.sh",
+    "android/live-qa/run-timer-local-qa.sh",
+    "android/live-qa/validate-local-timer-evidence.py"
+  ]
+}

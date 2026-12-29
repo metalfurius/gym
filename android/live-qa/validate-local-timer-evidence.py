@@ -72,8 +72,55 @@ def verify_local_modal(report,mode,receipt_key,ime_key):
         assert ime['mode']=='already-clear'
         assert all(ime[k] is False for k in ('beforeImeWindow','beforeDialogImeInsets','keyAttempted')) and ime['keyInjected'] is None
 
+def verify_keyboard_input(m):
+    flags={'onePhysicalFieldTap','oneActualSetText','sameNativeDialogAndToken','sameSemanticField',
+        'exactFreshPreTapDialog','postFocusGeometryStable','allFinalNodePredicates','sameOwnedTimeline','exactTenReadback','sameSemanticNativeReadback'}
+    assert set(m)==flags|{'elapsedMs','stableMs','readbackElapsedMs','preTapElapsedMs'}
+    assert all(m[k] is True for k in flags)
+    assert all(type(m[k]) is int for k in ('elapsedMs','stableMs','readbackElapsedMs','preTapElapsedMs'))
+    assert 200<=m['stableMs']<=m['elapsedMs']<=5000 and 0<=m['readbackElapsedMs']<=5000 and 0<=m['preTapElapsedMs']<=5000
+
+def verify_post_return_ime(m):
+    flags={'boundCurrentActivityRoot','sameSemanticRepsField','freshPreActionScopeAndIme','sameOwnedTimeline','defaultTenUnchanged',
+        'exactLoadAndRepsPreserved','sameBoundRootAndToken','bothImeAbsent'}
+    assert set(m)==flags|{'stage','mode','elapsedMs','beforeImeWindow','beforeImeInsets','keyAttempted','keyInjected'}
+    assert m['stage']=='verified' and all(m[k] is True for k in flags)
+    assert type(m['elapsedMs']) is int and 0<=m['elapsedMs']<=5000
+    if m['mode']=='one-back-key':
+        assert all(m[k] is True for k in ('beforeImeWindow','beforeImeInsets','keyAttempted','keyInjected'))
+    else:
+        assert m['mode']=='already-clear' and m['keyInjected'] is None
+        assert all(m[k] is False for k in ('beforeImeWindow','beforeImeInsets','keyAttempted'))
+
 mode=sys.argv.pop(1)
-if mode=='modal-self-test':
+if mode=='keyboard-self-test':
+    from copy import deepcopy
+    flags={'onePhysicalFieldTap','oneActualSetText','sameNativeDialogAndToken','sameSemanticField',
+        'exactFreshPreTapDialog','postFocusGeometryStable','allFinalNodePredicates','sameOwnedTimeline','exactTenReadback','sameSemanticNativeReadback'}
+    source={**dict.fromkeys(flags,True),'elapsedMs':400,'stableMs':200,'readbackElapsedMs':100,'preTapElapsedMs':400}
+    tests=0
+    verify_keyboard_input(source);tests+=1
+    for key,val in [(k,False) for k in flags]+[('elapsedMs',5001),('elapsedMs',True),('stableMs',199),
+        ('stableMs',401),('readbackElapsedMs',5001),('readbackElapsedMs',-1),('preTapElapsedMs',5001),('unknown',True)]:
+        bad=deepcopy(source);bad[key]=val
+        try:verify_keyboard_input(bad)
+        except (AssertionError,KeyError):tests+=1
+        else:raise AssertionError('Keyboard input receipt negative accepted')
+    post_flags={'boundCurrentActivityRoot','sameSemanticRepsField','freshPreActionScopeAndIme','sameOwnedTimeline','defaultTenUnchanged',
+        'exactLoadAndRepsPreserved','sameBoundRootAndToken','bothImeAbsent'}
+    for mode,shown in [('one-back-key',True),('already-clear',False)]:
+        source={**dict.fromkeys(post_flags,True),'stage':'verified','mode':mode,'elapsedMs':400,
+            'beforeImeWindow':shown,'beforeImeInsets':shown,'keyAttempted':shown,'keyInjected':True if shown else None}
+        verify_post_return_ime(source);tests+=1
+        for key,val in [(k,False) for k in post_flags]+[('mode','unknown'),('stage','unverified'),('elapsedMs',5001),
+            ('elapsedMs',True),('beforeImeWindow',not shown),('beforeImeInsets',None),('keyAttempted',not shown),
+            ('keyInjected',False),('unknown',True)]:
+            bad=deepcopy(source);bad[key]=val
+            try:verify_post_return_ime(bad)
+            except (AssertionError,KeyError):tests+=1
+            else:raise AssertionError('Post-return IME receipt negative accepted')
+    print(f'Local keyboard evidence self-test: {tests} cases passed')
+elif mode=='modal-self-test':
     from copy import deepcopy
     valid_flags=['onePhysicalTap','sameFreshIdentity','exactInput','defaultBeforeVerified','sameTimelineBeforeTap','windowVerified',
         'separateNativeDialog','exactContentAndCancel','sameBoundNativeRootAndToken','imeClear']
@@ -125,6 +172,7 @@ elif mode=='default-focused':
     pins=a['directStartPins']
     assert len(pins)==3 and [x['set'] for x in pins]==[1,2,3] and [x['duration'] for x in pins]==[12,12,10]
     assert all(x['sameGeneration'] is True and 0<=x['afterRawVmToPinMs']<=1000 for x in pins)
+    verify_keyboard_input(a['focusedDefaultInput'])
     verify_local_modal(a,'DEFAULT_SAVE','focusedModal','defaultModalIme')
     modal=a['focusedModal']
     assert 200<=modal['stableMs'] and 0<=modal['elapsedMs']<=5000
@@ -201,6 +249,7 @@ elif mode in ('compact','compact-accessibility'):
         assert json.loads((root/'local-navigation-mode.json').read_text())=={'mode':'accessibility-page','alternateLocalOnly':True}
         assert a['localNavigationVenue']=='platform-accessibility-page' and a['localPhysicalRevealCount']==0
         verify_local_modal(a,'OVERRIDE','overrideModal','overrideModalIme')
+        verify_post_return_ime(a['postReturnIme'])
         assert a['noPostStartTestNavigation'] is True and a['noTestNavigationFirstStartThroughSamples'] is True
         assert 0<=a['navigationAtFirstTap']==a['navigationAfterAnchor']==a['navigationAfterInitialSamples']<=a['localAccessibilityActionCount']
         assert 0<a['localAccessibilityActionCount']<=84 and len(a['localAccessibilityProofs'])==a['localAccessibilityActionCount']
