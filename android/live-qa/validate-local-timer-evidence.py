@@ -72,6 +72,60 @@ def verify_local_modal(report,mode,receipt_key,ime_key):
         assert ime['mode']=='already-clear'
         assert all(ime[k] is False for k in ('beforeImeWindow','beforeDialogImeInsets','keyAttempted')) and ime['keyInjected'] is None
 
+def verify_integrated_default_input(report):
+    # A separate integrated receipt must contain the EXACT focused input
+    # core (same validator), plus actual integrated-only draft and dual IME.
+    assert not any(key in report for key in ('focusedDefaultInput','focusedDefaultInputFailure','focusedDefaultPreTapFailure',
+        'integratedDefaultInputFailure','integratedDefaultPreTapFailure'))
+    m=report['integratedDefaultInput']
+    flags={'integratedOnly','genuineDualImeBeforeSetText','genuineDualImeAtReadback','sameReadbackNativeRootAndToken'}
+    assert type(m) is dict and set(m)==flags|{'mode','input','scope'} and m['mode']=='DEFAULT_SAVE'
+    assert all(m[k] is True for k in flags)
+    verify_keyboard_input(m['input'])
+    scope=m['scope']
+    scope_flags={'sameFrozenRawDraft','sameFrozenVmDraft','sameRawVmDraft','exactThirdLoad14Reps10','queueEmpty',
+        'navigationUnchanged','rawOwnerDefaultTimelineAndVmScope'}
+    assert type(scope) is dict and set(scope)==scope_flags and all(scope[k] is True for k in scope_flags)
+    hand=report['integratedDefaultImeHandoff']
+    hand_flags={'priorInputGenuineDualImeShown','sameInputRootAndTokenAtArm','sameInputRootAndTokenAfterHide','bothImeAbsent'}
+    assert type(hand) is dict and set(hand)==hand_flags|{'oneBackAttempted','naturallyAlreadyClear'}
+    assert all(hand[k] is True for k in hand_flags)
+    assert type(hand['oneBackAttempted']) is bool and type(hand['naturallyAlreadyClear']) is bool
+    assert hand['oneBackAttempted']!=hand['naturallyAlreadyClear']
+    ime=report['defaultModalIme']
+    assert hand['oneBackAttempted']==ime['keyAttempted']
+    assert hand['naturallyAlreadyClear']==(ime['mode']=='already-clear')
+
+def verify_integrated_default_native_diagnostic(m):
+    # Failure diagnostic only; valid shape never implies modal admission.
+    assert type(m) is dict and set(m)=={'diagnosticOnly','observations','states'} and m['diagnosticOnly'] is True
+    assert type(m['observations']) is int and 0<=m['observations']<=2048
+    states=m['states']
+    assert type(states) is list and (not states)==(m['observations']==0) and len(states)<=min(8,m['observations'])
+    flags={'rootPresent','tokenPresent','dialogRootOwned','dialogRootNonActivity','dialogRootAttached','dialogRootShown',
+        'dialogRootFocused','dialogInsetsAvailable','rootReady','sameBoundView','sameBoundToken','sameBoundIdentity','originalGuardBlocked'}
+    elapsed=-1
+    for sample in states:
+        assert type(sample) is dict and set(sample)==flags|{'dialogRootCount','dialogImeInsetsShown','elapsedMs'}
+        assert all(type(sample[k]) is bool for k in flags)
+        count=sample['dialogRootCount'];ime=sample['dialogImeInsetsShown']
+        assert type(count) is int and 0<=count<=2048
+        assert ime is None or type(ime) is bool
+        assert sample['dialogInsetsAvailable']==(ime is not None)
+        assert sample['rootPresent']==(count==1)
+        if not sample['rootPresent']:
+            assert not any(sample[k] for k in ('tokenPresent','dialogRootOwned','dialogRootNonActivity',
+                'dialogRootAttached','dialogRootShown','dialogRootFocused','dialogInsetsAvailable','sameBoundView','sameBoundToken'))
+        assert not sample['sameBoundView'] or sample['rootPresent']
+        assert not sample['sameBoundToken'] or sample['tokenPresent']
+        assert sample['sameBoundIdentity']==(sample['sameBoundView'] and sample['sameBoundToken'])
+        ready=count==1 and all(sample[k] for k in ('rootPresent','tokenPresent','dialogRootOwned','dialogRootNonActivity',
+            'dialogRootAttached','dialogRootShown','dialogRootFocused','dialogInsetsAvailable'))
+        assert sample['rootReady']==ready
+        assert sample['originalGuardBlocked']==(not ready or ime is not False or not sample['sameBoundIdentity'])
+        assert type(sample['elapsedMs']) is int and elapsed<=sample['elapsedMs']<=2**31-1 and sample['elapsedMs']>=0
+        elapsed=sample['elapsedMs']
+
 def verify_integrated_default_modal(report):
     # This named local integrated path must prove the exact same native
     # clear-IME DEFAULT_SAVE tap as the independently focused path, not
@@ -79,6 +133,7 @@ def verify_integrated_default_modal(report):
     # post-confirm wait now requires both actual default publications.
     assert 'focusedModal' not in report and 'integratedDefaultModalFailure' not in report
     verify_local_modal(report,'DEFAULT_SAVE','integratedDefaultModal','defaultModalIme')
+    verify_integrated_default_input(report)
     post=report['defaultPostConfirm']
     assert type(post) is dict and set(post)=={'originalPredicatePassed','focusedRequiresDefaults','elapsedMs','samples',
         'integratedFinalSample','sameCompleteActualSampleAndOriginalPredicate'}
@@ -1797,10 +1852,72 @@ elif mode=='modal-self-test':
             vm_false={'vmBusy','vmMessagePresent'}
             final_post={**dict.fromkeys(post_true,True),**dict.fromkeys(post_false,False),'appRootCount':1,
                 'elapsedMs':180,'vm':{**dict.fromkeys(vm_true,True),**dict.fromkeys(vm_false,False)}}
+            core_flags={'onePhysicalFieldTap','oneActualSetText','sameNativeDialogAndToken','sameSemanticField',
+                'exactFreshPreTapDialog','postFocusGeometryStable','allFinalNodePredicates','sameOwnedTimeline','exactTenReadback',
+                'sameSemanticNativeReadback','phaseAwareNonActionMarkers','positiveOwnedFieldIntersection','sameSelectionHandleOrNaturallyAbsentReadback'}
+            region={'expectedBoundingOverlapCount':0,'freshBoundingOverlapCount':0,'coherentWindowSet':True,'higherClear':True,'candidates':[]}
+            core={**dict.fromkeys(core_flags,True),'elapsedMs':330,'stableMs':200,'readbackElapsedMs':250,'preTapElapsedMs':200,
+                'higherWindowRegionBeforeSetText':region,'higherWindowRegionReadback':deepcopy(region)}
+            integrated_flags={'integratedOnly','genuineDualImeBeforeSetText','genuineDualImeAtReadback','sameReadbackNativeRootAndToken'}
+            scope_flags={'sameFrozenRawDraft','sameFrozenVmDraft','sameRawVmDraft','exactThirdLoad14Reps10','queueEmpty',
+                'navigationUnchanged','rawOwnerDefaultTimelineAndVmScope'}
+            hand_flags={'priorInputGenuineDualImeShown','sameInputRootAndTokenAtArm','sameInputRootAndTokenAfterHide','bothImeAbsent'}
             integrated={'integratedDefaultModal':deepcopy(m),'defaultModalIme':deepcopy(base['ime']),
+                'integratedDefaultInput':{**dict.fromkeys(integrated_flags,True),'mode':'DEFAULT_SAVE','input':core,'scope':dict.fromkeys(scope_flags,True)},
+                'integratedDefaultImeHandoff':{**dict.fromkeys(hand_flags,True),'oneBackAttempted':True,'naturallyAlreadyClear':False},
                 'defaultPostConfirm':{'originalPredicatePassed':True,'focusedRequiresDefaults':True,'elapsedMs':200,'samples':[final_post],
                     'sameCompleteActualSampleAndOriginalPredicate':True,'integratedFinalSample':final_post}}
             verify_integrated_default_modal(integrated);tests+=1
+            natural=deepcopy(integrated)
+            natural['defaultModalIme'].update(mode='already-clear',beforeImeWindow=False,beforeDialogImeInsets=False,keyAttempted=False,keyInjected=None)
+            natural['integratedDefaultImeHandoff'].update(oneBackAttempted=False,naturallyAlreadyClear=True)
+            verify_integrated_default_modal(natural);tests+=1
+            input_bads=[]
+            for key in integrated_flags:
+                bad=deepcopy(integrated);bad['integratedDefaultInput'][key]=False;input_bads.append(bad)
+            for key in scope_flags:
+                bad=deepcopy(integrated);bad['integratedDefaultInput']['scope'][key]=False;input_bads.append(bad)
+            for key,val in [('mode','OVERRIDE'),('unknown',True),('scope',None),('input',None)]:
+                bad=deepcopy(integrated);bad['integratedDefaultInput'][key]=val;input_bads.append(bad)
+            for key in core_flags:
+                bad=deepcopy(integrated);bad['integratedDefaultInput']['input'][key]=False;input_bads.append(bad)
+            for key,val in [('stableMs',199),('elapsedMs',5001),('readbackElapsedMs',5001),('preTapElapsedMs',5001),
+                            ('higherWindowRegionReadback',None)]:
+                bad=deepcopy(integrated);bad['integratedDefaultInput']['input'][key]=val;input_bads.append(bad)
+            for key in hand_flags:
+                bad=deepcopy(integrated);bad['integratedDefaultImeHandoff'][key]=False;input_bads.append(bad)
+            for key,val in [('oneBackAttempted',False),('oneBackAttempted',1),('naturallyAlreadyClear',True),('unknown',True)]:
+                bad=deepcopy(integrated);bad['integratedDefaultImeHandoff'][key]=val;input_bads.append(bad)
+            bad=deepcopy(natural);bad['integratedDefaultInput']['genuineDualImeAtReadback']=False;input_bads.append(bad)
+            for key in ('focusedDefaultInput','integratedDefaultInputFailure','focusedDefaultInputFailure','integratedDefaultPreTapFailure','focusedDefaultPreTapFailure'):
+                bad=deepcopy(integrated);bad[key]=deepcopy(core);input_bads.append(bad)
+            for key in ('integratedDefaultInput','integratedDefaultImeHandoff'):
+                bad=deepcopy(integrated);del bad[key];input_bads.append(bad)
+            for bad in input_bads:
+                try:verify_integrated_default_modal(bad)
+                except (AssertionError,KeyError,TypeError):tests+=1
+                else:raise AssertionError('Incomplete integrated physical DEFAULT_SAVE input or bound hide accepted')
+            diagnostic_flags={'rootPresent','tokenPresent','dialogRootOwned','dialogRootNonActivity','dialogRootAttached','dialogRootShown',
+                'dialogRootFocused','dialogInsetsAvailable','rootReady','sameBoundView','sameBoundToken','sameBoundIdentity','originalGuardBlocked'}
+            unknown={**dict.fromkeys(diagnostic_flags,False),'originalGuardBlocked':True,'dialogRootCount':0,'dialogImeInsetsShown':None,'elapsedMs':1}
+            shown={**dict.fromkeys(diagnostic_flags,True),'dialogRootCount':1,'dialogImeInsetsShown':True,'elapsedMs':100}
+            clear={**shown,'dialogImeInsetsShown':False,'originalGuardBlocked':False,'elapsedMs':200}
+            diagnostic={'diagnosticOnly':True,'observations':3,'states':[unknown,shown,clear]}
+            verify_integrated_default_native_diagnostic(diagnostic);tests+=1
+            verify_integrated_default_native_diagnostic({'diagnosticOnly':True,'observations':0,'states':[]});tests+=1
+            diagnostic_bads=[]
+            for key,val in [('rootReady',False),('dialogInsetsAvailable',False),('dialogImeInsetsShown',None),('sameBoundIdentity',False),
+                            ('sameBoundToken',False),('dialogRootCount',2),('originalGuardBlocked',False),('dialogRootOwned',False),
+                            ('elapsedMs',0),('foreignText','private')]:
+                bad=deepcopy(diagnostic);bad['states'][1][key]=val;diagnostic_bads.append(bad)
+            for key in ('rootPresent','tokenPresent','dialogRootOwned','dialogRootFocused','dialogRootAttached'):
+                bad=deepcopy(diagnostic);bad['states'][0][key]=True;diagnostic_bads.append(bad)
+            for key,val in [('diagnosticOnly',False),('observations',2),('observations',True),('states',[])]:
+                bad=deepcopy(diagnostic);bad[key]=val;diagnostic_bads.append(bad)
+            for bad in diagnostic_bads:
+                try:verify_integrated_default_native_diagnostic(bad)
+                except (AssertionError,KeyError,TypeError):tests+=1
+                else:raise AssertionError('Malformed integrated native readiness diagnostic accepted')
             earlier={**final_post,'modalWindowPresent':True,'activeRootPresent':False,'activeRootIsApp':False,
                 'activeTreeAvailable':False,'activeActionAbsent':None,'appRootCount':0,'elapsedMs':100,
                 'modalConfirmPresent':None,'modalTitlePresent':None,'modalExactTenPresent':None,'modalValidationErrorPresent':None,
@@ -1877,6 +1994,12 @@ elif mode=='layout':
     for key in ['originalSessionVerified','longCounterTextFit','longActiveRowTextFit','activeRowCounterWidthStable','counterWidthKeepsControlsStable','defaultEditDidNotChangeActiveRest','layoutOnlyCapturePreserved','preparatoryTimerCancelled']:
         assert a[key] is True,key
     assert (root/'native-live-qa-timer-long.png').stat().st_size>0
+elif mode=='integrated-default-diagnostic':
+    # Optional offline review of an existing failed raw integrated report;
+    # neither a successful shape nor empty samples establish acceptance.
+    report=json.loads(Path(sys.argv[1]).read_text())
+    verify_integrated_default_native_diagnostic(report['integratedDefaultModalFailure']['nativeReadiness'])
+    print('Integrated DEFAULT_SAVE native readiness diagnostic shape verified (not acceptance)')
 elif mode=='default-focused':
     root=Path(sys.argv[1])
     a=json.loads((root/'native-local-default-focused.json').read_text())
@@ -1890,7 +2013,7 @@ elif mode=='default-focused':
     assert all(x['sameGeneration'] is True and 0<=x['afterRawVmToPinMs']<=1000 for x in pins)
     verify_keyboard_input(a['focusedDefaultInput'])
     verify_focused_cancel(a['focusedCancelSettling'])
-    assert 'integratedDefaultModal' not in a
+    assert not any(k in a for k in ('integratedDefaultModal','integratedDefaultInput','integratedDefaultImeHandoff'))
     assert not any(k in a for k in ('localInvalidRefusal','localLoadCorrectionPhysical','localLoadCorrectionInput','localLoadCorrectionBack'))
     verify_local_modal(a,'DEFAULT_SAVE','focusedModal','defaultModalIme')
     modal=a['focusedModal']
@@ -1965,7 +2088,7 @@ elif mode in ('compact','compact-accessibility'):
     if mode=='compact':
         assert anchor['minimalCorrectionPx']>0 and 0<=anchor['elapsedMs']<=5000 and abs(anchor['observedCorrectionPx']-anchor['minimalCorrectionPx'])<=2
         assert 'localNavigationVenue' not in a and 'localInvalidLoadReveal' not in a and 'localInvalidLoadInput' not in a and 'localInvalidLoadBack' not in a
-        assert 'integratedDefaultModal' not in a
+        assert not any(k in a for k in ('integratedDefaultModal','integratedDefaultInput','integratedDefaultImeHandoff'))
         assert not any(k in a for k in ('localInvalidRefusal','localLoadCorrectionPhysical','localLoadCorrectionInput','localLoadCorrectionBack'))
     else:
         assert json.loads((root/'local-navigation-mode.json').read_text())=={'mode':'accessibility-page','alternateLocalOnly':True}

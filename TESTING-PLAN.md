@@ -383,6 +383,53 @@ raw+VM default10 predicate as well as actual modal absence and owned
 workout. Original later raw default/timeline/third-start/measurement
 checks, focused confirmation and all original physical and live paths
 remain unchanged. Natural due measurement behavior is unchanged.
+
+Exact integrated artifact 18186221709 at bb1bbda4 (SHA256
+69fd421ed9192ce97313d5ac2c35175f05d9cb59e7b4a8a2a68d0ea603e617c7)
+ended before DEFAULT_SAVE confirm: the generic modal input had no
+actual positive before/after IME-shown proof, the subsequent existing
+hide reported already-clear at70ms with no Back, and the original
+confirm guard reported only DIALOG_IME_INSETS_NOT_CLEAR at1/5076ms.
+That combined guard does not identify whether native root readiness,
+same View/token or the actual insets signal failed; it is not evidence
+that the IME later appeared. The independent focused path on this same
+candidate demonstrated its native/provider-bound actual input, dual
+IME-shown proof, single Back and exact confirmation.
+
+Reuse that same focused physical input helper only for the integrated
+local accessibility DEFAULT_SAVE, in a distinct integrated mode. The
+existing exact pre-tap dialog/provider and full 48dp target, one actual
+field tap, focus/marker/geometry/higher-window proof, 200ms stability,
+one actual SET_TEXT from 12 to 10 and dual IME-shown before and after the
+actual readback all remain within the original respective five-second
+tap, action, and readback limits. In integrated mode only, freeze and
+re-prove the entire raw/VM unsent owned draft, exact third 14/10, empty
+queue, owner/generation/default12, continuous timer and unchanged
+navigation through the same reads. The exact already-shown actual
+dialog View/token from that successful input is the bound identity in
+the original hide gate: one physical Back maximum if both IME signals
+are shown, or natural clear only after the actual earlier shown proof;
+both signals must then be absent on that same root. No extra tap,
+Back, fallback, action, sleep or extended deadline. The original
+confirm native readiness/geometry/one tap and post-confirm predicates
+are unchanged. Focused, override, normal and physical/live paths retain
+their existing input and receipt behavior. Integrated acceptance requires
+the separate integratedDefaultInput (same exact focused core validator
+plus integrated scope and dual shown) and integratedDefaultImeHandoff
+(tied to the existing one Back or natural clear receipt). Neither can
+borrow a focused or override receipt.
+
+If integrated confirm still fails, buffer only the original actual
+native root sample's count/owner/non-Activity/attached/shown/focused,
+insets-known and tri-state shown, root/token present, bound view/token
+equality, readiness and original guard outcome, with a bounded first
+seven changed shapes plus final and actual observation count. No
+additional tree, window, input or IME polling, geometry waiver, retry
+or acceptance; the fixed diagnostic schema is validated separately and
+may remain unknown. The source controls and negative receipt fixtures
+run in the existing local preflight, and do not establish installed
+acceptance.
+
 The integrated override
 still verifies actual timer replacement (set 3, 45 s, new generation), default
 10 unchanged, lock/launcher, invalid save, valid save and web/cleanup. The

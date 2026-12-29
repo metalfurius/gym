@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "id": "2026-12-29-integrated-default-physical-input-reuse",
+  "date": "2026-12-29",
+  "impact": "update",
+  "summary": "Reuse the previously focused native/provider-bound actual DEFAULT_SAVE input gate for the isolated integrated accessibility path, bind its genuine shown input root into the original hide gate, and distinguish integrated confirm native readiness failures without relaxing any acceptance.",
+  "documents": ["TESTING-PLAN.md"],
+  "evidence": [
+    "android/app/src/androidTest/java/es/codeoverdose/gym/NativeRealTimerJourneyTest.kt",
+    "android/live-qa/check-integrated-default-input.py",
+    "android/live-qa/verify-local-keyboard-admission.sh",
+    "android/live-qa/validate-local-timer-evidence.py"
+  ]
+}

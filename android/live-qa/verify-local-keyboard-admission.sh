@@ -13,3 +13,4 @@ javac --release 17 -d "$classes" \
 java -cp "$classes" es.codeoverdose.gym.LocalKeyboardAdmissionSelfTest
 java -cp "$classes" es.codeoverdose.gym.LocalFocusDismissalAdmissionSelfTest
 python3 "$root/android/live-qa/check-focus-dismissal-source.py"
+python3 "$root/android/live-qa/check-integrated-default-input.py"
