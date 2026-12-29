@@ -1026,6 +1026,49 @@ subsequent valid save, synchronization, web and cleanup. The original
 501 path and earlier ordinary inputs are unchanged; no physical/live
 or product gate is replaced.
 
+The exact local integrated artifact 18165272035 at c700a979
+(SHA256 c0da35111150357946a31c51d643d477ef3a740fa3320b06fd333a1b766736cb)
+showed an actual fully positive FOCUS sample at 411 ms (list bottom483)
+followed by a FOCUS_NOT_READY at 618 ms (same field, list bottom616),
+with only the compound direct/retained context and current-tree checks
+false. This does not establish which underlying constituent failed.
+Only initial local INVALID/501 FOCUS, before any SET_TEXT or existing
+locked rearm, can discard a complete incoherent observation after a
+prior complete positive ready key. Explicitly prove the same actual
+root, list, editable and current label sources; both independent
+current source reads, full reciprocal refreshed owned enumeration,
+same nongeometry roles/payload/actions/focus and exact whole raw/VM
+scope, native Activity, actual bound IME and same known native handle.
+The only admissible mismatch is positively explained actual changed
+list viewport geometry/current path/rect; field and label stay fully
+contained >=48dp in prior, direct and enumerated current root/list.
+A list childCount mismatch is admissible only when the old direct
+list exactly matches the prior coherent list and the new actual
+enumeration's count matches its actual traversed direct children.
+Root/load counts and all other nongeometry clauses remain strict.
+Discard the entire mismatched observation, reset stability, require
+the next fully coherent actual key and lock it for a new >=200ms
+stable interval, within the original shared 5s and max3 budget of
+existing read-only re-arms/peripheral discard. No action, omission,
+fallback, new tap, retry, extra deadline or correction-path change.
+The artifact's integrated default post-confirm trace also had a
+last incomplete modal/window sample at 165ms despite an authoritative
+closure predicate true at195ms. Within the existing integrated-only
+post-confirm wait, require the same complete positive actual final
+sample AND original predicate: old modal absent, one actual active
+owned native Activity application window/tree, action and modal
+content absent, raw/VM default10 and exact current same unsent
+owned draft/third14/10, owner/capture/generation, continuous exact
+second timeline, queue empty, VM resumed/focused without error/busy.
+The separately closed final sample equals the last diagnostic sample;
+each earlier diagnostic retains the exact typed schema, explicitly
+nullable unavailable observations, and a bounded nondecreasing clock.
+No incomplete old sample may count. The FOCUS viewport discard and
+next locked coherent key also require the refreshed actual owned root
+rectangle to equal the enumerated root bounds, never a mixed root
+geometry. Focused, normal and live routes
+retain their original predicates.
+
 Pinned references: Google Maven compose-bom/2025.04.01 POM and official
 foundation-android/1.8.0 and ui-android/1.8.0 sources JARs. The source-audited
 files are AndroidCursorHandle.android.kt, AndroidSelectionHandles.android.kt,

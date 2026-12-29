@@ -80,10 +80,51 @@ def verify_integrated_default_modal(report):
     assert 'focusedModal' not in report and 'integratedDefaultModalFailure' not in report
     verify_local_modal(report,'DEFAULT_SAVE','integratedDefaultModal','defaultModalIme')
     post=report['defaultPostConfirm']
-    assert type(post) is dict and set(post)=={'originalPredicatePassed','focusedRequiresDefaults','elapsedMs','samples'}
-    assert post['originalPredicatePassed'] is True and post['focusedRequiresDefaults'] is True
-    assert type(post['elapsedMs']) is int and post['elapsedMs']>=0
-    assert type(post['samples']) is list and len(post['samples'])>=1
+    assert type(post) is dict and set(post)=={'originalPredicatePassed','focusedRequiresDefaults','elapsedMs','samples',
+        'integratedFinalSample','sameCompleteActualSampleAndOriginalPredicate'}
+    assert all(post[k] is True for k in ('originalPredicatePassed','focusedRequiresDefaults','sameCompleteActualSampleAndOriginalPredicate'))
+    assert type(post['elapsedMs']) is int and 0<=post['elapsedMs']<=5000
+    assert type(post['samples']) is list and 1<=len(post['samples'])<=8
+    sample=post['integratedFinalSample']
+    assert sample==post['samples'][-1]
+    true_flags={'activeRootPresent','activeRootIsApp','activeTreeAvailable','activeActionAbsent','owned','dbDefaultTen',
+        'authOwnerMatches','authGenerationMatches','dbOwnerMatches','dbCaptureMatches','dbTimelineContinuous',
+        'actualOwnedActiveActivityTree','actualModalContentAbsent','rawDraftStillSameSample','rawThirdLoadAndRepsExact','queueEmpty'}
+    false_flags={'modalWindowPresent','boundModalTreeAvailable','modalConfirmPresent','modalTitlePresent','modalExactTenPresent','modalValidationErrorPresent'}
+    assert type(sample) is dict and set(sample)==true_flags|false_flags|{'appRootCount','vm','elapsedMs'}
+    assert all(sample[k] is True for k in true_flags) and all(sample[k] is False for k in false_flags)
+    assert type(sample['appRootCount']) is int and sample['appRootCount']==1
+    assert type(sample['elapsedMs']) is int and 0<=sample['elapsedMs']<=post['elapsedMs']
+    vm=sample['vm']
+    vm_true={'lifecycleResumed','activityFocused','screenSession','vmOwnerMatches','vmOwnerGenerationMatches','vmCaptureMatches',
+        'vmDefaultTen','vmTimelineContinuous','vmExactCurrentRawUnsubmittedDraft'}
+    vm_false={'vmBusy','vmMessagePresent'}
+    assert type(vm) is dict and set(vm)==vm_true|vm_false
+    assert all(vm[k] is True for k in vm_true) and all(vm[k] is False for k in vm_false)
+    # Prior diagnostics are permitted to be genuinely unavailable while
+    # native closure settles, but every sample has the exact typed schema,
+    # one consistent clock and the actual final sample is the last one.
+    previous=-1
+    modal_flags={'modalConfirmPresent','modalTitlePresent','modalExactTenPresent','modalValidationErrorPresent'}
+    availability={'activeTreeAvailable','boundModalTreeAvailable'}
+    for x in post['samples']:
+        assert type(x) is dict and set(x)==true_flags|false_flags|{'appRootCount','vm','elapsedMs'}
+        assert all(type(x[k]) is bool for k in availability)
+        assert all(x[k] is None or type(x[k]) is bool for k in (true_flags|false_flags)-availability)
+        assert x['appRootCount'] is None or type(x['appRootCount']) is int and 0<=x['appRootCount']<=64
+        assert (x['appRootCount'] is None)==(x['modalWindowPresent'] is None)
+        assert (x['activeRootPresent'] is None)==(x['activeRootIsApp'] is None)
+        if x['activeRootPresent'] is False:assert x['activeRootIsApp'] is False
+        if not x['activeTreeAvailable']:assert x['activeActionAbsent'] is None
+        if x['modalWindowPresent'] is False:
+            assert x['boundModalTreeAvailable'] is False and all(x[k] is False for k in modal_flags)
+        elif not x['boundModalTreeAvailable']:
+            assert all(x[k] is None for k in modal_flags)
+        else:assert x['modalWindowPresent'] is True
+        assert x['vm'] is None or (type(x['vm']) is dict and set(x['vm'])==vm_true|vm_false and
+            all(type(x['vm'][k]) is bool for k in vm_true|vm_false))
+        assert type(x['elapsedMs']) is int and 0<=x['elapsedMs']<=post['elapsedMs'] and x['elapsedMs']>=previous
+        previous=x['elapsedMs']
 
 def verify_higher_region(m):
     assert set(m)=={'expectedBoundingOverlapCount','freshBoundingOverlapCount','coherentWindowSet','higherClear','candidates'}
@@ -526,6 +567,58 @@ def verify_focused_cancel(m):
         for a,b in zip(sequence,sequence[1:]))
     assert not any(x['simultaneouslyVerified'] for x in sequence[:-1])
 
+def verify_focus_viewport_discards(m,density):
+    count=m['focusViewportDiscardCount'];items=m['focusViewportDiscards']
+    assert type(count) is int and type(items) is list and 0<=count==len(items)<=3
+    assert count+m['preActionRearmCount']+m['peripheralRefreshRecoveryCount']<=3
+    flags={'priorCompleteReadyKey','sameRetainedSources','completeReciprocalCurrentTree','sameResolvedList','exactCurrentRootBounds',
+        'sameRootNongeometry','sameLoadNongeometry','sameListNongeometryExceptProvenCount','sameExactPriorLabelSourceRole',
+        'fullGeometryInPriorDirectAndCurrentViews','sameActualFocusAndValue','sameNativeIme','sameKnownHandle',
+        'allOtherPredicatesPositive','exactWholeRawVmScope','finalNativeImeReproved','positiveViewportChange','mismatchFullyExplained',
+        'allowed','entireIncoherentObservationDiscarded','noSetTextAttempted','stabilityReset','nextCoherentKeyLocked','nextCoherentRootBoundsExact'}
+    changed={'rootGeometryChanged','listGeometryChanged','fieldGeometryChanged','listChildCountChanged','oldDirectListExactlyPrior'}
+    numbers={'priorListChildCount','directListChildCount','currentListChildCount','traversedListChildCount'}
+    rects={'priorViewport','directViewport','currentViewport','priorRoot','directRoot','currentRoot','directField','currentField',
+        'nextCoherentViewport','nextCoherentRoot','nextCoherentField'}
+    previous=-1;previous_lock=None
+    def valid(r):return type(r) is list and len(r)==4 and all(type(x) is int for x in r) and r[0]<r[2] and r[1]<r[3]
+    def contained(inner,outer):return outer[0]<=inner[0]<inner[2]<=outer[2] and outer[1]<=inner[1]<inner[3]<=outer[3]
+    def min48(r):return (r[2]-r[0])/density>=48 and (r[3]-r[1])/density>=48
+    for x in items:
+        assert type(x) is dict and set(x)==flags|changed|numbers|rects|{'priorReadyElapsedMs','elapsedMs','nextCoherentElapsedMs'}
+        assert all(x[k] is True for k in flags) and all(type(x[k]) is bool for k in changed)
+        assert all(type(x[k]) is int and 1<=x[k]<=2048 for k in numbers)
+        assert x['currentListChildCount']==x['traversedListChildCount']
+        assert x['listChildCountChanged']==(x['directListChildCount']!=x['currentListChildCount'])
+        if x['oldDirectListExactlyPrior']:
+            assert x['directViewport']==x['priorViewport'] and x['directListChildCount']==x['priorListChildCount']
+        if x['listChildCountChanged']:assert x['oldDirectListExactlyPrior']
+        assert any(x[k] for k in changed-{'oldDirectListExactlyPrior'})
+        assert all(valid(x[k]) for k in rects)
+        assert x['priorViewport']!=x['currentViewport']
+        for kind in ('prior','direct','current','nextCoherent'):
+            assert contained(x[kind+'Viewport'],x[kind+'Root'])
+        for k in ('directField','currentField'):
+            assert min48(x[k]) and all(contained(x[k],x[v]) for v in (
+                'priorViewport','priorRoot','directViewport','directRoot','currentViewport','currentRoot'))
+        assert min48(x['nextCoherentField']) and contained(x['nextCoherentField'],x['nextCoherentViewport'])
+        assert x['rootGeometryChanged'] or x['directRoot']==x['currentRoot']
+        assert x['listGeometryChanged'] or x['directViewport']==x['currentViewport']
+        assert x['fieldGeometryChanged'] or x['directField']==x['currentField']
+        assert all(type(x[k]) is int for k in ('priorReadyElapsedMs','elapsedMs','nextCoherentElapsedMs'))
+        assert 0<=x['priorReadyElapsedMs']<x['elapsedMs']<x['nextCoherentElapsedMs']<m['elapsedMs']
+        assert x['elapsedMs']>previous
+        if previous_lock is not None:
+            assert x['elapsedMs']<previous_lock and x['nextCoherentElapsedMs']==previous_lock
+        previous=x['elapsedMs'];previous_lock=x['nextCoherentElapsedMs']
+    if items:
+        last=items[-1]
+        assert 200<=m['stableMs']<=m['elapsedMs']-last['nextCoherentElapsedMs']
+        rest=[x['elapsedMs'] for x in m['preActionRearms']]+[x['elapsedMs'] for x in m['peripheralRefreshRecoveries']]
+        if rest:assert min(rest)-last['nextCoherentElapsedMs']>=200
+        else:assert (last['nextCoherentRoot'],last['nextCoherentViewport'],last['nextCoherentField'])==(
+            m['armedRootBounds'],m['armedListBounds'],m['armedBounds'])
+
 def verify_local_invalid_load_input(m,reveal,correction=False):
     # Separate direct semantic proof of the one already physically
     # tapped invalid value, not a shortcut for any other field.
@@ -538,6 +631,7 @@ def verify_local_invalid_load_input(m,reveal,correction=False):
         'physicalTapBounds','armedBounds','armedListBounds','armedRootBounds','readbackBounds','readbackListBounds','readbackRootBounds',
         'armedLabelMode','readbackLabelMode','armedPassiveLabelActions','readbackPassiveLabelActions',
         'higherBeforeSetText','higherReadback','finalPreActionClauses','preActionRearmCount','preActionRearms','peripheralRefreshRecoveryCount','peripheralRefreshRecoveries'}
+    if not correction:fields|={'focusViewportDiscardCount','focusViewportDiscards'}
     assert type(m) is dict and set(m)==flags|fields and all(m[k] is True for k in flags)
     assert type(m['currentPathChangedFromPhysicalTap']) is bool and type(m['currentRectChangedFromPhysicalTap']) is bool
     assert all(type(m[k]) is int for k in ('stableMs','elapsedMs','readbackElapsedMs'))
@@ -562,6 +656,7 @@ def verify_local_invalid_load_input(m,reveal,correction=False):
     assert after<=before
     verify_invalid_pre_action_rearms(m)
     verify_peripheral_recoveries(m)
+    if not correction:verify_focus_viewport_discards(m,density)
 
 def verify_local_invalid_load_back(m,input_receipt,reveal,ime,correction=False):
     flags={'sameRetainedSourceBeforeAndAfter','currentReciprocalOwnedPaths',
@@ -974,8 +1069,44 @@ if mode=='keyboard-self-test':
         'armedLabelMode':'passive','readbackLabelMode':'passive','armedPassiveLabelActions':selection_proof,
         'readbackPassiveLabelActions':selection_proof,'higherBeforeSetText':region_handle,'higherReadback':region,
         'finalPreActionClauses':final_compound,'preActionRearmCount':0,'preActionRearms':[],
-        'peripheralRefreshRecoveryCount':0,'peripheralRefreshRecoveries':[]}
+        'peripheralRefreshRecoveryCount':0,'peripheralRefreshRecoveries':[],
+        'focusViewportDiscardCount':0,'focusViewportDiscards':[]}
     verify_local_invalid_load_input(invalid,drag);tests+=1
+    discard_flags={'priorCompleteReadyKey','sameRetainedSources','completeReciprocalCurrentTree','sameResolvedList','exactCurrentRootBounds',
+        'sameRootNongeometry','sameLoadNongeometry','sameListNongeometryExceptProvenCount','sameExactPriorLabelSourceRole',
+        'fullGeometryInPriorDirectAndCurrentViews','sameActualFocusAndValue','sameNativeIme','sameKnownHandle',
+        'allOtherPredicatesPositive','exactWholeRawVmScope','finalNativeImeReproved','positiveViewportChange','mismatchFullyExplained',
+        'allowed','entireIncoherentObservationDiscarded','noSetTextAttempted','stabilityReset','nextCoherentKeyLocked','nextCoherentRootBoundsExact'}
+    newer_viewport=[vp[0],vp[1],vp[2],root[3]]
+    discard={**dict.fromkeys(discard_flags,True),'rootGeometryChanged':False,'listGeometryChanged':True,'fieldGeometryChanged':False,
+        'listChildCountChanged':True,'oldDirectListExactlyPrior':True,'priorListChildCount':5,'directListChildCount':5,
+        'currentListChildCount':6,'traversedListChildCount':6,'priorViewport':vp,'directViewport':vp,'currentViewport':newer_viewport,
+        'priorRoot':root,'directRoot':root,'currentRoot':root,'directField':new,'currentField':new,
+        'nextCoherentViewport':newer_viewport,'nextCoherentRoot':root,'nextCoherentField':new,
+        'priorReadyElapsedMs':150,'elapsedMs':300,'nextCoherentElapsedMs':400}
+    discarded=deepcopy(invalid);discarded.update(focusViewportDiscardCount=1,focusViewportDiscards=[discard],
+        armedListBounds=newer_viewport,readbackListBounds=newer_viewport)
+    verify_local_invalid_load_input(discarded,drag);tests+=1
+    no_count=deepcopy(discarded);no_count['focusViewportDiscards'][0].update(listChildCountChanged=False,currentListChildCount=5,traversedListChildCount=5)
+    verify_local_invalid_load_input(no_count,drag);tests+=1
+    two_discards=deepcopy(discarded);two_discards['focusViewportDiscardCount']=2
+    two_discards['focusViewportDiscards'].append({**discard,'elapsedMs':350})
+    verify_local_invalid_load_input(two_discards,drag);tests+=1
+    for key,val in [(k,False) for k in discard_flags]+[('oldDirectListExactlyPrior',False),('listChildCountChanged',False),
+        ('currentListChildCount',5),('directListChildCount',4),('traversedListChildCount',7),('rootGeometryChanged',None),
+        ('priorViewport',newer_viewport),('currentViewport',vp),('directField',[34,188,155,258]),('nextCoherentField',[34,188,155,258]),
+        ('priorReadyElapsedMs',300),('nextCoherentElapsedMs',799),
+        ('elapsedMs',400),('nextCoherentViewport',vp),('nextCoherentRoot',[0,0,320,483]),('unknown',True)]:
+        bad=deepcopy(discarded);bad['focusViewportDiscards'][0][key]=val
+        try:verify_local_invalid_load_input(bad,drag)
+        except (AssertionError,KeyError,TypeError):tests+=1
+        else:raise AssertionError('Unproven focus viewport discard admitted: '+key)
+    for val in (0,2,4,True):
+        bad=deepcopy(discarded);bad['focusViewportDiscardCount']=val
+        try:verify_local_invalid_load_input(bad,drag)
+        except (AssertionError,KeyError,TypeError):tests+=1
+        else:raise AssertionError('Invalid focus viewport discard count')
+
     returned_at_deadline={**invalid,'physicalTapElapsedMs':5000}
     verify_local_invalid_load_input(returned_at_deadline,drag);tests+=1
     direct_input=deepcopy(invalid);direct_input.update(armedLabelMode='direct',readbackLabelMode='direct',armedPassiveLabelActions=None,
@@ -1108,6 +1239,10 @@ if mode=='keyboard-self-test':
     try:verify_local_invalid_load_input(bad,drag)
     except (AssertionError,KeyError,TypeError):tests+=1
     else:raise AssertionError('Compressed combined rearm interval accepted')
+    excessive=deepcopy(thrice);excessive.update(focusViewportDiscardCount=1,focusViewportDiscards=[discard])
+    try:verify_local_invalid_load_input(excessive,drag)
+    except (AssertionError,KeyError,TypeError):tests+=1
+    else:raise AssertionError('Focus viewport discarded beyond shared recovery budget')
     bad=deepcopy(thrice);bad.update(peripheralRefreshRecoveryCount=1,peripheralRefreshRecoveries=[recovery])
     try:verify_local_invalid_load_input(bad,drag)
     except (AssertionError,KeyError,TypeError):tests+=1
@@ -1366,6 +1501,7 @@ if mode=='keyboard-self-test':
         except (AssertionError,KeyError,TypeError):tests+=1
         else:raise AssertionError('Extra Back or clear-IME popup allowance accepted')
     correction=deepcopy(invalid);correction['exact14SourceReadback']=correction.pop('exact501SourceReadback')
+    del correction['focusViewportDiscardCount'];del correction['focusViewportDiscards']
     correction_back=deepcopy(back);correction_back['exact14AndWholeRawVmDraftQueue']=correction_back.pop('exact501AndWholeRawVmDraftQueue')
     correction_back.update(stableClearMs=500,stableClearObservations=3,noKeyRequiresActualNoFocus=True,actualBothImeClearFinal=True)
     refusal_keys={'actualRefusalAndErrorDismissed','priorPhysical501InputAndBack','exactUnsubmittedRawVm501AndRepsTen',
@@ -1457,9 +1593,51 @@ elif mode=='modal-self-test':
             'postDialogImeInsets':False,'mode':'one-back-key',**dict.fromkeys(ime_flags,True)}}
         verify_local_modal(base,scenario,'modal','ime');tests+=1
         if scenario=='DEFAULT_SAVE':
+            post_true={'activeRootPresent','activeRootIsApp','activeTreeAvailable','activeActionAbsent','owned','dbDefaultTen',
+                'authOwnerMatches','authGenerationMatches','dbOwnerMatches','dbCaptureMatches','dbTimelineContinuous',
+                'actualOwnedActiveActivityTree','actualModalContentAbsent','rawDraftStillSameSample','rawThirdLoadAndRepsExact','queueEmpty'}
+            post_false={'modalWindowPresent','boundModalTreeAvailable','modalConfirmPresent','modalTitlePresent','modalExactTenPresent','modalValidationErrorPresent'}
+            vm_true={'lifecycleResumed','activityFocused','screenSession','vmOwnerMatches','vmOwnerGenerationMatches','vmCaptureMatches',
+                'vmDefaultTen','vmTimelineContinuous','vmExactCurrentRawUnsubmittedDraft'}
+            vm_false={'vmBusy','vmMessagePresent'}
+            final_post={**dict.fromkeys(post_true,True),**dict.fromkeys(post_false,False),'appRootCount':1,
+                'elapsedMs':180,'vm':{**dict.fromkeys(vm_true,True),**dict.fromkeys(vm_false,False)}}
             integrated={'integratedDefaultModal':deepcopy(m),'defaultModalIme':deepcopy(base['ime']),
-                'defaultPostConfirm':{'originalPredicatePassed':True,'focusedRequiresDefaults':True,'elapsedMs':200,'samples':[{}]}}
+                'defaultPostConfirm':{'originalPredicatePassed':True,'focusedRequiresDefaults':True,'elapsedMs':200,'samples':[final_post],
+                    'sameCompleteActualSampleAndOriginalPredicate':True,'integratedFinalSample':final_post}}
             verify_integrated_default_modal(integrated);tests+=1
+            earlier={**final_post,'modalWindowPresent':True,'activeRootPresent':False,'activeRootIsApp':False,
+                'activeTreeAvailable':False,'activeActionAbsent':None,'appRootCount':0,'elapsedMs':100,
+                'modalConfirmPresent':None,'modalTitlePresent':None,'modalExactTenPresent':None,'modalValidationErrorPresent':None,
+                'actualOwnedActiveActivityTree':None,'actualModalContentAbsent':None}
+            transient=deepcopy(integrated);transient['defaultPostConfirm']['samples']=[earlier,final_post]
+            verify_integrated_default_modal(transient);tests+=1
+            unavailable={**earlier,'modalWindowPresent':None,'appRootCount':None,'activeRootPresent':None,'activeRootIsApp':None,
+                'vm':None,'elapsedMs':20,'rawDraftStillSameSample':None}
+            transient['defaultPostConfirm']['samples']=[unavailable,earlier,final_post]
+            verify_integrated_default_modal(transient);tests+=1
+            for prior in ({},{**earlier,'elapsedMs':181},{**earlier,'elapsedMs':201},{**earlier,'elapsedMs':-1},
+                          {**earlier,'elapsedMs':True},{**earlier,'activeTreeAvailable':None},{**earlier,'modalConfirmPresent':False},
+                          {**earlier,'modalWindowPresent':None},{**earlier,'vm':{}},{**earlier,'unexpected':True}):
+                bad=deepcopy(integrated);bad['defaultPostConfirm']['samples']=[prior,final_post]
+                try:verify_integrated_default_modal(bad)
+                except (AssertionError,KeyError,TypeError):tests+=1
+                else:raise AssertionError('Malformed or out-of-order earlier post-confirm sample accepted')
+            for key,val in [(k,False) for k in post_true]+[(k,True) for k in post_false]+[('appRootCount',0),('appRootCount',True),('elapsedMs',201),('vm',None)]:
+                bad=deepcopy(integrated);bad['defaultPostConfirm']['integratedFinalSample'][key]=val
+                try:verify_integrated_default_modal(bad)
+                except (AssertionError,KeyError,TypeError):tests+=1
+                else:raise AssertionError('Incomplete actual default post-confirm sample accepted: '+key)
+            for key,val in [(k,False) for k in vm_true]+[(k,True) for k in vm_false]+[('unknown',True)]:
+                bad=deepcopy(integrated);bad['defaultPostConfirm']['integratedFinalSample']['vm'][key]=val
+                try:verify_integrated_default_modal(bad)
+                except (AssertionError,KeyError,TypeError):tests+=1
+                else:raise AssertionError('Incomplete actual default VM post-confirm sample accepted: '+key)
+            for sample in ({},earlier):
+                bad=deepcopy(integrated);bad['defaultPostConfirm']['samples']=[sample]
+                try:verify_integrated_default_modal(bad)
+                except (AssertionError,KeyError,TypeError):tests+=1
+                else:raise AssertionError('Unmatched or incomplete final sample accepted')
             for key,val in [('focusedModal',deepcopy(m)),('integratedDefaultModalFailure',{}),
                 ('integratedDefaultModal',None),('defaultModalIme',None),('defaultPostConfirm',None)]:
                 bad=deepcopy(integrated);bad[key]=val
@@ -1471,7 +1649,8 @@ elif mode=='modal-self-test':
                 try:verify_integrated_default_modal(bad)
                 except (AssertionError,KeyError,TypeError):tests+=1
                 else:raise AssertionError('Missing integrated default receipt accepted')
-            for key,val in [('originalPredicatePassed',False),('focusedRequiresDefaults',False),('elapsedMs',True),('samples',[]),('unknown',True)]:
+            for key,val in [('originalPredicatePassed',False),('focusedRequiresDefaults',False),('elapsedMs',True),('elapsedMs',5001),
+                ('sameCompleteActualSampleAndOriginalPredicate',False),('samples',[]),('unknown',True)]:
                 bad=deepcopy(integrated);bad['defaultPostConfirm'][key]=val
                 try:verify_integrated_default_modal(bad)
                 except (AssertionError,KeyError,TypeError):tests+=1

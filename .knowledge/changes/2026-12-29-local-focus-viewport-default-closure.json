@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "id": "2026-12-29-local-focus-viewport-default-closure",
+  "date": "2026-12-29",
+  "impact": "update",
+  "summary": "Discard only an exact positively explained same-source initial local501 FOCUS viewport mismatch and require the separate integrated final actual default-modal closure sample.",
+  "documents": ["TESTING-PLAN.md"],
+  "evidence": [
+    "android/app/src/androidTest/java/es/codeoverdose/gym/NativeRealTimerJourneyTest.kt",
+    "android/live-qa/validate-local-timer-evidence.py"
+  ]
+}
