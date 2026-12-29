@@ -447,6 +447,10 @@ final class LocalKeyboardAdmission {
             priorCount>=1 && priorCount<=256 && priorCount==directCount && priorCount==priorTraversed &&
             currentCount>=1 && currentCount<=256 && currentCount==currentTraversed;
     }
+    static boolean finalViewportStagePair(String discardAt,String priorReadyStage) {
+        return "FINAL".equals(discardAt) && "FOCUS".equals(priorReadyStage) ||
+            "ARMED".equals(discardAt) && "FINAL".equals(priorReadyStage);
+    }
     static boolean finalViewportDiscard(boolean scopedInitialFinal,boolean sharedFocusProof,boolean directOldListExact,
         boolean directCurrentListMismatch,boolean bottomOnly,boolean exactRootNativeFieldLabel,boolean exactAllSixChains,
         boolean exactMetadataAndHandle,boolean actualImeDisjointField,boolean withinOriginalDeadline) {

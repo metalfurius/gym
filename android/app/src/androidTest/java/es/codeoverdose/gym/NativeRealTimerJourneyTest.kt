@@ -1074,8 +1074,9 @@ class NativeRealTimerJourneyTest {
         IllegalStateException("Exactly proved prior dismissible child source absent from refreshed parent")
     private class ScopedFocusDismissalReobserve(val exactKey:LocalInvalidInputKey,val missedPriorIndex:Int,val receipt:JsonObject):
         IllegalStateException("Discarded entire initial FOCUS scan pending complete exact absence proof")
+    private enum class InitialViewportReadyStage { FOCUS, FINAL, ARMED }
     private class ScopedFinalViewportReobserve(val exactKey:LocalInvalidInputKey,val receipt:JsonObject):
-        IllegalStateException("Discarded entire initial FINAL viewport mismatch before SET_TEXT")
+        IllegalStateException("Discarded entire paired initial FINAL/ARMED viewport mismatch before SET_TEXT")
     private class ScopedPeripheralMiss(val source:AccessibilityNodeInfo,val receipt:JsonObject):IllegalStateException("Known passive peripheral refresh returned false")
     private class ScopedPeripheralReobserve(val exactKey:LocalInvalidInputKey,val receipt:JsonObject):IllegalStateException("Discarded entire peripheral-incomplete scan")
     private fun peripheralPassiveLeaf(n:Node):Boolean{
@@ -3285,6 +3286,10 @@ class NativeRealTimerJourneyTest {
             var pendingFocusDismissalComplete=false
             val focusDismissalAbsentSources=mutableListOf<AccessibilityNodeInfo>()
             var lastReadyElapsed:Long?=null
+            // The one exact prior complete ready inventory has a passive
+            // checkpoint identity. Neither a mismatch nor another stage
+            // can synthesize a coherent FOCUS/FINAL predecessor.
+            var lastReadyStage:InitialViewportReadyStage?=null
             data class FinalViewportLock(val key:LocalInvalidInputKey,val inventory:ScopedOwnedInventory,
                 val windows:Set<Window>,val clip:Rect)
             var finalViewportLock:FinalViewportLock?=null
@@ -3684,17 +3689,19 @@ class NativeRealTimerJourneyTest {
                     // stability, or input on the mismatched tree.
                     if(edit==LocalLoadEdit.INVALID && stage=="FOCUS" && !reading)
                         check(exactCurrentRootBounds){"Current refreshed actual root rectangle differs from enumerated root bounds"}
-                    val finalViewportScope=edit==LocalLoadEdit.INVALID && stage=="FINAL" && !reading && !acted &&
+                    val finalViewportScope=edit==LocalLoadEdit.INVALID &&
+                        LocalKeyboardAdmission.finalViewportStagePair(stage,lastReadyStage?.name) && !reading && !acted &&
                         accepted!=null && accepted==priorReadyKey && rearmedKey==null && readOnlyRecoveryCount()==0 &&
                         pendingFocusDiscardKey==null && pendingFocusRefreshKey==null && pendingFocusDismissalKey==null &&
                         pendingFocusRefreshIndex==null && pendingFocusDismissalIndex==null &&
                         !pendingFocusRefreshComplete && !pendingFocusDismissalComplete && finalViewportLock==null && priorInventory!=null && lastReadyElapsed!=null
-                    if(edit==LocalLoadEdit.INVALID && stage=="FINAL" && !reading && !acted && !sameContext){
+                    if(edit==LocalLoadEdit.INVALID && (stage=="FINAL" || stage=="ARMED") && !reading && !acted && !sameContext){
                         val old=priorReadyKey
                         // A single redacted last mismatch shape, even when
                         // not eligible for the narrow positive proof.
                         finalViewportDiagnostic=obj("diagnosticOnly" to JsonPrimitive(true),
-                            "eligibleInitialFinal" to JsonPrimitive(finalViewportScope),"sameRetainedListSource" to JsonPrimitive(directList.source==checkNotNull(kept["list"]).source),
+                             "eligiblePairedInitialPreAction" to JsonPrimitive(finalViewportScope),"discardAt" to str(stage),
+                            "priorReadyStage" to (lastReadyStage?.name?.let{str(it)}?:JsonNull),"sameRetainedListSource" to JsonPrimitive(directList.source==checkNotNull(kept["list"]).source),
                             "exactOldDirectList" to JsonPrimitive(old!=null && directList.node==old.listNode),
                             "sameDirectCurrentListPath" to JsonPrimitive(directList.node.path==list.path),
                             "directCurrentListKeyEqual" to JsonPrimitive(sameListKey),"directCurrentRootKeyEqual" to JsonPrimitive(sameRootKey),
@@ -3773,7 +3780,7 @@ class NativeRealTimerJourneyTest {
                             "entireIncoherentObservationDiscarded" to JsonPrimitive(allow),"noSetTextAttempted" to JsonPrimitive(!acted))
                         if(finalViewportScope){
                             // The common FOCUS facts above are necessary but
-                            // not sufficient once FINAL had a stable key.
+                            // not sufficient at paired FINAL/ARMED after a stable key.
                             val old=checkNotNull(priorInventory);val complete=checkNotNull(scan?.next)
                             val listSource=checkNotNull(kept["list"]).source
                             val oldListIndex=old.index(listSource);val currentListIndex=complete.index(listSource)
@@ -3801,7 +3808,8 @@ class NativeRealTimerJourneyTest {
                                 "bottomOnlyViewportDelta" to JsonPrimitive(bottomOnly),"exactAllSixEndpointChains" to JsonPrimitive(chains),
                                 "exactPriorCurrentRootNativeFieldLabel" to JsonPrimitive(exactRootFieldLabel),
                                 "sameWindowMetadataAndHandle" to JsonPrimitive(exactWindows),"actualImeDisjointField" to JsonPrimitive(imeDisjoint))
-                            val finalProof=obj("sharedViewportProof" to proof,"initialInvalidFinalOnly" to JsonPrimitive(finalViewportScope),
+                            val finalProof=obj("sharedViewportProof" to proof,"pairedInitialInvalidPreActionOnly" to JsonPrimitive(finalViewportScope),
+                                "discardAt" to str(stage),"priorReadyStage" to str(checkNotNull(lastReadyStage).name),
                                 "exactOldDirectList" to JsonPrimitive(oldListExact),"onlyDirectListKeyMismatched" to JsonPrimitive(!sameListKey && exactRootFieldLabel),
                                 "bottomOnlyViewportDelta" to JsonPrimitive(bottomOnly),"exactPriorCurrentRootNativeFieldLabel" to JsonPrimitive(exactRootFieldLabel),
                                 "exactAllSixEndpointChains" to JsonPrimitive(chains),"sameWindowMetadataAndHandle" to JsonPrimitive(exactWindows),
@@ -3809,8 +3817,8 @@ class NativeRealTimerJourneyTest {
                                 "priorTraversedListChildCount" to JsonPrimitive(priorTraversed),"currentInventoryListChildCount" to JsonPrimitive(currentTraversed),
                                 "priorInventoryCount" to JsonPrimitive(old.entries.size),"currentInventoryCount" to JsonPrimitive(complete.entries.size),
                                 "allowed" to JsonPrimitive(admitted))
-                            note("FINAL_VIEWPORT_DISCARD",finalProof)
-                            check(admitted){"Local501 FINAL mismatch not solely a proven list bottom transition"}
+                            note(stage+"_VIEWPORT_DISCARD",finalProof)
+                            check(admitted){"Local501 paired pre-action mismatch not solely a proven list bottom transition"}
                             // Keep the new complete inventory only as a
                             // private expected lock, never as a ready key.
                             finalViewportLock=FinalViewportLock(exactKey,complete,t.windows.toSet(),Rect(checkNotNull(clip)))
@@ -3966,7 +3974,15 @@ class NativeRealTimerJourneyTest {
                         }
                         priorInventory?.recycle();priorInventory=scan.next;scan.next=null
                         priorReadyKey=if(priorInventory!=null)readyKey else null
-                        if(priorReadyKey!=null)lastReadyElapsed=SystemClock.elapsedRealtime()-started
+                        if(priorReadyKey!=null){
+                            lastReadyElapsed=SystemClock.elapsedRealtime()-started
+                            lastReadyStage=when(stage){
+                                "FOCUS"->InitialViewportReadyStage.FOCUS
+                                "FINAL"->InitialViewportReadyStage.FINAL
+                                "ARMED"->InitialViewportReadyStage.ARMED
+                                else->null
+                            }
+                        }else lastReadyStage=null
                     }
                     return readyKey
                 }finally{
@@ -4230,7 +4246,9 @@ class NativeRealTimerJourneyTest {
                 }finally{direct.values.forEach{it.source.recycle()}}
                 }catch(reobserve:ScopedFinalViewportReobserve){
                     check(edit==LocalLoadEdit.INVALID && !acted && readOnlyRecoveryCount()==0 && rearmedKey==null &&
-                        accepted==priorReadyKey && finalViewportLock?.key==reobserve.exactKey && SystemClock.elapsedRealtime()<stable.deadline)
+                        accepted==priorReadyKey && finalViewportLock?.key==reobserve.exactKey &&
+                        LocalKeyboardAdmission.finalViewportStagePair(reobserve.receipt["discardAt"]?.jsonPrimitive?.contentOrNull,lastReadyStage?.name) &&
+                        reobserve.receipt["priorReadyStage"]==str(checkNotNull(lastReadyStage).name) && SystemClock.elapsedRealtime()<stable.deadline)
                     stable.observe(SystemClock.elapsedRealtime(),null,false)
                     val common=checkNotNull(reobserve.receipt["sharedViewportProof"] as? JsonObject).with(
                         "elapsedMs" to JsonPrimitive(SystemClock.elapsedRealtime()-started),"stabilityReset" to JsonPrimitive(true))

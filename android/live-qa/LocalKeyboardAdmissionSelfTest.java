@@ -536,6 +536,14 @@ final class LocalKeyboardAdmissionSelfTest {
                 {5,5,5,0,0},{257,257,257,6,6},{5,5,5,257,257}}){
             ok(!LocalKeyboardAdmission.finalViewportBottom(oldViewport,oldViewport,expanded,counts[0],counts[1],counts[2],counts[3],counts[4]));
         }
+        // A coherent predecessor is required at exactly one of the
+        // paired initial pre-action checkpoints; no generic stage list.
+        String[] viewportStages={null,"FOCUS","FINAL","ARMED","FINAL_COMPOUND","FINAL_CONTEXT","READBACK","FRESH_READBACK","REARM_POSITIVE_CURRENT","unknown","armed"};
+        for(String discardStage:viewportStages)for(String priorStage:viewportStages){
+            boolean pair="FINAL".equals(discardStage) && "FOCUS".equals(priorStage) ||
+                "ARMED".equals(discardStage) && "FINAL".equals(priorStage);
+            ok(LocalKeyboardAdmission.finalViewportStagePair(discardStage,priorStage)==pair);
+        }
         boolean[] finalViewport=new boolean[10];Arrays.fill(finalViewport,true);ok(finalViewportAdmission(finalViewport));
         for(int i=0;i<finalViewport.length;i++){finalViewport[i]=false;ok(!finalViewportAdmission(finalViewport));finalViewport[i]=true;}
         // The exact copied list key is locked for the whole new stability

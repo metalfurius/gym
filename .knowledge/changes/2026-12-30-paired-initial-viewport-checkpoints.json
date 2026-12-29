@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "id": "2026-12-30-paired-initial-viewport-checkpoints",
+  "date": "2026-12-30",
+  "impact": "update",
+  "summary": "Factor the same single strict initial INVALID viewport lock over FINAL with coherent FOCUS predecessor or ARMED with coherent FINAL predecessor, actual stage receipt, no extra action/deadline or further recovery.",
+  "documents": [
+    "TESTING-PLAN.md"
+  ],
+  "evidence": [
+    "android/app/src/androidTest/java/es/codeoverdose/gym/NativeRealTimerJourneyTest.kt",
+    "android/app/src/androidTest/java/es/codeoverdose/gym/LocalKeyboardAdmission.java",
+    "android/live-qa/LocalKeyboardAdmissionSelfTest.java",
+    "android/live-qa/check-focus-dismissal-source.py",
+    "android/live-qa/validate-local-timer-evidence.py"
+  ]
+}

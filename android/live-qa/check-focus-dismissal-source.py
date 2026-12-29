@@ -13,6 +13,64 @@ def check(ok):
     assert ok
     controls+=1
 
+# Only the explicit paired checkpoint cut, with exact inverse projection
+# to 5b0. All prior FINAL proof and immutable historical controls follow.
+PAIRED_VIEWPORT_PROJECTION = [
+  [
+    "            var lastReadyElapsed:Long?=null\n            data class FinalViewportLock",
+    "            var lastReadyElapsed:Long?=null\n            // The one exact prior complete ready inventory has a passive\n            // checkpoint identity. Neither a mismatch nor another stage\n            // can synthesize a coherent FOCUS/FINAL predecessor.\n            var lastReadyStage:InitialViewportReadyStage?=null\n            data class FinalViewportLock",
+    1
+  ],
+  [
+    "                    val finalViewportScope=edit==LocalLoadEdit.INVALID && stage==\"FINAL\" && !reading && !acted &&",
+    "                    val finalViewportScope=edit==LocalLoadEdit.INVALID &&\n                        LocalKeyboardAdmission.finalViewportStagePair(stage,lastReadyStage?.name) && !reading && !acted &&",
+    1
+  ],
+  [
+    "                    if(edit==LocalLoadEdit.INVALID && stage==\"FINAL\" && !reading && !acted && !sameContext){",
+    "                    if(edit==LocalLoadEdit.INVALID && (stage==\"FINAL\" || stage==\"ARMED\") && !reading && !acted && !sameContext){",
+    1
+  ],
+  [
+    "\"eligibleInitialFinal\" to JsonPrimitive(finalViewportScope),\"sameRetainedListSource\"",
+    " \"eligiblePairedInitialPreAction\" to JsonPrimitive(finalViewportScope),\"discardAt\" to str(stage),\n                            \"priorReadyStage\" to (lastReadyStage?.name?.let{str(it)}?:JsonNull),\"sameRetainedListSource\"",
+    1
+  ],
+  [
+    "                            // not sufficient once FINAL had a stable key.",
+    "                            // not sufficient at paired FINAL/ARMED after a stable key.",
+    1
+  ],
+  [
+    "val finalProof=obj(\"sharedViewportProof\" to proof,\"initialInvalidFinalOnly\" to JsonPrimitive(finalViewportScope),",
+    "val finalProof=obj(\"sharedViewportProof\" to proof,\"pairedInitialInvalidPreActionOnly\" to JsonPrimitive(finalViewportScope),\n                                \"discardAt\" to str(stage),\"priorReadyStage\" to str(checkNotNull(lastReadyStage).name),",
+    1
+  ],
+  [
+    "note(\"FINAL_VIEWPORT_DISCARD\",finalProof)\n                            check(admitted){\"Local501 FINAL mismatch not solely a proven list bottom transition\"}",
+    "note(stage+\"_VIEWPORT_DISCARD\",finalProof)\n                            check(admitted){\"Local501 paired pre-action mismatch not solely a proven list bottom transition\"}",
+    1
+  ],
+  [
+    "                        if(priorReadyKey!=null)lastReadyElapsed=SystemClock.elapsedRealtime()-started",
+    "                        if(priorReadyKey!=null){\n                            lastReadyElapsed=SystemClock.elapsedRealtime()-started\n                            lastReadyStage=when(stage){\n                                \"FOCUS\"->InitialViewportReadyStage.FOCUS\n                                \"FINAL\"->InitialViewportReadyStage.FINAL\n                                \"ARMED\"->InitialViewportReadyStage.ARMED\n                                else->null\n                            }\n                        }else lastReadyStage=null",
+    1
+  ],
+  [
+    "                        accepted==priorReadyKey && finalViewportLock?.key==reobserve.exactKey && SystemClock.elapsedRealtime()<stable.deadline)",
+    "                        accepted==priorReadyKey && finalViewportLock?.key==reobserve.exactKey &&\n                        LocalKeyboardAdmission.finalViewportStagePair(reobserve.receipt[\"discardAt\"]?.jsonPrimitive?.contentOrNull,lastReadyStage?.name) &&\n                        reobserve.receipt[\"priorReadyStage\"]==str(checkNotNull(lastReadyStage).name) && SystemClock.elapsedRealtime()<stable.deadline)",
+    1
+  ]
+]
+paired_actual_s=s
+pa=s.index('        fun typeLocalInvalidLoad(');pb=s.index('        fun fieldValue(',pa)
+paired_base=s[pa:pb]
+for old,new,count in reversed(PAIRED_VIEWPORT_PROJECTION):
+    check(paired_base.count(new)==count)
+    paired_base=paired_base.replace(new,old)
+check(sha256(paired_base.encode()).hexdigest()=="49efdaf121b71b03ce5affc0c2f651696b5769b121e393564992c55aecac77c8")
+s=s[:pa]+paired_base+s[pb:]
+
 # Closed inverse projection: every reviewed prior FOCUS, correction,
 # timing, compound and action line must reconstruct exact 439ef.
 FINAL_VIEWPORT_PROJECTION = [
@@ -81,6 +139,44 @@ for old,new,count in reversed(FINAL_VIEWPORT_PROJECTION):
     base=base.replace(new,old)
 check(sha256(base.encode()).hexdigest()=="131c01f190cc4988d16a04b312b08ef640f42a0e2a090ee9ec7b4dfac3872263")
 s=s[:a]+base+s[b:]
+
+# The previous strict FINAL-specific verifier is reconstructed exactly;
+# only the explicit paired checkpoint metadata/validation is new.
+PAIRED_VIEWPORT_VALIDATOR_PROJECTION = [
+  [
+    "FINAL_VIEWPORT_FLAGS=frozenset({'initialInvalidFinalOnly'",
+    "FINAL_VIEWPORT_FLAGS=frozenset({'pairedInitialInvalidPreActionOnly'",
+    1
+  ],
+  [
+    "'diagnosticOnly','eligibleInitialFinal','sameRetainedListSource'",
+    "'diagnosticOnly','eligiblePairedInitialPreAction','sameRetainedListSource'",
+    1
+  ],
+  [
+    "assert type(x) is dict and set(x)==FINAL_VIEWPORT_FLAGS|FINAL_VIEWPORT_NUMBERS|{'sharedViewportProof','actualImeBounds'}",
+    "assert type(x) is dict and set(x)==FINAL_VIEWPORT_FLAGS|FINAL_VIEWPORT_NUMBERS|{'sharedViewportProof','actualImeBounds','discardAt','priorReadyStage'}\n    assert type(x['discardAt']) is str and type(x['priorReadyStage']) is str\n    assert (x['discardAt'],x['priorReadyStage']) in (('FINAL','FOCUS'),('ARMED','FINAL'))",
+    1
+  ],
+  [
+    "assert type(x) is dict and set(x)==FINAL_VIEWPORT_DIAGNOSTIC_FLAGS|FINAL_VIEWPORT_DIAGNOSTIC_OPTIONAL_FLAGS|count_fields|rect_fields",
+    "assert type(x) is dict and set(x)==FINAL_VIEWPORT_DIAGNOSTIC_FLAGS|FINAL_VIEWPORT_DIAGNOSTIC_OPTIONAL_FLAGS|count_fields|rect_fields|{'discardAt','priorReadyStage'}\n    assert type(x['discardAt']) is str and x['discardAt'] in ('FINAL','ARMED')\n    assert x['priorReadyStage'] is None or type(x['priorReadyStage']) is str and x['priorReadyStage'] in ('FOCUS','FINAL','ARMED')\n    if x['eligiblePairedInitialPreAction'] is True:\n        assert (x['discardAt'],x['priorReadyStage']) in (('FINAL','FOCUS'),('ARMED','FINAL'))",
+    1
+  ],
+  [
+    "    # A different proof, only after the stable initial INVALID FOCUS key;\n    # all original common FOCUS facts remain mandatory and no other recovery",
+    "    # The same one proof only at FINAL after coherent FOCUS, or ARMED after\n    # coherent FINAL; all original common FOCUS facts remain mandatory and no other recovery",
+    1
+  ]
+]
+paired_actual_v=v
+pva=v.index('FINAL_VIEWPORT_FLAGS=');pvb=v.index('def verify_local_invalid_load_input',pva)
+paired_validator=v[pva:pvb]
+for old,new,count in reversed(PAIRED_VIEWPORT_VALIDATOR_PROJECTION):
+    check(paired_validator.count(new)==count)
+    paired_validator=paired_validator.replace(new,old)
+check(sha256(paired_validator.encode()).hexdigest()=="d937c4e8abc811a36294263344f7ea2b1bf62a1fe9c9f7a127418c5edfd84e01")
+v=v[:pva]+paired_validator+v[pvb:]
 
 # Original mandatory input validator remains exact; the new optional
 # FINAL receipt is validated separately before any acceptance.
@@ -302,4 +398,35 @@ for i in (2,3,4,5):
 locked=deepcopy(expected);check(matching_chains(locked,expected,locked[1]['node']))
 bad=deepcopy(expected);bad[1]['node']['rect'][3]+=1;check(not matching_chains(locked,bad,locked[1]['node']))
 bad=deepcopy(expected);bad[3]['source']='newLabel';check(not matching_chains(locked,bad,locked[1]['node']))
+# Both actual checkpoints share one exact old positive lock and catch.
+paired=paired_actual_s[paired_actual_s.index('        fun typeLocalInvalidLoad('):paired_actual_s.index('        fun fieldValue(')]
+stamp=paired[paired.index('                        priorInventory?.recycle();priorInventory=scan.next;scan.next=null'):
+    paired.index('                    return readyKey',paired.index('                        priorInventory?.recycle();priorInventory=scan.next;scan.next=null'))]
+for ok in (
+    'private enum class InitialViewportReadyStage { FOCUS, FINAL, ARMED }' in paired_actual_s,
+    'var lastReadyStage:InitialViewportReadyStage?=null' in paired,
+    'LocalKeyboardAdmission.finalViewportStagePair(stage,lastReadyStage?.name) && !reading && !acted' in paired,
+    'accepted!=null && accepted==priorReadyKey && rearmedKey==null && readOnlyRecoveryCount()==0' in paired,
+    'pendingFocusDiscardKey==null && pendingFocusRefreshKey==null && pendingFocusDismissalKey==null' in paired,
+    'if(edit==LocalLoadEdit.INVALID && (stage=="FINAL" || stage=="ARMED") && !reading && !acted && !sameContext)' in paired,
+    'if(priorReadyKey!=null){' in stamp,
+    'lastReadyStage=when(stage)' in stamp,
+    '"FOCUS"->InitialViewportReadyStage.FOCUS' in stamp,
+    '"FINAL"->InitialViewportReadyStage.FINAL' in stamp,
+    '"ARMED"->InitialViewportReadyStage.ARMED' in stamp,
+    'else->null' in stamp and '}else lastReadyStage=null' in stamp,
+    paired.count('lastReadyStage=when(stage)')==1,
+    '"discardAt" to str(stage),"priorReadyStage" to str(checkNotNull(lastReadyStage).name)' in paired,
+    'note(stage+"_VIEWPORT_DISCARD",finalProof)' in paired,
+    'LocalKeyboardAdmission.finalViewportStagePair(reobserve.receipt["discardAt"]?.jsonPrimitive?.contentOrNull,lastReadyStage?.name)' in paired,
+    'reobserve.receipt["priorReadyStage"]==str(checkNotNull(lastReadyStage).name)' in paired,
+    'return "FINAL".equals(discardAt) && "FOCUS".equals(priorReadyStage) ||' in java,
+    '"ARMED".equals(discardAt) && "FINAL".equals(priorReadyStage);' in java,
+    "assert (x['discardAt'],x['priorReadyStage']) in (('FINAL','FOCUS'),('ARMED','FINAL'))" in paired_actual_v,
+    "'discardAt','priorReadyStage'" in paired_actual_v,
+    'pairedInitialInvalidPreActionOnly' in paired_actual_v and 'eligiblePairedInitialPreAction' in paired_actual_v,
+):
+    check(ok)
+for action in ('performAction(AccessibilityNodeInfo.ACTION_SET_TEXT','device.click(','device.swipe(','SystemClock.sleep(','waitReal{','freshDragTree(','stable.observe(SystemClock.elapsedRealtime(),null,false)'):
+    check(paired.count(action)==actual_s[actual_s.index('        fun typeLocalInvalidLoad('):actual_s.index('        fun fieldValue(')].count(action))
 print(f'Local initial FOCUS dismissible absence source: {controls} checks passed')

@@ -478,8 +478,38 @@ dual IME and original scope clauses held. The artifact does not contain
 the direct FINAL list rect/count and does not establish a specific
 viewport cause. No SET_TEXT was attempted. This is not a passed input.
 
-Only initial INVALID, FINAL after an accepted exact prior complete ready
-key, no earlier/pending rearm or recovery, uses the existing FOCUS
+Exact 5b0b51dd integrated artifact 18192696973 (340669 bytes) again
+proved strict DEFAULT_SAVE and OVERRIDE. This time initial INVALID had
+FOCUS_READY at574ms and FINAL_READY at995ms with list [0,208,320,483],
+then ARMED_NOT_READY at1163ms with enumerated list [0,208,320,616], exact
+direct list key false, and the original source/focus/value14, field rect
+[34,228,155,298], IME, role and scope clauses positive. There were no
+recoveries and no SET_TEXT. It still does not identify the actual direct
+list rect/count or prove the cause.
+
+The same single positive viewport lock is now factored across **only**
+the two paired checkpoints: discard at FINAL with the immediately
+preceding coherent complete FOCUS inventory, or discard at ARMED with
+the immediately preceding coherent complete FINAL inventory. Record
+lastReadyStage only on a complete ordinary ready inventory, never on a
+mismatched or incomplete observation; an unknown stage cannot act as
+the predecessor. The accepted exact prior key, zero previous recoveries,
+all existing strict old-direct-list/bottom/count/six-chain/native/window/
+IME-disjoint and original scope gates remain mandatory. The same typed
+discard, single lock/reset and original five-second deadline send the
+arm loop back through the entire ordinary FOCUS, FINAL, ARMED and
+compound sequence. No new action, observation loop, fallback, second
+recovery or extra wait is available. The optional receipt and failure-only
+diagnostic identify the actual discardAt and priorReadyStage (never
+rename ARMED as FINAL), with strict validation of both legal pairs,
+chronology and wrong-stage/cross-pair/readback/post-action negatives.
+The previous strict positive proof is otherwise unchanged, and the old
+no-proof receipt shape and original action gate stay exact. No further
+arbitrary checkpoint extension is implied.
+
+Only the paired initial INVALID pre-action checkpoints described above,
+after an accepted exact prior complete ready key and no earlier/pending
+rearm or recovery, use the existing FOCUS
 viewport proof facts plus a stricter, read-only condition. Direct retained
 list Node must equal the accepted prior Node including count, path and
 geometry. Independently complete reciprocal prior/current inventories
