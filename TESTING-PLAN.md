@@ -430,9 +430,47 @@ may remain unknown. The source controls and negative receipt fixtures
 run in the existing local preflight, and do not establish installed
 acceptance.
 
-The integrated override
-still verifies actual timer replacement (set 3, 45 s, new generation), default
-10 unchanged, lock/launcher, invalid save, valid save and web/cleanup. The
+Exact d5de326e integrated artifact 18186313405 (300640 bytes) verified
+the preceding strict actual DEFAULT_SAVE input, same-root IME Back,
+confirm and publication of default10. It then failed the previously
+generic OVERRIDE input-to-hide transition: both actual IME signals were
+false at arm, no Back was attempted, then both actual signals became
+true on the same bound dialog View/token; the original shared IME
+budget ended at5003ms with otherwise positive native-root readiness.
+This is direct late-IME evidence, not a reason to synthesize an extra
+Back or accept a previously unproven keyboard state.
+
+Reuse the same provider-bound physical input helper also for the
+separately sealed integrated-only local OVERRIDE, with actual active
+third set (index2), owner/capture/exercise0, running 10-second timer
+and default10. The actual dialog initializes from active.duration;
+the only audited pair is initial10, requested45 (title Reiniciar este
+descanso, exact Reiniciar and Cancel). The old DEFAULT_SAVE exact
+12/10 value predicates remain unchanged, with separate OVERRIDE-only
+initial10 and explicit shown phase 10-before-action / 45-readback
+predicates. The readback handle must be the same actual pre-action
+selection handle or naturally absent; this is determined by the actual
+OVERRIDE phase, never by the literal 10 (which is the initial value
+here). Freeze the same whole raw/VM unsent draft, third14/10, queue,
+owner/generation/default10, current third timeline and unchanged
+navigation through the original exact provider/marker/IME/higher/focus
+reads. The existing original five-second pre-tap/action/readback
+budgets, minimum 200ms stability, one actual tap, one SET_TEXT, same
+genuinely shown bound root/token, and original hide/confirm Back
+maximum one are unchanged. No new input, extra Back, fallback or
+future arbitrary mode is admitted. Separate integratedOverrideInput
+and integratedOverrideImeHandoff receipts require exact45 readback
+(not the DEFAULT_SAVE value10) and the original core focused
+validator with the single reviewed value-proof field projection;
+wrong-mode, phase, handle and competing receipt negatives are mandatory.
+The source checks reconstruct the entire old d5de helper/hide/restDialog
+by only exact reviewed substitutions and retain all previous SHA
+goldens; default/focused/hybrid and nonlocal/physical behavior and
+receipts stay unchanged.
+
+The integrated override still verifies actual timer replacement
+(set 3, 45 s, new generation), default10 unchanged, lock/launcher,
+invalid save, valid save and web/cleanup. The
 focused default still verifies actual next-only 10 s, preserved prior measured
 rests and process persistence. The local runner requires deterministic exact
 admission negative cases and strict mode-specific actual tap/IME receipts,

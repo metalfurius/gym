@@ -96,6 +96,39 @@ def verify_integrated_default_input(report):
     assert hand['oneBackAttempted']==ime['keyAttempted']
     assert hand['naturallyAlreadyClear']==(ime['mode']=='already-clear')
 
+def verify_integrated_override_input(report):
+    # The same exact core is required, but the only permitted literal
+    # readback claim is 45, not the DEFAULT_SAVE value 10. Project that
+    # single reviewed field for the unchanged focused keyboard verifier.
+    assert not any(key in report for key in ('focusedDefaultInput','focusedDefaultInputFailure','focusedDefaultPreTapFailure',
+        'integratedOverrideInputFailure','integratedOverridePreTapFailure'))
+    m=report['integratedOverrideInput']
+    flags={'integratedOnly','genuineDualImeBeforeSetText','genuineDualImeAtReadback','sameReadbackNativeRootAndToken'}
+    assert type(m) is dict and set(m)==flags|{'mode','input','scope'} and m['mode']=='OVERRIDE'
+    assert all(m[k] is True for k in flags)
+    core=m['input']
+    assert type(core) is dict and 'exactTenReadback' not in core and core.get('exactFortyFiveReadback') is True
+    projected=dict(core);projected['exactTenReadback']=projected.pop('exactFortyFiveReadback')
+    verify_keyboard_input(projected)
+    scope=m['scope']
+    scope_flags={'sameFrozenRawDraft','sameFrozenVmDraft','sameRawVmDraft','exactThirdLoad14Reps10','queueEmpty',
+        'navigationUnchanged','rawOwnerDefaultTimelineAndVmScope'}
+    assert type(scope) is dict and set(scope)==scope_flags and all(scope[k] is True for k in scope_flags)
+    hand=report['integratedOverrideImeHandoff']
+    hand_flags={'priorInputGenuineDualImeShown','sameInputRootAndTokenAtArm','sameInputRootAndTokenAfterHide','bothImeAbsent'}
+    assert type(hand) is dict and set(hand)==hand_flags|{'oneBackAttempted','naturallyAlreadyClear'}
+    assert all(hand[k] is True for k in hand_flags)
+    assert type(hand['oneBackAttempted']) is bool and type(hand['naturallyAlreadyClear']) is bool
+    assert hand['oneBackAttempted']!=hand['naturallyAlreadyClear']
+    ime=report['overrideModalIme']
+    assert hand['oneBackAttempted']==ime['keyAttempted']
+    assert hand['naturallyAlreadyClear']==(ime['mode']=='already-clear')
+
+def verify_integrated_override_modal(report):
+    assert 'overrideModalFailure' not in report
+    verify_local_modal(report,'OVERRIDE','overrideModal','overrideModalIme')
+    verify_integrated_override_input(report)
+
 def verify_integrated_default_native_diagnostic(m):
     # Failure diagnostic only; valid shape never implies modal admission.
     assert type(m) is dict and set(m)=={'diagnosticOnly','observations','states'} and m['diagnosticOnly'] is True
@@ -1872,6 +1905,47 @@ elif mode=='modal-self-test':
             natural['defaultModalIme'].update(mode='already-clear',beforeImeWindow=False,beforeDialogImeInsets=False,keyAttempted=False,keyInjected=None)
             natural['integratedDefaultImeHandoff'].update(oneBackAttempted=False,naturallyAlreadyClear=True)
             verify_integrated_default_modal(natural);tests+=1
+            # The integrated report must prove BOTH distinct modes and two
+            # different exact input readbacks; neither may borrow the other.
+            override_modal=deepcopy(m);override_modal['mode']='OVERRIDE'
+            del override_modal['inputExactlyTen'];del override_modal['defaultBeforeTwelve']
+            override_core=deepcopy(core);override_core['exactFortyFiveReadback']=override_core.pop('exactTenReadback')
+            both=deepcopy(integrated);both.update(overrideModal=override_modal,overrideModalIme=deepcopy(base['ime']),
+                integratedOverrideInput={**dict.fromkeys(integrated_flags,True),'mode':'OVERRIDE','input':override_core,'scope':dict.fromkeys(scope_flags,True)},
+                integratedOverrideImeHandoff={**dict.fromkeys(hand_flags,True),'oneBackAttempted':True,'naturallyAlreadyClear':False})
+            verify_integrated_default_modal(both);verify_integrated_override_modal(both);tests+=2
+            override_natural=deepcopy(both)
+            override_natural['overrideModalIme'].update(mode='already-clear',beforeImeWindow=False,beforeDialogImeInsets=False,keyAttempted=False,keyInjected=None)
+            override_natural['integratedOverrideImeHandoff'].update(oneBackAttempted=False,naturallyAlreadyClear=True)
+            verify_integrated_override_modal(override_natural);tests+=1
+            override_bads=[]
+            for key in integrated_flags:
+                bad=deepcopy(both);bad['integratedOverrideInput'][key]=False;override_bads.append(bad)
+            for key in scope_flags:
+                bad=deepcopy(both);bad['integratedOverrideInput']['scope'][key]=False;override_bads.append(bad)
+            for key in hand_flags:
+                bad=deepcopy(both);bad['integratedOverrideImeHandoff'][key]=False;override_bads.append(bad)
+            for key,val in [('mode','DEFAULT_SAVE'),('unknown',True),('scope',None),('input',deepcopy(core))]:
+                bad=deepcopy(both);bad['integratedOverrideInput'][key]=val;override_bads.append(bad)
+            for key in (*(core_flags-{'exactTenReadback'}),'exactFortyFiveReadback'):
+                bad=deepcopy(both);bad['integratedOverrideInput']['input'][key]=False;override_bads.append(bad)
+            for key,val in [('exactTenReadback',True),('elapsedMs',5001),('stableMs',199),('readbackElapsedMs',5001),('preTapElapsedMs',5001),
+                            ('higherWindowRegionReadback',None)]:
+                bad=deepcopy(both);bad['integratedOverrideInput']['input'][key]=val;override_bads.append(bad)
+            for key,val in [('oneBackAttempted',False),('oneBackAttempted',1),('naturallyAlreadyClear',True),('unknown',True)]:
+                bad=deepcopy(both);bad['integratedOverrideImeHandoff'][key]=val;override_bads.append(bad)
+            bad=deepcopy(override_natural);bad['integratedOverrideInput']['genuineDualImeBeforeSetText']=False;override_bads.append(bad)
+            bad=deepcopy(both);bad['integratedOverrideInput']=deepcopy(integrated['integratedDefaultInput']);override_bads.append(bad)
+            bad=deepcopy(both);bad['integratedOverrideInput']['mode']='DEFAULT_SAVE';override_bads.append(bad)
+            bad=deepcopy(both);bad['overrideModal']['mode']='DEFAULT_SAVE';override_bads.append(bad)
+            for key in ('integratedOverrideInput','integratedOverrideImeHandoff','overrideModal','overrideModalIme'):
+                bad=deepcopy(both);del bad[key];override_bads.append(bad)
+            for key in ('integratedOverrideInputFailure','integratedOverridePreTapFailure','overrideModalFailure','focusedDefaultInput'):
+                bad=deepcopy(both);bad[key]={};override_bads.append(bad)
+            for bad in override_bads:
+                try:verify_integrated_override_modal(bad)
+                except (AssertionError,KeyError,TypeError):tests+=1
+                else:raise AssertionError('Incomplete/cross-mode integrated physical OVERRIDE input or bound hide accepted')
             input_bads=[]
             for key in integrated_flags:
                 bad=deepcopy(integrated);bad['integratedDefaultInput'][key]=False;input_bads.append(bad)
@@ -2013,7 +2087,8 @@ elif mode=='default-focused':
     assert all(x['sameGeneration'] is True and 0<=x['afterRawVmToPinMs']<=1000 for x in pins)
     verify_keyboard_input(a['focusedDefaultInput'])
     verify_focused_cancel(a['focusedCancelSettling'])
-    assert not any(k in a for k in ('integratedDefaultModal','integratedDefaultInput','integratedDefaultImeHandoff'))
+    assert not any(k in a for k in ('integratedDefaultModal','integratedDefaultInput','integratedDefaultImeHandoff',
+            'integratedOverrideInput','integratedOverrideImeHandoff'))
     assert not any(k in a for k in ('localInvalidRefusal','localLoadCorrectionPhysical','localLoadCorrectionInput','localLoadCorrectionBack'))
     verify_local_modal(a,'DEFAULT_SAVE','focusedModal','defaultModalIme')
     modal=a['focusedModal']
@@ -2088,7 +2163,8 @@ elif mode in ('compact','compact-accessibility'):
     if mode=='compact':
         assert anchor['minimalCorrectionPx']>0 and 0<=anchor['elapsedMs']<=5000 and abs(anchor['observedCorrectionPx']-anchor['minimalCorrectionPx'])<=2
         assert 'localNavigationVenue' not in a and 'localInvalidLoadReveal' not in a and 'localInvalidLoadInput' not in a and 'localInvalidLoadBack' not in a
-        assert not any(k in a for k in ('integratedDefaultModal','integratedDefaultInput','integratedDefaultImeHandoff'))
+        assert not any(k in a for k in ('integratedDefaultModal','integratedDefaultInput','integratedDefaultImeHandoff',
+            'integratedOverrideInput','integratedOverrideImeHandoff'))
         assert not any(k in a for k in ('localInvalidRefusal','localLoadCorrectionPhysical','localLoadCorrectionInput','localLoadCorrectionBack'))
     else:
         assert json.loads((root/'local-navigation-mode.json').read_text())=={'mode':'accessibility-page','alternateLocalOnly':True}
@@ -2096,7 +2172,7 @@ elif mode in ('compact','compact-accessibility'):
         verify_local_invalid_load_reveal(a['localInvalidLoadReveal'],a['localPhysicalRevealCount'])
         verify_local_invalid_load_input(a['localInvalidLoadInput'],a['localInvalidLoadReveal'])
         verify_integrated_default_modal(a)
-        verify_local_modal(a,'OVERRIDE','overrideModal','overrideModalIme')
+        verify_integrated_override_modal(a)
         verify_post_return_ime(a['postReturnIme'])
         assert a['noPostStartTestNavigation'] is True and a['noTestNavigationFirstStartThroughSamples'] is True
         assert 0<=a['navigationAtFirstTap']==a['navigationAfterAnchor']==a['navigationAfterInitialSamples']<=a['localAccessibilityActionCount']

@@ -71,6 +71,26 @@ final class LocalKeyboardAdmissionSelfTest {
         for(String value:new String[]{null,"12","010","10 "})ok(!LocalKeyboardAdmission.shownDialogValue(value,"10"));
         for(String value:new String[]{null,"10","012","12 "})ok(!LocalKeyboardAdmission.shownDialogValue(value,"12"));
         for(String expected:new String[]{null,"501"," 10"})ok(!LocalKeyboardAdmission.shownDialogValue(expected,expected));
+        ok(LocalKeyboardAdmission.overrideContent(1,1,1,1,"10"));
+        for(int n:new int[]{0,2,3}){
+            ok(!LocalKeyboardAdmission.overrideContent(n,1,1,1,"10"));ok(!LocalKeyboardAdmission.overrideContent(1,n,1,1,"10"));
+            ok(!LocalKeyboardAdmission.overrideContent(1,1,n,1,"10"));ok(!LocalKeyboardAdmission.overrideContent(1,1,1,n,"10"));
+        }
+        for(String value:new String[]{null,"12","45","010","10 ",""})ok(!LocalKeyboardAdmission.overrideContent(1,1,1,1,value));
+        String[] overrideValues={null,"10","12","45","010","045"," 45","45 "};
+        for(boolean readback:new boolean[]{false,true}){
+            for(String actual:overrideValues)for(String expected:overrideValues){
+                String required=readback?"45":"10";
+                ok(LocalKeyboardAdmission.overrideShownDialogValue(actual,expected,readback)==
+                    (required.equals(actual) && required.equals(expected)));
+            }
+        }
+        ok(!LocalKeyboardAdmission.shownDialogValue("45","45"));
+        ok(!LocalKeyboardAdmission.defaultContent(1,1,1,1,"10"));
+        ok(LocalKeyboardAdmission.overrideHandlePhase(false,false)); // initial 10 not readback
+        ok(LocalKeyboardAdmission.overrideHandlePhase(false,true));
+        ok(!LocalKeyboardAdmission.overrideHandlePhase(true,false)); // target45 must bind same/absent handle
+        ok(LocalKeyboardAdmission.overrideHandlePhase(true,true));
         // Strict pre-tap remains unchanged. Only non-action markers in
         // the proven IME-shown native phase can be absent.
         ok(LocalKeyboardAdmission.semanticMarker(0,false,true));

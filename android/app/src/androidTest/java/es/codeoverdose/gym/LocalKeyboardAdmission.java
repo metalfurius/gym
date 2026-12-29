@@ -55,6 +55,18 @@ final class LocalKeyboardAdmission {
     static boolean shownDialogValue(String actual,String expected) {
         return ("12".equals(expected) || "10".equals(expected)) && expected.equals(actual);
     }
+    // Distinct exact OVERRIDE (active third 10 -> 45), not a new
+    // permissible value for the original DEFAULT_SAVE validators.
+    static boolean overrideContent(int titles,int fields,int confirms,int cancels,String value) {
+        return titles==1 && fields==1 && confirms==1 && cancels==1 && "10".equals(value);
+    }
+    static boolean overrideShownDialogValue(String actual,String expected,boolean readback) {
+        String required=readback?"45":"10";
+        return required.equals(expected) && required.equals(actual);
+    }
+    static boolean overrideHandlePhase(boolean readback,boolean sameOrAbsent) {
+        return !readback || sameOrAbsent;
+    }
     // A previously exact, bound modal marker may be absent while IME
     // occludes it. If exported, it must remain unique and on its exact path.
     static boolean semanticMarker(int count,boolean exactPath,boolean noContradiction) {

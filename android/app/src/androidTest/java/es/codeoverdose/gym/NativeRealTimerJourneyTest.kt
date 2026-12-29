@@ -5217,36 +5217,39 @@ class NativeRealTimerJourneyTest {
             }
         }
         fun menu(value:String){click(button("Opciones de descanso"));click(button(value),modal=true)}
-        fun typeLocalFocusedDefault(windowId:Int,expected:RestState,integratedDefault:Boolean=false):DefaultModalImeRoot?{
-            check(accessibilityNavigation && BuildConfig.LOCAL_TIMER_QA && expected.set==1 && expected.duration==12L &&
+        fun typeLocalFocusedDefault(windowId:Int,expected:RestState,integratedDefault:Boolean=false,integratedOverride:Boolean=false):DefaultModalImeRoot?{
+            if(integratedOverride)check(!integratedDefault && !focusedDefault && !normalProbe && accessibilityNavigation && BuildConfig.LOCAL_TIMER_QA &&
+                expected.owner==uid && expected.capture==capture && expected.exercise==0 && expected.set==2 && expected.duration==10L && expected.running)
+            else check(accessibilityNavigation && BuildConfig.LOCAL_TIMER_QA && expected.set==1 && expected.duration==12L &&
                 (focusedDefault && !integratedDefault || integratedDefault && !focusedDefault && !normalProbe))
-            val stagePrefix=if(integratedDefault)"integrated-default"else "focused-default"
-            val receiptPrefix=if(integratedDefault)"integratedDefault"else "focusedDefault"
+            val stagePrefix=if(integratedOverride)"integrated-override"else if(integratedDefault)"integrated-default"else "focused-default"
+            val receiptPrefix=if(integratedOverride)"integratedOverride"else if(integratedDefault)"integratedDefault"else "focusedDefault"
             // The integrated DEFAULT_SAVE starts after the exact third
             // 14/10 edit. Freeze the entire actual draft, not only labels.
-            val frozenIntegratedDraft=if(integratedDefault)draft()else null
+            val frozenIntegratedDraft=if(integratedDefault || integratedOverride)draft()else null
             val integratedNavigationBefore=accessibilityActionCount;val integratedRevealBefore=physicalRevealCount
-            val mode=LocalModalAdmission.Mode.DEFAULT_SAVE
+            val mode=if(integratedOverride)LocalModalAdmission.Mode.OVERRIDE else LocalModalAdmission.Mode.DEFAULT_SAVE
+            val beforeValue=if(integratedOverride)"10"else "12";val requestedValue=if(integratedOverride)"45"else "10"
             val selector=button(mode.confirm)
             var scopeClauses:JsonObject?=null;var integratedScopeClauses:JsonObject?=null
             fun hardScope(){
                 scopeClauses=null;integratedScopeClauses=null
                 val scope=app.auth.scope()
                 val rawOwner=scope==accessibilityScope && scope.uid==uid
-                val rawDefault=app.database.setting(uid,"rest.default.duration")=="12"
+                val rawDefault=app.database.setting(uid,"rest.default.duration")==mode.defaultBefore.toString()
                 val rawCurrent=draft()
                 val rawDraft=rawCurrent.let{it["captureId"]==str(capture) && it["userId"]==str(uid) && it["routineId"]==str(routine) && it["submitted"]==JsonPrimitive(false)}
                 val rawTimeline=app.timer.state()?.let{focusedTimeline(it,expected)}==true
                 val vm=onMain{a,v->val base=listOf(a.lifecycle.currentState==Lifecycle.State.RESUMED && v.editors.screen.value=="session",
-                    v.state.account?.uid==uid && v.state.ownerGeneration==scope.generation,v.state.restDefaultDuration==12L,
+                    v.state.account?.uid==uid && v.state.ownerGeneration==scope.generation,v.state.restDefaultDuration==mode.defaultBefore,
                     v.state.draft?.let{it["captureId"]==str(capture) && it["userId"]==str(uid) && it["routineId"]==str(routine) && it["submitted"]==JsonPrimitive(false)}==true,
                     v.state.rest?.let{focusedTimeline(it,expected)}==true)
-                    if(integratedDefault)base+listOf(v.state.draft==frozenIntegratedDraft,v.state.draft==rawCurrent)else base}
+                    if(integratedDefault || integratedOverride)base+listOf(v.state.draft==frozenIntegratedDraft,v.state.draft==rawCurrent)else base}
                 scopeClauses=obj("rawOwnerGeneration" to JsonPrimitive(rawOwner),"rawDefault" to JsonPrimitive(rawDefault),
                     "rawDraftScope" to JsonPrimitive(rawDraft),"rawTimeline" to JsonPrimitive(rawTimeline),
                     "vmResumedSession" to JsonPrimitive(vm[0]),"vmOwnerGeneration" to JsonPrimitive(vm[1]),
                     "vmDefault" to JsonPrimitive(vm[2]),"vmDraftScope" to JsonPrimitive(vm[3]),"vmTimeline" to JsonPrimitive(vm[4]))
-                if(integratedDefault){
+                if(integratedDefault || integratedOverride){
                     val rows=((rawCurrent["exercises"] as? JsonArray)?.singleOrNull() as? JsonObject)?.get("sets") as? JsonArray
                     val third=rows?.getOrNull(2) as? JsonObject
                     val exactThird=rows?.size==3 && third?.get("weight")==str("14") && third?.get("reps")==str("10")
@@ -5268,7 +5271,8 @@ class NativeRealTimerJourneyTest {
                 val confirms=t.nodes.filter{it.visible && selector(it)}
                 val cancels=t.nodes.filter{it.visible && (it.text=="Cancelar" || it.desc=="Cancelar")}
                 check(titles.size<=1 && fields.size<=1 && confirms.size<=1 && cancels.size<=1){"Ambiguous local default input"}
-                val valid=LocalKeyboardAdmission.defaultContent(titles.size,fields.size,confirms.size,cancels.size,fields.singleOrNull()?.text)
+                val valid=if(integratedOverride)LocalKeyboardAdmission.overrideContent(titles.size,fields.size,confirms.size,cancels.size,fields.singleOrNull()?.text)
+                else LocalKeyboardAdmission.defaultContent(titles.size,fields.size,confirms.size,cancels.size,fields.singleOrNull()?.text)
                 if(!valid)return null
                 return fields.single().takeIf{it.visible && it.enabled && it.editable && contained(it.rect,t.rootBounds)}
             }
@@ -5344,7 +5348,7 @@ class NativeRealTimerJourneyTest {
                     "physicalTapAttempted" to JsonPrimitive(tapAttempted),"clauses" to (preLast?:JsonNull),"scope" to (scopeClauses?:JsonNull),
                     "elapsedMs" to JsonPrimitive(SystemClock.elapsedRealtime()-tapStarted))
                     record(stagePrefix+"-pre-tap-failed",(receiptPrefix+"PreTapFailure") to
-                        if(integratedDefault)failure.with("integratedScope" to (integratedScopeClauses?:JsonNull))else failure)};throw e
+                        if(integratedDefault || integratedOverride)failure.with("integratedScope" to (integratedScopeClauses?:JsonNull))else failure)};throw e
             }
             val tapElapsedMs=SystemClock.elapsedRealtime()-tapStarted
             val beforeField=before.field;val bound=before.root
@@ -5358,7 +5362,7 @@ class NativeRealTimerJourneyTest {
             var integratedDualImeBeforeSetText=false;var integratedDualImeReadback=false
             fun shownInputRoot(imeWindow:Int):DefaultModalImeRoot{
                 val actual=checkNotNull(integratedShownRoot);val ime=checkNotNull(integratedShownIme)
-                check(integratedDefault && actual.ready && actual.ime==true && ime.shown==true && ime.count==1 && ime.windowId==imeWindow &&
+                check((integratedDefault || integratedOverride) && actual.ready && actual.ime==true && ime.shown==true && ime.count==1 && ime.windowId==imeWindow &&
                     LocalModalAdmission.sameNative(bound.view,bound.token,actual.view,actual.token))
                 return actual
             }
@@ -5409,7 +5413,7 @@ class NativeRealTimerJourneyTest {
                 val sameContainer=occupants.size<=1 && (actual==null || payload(old,actual,literal,false) && role(old,actual))
                 return label.copy(actionContainerCompatible=sameContainer)
             }
-            fun observeShown(value:String,kind:String):Pair<LocalFocusedInputKey,Node>? {
+            fun observeShown(value:String,kind:String,readback:Boolean=false):Pair<LocalFocusedInputKey,Node>? {
                 val root=defaultModalImeRoot(windowId)
                 val sameNative=LocalModalAdmission.sameNative(bound.view,bound.token,root.view,root.token)
                 val ime=localImeWindow()
@@ -5426,7 +5430,8 @@ class NativeRealTimerJourneyTest {
                 val pathNodes=t.nodes.filter{it.path==beforeField.path}
                 val field=focused.singleOrNull()
                 val sameSemantic=field!=null && field.path==beforeField.path && pathNodes.singleOrNull()==field
-                val exactValue=LocalKeyboardAdmission.shownDialogValue(field?.text,value)
+                val exactValue=if(integratedOverride)LocalKeyboardAdmission.overrideShownDialogValue(field?.text,value,readback)
+                else LocalKeyboardAdmission.shownDialogValue(field?.text,value)
                 val nodeFlags=field?.let{it.visible && it.enabled && it.editable && it.focused && !it.scrollable}==true
                 val freshNode=field!=null && sameSemantic && exactValue && nodeFlags && freshLocalKeyboardNode(t,field)
                 val actualNode=nodeFlags && freshNode
@@ -5437,7 +5442,8 @@ class NativeRealTimerJourneyTest {
                 lastHigherProof=higher?.receipt
                 // A previously bound handle may vanish or resize with the
                 // value. A new view/token/window may not inherit it.
-                val sameHandleAfter=value!="10" || localHandleReadback(acceptedKey?.selectionHandle,higher?.handle)
+                val sameHandleAfter=if(integratedOverride)LocalKeyboardAdmission.overrideHandlePhase(readback,localHandleReadback(acceptedKey?.selectionHandle,higher?.handle))
+                else value!="10" || localHandleReadback(acceptedKey?.selectionHandle,higher?.handle)
                 if(!sameHandleAfter){
                     note("READBACK_HANDLE_CHANGED",obj("samePreActionHandleOrAbsent" to JsonPrimitive(false),
                         "preActionHandlePresent" to JsonPrimitive(acceptedKey?.selectionHandle!=null),
@@ -5476,13 +5482,13 @@ class NativeRealTimerJourneyTest {
                 if(!ready)return null
                 // Reuse the already positive native/IME sample, no extra
                 // observation or separate readiness predicate.
-                if(integratedDefault){integratedShownRoot=root;integratedShownIme=ime}
+                if(integratedDefault || integratedOverride){integratedShownRoot=root;integratedShownIme=ime}
                 return LocalFocusedInputKey(windowId,checkNotNull(ime.windowId),Rect(t.rootBounds),Rect(checkNotNull(native).bounds),
                     checkNotNull(field).path,Rect(field.rect),higher?.handle) to field
             }
             fun snapshot():Pair<LocalFocusedInputKey,Node>?{
                 stable.check(SystemClock.elapsedRealtime());hardScope()
-                val observed=observeShown("12","FOCUS")
+                val observed=observeShown(beforeValue,"FOCUS")
                 hardScope();stable.check(SystemClock.elapsedRealtime())
                 return observed
             }
@@ -5505,7 +5511,7 @@ class NativeRealTimerJourneyTest {
                     }
                     val node=chain.last()
                     hardScope()
-                    val armed=checkNotNull(observeShown("12","FINAL_CONTEXT"));check(armed.first==final.first)
+                    val armed=checkNotNull(observeShown(beforeValue,"FINAL_CONTEXT"));check(armed.first==final.first)
                     armedHigherProof=checkNotNull(lastHigherProof)
                     val freshRoot=checkNotNull(actualLocalInputDialog(windowId,bound))
                     check(sameInputProvider(before.native,freshRoot) && freshRoot.bounds==final.first.nativeBounds &&
@@ -5515,27 +5521,27 @@ class NativeRealTimerJourneyTest {
                     val editable=node.isEditable;val focused=node.isFocused;val visible=node.isVisibleToUser;val enabled=node.isEnabled
                     val sameRect=rect==final.second.rect;val samePath=final.second.path==beforeField.path
                     val own=node.packageName?.toString()==app.packageName;val sameWindow=node.windowId==windowId
-                    val action=node.actionList.any{it.id==AccessibilityNodeInfo.ACTION_SET_TEXT};val value=node.text?.toString()=="12"
+                    val action=node.actionList.any{it.id==AccessibilityNodeInfo.ACTION_SET_TEXT};val value=node.text?.toString()==beforeValue
                     note("FINAL_NODE",obj("editable" to JsonPrimitive(editable),"focused" to JsonPrimitive(focused),
                         "visible" to JsonPrimitive(visible),"enabled" to JsonPrimitive(enabled),"sameRect" to JsonPrimitive(sameRect),
                         "samePath" to JsonPrimitive(samePath),"ownPackage" to JsonPrimitive(own),"sameWindow" to JsonPrimitive(sameWindow),
                         "setTextAction" to JsonPrimitive(action),"exactInitialValue" to JsonPrimitive(value)))
                     check(LocalKeyboardAdmission.field(editable,focused,visible,enabled,sameRect,samePath,own,sameWindow,action,value))
-                    if(integratedDefault){shownInputRoot(armed.first.imeWindow);integratedDualImeBeforeSetText=true}
+                    if(integratedDefault || integratedOverride){shownInputRoot(armed.first.imeWindow);integratedDualImeBeforeSetText=true}
                     stable.arm(SystemClock.elapsedRealtime(),final.first);acted=true
                     check(node.performAction(AccessibilityNodeInfo.ACTION_SET_TEXT,Bundle().apply{
-                        putCharSequence(AccessibilityNodeInfo.ACTION_ARGUMENT_SET_TEXT_CHARSEQUENCE,"10")}))
+                        putCharSequence(AccessibilityNodeInfo.ACTION_ARGUMENT_SET_TEXT_CHARSEQUENCE,requestedValue)}))
                     check(SystemClock.elapsedRealtime()<=stable.deadline);actionElapsedMs=SystemClock.elapsedRealtime()-started
                 }finally{chain.asReversed().forEach{it.recycle()}}
                 val readbackStarted=SystemClock.elapsedRealtime()
                 waitReal{
                     hardScope()
-                    val observed=observeShown("10","READBACK")
+                    val observed=observeShown(requestedValue,"READBACK",readback=true)
                     if(observed==null)false else {
                         hardScope()
                         // Re-observe after scope reads; preserve the acted
                         // semantic path and native identity, not old geometry.
-                        val fresh=observeShown("10","FRESH_READBACK")
+                        val fresh=observeShown(requestedValue,"FRESH_READBACK",readback=true)
                         val exact=fresh!=null && fresh.first.imeWindow==acceptedKey?.imeWindow &&
                             observed.first.imeWindow==fresh.first.imeWindow &&
                             localHandleReadback(acceptedKey?.selectionHandle,observed.first.selectionHandle) &&
@@ -5543,7 +5549,7 @@ class NativeRealTimerJourneyTest {
                             fresh.second.path==beforeField.path &&
                             sameInputProvider(before.native,actualLocalInputDialog(windowId,bound)) &&
                             localImeWindow().let{it.shown==true && it.windowId==fresh.first.imeWindow}
-                        if(exact && integratedDefault){
+                        if(exact && (integratedDefault || integratedOverride)){
                             // Final whole-scope proof remains INSIDE the
                             // existing five-second actual readback wait.
                             hardScope();shownInputRoot(checkNotNull(fresh).first.imeWindow);integratedDualImeReadback=true
@@ -5557,12 +5563,12 @@ class NativeRealTimerJourneyTest {
                     "stableMs" to JsonPrimitive(stableMs),"onePhysicalFieldTap" to JsonPrimitive(true),"oneActualSetText" to JsonPrimitive(acted),
                     "sameNativeDialogAndToken" to JsonPrimitive(true),"sameSemanticField" to JsonPrimitive(true),
                     "postFocusGeometryStable" to JsonPrimitive(true),"allFinalNodePredicates" to JsonPrimitive(true),
-                    "sameOwnedTimeline" to JsonPrimitive(true),"exactTenReadback" to JsonPrimitive(true),
+                    "sameOwnedTimeline" to JsonPrimitive(true),(if(integratedOverride)"exactFortyFiveReadback"else "exactTenReadback") to JsonPrimitive(true),
                     "sameSemanticNativeReadback" to JsonPrimitive(true),"phaseAwareNonActionMarkers" to JsonPrimitive(true),
                     "positiveOwnedFieldIntersection" to JsonPrimitive(true),"sameSelectionHandleOrNaturallyAbsentReadback" to JsonPrimitive(true),
                     "higherWindowRegionBeforeSetText" to checkNotNull(armedHigherProof),
                     "higherWindowRegionReadback" to checkNotNull(lastHigherProof))
-                if(integratedDefault){
+                if(integratedDefault || integratedOverride){
                     check(acted && integratedDualImeBeforeSetText && integratedDualImeReadback)
                     val inputRoot=shownInputRoot(checkNotNull(acceptedKey).imeWindow)
                     record(stagePrefix+"-input-verified",(receiptPrefix+"Input") to obj("mode" to str(mode.name),
@@ -5580,7 +5586,7 @@ class NativeRealTimerJourneyTest {
                 runCatching{val failure=obj("onePhysicalFieldTap" to JsonPrimitive(true),
                     "setTextAttempted" to JsonPrimitive(acted),"elapsedMs" to JsonPrimitive(SystemClock.elapsedRealtime()-started),
                     "scope" to (scopeClauses?:JsonNull),"states" to JsonArray(trace))
-                    record(stagePrefix+"-input-failed",(receiptPrefix+"InputFailure") to if(integratedDefault)failure.with(
+                    record(stagePrefix+"-input-failed",(receiptPrefix+"InputFailure") to if(integratedDefault || integratedOverride)failure.with(
                         "integratedScope" to (integratedScopeClauses?:JsonNull),
                         "genuineDualImeBeforeSetText" to JsonPrimitive(integratedDualImeBeforeSetText),
                         "genuineDualImeAtReadback" to JsonPrimitive(integratedDualImeReadback))else failure)}
@@ -6512,7 +6518,9 @@ class NativeRealTimerJourneyTest {
         fun hideDefaultModalIme(windowId:Int,expected:RestState,mode:LocalModalAdmission.Mode=LocalModalAdmission.Mode.DEFAULT_SAVE,
             shownInputRoot:DefaultModalImeRoot?=null):DefaultModalImeRoot{
             check(accessibilityNavigation && BuildConfig.LOCAL_TIMER_QA && expected.owner==uid && expected.capture==capture)
-            check(shownInputRoot==null || mode==LocalModalAdmission.Mode.DEFAULT_SAVE && !focusedDefault && !normalProbe &&
+            check(shownInputRoot==null || !focusedDefault && !normalProbe &&
+                (mode==LocalModalAdmission.Mode.DEFAULT_SAVE || mode==LocalModalAdmission.Mode.OVERRIDE &&
+                    expected.exercise==0 && expected.set==2 && expected.duration==10L && expected.running) &&
                 shownInputRoot.ready && shownInputRoot.ime==true)
             val started=SystemClock.elapsedRealtime();val deadline=started+5000L
             val selector=button(mode.confirm)
@@ -6614,7 +6622,8 @@ class NativeRealTimerJourneyTest {
                     val sameArmed=LocalModalAdmission.sameNative(shownInputRoot.view,shownInputRoot.token,armed.view,armed.token)
                     val sameAfter=LocalModalAdmission.sameNative(shownInputRoot.view,shownInputRoot.token,after.view,after.token)
                     check(sameArmed && sameAfter && postImeWindow==false && postImeInsets==false)
-                    record("default-modal-ime-verified",imeReceipt,"integratedDefaultImeHandoff" to obj(
+                    record(if(mode==LocalModalAdmission.Mode.DEFAULT_SAVE)"default-modal-ime-verified"else "override-modal-ime-verified",
+                        imeReceipt,(if(mode==LocalModalAdmission.Mode.DEFAULT_SAVE)"integratedDefaultImeHandoff"else "integratedOverrideImeHandoff") to obj(
                         "priorInputGenuineDualImeShown" to JsonPrimitive(true),"sameInputRootAndTokenAtArm" to JsonPrimitive(sameArmed),
                         "sameInputRootAndTokenAfterHide" to JsonPrimitive(sameAfter),"bothImeAbsent" to JsonPrimitive(true),
                         "oneBackAttempted" to JsonPrimitive(keyAttempted),"naturallyAlreadyClear" to JsonPrimitive(!keyAttempted)))
@@ -6933,12 +6942,18 @@ class NativeRealTimerJourneyTest {
             val modalWindow=if(localDefault || localOverride)tree().windowId else -1
             val expected=if(localDefault || localOverride)checkNotNull(app.timer.state()) else null
             val integratedDefault=localDefault && !focusedDefault && !normalProbe
+            val integratedOverride=localOverride && !normalProbe
             val modalInput:(Node)->Boolean={n->n.editable && n.visible}
             // Only integrated local DEFAULT_SAVE reuses the exactly
             // provider-bound physical input gate from the focused route.
             val shownInputRoot=if(integratedDefault){
                 check(seconds==10L)
                 checkNotNull(typeLocalFocusedDefault(modalWindow,checkNotNull(expected),integratedDefault=true))
+            }else if(integratedOverride){
+                // Same exact provider-bound one-input gate, only for the
+                // audited current third rest 10 -> 45 override.
+                check(seconds==45L)
+                checkNotNull(typeLocalFocusedDefault(modalWindow,checkNotNull(expected),integratedOverride=true))
             }else{fieldValue(modalInput,seconds.toString(),modal=true);null}
             if(localDefault){
                 check(seconds==10L)
@@ -6959,7 +6974,7 @@ class NativeRealTimerJourneyTest {
                 check(seconds==45L)
                 val mode=LocalModalAdmission.Mode.OVERRIDE
                 val before=checkNotNull(expected)
-                val keyboardRoot=hideDefaultModalIme(modalWindow,before,mode)
+                val keyboardRoot=hideDefaultModalIme(modalWindow,before,mode,shownInputRoot=shownInputRoot)
                 focusedConfirm(before,modalWindow,keyboardRoot,mode)
                 // Same original modal-closure and owned workout predicate.
                 waitReal{runCatching{tree().action(button(confirm))==null && owned()}.getOrDefault(false)}

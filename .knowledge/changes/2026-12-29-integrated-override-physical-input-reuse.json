@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "id": "2026-12-29-integrated-override-physical-input-reuse",
+  "date": "2026-12-29",
+  "impact": "update",
+  "summary": "Extend the already reviewed local native modal input proof solely to the actual integrated OVERRIDE third-rest 10-to-45 case, with explicit phase/handle, whole draft and dual shown IME checks and separate typed receipt/handoff.",
+  "documents": ["TESTING-PLAN.md"],
+  "evidence": [
+    "android/app/src/androidTest/java/es/codeoverdose/gym/NativeRealTimerJourneyTest.kt",
+    "android/app/src/androidTest/java/es/codeoverdose/gym/LocalKeyboardAdmission.java",
+    "android/live-qa/LocalKeyboardAdmissionSelfTest.java",
+    "android/live-qa/check-integrated-default-input.py",
+    "android/live-qa/validate-local-timer-evidence.py"
+  ]
+}
