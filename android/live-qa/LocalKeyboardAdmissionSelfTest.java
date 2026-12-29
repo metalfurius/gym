@@ -395,6 +395,19 @@ final class LocalKeyboardAdmissionSelfTest {
         boolean[] finalBack=new boolean[5];Arrays.fill(finalBack,true);
         ok(finalBackArm(finalBack));
         for(int i=0;i<finalBack.length;i++){finalBack[i]=false;ok(!finalBackArm(finalBack));finalBack[i]=true;}
+        // The narrow read-only re-arm is never an input retry.
+        boolean[] rearm=new boolean[14];Arrays.fill(rearm,true);
+        ok(invalidRearm(0,rearm));ok(invalidRearm(2,rearm));ok(!invalidRearm(-1,rearm));ok(!invalidRearm(3,rearm));
+        for(int i=0;i<12;i++){rearm[i]=false;ok(!invalidRearm(0,rearm));rearm[i]=true;}
+        rearm[12]=false;ok(invalidRearm(0,rearm));rearm[13]=false;ok(!invalidRearm(0,rearm));
+        rearm[12]=true;ok(invalidRearm(0,rearm));
+        Object oldArm=new Object(),newArm=new Object();
+        LocalKeyboardAdmission.Stability preActionReset=new LocalKeyboardAdmission.Stability(0);
+        ok(!preActionReset.observe(0,oldArm,true));ok(preActionReset.observe(200,oldArm,true));
+        ok(!preActionReset.observe(240,null,false));ok(!preActionReset.observe(241,newArm,true));
+        ok(!preActionReset.observe(440,newArm,true));ok(preActionReset.observe(441,newArm,true));
+        rejected(()->preActionReset.arm(441,oldArm));preActionReset.arm(441,newArm);
+        rejected(()->preActionReset.arm(442,newArm));rejected(()->preActionReset.observe(500,newArm,true));
         boolean[] invalid=new boolean[15];Arrays.fill(invalid,true);ok(invalidReady(invalid));
         for(int i=0;i<invalid.length;i++){invalid[i]=false;ok(!invalidReady(invalid));invalid[i]=true;}
         // An IME-pending observation cannot be armed or inherit a prior
@@ -440,6 +453,9 @@ final class LocalKeyboardAdmissionSelfTest {
     }
     static boolean backReady(boolean[] f){
         return LocalKeyboardAdmission.invalidLoadBackReady(f[0],f[1],f[2],f[3],f[4],f[5],f[6],f[7],f[8],f[9],f[10],f[11],f[12],f[13],f[14]);
+    }
+    static boolean invalidRearm(int count,boolean[] f){
+        return LocalKeyboardAdmission.invalidLoadRearm(count,f[0],f[1],f[2],f[3],f[4],f[5],f[6],f[7],f[8],f[9],f[10],f[11],f[12],f[13]);
     }
     static boolean invalidReady(boolean[] f){
         return LocalKeyboardAdmission.invalidLoadInputReady(f[0],f[1],f[2],f[3],f[4],f[5],f[6],f[7],f[8],f[9],f[10],f[11],f[12],f[13],f[14]);

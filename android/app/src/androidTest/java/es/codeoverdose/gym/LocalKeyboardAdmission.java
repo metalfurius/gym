@@ -338,6 +338,19 @@ final class LocalKeyboardAdmission {
         boolean finalNativeImeWindows,boolean withinOriginalDeadline) {
         return wholeRetainedKey && exactLabel && actualFocus && finalNativeImeWindows && withinOriginalDeadline;
     }
+    // Narrow pre-action local501 read-only re-arm: the actual original
+    // action has NOT occurred, and every current proof is positive.
+    // Mere changed metadata, stale node, or unknown overlay is not a reason.
+    static boolean invalidLoadRearm(int priorRearms,boolean notActed,boolean withinOriginalDeadline,
+        boolean exactCurrent,boolean sameSourcesRoles,boolean sameActualFocus,boolean sameNativeIme,
+        boolean exactWholeScope,boolean observedDirectCurrentKey,boolean exactObservedWindowSet,
+        boolean knownHandleTransition,boolean onlyAllowedWindowMetadata,boolean failureExplained,
+        boolean geometryChanged,boolean handleChanged) {
+        return priorRearms>=0 && priorRearms<3 && notActed && withinOriginalDeadline && exactCurrent &&
+            sameSourcesRoles && sameActualFocus && sameNativeIme && exactWholeScope && observedDirectCurrentKey &&
+            exactObservedWindowSet && knownHandleTransition && onlyAllowedWindowMetadata && failureExplained &&
+            (geometryChanged || handleChanged);
+    }
     static final class Stability {
         final long deadline;
         private long previous, since=-1;

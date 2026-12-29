@@ -723,7 +723,55 @@ focus, exact scope and native/IME/window metadata. Recheck hard scope
 AFTER the final native/focus/window proof and immediately refresh the
 same actual node before exactly one real
 AccessibilityNodeInfo ACTION_SET_TEXT501 on the retained editable.
-No additional tap, gesture, keyboard open, or other semantic action.
+Exact integrated artifact 18152904696 for 14f32b12 (SHA256
+ff2a085daea0f8bbf3ec9b44b763697b0b06270ecc0c2ad089f21368c1b59a1a)
+proved the ordinary load/reps 14/10 with real Back and stable 551/510ms
+clear; the local501 reveal, actual physical tap, real bound IME and
+positive owned selection-handle higher proof then passed. FOCUS_READY
+(400ms), FINAL_READY (716ms), ARMED_READY (761ms), FINAL_NODE (835ms)
+all passed. The later exact final compound rejected at 865ms with
+setTextAttempted=false, before any 501 action. The raw receipt did not
+isolate the failed clause; a screenshot with a visible keyboard and
+same-looking handle is not proof of popup disappearance or another
+specific cause.
+Only the final local501 pre-action compound now emits separate fixed
+source/root/list/field keys, exact label, actual focus, native token/
+window/bounds, actual IME signal/count/identity and actual higher
+metadata booleans/counts. A mismatch may consume a bounded read-only
+re-arm ONLY after a fresh full positive exact current observation
+matches the actual direct sources/geometry and entire actual window
+metadata that differed. Retained root/list/editable and exact label
+source, roles/payload, focus, native identity, IME identity/signals and
+whole raw/VM edit-only scope (unchanged14, default10, 45 timeline, queue)
+must remain positively bound. Only a source-identical geometry/path
+change or the same positively proven native popup's geometry change/
+true absence can explain the mismatch. The absent prior popup must
+have no actual window ID in the current windows and no longer occur as
+an attached/shown native root; no new/replacement/unknown/foreign
+window may explain a change. All other window metadata must remain
+identical except positively verified owned geometry of the bound
+Activity/IME and exact prior popup geometry or actual absence.
+Unknown/contradictory source, role, label, focus, native or IME fact
+fails closed, never a broad transient waiver. In particular the
+original final exact label/source/role check must already be true:
+a later positive same-source label geometry cannot explain its prior
+false multi-cause predicate. This remains a hard failure with its
+separate clause evidence. At most three bounded
+positive read-only re-arms share the ORIGINAL absolute five-second
+clock. Reset the original >=200ms stability; only the exact newly
+proven key may accumulate it, never another unproved replacement.
+Final original whole-key/higher/source/scope checks must still pass,
+with one actual SET_TEXT total. Closed success/failure evidence holds
+the final per-clause proof, prior mismatched proof for each positive
+re-arm, bounded count/time, explicit current-source/geometry/handle
+classification and stability reset. The closed validator requires at
+least 200ms before the first and between consecutive re-arms, and the
+final claimed stable interval must actually fit between the last
+re-arm and the sole action. Every prior receipt retains the final exact
+label representation and a positively proven prior popup implies
+exactly one old higher overlap. This is not a claim about the
+prior failure cause. No additional tap, gesture, keyboard open, or
+other semantic action.
 The existing separate post-SET_TEXT five-second readback requires
 that same actual source now equals 501, exact expected raw/VM edit
 only (pure expected-state computation, no direct write), same actual

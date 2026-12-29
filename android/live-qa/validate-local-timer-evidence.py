@@ -338,6 +338,61 @@ def verify_keyboard_input(m):
     after_handles=sum(c['admission']=='owned-selection-handle' for c in m['higherWindowRegionReadback']['candidates'])
     assert after_handles<=before_handles
 
+def verify_invalid_final_pre_action(m,success):
+    flags={'sameRootSource','sameListSource','sameEditableSource','exactRootKey','exactListKey','exactFieldKey',
+        'exactCurrentLabelSourceAndRole','sameActualInputFocus','sameNativeDecorToken','sameActivityWindow','sameNativeBounds',
+        'actualImeWindowBound','actualImeWindowShown','actualImeInsetsShown','uniqueWindowMetadata','exactOwnWindowMetadata',
+        'exactImeWindowMetadata','exactHigherWindowMetadata','allClauses'}
+    fields={'labelMode','actualImeWindowCount','oldHigherCount','currentHigherCount','scope'}
+    assert type(m) is dict and set(m)==flags|fields and all(type(m[k]) is bool for k in flags)
+    assert m['labelMode'] in ('direct','passive') and type(m['actualImeWindowCount']) is int and m['actualImeWindowCount']==1
+    assert all(type(m[k]) is int and 0<=m[k]<=8 for k in ('oldHigherCount','currentHigherCount'))
+    scope_flags={'rawOwnerGeneration','rawDraftAllowed','rawDefaultTen','rawTimeline','wholeQueueUnchanged',
+        'vmResumedSessionWindow','vmOwnerGeneration','vmDraftAllowed','vmDefaultTen','vmTimeline','navigationUnchanged'}
+    assert type(m['scope']) is dict and set(m['scope'])==scope_flags|{'rawVmExactlyEdited'}
+    assert all(m['scope'][k] is True for k in scope_flags) and m['scope']['rawVmExactlyEdited'] is False
+    hard={'sameRootSource','sameListSource','sameEditableSource','exactCurrentLabelSourceAndRole','sameActualInputFocus','sameNativeDecorToken','sameActivityWindow',
+        'actualImeWindowBound','actualImeWindowShown','actualImeInsetsShown','uniqueWindowMetadata'}
+    assert all(m[k] is True for k in hard)
+    assert m['allClauses'] is success and all(m[k] for k in flags-{'allClauses'})==success
+    if m['exactHigherWindowMetadata']:assert m['oldHigherCount']==m['currentHigherCount']
+
+def verify_invalid_pre_action_rearms(m):
+    final=m['finalPreActionClauses'];verify_invalid_final_pre_action(final,True)
+    assert final['labelMode']==m['armedLabelMode']
+    assert final['oldHigherCount']==final['currentHigherCount']==m['higherBeforeSetText']['expectedBoundingOverlapCount']
+    count=m['preActionRearmCount'];items=m['preActionRearms']
+    assert type(count) is int and type(items) is list and 0<=count==len(items)<=3
+    flags={'sameRetainedSourcesAndRoles','exactCurrentPositive','sameActualFocus','sameNativeAndIme','exactWholeScope',
+        'sameObservedDirectCurrentKey','sameObservedWindowSet','knownHandleTransition','onlyAllowedWindowMetadata','failureExplained',
+        'noSetTextAttempted','readOnlyRearmAllowed','stabilityReset','exactRearmKeyRequiredForRestabilization'}
+    fields={'geometryChanged','labelGeometryChanged','handleChanged','priorHandlePresent','currentHandlePresent','priorNativeHandleAbsent','priorFinalClauses','elapsedMs'}
+    previous=-1;previous_handle=None
+    for item in items:
+        assert type(item) is dict and set(item)==flags|fields and all(item[k] is True for k in flags)
+        assert all(type(item[k]) is bool for k in ('geometryChanged','labelGeometryChanged','handleChanged','priorHandlePresent','currentHandlePresent'))
+        assert item['geometryChanged'] or item['handleChanged']
+        assert not item['labelGeometryChanged'] or item['geometryChanged']
+        assert not item['currentHandlePresent'] or item['priorHandlePresent']
+        if not item['priorHandlePresent']:assert not item['handleChanged']
+        if item['priorHandlePresent'] and not item['currentHandlePresent']:
+            assert item['handleChanged'] and item['priorNativeHandleAbsent'] is True
+        else:assert item['priorNativeHandleAbsent'] is None
+        if previous_handle is not None:assert item['priorHandlePresent']==previous_handle
+        previous_handle=item['currentHandlePresent']
+        old=item['priorFinalClauses'];verify_invalid_final_pre_action(old,False)
+        assert old['labelMode']==final['labelMode']
+        if item['priorHandlePresent']:assert old['oldHigherCount']==1
+        if not all(old[k] for k in ('exactRootKey','exactListKey','exactFieldKey','sameNativeBounds','exactOwnWindowMetadata','exactImeWindowMetadata')):
+            assert item['geometryChanged']
+        if not old['exactHigherWindowMetadata']:assert item['geometryChanged'] or item['handleChanged']
+        assert type(item['elapsedMs']) is int and 200<=item['elapsedMs']<m['elapsedMs'] and previous<item['elapsedMs']
+        if previous>=0:assert item['elapsedMs']-previous>=200
+        previous=item['elapsedMs']
+    if items:
+        assert 200<=m['stableMs']<=m['elapsedMs']-previous
+        assert previous_handle==any(c['admission']=='owned-selection-handle' for c in m['higherBeforeSetText']['candidates'])
+
 def verify_local_invalid_load_input(m,reveal):
     # Separate direct semantic proof of the one already physically
     # tapped invalid value, not a shortcut for any other field.
@@ -348,7 +403,7 @@ def verify_local_invalid_load_input(m,reveal):
     fields={'currentPathChangedFromPhysicalTap','currentRectChangedFromPhysicalTap','stableMs','elapsedMs','readbackElapsedMs','physicalTapElapsedMs',
         'physicalTapBounds','armedBounds','armedListBounds','armedRootBounds','readbackBounds','readbackListBounds','readbackRootBounds',
         'armedLabelMode','readbackLabelMode','armedPassiveLabelActions','readbackPassiveLabelActions',
-        'higherBeforeSetText','higherReadback'}
+        'higherBeforeSetText','higherReadback','finalPreActionClauses','preActionRearmCount','preActionRearms'}
     assert type(m) is dict and set(m)==flags|fields and all(m[k] is True for k in flags)
     assert type(m['currentPathChangedFromPhysicalTap']) is bool and type(m['currentRectChangedFromPhysicalTap']) is bool
     assert all(type(m[k]) is int for k in ('stableMs','elapsedMs','readbackElapsedMs'))
@@ -371,6 +426,7 @@ def verify_local_invalid_load_input(m,reveal):
     before=sum(c['admission']=='owned-selection-handle' for c in m['higherBeforeSetText']['candidates'])
     after=sum(c['admission']=='owned-selection-handle' for c in m['higherReadback']['candidates'])
     assert after<=before
+    verify_invalid_pre_action_rearms(m)
 
 def verify_local_invalid_load_back(m,input_receipt,reveal,ime):
     flags={'sameRetainedSourceBeforeAndAfter','currentReciprocalOwnedPaths','exact501AndWholeRawVmDraftQueue',
@@ -723,17 +779,105 @@ if mode=='keyboard-self-test':
         'freshReciprocalCurrentPath','uniqueActualFocusAndLabel','ownedFullCurrentPhysicalGeometry',
         'sameRawVmDraftTimelineQueueBefore','exactExpectedRawVmEditOnlyAfter','imeBothShownBeforeAndReadback',
         'sameHandleOrAbsentReadback','exact501SourceReadback','noAdditionalNavigation','wholeFinalKeyRefreshedAfterHigher','physicalFullFieldHigherClear','physicalDeadlineMet','finalScopeReprovedBeforeSetText'}
+    compound_flags={'sameRootSource','sameListSource','sameEditableSource','exactRootKey','exactListKey','exactFieldKey',
+        'exactCurrentLabelSourceAndRole','sameActualInputFocus','sameNativeDecorToken','sameActivityWindow','sameNativeBounds',
+        'actualImeWindowBound','actualImeWindowShown','actualImeInsetsShown','uniqueWindowMetadata','exactOwnWindowMetadata',
+        'exactImeWindowMetadata','exactHigherWindowMetadata','allClauses'}
+    pre_scope={**dict.fromkeys(('rawOwnerGeneration','rawDraftAllowed','rawDefaultTen','rawTimeline','wholeQueueUnchanged',
+        'vmResumedSessionWindow','vmOwnerGeneration','vmDraftAllowed','vmDefaultTen','vmTimeline','navigationUnchanged'),True),'rawVmExactlyEdited':False}
+    final_compound={**dict.fromkeys(compound_flags,True),'labelMode':'passive','actualImeWindowCount':1,
+        'oldHigherCount':1,'currentHigherCount':1,'scope':pre_scope}
     invalid={**dict.fromkeys(invalid_flags,True),'currentPathChangedFromPhysicalTap':False,'currentRectChangedFromPhysicalTap':False,
         'stableMs':250,'elapsedMs':800,'readbackElapsedMs':100,'physicalTapElapsedMs':300,'physicalTapBounds':new,'armedBounds':new,
         'armedListBounds':vp,'armedRootBounds':root,'readbackBounds':new,'readbackListBounds':vp,'readbackRootBounds':root,
         'armedLabelMode':'passive','readbackLabelMode':'passive','armedPassiveLabelActions':selection_proof,
-        'readbackPassiveLabelActions':selection_proof,'higherBeforeSetText':region_handle,'higherReadback':region}
+        'readbackPassiveLabelActions':selection_proof,'higherBeforeSetText':region_handle,'higherReadback':region,
+        'finalPreActionClauses':final_compound,'preActionRearmCount':0,'preActionRearms':[]}
     verify_local_invalid_load_input(invalid,drag);tests+=1
     returned_at_deadline={**invalid,'physicalTapElapsedMs':5000}
     verify_local_invalid_load_input(returned_at_deadline,drag);tests+=1
     direct_input=deepcopy(invalid);direct_input.update(armedLabelMode='direct',readbackLabelMode='direct',armedPassiveLabelActions=None,
         readbackPassiveLabelActions=None,higherBeforeSetText=region,higherReadback=region)
+    direct_input['finalPreActionClauses'].update(labelMode='direct',oldHigherCount=0,currentHigherCount=0)
     verify_local_invalid_load_input(direct_input,drag);tests+=1
+    rearm_flags={'sameRetainedSourcesAndRoles','exactCurrentPositive','sameActualFocus','sameNativeAndIme','exactWholeScope',
+        'sameObservedDirectCurrentKey','sameObservedWindowSet','knownHandleTransition','onlyAllowedWindowMetadata','failureExplained',
+        'noSetTextAttempted','readOnlyRearmAllowed','stabilityReset','exactRearmKeyRequiredForRestabilization'}
+    old_compound={**final_compound,'allClauses':False,'exactHigherWindowMetadata':False,'currentHigherCount':0}
+    gone={**dict.fromkeys(rearm_flags,True),'geometryChanged':False,'labelGeometryChanged':False,'handleChanged':True,
+        'priorHandlePresent':True,'currentHandlePresent':False,'priorNativeHandleAbsent':True,'priorFinalClauses':old_compound,'elapsedMs':400}
+    handle_gone=deepcopy(invalid);handle_gone.update(preActionRearmCount=1,preActionRearms=[gone],
+        higherBeforeSetText=region,higherReadback=region)
+    handle_gone['finalPreActionClauses'].update(oldHigherCount=0,currentHigherCount=0)
+    verify_local_invalid_load_input(handle_gone,drag);tests+=1
+    moved=deepcopy(invalid);moved_item={**gone,'geometryChanged':True,'labelGeometryChanged':True,'handleChanged':False,
+        'currentHandlePresent':True,'priorNativeHandleAbsent':None,'priorFinalClauses':{**final_compound,'allClauses':False,'exactFieldKey':False}}
+    moved.update(preActionRearmCount=1,preActionRearms=[moved_item])
+    verify_local_invalid_load_input(moved,drag);tests+=1
+    # Every re-arm is preceded by a new >=200ms stable key interval,
+    # not just the final admitted one. After the handle disappeared,
+    # only positive same-source geometry changes here.
+    geometry_only={**gone,'geometryChanged':True,'labelGeometryChanged':False,'handleChanged':False,
+        'priorHandlePresent':False,'currentHandlePresent':False,'priorNativeHandleAbsent':None,
+        'priorFinalClauses':{**handle_gone['finalPreActionClauses'],'allClauses':False,'exactFieldKey':False},'elapsedMs':650}
+    twice=deepcopy(handle_gone);twice.update(elapsedMs=1000,preActionRearmCount=2,preActionRearms=[deepcopy(gone),geometry_only])
+    verify_local_invalid_load_input(twice,drag);tests+=1
+    thrice=deepcopy(twice);thrice.update(elapsedMs=1250,preActionRearmCount=3)
+    thrice['preActionRearms'].append({**geometry_only,'elapsedMs':900})
+    verify_local_invalid_load_input(thrice,drag);tests+=1
+    exact_spacing=deepcopy(thrice);exact_spacing['preActionRearms'][1]['elapsedMs']=600;exact_spacing['preActionRearms'][2]['elapsedMs']=800
+    exact_spacing.update(elapsedMs=1000,stableMs=200)
+    verify_local_invalid_load_input(exact_spacing,drag);tests+=1
+    bad_variants=[]
+    bad=deepcopy(twice);bad['preActionRearms'][1]['elapsedMs']=599;bad_variants.append(bad)
+    bad=deepcopy(thrice);bad['preActionRearms'][2]['elapsedMs']=849;bad_variants.append(bad)
+    bad=deepcopy(twice);bad['stableMs']=351;bad_variants.append(bad)
+    bad=deepcopy(thrice);bad['stableMs']=351;bad_variants.append(bad)
+    bad=deepcopy(exact_spacing);bad['stableMs']=201;bad_variants.append(bad)
+    bad=deepcopy(twice);bad['preActionRearms'][0]['elapsedMs']=199;bad_variants.append(bad)
+    for bad in bad_variants:
+        try:verify_local_invalid_load_input(bad,drag)
+        except (AssertionError,KeyError,TypeError):tests+=1
+        else:raise AssertionError('Compressed re-arm stability interval accepted')
+    for k,v in [(k,False) for k in rearm_flags]+[('handleChanged',False),('priorHandlePresent',False),
+        ('elapsedMs',601),('elapsedMs',800),('elapsedMs',True),('geometryChanged',True),('labelGeometryChanged',True),('priorNativeHandleAbsent',False),('priorNativeHandleAbsent',None),('unknown',True)]:
+        # geometryChanged=True is valid with the prior higher change,
+        # but label geometry cannot change without geometry.
+        if k=='geometryChanged':continue
+        bad=deepcopy(handle_gone);bad['preActionRearms'][0][k]=v
+        try:verify_local_invalid_load_input(bad,drag)
+        except (AssertionError,KeyError,TypeError):tests+=1
+        else:raise AssertionError('Unsafe pre-action re-arm accepted')
+    for k in ('sameRootSource','sameListSource','sameEditableSource','exactCurrentLabelSourceAndRole','sameActualInputFocus','sameNativeDecorToken','sameActivityWindow',
+              'actualImeWindowBound','actualImeWindowShown','actualImeInsetsShown','uniqueWindowMetadata'):
+        bad=deepcopy(handle_gone);bad['preActionRearms'][0]['priorFinalClauses'][k]=False
+        try:verify_local_invalid_load_input(bad,drag)
+        except (AssertionError,KeyError,TypeError):tests+=1
+        else:raise AssertionError('Unknown or contradictory pre-action hard fact accepted')
+    for k in compound_flags:
+        bad=deepcopy(invalid);bad['finalPreActionClauses'][k]=False
+        try:verify_local_invalid_load_input(bad,drag)
+        except (AssertionError,KeyError,TypeError):tests+=1
+        else:raise AssertionError('Invalid final pre-action clause accepted')
+    for k,v in [('labelMode','direct'),('oldHigherCount',0),('oldHigherCount',2)]:
+        bad=deepcopy(handle_gone);bad['preActionRearms'][0]['priorFinalClauses'][k]=v
+        try:verify_local_invalid_load_input(bad,drag)
+        except (AssertionError,KeyError,TypeError):tests+=1
+        else:raise AssertionError('Wrong prior re-arm label mode or proven single handle count accepted')
+    bad=deepcopy(moved);bad['preActionRearms'][0]['priorFinalClauses']['exactCurrentLabelSourceAndRole']=False
+    try:verify_local_invalid_load_input(bad,drag)
+    except (AssertionError,KeyError,TypeError):tests+=1
+    else:raise AssertionError('Unexplained label change accepted despite later positive label geometry')
+    bad=deepcopy(handle_gone);bad['preActionRearms'][0].update(priorHandlePresent=False,currentHandlePresent=True)
+    try:verify_local_invalid_load_input(bad,drag)
+    except (AssertionError,KeyError,TypeError):tests+=1
+    else:raise AssertionError('New handle replacement accepted')
+    for count in (-1,0,2,4,True):
+        bad=deepcopy(handle_gone);bad['preActionRearmCount']=count
+        try:verify_local_invalid_load_input(bad,drag)
+        except (AssertionError,KeyError,TypeError):tests+=1
+        else:raise AssertionError('Wrong re-arm count accepted')
+
     reflow=deepcopy(invalid);reflow.update(currentPathChangedFromPhysicalTap=True,currentRectChangedFromPhysicalTap=True,
         armedBounds=[34,235,155,305],readbackBounds=[34,235,155,305],higherReadback=region_handle)
     verify_local_invalid_load_input(reflow,drag);tests+=1

@@ -2562,6 +2562,9 @@ class NativeRealTimerJourneyTest {
             var lastScope:JsonObject?=null;var last:JsonObject?=null;var lastShape:JsonObject?=null
             var lastHigher:JsonObject?=null;var armedHigher:JsonObject?=null;var readbackHigher:JsonObject?=null
             var accepted:LocalInvalidInputKey?=null;var finalRead:LocalInvalidInputKey?=null
+            var finalPreActionClauses:JsonObject?=null
+            val preActionRearms=mutableListOf<JsonObject>()
+            var rearmedKey:LocalInvalidInputKey?=null
             var lastTree:Tree?=null;var lastOwn:Window?=null;var lastKeyboard:Window?=null;var lastClip:Rect?=null
             val states=mutableListOf<JsonObject>();var stateCount=0
             val labelCopies=mutableListOf<AccessibilityNodeInfo>()
@@ -2724,10 +2727,17 @@ class NativeRealTimerJourneyTest {
                         checkNotNull(enumeration.matches["root"]),list,field,checkNotNull(label),held,higher?.handle)
                 }finally{actualLabelCopy?.recycle();direct.values.forEach{it.source.recycle()}}
             }
+            fun sameNonGeometry(a:Node,b:Node)=a.copy(path=b.path,rect=b.rect)==b
             try{
+                armLoop@ while(!acted){
                 while(true){
                     stable.check(SystemClock.elapsedRealtime())
                     val next=observe("14",false,stable.deadline,"FOCUS")
+                    // After a positively explained transition, only that
+                    // exact newly proven key may earn fresh stability.
+                    // A replacement or a second unproved transition cannot
+                    // silently become a stable candidate.
+                    if(rearmedKey!=null)check(next==rearmedKey){"Local invalid501 re-arm key changed without new positive proof"}
                     if(stable.observe(SystemClock.elapsedRealtime(),next,next!=null)){
                         accepted=checkNotNull(next);stableMs=stable.stableMs(SystemClock.elapsedRealtime());break
                     }
@@ -2773,23 +2783,145 @@ class NativeRealTimerJourneyTest {
                     val lastDirect=readRetainedDragSources(kept,window,stable.deadline)
                     try{
                         val actual=checkNotNull(lastDirect["load"])
-                        val finalWhole=checkNotNull(lastDirect["root"]).node==armed.rootNode &&
-                            checkNotNull(lastDirect["list"]).node==armed.listNode && actual.node==armed.field && actual.source==loadSource
+                        val actualRoot=checkNotNull(lastDirect["root"]);val actualList=checkNotNull(lastDirect["list"])
+                        val sameRootSource=actualRoot.source==rootSource
+                        val sameListSource=actualList.source==checkNotNull(kept["list"]).source
+                        val finalSource=actual.source==loadSource
+                        val finalRoot=actualRoot.node==armed.rootNode
+                        val finalList=actualList.node==armed.listNode
+                        val finalField=actual.node==armed.field
+                        val finalWhole=sameRootSource && sameListSource && finalSource && finalRoot && finalList && finalField
                         val finalLabel=if(armed.label.path==armed.field.path)armed.labelSource==actual.source && actual.node.desc==key.literal else
                             currentPassiveRepsLabel(actual.source,armed.labelSource,armed.label,window,stable.deadline,armed.viewport,true,key)
-                        val finalNative=checkNotNull(localActivityImeRoot(window));val finalIme=localImeWindow()
+                        val finalNative=localActivityImeRoot(window);val finalIme=localImeWindow()
+                        val finalNativeIdentity=finalNative!=null &&
+                            LocalModalAdmission.sameNative(hand.root.decor,hand.root.token,finalNative.decor,finalNative.token)
+                        val finalActivityWindow=finalNative!=null && onMain{a,_->a.window===hand.window &&
+                            a.window.decorView===finalNative.decor && finalNative.decor.windowToken===hand.root.token &&
+                            finalNative.windowId==window}
+                        val finalNativeBounds=finalNative?.bounds==armed.nativeBounds
+                        val finalImeWindow=finalIme.shown==true && finalIme.windowId==armed.imeWindow && finalIme.count==1
+                        val finalImeInsets=finalNative?.ime==true
                         val nowWindows=automation.windows.map{w->try{val r=Rect();w.getBoundsInScreen(r)
                             Window(w.id,w.layer,w.type,w.isActive,w.isFocused,r)}finally{w.recycle()}}
                         val metadata=checkNotNull(lastTree).windows
-                        val unchangedHigher=nowWindows.size<=64 && nowWindows.map{it.id}.distinct().size==nowWindows.size &&
-                            nowWindows.singleOrNull{it.id==window}==lastOwn && nowWindows.singleOrNull{it.id==armed.imeWindow}==lastKeyboard &&
-                            nowWindows.filter{it.id!=window && it.id!=armed.imeWindow && it.layer>checkNotNull(lastOwn).layer &&
-                                Rect.intersects(it.rect,checkNotNull(lastClip))}.toSet()==metadata.filter{it.id!=window &&
-                                it.id!=armed.imeWindow && it.layer>checkNotNull(lastOwn).layer && Rect.intersects(it.rect,checkNotNull(lastClip))}.toSet()
-                        check(finalWhole && finalLabel && actualFocus(loadSource,stable.deadline,"14") &&
-                            LocalModalAdmission.sameNative(hand.root.decor,hand.root.token,finalNative.decor,finalNative.token) &&
-                            nativeParent(finalNative).window===hand.window && finalNative.bounds==armed.nativeBounds &&
-                            finalNative.ime==true && finalIme.shown==true && finalIme.windowId==armed.imeWindow && finalIme.count==1 && unchangedHigher)
+                        val oldOwn=checkNotNull(lastOwn);val oldKeyboard=checkNotNull(lastKeyboard);val oldClip=checkNotNull(lastClip)
+                        val uniqueWindows=nowWindows.size<=64 && nowWindows.map{it.id}.distinct().size==nowWindows.size
+                        val sameOwnMetadata=nowWindows.singleOrNull{it.id==window}==oldOwn
+                        val sameImeMetadata=nowWindows.singleOrNull{it.id==armed.imeWindow}==oldKeyboard
+                        fun overlapping(windows:List<Window>)=windows.filter{it.id!=window && it.id!=armed.imeWindow &&
+                            it.layer>oldOwn.layer && Rect.intersects(it.rect,oldClip)}.toSet()
+                        val oldHigher=overlapping(metadata);val currentHigher=overlapping(nowWindows)
+                        val sameHigherMetadata=currentHigher==oldHigher
+                        val unchangedHigher=uniqueWindows && sameOwnMetadata && sameImeMetadata && sameHigherMetadata
+                        val exactFinalFocus=actualFocus(loadSource,stable.deadline,"14")
+                        val finalReady=finalWhole && finalLabel && exactFinalFocus && finalNativeIdentity && finalActivityWindow &&
+                            finalNativeBounds && finalImeWindow && finalImeInsets && unchangedHigher
+                        val clauses=obj("sameRootSource" to JsonPrimitive(sameRootSource),"sameListSource" to JsonPrimitive(sameListSource),
+                            "sameEditableSource" to JsonPrimitive(finalSource),"exactRootKey" to JsonPrimitive(finalRoot),
+                            "exactListKey" to JsonPrimitive(finalList),"exactFieldKey" to JsonPrimitive(finalField),
+                            "exactCurrentLabelSourceAndRole" to JsonPrimitive(finalLabel),
+                            "labelMode" to str(if(armed.label.path==armed.field.path)"direct"else "passive"),
+                            "sameActualInputFocus" to JsonPrimitive(exactFinalFocus),
+                            "sameNativeDecorToken" to JsonPrimitive(finalNativeIdentity),"sameActivityWindow" to JsonPrimitive(finalActivityWindow),
+                            "sameNativeBounds" to JsonPrimitive(finalNativeBounds),"actualImeWindowBound" to JsonPrimitive(finalImeWindow),
+                            "actualImeWindowCount" to JsonPrimitive(finalIme.count),
+                            "actualImeWindowShown" to (finalIme.shown?.let{JsonPrimitive(it)}?:JsonNull),
+                            "actualImeInsetsShown" to (finalNative?.ime?.let{JsonPrimitive(it)}?:JsonNull),
+                            "uniqueWindowMetadata" to JsonPrimitive(uniqueWindows),"exactOwnWindowMetadata" to JsonPrimitive(sameOwnMetadata),
+                            "exactImeWindowMetadata" to JsonPrimitive(sameImeMetadata),"exactHigherWindowMetadata" to JsonPrimitive(sameHigherMetadata),
+                            "oldHigherCount" to JsonPrimitive(oldHigher.size),"currentHigherCount" to JsonPrimitive(currentHigher.size),
+                            "allClauses" to JsonPrimitive(finalReady),"scope" to checkNotNull(lastScope))
+                        finalPreActionClauses=clauses
+                        note("FINAL_COMPOUND",clauses)
+                        if(!finalReady){
+                            // Only a positively explained, current exact
+                            // same-source geometry or previously proven
+                            // handle transition can reset stability. No
+                            // unexplained mismatch, foreign replacement,
+                            // different IME, source, role, label or focus
+                            // may produce a new arm. No action has run.
+                            // The old label check has several failure causes;
+                            // a later label geometry alone cannot explain it.
+                            // Require the original exact live label proof.
+                            check(sameRootSource && sameListSource && finalSource && finalLabel && exactFinalFocus &&
+                                finalNativeIdentity && finalActivityWindow && finalImeWindow && finalImeInsets && uniqueWindows &&
+                                sameNonGeometry(armed.rootNode,actualRoot.node) && sameNonGeometry(armed.listNode,actualList.node) &&
+                                sameNonGeometry(armed.field,actual.node) && !acted && hardScope(false))
+                            val current=checkNotNull(observe("14",false,stable.deadline,"REARM_POSITIVE_CURRENT"))
+                            val currentMeta=checkNotNull(lastTree).windows
+                            val currentOwn=checkNotNull(lastOwn);val currentIme=checkNotNull(lastKeyboard)
+                            val sameRoles=sameNonGeometry(armed.rootNode,current.rootNode) &&
+                                sameNonGeometry(armed.listNode,current.listNode) && sameNonGeometry(armed.field,current.field) &&
+                                sameNonGeometry(armed.label,current.label) && armed.labelSource==current.labelSource &&
+                                (armed.label.path==armed.field.path)==(current.label.path==current.field.path)
+                            val geometryChanged=armed.root!=current.root || armed.nativeBounds!=current.nativeBounds ||
+                                armed.viewport!=current.viewport || armed.rootNode!=current.rootNode || armed.listNode!=current.listNode ||
+                                armed.field!=current.field || armed.label!=current.label
+                            val labelGeometryChanged=armed.label.path!=current.label.path || armed.label.rect!=current.label.rect
+                            val handleChanged=armed.handle!=current.handle
+                            val knownHandleTransition=localHandleReadback(armed.handle,current.handle)
+                            val oldHandleId=armed.handle?.windowId;val newHandleId=current.handle?.windowId
+                            val exactObservedDirect=actualRoot.node==current.rootNode && actualList.node==current.listNode &&
+                                actual.node==current.field && finalNative?.bounds==current.nativeBounds &&
+                                current.ownerWindow==armed.ownerWindow && current.imeWindow==armed.imeWindow
+                            val exactObservedWindows=currentMeta.size<=64 &&
+                                currentMeta.map{it.id}.distinct().size==currentMeta.size && currentMeta.toSet()==nowWindows.toSet()
+                            val oldHandleWindow=metadata.singleOrNull{it.id==oldHandleId}
+                            val newHandleWindow=currentMeta.singleOrNull{it.id==newHandleId}
+                            // Absence means the previously proven actual
+                            // popup is gone from both actual window metadata
+                            // and native attached/shown roots, not merely
+                            // omitted by one intersecting-window snapshot.
+                            val priorNativeHandleAbsent=if(armed.handle!=null && current.handle==null)onMain{a,_->
+                                val prior=checkNotNull(armed.handle)
+                                check(a.window===hand.window && a.window.decorView===hand.root.decor &&
+                                    hand.root.decor.windowToken===hand.root.token)
+                                WindowInspector.getGlobalWindowViews().none{it===prior.view} &&
+                                    !prior.view.isAttachedToWindow && !prior.view.isShown
+                            }else null
+                            val handleMetadata=when{
+                                oldHandleId==null->newHandleId==null
+                                newHandleId==null->oldHandleWindow!=null && currentMeta.none{it.id==oldHandleId} && priorNativeHandleAbsent==true
+                                else->oldHandleWindow!=null && newHandleWindow!=null &&
+                                    oldHandleWindow.copy(rect=newHandleWindow.rect)==newHandleWindow
+                            }
+                            fun normalized(windows:List<Window>,handleId:Int?)=windows.filter{it.id!=handleId}.map{
+                                if(geometryChanged && (it.id==window || it.id==armed.imeWindow))it.copy(rect=Rect())else it
+                            }.toSet()
+                            val onlyAllowed=handleMetadata && normalized(metadata,oldHandleId)==normalized(currentMeta,newHandleId) &&
+                                oldOwn.copy(rect=currentOwn.rect)==currentOwn && oldKeyboard.copy(rect=currentIme.rect)==currentIme &&
+                                (geometryChanged || oldOwn==currentOwn && oldKeyboard==currentIme)
+                            val failureExplained=finalLabel && (!finalRoot || !finalList || !finalField ||
+                                !finalNativeBounds || !sameOwnMetadata || !sameImeMetadata || !sameHigherMetadata) &&
+                                (finalRoot && finalList && finalField || geometryChanged) &&
+                                (finalNativeBounds || armed.nativeBounds!=current.nativeBounds) &&
+                                (sameOwnMetadata && sameImeMetadata || geometryChanged) && (sameHigherMetadata || handleChanged || geometryChanged)
+                            val exactScope=hardScope(false)
+                            val allow=LocalKeyboardAdmission.invalidLoadRearm(preActionRearms.size,!acted,
+                                SystemClock.elapsedRealtime()<stable.deadline,true,sameRoles,exactFinalFocus,
+                                finalNativeIdentity && finalActivityWindow && finalImeWindow && finalImeInsets,
+                                exactScope,exactObservedDirect,exactObservedWindows,knownHandleTransition,onlyAllowed,
+                                failureExplained,geometryChanged,handleChanged)
+                            val rearm=obj("sameRetainedSourcesAndRoles" to JsonPrimitive(sameRoles),
+                                "exactCurrentPositive" to JsonPrimitive(true),"sameActualFocus" to JsonPrimitive(exactFinalFocus),
+                                "sameNativeAndIme" to JsonPrimitive(finalNativeIdentity && finalActivityWindow && finalImeWindow && finalImeInsets),
+                                "exactWholeScope" to JsonPrimitive(exactScope),"sameObservedDirectCurrentKey" to JsonPrimitive(exactObservedDirect),
+                                "sameObservedWindowSet" to JsonPrimitive(exactObservedWindows),"knownHandleTransition" to JsonPrimitive(knownHandleTransition),
+                                "onlyAllowedWindowMetadata" to JsonPrimitive(onlyAllowed),"failureExplained" to JsonPrimitive(failureExplained),
+                                "geometryChanged" to JsonPrimitive(geometryChanged),"labelGeometryChanged" to JsonPrimitive(labelGeometryChanged),
+                                "handleChanged" to JsonPrimitive(handleChanged),"priorHandlePresent" to JsonPrimitive(armed.handle!=null),
+                                "currentHandlePresent" to JsonPrimitive(current.handle!=null),
+                                "priorNativeHandleAbsent" to (priorNativeHandleAbsent?.let{JsonPrimitive(it)}?:JsonNull),"priorFinalClauses" to clauses,
+                                "noSetTextAttempted" to JsonPrimitive(!acted),"readOnlyRearmAllowed" to JsonPrimitive(allow))
+                            note("REARM_DECISION",rearm)
+                            check(allow){"Local invalid501 pre-action change was not positively explained"}
+                            stable.observe(SystemClock.elapsedRealtime(),null,false)
+                            preActionRearms+=rearm.with("elapsedMs" to JsonPrimitive(SystemClock.elapsedRealtime()-started),
+                                "stabilityReset" to JsonPrimitive(true),"exactRearmKeyRequiredForRestabilization" to JsonPrimitive(true))
+                            rearmedKey=current;accepted=null
+                            continue@armLoop
+                        }
                         // Scope must still be exact AFTER the final native/focus/window proof.
                         check(hardScope(false))
                         refreshedDragNode(actual.source,window,stable.deadline)
@@ -2801,6 +2933,7 @@ class NativeRealTimerJourneyTest {
                     check(SystemClock.elapsedRealtime()<=stable.deadline)
                     actionElapsed=SystemClock.elapsedRealtime()-started
                 }finally{direct.values.forEach{it.source.recycle()}}
+                }
                 // Separate EXISTING post-SET_TEXT five-second readback.
                 val rbStart=SystemClock.elapsedRealtime();val rbDeadline=rbStart+5000L
                 waitReal{
@@ -2824,6 +2957,8 @@ class NativeRealTimerJourneyTest {
                     "exactExpectedRawVmEditOnlyAfter" to JsonPrimitive(true),"imeBothShownBeforeAndReadback" to JsonPrimitive(true),
                     "sameHandleOrAbsentReadback" to JsonPrimitive(true),"exact501SourceReadback" to JsonPrimitive(true),
                     "wholeFinalKeyRefreshedAfterHigher" to JsonPrimitive(true),
+                    "finalPreActionClauses" to checkNotNull(finalPreActionClauses),
+                    "preActionRearmCount" to JsonPrimitive(preActionRearms.size),"preActionRearms" to JsonArray(preActionRearms),
                     "noAdditionalNavigation" to JsonPrimitive(true),"currentPathChangedFromPhysicalTap" to JsonPrimitive(read.field.path!=pre.path),
                     "currentRectChangedFromPhysicalTap" to JsonPrimitive(read.field.rect!=pre.rect),"stableMs" to JsonPrimitive(stableMs),
                     "elapsedMs" to JsonPrimitive(actionElapsed),"readbackElapsedMs" to JsonPrimitive(readbackElapsed),
@@ -2848,7 +2983,9 @@ class NativeRealTimerJourneyTest {
                     "onePhysicalFieldTap" to JsonPrimitive(true),"setTextAttempted" to JsonPrimitive(acted),
                     "elapsedMs" to JsonPrimitive(SystemClock.elapsedRealtime()-started),"observations" to JsonPrimitive(stateCount),
                     "scope" to (lastScope?:JsonNull),"last" to (last?:JsonNull),
-                    "states" to JsonArray(states.toList()),"physicalTapBounds" to bounds(pre.rect)))}
+                    "states" to JsonArray(states.toList()),"physicalTapBounds" to bounds(pre.rect),
+                    "finalPreActionClauses" to (finalPreActionClauses?:JsonNull),
+                    "preActionRearmCount" to JsonPrimitive(preActionRearms.size),"preActionRearms" to JsonArray(preActionRearms)))}
                 throw e
             }finally{labelCopies.forEach{it.recycle()}}
         }
