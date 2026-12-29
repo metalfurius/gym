@@ -435,6 +435,24 @@ final class LocalKeyboardAdmission {
             exactObservedWindowSet && knownHandleTransition && onlyAllowedWindowMetadata && failureExplained &&
             (geometryChanged || handleChanged);
     }
+    // FINAL-only list viewport change after a stable initial INVALID
+    // key. Direct must be exactly the old rect/count; current can alter
+    // only its positive bottom and independently traversed child count.
+    static boolean finalViewportBottom(int[] prior,int[] direct,int[] current,
+        int priorCount,int directCount,int priorTraversed,int currentCount,int currentTraversed) {
+        if(prior==null || direct==null || current==null || prior.length!=4 || direct.length!=4 || current.length!=4 ||
+            !java.util.Arrays.equals(prior,direct))return false;
+        return prior[0]<prior[2] && prior[1]<prior[3] && current[0]<current[2] && current[1]<current[3] &&
+            prior[0]==current[0] && prior[1]==current[1] && prior[2]==current[2] && prior[3]!=current[3] &&
+            priorCount>=1 && priorCount<=256 && priorCount==directCount && priorCount==priorTraversed &&
+            currentCount>=1 && currentCount<=256 && currentCount==currentTraversed;
+    }
+    static boolean finalViewportDiscard(boolean scopedInitialFinal,boolean sharedFocusProof,boolean directOldListExact,
+        boolean directCurrentListMismatch,boolean bottomOnly,boolean exactRootNativeFieldLabel,boolean exactAllSixChains,
+        boolean exactMetadataAndHandle,boolean actualImeDisjointField,boolean withinOriginalDeadline) {
+        return scopedInitialFinal && sharedFocusProof && directOldListExact && directCurrentListMismatch && bottomOnly &&
+            exactRootNativeFieldLabel && exactAllSixChains && exactMetadataAndHandle && actualImeDisjointField && withinOriginalDeadline;
+    }
     static final class Stability {
         final long deadline;
         private long previous, since=-1;

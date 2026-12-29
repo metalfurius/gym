@@ -468,6 +468,63 @@ by only exact reviewed substitutions and retain all previous SHA
 goldens; default/focused/hybrid and nonlocal/physical behavior and
 receipts stay unchanged.
 
+Exact 439ef098 integrated artifact 18189494756 (335624 bytes) proved
+the strict DEFAULT_SAVE and OVERRIDE input/IME/confirm flows, then failed
+the initial INVALID 501 input at the original FINAL pre-SET_TEXT stage.
+FOCUS_READY at337ms reported list [0,208,320,483]; FINAL_NOT_READY at712ms
+reported enumerated list [0,208,320,616], exact direct list key false,
+while the retained root/field, focus, exact value14, label, higher/native
+dual IME and original scope clauses held. The artifact does not contain
+the direct FINAL list rect/count and does not establish a specific
+viewport cause. No SET_TEXT was attempted. This is not a passed input.
+
+Only initial INVALID, FINAL after an accepted exact prior complete ready
+key, no earlier/pending rearm or recovery, uses the existing FOCUS
+viewport proof facts plus a stricter, read-only condition. Direct retained
+list Node must equal the accepted prior Node including count, path and
+geometry. Independently complete reciprocal prior/current inventories
+must both exist (at most256 sources). The exact current same-source
+list can differ only at its positive bottom edge and a current child
+count positively proved by both actual independent traversal and its
+inventory; prior count must also match its actual complete inventory.
+Root/native bounds, direct/current field and label (actual source,
+payload/role/path/geometry), all six actual endpoint sources and
+every reciprocal parent chain must stay exact except that one list
+Node. Both viewports and root fully contain the same at least48dp
+field/label, and the actual positive bound IME rect must be disjoint
+from that field (not necessarily the viewport). Actual window metadata,
+IME, known selection handle including geometry, original higher/sibling,
+focus, current scope and native reproof must all agree. Any unknown,
+partial or other changed state is a failure, not a viewport recovery.
+
+Discard the entire mismatched observation; it cannot grant stable
+time or input. Lock only `priorKey.copy(viewport=currentRect,
+listNode=currentList)` and the privately retained complete proof
+inventory inside the original five-second shared stability clock.
+No alternative current key is accepted. The typed read-only discard
+counts once in the existing recovery budget; a second recovery is
+not permitted while this lock is active. The next complete actual
+independent direct+enumerated key and all later complete pre-action
+scans must equal that lock with all six chain identities/roles/geometry,
+window metadata and IME disjointness. Only the original fresh200ms
+stability, FINAL, ARMED and final compound reproof may then reach the
+unchanged single SET_TEXT. The lock copies are always recycled; no
+additional polling, time, tap, Back, accessibility/navigation action
+or fallback is introduced. Existing FOCUS/ARMED, correction, normal
+and physical/general paths, old input receipt and old validator remain
+unchanged when this exact proof was not used.
+
+Optional positive finalViewportDiscardCount=1 and finalViewportDiscard
+require the already established shared viewport facts, exact bottom-only
+delta, complete actual six-chain and same metadata/handle/IME proof,
+no mixed recovery and complete lock reproofs; the old FOCUS validator
+is applied unchanged to only the shared proof. The separate failure-only
+diagnostic exposes bounded known old/direct/current list rect/count
+and fixed mismatch and lock clauses, never arbitrary tree text or source
+identifiers. The exact source inverse projections and negative schema,
+geometry/count, parent/source/role/path, missing/duplicate, mixed
+recovery and stale-key controls do not establish installed acceptance.
+
 Exact edca0820 integrated artifact 18188159762 (291107 bytes) proved
 the actual DEFAULT_SAVE SET_TEXT, dual shown IME and literal 10 readback,
 then rejected the final whole frozen draft comparison although raw/VM

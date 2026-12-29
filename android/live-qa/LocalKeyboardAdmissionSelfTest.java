@@ -521,6 +521,34 @@ final class LocalKeyboardAdmissionSelfTest {
         for(int i=0;i<12;i++){rearm[i]=false;ok(!invalidRearm(0,rearm));rearm[i]=true;}
         rearm[12]=false;ok(invalidRearm(0,rearm));rearm[13]=false;ok(!invalidRearm(0,rearm));
         rearm[12]=true;ok(invalidRearm(0,rearm));
+        int[] oldViewport={0,208,320,483},expanded={0,208,320,616},shrunk={0,208,320,440};
+        ok(LocalKeyboardAdmission.finalViewportBottom(oldViewport,oldViewport,expanded,5,5,5,6,6));
+        ok(LocalKeyboardAdmission.finalViewportBottom(oldViewport,oldViewport,expanded,5,5,5,5,5));
+        ok(LocalKeyboardAdmission.finalViewportBottom(oldViewport,oldViewport,shrunk,6,6,6,5,5));
+        for(int[] changed:new int[][]{{1,208,320,616},{0,209,320,616},{0,208,321,616},
+                {0,208,320,208},{0,208,320,207},oldViewport,{0,208,320}}){
+            ok(!LocalKeyboardAdmission.finalViewportBottom(oldViewport,oldViewport,changed,5,5,5,6,6));
+        }
+        ok(!LocalKeyboardAdmission.finalViewportBottom(oldViewport,expanded,expanded,5,5,5,6,6));
+        ok(!LocalKeyboardAdmission.finalViewportBottom(null,oldViewport,expanded,5,5,5,6,6));
+        ok(!LocalKeyboardAdmission.finalViewportBottom(oldViewport,oldViewport,null,5,5,5,6,6));
+        for(int[] counts:new int[][]{{5,4,5,6,6},{5,5,4,6,6},{5,5,5,6,5},{0,0,0,6,6},
+                {5,5,5,0,0},{257,257,257,6,6},{5,5,5,257,257}}){
+            ok(!LocalKeyboardAdmission.finalViewportBottom(oldViewport,oldViewport,expanded,counts[0],counts[1],counts[2],counts[3],counts[4]));
+        }
+        boolean[] finalViewport=new boolean[10];Arrays.fill(finalViewport,true);ok(finalViewportAdmission(finalViewport));
+        for(int i=0;i<finalViewport.length;i++){finalViewport[i]=false;ok(!finalViewportAdmission(finalViewport));finalViewport[i]=true;}
+        // The exact copied list key is locked for the whole new stability
+        // window. No stale time credit, second tap or changed key.
+        Object copiedKey=new Object(),oldKey=new Object();
+        LocalKeyboardAdmission.Stability viewportStable=new LocalKeyboardAdmission.Stability(0);
+        ok(!viewportStable.observe(137,oldKey,true));ok(viewportStable.observe(337,oldKey,true));
+        ok(!viewportStable.observe(712,null,false));
+        ok(!viewportStable.observe(800,copiedKey,true));ok(!viewportStable.observe(999,copiedKey,true));
+        ok(viewportStable.observe(1000,copiedKey,true));ok(viewportStable.stableMs(1000)==200);
+        rejected(()->viewportStable.arm(1001,oldKey));viewportStable.arm(1002,copiedKey);
+        rejected(()->viewportStable.arm(1003,copiedKey));
+
         Object oldArm=new Object(),newArm=new Object();
         LocalKeyboardAdmission.Stability preActionReset=new LocalKeyboardAdmission.Stability(0);
         ok(!preActionReset.observe(0,oldArm,true));ok(preActionReset.observe(200,oldArm,true));
@@ -579,6 +607,9 @@ final class LocalKeyboardAdmissionSelfTest {
     }
     static boolean focusedCancel(boolean[] f){
         return LocalKeyboardAdmission.focusedCancelHard(f[0],f[1],f[2],f[3],f[4],f[5],f[6],f[7],f[8],f[9],f[10],f[11],f[12],f[13],f[14]);
+    }
+    static boolean finalViewportAdmission(boolean[] f){
+        return LocalKeyboardAdmission.finalViewportDiscard(f[0],f[1],f[2],f[3],f[4],f[5],f[6],f[7],f[8],f[9]);
     }
     static boolean invalidRearm(int count,boolean[] f){
         return LocalKeyboardAdmission.invalidLoadRearm(count,f[0],f[1],f[2],f[3],f[4],f[5],f[6],f[7],f[8],f[9],f[10],f[11],f[12],f[13]);

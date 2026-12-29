@@ -833,6 +833,63 @@ def verify_focus_dismissal_discards(m):
         rest=[y['elapsedMs'] for y in m['preActionRearms']]+[y['elapsedMs'] for y in m['peripheralRefreshRecoveries']]
         if rest:assert min(rest)-x['nextCoherentElapsedMs']>=200
 
+FINAL_VIEWPORT_FLAGS=frozenset({'initialInvalidFinalOnly','exactOldDirectList','onlyDirectListKeyMismatched',
+    'bottomOnlyViewportDelta','exactPriorCurrentRootNativeFieldLabel','exactAllSixEndpointChains','sameWindowMetadataAndHandle',
+    'actualImeDisjointField','allowed','exactNewCopyKeyRequired','nextCompleteActualTreeAgreed','allSubsequentCompletePreActionScansLocked'})
+FINAL_VIEWPORT_NUMBERS=frozenset({'priorTraversedListChildCount','currentInventoryListChildCount','priorInventoryCount',
+    'currentInventoryCount','completeLockChecks'})
+FINAL_VIEWPORT_DIAGNOSTIC_FLAGS=frozenset({'diagnosticOnly','eligibleInitialFinal','sameRetainedListSource','exactOldDirectList',
+    'sameDirectCurrentListPath','directCurrentListKeyEqual','directCurrentRootKeyEqual','directCurrentFieldKeyEqual'})
+FINAL_VIEWPORT_DIAGNOSTIC_OPTIONAL_FLAGS=frozenset({'bottomOnlyViewportDelta','exactAllSixEndpointChains',
+    'exactPriorCurrentRootNativeFieldLabel','sameWindowMetadataAndHandle','actualImeDisjointField','lockedKeyAgreed','lockedChainsAgreed','lockedWindowImeAgreed'})
+
+
+def verify_final_viewport_discard(m,density):
+    # A different proof, only after the stable initial INVALID FOCUS key;
+    # all original common FOCUS facts remain mandatory and no other recovery
+    # can be mixed before or after this exact lock.
+    assert type(m['finalViewportDiscardCount']) is int and m['finalViewportDiscardCount']==1
+    assert all(m[k]==0 for k in ('focusViewportDiscardCount','focusRefreshRecoveryCount','preActionRearmCount','peripheralRefreshRecoveryCount'))
+    assert 'focusDismissalDiscardCount' not in m and 'focusDismissalDiscards' not in m
+    x=m['finalViewportDiscard']
+    assert type(x) is dict and set(x)==FINAL_VIEWPORT_FLAGS|FINAL_VIEWPORT_NUMBERS|{'sharedViewportProof','actualImeBounds'}
+    assert all(x[k] is True for k in FINAL_VIEWPORT_FLAGS)
+    assert all(type(x[k]) is int for k in FINAL_VIEWPORT_NUMBERS)
+    common=x['sharedViewportProof']
+    # Project only the shared actual proof into its unchanged verifier.
+    # This neither classifies FINAL as a FOCUS recovery nor relaxes it.
+    projected={**m,'focusViewportDiscardCount':1,'focusViewportDiscards':[common]}
+    verify_focus_viewport_discards(projected,density)
+    assert common['oldDirectListExactlyPrior'] is True and common['listGeometryChanged'] is True
+    assert common['rootGeometryChanged'] is False and common['fieldGeometryChanged'] is False
+    old,direct,current=(common[k] for k in ('priorViewport','directViewport','currentViewport'))
+    assert old==direct and old[:3]==current[:3] and old[3]!=current[3]
+    assert common['priorRoot']==common['directRoot']==common['currentRoot']==common['nextCoherentRoot']==m['armedRootBounds']
+    assert common['directField']==common['currentField']==common['nextCoherentField']==m['armedBounds']
+    assert common['currentViewport']==common['nextCoherentViewport']==m['armedListBounds']
+    assert common['priorListChildCount']==common['directListChildCount']==x['priorTraversedListChildCount']
+    assert common['currentListChildCount']==common['traversedListChildCount']==x['currentInventoryListChildCount']
+    assert 1<=x['priorTraversedListChildCount']<x['priorInventoryCount']<=256
+    assert 1<=x['currentInventoryListChildCount']<x['currentInventoryCount']<=256
+    assert 4<=x['completeLockChecks']<=256
+    ime=x['actualImeBounds'];field=common['currentField']
+    assert type(ime) is list and len(ime)==4 and all(type(v) is int for v in ime) and ime[0]<ime[2] and ime[1]<ime[3]
+    assert field[2]<=ime[0] or field[0]>=ime[2] or field[3]<=ime[1] or field[1]>=ime[3]
+
+
+def verify_final_viewport_diagnostic(x):
+    # Failure-only shape; no source ids, text, or diagnostic can mint input.
+    count_fields={'priorListCount','directListCount','currentListCount'}
+    rect_fields={'priorViewport','directViewport','currentViewport'}
+    assert type(x) is dict and set(x)==FINAL_VIEWPORT_DIAGNOSTIC_FLAGS|FINAL_VIEWPORT_DIAGNOSTIC_OPTIONAL_FLAGS|count_fields|rect_fields
+    assert x['diagnosticOnly'] is True and all(type(x[k]) is bool for k in FINAL_VIEWPORT_DIAGNOSTIC_FLAGS)
+    assert all(x[k] is None or type(x[k]) is bool for k in FINAL_VIEWPORT_DIAGNOSTIC_OPTIONAL_FLAGS)
+    assert all(x[k] is None or type(x[k]) is int and 0<=x[k]<=2048 for k in count_fields)
+    for k in rect_fields:
+        r=x[k]
+        assert (r is None and k=='priorViewport') or type(r) is list and len(r)==4 and all(type(v) is int for v in r)
+
+
 def verify_local_invalid_load_input(m,reveal,correction=False):
     # Separate direct semantic proof of the one already physically
     # tapped invalid value, not a shortcut for any other field.
@@ -851,6 +908,9 @@ def verify_local_invalid_load_input(m,reveal,correction=False):
     # separate proof is unused. Partial/zero-count new extensions reject.
     dismissal_used=not correction and bool(dismissal_fields & set(m))
     if dismissal_used:fields|=dismissal_fields
+    final_viewport_fields={'finalViewportDiscardCount','finalViewportDiscard'}
+    final_viewport_used=not correction and bool(final_viewport_fields & set(m))
+    if final_viewport_used:fields|=final_viewport_fields
     assert type(m) is dict and set(m)==flags|fields and all(m[k] is True for k in flags)
     assert type(m['currentPathChangedFromPhysicalTap']) is bool and type(m['currentRectChangedFromPhysicalTap']) is bool
     assert all(type(m[k]) is int for k in ('stableMs','elapsedMs','readbackElapsedMs'))
@@ -879,6 +939,7 @@ def verify_local_invalid_load_input(m,reveal,correction=False):
         verify_focus_viewport_discards(m,density)
         verify_focus_refresh_recoveries(m)
         if dismissal_used:verify_focus_dismissal_discards(m)
+        if final_viewport_used:verify_final_viewport_discard(m,density)
 
 def verify_local_invalid_load_back(m,input_receipt,reveal,ime,correction=False):
     flags={'sameRetainedSourceBeforeAndAfter','currentReciprocalOwnedPaths',
@@ -1407,6 +1468,65 @@ if mode=='keyboard-self-test':
         try:verify_local_invalid_load_input(bad,drag)
         except (AssertionError,KeyError,TypeError):tests+=1
         else:raise AssertionError('Incomplete, mixed or non-exact dismissible disappearance accepted')
+    final_shared=deepcopy(discard)
+    final_only={**dict.fromkeys(FINAL_VIEWPORT_FLAGS,True),'sharedViewportProof':final_shared,
+        'actualImeBounds':[0,new[3],root[2],root[3]+100],'priorTraversedListChildCount':5,
+        'currentInventoryListChildCount':6,'priorInventoryCount':32,'currentInventoryCount':33,'completeLockChecks':4}
+    final_ready=deepcopy(invalid);final_ready.update(finalViewportDiscardCount=1,finalViewportDiscard=final_only,
+        armedListBounds=newer_viewport,readbackListBounds=newer_viewport)
+    verify_local_invalid_load_input(final_ready,drag);tests+=1
+    unchanged_count=deepcopy(final_ready);unchanged_count['finalViewportDiscard']['sharedViewportProof'].update(
+        listChildCountChanged=False,currentListChildCount=5,traversedListChildCount=5)
+    unchanged_count['finalViewportDiscard']['currentInventoryListChildCount']=5
+    verify_local_invalid_load_input(unchanged_count,drag);tests+=1
+    final_bads=[]
+    for k in FINAL_VIEWPORT_FLAGS:
+        bad=deepcopy(final_ready);bad['finalViewportDiscard'][k]=False;final_bads.append(bad)
+    for k in FINAL_VIEWPORT_NUMBERS:
+        bad=deepcopy(final_ready);bad['finalViewportDiscard'][k]=True;final_bads.append(bad)
+    for k in final_only:
+        bad=deepcopy(final_ready);del bad['finalViewportDiscard'][k];final_bads.append(bad)
+    for k,val in [('actualImeBounds',new),('actualImeBounds',[0,new[3]-1,root[2],root[3]+100]),
+        ('actualImeBounds',[0,new[3],root[2],new[3]]),('priorTraversedListChildCount',4),('currentInventoryListChildCount',5),
+        ('priorInventoryCount',257),('currentInventoryCount',6),('completeLockChecks',3),('completeLockChecks',257),
+        ('unknown',True),('sharedViewportProof',None)]:
+        bad=deepcopy(final_ready);bad['finalViewportDiscard'][k]=val;final_bads.append(bad)
+    for k,val in [('oldDirectListExactlyPrior',False),('rootGeometryChanged',True),('fieldGeometryChanged',True),
+        ('listGeometryChanged',False),('directListChildCount',4),('currentListChildCount',5),
+        ('directViewport',[vp[0]+1,vp[1],vp[2],vp[3]]),('currentViewport',[vp[0]+1,vp[1],vp[2],newer_viewport[3]]),
+        ('currentViewport',[vp[0],vp[1]+1,vp[2],newer_viewport[3]]),('currentViewport',[vp[0],vp[1],vp[2]-1,newer_viewport[3]]),
+        ('currentViewport',vp),('nextCoherentViewport',vp),('directField',[new[0]+1,new[1],new[2],new[3]]),
+        ('nextCoherentField',[new[0]+1,new[1],new[2],new[3]]),('sameNativeIme',False),('sameKnownHandle',False),
+        ('exactWholeRawVmScope',False),('sameExactPriorLabelSourceRole',False),('nextCoherentElapsedMs',780),
+        ('sameListNongeometryExceptProvenCount',False)]:
+        bad=deepcopy(final_ready);bad['finalViewportDiscard']['sharedViewportProof'][k]=val;final_bads.append(bad)
+    for count in (0,2,3,True):
+        bad=deepcopy(final_ready);bad['finalViewportDiscardCount']=count;final_bads.append(bad)
+    for key in ('finalViewportDiscardCount','finalViewportDiscard'):
+        bad=deepcopy(final_ready);del bad[key];final_bads.append(bad)
+    for target in (discarded,refresh_ready,disappeared):
+        bad=deepcopy(target);bad.update(finalViewportDiscardCount=1,finalViewportDiscard=final_only);final_bads.append(bad)
+    for k in ('preActionRearmCount','peripheralRefreshRecoveryCount'):
+        bad=deepcopy(final_ready);bad[k]=1;final_bads.append(bad)
+    for bad in final_bads:
+        try:verify_local_invalid_load_input(bad,drag)
+        except (AssertionError,KeyError,TypeError):tests+=1
+        else:raise AssertionError('Incomplete, mixed, non-bottom or unlocked FINAL viewport proof accepted')
+    diagnostic={**dict.fromkeys(FINAL_VIEWPORT_DIAGNOSTIC_FLAGS,False),**dict.fromkeys(FINAL_VIEWPORT_DIAGNOSTIC_OPTIONAL_FLAGS,None),
+        'diagnosticOnly':True,'priorListCount':None,'directListCount':5,'currentListCount':6,
+        'priorViewport':None,'directViewport':vp,'currentViewport':newer_viewport}
+    verify_final_viewport_diagnostic(diagnostic);tests+=1
+    for k,val in [('unknown','private text'),('diagnosticOnly',False),('eligibleInitialFinal',1),
+        ('priorListCount',2049),('directListCount',True),('currentListCount',-1),('currentViewport',None),
+        ('directViewport',[0,0,320,'unknown']),('sameWindowMetadataAndHandle','unknown')]:
+        bad=deepcopy(diagnostic);bad[k]=val
+        try:verify_final_viewport_diagnostic(bad)
+        except (AssertionError,KeyError,TypeError):tests+=1
+        else:raise AssertionError('Malformed FINAL viewport diagnostic accepted')
+    bad=deepcopy(final_ready);bad['finalViewportDiagnostic']=diagnostic
+    try:verify_local_invalid_load_input(bad,drag)
+    except (AssertionError,KeyError,TypeError):tests+=1
+    else:raise AssertionError('Failure-only FINAL viewport diagnostic accepted as input success')
     no_count=deepcopy(discarded);no_count['focusViewportDiscards'][0].update(listChildCountChanged=False,currentListChildCount=5,traversedListChildCount=5)
     verify_local_invalid_load_input(no_count,drag);tests+=1
     two_discards=deepcopy(discarded);two_discards['focusViewportDiscardCount']=2
@@ -1832,6 +1952,11 @@ if mode=='keyboard-self-test':
     del correction['focusViewportDiscardCount'];del correction['focusViewportDiscards']
     del correction['focusRefreshRecoveryCount'];del correction['focusRefreshRecoveries']
     bad_correction=deepcopy(correction)
+    wrong_final_correction=deepcopy(correction)
+    wrong_final_correction.update(finalViewportDiscardCount=1,finalViewportDiscard=final_only)
+    try:verify_local_invalid_load_input(wrong_final_correction,drag,correction=True)
+    except (AssertionError,KeyError,TypeError):tests+=1
+    else:raise AssertionError('Initial FINAL viewport proof accepted for correction input')
     bad_correction.update(focusDismissalDiscardCount=1,focusDismissalDiscards=[dismissal])
     try:verify_local_invalid_load_input(bad_correction,drag,correction=True)
     except (AssertionError,KeyError,TypeError):tests+=1
