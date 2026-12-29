@@ -381,3 +381,52 @@ raw/VM timeline and IME predicates. Only fixed booleans/counts/timing and
 bounded known labels enter reports, never raw text, paths or tokens. This
 is local-only user-input QA, not production focus policy or physical-device
 acceptance.
+
+
+**One scoped follow-up after actual IME evidence (local fixture only).**
+In focused DEFAULT_SAVE while the bound real IME is shown, a higher
+non-bound-IME window whose bounding rectangle intersects the field is
+never exempted by its type, package, focus or relation. Android API 30+
+public actual `AccessibilityWindowInfo.getRegionInScreen(Region)` may
+prove the bounding box was conservative: the freshly observed own window,
+bound IME and complete bounding-overlap window set must match the actual
+tree snapshot by ID/type/layer/bounds; every such higher actual window
+must have a nonempty region with the same bounding rect and be positively
+disjoint from the field intersection. Unknown, empty, changed or
+intersecting regions fail closed. The same proof is freshly obtained
+before the sole SET_TEXT and exact readback, not reused from an earlier
+poll. Failure/success receipts are closed and bounded (at most eight
+blocker classifications), recording type/layer-above, active/focused,
+root-present and own-package booleans, actual direct parent/child relation
+booleans when available, identity/bounds and region facts without raw IDs,
+package names, arbitrary strings, foreign trees or raw regions. Strict
+pre-tap, post-IME-clear confirmation and all other higher-window guards
+remain unchanged.
+
+The integrated local alternate alone replaces the one invalid-501
+third-load reveal immediately after the positively verified post-return
+IME dismissal. The former page overshot a known top-clipped field. Reuse
+the current actual resumed Activity root/window/token and exact third-load
+semantic path from that proof, same owner/capture/routine/generation, raw
+AND VM row 14/10, default 10, continuous 45-second timer, both IME signals
+clear and actual unique field/list with nominal >=48dp, full horizontal
+and root geometry. Natural full field fits with zero reveal actions and
+fresh stable geometry. Otherwise only a positive, top-only vertical clip
+may be corrected, within the original absolute five-second/seven-slot
+reveal. After two fresh observations stable >=200ms, choose one real
+interior finger-down drag of measured 48–64dp, strictly exceeding the
+runtime top deficit including 4dp margin plus actual scaled touch slop,
+and no greater than opposite slack. Use actual current system gesture
+insets, list/root/decor bounds, padded non-action endpoints and entire
+path free of higher windows/dismissible overlays. Before action rebind
+same native root and measured current field/list/lane/scope and both IME
+signals; no page, SHOW_ON_SCREEN, second drag, fallback or extra clock.
+After the one slow actual drag, read-only fresh same-field/list/root
+observations must prove correct signed progression without disappearance,
+regression or opposite crossing, then full >=48dp containment and the
+same geometry stable >=200ms with current scope. The dedicated closed
+receipt requires exactly one localPhysicalRevealCount only if this
+specific real drag was injected, otherwise zero; ordinary physical tap,
+real SET_TEXT501/IME reopening, invalid refusal, valid save, sync, web
+readback/cleanup and every other local page, normal, compact and physical
+live gate are unchanged.

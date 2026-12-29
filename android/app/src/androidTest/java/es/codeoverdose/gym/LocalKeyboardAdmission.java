@@ -58,6 +58,28 @@ final class LocalKeyboardAdmission {
                 focusedCount>=0 && focusedCount<=1 && (focusedCount==0 || focusedIsReps) && (!shown || focusedCount==1) &&
                 exactReps && exactLoad && visibleReps && unobstructed && priorActualInputs;
     }
+    // A rectangular overlap is cleared only by a fresh, coherent,
+    // positively nonempty platform Region which is actually disjoint.
+    static boolean higherRegionSafe(boolean coherent,boolean available,boolean nonempty,
+                                    boolean boundsAgree,Boolean disjoint) {
+        return coherent && available && nonempty && boundsAgree && Boolean.TRUE.equals(disjoint);
+    }
+    // One bounded finger-down correction, never a page/fallback. The
+    // measured travel must exceed deficit + real touch slop, and cannot
+    // consume the opposing slack. No nominal screen dimension is used.
+    static int topCorrectionTravel(int minimum,int maximum,int deficit,int slop,int slack) {
+        if(minimum<=0 || maximum<minimum || deficit<=0 || slop<=0 || slack<=0)return -1;
+        long required=Math.max((long)minimum,(long)deficit+slop+1);
+        return required<=Math.min(maximum,slack) ? (int)required : -1;
+    }
+    static boolean topProgress(int beforeTop,int beforeBottom,int afterTop,int afterBottom,
+                               int viewportTop,int viewportBottom,int margin) {
+        return margin>0 && beforeTop<viewportTop && beforeBottom>viewportTop &&
+                afterTop>beforeTop && afterBottom>beforeBottom &&
+                (long)afterTop-beforeTop==(long)afterBottom-beforeBottom &&
+                (long)afterTop>= (long)viewportTop+margin &&
+                (long)afterBottom<= (long)viewportBottom-margin;
+    }
     static boolean preTap(boolean sameNative,boolean exactContent,boolean exactAction,
                           boolean sameGeometry,boolean uniqueWindow,boolean imeClear) {
         return sameNative && exactContent && exactAction && sameGeometry && uniqueWindow && imeClear;

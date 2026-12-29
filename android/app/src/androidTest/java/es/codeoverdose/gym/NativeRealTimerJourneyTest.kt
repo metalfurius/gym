@@ -2,6 +2,7 @@ package es.codeoverdose.gym
 
 import android.app.NotificationManager
 import android.graphics.Rect
+import android.graphics.Region
 import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
 import android.os.Bundle
@@ -9,6 +10,7 @@ import android.os.SystemClock
 import android.provider.Settings
 import android.view.KeyEvent
 import android.view.MotionEvent
+import android.view.ViewConfiguration
 import android.view.inspector.WindowInspector
 import android.view.Window as AndroidWindow
 import android.view.accessibility.AccessibilityNodeInfo
@@ -699,6 +701,8 @@ class NativeRealTimerJourneyTest {
         if(bounds.width()<=0 || bounds.height()<=0)return@onMain null
         LocalActivityImeRoot(root,token,windowId,bounds,ViewCompat.getRootWindowInsets(root)?.isVisible(WindowInsetsCompat.Type.ime()))
     }
+    private data class LocalPostReturnReveal(val root:LocalActivityImeRoot,val loadPath:List<Int>,
+        val loadLabelPath:List<Int>,val expected:RestState)
     private data class LocalFocusedInputKey(val window:Int,val imeWindow:Int,val rootBounds:Rect,val nativeBounds:Rect,
         val fieldPath:List<Int>,val fieldRect:Rect)
     // Non-coordinate keyboard observations only. A clipped but actually
@@ -709,6 +713,73 @@ class NativeRealTimerJourneyTest {
         if(clipped.width()<=0 || clipped.height()<=0)return null
         for(v in viewports)if(!clipped.intersect(v))return null
         return clipped.takeIf{it.width()>0 && it.height()>0}
+    }
+    private data class HigherRegionProof(val clear:Boolean,val receipt:JsonObject)
+    // Only the focused local input phase needs this actual Region proof.
+    // Observe public window metadata, never traverse a foreign root or
+    // expose package, window IDs, raw regions or arbitrary strings. A
+    // higher-window bounding-box false positive is cleared only by the
+    // same fresh actual window's valid disjoint region.
+    private fun focusedHigherRegion(t:Tree,own:Window,ime:Window,clip:Rect):HigherRegionProof {
+        val expected=t.windows.filter{it.id!=own.id && it.id!=ime.id && it.layer>own.layer && Rect.intersects(it.rect,clip)}
+        val receipts=mutableListOf<JsonElement>()
+        var coherent=false;var freshCount=0;var allClear=false
+        val actual=automation.windows
+        try{
+            fun geometry(w:AccessibilityWindowInfo):Window{
+                val b=Rect();w.getBoundsInScreen(b)
+                return Window(w.id,w.layer,w.type,w.isActive,w.isFocused,b)
+            }
+            val metadata=actual.map(::geometry)
+            val fresh=metadata.filter{it.id!=own.id && it.id!=ime.id && it.layer>own.layer && Rect.intersects(it.rect,clip)}
+            freshCount=fresh.size
+            coherent=metadata.size<=64 && metadata.map{it.id}.distinct().size==metadata.size &&
+                t.windows.map{it.id}.distinct().size==t.windows.size &&
+                metadata.singleOrNull{it.id==own.id}==own && metadata.singleOrNull{it.id==ime.id}==ime &&
+                expected.size<=8 && fresh.size<=8 && expected.toSet()==fresh.toSet()
+            var admitted=0
+            for(w in actual.filter{a->fresh.any{it.id==a.id}}.take(8)){
+                val m=metadata.singleOrNull{it.id==w.id}
+                val before=expected.singleOrNull{it.id==w.id}
+                val matches=m!=null && before==m && m.rect.width()>0 && m.rect.height()>0
+                var rootPresent=false;var rootOwned=false;var rootProbeKnown=false
+                runCatching{val r=w.root;try{rootPresent=r!=null;rootOwned=r?.packageName?.toString()==app.packageName;rootProbeKnown=true}finally{r?.recycle()}}
+                var parentOwn=false;var parentIme=false;var childOwn=false;var childIme=false;var relationsKnown=false
+                runCatching{
+                    val parent=w.parent
+                    try{parentOwn=parent?.id==own.id;parentIme=parent?.id==ime.id}finally{parent?.recycle()}
+                    if(w.childCount<=32){
+                        for(i in 0 until w.childCount){
+                            val child=w.getChild(i)
+                            try{childOwn=childOwn || child?.id==own.id;childIme=childIme || child?.id==ime.id}finally{child?.recycle()}
+                        }
+                        relationsKnown=true
+                    }
+                }
+                var available=false;var nonempty=false;var boundsAgree=false;var disjoint:Boolean?=null
+                if(android.os.Build.VERSION.SDK_INT>=30 && matches)runCatching{
+                    val region=Region();w.getRegionInScreen(region)
+                    available=true;nonempty=!region.isEmpty;boundsAgree=region.bounds==m?.rect
+                    if(nonempty && boundsAgree)disjoint=!Region(region).op(clip,Region.Op.INTERSECT)
+                }
+                val safe=LocalKeyboardAdmission.higherRegionSafe(coherent && matches,available,nonempty,boundsAgree,disjoint)
+                if(safe)admitted++
+                receipts+=obj("windowType" to JsonPrimitive(w.type),"layerAbove" to JsonPrimitive(w.layer-own.layer),
+                    "active" to JsonPrimitive(w.isActive),"focused" to JsonPrimitive(w.isFocused),
+                    "rootProbeKnown" to JsonPrimitive(rootProbeKnown),"rootPresent" to JsonPrimitive(rootPresent),"rootOwnPackage" to JsonPrimitive(rootOwned),
+                    "relationsKnown" to JsonPrimitive(relationsKnown),
+                    "ownWindowIdentity" to JsonPrimitive(w.id==own.id),"boundImeIdentity" to JsonPrimitive(w.id==ime.id),
+                    "parentIsOwn" to JsonPrimitive(parentOwn),"parentIsBoundIme" to JsonPrimitive(parentIme),
+                    "childIsOwn" to JsonPrimitive(childOwn),"childIsBoundIme" to JsonPrimitive(childIme),
+                    "freshIdentityAndBounds" to JsonPrimitive(matches),"regionAvailable" to JsonPrimitive(available),
+                    "regionNonempty" to JsonPrimitive(nonempty),"regionBoundsAgree" to JsonPrimitive(boundsAgree),
+                    "regionDisjoint" to (disjoint?.let{JsonPrimitive(it)}?:JsonNull),"admitted" to JsonPrimitive(safe))
+            }
+            allClear=coherent && admitted==fresh.size && receipts.size==fresh.size
+        }finally{actual.forEach{it.recycle()}}
+        return HigherRegionProof(allClear,obj("expectedBoundingOverlapCount" to JsonPrimitive(expected.size),
+            "freshBoundingOverlapCount" to JsonPrimitive(freshCount),"coherentWindowSet" to JsonPrimitive(coherent),
+            "higherClear" to JsonPrimitive(allClear),"candidates" to JsonArray(receipts)))
     }
     // Re-read the current actual owned node, not just a cached Tree entry.
     // This read-only check may NEVER perform an input or substitute a node.
@@ -2230,6 +2301,7 @@ class NativeRealTimerJourneyTest {
             val started=SystemClock.elapsedRealtime();val stable=LocalKeyboardAdmission.Stability(started)
             var last:JsonObject?=null;val states=mutableListOf<JsonObject>();var lastShape:JsonObject?=null
             var acceptedKey:LocalFocusedInputKey?=null;var stableMs=0L;var acted=false;var actionElapsedMs=0L
+            var lastHigherProof:JsonObject?=null;var armedHigherProof:JsonObject?=null
             fun note(kind:String,clauses:JsonObject){
                 val shape=clauses.with("kind" to str(kind))
                 last=shape.with("elapsedMs" to JsonPrimitive(SystemClock.elapsedRealtime()-started))
@@ -2301,7 +2373,9 @@ class NativeRealTimerJourneyTest {
                 val clip=if(field!=null && native!=null && own!=null)visibleIntersection(field.rect,t.rootBounds,native.bounds,own.rect)else null
                 val positive=clip!=null
                 val rootContained=native!=null && own!=null && contained(t.rootBounds,native.bounds) && contained(t.rootBounds,own.rect)
-                val higherClear=clip!=null && own!=null && t.windows.none{it.id!=windowId && it.id!=ime.windowId && it.layer>own.layer && Rect.intersects(it.rect,clip)}
+                val higher=if(clip!=null && own!=null && imeWindow!=null)focusedHigherRegion(t,own,imeWindow,clip)else null
+                lastHigherProof=higher?.receipt
+                val higherClear=higher?.clear==true
                 val siblingClear=field!=null && clip!=null && t.nodes.none{it.visible && it.dismissable && field.path.take(it.path.size)!=it.path && Rect.intersects(it.rect,clip)}
                 val uniqueWindow=own!=null && own.type==AccessibilityWindowInfo.TYPE_APPLICATION && own.active && own.focused &&
                     t.windowId==windowId && t.windows.count{it.type==AccessibilityWindowInfo.TYPE_APPLICATION && it.active && it.focused}==1
@@ -2322,8 +2396,8 @@ class NativeRealTimerJourneyTest {
                     "imeBoundsContainIntersection" to JsonPrimitive(clip!=null && imeWindow!=null && imeWindow.rect.contains(clip)),
                     "heightAtLeast48Dp" to JsonPrimitive(field?.let{it.rect.height()/density>=48f}==true),
                     "fullyContainedInRoot" to JsonPrimitive(field?.let{contained(it.rect,t.rootBounds)}==true),
-                    "higherClear" to JsonPrimitive(higherClear),"siblingClear" to JsonPrimitive(siblingClear),
-                    "title" to title.proof(),"confirm" to confirm.proof(),"cancel" to cancel.proof(),
+                    "higherClear" to JsonPrimitive(higherClear),"higherWindowRegionProof" to (higher?.receipt?:JsonNull),
+                    "siblingClear" to JsonPrimitive(siblingClear),"title" to title.proof(),"confirm" to confirm.proof(),"cancel" to cancel.proof(),
                     "sameNativeRootAndToken" to JsonPrimitive(sameNative),"nativeDialogBound" to JsonPrimitive(nativeBound),
                     "ownedRootContained" to JsonPrimitive(rootContained),"uniqueApplicationWindow" to JsonPrimitive(uniqueWindow),"imeWindowCount" to JsonPrimitive(ime.count),
                     "imeWindowShown" to (ime.shown?.let{JsonPrimitive(it)}?:JsonNull),"imeWindowBound" to JsonPrimitive(imeWindow!=null),
@@ -2360,6 +2434,7 @@ class NativeRealTimerJourneyTest {
                     val node=chain.last()
                     hardScope()
                     val armed=checkNotNull(observeShown("12","FINAL_CONTEXT"));check(armed.first==final.first)
+                    armedHigherProof=checkNotNull(lastHigherProof)
                     val freshRoot=checkNotNull(actualLocalInputDialog(windowId,bound))
                     check(sameInputProvider(before.native,freshRoot) && freshRoot.bounds==final.first.nativeBounds &&
                         localImeWindow().let{it.shown==true && it.windowId==final.first.imeWindow})
@@ -2402,7 +2477,8 @@ class NativeRealTimerJourneyTest {
                     "postFocusGeometryStable" to JsonPrimitive(true),"allFinalNodePredicates" to JsonPrimitive(true),
                     "sameOwnedTimeline" to JsonPrimitive(true),"exactTenReadback" to JsonPrimitive(true),
                     "sameSemanticNativeReadback" to JsonPrimitive(true),"phaseAwareNonActionMarkers" to JsonPrimitive(true),
-                    "positiveOwnedFieldIntersection" to JsonPrimitive(true)))
+                    "positiveOwnedFieldIntersection" to JsonPrimitive(true),"higherWindowRegionBeforeSetText" to checkNotNull(armedHigherProof),
+                    "higherWindowRegionReadback" to checkNotNull(lastHigherProof)))
             }catch(e:Throwable){
                 val trace=states.toMutableList().apply{last?.let{if(lastOrNull()!=it)add(it)}}
                 runCatching{record("focused-default-input-failed","focusedDefaultInputFailure" to obj("onePhysicalFieldTap" to JsonPrimitive(true),
@@ -2411,13 +2487,13 @@ class NativeRealTimerJourneyTest {
                 throw e
             }
         }
-        fun dismissLocalPostReturnIme(expected:RestState){
+        fun dismissLocalPostReturnIme(expected:RestState):LocalPostReturnReveal{
             check(accessibilityNavigation && !focusedDefault && !normalProbe && BuildConfig.LOCAL_TIMER_QA &&
                 expected.owner==uid && expected.capture==capture && expected.set==2 && expected.duration==45L)
             val started=SystemClock.elapsedRealtime();val deadline=started+5000L
             var attempted=false;var injected:Boolean?=null;var verified=false
             var beforeWindow:Boolean?=null;var beforeInsets:Boolean?=null
-            var bound:LocalActivityImeRoot?=null;var knownPaths:List<List<Int>>?=null
+            var bound:LocalActivityImeRoot?=null;var clearRoot:LocalActivityImeRoot?=null;var knownPaths:List<List<Int>>?=null
             var preImeId:Int?=null;var sameSemantic=false
             var scopeClauses:JsonObject?=null;var fieldClauses:JsonObject?=null;var rootClauses:JsonObject?=null
             var lastStage="scope"
@@ -2623,14 +2699,246 @@ class NativeRealTimerJourneyTest {
                     val keyboard=localImeWindow()
                     if(keyboard.shown!=false || root.ime!=false)false else {
                         val after=snapshot();val fresh=snapshot()
-                        after.third.shown==false && after.second.ime==false && fresh.third.shown==false && fresh.second.ime==false
+                        val clear=after.third.shown==false && after.second.ime==false && fresh.third.shown==false && fresh.second.ime==false
+                        if(clear)clearRoot=fresh.second
+                        clear
                     }
                 }
                 check(SystemClock.elapsedRealtime()<=deadline);verified=true
                 record("post-return-ime-verified","postReturnIme" to proof())
+                val paths=checkNotNull(knownPaths)
+                return LocalPostReturnReveal(checkNotNull(clearRoot),paths[2],paths[3],expected)
             }catch(e:Throwable){runCatching{record("post-return-ime-failed","postReturnImeFailure" to proof().with(
                 "lastStage" to str(lastStage),"scope" to (scopeClauses?:JsonNull),"rootClauses" to (rootClauses?:JsonNull),
                 "fieldClauses" to (fieldClauses?:JsonNull)))};throw e}
+        }
+        // One specific local integrated fixture phase: the original
+        // 501 reveal after verified real lock/launcher and IME Back.
+        // It replaces that one original 5s/7-slot reveal, never precedes
+        // an extra reveal. Every later field tap/typing remains original.
+        fun revealLocalInvalidLoad(binding:LocalPostReturnReveal){
+            val expected=binding.expected
+            check(accessibilityNavigation && !focusedDefault && !normalProbe && BuildConfig.LOCAL_TIMER_QA &&
+                expected.owner==uid && expected.capture==capture && expected.exercise==0 && expected.set==2 && expected.duration==45L &&
+                binding.root.ime==false && physicalRevealCount==0 && report["localInvalidLoadReveal"]==null)
+            val previous=checkNotNull(report["postReturnIme"]).jsonObject
+            check(previous["stage"]==str("verified") && listOf("bothImeAbsent","sameBoundRootAndToken","sameOwnedTimeline",
+                "exactLoadAndRepsPreserved","defaultTenUnchanged","priorActualThirdInputs").all{previous[it]==JsonPrimitive(true)})
+            val started=SystemClock.elapsedRealtime();val deadline=started+5000L
+            val navBefore=accessibilityActionCount
+            val margin=rowVerticalMargin
+            val minimum=kotlin.math.ceil(48*density.toDouble()).toInt()
+            val maximum=kotlin.math.floor(64*density.toDouble()).toInt()
+            val gestureSteps=32
+            var attempted=false;var injected:Boolean?=null;var durationMs:Long?=null
+            var selected:SwipeLane?=null;var stablePre=0L;var stablePost=0L;var usedSlots=0
+            var lastShape:JsonObject?=null;var lastScope:JsonObject?=null
+            data class Snap(val t:Tree,val root:LocalActivityImeRoot,val list:Node,val field:Node,val own:Window,
+                val safe:Rect,val slop:Int,val full:Boolean,val topClip:Boolean,val deficit:Int,val slack:Int){
+                fun geometry()=listOf(t.rootBounds,root.bounds,own.rect,list.path,list.rect,field.path,field.rect,safe,slop,full,topClip,deficit,slack)
+            }
+            var initial:Snap?=null;var initialCandidate:Snap?=null;var initialSince=0L
+            var postCandidate:Snap?=null;var postSince=0L;var previousPostRect:Rect?=null
+            fun hardScope(){
+                val scope=app.auth.scope();val frozen=draft()
+                fun exactRow(body:JsonObject?)=runCatching{
+                    val r=body?.getValue("exercises")?.jsonArray?.get(0)?.jsonObject?.getValue("sets")?.jsonArray?.get(2)?.jsonObject
+                    r?.get("weight")==str("14") && r?.get("reps")==str("10")
+                }.getOrDefault(false)
+                val rawOwner=scope==accessibilityScope && scope.uid==uid
+                val rawDraft=frozen["captureId"]==str(capture) && frozen["userId"]==str(uid) && frozen["routineId"]==str(routine) &&
+                    frozen["submitted"]==JsonPrimitive(false) && exactRow(frozen)
+                val rawDefault=app.database.setting(uid,"rest.default.duration")=="10"
+                val rawTimeline=app.timer.state()?.let{focusedTimeline(it,expected)}==true
+                val vm=onMain{a,v->listOf(a.lifecycle.currentState==Lifecycle.State.RESUMED && a.hasWindowFocus() && v.editors.screen.value=="session",
+                    v.state.account?.uid==uid && v.state.ownerGeneration==scope.generation,
+                    v.state.draft==frozen && exactRow(v.state.draft),v.state.restDefaultDuration==10L,
+                    v.state.rest?.let{focusedTimeline(it,expected)}==true)}
+                lastScope=obj("rawOwnerGeneration" to JsonPrimitive(rawOwner),"rawDraftAndValues" to JsonPrimitive(rawDraft),
+                    "rawDefaultTen" to JsonPrimitive(rawDefault),"rawTimeline" to JsonPrimitive(rawTimeline),
+                    "vmResumedFocusSession" to JsonPrimitive(vm[0]),"vmOwnerGeneration" to JsonPrimitive(vm[1]),
+                    "vmDraftAndValues" to JsonPrimitive(vm[2]),"vmDefaultTen" to JsonPrimitive(vm[3]),"vmTimeline" to JsonPrimitive(vm[4]))
+                check(rawOwner && rawDraft && rawDefault && rawTimeline && vm.all{it} && accessibilityActionCount==navBefore)
+            }
+            fun observe():Snap{
+                check(SystemClock.elapsedRealtime()<deadline)
+                val t=tree(false,binding.root.windowId)
+                val root=checkNotNull(localActivityImeRoot(t.windowId))
+                val own=t.windows.single{it.id==t.windowId}
+                val sameNative=LocalModalAdmission.sameNative(binding.root.decor,binding.root.token,root.decor,root.token) &&
+                    root.windowId==binding.root.windowId && root.bounds==binding.root.bounds
+                val rootContained=contained(t.rootBounds,root.bounds) && contained(t.rootBounds,own.rect)
+                val appWindow=own.type==AccessibilityWindowInfo.TYPE_APPLICATION && own.active && own.focused &&
+                    t.windows.count{it.type==AccessibilityWindowInfo.TYPE_APPLICATION && it.active && it.focused}==1
+                val ime=localImeWindow()
+                val clearIme=ime.shown==false && ime.count==0 && root.ime==false
+                val list=t.listNode()
+                val labels=t.nodes.filter{LocalWorkoutField.THIRD_LOAD.exact(it)}
+                val field=labels.singleOrNull()
+                val actualField=field!=null && field.path==binding.loadPath && field.path==binding.loadLabelPath &&
+                    t.exactPreWorkoutField(LocalWorkoutField.THIRD_LOAD,field) && field.text=="14" &&
+                    field.path.size>list.path.size && field.path.take(list.path.size)==list.path
+                val positive=field!=null && field.rect.width()/density>=48f && field.rect.height()/density>=48f &&
+                    contained(field.rect,t.rootBounds) && field.rect.left>=list.rect.left && field.rect.right<=list.rect.right &&
+                    Rect.intersects(field.rect,list.rect)
+                val listClear=list.enabled && contained(list.rect,t.rootBounds) &&
+                    t.windows.none{it.id!=own.id && it.layer>own.layer && Rect.intersects(it.rect,list.rect)} &&
+                    t.nodes.none{it.visible && it.dismissable && Rect.intersects(it.rect,list.rect)}
+                val fresh=actualField && field!=null && freshLocalKeyboardNode(t,field) && freshLocalKeyboardNode(t,list)
+                val full=positive && field!=null && contained(field.rect,list.rect)
+                val topClip=positive && field!=null && field.rect.top<list.rect.top && field.rect.bottom<=list.rect.bottom-margin
+                lastShape=obj("sameCurrentRootAndToken" to JsonPrimitive(sameNative),"rootContained" to JsonPrimitive(rootContained),
+                    "uniqueApplicationWindow" to JsonPrimitive(appWindow),"bothImeClear" to JsonPrimitive(clearIme),
+                    "exactFieldSemanticCount" to JsonPrimitive(labels.size),"actualField" to JsonPrimitive(actualField),
+                    "nominalAndPositiveGeometry" to JsonPrimitive(positive),"actualListClear" to JsonPrimitive(listClear),
+                    "freshActualFieldAndList" to JsonPrimitive(fresh),"fullContained" to JsonPrimitive(full),"topClipOnly" to JsonPrimitive(topClip),
+                    "targetBounds" to (field?.rect?.let(::bounds)?:JsonNull),"listBounds" to bounds(list.rect))
+                check(sameNative && rootContained && appWindow && clearIme && actualField && positive && listClear && fresh &&
+                    (full || topClip)){"Exact owned local invalid load reveal is not a top-only clipped field"}
+                val insetSlop=onMain{a,_->
+                    check(a.window.decorView===root.decor && root.decor.windowToken===root.token)
+                    checkNotNull(ViewCompat.getRootWindowInsets(root.decor)).getInsets(WindowInsetsCompat.Type.systemGestures()) to
+                        ViewConfiguration.get(a).scaledTouchSlop
+                }
+                val inset=insetSlop.first;val slop=insetSlop.second
+                val pad=kotlin.math.ceil(24*density.toDouble()).toInt()
+                val viewport=list.rect;val f=checkNotNull(field)
+                val safe=Rect(maxOf(viewport.left+pad,t.rootBounds.left+pad,root.bounds.left+inset.left+pad),
+                    maxOf(viewport.top+pad,t.rootBounds.top+pad,root.bounds.top+inset.top+pad),
+                    minOf(viewport.right-pad,t.rootBounds.right-pad,root.bounds.right-inset.right-pad),
+                    minOf(viewport.bottom-pad,t.rootBounds.bottom-pad,root.bounds.bottom-inset.bottom-pad))
+                return Snap(t,root,list,f,own,safe,slop,full,topClip,
+                    if(topClip)viewport.top+margin-f.rect.top else 0,viewport.bottom-margin-f.rect.bottom)
+            }
+            fun sameIdentity(a:Snap,b:Snap)=a.t.windowId==b.t.windowId && a.t.rootBounds==b.t.rootBounds &&
+                a.list.path==b.list.path && a.list.rect==b.list.rect && a.field.path==b.field.path &&
+                a.own==b.own && a.root.bounds==b.root.bounds && LocalModalAdmission.sameNative(a.root.decor,a.root.token,b.root.decor,b.root.token)
+            fun sameGeometry(a:Snap,b:Snap)=sameIdentity(a,b) && a.geometry()==b.geometry()
+            fun activeAction(n:Node)=n.visible && n.enabled && (n.clickable || n.actionClick || n.editable)
+            fun padded(n:Node)=Rect(n.rect.left-margin,n.rect.top-margin,n.rect.right+margin,n.rect.bottom+margin)
+            fun laneSafe(s:Snap,lane:SwipeLane):Boolean{
+                val length=lane.lower-lane.upper
+                val required=LocalKeyboardAdmission.topCorrectionTravel(minimum,maximum,s.deficit,s.slop,s.slack)
+                return required>=0 && length>=required && length in minimum..maximum && length>s.deficit+s.slop && length<=s.slack &&
+                    !s.safe.isEmpty && contained(lane.path,s.safe) && contained(lane.path,s.list.rect) &&
+                    contained(lane.path,s.t.rootBounds) &&
+                    s.t.nodes.none{n->activeAction(n) && padded(n).let{r->r.contains(lane.x,lane.upper)||r.contains(lane.x,lane.lower)}} &&
+                    s.t.windows.none{it.id!=s.own.id && it.layer>s.own.layer && Rect.intersects(it.rect,lane.path)} &&
+                    s.t.nodes.none{it.visible && it.dismissable && Rect.intersects(it.rect,lane.path)}
+            }
+            fun resolveLane(s:Snap):SwipeLane?{
+                val start=LocalKeyboardAdmission.topCorrectionTravel(minimum,maximum,s.deficit,s.slop,s.slack)
+                if(start<0 || s.safe.isEmpty)return null
+                val viewport=s.safe
+                // Same conservative interior x fractions and actual padded
+                // free endpoints as the existing physical reveal. The only
+                // candidate motion is finger DOWN, never a page.
+                for(fraction in listOf(50,42,58,34,66,26,74,18,82)){
+                    val x=viewport.left+viewport.width()*fraction/100
+                    val occupied=s.t.nodes.filter(::activeAction).map(::padded).filter{x>=it.left && x<it.right}
+                        .map{maxOf(viewport.top,it.top) to minOf(viewport.bottom,it.bottom)}.filter{it.first<it.second}.sortedBy{it.first}
+                    val free=mutableListOf<Pair<Int,Int>>();var cursor=viewport.top
+                    for((top,bottom) in occupied){if(top>cursor)free+=cursor to top;cursor=maxOf(cursor,bottom)}
+                    if(cursor<viewport.bottom)free+=cursor to viewport.bottom
+                    if(free.size>16)continue
+                    for(travel in start..minOf(maximum,s.slack))for(a in free)for(b in free){
+                        check(SystemClock.elapsedRealtime()<deadline)
+                        val lo=maxOf(a.first+1,b.first+1-travel,viewport.top+1)
+                        val hi=minOf(a.second-2,b.second-2-travel,viewport.bottom-2-travel)
+                        if(lo<=hi){
+                            val upper=(lo+hi)/2
+                            val lane=SwipeLane(x,upper,upper+travel)
+                            if(laneSafe(s,lane))return lane
+                        }
+                    }
+                }
+                return null
+            }
+            fun settle(){check(deadline-SystemClock.elapsedRealtime()>=300L);SystemClock.sleep(300)}
+            fun success(before:Snap,after:Snap){
+                check(physicalRevealCount==(if(attempted)1 else 0) && accessibilityActionCount==navBefore &&
+                    stablePre>=200L && stablePost>=200L && SystemClock.elapsedRealtime()<=deadline)
+                checkTarget(after.t,after.field,minSize=true,listTarget=true)
+                val elapsed=SystemClock.elapsedRealtime()-started;check(elapsed<=5000L)
+                record("local-invalid-load-reveal-verified","localInvalidLoadReveal" to obj(
+                    "mode" to str(if(attempted)"one-top-drag" else "already-interior"),"elapsedMs" to JsonPrimitive(elapsed),
+                    "preStableMs" to JsonPrimitive(stablePre),"postStableMs" to JsonPrimitive(stablePost),"slotsUsed" to JsonPrimitive(usedSlots),
+                    "keyScopeVerified" to JsonPrimitive(true),"sameCurrentRootListField" to JsonPrimitive(true),
+                    "bothImeClear" to JsonPrimitive(true),"sameRawVmTimelineAndValues" to JsonPrimitive(true),
+                    "accessibilityActionsUnchanged" to JsonPrimitive(true),"exactFullPhysicalTarget" to JsonPrimitive(true),
+                    "physicalAttempted" to JsonPrimitive(attempted),"physicalInjected" to (injected?.let{JsonPrimitive(it)}?:JsonNull),
+                    "physicalRevealCount" to JsonPrimitive(physicalRevealCount),"listBounds" to bounds(before.list.rect),
+                    "beforeTarget" to bounds(before.field.rect),"afterTarget" to bounds(after.field.rect),
+                    "safeBounds" to (selected?.let{bounds(before.safe)}?:JsonNull),"density" to JsonPrimitive(density),
+                    "marginPx" to JsonPrimitive(margin),"touchSlopPx" to JsonPrimitive(before.slop),
+                    "minimumTravelPx" to JsonPrimitive(minimum),"maximumTravelPx" to JsonPrimitive(maximum),
+                    "deficitPx" to JsonPrimitive(before.deficit),"opposingSlackPx" to JsonPrimitive(before.slack),
+                    "travelPx" to JsonPrimitive(selected?.let{it.lower-it.upper}?:0),
+                    "lane" to (selected?.let{JsonArray(listOf(it.x,it.upper,it.lower).map{v->JsonPrimitive(v)})}?:JsonNull),
+                    "steps" to JsonPrimitive(if(attempted)gestureSteps else 0),"gestureMs" to (durationMs?.let{JsonPrimitive(it)}?:JsonNull)),
+                    "localPhysicalRevealCount" to JsonPrimitive(physicalRevealCount))
+            }
+            try{
+                repeat(7){slot->
+                    usedSlots=slot+1
+                    hardScope();val observed=observe()
+                    if(!attempted){
+                        val candidate=initialCandidate
+                        if(candidate!=null)check(sameIdentity(candidate,observed)){"Local invalid reveal field/root/list identity changed"}
+                        val now=SystemClock.elapsedRealtime()
+                        if(candidate==null || !sameGeometry(candidate,observed)){initialCandidate=observed;initialSince=now}
+                        if(now-initialSince<200L){settle();return@repeat}
+                        stablePre=now-initialSince
+                        hardScope();val fresh=observe()
+                        check(sameGeometry(observed,fresh)){"Local invalid reveal fresh geometry changed"}
+                        initial=fresh
+                        if(fresh.full){stablePost=stablePre;success(fresh,fresh);return}
+                        check(fresh.topClip)
+                        val lane=checkNotNull(resolveLane(fresh)){"No safe local short top correction lane"}
+                        hardScope();val armed=observe()
+                        check(sameGeometry(fresh,armed) && laneSafe(armed,lane)){"Local short drag target/lane changed"}
+                        val finalRoot=checkNotNull(localActivityImeRoot(armed.t.windowId))
+                        check(LocalModalAdmission.sameNative(binding.root.decor,binding.root.token,finalRoot.decor,finalRoot.token) &&
+                            finalRoot.bounds==armed.root.bounds && finalRoot.ime==false && localImeWindow().let{it.shown==false && it.count==0 && it.windowId==null} &&
+                            deadline-SystemClock.elapsedRealtime()>=gestureSteps*60L+600L)
+                        selected=lane;attempted=true
+                        val dragStarted=SystemClock.elapsedRealtime()
+                        injected=device.swipe(lane.x,lane.upper,lane.x,lane.lower,gestureSteps)
+                        check(injected==true){"Actual local short top drag failed"}
+                        physicalRevealCount++
+                        durationMs=SystemClock.elapsedRealtime()-dragStarted
+                        lastSwipeEndElapsed=SystemClock.elapsedRealtime()
+                        report=report.with("localPhysicalRevealCount" to JsonPrimitive(physicalRevealCount))
+                        check(SystemClock.elapsedRealtime()<=deadline)
+                        settle();return@repeat
+                    }
+                    val before=checkNotNull(initial);val r=observed.field.rect;val old=before.field.rect
+                    check(sameIdentity(before,observed) && r.left==old.left && r.right==old.right &&
+                        r.top>=old.top && r.bottom>=old.bottom && r.top-old.top==r.bottom-old.bottom &&
+                        r.bottom<=observed.list.rect.bottom){"Local short top correction crossed opposite edge or moved wrong way"}
+                    val previousRect=previousPostRect
+                    check(previousRect==null || r.top>=previousRect.top && r.bottom>=previousRect.bottom){"Local short top correction regressed"}
+                    previousPostRect=Rect(r)
+                    val progressed=LocalKeyboardAdmission.topProgress(old.top,old.bottom,r.top,r.bottom,
+                        observed.list.rect.top,observed.list.rect.bottom,margin)
+                    if(!progressed || !observed.full){postCandidate=null;postSince=0L;settle();return@repeat}
+                    val now=SystemClock.elapsedRealtime()
+                    if(postCandidate==null || !sameGeometry(checkNotNull(postCandidate),observed)){postCandidate=observed;postSince=now}
+                    if(now-postSince<200L){settle();return@repeat}
+                    stablePost=now-postSince
+                    hardScope();val fresh=observe()
+                    check(sameGeometry(observed,fresh))
+                    success(before,fresh);return
+                }
+                error("Local short top correction did not prove stable full target within original reveal slots")
+            }catch(e:Throwable){
+                runCatching{record("local-invalid-load-reveal-failed","localInvalidLoadRevealFailure" to obj(
+                    "elapsedMs" to JsonPrimitive(SystemClock.elapsedRealtime()-started),"slotsUsed" to JsonPrimitive(usedSlots),
+                    "physicalAttempted" to JsonPrimitive(attempted),"physicalInjected" to (injected?.let{JsonPrimitive(it)}?:JsonNull),
+                    "physicalRevealCount" to JsonPrimitive(physicalRevealCount),"scope" to (lastScope?:JsonNull),
+                    "geometry" to (lastShape?:JsonNull),"laneSelected" to JsonPrimitive(selected!=null)))}
+                throw e
+            }
         }
         fun hideDefaultModalIme(windowId:Int,expected:RestState,mode:LocalModalAdmission.Mode=LocalModalAdmission.Mode.DEFAULT_SAVE):DefaultModalImeRoot{
             check(accessibilityNavigation && BuildConfig.LOCAL_TIMER_QA && expected.owner==uid && expected.capture==capture)
@@ -2993,21 +3301,24 @@ class NativeRealTimerJourneyTest {
                 waitReal{runCatching{tree().action(button(confirm))==null && owned()}.getOrDefault(false)}
             }
         }
-        fun typed(set:Int,load:Boolean,value:String,proveIme:Boolean=false,traceThirdLoad:Boolean=false){
+        fun typed(set:Int,load:Boolean,value:String,proveIme:Boolean=false,traceThirdLoad:Boolean=false,localInvalid:LocalPostReturnReveal?=null){
             check(!traceThirdLoad || accessibilityNavigation && set==2 && load && !proveIme)
+            check((localInvalid!=null)==(accessibilityNavigation && !focusedDefault && !normalProbe && set==2 && load && value=="501" && proveIme && !traceThirdLoad))
             val field=label("Ejercicio 1, Serie "+(set+1)+", "+if(load)"Carga kg" else "Repeticiones")
             // Determine direction from the same normal workout; the current
             // set may be above the viewport after the save action.
-            val current=runCatching{tree().action(field)}.getOrNull()
-            if(current==null){
-                // The three rows are a single ordered scrollable exercise.
-                // First go forward if earlier rows are visible; otherwise
-                // move back from the footer/later series.
-                val t=tree()
-                val later=t.nodes.any{n->n.visible && (n.desc?.let{d->((set+2)..3).any{d.startsWith("Ejercicio 1, Serie "+it+",")}}==true ||
-                    n.text=="Guardar entrenamiento" || n.text=="Quitar última")}
-                reveal(field,forward=!later)
-            }else reveal(field)
+            if(localInvalid!=null)revealLocalInvalidLoad(localInvalid) else {
+                val current=runCatching{tree().action(field)}.getOrNull()
+                if(current==null){
+                    // The three rows are a single ordered scrollable exercise.
+                    // First go forward if earlier rows are visible; otherwise
+                    // move back from the footer/later series.
+                    val t=tree()
+                    val later=t.nodes.any{n->n.visible && (n.desc?.let{d->((set+2)..3).any{d.startsWith("Ejercicio 1, Serie "+it+",")}}==true ||
+                        n.text=="Guardar entrenamiento" || n.text=="Quitar última")}
+                    reveal(field,forward=!later)
+                }else reveal(field)
+            }
             val workoutWindow=tree().windowId
             val localField=if(accessibilityNavigation && set==2){
                 if(load)LocalWorkoutField.THIRD_LOAD else LocalWorkoutField.THIRD_REPS
@@ -3468,8 +3779,8 @@ class NativeRealTimerJourneyTest {
             val afterLock=readTimer(tree(),2,false).remaining
             val expected=((45000-(reopening-longThird.startElapsed)).coerceAtLeast(0)+999)/1000
             check(kotlin.math.abs(afterLock-expected)<=1 && app.timer.state()?.generation==longThird.generation)
-            if(accessibilityNavigation)dismissLocalPostReturnIme(longThird)
-            typed(2,true,"501",proveIme=true)
+            val localInvalid=if(accessibilityNavigation)dismissLocalPostReturnIme(longThird)else null
+            typed(2,true,"501",proveIme=true,localInvalid=localInvalid)
             reveal(button("Guardar entrenamiento"));click(button("Guardar entrenamiento"),listTarget=true)
             waitReal{tree().nodes.any{it.visible && it.text?.contains("Valor fuera del intervalo")==true}}
             waitReal{onMain{_,vm->!vm.state.busy}}

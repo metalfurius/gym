@@ -94,6 +94,34 @@ final class LocalKeyboardAdmissionSelfTest {
         ok(!postReturn(1,1,1,true,"14","9",true,postFlags));
         ok(!postReturn(1,1,1,true,null,"10",true,postFlags));
         ok(!postReturn(1,1,1,true,"14",null,true,postFlags));
+        // Actual higher Window bounding-box exception: only coherent,
+        // available, nonempty, same-bounds, positively disjoint Region.
+        ok(LocalKeyboardAdmission.higherRegionSafe(true,true,true,true,true));
+        ok(!LocalKeyboardAdmission.higherRegionSafe(false,true,true,true,true));
+        ok(!LocalKeyboardAdmission.higherRegionSafe(true,false,true,true,true));
+        ok(!LocalKeyboardAdmission.higherRegionSafe(true,true,false,true,true));
+        ok(!LocalKeyboardAdmission.higherRegionSafe(true,true,true,false,true));
+        ok(!LocalKeyboardAdmission.higherRegionSafe(true,true,true,true,false));
+        ok(!LocalKeyboardAdmission.higherRegionSafe(true,true,true,true,null));
+        // Concrete observed 20px top clip plus 4px margin, actual slop and
+        // opposing measured slack: no full page, no under/over travel.
+        ok(LocalKeyboardAdmission.topCorrectionTravel(48,64,24,8,221)==48);
+        ok(LocalKeyboardAdmission.topCorrectionTravel(48,64,43,8,221)==52);
+        ok(LocalKeyboardAdmission.topCorrectionTravel(48,64,56,8,221)==-1);
+        ok(LocalKeyboardAdmission.topCorrectionTravel(48,64,24,8,47)==-1);
+        ok(LocalKeyboardAdmission.topCorrectionTravel(48,64,24,8,48)==48);
+        ok(LocalKeyboardAdmission.topCorrectionTravel(48,64,0,8,221)==-1);
+        ok(LocalKeyboardAdmission.topCorrectionTravel(48,64,24,0,221)==-1);
+        ok(LocalKeyboardAdmission.topCorrectionTravel(64,48,24,8,221)==-1);
+        ok(LocalKeyboardAdmission.topCorrectionTravel(48,64,Integer.MAX_VALUE,8,221)==-1);
+        ok(LocalKeyboardAdmission.topProgress(188,258,231,301,208,483,4));
+        ok(!LocalKeyboardAdmission.topProgress(188,258,188,258,208,483,4));
+        ok(!LocalKeyboardAdmission.topProgress(188,258,182,252,208,483,4));
+        ok(!LocalKeyboardAdmission.topProgress(188,258,211,281,208,483,4));
+        ok(!LocalKeyboardAdmission.topProgress(188,258,410,480,208,483,4));
+        ok(!LocalKeyboardAdmission.topProgress(188,258,231,302,208,483,4));
+        ok(!LocalKeyboardAdmission.topProgress(210,280,231,301,208,483,4));
+        ok(!LocalKeyboardAdmission.topProgress(188,200,231,243,208,483,4));
         boolean[] tapFlags=new boolean[6];Arrays.fill(tapFlags,true);ok(preTap(tapFlags));
         for(int i=0;i<tapFlags.length;i++){tapFlags[i]=false;ok(!preTap(tapFlags));tapFlags[i]=true;}
         boolean[] flags=new boolean[10];Arrays.fill(flags,true);

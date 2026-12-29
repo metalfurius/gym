@@ -72,13 +72,70 @@ def verify_local_modal(report,mode,receipt_key,ime_key):
         assert ime['mode']=='already-clear'
         assert all(ime[k] is False for k in ('beforeImeWindow','beforeDialogImeInsets','keyAttempted')) and ime['keyInjected'] is None
 
+def verify_higher_region(m):
+    assert set(m)=={'expectedBoundingOverlapCount','freshBoundingOverlapCount','coherentWindowSet','higherClear','candidates'}
+    assert m['coherentWindowSet'] is True and m['higherClear'] is True
+    n=m['expectedBoundingOverlapCount']
+    assert type(n) is int and 0<=n<=8 and type(m['freshBoundingOverlapCount']) is int and m['freshBoundingOverlapCount']==n==len(m['candidates'])
+    assert type(m['candidates']) is list
+    diagnostic={'active','focused','rootProbeKnown','rootPresent','rootOwnPackage','relationsKnown',
+        'parentIsOwn','parentIsBoundIme','childIsOwn','childIsBoundIme'}
+    admitted={'freshIdentityAndBounds','regionAvailable','regionNonempty','regionBoundsAgree','regionDisjoint','admitted'}
+    for c in m['candidates']:
+        assert set(c)==diagnostic|admitted|{'windowType','layerAbove','ownWindowIdentity','boundImeIdentity'}
+        assert type(c['windowType']) is int and type(c['layerAbove']) is int and c['layerAbove']>0
+        assert all(type(c[k]) is bool for k in diagnostic)
+        assert not c['rootOwnPackage'] or c['rootPresent']
+        assert all(c[k] is True for k in admitted)
+        assert c['ownWindowIdentity'] is False and c['boundImeIdentity'] is False
+
+def verify_local_invalid_load_reveal(m,physical_count):
+    import math
+    flags={'keyScopeVerified','sameCurrentRootListField','bothImeClear','sameRawVmTimelineAndValues',
+        'accessibilityActionsUnchanged','exactFullPhysicalTarget'}
+    ints={'elapsedMs','preStableMs','postStableMs','slotsUsed','physicalRevealCount','marginPx','touchSlopPx',
+        'minimumTravelPx','maximumTravelPx','deficitPx','opposingSlackPx','travelPx','steps'}
+    assert set(m)==flags|ints|{'mode','physicalAttempted','physicalInjected','listBounds','beforeTarget','afterTarget',
+        'safeBounds','density','lane','gestureMs'}
+    assert all(m[k] is True for k in flags) and all(type(m[k]) is int for k in ints)
+    assert 200<=m['preStableMs']<=m['elapsedMs']<=5000 and 200<=m['postStableMs']<=m['elapsedMs'] and 2<=m['slotsUsed']<=7
+    assert type(physical_count) is int and m['physicalRevealCount']==physical_count
+    viewport,before,after=(m[k] for k in ('listBounds','beforeTarget','afterTarget'))
+    def rect(r):return type(r) is list and len(r)==4 and all(type(x) is int for x in r) and r[0]<r[2] and r[1]<r[3]
+    assert all(rect(r) for r in (viewport,before,after))
+    density=m['density'];assert type(density) in (int,float) and 0<density<=10
+    assert m['marginPx']==math.ceil(4*density) and m['touchSlopPx']>0
+    assert m['minimumTravelPx']==math.ceil(48*density) and m['maximumTravelPx']==math.floor(64*density)
+    assert before[0]==after[0] and before[2]==after[2] and before[3]-before[1]==after[3]-after[1]
+    assert (before[2]-before[0])/density>=48 and (before[3]-before[1])/density>=48
+    assert viewport[0]<=before[0]<before[2]<=viewport[2] and viewport[1]<=after[1]<after[3]<=viewport[3]
+    margin=m['marginPx'];slop=m['touchSlopPx'];travel=m['travelPx']
+    assert m['opposingSlackPx']==viewport[3]-margin-before[3]
+    if m['mode']=='one-top-drag':
+        assert m['physicalAttempted'] is True and m['physicalInjected'] is True and physical_count==1 and m['slotsUsed']>=4
+        assert before[1]<viewport[1]<before[3] and m['deficitPx']==viewport[1]+margin-before[1]>0
+        assert after[1]>=viewport[1]+margin and after[3]<=viewport[3]-margin and after[1]>before[1] and after[3]>before[3]
+        assert m['minimumTravelPx']<=travel<=m['maximumTravelPx'] and travel>m['deficitPx']+slop and travel<=m['opposingSlackPx']
+        lane=m['lane'];safe=m['safeBounds']
+        assert rect(safe) and viewport[0]<=safe[0]<safe[2]<=viewport[2] and viewport[1]<=safe[1]<safe[3]<=viewport[3]
+        assert type(lane) is list and len(lane)==3 and all(type(x) is int for x in lane)
+        x,upper,lower=lane;assert lower-upper==travel and safe[0]<=x-1<x+2<=safe[2] and safe[1]<=upper<lower+1<=safe[3]
+        assert m['steps']==32 and type(m['gestureMs']) is int and 0<m['gestureMs']<=5000
+        assert m['preStableMs']+m['postStableMs']+m['gestureMs']<=m['elapsedMs']
+    else:
+        assert m['mode']=='already-interior' and m['physicalAttempted'] is False and m['physicalInjected'] is None and physical_count==0
+        assert before==after and m['deficitPx']==0 and travel==0 and m['steps']==0
+        assert m['lane'] is None and m['safeBounds'] is None and m['gestureMs'] is None
+
 def verify_keyboard_input(m):
     flags={'onePhysicalFieldTap','oneActualSetText','sameNativeDialogAndToken','sameSemanticField',
         'exactFreshPreTapDialog','postFocusGeometryStable','allFinalNodePredicates','sameOwnedTimeline','exactTenReadback','sameSemanticNativeReadback','phaseAwareNonActionMarkers','positiveOwnedFieldIntersection'}
-    assert set(m)==flags|{'elapsedMs','stableMs','readbackElapsedMs','preTapElapsedMs'}
+    assert set(m)==flags|{'elapsedMs','stableMs','readbackElapsedMs','preTapElapsedMs','higherWindowRegionBeforeSetText','higherWindowRegionReadback'}
     assert all(m[k] is True for k in flags)
     assert all(type(m[k]) is int for k in ('elapsedMs','stableMs','readbackElapsedMs','preTapElapsedMs'))
     assert 200<=m['stableMs']<=m['elapsedMs']<=5000 and 0<=m['readbackElapsedMs']<=5000 and 0<=m['preTapElapsedMs']<=5000
+    verify_higher_region(m['higherWindowRegionBeforeSetText'])
+    verify_higher_region(m['higherWindowRegionReadback'])
 
 def verify_post_return_ime(m):
     flags={'boundCurrentActivityRoot','sameSemanticRepsField','freshPreActionScopeAndIme','sameOwnedTimeline','defaultTenUnchanged',
@@ -97,7 +154,9 @@ if mode=='keyboard-self-test':
     from copy import deepcopy
     flags={'onePhysicalFieldTap','oneActualSetText','sameNativeDialogAndToken','sameSemanticField',
         'exactFreshPreTapDialog','postFocusGeometryStable','allFinalNodePredicates','sameOwnedTimeline','exactTenReadback','sameSemanticNativeReadback','phaseAwareNonActionMarkers','positiveOwnedFieldIntersection'}
-    source={**dict.fromkeys(flags,True),'elapsedMs':400,'stableMs':200,'readbackElapsedMs':100,'preTapElapsedMs':400}
+    region={'expectedBoundingOverlapCount':0,'freshBoundingOverlapCount':0,'coherentWindowSet':True,'higherClear':True,'candidates':[]}
+    source={**dict.fromkeys(flags,True),'elapsedMs':400,'stableMs':200,'readbackElapsedMs':100,'preTapElapsedMs':400,
+        'higherWindowRegionBeforeSetText':region,'higherWindowRegionReadback':region}
     tests=0
     verify_keyboard_input(source);tests+=1
     for key,val in [(k,False) for k in flags]+[('elapsedMs',5001),('elapsedMs',True),('stableMs',199),
@@ -106,6 +165,48 @@ if mode=='keyboard-self-test':
         try:verify_keyboard_input(bad)
         except (AssertionError,KeyError):tests+=1
         else:raise AssertionError('Keyboard input receipt negative accepted')
+    candidate={'windowType':3,'layerAbove':1,'active':False,'focused':False,'rootProbeKnown':True,'rootPresent':True,
+        'rootOwnPackage':False,'relationsKnown':True,'ownWindowIdentity':False,'boundImeIdentity':False,
+        'parentIsOwn':False,'parentIsBoundIme':False,'childIsOwn':False,'childIsBoundIme':False,
+        'freshIdentityAndBounds':True,'regionAvailable':True,'regionNonempty':True,'regionBoundsAgree':True,'regionDisjoint':True,'admitted':True}
+    region_one={**region,'expectedBoundingOverlapCount':1,'freshBoundingOverlapCount':1,'candidates':[candidate]}
+    verify_higher_region(region_one);tests+=1
+    for k,v in [('freshIdentityAndBounds',False),('regionAvailable',False),('regionNonempty',False),('regionBoundsAgree',False),
+        ('regionDisjoint',False),('regionDisjoint',None),('admitted',False),('ownWindowIdentity',True),('boundImeIdentity',True),('layerAbove',0),('unknown',True)]:
+        bad=deepcopy(region_one);bad['candidates'][0][k]=v
+        try:verify_higher_region(bad)
+        except (AssertionError,KeyError):tests+=1
+        else:raise AssertionError('Higher Region negative accepted')
+    for k,v in [('expectedBoundingOverlapCount',2),('freshBoundingOverlapCount',0),('coherentWindowSet',False),('higherClear',False),('unknown',True)]:
+        bad=deepcopy(region_one);bad[k]=v
+        try:verify_higher_region(bad)
+        except (AssertionError,KeyError):tests+=1
+        else:raise AssertionError('Higher Region set negative accepted')
+    reveal_flags={'keyScopeVerified','sameCurrentRootListField','bothImeClear','sameRawVmTimelineAndValues',
+        'accessibilityActionsUnchanged','exactFullPhysicalTarget'}
+    drag={**dict.fromkeys(reveal_flags,True),'mode':'one-top-drag','elapsedMs':1400,'preStableMs':250,'postStableMs':250,
+        'slotsUsed':4,'physicalAttempted':True,'physicalInjected':True,'physicalRevealCount':1,
+        'listBounds':[0,208,320,483],'beforeTarget':[34,188,155,258],'afterTarget':[34,231,155,301],
+        'safeBounds':[24,232,296,459],'density':1.0,'marginPx':4,'touchSlopPx':8,'minimumTravelPx':48,'maximumTravelPx':64,
+        'deficitPx':24,'opposingSlackPx':221,'travelPx':48,'lane':[160,300,348],'steps':32,'gestureMs':500}
+    verify_local_invalid_load_reveal(drag,1);tests+=1
+    for k,v in [(k,False) for k in reveal_flags]+[('mode','other'),('elapsedMs',5001),('preStableMs',199),('postStableMs',199),
+        ('slotsUsed',8),('physicalInjected',False),('physicalRevealCount',0),('deficitPx',0),('opposingSlackPx',47),
+        ('travelPx',47),('lane',[160,350,302]),('lane',[0,300,348]),('afterTarget',[34,182,155,252]),
+        ('afterTarget',[34,410,155,480]),('steps',0),('gestureMs',0),('unknown',True)]:
+        bad=deepcopy(drag);bad[k]=v
+        try:verify_local_invalid_load_reveal(bad,1)
+        except (AssertionError,KeyError):tests+=1
+        else:raise AssertionError('Local short drag receipt negative accepted')
+    natural={**drag,'mode':'already-interior','elapsedMs':400,'preStableMs':200,'postStableMs':200,'slotsUsed':2,
+        'physicalAttempted':False,'physicalInjected':None,'physicalRevealCount':0,'beforeTarget':drag['afterTarget'],
+        'deficitPx':0,'opposingSlackPx':178,'travelPx':0,'lane':None,'safeBounds':None,'steps':0,'gestureMs':None}
+    verify_local_invalid_load_reveal(natural,0);tests+=1
+    for k,v in [('physicalAttempted',True),('physicalInjected',True),('physicalRevealCount',1),('travelPx',48),('steps',32),('gestureMs',500),('lane',[160,300,348]),('beforeTarget',drag['beforeTarget'])]:
+        bad=deepcopy(natural);bad[k]=v
+        try:verify_local_invalid_load_reveal(bad,0)
+        except (AssertionError,KeyError):tests+=1
+        else:raise AssertionError('Natural reveal receipt negative accepted')
     post_flags={'boundCurrentActivityRoot','sameSemanticRepsField','freshPreActionScopeAndIme','sameOwnedTimeline','defaultTenUnchanged',
         'exactLoadAndRepsPreserved','sameBoundRootAndToken','priorActualThirdInputs','phaseAwareClippedReadOnlyFields','bothImeAbsent'}
     for mode,shown in [('one-back-key',True),('already-clear',False)]:
@@ -244,10 +345,11 @@ elif mode in ('compact','compact-accessibility'):
     anchor=a['anchorAfterStart'];assert all(anchor[k] is True for k in ['sameOwnedGeneration','sameListGeometry','actualFullRow','minimalShiftMatches','withoutTestSwipe'])
     if mode=='compact':
         assert anchor['minimalCorrectionPx']>0 and 0<=anchor['elapsedMs']<=5000 and abs(anchor['observedCorrectionPx']-anchor['minimalCorrectionPx'])<=2
-        assert 'localNavigationVenue' not in a
+        assert 'localNavigationVenue' not in a and 'localInvalidLoadReveal' not in a
     else:
         assert json.loads((root/'local-navigation-mode.json').read_text())=={'mode':'accessibility-page','alternateLocalOnly':True}
-        assert a['localNavigationVenue']=='platform-accessibility-page' and a['localPhysicalRevealCount']==0
+        assert a['localNavigationVenue']=='platform-accessibility-page'
+        verify_local_invalid_load_reveal(a['localInvalidLoadReveal'],a['localPhysicalRevealCount'])
         verify_local_modal(a,'OVERRIDE','overrideModal','overrideModalIme')
         verify_post_return_ime(a['postReturnIme'])
         assert a['noPostStartTestNavigation'] is True and a['noTestNavigationFirstStartThroughSamples'] is True
