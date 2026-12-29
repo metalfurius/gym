@@ -225,6 +225,73 @@ modal label/action/window and fresh matching snapshots stable at least 200ms, wi
 five-second deadline including the one physical tap. Default must still be12 before confirmation;
 setting10 must preserve the active timeline and apply next only. Natural due delivery is not frozen.
 A force-stopped new process reads exact default/draft before guarded synthetic snapshot restoration.
+Exact focused artifact 18156587151 at 78dfcf2f, SHA256
+d5f5545be4898e472d243539adc9d872327954b49919695efa1357ae7b5ee5ee:
+the actual default field/confirm and three direct starts passed, then
+the original Cancel and raw/VM timer-null wait returned. The following
+combined owner/original/routines/queue/unsent predicate failed at the
+unseparated check; no per-clause cause is established. Only this
+focused local Cancel now folds that exact compound into the SAME
+already-existing five-second real wait. Before the unchanged two
+physical Options/Cancel actions bind the actual native Activity
+decor/token/window; at the original final Cancel tap bind the actual
+owned dropdown popup identity, not an assumed modal. Pinned Compose
+UI Android 1.8.0 AndroidPopup.android.kt 824–827 uses application
+subpanel and parent applicationWindowToken, 770–772 removes its actual
+view on dismiss, 955 provides public isPopupLayout. After the native
+binding callback re-prove the same actual settled Cancel label/action/
+window geometry and owner, including the final same native popup,
+before the exact original dropdown readiness deadline. Capture the
+measurement lower timestamp only after that final strict physical
+admission, immediately before the sole real Cancel press. Only the same
+owned native popup/Activity focus closure may settle read-only; require
+actual window/root existence, no competing foreign focus, known
+ownership and actual clear IME. Same owner/generation/capture/session,
+original session and routine hashes, empty queue, default10, exact
+known rows and unsent draft are hard every sample. RestTimer.kt
+204–206 CANCEL saves only its own measured row and clears the timer
+atomically; 136–140 preserves the rest of the draft, and GymViewModel
+publishRestMutation publishes raw draft/rest/default. Require the
+actual unchanged pre-cancel draft or exact third timed measurement
+only, bounded by the actual original Cancel tap/current same-boot
+third timeline. Raw and VM timer may only be that exact third or null,
+never revert after null; freeze the actual raw saved draft after the
+transition. Separate actual timer and raw persisted rest.active-null
+observations must bracket the fresh raw draft before it can freeze;
+a malformed non-null persisted value never passes as a null timer.
+An expected third-to-null change between independent reads can settle,
+but neither raw nor VM may revert after observed null. A complete
+raw null bracket must contain the canonical actual final measurement,
+never a stale pre-cancel value unless that value is itself the exact
+measured result. RestTimer.kt 287–303 can separately save an expiry
+measurement without clearing the third timer. Only the positively
+observed same exact due timer, actual persisted notified/unscheduled
+state and bound id42 due alert with exact measured draft establish one
+prior expiry draft; otherwise a changed draft with the third timer
+still present fails. Once a DISTINCT expiry draft is proved, raw
+cannot return to the pre-cancel draft; any surviving actual/persisted
+third timer must remain notified and unscheduled or become null (the
+first proof may straddle earlier flags). Later actual final
+measurement and VM final candidate/frozen measurement must be at
+least the proved expiry seconds on the same boot. Equality to the
+original creates no distinct expiry restriction. Freeze exactly when both raw null brackets and
+actual third measurement are positive, monotonically thereafter. VM
+publication must progress from original through an optional exact
+known prior expiry or one exact final candidate to the same frozen
+raw draft, never regress or change the candidate. After raw freeze the
+VM may expose only original or that prior positively proven expiry
+while publication is pending, or the exact frozen draft; once the
+latter is observed, no regression. A pre-freeze final candidate must
+equal the frozen result. The closed receipt preserves every bounded
+sample and publication/expiry proof flag. Final original owned() and both raw/VM null,
+same exact saved measurement/draft and actual same focused native
+Activity with known popup gone must hold simultaneously. Immediately
+before persistence preparation re-prove the raw state/local-null
+bracket, exact same frozen raw and VM draft/rest/default and hard
+owner/generation/original/routines/queue; encode that exact frozen
+snapshot, never another looser draft read. Closed redacted per-clause
+samples and final receipt establish this within the existing clock;
+no additional Cancel, input, force-stop, restore or delay added.
 This is NOT a normal-kill, integrated compact, live-service, upgrade or physical-device result. Original
 integrated methods, runner default, validators, automatic workflow and release gates remain mandatory.
 One focused run is evidence only for this named scenario; failure stops, with no blind retries.
@@ -772,6 +839,46 @@ label representation and a positively proven prior popup implies
 exactly one old higher overlap. This is not a claim about the
 prior failure cause. No additional tap, gesture, keyboard open, or
 other semantic action.
+Exact integrated artifact 18155429210 at 78dfcf2f, SHA256
+9f3df6d914e703b7188493d8fd1c4b69c9cc86f3093449814a0b064de8669187:
+the earlier real LOAD14/REPS10 and stable 536/528ms clear passed, and
+the one physical invalid-load reveal, physical tap, FOCUS_READY380ms
+and FINAL_READY726ms passed. ARMED's recursive actual owned
+enumeration failed refresh/identity at 851ms; the precise failed
+node/refresh/identity/ownership clause is not established by the
+artifact. Do not infer a disappeared peripheral source. Public
+AccessibilityNodeInfo.refresh returns false when a current provider
+source cannot be obtained; source/window equality alone does not
+establish a live refreshed node.
+Only a FINAL/ARMED local501 pre-action enumeration after the already
+accepted stable key may discard an entire incomplete scan for a
+positively classified peripheral miss. Keep a bounded private identity
+inventory from the preceding COMPLETE independently refreshed actual
+owned tree, including reciprocal parent identities and all critical
+sources/ancestor identity chains. On explicit refresh=false require
+same prior/current actual source and same owned window/package before
+and after, positively known same passive leaf role/actions (no edit,
+focus, action/control, or critical labels), outside prior actual
+critical ancestor chains, and a fresh actual same parent and reciprocal
+child still identifying that source. The reacquired child itself must
+independently refresh true with the exact same actual owned source/
+window and current role; a freshly refreshed current nonaction parent
+and unique reciprocal child index must also pass. A cached reread
+without that successful provider refresh is not recovery. A thrown exception, unknown,
+foreign, role/source contradiction, missing prior proof or critical
+node cannot be recovered. Record bounded classification booleans/depth
+without raw IDs or tree payload. Discard the ENTIRE incomplete tree,
+never skip a node or use its cached role for action. Directly re-refresh
+current retained root/list/load14 plus actual reps10 and both exact label
+sources through actual reciprocal ancestor source identities excluding
+the missed source; same exact key, role/values/focus, owner/raw/VM whole
+scope, native Activity and actual bound IME/higher proof must all be
+positive before restarting read-only enumeration. Shared original
+maximum three read-only re-arms/recoveries, same absolute five-second
+clock, reset >=200ms and lock the exact previously proven key. Only a
+fresh COMPLETE positively verified enumeration may earn stability.
+No additional action, cache reset, or broad catch; all original final
+source/role/geometry/higher checks and sole actual SET_TEXT remain.
 The existing separate post-SET_TEXT five-second readback requires
 that same actual source now equals 501, exact expected raw/VM edit
 only (pure expected-state computation, no direct write), same actual

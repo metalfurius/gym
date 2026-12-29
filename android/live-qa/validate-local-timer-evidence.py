@@ -393,6 +393,126 @@ def verify_invalid_pre_action_rearms(m):
         assert 200<=m['stableMs']<=m['elapsedMs']-previous
         assert previous_handle==any(c['admission']=='owned-selection-handle' for c in m['higherBeforeSetText']['candidates'])
 
+def verify_peripheral_recoveries(m):
+    count=m['peripheralRefreshRecoveryCount'];items=m['peripheralRefreshRecoveries']
+    assert type(count) is int and type(items) is list and 0<=count==len(items)<=3
+    assert count+m['preActionRearmCount']<=3
+    flags={'entireIncompleteEnumerationDiscarded','sameCriticalRetainedRootListLoad','currentCriticalChainsExcludeMissedSource',
+        'sameExactLoadLabel','sameActualRepsTenAndLabel','sameActualFocus','sameNativeActivity','sameActualBoundIme',
+        'sameActualHigherProof','exactWholeRawVmScope','finalNativeImeReproved','allowed','noSetTextAttempted','stabilityReset',
+        'exactPreviouslyProvenKeyRequired'}
+    node_flags={'ownedBefore','sameActualSource','ownedAfter','knownPriorSource','sameKnownPassiveLeafRole',
+        'outsidePriorCriticalChains','freshParentReciprocalChild','currentParentNonAction','independentChildRefreshTrue','uniqueActualChildIndex','eligibleReadOnlyDiscard'}
+    previous=-1
+    for item in items:
+        assert type(item) is dict and set(item)==flags|{'peripheralNode','elapsedMs'} and all(item[k] is True for k in flags)
+        node=item['peripheralNode']
+        assert type(node) is dict and set(node)==node_flags|{'depth','refreshReturned'}
+        assert all(node[k] is True for k in node_flags) and node['refreshReturned'] is False and type(node['depth']) is int and 1<=node['depth']<=40
+        assert type(item['elapsedMs']) is int and 200<=item['elapsedMs']<m['elapsedMs'] and item['elapsedMs']>previous
+        previous=item['elapsedMs']
+    # Both read-only recovery types share the original bounded count, clock
+    # and re-stabilization interval; neither can borrow the other's time.
+    times=sorted([x['elapsedMs'] for x in items]+[x['elapsedMs'] for x in m['preActionRearms']])
+    assert all(b-a>=200 for a,b in zip(times,times[1:]))
+    if times:assert 200<=m['stableMs']<=m['elapsedMs']-times[-1]
+
+def verify_focused_cancel(m):
+    root_flags={'oneOriginalCancelTap','sameExistingWait','sameFinalFreshCancelTarget','originalPreTapDeadlineMet','sameBoundNativePopupBeforeTap',
+        'finalRawTimerNullBracket','finalFrozenRawVmDraftExact','finalHardScopeReproved'}
+    assert type(m) is dict and set(m)==root_flags|{'elapsedMs','samples','final','observations'}
+    assert all(m[k] is True for k in root_flags)
+    assert type(m['elapsedMs']) is int and 0<=m['elapsedMs']<=5000 and type(m['samples']) is int and 1<=m['samples']<=128
+    common={'sameOwnerGeneration','originalSessionUnchanged','routinesUnchanged','queueEmpty','rawDefaultTen','sameBoot',
+        'rawRowsAndExpectedDraft','rawTimerExpectedOrNull','vmOwnerGeneration','vmRowsExact','vmExpectedDraft',
+        'vmTimerExpectedOrNull','vmDefaultTen','sameNativeActivityRoot','knownOwnedPopupOrAbsent','knownOwnedFocusTransition',
+        'actualImeClear','hardPredicates','expiryDraftConsistent','vmFinalCandidateConsistent','rawExpiryMonotonic','vmExpiryMonotonic'}
+    terminal={'rawTimerNull','rawExactThirdMeasurement','vmTimerNull','vmDraftMatchesRaw','actualOwnFocused',
+        'knownPopupAbsent','finalDraftFrozen','vmDraftMatchesFrozen'}
+    bracket={'rawTimerBeforePersistedNull','rawTimerAfterPersistedNull','rawTimerBeforeNull','rawLocalBeforeNull','rawTimerAfterNull','rawLocalAfterNull'}
+    publication={'rawDraftOriginal','rawDraftMatchesKnownExpiry','rawExpiryProvedNow','knownExactExpiryDraft',
+        'vmDraftOriginal','vmDraftMatchesKnownExpiry','vmExactFinalMeasurement','expiryPreviouslyKnown',
+        'rawTimerBeforeDueOrNull','rawLocalBeforeDueOrNull','rawTimerAfterDueOrNull','rawLocalAfterDueOrNull'}
+    quantities={'knownExpirySeconds','rawMeasurementSeconds','vmMeasurementSeconds'}
+    def check(sample):
+        assert type(sample) is dict and set(sample)==common|terminal|bracket|publication|quantities|{'vmPublicationPhase','simultaneouslyVerified','elapsedMs'}
+        assert all(sample[k] is True for k in common)
+        assert all(type(sample[k]) is bool for k in terminal|bracket|publication|{'simultaneouslyVerified'})
+        assert sample['rawTimerBeforePersistedNull']==(sample['rawTimerBeforeNull'] and sample['rawLocalBeforeNull'])
+        assert sample['rawTimerAfterPersistedNull']==(sample['rawTimerAfterNull'] and sample['rawLocalAfterNull'])
+        assert not sample['rawTimerBeforeNull'] or sample['rawLocalBeforeNull']
+        assert not sample['rawTimerAfterNull'] or sample['rawLocalAfterNull']
+        assert not sample['rawLocalBeforeNull'] or sample['rawTimerAfterPersistedNull']
+        assert sample['rawTimerNull']==(sample['rawTimerBeforePersistedNull'] and sample['rawTimerAfterPersistedNull'])
+        assert not sample['rawTimerNull'] or sample['rawExactThirdMeasurement']
+        assert sample['finalDraftFrozen']==(sample['rawTimerNull'] and sample['rawExactThirdMeasurement'])
+        assert sample['rawDraftOriginal'] or sample['rawDraftMatchesKnownExpiry'] or sample['rawExactThirdMeasurement']
+        assert sample['rawTimerAfterNull'] or sample['rawDraftOriginal'] or sample['rawDraftMatchesKnownExpiry']
+        assert not(sample['rawDraftOriginal'] and sample['rawDraftMatchesKnownExpiry'])
+        assert not(sample['vmDraftOriginal'] and sample['vmDraftMatchesKnownExpiry'])
+        assert not(sample['rawDraftMatchesKnownExpiry'] or sample['vmDraftMatchesKnownExpiry']) or sample['knownExactExpiryDraft']
+        assert not sample['rawExpiryProvedNow'] or (not sample['rawDraftOriginal'] and sample['rawDraftMatchesKnownExpiry'] and
+            not sample['rawTimerAfterNull'] and not sample['rawLocalAfterNull'] and sample['rawTimerAfterDueOrNull'] and
+            sample['rawLocalAfterDueOrNull'])
+        expiry,raw,vm=(sample[k] for k in ('knownExpirySeconds','rawMeasurementSeconds','vmMeasurementSeconds'))
+        assert all(v is None or type(v) is int and v>=0 for v in (expiry,raw,vm))
+        assert (expiry is not None)==sample['knownExactExpiryDraft']
+        assert (raw is not None)==(sample['rawExactThirdMeasurement'] or sample['rawDraftMatchesKnownExpiry'])
+        assert (vm is not None)==(sample['vmExactFinalMeasurement'] or sample['vmDraftMatchesKnownExpiry'])
+        for whole in ('rawTimerBefore','rawLocalBefore','rawTimerAfter','rawLocalAfter'):
+            assert not sample[whole+'Null'] or sample[whole+'DueOrNull']
+        if expiry is not None:
+            assert not sample['rawDraftOriginal'] and raw is not None and raw>=expiry
+            assert sample['rawTimerAfterDueOrNull'] and sample['rawLocalAfterDueOrNull']
+            if sample['expiryPreviouslyKnown']:
+                assert sample['rawTimerBeforeDueOrNull'] and sample['rawLocalBeforeDueOrNull']
+            assert sample['rawDraftMatchesKnownExpiry']==(raw==expiry)
+            assert sample['vmDraftMatchesKnownExpiry']==(vm==expiry)
+        if raw is not None and vm is not None:
+            assert sample['vmDraftMatchesRaw']==(raw==vm)
+        # Both sides' exact equality to either immutable known draft is
+        # independently sufficient (and necessary for that pair).
+        if sample['rawDraftOriginal'] or sample['vmDraftOriginal']:
+            assert sample['vmDraftMatchesRaw']==(sample['rawDraftOriginal'] and sample['vmDraftOriginal'])
+        if sample['rawDraftMatchesKnownExpiry'] or sample['vmDraftMatchesKnownExpiry']:
+            assert sample['vmDraftMatchesRaw']==(sample['rawDraftMatchesKnownExpiry'] and sample['vmDraftMatchesKnownExpiry'])
+        assert sample['vmDraftMatchesFrozen']==(sample['finalDraftFrozen'] and sample['vmDraftMatchesRaw'])
+        assert not sample['vmDraftMatchesFrozen'] or sample['vmExactFinalMeasurement']
+        phase=3 if sample['vmDraftMatchesFrozen'] else 0 if sample['vmDraftOriginal'] else 1 if sample['vmDraftMatchesKnownExpiry'] else (
+            2 if not sample['finalDraftFrozen'] and sample['vmExactFinalMeasurement'] else -1)
+        assert type(sample['vmPublicationPhase']) is int and 0<=phase<=3 and sample['vmPublicationPhase']==phase
+        if expiry is not None and phase>=2:
+            assert vm is not None and vm>=expiry
+        assert sample['simultaneouslyVerified']==all(sample[k] for k in terminal)
+        assert type(sample['elapsedMs']) is int and 0<=sample['elapsedMs']<=m['elapsedMs']
+    observed=m['observations'];final=m['final']
+    assert type(observed) is list and len(observed)==m['samples']
+    check(final);assert final['simultaneouslyVerified'] is True
+    expiry_known=None;final_candidate=None
+    for x in observed:
+        check(x)
+        assert x['expiryPreviouslyKnown']==(expiry_known is not None)
+        if x['rawExpiryProvedNow']:
+            if expiry_known is None:expiry_known=x['knownExpirySeconds']
+            else:assert expiry_known==x['knownExpirySeconds']
+        assert x['knownExpirySeconds']==expiry_known
+        if final_candidate is not None and x['finalDraftFrozen']:
+            assert x['rawMeasurementSeconds']==final_candidate
+        if x['vmPublicationPhase']>=2:
+            if final_candidate is None:final_candidate=x['vmMeasurementSeconds']
+            else:assert x['vmMeasurementSeconds']==final_candidate
+    sequence=observed
+    assert observed[-1]==final
+    assert all(a['vmPublicationPhase']<=b['vmPublicationPhase'] for a,b in zip(sequence,sequence[1:]))
+    assert all(b['elapsedMs']>=a['elapsedMs'] for a,b in zip(sequence,sequence[1:]))
+    assert all(not a['rawTimerNull'] or b['rawTimerNull'] for a,b in zip(sequence,sequence[1:]))
+    assert all(not a['rawLocalAfterNull'] or b['rawTimerNull'] for a,b in zip(sequence,sequence[1:]))
+    assert all(not a['vmTimerNull'] or b['vmTimerNull'] for a,b in zip(sequence,sequence[1:]))
+    assert all(not a['finalDraftFrozen'] or (b['finalDraftFrozen'] and a['rawDraftOriginal']==b['rawDraftOriginal'] and
+        a['rawDraftMatchesKnownExpiry']==b['rawDraftMatchesKnownExpiry'] and a['rawMeasurementSeconds']==b['rawMeasurementSeconds'])
+        for a,b in zip(sequence,sequence[1:]))
+    assert not any(x['simultaneouslyVerified'] for x in sequence[:-1])
+
 def verify_local_invalid_load_input(m,reveal):
     # Separate direct semantic proof of the one already physically
     # tapped invalid value, not a shortcut for any other field.
@@ -403,7 +523,7 @@ def verify_local_invalid_load_input(m,reveal):
     fields={'currentPathChangedFromPhysicalTap','currentRectChangedFromPhysicalTap','stableMs','elapsedMs','readbackElapsedMs','physicalTapElapsedMs',
         'physicalTapBounds','armedBounds','armedListBounds','armedRootBounds','readbackBounds','readbackListBounds','readbackRootBounds',
         'armedLabelMode','readbackLabelMode','armedPassiveLabelActions','readbackPassiveLabelActions',
-        'higherBeforeSetText','higherReadback','finalPreActionClauses','preActionRearmCount','preActionRearms'}
+        'higherBeforeSetText','higherReadback','finalPreActionClauses','preActionRearmCount','preActionRearms','peripheralRefreshRecoveryCount','peripheralRefreshRecoveries'}
     assert type(m) is dict and set(m)==flags|fields and all(m[k] is True for k in flags)
     assert type(m['currentPathChangedFromPhysicalTap']) is bool and type(m['currentRectChangedFromPhysicalTap']) is bool
     assert all(type(m[k]) is int for k in ('stableMs','elapsedMs','readbackElapsedMs'))
@@ -427,6 +547,7 @@ def verify_local_invalid_load_input(m,reveal):
     after=sum(c['admission']=='owned-selection-handle' for c in m['higherReadback']['candidates'])
     assert after<=before
     verify_invalid_pre_action_rearms(m)
+    verify_peripheral_recoveries(m)
 
 def verify_local_invalid_load_back(m,input_receipt,reveal,ime):
     flags={'sameRetainedSourceBeforeAndAfter','currentReciprocalOwnedPaths','exact501AndWholeRawVmDraftQueue',
@@ -792,7 +913,8 @@ if mode=='keyboard-self-test':
         'armedListBounds':vp,'armedRootBounds':root,'readbackBounds':new,'readbackListBounds':vp,'readbackRootBounds':root,
         'armedLabelMode':'passive','readbackLabelMode':'passive','armedPassiveLabelActions':selection_proof,
         'readbackPassiveLabelActions':selection_proof,'higherBeforeSetText':region_handle,'higherReadback':region,
-        'finalPreActionClauses':final_compound,'preActionRearmCount':0,'preActionRearms':[]}
+        'finalPreActionClauses':final_compound,'preActionRearmCount':0,'preActionRearms':[],
+        'peripheralRefreshRecoveryCount':0,'peripheralRefreshRecoveries':[]}
     verify_local_invalid_load_input(invalid,drag);tests+=1
     returned_at_deadline={**invalid,'physicalTapElapsedMs':5000}
     verify_local_invalid_load_input(returned_at_deadline,drag);tests+=1
@@ -897,6 +1019,222 @@ if mode=='keyboard-self-test':
         try:verify_local_invalid_load_input(bad,drag)
         except (AssertionError,KeyError,TypeError):tests+=1
         else:raise AssertionError('New or unverified higher window accepted at readback')
+    # Peripheral miss is not an admitted partial tree. Original source,
+    # role, parent, all exact critical sources and full scope re-proved.
+    peripheral_flags={'entireIncompleteEnumerationDiscarded','sameCriticalRetainedRootListLoad','currentCriticalChainsExcludeMissedSource',
+        'sameExactLoadLabel','sameActualRepsTenAndLabel','sameActualFocus','sameNativeActivity','sameActualBoundIme',
+        'sameActualHigherProof','exactWholeRawVmScope','finalNativeImeReproved','allowed','noSetTextAttempted','stabilityReset',
+        'exactPreviouslyProvenKeyRequired'}
+    peripheral_node_flags={'ownedBefore','sameActualSource','ownedAfter','knownPriorSource','sameKnownPassiveLeafRole',
+        'outsidePriorCriticalChains','freshParentReciprocalChild','currentParentNonAction','independentChildRefreshTrue','uniqueActualChildIndex','eligibleReadOnlyDiscard'}
+    peripheral_node={**dict.fromkeys(peripheral_node_flags,True),'depth':7,'refreshReturned':False}
+    recovery={**dict.fromkeys(peripheral_flags,True),'peripheralNode':peripheral_node,'elapsedMs':400}
+    recovered=deepcopy(invalid);recovered.update(elapsedMs=900,peripheralRefreshRecoveryCount=1,peripheralRefreshRecoveries=[recovery])
+    verify_local_invalid_load_input(recovered,drag);tests+=1
+    combined=deepcopy(handle_gone);combined.update(elapsedMs=1100,peripheralRefreshRecoveryCount=1,
+        peripheralRefreshRecoveries=[{**recovery,'elapsedMs':650}])
+    verify_local_invalid_load_input(combined,drag);tests+=1
+    for key,value in [(key,False) for key in peripheral_flags]+[('elapsedMs',199),('elapsedMs',701),('elapsedMs',True),('unknown',True)]:
+        bad=deepcopy(recovered);bad['peripheralRefreshRecoveries'][0][key]=value
+        try:verify_local_invalid_load_input(bad,drag)
+        except (AssertionError,KeyError,TypeError):tests+=1
+        else:raise AssertionError('Incomplete or unproved peripheral discard accepted')
+    for key,value in [(key,False) for key in peripheral_node_flags]+[('refreshReturned',True),('refreshReturned',None),('depth',0),('depth',41),('depth',True)]:
+        bad=deepcopy(recovered);bad['peripheralRefreshRecoveries'][0]['peripheralNode'][key]=value
+        try:verify_local_invalid_load_input(bad,drag)
+        except (AssertionError,KeyError,TypeError):tests+=1
+        else:raise AssertionError('Critical/unknown/non-false actual refresh accepted')
+    bad=deepcopy(combined);bad['peripheralRefreshRecoveries'][0]['elapsedMs']=599
+    try:verify_local_invalid_load_input(bad,drag)
+    except (AssertionError,KeyError,TypeError):tests+=1
+    else:raise AssertionError('Compressed combined rearm interval accepted')
+    bad=deepcopy(thrice);bad.update(peripheralRefreshRecoveryCount=1,peripheralRefreshRecoveries=[recovery])
+    try:verify_local_invalid_load_input(bad,drag)
+    except (AssertionError,KeyError,TypeError):tests+=1
+    else:raise AssertionError('Separate peripheral recovery budget accepted')
+    for count in (-1,0,2,4,True):
+        bad=deepcopy(recovered);bad['peripheralRefreshRecoveryCount']=count
+        try:verify_local_invalid_load_input(bad,drag)
+        except (AssertionError,KeyError,TypeError):tests+=1
+        else:raise AssertionError('Wrong peripheral recovery count accepted')
+    # The focused cancel can settle only in the same old wait, with hard
+    # data and positively same native owner/popup transition on every read.
+    cancel_hard={'sameOwnerGeneration','originalSessionUnchanged','routinesUnchanged','queueEmpty','rawDefaultTen','sameBoot',
+        'rawRowsAndExpectedDraft','rawTimerExpectedOrNull','vmOwnerGeneration','vmRowsExact','vmExpectedDraft',
+        'vmTimerExpectedOrNull','vmDefaultTen','sameNativeActivityRoot','knownOwnedPopupOrAbsent','knownOwnedFocusTransition',
+        'actualImeClear','hardPredicates','expiryDraftConsistent','vmFinalCandidateConsistent','rawExpiryMonotonic','vmExpiryMonotonic'}
+    cancel_terminal={'rawTimerNull','rawExactThirdMeasurement','vmTimerNull','vmDraftMatchesRaw','actualOwnFocused',
+        'knownPopupAbsent','finalDraftFrozen','vmDraftMatchesFrozen'}
+    cancel_bracket={'rawTimerBeforePersistedNull','rawTimerAfterPersistedNull','rawTimerBeforeNull','rawLocalBeforeNull',
+        'rawTimerAfterNull','rawLocalAfterNull'}
+    cancel_pending={**dict.fromkeys(cancel_hard,True),**dict.fromkeys(cancel_terminal|cancel_bracket,False),
+        'rawDraftOriginal':True,'rawDraftMatchesKnownExpiry':False,'rawExpiryProvedNow':False,'knownExactExpiryDraft':False,
+        'vmDraftOriginal':True,'vmDraftMatchesKnownExpiry':False,'vmExactFinalMeasurement':False,'vmPublicationPhase':0,
+        'expiryPreviouslyKnown':False,'rawTimerBeforeDueOrNull':False,'rawLocalBeforeDueOrNull':False,
+        'rawTimerAfterDueOrNull':False,'rawLocalAfterDueOrNull':False,'knownExpirySeconds':None,'rawMeasurementSeconds':None,
+        'vmMeasurementSeconds':None,'vmDraftMatchesRaw':True,'simultaneouslyVerified':False,'elapsedMs':50}
+    cancel_settled={**dict.fromkeys(cancel_hard|cancel_terminal|cancel_bracket,True),
+        'rawDraftOriginal':False,'rawDraftMatchesKnownExpiry':False,'rawExpiryProvedNow':False,'knownExactExpiryDraft':False,
+        'vmDraftOriginal':False,'vmDraftMatchesKnownExpiry':False,'vmExactFinalMeasurement':True,'vmPublicationPhase':3,
+        'expiryPreviouslyKnown':False,'rawTimerBeforeDueOrNull':True,'rawLocalBeforeDueOrNull':True,
+        'rawTimerAfterDueOrNull':True,'rawLocalAfterDueOrNull':True,'knownExpirySeconds':None,'rawMeasurementSeconds':12,
+        'vmMeasurementSeconds':12,'simultaneouslyVerified':True,'elapsedMs':250}
+    cancel_top={'oneOriginalCancelTap','sameExistingWait','sameFinalFreshCancelTarget','originalPreTapDeadlineMet','sameBoundNativePopupBeforeTap',
+        'finalRawTimerNullBracket','finalFrozenRawVmDraftExact','finalHardScopeReproved'}
+    cancel={**dict.fromkeys(cancel_top,True),'elapsedMs':251,'samples':2,
+        'final':cancel_settled,'observations':[cancel_pending,cancel_settled]}
+    # Raw atomic cancellation can fall between the two independent
+    # state/local/draft reads. A measured draft is NOT frozen until both
+    # actual persisted-state-null brackets are positive.
+    mid={**cancel_pending,'elapsedMs':100,'rawTimerAfterNull':True,'rawLocalAfterNull':True,
+        'rawTimerAfterPersistedNull':True,'rawExactThirdMeasurement':True,'rawDraftOriginal':False,'vmDraftMatchesRaw':False,
+        'rawTimerAfterDueOrNull':True,'rawLocalAfterDueOrNull':True,'rawMeasurementSeconds':12}
+    bridged=deepcopy(cancel);bridged['observations'].insert(1,mid);bridged['samples']=3
+    verify_focused_cancel(bridged);tests+=1
+    verify_focused_cancel(cancel);tests+=1
+    candidate={**mid,'vmDraftOriginal':False,'vmExactFinalMeasurement':True,'vmPublicationPhase':2,'vmDraftMatchesRaw':True,'vmMeasurementSeconds':12}
+    candidate_wait={**cancel,'samples':3,'observations':[cancel_pending,candidate,cancel_settled]}
+    verify_focused_cancel(candidate_wait);tests+=1
+    frozen_old={**cancel_settled,'elapsedMs':175,'vmDraftOriginal':True,'vmExactFinalMeasurement':False,
+        'vmPublicationPhase':0,'vmDraftMatchesRaw':False,'vmDraftMatchesFrozen':False,'simultaneouslyVerified':False,'vmMeasurementSeconds':None}
+    publication_wait={**cancel,'samples':3,'observations':[cancel_pending,frozen_old,cancel_settled]}
+    verify_focused_cancel(publication_wait);tests+=1
+    due={**cancel_pending,'elapsedMs':75,'rawDraftOriginal':False,'rawDraftMatchesKnownExpiry':True,
+        'rawExpiryProvedNow':True,'knownExactExpiryDraft':True,'vmDraftOriginal':False,
+        'vmDraftMatchesKnownExpiry':True,'vmPublicationPhase':1,'vmDraftMatchesRaw':True,'knownExpirySeconds':10,
+        'rawTimerAfterDueOrNull':True,'rawLocalAfterDueOrNull':True,'rawMeasurementSeconds':10,'vmMeasurementSeconds':10}
+    due_frozen={**frozen_old,'knownExactExpiryDraft':True,'expiryPreviouslyKnown':True,'knownExpirySeconds':10,
+        'vmDraftOriginal':False,'vmDraftMatchesKnownExpiry':True,'vmPublicationPhase':1,'vmMeasurementSeconds':10}
+    due_final={**cancel_settled,'knownExactExpiryDraft':True,'expiryPreviouslyKnown':True,'knownExpirySeconds':10}
+    due_wait={**cancel,'samples':4,'final':due_final,'observations':[cancel_pending,due,due_frozen,due_final]}
+    verify_focused_cancel(due_wait);tests+=1
+    # Both exact final and original can actually be the same canonical
+    # measured 00:00; exact equality still counts as frozen publication.
+    same_original={**cancel_settled,'rawDraftOriginal':True,'vmDraftOriginal':True,'rawMeasurementSeconds':0,'vmMeasurementSeconds':0}
+    verify_focused_cancel({**cancel,'final':same_original,'observations':[cancel_pending,same_original]});tests+=1
+    same_due={**due_final,'rawDraftMatchesKnownExpiry':True,'vmDraftMatchesKnownExpiry':True,'rawMeasurementSeconds':10,'vmMeasurementSeconds':10}
+    same_due_wait={**due_wait,'samples':3,'final':same_due,'observations':[cancel_pending,due,same_due]}
+    verify_focused_cancel(same_due_wait);tests+=1
+    # First due observation can straddle pre-expiry flags; following
+    # same-timer observations cannot regress either actual or persisted.
+    due_repeat={**due,'elapsedMs':125,'expiryPreviouslyKnown':True,
+        'rawTimerBeforeDueOrNull':True,'rawLocalBeforeDueOrNull':True}
+    verify_focused_cancel({**due_wait,'samples':5,'observations':[cancel_pending,due,due_repeat,due_frozen,due_final]});tests+=1
+    due_pending={**mid,'elapsedMs':125,'knownExactExpiryDraft':True,'expiryPreviouslyKnown':True,
+        'knownExpirySeconds':10,'rawTimerBeforeDueOrNull':True,'rawLocalBeforeDueOrNull':True,
+        'vmDraftOriginal':False,'vmDraftMatchesKnownExpiry':False,'vmExactFinalMeasurement':True,
+        'vmPublicationPhase':2,'vmMeasurementSeconds':12,'vmDraftMatchesRaw':True}
+    verify_focused_cancel({**due_wait,'samples':4,'observations':[cancel_pending,due,due_pending,due_final]});tests+=1
+    # Exact old VM publication is legal while raw moves into the due
+    # state; it cannot subsequently regress after expiry is published.
+    due_vm_old={**due,'vmDraftOriginal':True,'vmDraftMatchesKnownExpiry':False,'vmPublicationPhase':0,
+        'vmMeasurementSeconds':None,'vmDraftMatchesRaw':False}
+    verify_focused_cancel({**due_wait,'observations':[cancel_pending,due_vm_old,due_frozen,due_final]});tests+=1
+    for altered in [
+        {**due_repeat,'rawTimerBeforeDueOrNull':False},
+        {**due_repeat,'rawLocalBeforeDueOrNull':False},
+        {**due_repeat,'rawTimerAfterDueOrNull':False},
+        {**due_repeat,'rawLocalAfterDueOrNull':False},
+        {**due_repeat,'rawDraftOriginal':True,'rawDraftMatchesKnownExpiry':False,'rawExpiryProvedNow':False,
+            'rawMeasurementSeconds':None,'vmDraftMatchesRaw':False},
+        {**due_repeat,'knownExpirySeconds':9,'rawMeasurementSeconds':9,'vmMeasurementSeconds':9},
+        {**due_pending,'rawMeasurementSeconds':9,'vmMeasurementSeconds':9},
+        {**due_pending,'vmMeasurementSeconds':9,'vmDraftMatchesRaw':False},
+        {**due_pending,'vmMeasurementSeconds':13,'vmDraftMatchesRaw':False},
+        {**due_pending,'expiryPreviouslyKnown':False},
+        {**due_pending,'rawMeasurementSeconds':True}]:
+        bad={**due_wait,'samples':4,'observations':[cancel_pending,due,altered,due_final]}
+        try:verify_focused_cancel(bad)
+        except (AssertionError,KeyError,TypeError):tests+=1
+        else:raise AssertionError('Post-expiry state or measurement regression admitted')
+    lowered={**due_final,'rawMeasurementSeconds':9,'vmMeasurementSeconds':9}
+    bad={**due_wait,'final':lowered,'observations':[cancel_pending,due,due_frozen,lowered]}
+    try:verify_focused_cancel(bad)
+    except (AssertionError,KeyError,TypeError):tests+=1
+    else:raise AssertionError('Final measured rest below proven expiry admitted')
+    frozen_unfocused={**cancel_settled,'elapsedMs':200,'actualOwnFocused':False,'simultaneouslyVerified':False}
+    verify_focused_cancel({**cancel,'samples':3,'observations':[cancel_pending,frozen_unfocused,cancel_settled]});tests+=1
+    for record,ix,changes in [
+        (publication_wait,1,{'rawExactThirdMeasurement':False,'finalDraftFrozen':False}),
+        (candidate_wait,1,{'vmFinalCandidateConsistent':False}),
+        (candidate_wait,2,{'vmFinalCandidateConsistent':False}),
+        (publication_wait,1,{'vmDraftOriginal':False,'vmExactFinalMeasurement':True,'vmPublicationPhase':2}),
+        (due_wait,1,{'rawExpiryProvedNow':False}),
+        (due_wait,1,{'rawDraftMatchesKnownExpiry':False}),
+        (due_wait,1,{'knownExactExpiryDraft':False}),
+        (due_wait,1,{'expiryDraftConsistent':False}),
+        (due_wait,2,{'vmDraftMatchesKnownExpiry':False,'vmExactFinalMeasurement':True,'vmPublicationPhase':2}),
+        (due_wait,2,{'knownExactExpiryDraft':False}),
+        (due_wait,2,{'rawExpiryProvedNow':True}),
+        (cancel,0,{'rawDraftOriginal':False,'rawExactThirdMeasurement':True,'vmDraftMatchesRaw':False}),
+        (publication_wait,1,{'vmDraftMatchesFrozen':True}),
+        (publication_wait,1,{'vmPublicationPhase':True}),
+        (cancel,0,{'vmDraftMatchesRaw':False})]:
+        bad=deepcopy(record);bad['observations'][ix].update(changes)
+        try:verify_focused_cancel(bad)
+        except (AssertionError,KeyError,TypeError):tests+=1
+        else:raise AssertionError('Contradictory focused Cancel expiry/publication accepted')
+    for sequence in [
+        [cancel_pending,candidate,{**frozen_old,'elapsedMs':200},cancel_settled],
+        [cancel_pending,due,{**cancel_pending,'elapsedMs':100,'knownExactExpiryDraft':True},due_final],
+        [cancel_pending,frozen_unfocused,{**frozen_old,'elapsedMs':225},cancel_settled],
+        [cancel_pending,due,{**same_due,'elapsedMs':200,'actualOwnFocused':False,'simultaneouslyVerified':False},due_final]]:
+        bad={**cancel,'samples':len(sequence),'final':sequence[-1],'observations':sequence}
+        try:verify_focused_cancel(bad)
+        except (AssertionError,KeyError,TypeError):tests+=1
+        else:raise AssertionError('Focused Cancel VM publication or frozen draft regressed')
+    bad={**cancel,'samples':129,'observations':[cancel_pending]*128+[cancel_settled]}
+    try:verify_focused_cancel(bad)
+    except (AssertionError,KeyError,TypeError):tests+=1
+    else:raise AssertionError('Unbounded focused Cancel receipt accepted')
+    for key in cancel_hard:
+        bad=deepcopy(cancel);bad['observations'][0][key]=False
+        try:verify_focused_cancel(bad)
+        except (AssertionError,KeyError,TypeError):tests+=1
+        else:raise AssertionError('Changed focused cancel hard predicate polled')
+    for key in cancel_terminal:
+        bad=deepcopy(cancel);bad['final'][key]=False
+        try:verify_focused_cancel(bad)
+        except (AssertionError,KeyError,TypeError):tests+=1
+        else:raise AssertionError('Focused cancel not simultaneously verified')
+    for key,value in [(key,False) for key in cancel_top]+[('elapsedMs',5001),('elapsedMs',249),('samples',1),('unknown',True)]:
+        bad=deepcopy(cancel);bad[key]=value
+        try:verify_focused_cancel(bad)
+        except (AssertionError,KeyError,TypeError):tests+=1
+        else:raise AssertionError('Invalid focused cancel receipt accepted')
+    for key,value in [('rawTimerBeforeNull',True),('rawTimerAfterNull',True),('rawTimerBeforePersistedNull',True),
+        ('rawTimerAfterPersistedNull',True),('rawLocalBeforeNull',True),('rawTimerNull',True),('finalDraftFrozen',True)]:
+        bad=deepcopy(cancel);bad['observations'][0][key]=value
+        try:verify_focused_cancel(bad)
+        except (AssertionError,KeyError,TypeError):tests+=1
+        else:raise AssertionError('Malformed or contradictory raw timer bracket/freeze accepted')
+    bad=deepcopy(bridged);bad['observations'][1]['finalDraftFrozen']=True
+    try:verify_focused_cancel(bad)
+    except (AssertionError,KeyError,TypeError):tests+=1
+    else:raise AssertionError('Measured draft frozen from unbracketed sample')
+    stale=deepcopy(cancel_settled);stale.update(elapsedMs=25,simultaneouslyVerified=False,actualOwnFocused=False)
+    bad=deepcopy(cancel);bad['samples']=3;bad['observations'].insert(0,stale)
+    try:verify_focused_cancel(bad)
+    except (AssertionError,KeyError,TypeError):tests+=1
+    else:raise AssertionError('Frozen null-bracketed draft regressed')
+    bad=deepcopy(bridged);bad['observations'][1].update(rawTimerAfterNull=False,rawLocalAfterNull=False,rawTimerAfterPersistedNull=False)
+    # Build a clear-after-local transition followed by an earlier raw
+    # expected timer, which must be rejected rather than polled.
+    earlier={**cancel_pending,'elapsedMs':125}
+    bad=deepcopy(bridged);bad['observations'].insert(2,earlier);bad['samples']=4
+    try:verify_focused_cancel(bad)
+    except (AssertionError,KeyError,TypeError):tests+=1
+    else:raise AssertionError('Actual local timer reappeared after clear observation')
+    bad=deepcopy(cancel);bad['samples']=3;intermediate=deepcopy(cancel_pending);intermediate.update(rawTimerNull=True,elapsedMs=25)
+    bad['observations'].insert(0,intermediate)
+    try:verify_focused_cancel(bad)
+    except (AssertionError,KeyError,TypeError):tests+=1
+    else:raise AssertionError('Raw timer reappeared after null')
+    bad=deepcopy(cancel);bad['samples']=3;intermediate=deepcopy(cancel_pending);intermediate.update(vmTimerNull=True,elapsedMs=25)
+    bad['observations'].insert(0,intermediate)
+    try:verify_focused_cancel(bad)
+    except (AssertionError,KeyError,TypeError):tests+=1
+    else:raise AssertionError('VM timer reappeared after null')
     # Ordinary scoped typed fields must observe stable actual clear,
     # not a synchronous old false/false while the keyboard request is queued.
     typed_flags={'sameActedEditableAndRoot','sameNativeActivityRootTokenWindow','preActionWholeRawVmOriginAndSource','exactWholeRawVmEditOnly',
@@ -1044,6 +1382,7 @@ elif mode=='default-focused':
     assert len(pins)==3 and [x['set'] for x in pins]==[1,2,3] and [x['duration'] for x in pins]==[12,12,10]
     assert all(x['sameGeneration'] is True and 0<=x['afterRawVmToPinMs']<=1000 for x in pins)
     verify_keyboard_input(a['focusedDefaultInput'])
+    verify_focused_cancel(a['focusedCancelSettling'])
     verify_local_modal(a,'DEFAULT_SAVE','focusedModal','defaultModalIme')
     modal=a['focusedModal']
     assert 200<=modal['stableMs'] and 0<=modal['elapsedMs']<=5000

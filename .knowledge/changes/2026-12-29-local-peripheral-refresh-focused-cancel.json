@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "id": "2026-12-29-local-peripheral-refresh-focused-cancel",
+  "date": "2026-12-29",
+  "impact": "update",
+  "summary": "Discard only an explicitly positively classified passive peripheral refresh miss in the full local501 pre-action scan; observe the same real focused Cancel until exact hard data/native/measurement and raw/VM absence simultaneously settle within the existing deadline.",
+  "documents": [
+    "TESTING-PLAN.md"
+  ],
+  "evidence": [
+    "android/app/src/androidTest/java/es/codeoverdose/gym/NativeRealTimerJourneyTest.kt",
+    "android/app/src/androidTest/java/es/codeoverdose/gym/LocalKeyboardAdmission.java",
+    "android/live-qa/LocalKeyboardAdmissionSelfTest.java",
+    "android/live-qa/validate-local-timer-evidence.py"
+  ]
+}

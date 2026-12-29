@@ -396,6 +396,57 @@ final class LocalKeyboardAdmissionSelfTest {
         ok(finalBackArm(finalBack));
         for(int i=0;i<finalBack.length;i++){finalBack[i]=false;ok(!finalBackArm(finalBack));finalBack[i]=true;}
         // The narrow read-only re-arm is never an input retry.
+        boolean[] passiveMiss=new boolean[12];Arrays.fill(passiveMiss,true);ok(peripheralMiss(passiveMiss));
+        for(int i=0;i<passiveMiss.length;i++){passiveMiss[i]=false;ok(!peripheralMiss(passiveMiss));passiveMiss[i]=true;}
+        boolean[] cancelHard=new boolean[15];Arrays.fill(cancelHard,true);ok(focusedCancel(cancelHard));
+        for(int i=0;i<cancelHard.length;i++){cancelHard[i]=false;ok(!focusedCancel(cancelHard));cancelHard[i]=true;}
+        // Complete raw null is atomic save+clear. Original 00:00 only
+        // passes when it is itself the canonical measured result.
+        ok(!LocalKeyboardAdmission.focusedCancelRaw(true,true,false,true,false,false,true,true));
+        ok(LocalKeyboardAdmission.focusedCancelRaw(true,true,true,true,false,false,true,true));
+        ok(LocalKeyboardAdmission.focusedCancelRaw(true,true,false,false,true,false,true,true));
+        ok(!LocalKeyboardAdmission.focusedCancelRaw(true,false,true,false,true,false,true,true));
+        ok(LocalKeyboardAdmission.focusedCancelRaw(true,false,false,false,true,true,true,true));
+        ok(!LocalKeyboardAdmission.focusedCancelRaw(true,false,false,true,false,true,true,true));
+        ok(LocalKeyboardAdmission.focusedCancelRaw(true,false,true,false,false,false,true,true));
+        ok(!LocalKeyboardAdmission.focusedCancelRaw(true,false,true,true,false,false,false,true));
+        ok(!LocalKeyboardAdmission.focusedCancelRaw(true,false,true,true,false,false,true,false));
+        ok(!LocalKeyboardAdmission.focusedCancelRaw(false,false,true,true,false,false,true,true));
+        ok(LocalKeyboardAdmission.focusedCancelPublication(0,true,true,false,false,true,false,true)==0);
+        ok(LocalKeyboardAdmission.focusedCancelPublication(0,true,false,true,false,true,false,true)==1);
+        ok(LocalKeyboardAdmission.focusedCancelPublication(1,true,false,true,false,true,false,true)==1);
+        ok(LocalKeyboardAdmission.focusedCancelPublication(1,true,false,false,true,false,false,true)==2);
+        ok(LocalKeyboardAdmission.focusedCancelPublication(2,true,false,false,true,false,false,true)==2);
+        ok(LocalKeyboardAdmission.focusedCancelPublication(2,true,false,false,true,true,true,true)==3);
+        ok(LocalKeyboardAdmission.focusedCancelPublication(0,true,true,false,true,true,true,true)==3);
+        ok(LocalKeyboardAdmission.focusedCancelPublication(1,true,false,true,true,true,true,true)==3);
+        ok(LocalKeyboardAdmission.focusedCancelPublication(3,true,false,false,true,true,true,true)==3);
+        ok(LocalKeyboardAdmission.focusedCancelPublication(1,true,true,false,false,true,false,true)==-1);
+        ok(LocalKeyboardAdmission.focusedCancelPublication(2,true,false,true,false,true,false,true)==-1);
+        ok(LocalKeyboardAdmission.focusedCancelPublication(3,true,true,false,false,true,false,true)==-1);
+        ok(LocalKeyboardAdmission.focusedCancelPublication(0,true,false,false,true,true,false,true)==-1);
+        ok(LocalKeyboardAdmission.focusedCancelPublication(2,true,false,false,true,true,true,false)==-1);
+        ok(LocalKeyboardAdmission.focusedCancelPublication(0,true,false,false,true,false,true,true)==-1);
+        ok(LocalKeyboardAdmission.focusedCancelPublication(0,true,false,false,false,true,true,true)==-1);
+        ok(LocalKeyboardAdmission.focusedCancelPublication(0,false,true,false,true,true,true,true)==-1);
+        ok(LocalKeyboardAdmission.focusedCancelPublication(-1,true,false,false,true,true,true,true)==-1);
+        ok(LocalKeyboardAdmission.focusedCancelPublication(4,true,false,false,true,true,true,true)==-1);
+        ok(LocalKeyboardAdmission.focusedCancelExpiryRaw(null,false,true,null,false,false));
+        ok(!LocalKeyboardAdmission.focusedCancelExpiryRaw(null,true,false,10L,true,true));
+        ok(LocalKeyboardAdmission.focusedCancelExpiryRaw(10L,false,false,10L,false,true));
+        ok(LocalKeyboardAdmission.focusedCancelExpiryRaw(10L,true,false,12L,true,true));
+        ok(LocalKeyboardAdmission.focusedCancelExpiryRaw(10L,true,false,10L,true,true));
+        ok(!LocalKeyboardAdmission.focusedCancelExpiryRaw(10L,true,true,12L,true,true));
+        ok(!LocalKeyboardAdmission.focusedCancelExpiryRaw(10L,true,false,9L,true,true));
+        ok(!LocalKeyboardAdmission.focusedCancelExpiryRaw(10L,true,false,null,true,true));
+        ok(!LocalKeyboardAdmission.focusedCancelExpiryRaw(10L,true,false,12L,false,true));
+        ok(!LocalKeyboardAdmission.focusedCancelExpiryRaw(10L,false,false,12L,true,false));
+        ok(!LocalKeyboardAdmission.focusedCancelExpiryRaw(10L,true,false,12L,true,false));
+        ok(LocalKeyboardAdmission.focusedCancelExpiryVm(10L,false,null));
+        ok(LocalKeyboardAdmission.focusedCancelExpiryVm(10L,true,10L));
+        ok(LocalKeyboardAdmission.focusedCancelExpiryVm(10L,true,12L));
+        ok(!LocalKeyboardAdmission.focusedCancelExpiryVm(10L,true,9L));
+        ok(!LocalKeyboardAdmission.focusedCancelExpiryVm(10L,true,null));
         boolean[] rearm=new boolean[14];Arrays.fill(rearm,true);
         ok(invalidRearm(0,rearm));ok(invalidRearm(2,rearm));ok(!invalidRearm(-1,rearm));ok(!invalidRearm(3,rearm));
         for(int i=0;i<12;i++){rearm[i]=false;ok(!invalidRearm(0,rearm));rearm[i]=true;}
@@ -453,6 +504,12 @@ final class LocalKeyboardAdmissionSelfTest {
     }
     static boolean backReady(boolean[] f){
         return LocalKeyboardAdmission.invalidLoadBackReady(f[0],f[1],f[2],f[3],f[4],f[5],f[6],f[7],f[8],f[9],f[10],f[11],f[12],f[13],f[14]);
+    }
+    static boolean peripheralMiss(boolean[] f){
+        return LocalKeyboardAdmission.peripheralRefreshDiscard(f[0],f[1],f[2],f[3],f[4],f[5],f[6],f[7],f[8],f[9],f[10],f[11]);
+    }
+    static boolean focusedCancel(boolean[] f){
+        return LocalKeyboardAdmission.focusedCancelHard(f[0],f[1],f[2],f[3],f[4],f[5],f[6],f[7],f[8],f[9],f[10],f[11],f[12],f[13],f[14]);
     }
     static boolean invalidRearm(int count,boolean[] f){
         return LocalKeyboardAdmission.invalidLoadRearm(count,f[0],f[1],f[2],f[3],f[4],f[5],f[6],f[7],f[8],f[9],f[10],f[11],f[12],f[13]);

@@ -341,6 +341,48 @@ final class LocalKeyboardAdmission {
     // Narrow pre-action local501 read-only re-arm: the actual original
     // action has NOT occurred, and every current proof is positive.
     // Mere changed metadata, stale node, or unknown overlay is not a reason.
+    static boolean focusedCancelHard(boolean owner,boolean original,boolean routines,boolean emptyQueue,boolean rawDefault,
+        boolean sameBoot,boolean rawDraft,boolean rawTimer,boolean vmOwner,boolean vmRows,boolean vmDraft,boolean vmTimer,
+        boolean vmDefault,boolean knownNativeTransition,boolean imeClear) {
+        return owner && original && routines && emptyQueue && rawDefault && sameBoot && rawDraft && rawTimer &&
+            vmOwner && vmRows && vmDraft && vmTimer && vmDefault && knownNativeTransition && imeClear;
+    }
+    // A complete null bracket follows the atomic cancellation save; an
+    // actual still-present third timer can change its draft only through
+    // an independently proven due measurement. Never poll a contradiction.
+    static boolean focusedCancelRaw(boolean rows,boolean original,boolean measured,boolean nullBracket,
+        boolean timerAfterPresent,boolean knownExpiry,boolean expiryConsistent,boolean sameFrozen) {
+        return rows && expiryConsistent && sameFrozen && (!nullBracket || measured) &&
+            (original || measured || knownExpiry) && (!timerAfterPresent || original || knownExpiry);
+    }
+    // A DISTINCT proven due draft cannot regress to the original,
+    // decrease the measured time, or restore the pre-due timer flags.
+    static boolean focusedCancelExpiryRaw(Long expiry,boolean previouslyKnown,boolean original,Long measurement,
+        boolean beforeDueOrNull,boolean afterDueOrNull) {
+        if(expiry==null)return !previouslyKnown;
+        return expiry>=0 && !original && measurement!=null && measurement>=expiry &&
+            afterDueOrNull && (!previouslyKnown || beforeDueOrNull);
+    }
+    static boolean focusedCancelExpiryVm(Long expiry,boolean finalCandidateOrFrozen,Long measurement) {
+        return expiry==null || !finalCandidateOrFrozen || measurement!=null && measurement>=expiry;
+    }
+    // Ordered publication states: original(0), exact prior expiry(1),
+    // single final candidate(2), exact frozen cancellation draft(3).
+    // A value equal to frozen is final even if it also equals original.
+    static int focusedCancelPublication(int prior,boolean rows,boolean original,boolean knownExpiry,boolean measured,
+        boolean frozenKnown,boolean frozenMatch,boolean finalCandidateConsistent) {
+        if(prior<0 || prior>3 || !rows || !finalCandidateConsistent || frozenMatch && (!frozenKnown || !measured))return -1;
+        int next=frozenMatch?3:original?0:knownExpiry?1:!frozenKnown && measured?2:-1;
+        return next>=prior?next:-1;
+    }
+    static boolean peripheralRefreshDiscard(boolean scopedPreAction,boolean explicitlyRefreshFalse,boolean priorOwnedWindow,
+        boolean sameActualSource,boolean currentOwnedWindow,boolean knownPriorSource,boolean samePassiveLeafRole,
+        boolean outsideActualCriticalChains,boolean freshParentReciprocalChild,boolean currentParentNonAction,
+        boolean independentChildRefreshTrue,boolean uniqueActualChildIndex) {
+        return scopedPreAction && explicitlyRefreshFalse && priorOwnedWindow && sameActualSource && currentOwnedWindow &&
+            knownPriorSource && samePassiveLeafRole && outsideActualCriticalChains && freshParentReciprocalChild &&
+            currentParentNonAction && independentChildRefreshTrue && uniqueActualChildIndex;
+    }
     static boolean invalidLoadRearm(int priorRearms,boolean notActed,boolean withinOriginalDeadline,
         boolean exactCurrent,boolean sameSourcesRoles,boolean sameActualFocus,boolean sameNativeIme,
         boolean exactWholeScope,boolean observedDirectCurrentKey,boolean exactObservedWindowSet,
