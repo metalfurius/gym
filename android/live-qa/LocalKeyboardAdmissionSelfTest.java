@@ -211,6 +211,42 @@ final class LocalKeyboardAdmissionSelfTest {
         ok(!postRect(138,208,138,208,138,208));
         ok(!postRect(188,258,187,257,227,297));
         ok(!LocalKeyboardAdmission.postDragRect(34,188,155,258,34,188,155,258,35,227,156,297,208,483));
+        // Exact platform equality, not object identity or equal hashes.
+        final class Source {
+            final int id; Source(int i){id=i;}
+            @Override public int hashCode(){return 7;}
+            @Override public boolean equals(Object o){return o instanceof Source && ((Source)o).id==id;}
+        }
+        Object bound=new Source(1),sameSource=new Source(1),wrongSource=new Source(2);
+        ok(bound!=sameSource && LocalKeyboardAdmission.retainedDragIdentity(bound,sameSource,true,true,true,1,true));
+        ok(bound.hashCode()==wrongSource.hashCode() && !LocalKeyboardAdmission.retainedDragIdentity(bound,wrongSource,true,true,true,1,true));
+        ok(!LocalKeyboardAdmission.retainedDragIdentity(bound,null,true,true,true,1,true));
+        ok(!LocalKeyboardAdmission.retainedDragIdentity(bound,sameSource,false,true,true,1,true));
+        ok(!LocalKeyboardAdmission.retainedDragIdentity(bound,sameSource,true,false,true,1,true));
+        ok(!LocalKeyboardAdmission.retainedDragIdentity(bound,sameSource,true,true,false,1,true));
+        ok(!LocalKeyboardAdmission.retainedDragIdentity(bound,sameSource,true,true,true,0,true));
+        ok(!LocalKeyboardAdmission.retainedDragIdentity(bound,sameSource,true,true,true,2,true));
+        ok(!LocalKeyboardAdmission.retainedDragIdentity(bound,sameSource,true,true,true,1,false));
+        ok(LocalKeyboardAdmission.expectedSetText(true,true));ok(LocalKeyboardAdmission.expectedSetText(false,false));
+        ok(!LocalKeyboardAdmission.expectedSetText(true,false));ok(!LocalKeyboardAdmission.expectedSetText(false,true));
+        // Same coordinates/path/label payload do not excuse a different
+        // current source; only positive direct/passive mode change resets.
+        ok(LocalKeyboardAdmission.currentLabelTransition(bound,sameSource,true,true,true,true)==LocalKeyboardAdmission.COHERENT);
+        ok(LocalKeyboardAdmission.currentLabelTransition(bound,sameSource,false,false,true,true)==LocalKeyboardAdmission.COHERENT);
+        ok(LocalKeyboardAdmission.currentLabelTransition(bound,wrongSource,true,true,true,true)==LocalKeyboardAdmission.REJECTED);
+        ok(LocalKeyboardAdmission.currentLabelTransition(bound,wrongSource,false,false,true,true)==LocalKeyboardAdmission.REJECTED);
+        ok(LocalKeyboardAdmission.currentLabelTransition(bound,wrongSource,false,true,true,true)==LocalKeyboardAdmission.LABEL_CHANGED);
+        ok(LocalKeyboardAdmission.currentLabelTransition(bound,wrongSource,true,false,true,true)==LocalKeyboardAdmission.LABEL_CHANGED);
+        ok(LocalKeyboardAdmission.currentLabelTransition(bound,sameSource,true,false,true,true)==LocalKeyboardAdmission.REJECTED);
+        ok(LocalKeyboardAdmission.currentLabelTransition(bound,wrongSource,true,false,false,true)==LocalKeyboardAdmission.REJECTED);
+        ok(LocalKeyboardAdmission.currentLabelTransition(bound,wrongSource,true,false,true,false)==LocalKeyboardAdmission.REJECTED);
+        ok(LocalKeyboardAdmission.currentLabelTransition(bound,null,true,false,true,true)==LocalKeyboardAdmission.REJECTED);
+        ok(LocalKeyboardAdmission.postDragLabel(165,208,286,258,165,208,286,258,165,228,286,298,165,228,286,298,208,483));
+        ok(LocalKeyboardAdmission.postDragLabel(165,208,286,258,165,208,286,258,165,208,286,258,165,188,286,258,208,483));
+        ok(!LocalKeyboardAdmission.postDragLabel(165,208,286,258,165,228,286,298,165,227,286,297,165,227,286,297,208,483));
+        ok(!LocalKeyboardAdmission.postDragLabel(165,208,286,258,165,208,286,258,165,228,286,299,165,228,286,298,208,483));
+        ok(!LocalKeyboardAdmission.postDragLabel(165,208,286,258,165,208,286,258,164,228,286,298,165,228,286,298,208,483));
+        ok(!LocalKeyboardAdmission.postDragLabel(165,208,286,258,165,208,286,258,165,207,286,258,165,188,286,258,208,483));
         // A geometry-only observation resets stability rather than counting
         // the visible screenshot or actual unequal bounds as movement.
         LocalKeyboardAdmission.Stability post=new LocalKeyboardAdmission.Stability(0);

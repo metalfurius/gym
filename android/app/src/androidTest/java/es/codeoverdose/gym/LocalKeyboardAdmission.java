@@ -135,6 +135,41 @@ final class LocalKeyboardAdmission {
             bt<viewportBottom && bb>viewportTop && lt<viewportBottom && lb>viewportTop &&
             at<viewportBottom && ab>viewportTop && ab<=viewportBottom;
     }
+    // The real passive label may expand from its previously clipped
+    // intersection as the *same* retained editable parent becomes visible.
+    // It cannot nominate movement or an action; all four edges stay within
+    // the exact current parent/list and move no farther back than the last
+    // coherent label. Same-width/horizontal identity remains required.
+    static boolean postDragLabel(int bl,int bt,int br,int bb,int ll,int lt,int lr,int lb,
+        int al,int at,int ar,int ab,int pl,int pt,int pr,int pb,int vt,int vb) {
+        return bl<br && bt<bb && ll<lr && lt<lb && al<ar && at<ab && pl<pr && pt<pb && vt<vb &&
+            bl==ll && ll==al && br==lr && lr==ar && lt>=bt && lb>=bb && at>=lt && ab>=lb &&
+            (long)lb-lt>=(long)bb-bt && (long)ab-at>=(long)lb-lt &&
+            al>=pl && ar<=pr && at>=Math.max(pt,vt) && ab<=Math.min(pb,vb) &&
+            bt<vb && bb>vt && lt<vb && lb>vt;
+    }
+    // Exact real AccessibilityNodeInfo.equals is source+window on API 36;
+    // tests use equal-but-not-identical objects and colliding hashes. A
+    // reused child path or string is not an identity substitute.
+    static boolean retainedDragIdentity(Object bound,Object current,boolean refreshed,boolean ownedWindow,
+        boolean reciprocalAncestors,int currentMatches,boolean exactRole) {
+        return bound!=null && current!=null && bound.equals(current) && refreshed && ownedWindow &&
+            reciprocalAncestors && currentMatches==1 && exactRole;
+    }
+    static boolean expectedSetText(boolean editable,boolean actualSetTextAction) {
+        return editable==actualSetTextAction;
+    }
+    // Same representation must retain exactly the real current label
+    // source over the whole stability interval. Direct/passive change
+    // under the exact positive retained parent is a new candidate only.
+    static final int LABEL_CHANGED=2;
+    static int currentLabelTransition(Object prior,Object current,boolean priorPassive,boolean currentPassive,
+        boolean twoActualSourcesAgree,boolean uniqueExactRetainedParent) {
+        if(prior==null || current==null || !twoActualSourcesAgree || !uniqueExactRetainedParent)return REJECTED;
+        boolean same=prior.equals(current);
+        if(priorPassive==currentPassive)return same?COHERENT:REJECTED;
+        return same?REJECTED:LABEL_CHANGED;
+    }
     // Actual Activity callback sequence for the ONE passive-down drag.
     // Android MotionEvent actions: DOWN=0, UP=1, MOVE=2, CANCEL=3.
     static boolean dragDelivery(int x,int upper,int lower,int touchSlop,int[] actions,int[] pointers,int[] pointerIds,

@@ -518,6 +518,79 @@ classification, wrong direction, or stability credited through a
 transient. Focused default and all ordinary/physical/live gates are
 unchanged.
 
+The next exact integrated run (428ddfc8, artifact 18144120318)
+proved the sole gesture again (33 callbacks, 47 actual samples) and
+preserved the entire owner/draft/queue/default/timeline. Its separate
+readback ruled out a simple rectangle-only mismatch: the old load
+child index resolved a clipped label, the old reps index resolved load,
+and the old label index did not resolve. The actual current list was
+still exact. The old tree path is not a durable accessibility source.
+
+For this single local post-return 501 reveal only, retain separate
+actual node copies of the owned root/list/load14/reps10 and any separate
+exact reps label, after fresh pre-gesture ownership, semantic, reciprocal
+parent and real focus proof. API 36 AOSP AccessibilityNodeInfo.java
+(android-16.0.0_r1, SHA256 bdb091fabec21a4daf202fd8cfec775b2153d11f1f02ad2ca0e602e7335f2a36)
+lines 1339–1361 shows public refresh() queries the same source/window
+with bypassCache=true; 1452–1468 shows getChild uses its current child
+ID array; 5651–5668 shows equals checks exact source+window. No hidden
+IDs, hashes alone, object-instance coincidence, cache clearing or
+label-only selection. Recycle every retained/temporary object on all
+paths. Since binding is read-only but costs real time, reprove the
+original lane and exact source before the sole real gesture.
+
+After verified actual delivery/restoration, positively refresh each
+retained source and ascend actual refreshed parents; every child
+relationship has one exact reciprocal index and exact owned root/list
+ancestry. Separately re-enumerate the actual owned root, refreshing
+every node before reading its child count, verifying child-parent
+reciprocity and unique source equality (bounded by the original time,
+depth 40 and 2048 nodes). Both routes must locate all retained sources
+with exact current paths; a path can change only by positive equality
+to the retained source. A missing/duplicate/wrong source, failed
+refresh, foreign node, contradictory payload/role/action/focus or
+mismatching topology fails closed; no title/coordinate-only replacement
+or retry. A current real focus must be the retained reps source or
+concordantly absent. A retained separate label may truthfully expand
+from its clipped intersection (old 50px vs parent 70px), still inside
+the exact current parent/list; it cannot count as movement. A label
+representation change may be accepted only on that same retained
+editable source: direct exact description or a uniquely exact passive
+immediate child whose actual source agrees across two fresh reads. A
+previously separately retained label may not be replaced by another
+matching source. No missing old retained source is excused.
+
+Only coherent topology with independently positive same-source geometry
+disagreement may consume an existing 300ms read-only slot, with stability
+reset and no movement credit. Current path and geometry (not old index)
+must stay exact, signed positive, full >=48dp plus margin and stable
+>=200ms across final readback. Final ordinary strict target resolution
+must agree with the same source/path/rect before the untouched physical
+501 tap/input and downstream invalid refusal/save/sync/web/cleanup.
+Complete owner/raw/VM/queue/default/timeline, exact current native
+Activity/root/token/window/IME/foreign guards and original 5s/7 slots,
+single drag and all focused/ordinary/physical/live gates remain. The
+receipt reports only fixed per-clause booleans and synthetic bounds/
+counts, not source IDs, raw paths or arbitrary payload. The current
+label source itself is independently retained throughout the >=200ms
+window, including a newly exported positive same-parent passive child.
+An equal path/rect/label is not sufficient if the current label source
+changes in the same mode. A positively re-proved exact direct/passive
+transition resets the actual stable candidate; no final action may
+inherit the previous source interval. Stable key includes exact source,
+representation, full current Node payload/role/action/visibility/focus,
+paths and geometry internally, without exporting them. For every
+retained role, actual ACTION_SET_TEXT membership equals editability;
+passive labels cannot expose edit/click/dismiss/scroll actions. The
+newly passive label must be contained in the actual list. Before arming
+and immediately before the ordinary strict final target, re-refresh
+and agree the COMPLETE retained root/list/load/reps/old-label key and
+current exact label identity/parent/uniqueness and actual input focus;
+no-drag receipts report these additional source checks as not applicable. The validators
+cover wrong/colliding source identity, missing/duplicate/foreign/
+failed refresh, reused indices, exact same-source path rebind, separate
+label expansion/contradiction, geometry-only reset and final slot/time.
+
 Pinned references: Google Maven compose-bom/2025.04.01 POM and official
 foundation-android/1.8.0 and ui-android/1.8.0 sources JARs. The source-audited
 files are AndroidCursorHandle.android.kt, AndroidSelectionHandles.android.kt,
