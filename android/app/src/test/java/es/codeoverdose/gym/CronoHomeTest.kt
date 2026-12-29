@@ -169,9 +169,9 @@ abstract class CronoHomeJourney {
             // outstanding conflict: completeness must not be inferred from queue.
             vm.app.database.replace("owner","sessions",emptyList(),complete)
         }
-        val expected=compose.runOnUiThread{checkNotNull(vm.app.database.draft("owner")) to vm.app.database.pending("owner")}
-        assertEquals(1,expected.second.size);assertEquals("conflict",expected.second.single().status)
-        awaitFacts("history completeness=$complete",vm,expected.first,expected.second,complete,emptyList())
+        val expectedFixture=compose.runOnUiThread{checkNotNull(vm.app.database.draft("owner")) to vm.app.database.pending("owner")}
+        assertEquals(1,expectedFixture.second.size);assertEquals("conflict",expectedFixture.second.single().status)
+        awaitFacts("history completeness=$complete",vm,expectedFixture.first,expectedFixture.second,complete,emptyList())
         compose.waitForIdle();top()
         val action=compose.onNodeWithTag("home-training-action").assertIsDisplayed().assertIsEnabled()
         val before=action.fetchSemanticsNode().boundsInRoot
