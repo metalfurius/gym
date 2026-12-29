@@ -641,6 +641,98 @@ any forbidden capability. No production change, extra gesture,
 page/retry, clock extension, or relaxation of any original physical
 501/refusal/save/sync/web/cleanup/focused/ordinary/live gate.
 
+The exact d5a310a8 integrated run (artifact 18147820908,
+SHA256 b33b0364f6bb8e2ba209cb618cd6e6bff2f5c6800f97ec8d80b00e3f0720feef)
+passed the original single physical reveal: actual exact four-action
+passive description receipt, one real drag, same retained sources
+despite new child indices, 48 owned nodes, 359ms stable, full target
+[34,227,155,297] and ordinary strict same-source resolution. The next
+original input path failed at fieldValue's second fresh focused
+resolver (line 2574), after its initial ready wait and physical tap,
+before any ACTION_SET_TEXT. The failure screenshot shows load14 focused
+with caret and green selection handle, reps10, and no rendered keyboard.
+It does not establish actual IME/window metadata or which old resolver
+clause changed between the ready and fresh lookups; no cause is claimed.
+
+Only for this verified local invalid-501 phase, hand the already bound
+actual native Activity/window and retained actual root/list/load sources
+from the successful reveal to the unchanged single strict physical tap
+(or bind the same source after the existing naturally interior proof).
+A fresh actual pre-tap path/rect/source and exact scope/draft/timeline
+must match the physical target; no touch exception for a popup. At the
+last callback, reprove the full actual field (not its center alone),
+retained root/list/load, clear IME and all intersecting higher windows,
+then check the physical deadline immediately before the original click. Only a
+successful actual click that returns within that same deadline permits
+the semantic phase; record bounded actual tap-return elapsed time.
+Immediately following that actual tap, use the ORIGINAL existing
+five-second/50ms read-only readiness budget (not a second click/clock).
+Pending IME may only be observed; no action on unknown or disagreeing
+signals. Both actual IME window and Activity insets must be shown
+and bound before admission. The exact same retained editable source,
+fresh reciprocal root/list/current path, full owned current >=48dp
+target, exact role/actions/value14, unique actual input focus and
+exact direct or audited immediate passive child label are necessary.
+Positive current source/index rebind may be accepted; a stale index,
+unknown role/focus/source or competing action cannot nominate input.
+Two independently refreshed current source reads must fully agree to
+count stability; positive same-source path/rect transition resets
+the candidate. Native Activity decor/window/token is verified
+separately from the unchanged native DialogWindowProvider caller.
+The same actual higher Region/owned SelectionHandleInfo marker proof
+can only clear an addressed non-coordinate input in this new scope;
+the exact native parent Activity token, popup flags, reciprocal
+window relation and no competing semantics/inputs are required.
+No physical higher-window exception; other unknown or intersecting
+windows reject. Raw/VM exact whole draft14/10, empty pending queue,
+owner/capture/default10/45 timeline and navigation remain frozen.
+
+Wait for >=200ms stable current actual key, then reverify all retained
+root/list/load sources/current key, actual focus, exact label source/role,
+native/IME and fresh higher-window proof. After the expensive higher
+proof re-refresh and compare the entire armed key, current label and
+focus, exact scope and native/IME/window metadata. Recheck hard scope
+AFTER the final native/focus/window proof and immediately refresh the
+same actual node before exactly one real
+AccessibilityNodeInfo ACTION_SET_TEXT501 on the retained editable.
+No additional tap, gesture, keyboard open, or other semantic action.
+The existing separate post-SET_TEXT five-second readback requires
+that same actual source now equals 501, exact expected raw/VM edit
+only (pure expected-state computation, no direct write), same actual
+IME identity and same previously verified selection handle or
+naturally absent. Exact source/label/path and scopes stay proven.
+The original real IME shown gate still follows. For this one scoped
+invalid501 input, keep the same retained root/list/load source and
+current exact label/handle source from the addressed readback through
+the original existing keyboard-dismissal five-second budget. A shown
+keyboard requires both actual signals, the same IME identity, current
+unique actual input focus on 501, full current target and exact direct
+or positively bound passive label. Only the same accepted readback
+handle or naturally absent/disjoint proof may coexist with this
+non-coordinate Back decision. There is no physical target exception.
+One real Back maximum iff both IME signals shown; if both already clear,
+no key. No action on disagreement. Before the sole key or already-clear
+no-key decision and final clear gate, re-read the ENTIRE retained current
+root/list/load key, exact actual label and input focus after the expensive
+higher proof; reprove scope and final native/IME/windows in the same
+original deadline. After both clear, the same actual
+retained 501 source, raw/VM exact edit-only draft/queue/default/timeline,
+exact current reciprocal path/role/label and full >=48dp strictly
+higher/dismissible-clear geometry must be proved, with input focus
+optionally the same load source or concordantly absent, never alternate.
+Original physical path/rect stays in the evidence; a current changed
+path/rect is admitted only via positive actual same-source rebind.
+This avoids applying the old pre-tap fixed geometry to a different
+post-IME viewport, without waiving the original clear target check.
+All other keyboard-dismissal callers, invalid-save refusal, valid save,
+sync, web/cleanup, earlier inputs, focused, ordinary and physical/live
+gates remain unchanged.
+Emit a closed phase-only receipt with fixed per-clause booleans,
+source/role counts, synthetic bounds, exact higher-window proofs and
+elapsed/stability; rejected unknown/foreign/competing/source/IME
+predicates cannot count as action. No raw identity/path or arbitrary
+text exported.
+
 Pinned references: Google Maven compose-bom/2025.04.01 POM and official
 foundation-android/1.8.0 and ui-android/1.8.0 sources JARs. The source-audited
 files are AndroidCursorHandle.android.kt, AndroidSelectionHandles.android.kt,

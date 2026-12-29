@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "id": "2026-12-29-local-invalid-load-addressed-input",
+  "date": "2026-12-29",
+  "impact": "update",
+  "summary": "Carry the exact successful local invalid-load reveal source through its single timely physical tap, one stable addressed SetText501, and original Back/no-key gate with positively bound Activity/IME/selection-handle evidence and final full-key scope reproof.",
+  "documents": ["TESTING-PLAN.md"],
+  "evidence": [
+    "android/app/src/androidTest/java/es/codeoverdose/gym/NativeRealTimerJourneyTest.kt",
+    "android/app/src/androidTest/java/es/codeoverdose/gym/LocalKeyboardAdmission.java",
+    "android/live-qa/LocalKeyboardAdmissionSelfTest.java",
+    "android/live-qa/validate-local-timer-evidence.py"
+  ]
+}

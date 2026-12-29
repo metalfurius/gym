@@ -224,6 +224,39 @@ final class LocalKeyboardAdmission {
                          boolean setTextAction,boolean exactValue) {
         return editable && focused && visible && enabled && sameRect && samePath && ownPackage && sameWindow && setTextAction && exactValue;
     }
+    // Scoped after the single local invalid-load physical tap. This is
+    // only a conjunction for an addressed, non-coordinate SET_TEXT: a
+    // missing source/focus/label/IME/window/overlay/scope fact cannot arm.
+    static boolean invalidLoadInputReady(boolean retainedNative,boolean sameCurrentSource,boolean editableRole,
+        boolean exactValue,boolean exactActualFocus,boolean exactLabel,boolean noNested,boolean positiveOwned,
+        boolean siblingClear,boolean uniqueWindow,boolean imeBound,boolean higherClear,boolean sameHandleAfter,
+        boolean finalNativeAndIme,boolean exactScope) {
+        return retainedNative && sameCurrentSource && editableRole && exactValue && exactActualFocus && exactLabel &&
+            noNested && positiveOwned && siblingClear && uniqueWindow && imeBound && higherClear && sameHandleAfter &&
+            finalNativeAndIme && exactScope;
+    }
+    // The narrow 501 Back decision uses the retained current field;
+    // when shown, only the same admitted handle/region proof may coexist.
+    // When clear, no higher-window exception is possible. Exactly one
+    // branch, all current facts, no new action on ambiguous IME/geometry.
+    static boolean invalidLoadBackReady(boolean exactNative,boolean sameSources,boolean coherentCurrent,
+        boolean valueAndRole,boolean actualFocusOrClear,boolean exactLabel,boolean noNested,boolean positiveFull,
+        boolean siblingClear,boolean uniqueWindow,boolean shown,boolean clear,boolean sameHandleOrAbsent,
+        boolean strictClearHigher,boolean freshNativeImeWindows) {
+        return exactNative && sameSources && coherentCurrent && valueAndRole && actualFocusOrClear && exactLabel &&
+            noNested && positiveFull && siblingClear && uniqueWindow && freshNativeImeWindows && shown!=clear &&
+            (shown ? sameHandleOrAbsent && !strictClearHigher : strictClearHigher && !sameHandleOrAbsent);
+    }
+    // Successful sole physical click must return before semantic input begins.
+    static boolean physicalTapReturnedInTime(long started,long returned) {
+        return started>=0 && started<=Long.MAX_VALUE-5000 && returned>=started && returned<=started+5000;
+    }
+    // Final non-coordinate Back or no-key gate after the higher-window proof.
+    // Scope is hard-checked by the caller before final native/window evidence.
+    static boolean invalidLoadFinalBackArm(boolean wholeRetainedKey,boolean exactLabel,boolean actualFocus,
+        boolean finalNativeImeWindows,boolean withinOriginalDeadline) {
+        return wholeRetainedKey && exactLabel && actualFocus && finalNativeImeWindows && withinOriginalDeadline;
+    }
     static final class Stability {
         final long deadline;
         private long previous, since=-1;

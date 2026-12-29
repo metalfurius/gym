@@ -318,6 +318,69 @@ def verify_keyboard_input(m):
     after_handles=sum(c['admission']=='owned-selection-handle' for c in m['higherWindowRegionReadback']['candidates'])
     assert after_handles<=before_handles
 
+def verify_local_invalid_load_input(m,reveal):
+    # Separate direct semantic proof of the one already physically
+    # tapped invalid value, not a shortcut for any other field.
+    flags={'onePhysicalFieldTap','oneActualSetText','sameNativeActivityRootTokenWindow','sameRetainedEditableSource',
+        'freshReciprocalCurrentPath','uniqueActualFocusAndLabel','ownedFullCurrentPhysicalGeometry',
+        'sameRawVmDraftTimelineQueueBefore','exactExpectedRawVmEditOnlyAfter','imeBothShownBeforeAndReadback',
+        'sameHandleOrAbsentReadback','exact501SourceReadback','noAdditionalNavigation','wholeFinalKeyRefreshedAfterHigher','physicalFullFieldHigherClear','physicalDeadlineMet','finalScopeReprovedBeforeSetText'}
+    fields={'currentPathChangedFromPhysicalTap','currentRectChangedFromPhysicalTap','stableMs','elapsedMs','readbackElapsedMs','physicalTapElapsedMs',
+        'physicalTapBounds','armedBounds','armedListBounds','armedRootBounds','readbackBounds','readbackListBounds','readbackRootBounds',
+        'armedLabelMode','readbackLabelMode','armedPassiveLabelActions','readbackPassiveLabelActions',
+        'higherBeforeSetText','higherReadback'}
+    assert type(m) is dict and set(m)==flags|fields and all(m[k] is True for k in flags)
+    assert type(m['currentPathChangedFromPhysicalTap']) is bool and type(m['currentRectChangedFromPhysicalTap']) is bool
+    assert all(type(m[k]) is int for k in ('stableMs','elapsedMs','readbackElapsedMs'))
+    assert 200<=m['stableMs']<=m['elapsedMs']<=5000 and 0<=m['readbackElapsedMs']<=5000
+    assert type(m['physicalTapElapsedMs']) is int and 0<=m['physicalTapElapsedMs']<=5000
+    density=reveal['density']
+    def positive(r):return type(r) is list and len(r)==4 and all(type(x) is int for x in r) and r[0]<r[2] and r[1]<r[3]
+    def contain(inner,outer):return positive(inner) and positive(outer) and outer[0]<=inner[0]<inner[2]<=outer[2] and outer[1]<=inner[1]<inner[3]<=outer[3]
+    assert m['physicalTapBounds']==reveal['afterTarget'] and positive(m['physicalTapBounds'])
+    for phase in ('armed','readback'):
+        field=m[phase+'Bounds'];viewport=m[phase+'ListBounds'];root=m[phase+'RootBounds']
+        assert contain(field,viewport) and contain(viewport,root)
+        assert (field[2]-field[0])/density>=48 and (field[3]-field[1])/density>=48
+        mode=m[phase+'LabelMode'];proof=m[phase+'PassiveLabelActions']
+        assert mode in ('direct','passive')
+        if mode=='passive':verify_passive_description_actions(proof)
+        else:assert proof is None
+    assert m['currentRectChangedFromPhysicalTap']==(m['readbackBounds']!=m['physicalTapBounds'])
+    verify_higher_region(m['higherBeforeSetText']);verify_higher_region(m['higherReadback'])
+    before=sum(c['admission']=='owned-selection-handle' for c in m['higherBeforeSetText']['candidates'])
+    after=sum(c['admission']=='owned-selection-handle' for c in m['higherReadback']['candidates'])
+    assert after<=before
+
+def verify_local_invalid_load_back(m,input_receipt,reveal,ime):
+    flags={'sameRetainedSourceBeforeAndAfter','currentReciprocalOwnedPaths','exact501AndWholeRawVmDraftQueue',
+        'sameNativeActivityAnd45Timeline','inputFocusRequiredWhenShown','noAlternateInputFocusAfter','exactCurrentLabelSource',
+        'strictClearAfterNoHigherException','sameAcceptedReadbackHandleOrAbsentBefore','oneBackMaximum',
+        'afterImeClear','clearAfterHigherWindowAbsent','wholeFinalKeyRefreshedAfterHigher','finalScopeAndNativeImeWindowsReproved'}
+    fields={'beforeImeShown','beforeFocusPresent','afterFocusPresent','keyAttempted','keyInjected','elapsedMs',
+        'beforeBounds','beforeListBounds','beforeRootBounds','afterBounds','afterListBounds','afterRootBounds',
+        'beforePathChangedFromTap','afterPathChangedFromTap','higherBeforeBack'}
+    assert type(m) is dict and set(m)==flags|fields and all(m[k] is True for k in flags)
+    assert all(type(m[k]) is bool for k in ('beforeImeShown','beforeFocusPresent','afterFocusPresent','keyAttempted',
+        'beforePathChangedFromTap','afterPathChangedFromTap'))
+    assert type(m['elapsedMs']) is int and 0<=m['elapsedMs']<=5000 and m['elapsedMs']==ime['elapsedMs']
+    def positive(r):return type(r) is list and len(r)==4 and all(type(x) is int for x in r) and r[0]<r[2] and r[1]<r[3]
+    def contain(inner,outer):return positive(inner) and positive(outer) and outer[0]<=inner[0]<inner[2]<=outer[2] and outer[1]<=inner[1]<inner[3]<=outer[3]
+    for phase in ('before','after'):
+        target=m[phase+'Bounds'];viewport=m[phase+'ListBounds'];root=m[phase+'RootBounds']
+        assert contain(target,viewport) and contain(viewport,root)
+        assert (target[2]-target[0])/reveal['density']>=48 and (target[3]-target[1])/reveal['density']>=48
+    assert m['keyAttempted']==m['beforeImeShown'] and ime['keyAttempted']==m['keyAttempted'] and ime['keyInjected']==m['keyInjected']
+    assert ime['beforeImeWindow']==ime['beforeImeInsets']==m['beforeImeShown']
+    if m['beforeImeShown']:
+        assert m['beforeFocusPresent'] is True and m['keyInjected'] is True and ime['mode']=='one-back-key'
+        verify_higher_region(m['higherBeforeBack'])
+        prior=sum(c['admission']=='owned-selection-handle' for c in input_receipt['higherReadback']['candidates'])
+        current=sum(c['admission']=='owned-selection-handle' for c in m['higherBeforeBack']['candidates'])
+        assert current<=prior
+    else:
+        assert m['keyInjected'] is None and ime['mode']=='already-clear' and m['higherBeforeBack'] is None
+
 def verify_post_return_ime(m):
     flags={'boundCurrentActivityRoot','sameSemanticRepsField','freshPreActionScopeAndIme','sameOwnedTimeline','defaultTenUnchanged',
         'exactLoadAndRepsPreserved','sameBoundRootAndToken','priorActualThirdInputs','phaseAwareClippedReadOnlyFields','bothImeAbsent'}
@@ -561,6 +624,73 @@ if mode=='keyboard-self-test':
         try:verify_local_invalid_load_reveal(bad,1)
         except (AssertionError,KeyError,TypeError):tests+=1
         else:raise AssertionError('Actual callback touch sequence negative accepted')
+    # Exact local invalid input after one verified physical reveal/tap;
+    # a source-audited own cursor handle is allowed only here and may
+    # naturally disappear on value readback.
+    invalid_flags={'onePhysicalFieldTap','oneActualSetText','sameNativeActivityRootTokenWindow','sameRetainedEditableSource',
+        'freshReciprocalCurrentPath','uniqueActualFocusAndLabel','ownedFullCurrentPhysicalGeometry',
+        'sameRawVmDraftTimelineQueueBefore','exactExpectedRawVmEditOnlyAfter','imeBothShownBeforeAndReadback',
+        'sameHandleOrAbsentReadback','exact501SourceReadback','noAdditionalNavigation','wholeFinalKeyRefreshedAfterHigher','physicalFullFieldHigherClear','physicalDeadlineMet','finalScopeReprovedBeforeSetText'}
+    invalid={**dict.fromkeys(invalid_flags,True),'currentPathChangedFromPhysicalTap':False,'currentRectChangedFromPhysicalTap':False,
+        'stableMs':250,'elapsedMs':800,'readbackElapsedMs':100,'physicalTapElapsedMs':300,'physicalTapBounds':new,'armedBounds':new,
+        'armedListBounds':vp,'armedRootBounds':root,'readbackBounds':new,'readbackListBounds':vp,'readbackRootBounds':root,
+        'armedLabelMode':'passive','readbackLabelMode':'passive','armedPassiveLabelActions':selection_proof,
+        'readbackPassiveLabelActions':selection_proof,'higherBeforeSetText':region_handle,'higherReadback':region}
+    verify_local_invalid_load_input(invalid,drag);tests+=1
+    returned_at_deadline={**invalid,'physicalTapElapsedMs':5000}
+    verify_local_invalid_load_input(returned_at_deadline,drag);tests+=1
+    direct_input=deepcopy(invalid);direct_input.update(armedLabelMode='direct',readbackLabelMode='direct',armedPassiveLabelActions=None,
+        readbackPassiveLabelActions=None,higherBeforeSetText=region,higherReadback=region)
+    verify_local_invalid_load_input(direct_input,drag);tests+=1
+    reflow=deepcopy(invalid);reflow.update(currentPathChangedFromPhysicalTap=True,currentRectChangedFromPhysicalTap=True,
+        armedBounds=[34,235,155,305],readbackBounds=[34,235,155,305],higherReadback=region_handle)
+    verify_local_invalid_load_input(reflow,drag);tests+=1
+    for k,v in [(k,False) for k in invalid_flags]+[
+        ('stableMs',199),('elapsedMs',5001),('readbackElapsedMs',5001),('elapsedMs',199),('stableMs',True),
+        ('physicalTapElapsedMs',5001),('physicalTapElapsedMs',-1),('physicalTapElapsedMs',True),
+        ('physicalTapBounds',[34,188,155,258]),('armedBounds',[34,188,155,258]),('readbackBounds',[34,231,155,270]),
+        ('readbackListBounds',[0,232,320,483]),('armedRootBounds',[0,208,300,483]),
+        ('currentRectChangedFromPhysicalTap',True),('armedLabelMode','unknown'),('armedPassiveLabelActions',None),
+        ('readbackPassiveLabelActions',{**selection_proof,'unexpectedActionCount':1}),('unknown',True)]:
+        bad=deepcopy(invalid);bad[k]=v
+        try:verify_local_invalid_load_input(bad,drag)
+        except (AssertionError,KeyError,TypeError):tests+=1
+        else:raise AssertionError('Invalid local addressed input proof accepted')
+    for before,after in ((region,region_handle),(region_handle,{**region_handle,'higherClear':False})):
+        bad={**invalid,'higherBeforeSetText':before,'higherReadback':after}
+        try:verify_local_invalid_load_input(bad,drag)
+        except (AssertionError,KeyError,TypeError):tests+=1
+        else:raise AssertionError('New or unverified higher window accepted at readback')
+    # The scoped Back consumes the same retained 501 source. No extra
+    # key in already-clear mode; no handle exception in the clear phase.
+    back_flags={'sameRetainedSourceBeforeAndAfter','currentReciprocalOwnedPaths','exact501AndWholeRawVmDraftQueue',
+        'sameNativeActivityAnd45Timeline','inputFocusRequiredWhenShown','noAlternateInputFocusAfter','exactCurrentLabelSource',
+        'strictClearAfterNoHigherException','sameAcceptedReadbackHandleOrAbsentBefore','oneBackMaximum',
+        'afterImeClear','clearAfterHigherWindowAbsent','wholeFinalKeyRefreshedAfterHigher','finalScopeAndNativeImeWindowsReproved'}
+    back={**dict.fromkeys(back_flags,True),'beforeImeShown':True,'beforeFocusPresent':True,'afterFocusPresent':False,
+        'keyAttempted':True,'keyInjected':True,'elapsedMs':600,'beforeBounds':new,'beforeListBounds':vp,'beforeRootBounds':root,
+        'afterBounds':new,'afterListBounds':vp,'afterRootBounds':root,'beforePathChangedFromTap':False,
+        'afterPathChangedFromTap':False,'higherBeforeBack':region}
+    ime_back={'elapsedMs':600,'keyAttempted':True,'keyInjected':True,'beforeImeWindow':True,'beforeImeInsets':True,'mode':'one-back-key'}
+    verify_local_invalid_load_back(back,invalid,drag,ime_back);tests+=1
+    handle_back={**back,'higherBeforeBack':region_handle,'beforePathChangedFromTap':True,'afterPathChangedFromTap':True}
+    verify_local_invalid_load_back(handle_back,reflow,drag,ime_back);tests+=1
+    already_clear={**back,'beforeImeShown':False,'beforeFocusPresent':False,'keyAttempted':False,'keyInjected':None,'higherBeforeBack':None}
+    ime_clear={**ime_back,'keyAttempted':False,'keyInjected':None,'beforeImeWindow':False,'beforeImeInsets':False,'mode':'already-clear'}
+    verify_local_invalid_load_back(already_clear,invalid,drag,ime_clear);tests+=1
+    for k,v in [(k,False) for k in back_flags]+[
+        ('beforeFocusPresent',False),('keyAttempted',False),('keyInjected',None),('elapsedMs',5001),
+        ('beforeBounds',[34,188,155,258]),('afterBounds',[34,231,155,270]),('afterListBounds',[0,232,320,483]),
+        ('beforeRootBounds',[0,208,300,483]),('higherBeforeBack',None),('higherBeforeBack',region_handle),('unknown',True)]:
+        bad=deepcopy(back);bad[k]=v
+        try:verify_local_invalid_load_back(bad,invalid,drag,ime_back)
+        except (AssertionError,KeyError,TypeError):tests+=1
+        else:raise AssertionError('Incorrect retained local Back accepted')
+    for k,v in [('keyAttempted',True),('keyInjected',True),('higherBeforeBack',region),('beforeImeShown',True)]:
+        bad=deepcopy(already_clear);bad[k]=v
+        try:verify_local_invalid_load_back(bad,invalid,drag,ime_clear)
+        except (AssertionError,KeyError,TypeError):tests+=1
+        else:raise AssertionError('Extra Back or clear-IME popup allowance accepted')
     natural={**drag,'mode':'already-interior','elapsedMs':400,'preStableMs':200,'postStableMs':200,'slotsUsed':2,
         'physicalAttempted':False,'physicalInjected':None,'physicalRevealCount':0,'beforeTarget':drag['afterTarget'],
         'deficitPx':0,'opposingSlackPx':178,'travelPx':0,'lane':None,'safeBounds':None,'steps':0,'gestureMs':None,
@@ -709,11 +839,12 @@ elif mode in ('compact','compact-accessibility'):
     anchor=a['anchorAfterStart'];assert all(anchor[k] is True for k in ['sameOwnedGeneration','sameListGeometry','actualFullRow','minimalShiftMatches','withoutTestSwipe'])
     if mode=='compact':
         assert anchor['minimalCorrectionPx']>0 and 0<=anchor['elapsedMs']<=5000 and abs(anchor['observedCorrectionPx']-anchor['minimalCorrectionPx'])<=2
-        assert 'localNavigationVenue' not in a and 'localInvalidLoadReveal' not in a
+        assert 'localNavigationVenue' not in a and 'localInvalidLoadReveal' not in a and 'localInvalidLoadInput' not in a and 'localInvalidLoadBack' not in a
     else:
         assert json.loads((root/'local-navigation-mode.json').read_text())=={'mode':'accessibility-page','alternateLocalOnly':True}
         assert a['localNavigationVenue']=='platform-accessibility-page'
         verify_local_invalid_load_reveal(a['localInvalidLoadReveal'],a['localPhysicalRevealCount'])
+        verify_local_invalid_load_input(a['localInvalidLoadInput'],a['localInvalidLoadReveal'])
         verify_local_modal(a,'OVERRIDE','overrideModal','overrideModalIme')
         verify_post_return_ime(a['postReturnIme'])
         assert a['noPostStartTestNavigation'] is True and a['noTestNavigationFirstStartThroughSamples'] is True
@@ -750,6 +881,8 @@ elif mode in ('compact','compact-accessibility'):
         assert sum('terminalAddReverse' in p for p in a['localAccessibilityProofs'])<=1
         fields=a['localWorkoutFieldProofs']
         assert [f['field'] for f in fields]==['THIRD_LOAD','THIRD_REPS','THIRD_LOAD','THIRD_LOAD']
+        assert fields[2]['parentRect']==a['localInvalidLoadInput']['readbackBounds']
+        verify_local_invalid_load_back(a['localInvalidLoadBack'],a['localInvalidLoadInput'],a['localInvalidLoadReveal'],fields[2]['imeDismissal'])
         for field in fields:
             assert field['mode'] in ('same-node','immediate-passive-child')
             assert all(field[k] is True for k in ['physicalTap','sameFreshPreTap','sameFocusedPreTapParent','sameFreshFocusAndLabel','actualSetText','exactVisibleValue','exactDraftValue'])

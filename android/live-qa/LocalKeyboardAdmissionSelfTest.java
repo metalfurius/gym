@@ -280,6 +280,35 @@ final class LocalKeyboardAdmissionSelfTest {
         ok(!post.observe(1200,"same",true));
         ok(!post.observe(1399,"same",true));
         ok(post.observe(1400,"same",true));
+        boolean[] back=new boolean[15];Arrays.fill(back,true);
+        back[11]=false;back[13]=false;ok(backReady(back)); // shown + exact same handle
+        for(int i=0;i<10;i++){back[i]=false;ok(!backReady(back));back[i]=true;}
+        back[14]=false;ok(!backReady(back));back[14]=true;
+        back[12]=false;ok(!backReady(back));back[12]=true;
+        back[11]=true;ok(!backReady(back));back[11]=false;
+        back[10]=false;ok(!backReady(back));back[11]=true;back[12]=false;back[13]=true;ok(backReady(back)); // clear = no key
+        back[13]=false;ok(!backReady(back));back[13]=true;
+        back[12]=true;ok(!backReady(back));back[12]=false; // no handle waiver in clear phase
+        back[10]=true;ok(!backReady(back));
+        ok(LocalKeyboardAdmission.physicalTapReturnedInTime(10,10));
+        ok(LocalKeyboardAdmission.physicalTapReturnedInTime(10,5009));
+        ok(LocalKeyboardAdmission.physicalTapReturnedInTime(10,5010));
+        ok(!LocalKeyboardAdmission.physicalTapReturnedInTime(10,5011));
+        ok(!LocalKeyboardAdmission.physicalTapReturnedInTime(10,9));
+        ok(!LocalKeyboardAdmission.physicalTapReturnedInTime(-1,0));
+        ok(!LocalKeyboardAdmission.physicalTapReturnedInTime(Long.MAX_VALUE,Long.MAX_VALUE));
+        boolean[] finalBack=new boolean[5];Arrays.fill(finalBack,true);
+        ok(finalBackArm(finalBack));
+        for(int i=0;i<finalBack.length;i++){finalBack[i]=false;ok(!finalBackArm(finalBack));finalBack[i]=true;}
+        boolean[] invalid=new boolean[15];Arrays.fill(invalid,true);ok(invalidReady(invalid));
+        for(int i=0;i<invalid.length;i++){invalid[i]=false;ok(!invalidReady(invalid));invalid[i]=true;}
+        // An IME-pending observation cannot be armed or inherit a prior
+        // address, even with the correct focused source/other facts.
+        LocalKeyboardAdmission.Stability actual501=new LocalKeyboardAdmission.Stability(0);
+        ok(!actual501.observe(0,"source14",true));ok(!actual501.observe(199,"source14",false));
+        ok(!actual501.observe(200,"source14",true));ok(!actual501.observe(399,"source14",true));
+        ok(actual501.observe(400,"source14",true));actual501.arm(401,"source14");
+        rejected(()->actual501.arm(402,"source14"));
         boolean[] tapFlags=new boolean[6];Arrays.fill(tapFlags,true);ok(preTap(tapFlags));
         for(int i=0;i<tapFlags.length;i++){tapFlags[i]=false;ok(!preTap(tapFlags));tapFlags[i]=true;}
         boolean[] flags=new boolean[10];Arrays.fill(flags,true);
@@ -304,6 +333,15 @@ final class LocalKeyboardAdmissionSelfTest {
         rejected(()->backwards.observe(9,a,true));rejected(()->new LocalKeyboardAdmission.Stability(-1));
         rejected(()->new LocalKeyboardAdmission.Stability(Long.MAX_VALUE));
         System.out.println("Local keyboard admission self-test: "+tests+" cases passed");
+    }
+    static boolean finalBackArm(boolean[] f){
+        return LocalKeyboardAdmission.invalidLoadFinalBackArm(f[0],f[1],f[2],f[3],f[4]);
+    }
+    static boolean backReady(boolean[] f){
+        return LocalKeyboardAdmission.invalidLoadBackReady(f[0],f[1],f[2],f[3],f[4],f[5],f[6],f[7],f[8],f[9],f[10],f[11],f[12],f[13],f[14]);
+    }
+    static boolean invalidReady(boolean[] f){
+        return LocalKeyboardAdmission.invalidLoadInputReady(f[0],f[1],f[2],f[3],f[4],f[5],f[6],f[7],f[8],f[9],f[10],f[11],f[12],f[13],f[14]);
     }
     static boolean passiveActions(int count,boolean[] f){
         return passiveActions(count,f,0);
