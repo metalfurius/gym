@@ -74,7 +74,7 @@ def verify_local_modal(report,mode,receipt_key,ime_key):
 
 def verify_keyboard_input(m):
     flags={'onePhysicalFieldTap','oneActualSetText','sameNativeDialogAndToken','sameSemanticField',
-        'exactFreshPreTapDialog','postFocusGeometryStable','allFinalNodePredicates','sameOwnedTimeline','exactTenReadback','sameSemanticNativeReadback'}
+        'exactFreshPreTapDialog','postFocusGeometryStable','allFinalNodePredicates','sameOwnedTimeline','exactTenReadback','sameSemanticNativeReadback','phaseAwareNonActionMarkers','positiveOwnedFieldIntersection'}
     assert set(m)==flags|{'elapsedMs','stableMs','readbackElapsedMs','preTapElapsedMs'}
     assert all(m[k] is True for k in flags)
     assert all(type(m[k]) is int for k in ('elapsedMs','stableMs','readbackElapsedMs','preTapElapsedMs'))
@@ -82,7 +82,7 @@ def verify_keyboard_input(m):
 
 def verify_post_return_ime(m):
     flags={'boundCurrentActivityRoot','sameSemanticRepsField','freshPreActionScopeAndIme','sameOwnedTimeline','defaultTenUnchanged',
-        'exactLoadAndRepsPreserved','sameBoundRootAndToken','bothImeAbsent'}
+        'exactLoadAndRepsPreserved','sameBoundRootAndToken','priorActualThirdInputs','phaseAwareClippedReadOnlyFields','bothImeAbsent'}
     assert set(m)==flags|{'stage','mode','elapsedMs','beforeImeWindow','beforeImeInsets','keyAttempted','keyInjected'}
     assert m['stage']=='verified' and all(m[k] is True for k in flags)
     assert type(m['elapsedMs']) is int and 0<=m['elapsedMs']<=5000
@@ -96,7 +96,7 @@ mode=sys.argv.pop(1)
 if mode=='keyboard-self-test':
     from copy import deepcopy
     flags={'onePhysicalFieldTap','oneActualSetText','sameNativeDialogAndToken','sameSemanticField',
-        'exactFreshPreTapDialog','postFocusGeometryStable','allFinalNodePredicates','sameOwnedTimeline','exactTenReadback','sameSemanticNativeReadback'}
+        'exactFreshPreTapDialog','postFocusGeometryStable','allFinalNodePredicates','sameOwnedTimeline','exactTenReadback','sameSemanticNativeReadback','phaseAwareNonActionMarkers','positiveOwnedFieldIntersection'}
     source={**dict.fromkeys(flags,True),'elapsedMs':400,'stableMs':200,'readbackElapsedMs':100,'preTapElapsedMs':400}
     tests=0
     verify_keyboard_input(source);tests+=1
@@ -107,7 +107,7 @@ if mode=='keyboard-self-test':
         except (AssertionError,KeyError):tests+=1
         else:raise AssertionError('Keyboard input receipt negative accepted')
     post_flags={'boundCurrentActivityRoot','sameSemanticRepsField','freshPreActionScopeAndIme','sameOwnedTimeline','defaultTenUnchanged',
-        'exactLoadAndRepsPreserved','sameBoundRootAndToken','bothImeAbsent'}
+        'exactLoadAndRepsPreserved','sameBoundRootAndToken','priorActualThirdInputs','phaseAwareClippedReadOnlyFields','bothImeAbsent'}
     for mode,shown in [('one-back-key',True),('already-clear',False)]:
         source={**dict.fromkeys(post_flags,True),'stage':'verified','mode':mode,'elapsedMs':400,
             'beforeImeWindow':shown,'beforeImeInsets':shown,'keyAttempted':shown,'keyInjected':True if shown else None}
