@@ -992,6 +992,40 @@ elapsed/stability; rejected unknown/foreign/competing/source/IME
 predicates cannot count as action. No raw identity/path or arbitrary
 text exported.
 
+The exact integrated local artifact 18163591783 at 20a3a9fd (SHA256
+9f079c8c98f35029f1bdd4cd3d23850050a0cb39ee480c559c0791251df9c087)
+proved native default confirmation, all three timer starts, the real
+post-return reveal and one actual 501 SET_TEXT, exact readback, one Back
+and actual invalid-save refusal. The following ordinary correction's
+single physical field tap returned, but the prior focused-field readiness
+failed before any correction text action; the failure screenshot showed
+the numeric IME and a cursor handle. Only the local integrated correction
+after the actual error appears, refusal gate and error-dismissal wait has a
+separate scoped retained-source path: capture the current whole unsent
+raw/VM draft with 501/10, same owned third 45-second timer, default10 and
+empty queue. Keep its original ordinary reveal and sole physical tap;
+bind a NEW independently refreshed current real Activity root/list/load
+source, strict full geometry >=48dp, both actual IME clear and no higher
+window or dismissible interference. Never assume the pre-refusal source
+survived. Use the existing scoped semantic load input and existing
+five-second pre-action clock with exact current 501 and the one actual
+SET_TEXT14, exact same-source readback14 and pure whole draft edit in
+the existing separate readback clock. Same source, actual unique focus,
+native root/token/window, actual IME, exact label and positive higher
+ownership proofs remain mandatory; the audited own cursor-handle
+exception is non-coordinate only. Existing bounded read-only re-arm
+and peripheral rules are unchanged. For correction only, the existing
+five-second Back clock also requires the established ordinary 500ms
+stable actual clear interval: a no-key completion requires actual no
+input focus as well as both IME signals clear, one Back is admitted only
+when the exact owned field and actual bound keyboard remain shown;
+never send a second key. After keyboard disappearance no higher-window
+exception is allowed. Require distinct actual refusal, physical tap,
+input14 and Back receipts, original field receipt and unchanged
+subsequent valid save, synchronization, web and cleanup. The original
+501 path and earlier ordinary inputs are unchanged; no physical/live
+or product gate is replaced.
+
 Pinned references: Google Maven compose-bom/2025.04.01 POM and official
 foundation-android/1.8.0 and ui-android/1.8.0 sources JARs. The source-audited
 files are AndroidCursorHandle.android.kt, AndroidSelectionHandles.android.kt,

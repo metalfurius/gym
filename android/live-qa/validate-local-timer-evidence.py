@@ -526,13 +526,14 @@ def verify_focused_cancel(m):
         for a,b in zip(sequence,sequence[1:]))
     assert not any(x['simultaneouslyVerified'] for x in sequence[:-1])
 
-def verify_local_invalid_load_input(m,reveal):
+def verify_local_invalid_load_input(m,reveal,correction=False):
     # Separate direct semantic proof of the one already physically
     # tapped invalid value, not a shortcut for any other field.
     flags={'onePhysicalFieldTap','oneActualSetText','sameNativeActivityRootTokenWindow','sameRetainedEditableSource',
         'freshReciprocalCurrentPath','uniqueActualFocusAndLabel','ownedFullCurrentPhysicalGeometry',
         'sameRawVmDraftTimelineQueueBefore','exactExpectedRawVmEditOnlyAfter','imeBothShownBeforeAndReadback',
-        'sameHandleOrAbsentReadback','exact501SourceReadback','noAdditionalNavigation','wholeFinalKeyRefreshedAfterHigher','physicalFullFieldHigherClear','physicalDeadlineMet','finalScopeReprovedBeforeSetText'}
+        'sameHandleOrAbsentReadback','noAdditionalNavigation','wholeFinalKeyRefreshedAfterHigher','physicalFullFieldHigherClear','physicalDeadlineMet','finalScopeReprovedBeforeSetText'}
+    flags.add('exact14SourceReadback' if correction else 'exact501SourceReadback')
     fields={'currentPathChangedFromPhysicalTap','currentRectChangedFromPhysicalTap','stableMs','elapsedMs','readbackElapsedMs','physicalTapElapsedMs',
         'physicalTapBounds','armedBounds','armedListBounds','armedRootBounds','readbackBounds','readbackListBounds','readbackRootBounds',
         'armedLabelMode','readbackLabelMode','armedPassiveLabelActions','readbackPassiveLabelActions',
@@ -562,14 +563,18 @@ def verify_local_invalid_load_input(m,reveal):
     verify_invalid_pre_action_rearms(m)
     verify_peripheral_recoveries(m)
 
-def verify_local_invalid_load_back(m,input_receipt,reveal,ime):
-    flags={'sameRetainedSourceBeforeAndAfter','currentReciprocalOwnedPaths','exact501AndWholeRawVmDraftQueue',
+def verify_local_invalid_load_back(m,input_receipt,reveal,ime,correction=False):
+    flags={'sameRetainedSourceBeforeAndAfter','currentReciprocalOwnedPaths',
         'sameNativeActivityAnd45Timeline','inputFocusRequiredWhenShown','noAlternateInputFocusAfter','exactCurrentLabelSource',
         'strictClearAfterNoHigherException','sameAcceptedReadbackHandleOrAbsentBefore','oneBackMaximum',
         'afterImeClear','clearAfterHigherWindowAbsent','wholeFinalKeyRefreshedAfterHigher','finalScopeAndNativeImeWindowsReproved'}
     fields={'beforeImeShown','beforeFocusPresent','afterFocusPresent','keyAttempted','keyInjected','elapsedMs',
         'beforeBounds','beforeListBounds','beforeRootBounds','afterBounds','afterListBounds','afterRootBounds',
         'beforePathChangedFromTap','afterPathChangedFromTap','higherBeforeBack'}
+    flags.add('exact14AndWholeRawVmDraftQueue' if correction else 'exact501AndWholeRawVmDraftQueue')
+    if correction:
+        flags|={'noKeyRequiresActualNoFocus','actualBothImeClearFinal'}
+        fields|={'stableClearMs','stableClearObservations'}
     assert type(m) is dict and set(m)==flags|fields and all(m[k] is True for k in flags)
     assert all(type(m[k]) is bool for k in ('beforeImeShown','beforeFocusPresent','afterFocusPresent','keyAttempted',
         'beforePathChangedFromTap','afterPathChangedFromTap'))
@@ -590,6 +595,48 @@ def verify_local_invalid_load_back(m,input_receipt,reveal,ime):
         assert current<=prior
     else:
         assert m['keyInjected'] is None and ime['mode']=='already-clear' and m['higherBeforeBack'] is None
+    if correction:
+        assert type(m['stableClearMs']) is int and 500<=m['stableClearMs']<=m['elapsedMs']<=5000
+        assert type(m['stableClearObservations']) is int and 2<=m['stableClearObservations']<=128
+        if not m['keyAttempted']:
+            assert m['beforeFocusPresent'] is False and m['afterFocusPresent'] is False
+
+def verify_local_load_correction(report,field):
+    # A distinct correction, never interchangeable with the previous
+    # invalid tap/source. Require the prior actual refusal and the fresh
+    # current owned physical target, then all original semantic receipts.
+    refusal=report['localInvalidRefusal']
+    refusal_flags={'actualRefusalAndErrorDismissed','priorPhysical501InputAndBack','exactUnsubmittedRawVm501AndRepsTen',
+        'sameOwnerCaptureTimeline45','rawVmDefaultTenAndEmptyQueue'}
+    assert type(refusal) is dict and set(refusal)==refusal_flags and all(refusal[k] is True for k in refusal_flags)
+    physical=report['localLoadCorrectionPhysical']
+    flags={'onePhysicalTap','sameFreshCurrentRootListField','actualRefusalBeforeTap','exact501PreTapWholeRawVm',
+        'actualBothImeClear','strictFullHigherClear','physicalDeadlineMet','noExtraPhysicalReveal'}
+    fields={'elapsedMs','density','rootBounds','listBounds','fieldBounds','physicalRevealCountBefore','physicalRevealCountAtTap',
+        'accessibilityCountBeforeOrdinaryReveal','accessibilityCountAtTap'}
+    assert type(physical) is dict and set(physical)==flags|fields and all(physical[k] is True for k in flags)
+    assert type(physical['elapsedMs']) is int and 0<=physical['elapsedMs']<=5000
+    density=physical['density']
+    assert type(density) in (int,float) and 0<density<=10 and density==report['localInvalidLoadReveal']['density']
+    root,viewport,target=(physical[k] for k in ('rootBounds','listBounds','fieldBounds'))
+    assert all(type(r) is list and len(r)==4 and all(type(x) is int for x in r) and r[0]<r[2] and r[1]<r[3] for r in (root,viewport,target))
+    assert root[0]<=viewport[0]<=target[0]<target[2]<=viewport[2]<=root[2]
+    assert root[1]<=viewport[1]<=target[1]<target[3]<=viewport[3]<=root[3]
+    assert (target[2]-target[0])/density>=48 and (target[3]-target[1])/density>=48
+    assert all(type(physical[k]) is int for k in ('physicalRevealCountBefore','physicalRevealCountAtTap',
+        'accessibilityCountBeforeOrdinaryReveal','accessibilityCountAtTap'))
+    assert physical['physicalRevealCountBefore']==physical['physicalRevealCountAtTap']==report['localPhysicalRevealCount']
+    assert 0<=physical['accessibilityCountBeforeOrdinaryReveal']<=physical['accessibilityCountAtTap']<=report['localAccessibilityActionCount']<=84
+    prior=report['localInvalidLoadInput'];prior_back=report['localInvalidLoadBack']
+    assert prior['exact501SourceReadback'] is True and prior_back['exact501AndWholeRawVmDraftQueue'] is True
+    assert prior_back['strictClearAfterNoHigherException'] is True
+    input_receipt=report['localLoadCorrectionInput']
+    anchor={'afterTarget':target,'density':density}
+    verify_local_invalid_load_input(input_receipt,anchor,correction=True)
+    assert input_receipt['physicalTapElapsedMs']==physical['elapsedMs']
+    assert field['parentRect']==input_receipt['readbackBounds']
+    assert 'ordinaryTypedImeStability' not in field['imeDismissal'] and 'preActionWholeRawVmOriginAndSource' not in field
+    verify_local_invalid_load_back(report['localLoadCorrectionBack'],input_receipt,anchor,field['imeDismissal'],correction=True)
 
 def verify_ordinary_typed_ime(ime):
     m=ime['ordinaryTypedImeStability']
@@ -1318,6 +1365,54 @@ if mode=='keyboard-self-test':
         try:verify_local_invalid_load_back(bad,invalid,drag,ime_clear)
         except (AssertionError,KeyError,TypeError):tests+=1
         else:raise AssertionError('Extra Back or clear-IME popup allowance accepted')
+    correction=deepcopy(invalid);correction['exact14SourceReadback']=correction.pop('exact501SourceReadback')
+    correction_back=deepcopy(back);correction_back['exact14AndWholeRawVmDraftQueue']=correction_back.pop('exact501AndWholeRawVmDraftQueue')
+    correction_back.update(stableClearMs=500,stableClearObservations=3,noKeyRequiresActualNoFocus=True,actualBothImeClearFinal=True)
+    refusal_keys={'actualRefusalAndErrorDismissed','priorPhysical501InputAndBack','exactUnsubmittedRawVm501AndRepsTen',
+        'sameOwnerCaptureTimeline45','rawVmDefaultTenAndEmptyQueue'}
+    physical_flags={'onePhysicalTap','sameFreshCurrentRootListField','actualRefusalBeforeTap','exact501PreTapWholeRawVm',
+        'actualBothImeClear','strictFullHigherClear','physicalDeadlineMet','noExtraPhysicalReveal'}
+    correction_report={'localInvalidRefusal':dict.fromkeys(refusal_keys,True),'localLoadCorrectionPhysical':{
+        **dict.fromkeys(physical_flags,True),'elapsedMs':correction['physicalTapElapsedMs'],'density':drag['density'],
+        'rootBounds':root,'listBounds':vp,'fieldBounds':new,'physicalRevealCountBefore':1,'physicalRevealCountAtTap':1,
+        'accessibilityCountBeforeOrdinaryReveal':7,'accessibilityCountAtTap':8},
+        'localInvalidLoadReveal':drag,'localPhysicalRevealCount':1,'localAccessibilityActionCount':9,
+        'localInvalidLoadInput':invalid,'localInvalidLoadBack':back,'localLoadCorrectionInput':correction,
+        'localLoadCorrectionBack':correction_back}
+    correction_field={'parentRect':new,'imeDismissal':ime_back}
+    verify_local_load_correction(correction_report,correction_field);tests+=1
+    correction_clear=deepcopy(correction_report);correction_clear['localLoadCorrectionBack'].update(
+        beforeImeShown=False,beforeFocusPresent=False,afterFocusPresent=False,keyAttempted=False,keyInjected=None,higherBeforeBack=None)
+    verify_local_load_correction(correction_clear,{**correction_field,'imeDismissal':ime_clear});tests+=1
+    for key in refusal_keys:
+        bad=deepcopy(correction_report);bad['localInvalidRefusal'][key]=False
+        try:verify_local_load_correction(bad,correction_field)
+        except (AssertionError,KeyError,TypeError):tests+=1
+        else:raise AssertionError('Correction without actual refusal accepted')
+    for key,val in [(k,False) for k in physical_flags]+[('elapsedMs',3001),('elapsedMs',5001),('density',True),
+        ('fieldBounds',[34,188,155,258]),('physicalRevealCountAtTap',2),('physicalRevealCountBefore',0),
+        ('accessibilityCountAtTap',6),('accessibilityCountAtTap',10),('unknown',True)]:
+        bad=deepcopy(correction_report);bad['localLoadCorrectionPhysical'][key]=val
+        try:verify_local_load_correction(bad,correction_field)
+        except (AssertionError,KeyError,TypeError):tests+=1
+        else:raise AssertionError('Incorrect correction physical target or navigation accepted')
+    for key,val in [('localLoadCorrectionInput',invalid),('localLoadCorrectionBack',back),('localInvalidRefusal',{}),
+        ('localInvalidLoadInput',correction),('localInvalidLoadBack',correction_back)]:
+        bad=deepcopy(correction_report);bad[key]=val
+        try:verify_local_load_correction(bad,correction_field)
+        except (AssertionError,KeyError,TypeError):tests+=1
+        else:raise AssertionError('Borrowed or missing correction/refusal receipt accepted')
+    for key,val in [('stableClearMs',499),('stableClearMs',601),('stableClearMs',True),('stableClearObservations',1),
+        ('stableClearObservations',129),('noKeyRequiresActualNoFocus',False),('actualBothImeClearFinal',False)]:
+        bad=deepcopy(correction_report);bad['localLoadCorrectionBack'][key]=val
+        try:verify_local_load_correction(bad,correction_field)
+        except (AssertionError,KeyError,TypeError):tests+=1
+        else:raise AssertionError('Correction stable clear proof bypass accepted')
+    for key in ('beforeFocusPresent','afterFocusPresent'):
+        bad=deepcopy(correction_clear);bad['localLoadCorrectionBack'][key]=True
+        try:verify_local_load_correction(bad,{**correction_field,'imeDismissal':ime_clear})
+        except (AssertionError,KeyError,TypeError):tests+=1
+        else:raise AssertionError('Correction no-key accepted with existing actual focus')
     natural={**drag,'mode':'already-interior','elapsedMs':400,'preStableMs':200,'postStableMs':200,'slotsUsed':2,
         'physicalAttempted':False,'physicalInjected':None,'physicalRevealCount':0,'beforeTarget':drag['afterTarget'],
         'deficitPx':0,'opposingSlackPx':178,'travelPx':0,'lane':None,'safeBounds':None,'steps':0,'gestureMs':None,
@@ -1422,6 +1517,7 @@ elif mode=='default-focused':
     verify_keyboard_input(a['focusedDefaultInput'])
     verify_focused_cancel(a['focusedCancelSettling'])
     assert 'integratedDefaultModal' not in a
+    assert not any(k in a for k in ('localInvalidRefusal','localLoadCorrectionPhysical','localLoadCorrectionInput','localLoadCorrectionBack'))
     verify_local_modal(a,'DEFAULT_SAVE','focusedModal','defaultModalIme')
     modal=a['focusedModal']
     assert 200<=modal['stableMs'] and 0<=modal['elapsedMs']<=5000
@@ -1450,6 +1546,7 @@ elif mode=='normal':
     a=json.loads((root/'native-live-qa-timer-normal-probe.json').read_text())
     layout=json.loads((root/'native-live-qa-timer-multi.json').read_text())
     assert a['normalDiagnostic'] is True and a['screenWidthDp']==411 and a['fontScale']==1
+    assert not any(k in a for k in ('localInvalidRefusal','localLoadCorrectionPhysical','localLoadCorrectionInput','localLoadCorrectionBack'))
     assert a['testProcess']==layout['testProcess'] and a['realTestProcess']!=layout['testProcess'] and layout['stage']=='layout-verified'
     for key in ['cleanupVerified','preparedHashRestored','serializedDraftRestored','originalFilesRoutineQueueUnchanged','ownerSettingsRestored','rawVmAbsentAndDraftRestored','interactiveWindowFlagsRestored','networkRestored']:
         assert a[key] is True,key
@@ -1495,6 +1592,7 @@ elif mode in ('compact','compact-accessibility'):
         assert anchor['minimalCorrectionPx']>0 and 0<=anchor['elapsedMs']<=5000 and abs(anchor['observedCorrectionPx']-anchor['minimalCorrectionPx'])<=2
         assert 'localNavigationVenue' not in a and 'localInvalidLoadReveal' not in a and 'localInvalidLoadInput' not in a and 'localInvalidLoadBack' not in a
         assert 'integratedDefaultModal' not in a
+        assert not any(k in a for k in ('localInvalidRefusal','localLoadCorrectionPhysical','localLoadCorrectionInput','localLoadCorrectionBack'))
     else:
         assert json.loads((root/'local-navigation-mode.json').read_text())=={'mode':'accessibility-page','alternateLocalOnly':True}
         assert a['localNavigationVenue']=='platform-accessibility-page'
@@ -1542,6 +1640,8 @@ elif mode in ('compact','compact-accessibility'):
         for index,field in enumerate(fields):
             if index==2:
                 assert 'ordinaryTypedImeStability' not in field['imeDismissal'] and 'preActionWholeRawVmOriginAndSource' not in field
+            elif index==3:
+                verify_local_load_correction(a,field)
             else:
                 assert field['preActionWholeRawVmOriginAndSource'] is True
                 verify_ordinary_typed_ime(field['imeDismissal'])
