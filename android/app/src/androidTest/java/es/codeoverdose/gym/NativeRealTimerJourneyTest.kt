@@ -5456,14 +5456,16 @@ class NativeRealTimerJourneyTest {
             }
         }
         fun focusedConfirm(expected:RestState,modalWindow:Int,keyboardRoot:DefaultModalImeRoot,
-            mode:LocalModalAdmission.Mode=LocalModalAdmission.Mode.DEFAULT_SAVE){
+            mode:LocalModalAdmission.Mode=LocalModalAdmission.Mode.DEFAULT_SAVE,integratedDefault:Boolean=false){
             check(BuildConfig.LOCAL_TIMER_QA && accessibilityNavigation &&
-                ((mode==LocalModalAdmission.Mode.DEFAULT_SAVE && focusedDefault) || (mode==LocalModalAdmission.Mode.OVERRIDE && !focusedDefault)))
+                ((mode==LocalModalAdmission.Mode.DEFAULT_SAVE &&
+                    (focusedDefault && !integratedDefault || integratedDefault && !focusedDefault && !normalProbe)) ||
+                    (mode==LocalModalAdmission.Mode.OVERRIDE && !focusedDefault && !integratedDefault)))
             check(modalWindow>=0 && keyboardRoot.ready && mode.matchesTimer(expected.set,expected.duration) &&
                 expected.owner==uid && expected.capture==capture && expected.exercise==0)
             val selector=button(mode.confirm)
-            val receiptKey=if(mode==LocalModalAdmission.Mode.DEFAULT_SAVE)"focusedModal" else "overrideModal"
-            val stagePrefix=if(mode==LocalModalAdmission.Mode.DEFAULT_SAVE)"focused-default" else "override"
+            val receiptKey=if(integratedDefault)"integratedDefaultModal" else if(mode==LocalModalAdmission.Mode.DEFAULT_SAVE)"focusedModal" else "overrideModal"
+            val stagePrefix=if(integratedDefault)"integrated-default" else if(mode==LocalModalAdmission.Mode.DEFAULT_SAVE)"focused-default" else "override"
             val start=SystemClock.elapsedRealtime();val deadline=start+5000L
             var candidate:LocalModalKey?=null;var since=0L;var changes=0
             var settled:LocalModalSnapshot?=null
@@ -5624,8 +5626,19 @@ class NativeRealTimerJourneyTest {
             fieldValue(modalInput,seconds.toString(),modal=true)
             if(localDefault){
                 check(seconds==10L)
-                hideDefaultModalIme(modalWindow,checkNotNull(expected));click(button(confirm),modal=true)
-                waitDefaultPostConfirm(modalWindow,expected,requireDefaults=false)
+                val before=checkNotNull(expected)
+                val keyboardRoot=hideDefaultModalIme(modalWindow,before)
+                if(!focusedDefault && !normalProbe){
+                    // The integrated local default uses the already proven
+                    // exact native dialog confirmation, not the generic
+                    // button's single potentially moving snapshot. Same
+                    // five-second tap budget and exact original one tap.
+                    focusedConfirm(before,modalWindow,keyboardRoot,integratedDefault=true)
+                    waitDefaultPostConfirm(modalWindow,before,requireDefaults=true)
+                }else{
+                    click(button(confirm),modal=true)
+                    waitDefaultPostConfirm(modalWindow,before,requireDefaults=false)
+                }
             }else if(localOverride){
                 check(seconds==45L)
                 val mode=LocalModalAdmission.Mode.OVERRIDE

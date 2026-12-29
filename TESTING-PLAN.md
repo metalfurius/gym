@@ -350,8 +350,8 @@ runner requires it before any device mutation. Neither sampled setup nor this
 self-test demonstrates product acceptance or a physical-device fix.
 
 A separate actual Compose dialog does not have to expose an accessibility
-`ACTION_DISMISS` ancestor. For the local-only focused default and integrated
-override confirmation diagnostics, that formerly impossible ancestor assertion
+`ACTION_DISMISS` ancestor. For the local-only focused default, integrated
+default and integrated override confirmation diagnostics, that formerly impossible ancestor assertion
 is replaced by a mandatory actual separate process-native dialog binding, not
 an omitted check or fallback: the unique attached, shown, focused, non-Activity
 global View and its unchanged window token are tied to the same active and
@@ -366,8 +366,24 @@ snapshot; after 200 ms of stable matching geometry, at most one actual tap
 occurs within the original absolute five-second budget. No raw title, path,
 token or hierarchy enters the diagnostic receipt. The bound modal IME path
 requires the two actual IME signals on that same root before/after any single
-Back key; the already-successful integrated default and all original physical
-and live paths retain their previous control path. The integrated override
+Back key. Exact integrated artifact 18161965552 at 38254d72, SHA256
+ffb5bb3d935b018e4531d4e9f95b8107ce8d18c439286b2e03ed65838792eade,
+verified the original default IME Back and exact value 10; the generic
+confirm click returned, but the same owned modal stayed open through
+the original closure wait, with default not10 in raw/VM and no validation
+error. The failed generic target geometry alone cannot establish actual
+touch delivery. Reuse the already verified strict native DEFAULT_SAVE
+confirmation only for the integrated local accessibility scenario:
+same real keyboard-root binding, second timer/default12, exact title,
+input10, Cancel and confirm, stable current full native geometry for
+200 ms, one physical confirm within the SAME five-second tap budget.
+The separately required integratedDefaultModal receipt uses the same
+exact modal validator; original closure wait now uses the existing
+raw+VM default10 predicate as well as actual modal absence and owned
+workout. Original later raw default/timeline/third-start/measurement
+checks, focused confirmation and all original physical and live paths
+remain unchanged. Natural due measurement behavior is unchanged.
+The integrated override
 still verifies actual timer replacement (set 3, 45 s, new generation), default
 10 unchanged, lock/launcher, invalid save, valid save and web/cleanup. The
 focused default still verifies actual next-only 10 s, preserved prior measured

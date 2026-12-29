@@ -72,6 +72,19 @@ def verify_local_modal(report,mode,receipt_key,ime_key):
         assert ime['mode']=='already-clear'
         assert all(ime[k] is False for k in ('beforeImeWindow','beforeDialogImeInsets','keyAttempted')) and ime['keyInjected'] is None
 
+def verify_integrated_default_modal(report):
+    # This named local integrated path must prove the exact same native
+    # clear-IME DEFAULT_SAVE tap as the independently focused path, not
+    # borrow its receipt or the distinct override receipt. The original
+    # post-confirm wait now requires both actual default publications.
+    assert 'focusedModal' not in report and 'integratedDefaultModalFailure' not in report
+    verify_local_modal(report,'DEFAULT_SAVE','integratedDefaultModal','defaultModalIme')
+    post=report['defaultPostConfirm']
+    assert type(post) is dict and set(post)=={'originalPredicatePassed','focusedRequiresDefaults','elapsedMs','samples'}
+    assert post['originalPredicatePassed'] is True and post['focusedRequiresDefaults'] is True
+    assert type(post['elapsedMs']) is int and post['elapsedMs']>=0
+    assert type(post['samples']) is list and len(post['samples'])>=1
+
 def verify_higher_region(m):
     assert set(m)=={'expectedBoundingOverlapCount','freshBoundingOverlapCount','coherentWindowSet','higherClear','candidates'}
     assert m['coherentWindowSet'] is True and m['higherClear'] is True
@@ -1348,6 +1361,31 @@ elif mode=='modal-self-test':
         base={'modal':m,'ime':{'stage':'verified','elapsedMs':800,'dialogRootCount':1,'postImeWindow':False,
             'postDialogImeInsets':False,'mode':'one-back-key',**dict.fromkeys(ime_flags,True)}}
         verify_local_modal(base,scenario,'modal','ime');tests+=1
+        if scenario=='DEFAULT_SAVE':
+            integrated={'integratedDefaultModal':deepcopy(m),'defaultModalIme':deepcopy(base['ime']),
+                'defaultPostConfirm':{'originalPredicatePassed':True,'focusedRequiresDefaults':True,'elapsedMs':200,'samples':[{}]}}
+            verify_integrated_default_modal(integrated);tests+=1
+            for key,val in [('focusedModal',deepcopy(m)),('integratedDefaultModalFailure',{}),
+                ('integratedDefaultModal',None),('defaultModalIme',None),('defaultPostConfirm',None)]:
+                bad=deepcopy(integrated);bad[key]=val
+                try:verify_integrated_default_modal(bad)
+                except (AssertionError,KeyError,TypeError):tests+=1
+                else:raise AssertionError('Wrong or competing integrated default receipt accepted')
+            for key in ('integratedDefaultModal','defaultModalIme','defaultPostConfirm'):
+                bad=deepcopy(integrated);del bad[key]
+                try:verify_integrated_default_modal(bad)
+                except (AssertionError,KeyError,TypeError):tests+=1
+                else:raise AssertionError('Missing integrated default receipt accepted')
+            for key,val in [('originalPredicatePassed',False),('focusedRequiresDefaults',False),('elapsedMs',True),('samples',[]),('unknown',True)]:
+                bad=deepcopy(integrated);bad['defaultPostConfirm'][key]=val
+                try:verify_integrated_default_modal(bad)
+                except (AssertionError,KeyError,TypeError):tests+=1
+                else:raise AssertionError('Integrated default postcondition proof bypass accepted')
+            for key,val in [('mode','OVERRIDE'),('stableMs',199),('onePhysicalTap',False),('sameBoundNativeRootAndToken',False)]:
+                bad=deepcopy(integrated);bad['integratedDefaultModal'][key]=val
+                try:verify_integrated_default_modal(bad)
+                except (AssertionError,KeyError,TypeError):tests+=1
+                else:raise AssertionError('Wrong integrated native default tap accepted')
         for path,val in [(('modal','mode'),'WRONG'),(('modal','elapsedMs'),5001),(('modal','stableMs'),199),
             (('modal','candidateChanges'),0),(('modal','unknown'),True),(('modal','sameBoundNativeRootAndToken'),False),
             (('modal','exactContentAndCancel'),False),(('modal','sameTimelineBeforeTap'),False),
@@ -1383,6 +1421,7 @@ elif mode=='default-focused':
     assert all(x['sameGeneration'] is True and 0<=x['afterRawVmToPinMs']<=1000 for x in pins)
     verify_keyboard_input(a['focusedDefaultInput'])
     verify_focused_cancel(a['focusedCancelSettling'])
+    assert 'integratedDefaultModal' not in a
     verify_local_modal(a,'DEFAULT_SAVE','focusedModal','defaultModalIme')
     modal=a['focusedModal']
     assert 200<=modal['stableMs'] and 0<=modal['elapsedMs']<=5000
@@ -1455,11 +1494,13 @@ elif mode in ('compact','compact-accessibility'):
     if mode=='compact':
         assert anchor['minimalCorrectionPx']>0 and 0<=anchor['elapsedMs']<=5000 and abs(anchor['observedCorrectionPx']-anchor['minimalCorrectionPx'])<=2
         assert 'localNavigationVenue' not in a and 'localInvalidLoadReveal' not in a and 'localInvalidLoadInput' not in a and 'localInvalidLoadBack' not in a
+        assert 'integratedDefaultModal' not in a
     else:
         assert json.loads((root/'local-navigation-mode.json').read_text())=={'mode':'accessibility-page','alternateLocalOnly':True}
         assert a['localNavigationVenue']=='platform-accessibility-page'
         verify_local_invalid_load_reveal(a['localInvalidLoadReveal'],a['localPhysicalRevealCount'])
         verify_local_invalid_load_input(a['localInvalidLoadInput'],a['localInvalidLoadReveal'])
+        verify_integrated_default_modal(a)
         verify_local_modal(a,'OVERRIDE','overrideModal','overrideModalIme')
         verify_post_return_ime(a['postReturnIme'])
         assert a['noPostStartTestNavigation'] is True and a['noTestNavigationFirstStartThroughSamples'] is True
