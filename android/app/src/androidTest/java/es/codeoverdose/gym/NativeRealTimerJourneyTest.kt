@@ -530,6 +530,40 @@ class NativeRealTimerJourneyTest {
             "visibleFocusedEditableCount" to JsonPrimitive(all.count{it.visible && it.editable && it.focused}),
             "relatedCandidateCount" to JsonPrimitive(matched.size),"candidates" to JsonArray(candidates))
     }
+    // Observation only: this reuses the already-read generic physical
+    // readiness snapshot. It never supplies an editable or an input action.
+    private fun physicalThirdLoadFocusShape(t:Tree?,expectedWindow:Int,tap:FieldTapTarget?,category:String,predicateReady:Boolean):JsonObject {
+        val all=t?.nodes.orEmpty()
+        val exact=all.filter{it.text==thirdLoadLiteral || it.desc==thirdLoadLiteral}
+        val focused=all.filter{it.visible && it.editable && it.focused}
+        val label=exact.singleOrNull();val field=focused.singleOrNull()
+        val relation=when {
+            t==null->"UNAVAILABLE"
+            label==null || field==null->"AMBIGUOUS"
+            label.path==field.path->"DIRECT"
+            label.path.size==field.path.size+1 && label.path.dropLast(1)==field.path->"IMMEDIATE_CHILD"
+            label.path.size>field.path.size && label.path.take(field.path.size)==field.path->"DESCENDANT"
+            else->"DISJOINT"
+        }
+        val clauses=obj("treeAvailable" to JsonPrimitive(t!=null),
+            "expectedTreeWindow" to JsonPrimitive(t?.windowId==expectedWindow),
+            "exactLiteralPresent" to JsonPrimitive(exact.isNotEmpty()),
+            "visibleExactLiteralPresent" to JsonPrimitive(exact.any{it.visible}),
+            "visibleEditableExactLiteralPresent" to JsonPrimitive(exact.any{it.visible && it.editable}),
+            "visibleFocusedEditableExactLiteralPresent" to JsonPrimitive(exact.any{it.visible && it.editable && it.focused}))
+        val list=runCatching{t?.listNode()}.getOrNull()
+        return thirdLoadFocusShape(t,expectedWindow,tap,category).with(
+            "predicateReady" to JsonPrimitive(predicateReady),"clauses" to clauses,
+            "failedClauses" to JsonArray(clauses.filterValues{it==JsonPrimitive(false)}.keys.map(::str)),
+            "listBounds" to (list?.rect?.let(::bounds)?:JsonNull),
+            "focusRelation" to str(relation),
+            "singleExactAndFocused" to JsonPrimitive(label!=null && field!=null),
+            "focusedAndLabelBoundsEqual" to JsonPrimitive(label!=null && field!=null && label.rect==field.rect),
+            "labelImmediatePassiveChild" to JsonPrimitive(relation=="IMMEDIATE_CHILD" && label!=null &&
+                !label.editable && !label.clickable && !label.actionClick && !label.scrollable && !label.dismissable),
+            "focusedSamePreTapPath" to JsonPrimitive(field!=null && tap!=null && field.path==tap.path),
+            "focusedSamePreTapBounds" to JsonPrimitive(field!=null && tap!=null && field.rect==tap.rect))
+    }
     // Only the explicitly audited local third-set fields use this resolver.
     // Preserve the original exact label before physical input; after focus
     // the platform may expose that same literal on a passive direct child.
@@ -3700,9 +3734,11 @@ class NativeRealTimerJourneyTest {
                 throw e
             }finally{priorInventory?.recycle();labelCopies.forEach{it.recycle()}}
         }
-        fun fieldValue(predicate:(Node)->Boolean,value:String,modal:Boolean=false,traceThirdLoad:Boolean=false,
+        fun fieldValue(predicate:(Node)->Boolean,value:String,modal:Boolean=false,traceThirdLoad:Boolean=false,tracePhysicalThirdLoad:Boolean=false,
             workoutField:LocalWorkoutField?=null,invalidHandoff:LocalInvalidLoadHandoff?=null,correction:LocalCorrectionOrigin?=null):VerifiedWorkoutInput? {
             check(workoutField==null || accessibilityNavigation && !modal)
+            check(!tracePhysicalThirdLoad || !accessibilityNavigation && !normalProbe && !focusedDefault &&
+                !modal && !traceThirdLoad && workoutField==null && invalidHandoff==null && correction==null && value=="14")
             check(!traceThirdLoad || workoutField==LocalWorkoutField.THIRD_LOAD)
             if(invalidHandoff!=null)check(workoutField==LocalWorkoutField.THIRD_LOAD && value=="501" && !traceThirdLoad &&
                 !modal && accessibilityNavigation && !focusedDefault && !normalProbe && BuildConfig.LOCAL_TIMER_QA)
@@ -3730,6 +3766,53 @@ class NativeRealTimerJourneyTest {
             }
             var physicalTapElapsedMs:Long?=null
             val originalWindow=tree().windowId
+            // Buffer exact pre-tap scope without exporting identities or
+            // changing the physical action/readiness predicate. Scope reads
+            // are diagnostic only and never decide admission.
+            data class PhysicalFocusOrigin(val auth:OwnerScope,val draft:JsonObject,val rest:RestState,
+                val window:AndroidWindow,val decor:android.view.View,val token:android.os.IBinder?)
+            val physicalOrigin=if(tracePhysicalThirdLoad)runCatching{
+                val auth=app.auth.scope();val before=draft();val rest=checkNotNull(app.timer.state())
+                onMain{a,_->PhysicalFocusOrigin(auth,before,rest,a.window,a.window.decorView,a.window.decorView.windowToken)}
+            }.getOrNull()else null
+            fun physicalFocusScope():JsonObject?=runCatching{
+                val origin=checkNotNull(physicalOrigin)
+                val auth=app.auth.scope();val raw=app.database.draft(uid);val timer=app.timer.state()
+                val queueEmpty=app.database.pending(uid).isEmpty()
+                val defaultTwelve=app.database.setting(uid,"rest.default.duration")=="12"
+                val rows=raw?.get("exercises")?.jsonArray?.getOrNull(0)?.jsonObject?.get("sets")?.jsonArray
+                onMain{a,vm->
+                    val decor=a.window.decorView;val xy=IntArray(2);decor.getLocationOnScreen(xy)
+                    val node=decor.createAccessibilityNodeInfo()
+                    val nativeWindowMatches=try{node?.windowId==originalWindow}finally{node?.recycle()}
+                    obj("authOwnerMatches" to JsonPrimitive(auth.uid==uid),"authGenerationSame" to JsonPrimitive(auth==origin.auth),
+                        "rawDraftMatchesPreTap" to JsonPrimitive(raw==origin.draft),
+                        "rawDraftOwnedUnsubmitted" to JsonPrimitive(raw!=null && raw["userId"]==str(uid) && raw["captureId"]==str(capture) &&
+                            raw["routineId"]==str(routine) && raw["submitted"]==JsonPrimitive(false)),
+                        "rawThreeRows" to JsonPrimitive(rows?.size==3),"rawQueueEmpty" to JsonPrimitive(queueEmpty),
+                        "rawDefaultTwelve" to JsonPrimitive(defaultTwelve),
+                        "rawTimerSameTimeline" to JsonPrimitive(timer?.let{focusedTimeline(it,origin.rest)}==true),
+                        "rawTimerSecondTwelve" to JsonPrimitive(timer?.let{it.owner==uid && it.capture==capture && it.exercise==0 &&
+                            it.set==1 && it.duration==12L && it.running}==true),
+                        "vmOwnerMatches" to JsonPrimitive(vm.state.account?.uid==uid),
+                        "vmOwnerGenerationMatches" to JsonPrimitive(vm.state.ownerGeneration==auth.generation),
+                        "vmDraftMatchesCurrentRaw" to JsonPrimitive(raw!=null && vm.state.draft==raw),
+                        "vmDraftMatchesPreTap" to JsonPrimitive(vm.state.draft==origin.draft),
+                        "vmDefaultTwelve" to JsonPrimitive(vm.state.restDefaultDuration==12L),
+                        "vmTimerSameTimeline" to JsonPrimitive(vm.state.rest?.let{focusedTimeline(it,origin.rest)}==true),
+                        "lifecycleResumed" to JsonPrimitive(a.lifecycle.currentState==Lifecycle.State.RESUMED),
+                        "activityFocused" to JsonPrimitive(a.hasWindowFocus()),"screenSession" to JsonPrimitive(vm.editors.screen.value=="session"),
+                        "vmBusy" to JsonPrimitive(vm.state.busy),"vmMessagePresent" to JsonPrimitive(vm.state.message!=null),
+                        "sameNativeWindow" to JsonPrimitive(a.window===origin.window),
+                        "sameNativeDecor" to JsonPrimitive(decor===origin.decor),
+                        "sameNativeToken" to JsonPrimitive(origin.token!=null && decor.windowToken===origin.token),
+                        "nativeAttached" to JsonPrimitive(decor.isAttachedToWindow),"nativeShown" to JsonPrimitive(decor.isShown),
+                        "nativeFocused" to JsonPrimitive(decor.hasWindowFocus()),"nativeExpectedWindow" to JsonPrimitive(nativeWindowMatches),
+                        "nativeImeShown" to (ViewCompat.getRootWindowInsets(decor)?.isVisible(WindowInsetsCompat.Type.ime())?.let{JsonPrimitive(it)}?:JsonNull),
+                        "nativeRootBounds" to bounds(Rect(xy[0],xy[1],xy[0]+decor.width,xy[1]+decor.height)))
+                }
+            }.getOrNull()
+            val physicalScopeBefore=if(tracePhysicalThirdLoad)physicalFocusScope()else null
             var tap:FieldTapTarget?=null
             var admitted:FocusedWorkoutField?=null
             try{
@@ -3742,10 +3825,10 @@ class NativeRealTimerJourneyTest {
                         returned<=physicalDeadline){"Actual scoped load physical tap returned outside its deadline"}
                     physicalTapElapsedMs=returned-physicalStarted
                 })else null,
-                fieldTapTrace=if(workoutField!=null){tree,node->
+                fieldTapTrace=if(workoutField!=null || tracePhysicalThirdLoad){tree,node->
                     check(tree.windowId==originalWindow)
                     tap=FieldTapTarget(tree.windowId,node.path.toList(),Rect(node.rect),
-                        if(traceThirdLoad)thirdLoadNodeShape(node,null) else obj("rect" to bounds(node.rect)))
+                        if(traceThirdLoad || tracePhysicalThirdLoad)thirdLoadNodeShape(node,null) else obj("rect" to bounds(node.rect)))
                     if(correction!=null){
                         check(correctionHand==null)
                         // The refusal may recreate the Activity semantics.
@@ -3869,7 +3952,61 @@ class NativeRealTimerJourneyTest {
                 admitted=snapshot.focusedWorkoutField(workoutField,checkNotNull(tap))
                 return admitted!=null
             }
-            if(!traceThirdLoad)waitReal{runCatching{ready(tree(true,originalWindow))}.getOrDefault(false)}
+            if(tracePhysicalThirdLoad){
+                val started=SystemClock.elapsedRealtime()
+                val states=mutableListOf<JsonObject>();var last:JsonObject?=null;var lastShape:JsonObject?=null
+                var polls=0;var diagnosticErrors=0;var passed=false
+                val priorObserve=observeFieldRoot;val priorRootReceipt=fieldRootReceipt
+                observeFieldRoot=true
+                try{
+                    // Same one snapshot and exact original generic predicate
+                    // in the original five-second wait. No extra poll/tree,
+                    // input, fallback or disk write inside this clock.
+                    waitReal{
+                        polls++;fieldRootReceipt=null
+                        var observed:Tree?=null;var category="exact-focus-not-ready"
+                        val actualReady=try{
+                            val snapshot=tree(true,originalWindow);observed=snapshot
+                            ready(snapshot).also{if(it)category="exact-focus-ready"}
+                        }catch(e:Throwable){
+                            category=when{
+                                e is ActiveRootUnavailable->"active-root-unavailable"
+                                e is SecurityException->"security"
+                                e.message=="Unique visible app window under IME required"->"expected-app-window-not-unique"
+                                e.message=="Actual app accessibility tree exceeds bound"->"tree-bound"
+                                else->"tree-or-focus-error"
+                            }
+                            false
+                        }
+                        runCatching{
+                            val shape=physicalThirdLoadFocusShape(observed,originalWindow,tap,category,actualReady)
+                            last=shape.with("elapsedMs" to JsonPrimitive(SystemClock.elapsedRealtime()-started))
+                            if(shape!=lastShape && states.size<7)states+=checkNotNull(last)
+                            lastShape=shape
+                        }.onFailure{diagnosticErrors++}
+                        actualReady
+                    }
+                    passed=true
+                }finally{
+                    observeFieldRoot=priorObserve;fieldRootReceipt=priorRootReceipt
+                    // One redacted buffer flush after success or the original
+                    // timeout. A diagnostic failure cannot hide that timeout.
+                    runCatching{
+                        val trace=states.toMutableList().apply{last?.let{if(lastOrNull()!=it)add(it)}}
+                        val receipt=obj("field" to str("THIRD_LOAD"),"mode" to str("PHYSICAL_FIRST_LOAD"),
+                            "diagnosticOnly" to JsonPrimitive(true),"originalPredicatePassed" to JsonPrimitive(passed),
+                            "originalWaitBudgetMs" to JsonPrimitive(5000),"actualPhysicalTapReturned" to JsonPrimitive(true),
+                            "preTapExpectedWindow" to JsonPrimitive(tap?.windowId==originalWindow),
+                            "preTap" to (tap?.shape?:JsonNull),"polls" to JsonPrimitive(polls),
+                            "diagnosticErrors" to JsonPrimitive(diagnosticErrors),
+                            "elapsedMs" to JsonPrimitive(SystemClock.elapsedRealtime()-started),
+                            "scopeBeforeTap" to (physicalScopeBefore?:JsonNull),
+                            "scopeAfterWait" to (physicalFocusScope()?:JsonNull),"states" to JsonArray(trace))
+                        record(if(passed)"physical-third-load-focus-ready" else "physical-third-load-focus-failed",
+                            "physicalThirdLoadFocusReadiness" to receipt)
+                    }
+                }
+            }else if(!traceThirdLoad)waitReal{runCatching{ready(tree(true,originalWindow))}.getOrDefault(false)}
             else {
                 val started=SystemClock.elapsedRealtime()
                 val states=mutableListOf<JsonObject>();var last:JsonObject?=null;var lastShape:JsonObject?=null
@@ -6252,9 +6389,10 @@ class NativeRealTimerJourneyTest {
                 waitReal{runCatching{tree().action(button(confirm))==null && owned()}.getOrDefault(false)}
             }
         }
-        fun typed(set:Int,load:Boolean,value:String,proveIme:Boolean=false,traceThirdLoad:Boolean=false,localInvalid:LocalPostReturnReveal?=null,
+        fun typed(set:Int,load:Boolean,value:String,proveIme:Boolean=false,traceThirdLoad:Boolean=false,tracePhysicalThirdLoad:Boolean=false,localInvalid:LocalPostReturnReveal?=null,
             correction:LocalCorrectionOrigin?=null){
             check(!traceThirdLoad || accessibilityNavigation && set==2 && load && !proveIme)
+            check(!tracePhysicalThirdLoad || !accessibilityNavigation && !focusedDefault && !normalProbe && set==2 && load && value=="14" && !proveIme && !traceThirdLoad)
             check((localInvalid!=null)==(accessibilityNavigation && !focusedDefault && !normalProbe && set==2 && load && value=="501" && proveIme && !traceThirdLoad))
             if(correction!=null)check(accessibilityNavigation && !focusedDefault && !normalProbe && set==2 && load && value=="14" &&
                 !proveIme && !traceThirdLoad && localInvalid==null)
@@ -6281,7 +6419,8 @@ class NativeRealTimerJourneyTest {
             val localField=if(accessibilityNavigation && set==2){
                 if(load)LocalWorkoutField.THIRD_LOAD else LocalWorkoutField.THIRD_REPS
             }else null
-            val fieldProof=fieldValue(field,value,traceThirdLoad=traceThirdLoad,workoutField=localField,invalidHandoff=invalidHandoff,correction=correction)
+            val fieldProof=fieldValue(field,value,traceThirdLoad=traceThirdLoad,tracePhysicalThirdLoad=tracePhysicalThirdLoad,
+                workoutField=localField,invalidHandoff=invalidHandoff,correction=correction)
             invalidAfter=fieldProof?.invalidAfter
             ordinaryOrigin=fieldProof?.typedOrigin
             if(fieldProof!=null)report=report.with("pendingLocalWorkoutField" to fieldProof.proof)
@@ -7033,7 +7172,7 @@ class NativeRealTimerJourneyTest {
             check(app.timer.state()?.let{it.generation==two.generation && it.set==1 && it.duration==12L && it.running}==true)
             reveal(button("+ Serie"),postRemovalAddGeneration=if(accessibilityNavigation)two.generation else null)
             click(button("+ Serie"),listTarget=true);waitReal{draft().getValue("exercises").jsonArray[0].jsonObject.getValue("sets").jsonArray.size==3}
-            typed(2,true,"14",traceThirdLoad=accessibilityNavigation);typed(2,false,"10")
+            typed(2,true,"14",traceThirdLoad=accessibilityNavigation,tracePhysicalThirdLoad=!accessibilityNavigation);typed(2,false,"10")
             menu("Cambiar predeterminado");restDialog(10,"Guardar predeterminado")
             waitReal{app.database.setting(uid,"rest.default.duration")=="10"}
             check(app.timer.state()?.let{it.generation==two.generation && it.duration==12L && it.set==1}==true)

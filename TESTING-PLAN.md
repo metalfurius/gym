@@ -1119,3 +1119,44 @@ AndroidComposeViewAccessibilityDelegateCompat.android.kt. Local pure
 admission and closed receipt validators include negative marker, role,
 token, alternate-focus, physical-count and real-event-shape controls
 before installed-device work; they do not claim installed acceptance.
+
+
+### Physical third-load focus diagnostic (read-only)
+
+The installed real-service run at `1e5f0a21` reached the first re-added
+third-series load field after actual removal/addition and two twelve-second
+starts. The original generic same-node focus predicate timed out before
+SET_TEXT; the failure image shows the numeric IME and the outlined field,
+not proof of an accepted accessibility identity. Normal and compact countdown,
+pause, expiry and alert evidence do not waive this later input gate.
+
+Only that first non-alternate third LOAD14 call buffers its actual pre-tap
+window/path/bounds and scope. Its original five-second wait reads exactly
+one app tree per poll and runs the unchanged `visible && editable && focused
+&& exact literal` predicate. From that same snapshot, diagnostics retain
+at most seven changed redacted shapes and a final shape: fixed root/window
+exception categories, exact-literal and editable/focus counts, known
+candidate/ancestor flags, same-path/bounds and immediate-child relations,
+and IME/list geometry. No arbitrary tree text, identities, native token
+values or exception messages are exported. Raw/VM owner-generation, draft,
+second twelve-second rest, default12, queue and native-view/token equality
+are booleans captured before the tap and after the wait, outside its clock.
+Unknown scope is null, not an accepted fallback.
+
+There is no second tap, input, tree per poll, retry, extra wait, deadline
+extension or changed resolver. Observations never determine admission.
+The observation flag is restored and one diagnostic receipt is flushed
+after the wait succeeds or its original exception propagates. The existing
+strict focused-field read, SET_TEXT, readback, keyboard dismissal, save and
+all later gates remain unchanged, as do alternate local routes.
+
+`python3 android/live-qa/check-physical-focus-diagnostic.py --self-test`
+checks the closed redacted schema, negative controls and exact source
+placement; the local runner executes it before device work. It validates
+only diagnostic shape, not input correctness. A manual **Local Android
+timer diagnostic** with `local_timer_qa=true` on its existing allowed branch
+selects the original physical path against `demo-gym-sync` Auth/Firestore
+emulators and the isolated `.timerqa` build; no real-service signup is
+needed for diagnosis. Automatic PR runs retain their separately labeled
+accessibility-page route. Neither local mode replaces the full installed
+real-service, shipped-upgrade or physical-user-device release gates.

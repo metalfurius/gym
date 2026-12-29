@@ -28,6 +28,7 @@ apksigner="$ANDROID_HOME/build-tools/35.0.0/apksigner"
 bash android/live-qa/verify-local-offline-readiness.sh
 bash android/live-qa/verify-local-modal-admission.sh
 bash android/live-qa/verify-local-keyboard-admission.sh
+python3 android/live-qa/check-physical-focus-diagnostic.py --self-test
 python3 android/live-qa/validate-local-timer-evidence.py modal-self-test
 python3 android/live-qa/validate-local-timer-evidence.py keyboard-self-test
 # Fail before ANY Android mutation unless exactly one actual emulator is
