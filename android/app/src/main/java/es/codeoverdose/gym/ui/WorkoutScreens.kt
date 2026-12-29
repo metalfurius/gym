@@ -774,7 +774,7 @@ enum class RestDurationMode { FIRST,DEFAULT,OVERRIDE }
             }
             Text(l("Medido: ","Measured: ")+elapsedText(sample.measuredSeconds)+
                 l(" · Ej. ${rest.exercise+1}, serie ${rest.set+1}"," · Ex. ${rest.exercise+1}, set ${rest.set+1}"),
-                Modifier.testTag("rest-pinned-measured"),style=MaterialTheme.typography.bodySmall,color=MaterialTheme.colorScheme.onSurfaceVariant)
+                Modifier.fillMaxWidth().testTag("rest-pinned-measured"),style=MaterialTheme.typography.bodySmall,color=MaterialTheme.colorScheme.onSurfaceVariant)
             if(rest.running && !rest.notified && !rest.scheduled && !sample.expired)
                 Text(l("Aviso sin confirmar","Alert not confirmed"),style=MaterialTheme.typography.bodySmall,color=MaterialTheme.colorScheme.onSurfaceVariant)
             // Quiet 3dp rail replaces the decorative arc. Same actual sample,

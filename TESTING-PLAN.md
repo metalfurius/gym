@@ -506,3 +506,31 @@ Robolectric/rendered geometry, actual screenshots, integrated installed flow and
 two exact-head reviews are still required before accepting this visual cut.
 It must be rebased/revalidated after the accepted functional APK and first
 workout visual cut, not merged into their stale source or reported as delivered.
+
+### Early isolated visual preview follow-up (not acceptance)
+
+Diagnostic-only source `6036677f3132b437576437c35dadc7a7e6f5c5bc`, tree
+`80dca173f5f8c0e1425532b0329690f8ba63d278`, run `52510941995`, artifact
+`18140786345`, compiled production/debug unit Kotlin. Its 89 tests had six
+failures: Cut1 maximum-time measured caption overflowed in the first
+411dp/100% ES light case; two Cut1 cases timed out in fixture readiness, and
+three Home cases timed out in fixture preparation before geometry. Original
+77 tests, the first Cut1 disclosure case and Home presentation 5/5 passed.
+No lint or APK was reached; no undiscovered geometry failure is inferred.
+
+Cut1 gives the measured caption full native panel width with unchanged text,
+typography, honest wrapping and timer. The no-overflow assertion includes
+actual matrix/line metrics. Each cut owns its physically unique synthetic
+DB and verifies exact application, owner/generation, routine, raw/VM draft,
+queue, confirmed history and completeness on main. Home separately asserts
+the exact original conflict and draft after the fixture writes. The already-due
+Main drain from the passing training journey is reused in the original
+five-second Compose wait; no future Android Looper time, longer timeout or
+fallback success. Each case has one concrete class under existing
+one-JVM-per-class policy. Only the fixture's own helper closes at Application
+termination; the CloseGuard warning alone did not prove a production issue.
+
+All twelve new and original native/installed/live/physical gates remain.
+Focused filters: `--tests 'es.codeoverdose.gym.CronoCut1*Test'` and
+`--tests 'es.codeoverdose.gym.CronoHome*Test'`; neither substitutes the full
+ordinary native gate. The correction is unexecuted, local-only, no publication.

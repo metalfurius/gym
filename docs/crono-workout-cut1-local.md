@@ -110,3 +110,13 @@ not invented here. The cloud checkout has no configured Android SDK/ADB or
 cached Gradle distribution; the wrapper download failed. Until a real SDK
 build runs, the new Compose cases are authored but unexecuted. The resulting
 source therefore remains a frozen local candidate, not integration-ready.
+
+### Failed early diagnostic follow-up
+
+The first ordinary preview compiled both Kotlin tasks but failed 3/4 Cut1
+cases. The measured caption overflow at 411dp/100% ES light is addressed
+with full width, retaining the exact caption, style and timer. Two other
+failures were fixture readiness before geometry. All four cases remain in
+four concrete classes, each with its own physical DB and worker, main-thread
+raw/VM readiness, same five-second deadline and due-only Main drain. See
+TESTING-PLAN.md for the failed run. No successful rerun is claimed.

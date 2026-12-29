@@ -290,3 +290,14 @@ renderizado real, comparación de capturas ES/EN claro/oscuro, QA instalada y
 revisión exacta de dos jueces siguen pendientes. La aceptación/publicación
 requiere la APK funcional anterior y el primer corte visual de entrenamiento,
 con rebase y verificación sobre sus bases realmente aceptadas.
+
+### Home visual preview fixture follow-up
+
+The first preview's three Home cases timed out in setup before geometry.
+Home now has its own test-only DB path, exact raw/VM fixture and owner readiness,
+due-only Android Main drain and unchanged five-second wait. Per-case classes
+retain all prior layout/touch cases with the existing separate-JVM policy;
+only the owned database helper closes at Application termination. Run
+`--tests 'es.codeoverdose.gym.CronoHome*Test'` for all Home component cases.
+CloseGuard alone did not establish a production issue. No Home production
+source changed in this correction.

@@ -1,5 +1,8 @@
 package es.codeoverdose.gym
 
+import android.app.Application
+import android.content.ContextWrapper
+import android.os.Looper
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
@@ -28,40 +31,98 @@ import org.junit.*
 import org.junit.Assert.*
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
+import org.robolectric.Shadows
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
+import java.io.File
+import java.util.UUID
 
-/** Real Compose presentation, synthetic immutable readings. These component
- * cases do NOT claim an IME, lifecycle, alarm, saved-workout or Pixel journey.
- * The existing CronoTraining/NativeRealTimerJourney gates remain unchanged. */
-@RunWith(RobolectricTestRunner::class)
-@Config(sdk=[28],application=CronoTrainingJourney.CronoApplication::class,qualifiers="w411dp-h891dp-port-mdpi")
-@GraphicsMode(GraphicsMode.Mode.NATIVE)
-class CronoCut1VisualTest {
+/** Own physical SQLite fixture, never delete/close another app's DB. */
+class CronoCut1FixtureApplication:GymApplication() {
+    private var ownedDatabase:GymDatabase?=null
+    lateinit var fixtureDirectory:File;private set
+    override fun createAuth()=AuthStore(object:CredentialVault {
+        override fun read()=Account("owner","crono-cut1@example.invalid","emulator-only","test",Long.MAX_VALUE)
+        override fun write(value:Account){};override fun clear(){}
+    })
+    override fun createCloud(auth:AuthStore)=CloudClient(auth,"demo-gym-sync","http://127.0.0.1:1/v1")
+    override fun createDatabase():GymDatabase {
+        check(ownedDatabase==null)
+        fixtureDirectory=File(cacheDir,"crono-cut1-${UUID.randomUUID()}").apply{check(mkdirs())}
+        val isolated=object:ContextWrapper(this){override fun getDatabasePath(name:String)=File(fixtureDirectory,name)}
+        return GymDatabase(isolated).also{db->
+            ownedDatabase=db
+            check(File(db.writableDatabase.path).parentFile?.canonicalFile==fixtureDirectory.canonicalFile)
+            db.local("language","es");db.local("theme","dark")
+            db.replace("owner","routines",listOf(WireDocument("projects/demo-gym-sync/databases/(default)/documents/users/owner/routines/crono-routine",
+                obj("name" to text("Rutina Crono"),"exercises" to arrayValue(listOf(mapValue(obj("name" to text("Sentadilla"),"type" to text("strength"),"sets" to int(1)))))),"2026-12-01T10:00:00Z")),true)
+            db.replace("owner","sessions",emptyList(),true)
+        }
+    }
+    // Test Application teardown, after Activity rule cleanup; close only
+    // the helper this Application constructed, not a fixed/shared path.
+    override fun onTerminate(){try{ownedDatabase?.close();ownedDatabase=null}finally{super.onTerminate()}}
+}
+
+/** Real Compose components, synthetic readings, no installed/physical claim.
+ * One case per concrete class using the current forkEvery=1 policy. */
+abstract class CronoCut1VisualJourney {
     @get:Rule val compose=createAndroidComposeRule<MainActivity>()
     private val initial=RestState("owner","cut1-synthetic",0,0,"cut1-generation",86400,0,0,0,true,false,1,true)
     private lateinit var vm:GymViewModel
     private lateinit var fixtureRoutine:WireDocument
-    private fun fixtureReady():Boolean {
-        val state=vm.state
-        val generation=state.ownerGeneration ?: return false
-        return vm.app is CronoTrainingJourney.CronoApplication && state.account?.uid=="owner" &&
-            vm.app.auth.isCurrent("owner",generation) && !state.syncing && !state.busy &&
-            state.routines.map{it.id}==listOf("crono-routine")
+    private var matrix="fixture setup"
+    private fun facts(vm:GymViewModel,expectedDraft:JsonObject?,expectedPending:List<PendingOperation>,
+        expectedComplete:Boolean,expectedConfirmed:List<WireDocument>):Map<String,Boolean> {
+        val state=vm.state;val app=vm.app;val generation=state.ownerGeneration
+        val actual:Application=RuntimeEnvironment.getApplication()
+        val correctApp=app is CronoCut1FixtureApplication && app===actual
+        val rawRoutines=if(correctApp)app.database.documents("owner","routines") else emptyList()
+        val snapshot=if(correctApp)app.database.snapshot("owner","sessions") else null
+        return linkedMapOf("actualApplication" to correctApp,"actualOwnDatabase" to (correctApp &&
+            File(app.database.writableDatabase.path).parentFile?.canonicalFile==(app as CronoCut1FixtureApplication).fixtureDirectory.canonicalFile),
+            "account" to (state.account?.uid=="owner" && app.auth.account?.uid=="owner"),
+            "generation" to (generation!=null && app.auth.isCurrent("owner",generation)),
+            "syncSettled" to !state.syncing,"notBusy" to !state.busy,
+            "rawRoutine" to (rawRoutines.singleOrNull()?.let{it.id=="crono-routine" && it.fields.string("name")=="Rutina Crono"}==true),
+            "vmRoutineEqualsRaw" to (state.routines==rawRoutines),
+            "rawDraftExpected" to (correctApp && app.database.draft("owner")==expectedDraft),"vmDraftExpected" to (state.draft==expectedDraft),
+            "rawPendingExpected" to (correctApp && app.database.pending("owner")==expectedPending),"vmPendingExpected" to (state.pending==expectedPending),
+            "rawConfirmedExpected" to (correctApp && app.database.documents("owner","sessions")==expectedConfirmed),
+            "vmConfirmedExpected" to (state.confirmed==expectedConfirmed),"vmSessionsExpected" to (state.sessions==expectedConfirmed),
+            "rawCompletenessExpected" to (snapshot?.complete==expectedComplete),"vmCompletenessExpected" to (state.complete==expectedComplete),
+            "observationMatches" to (snapshot!=null && state.observed==snapshot.observedAt),
+            "noRest" to (correctApp && state.rest==null && app.timer.state()==null))
     }
+    private fun drainDueMain()=Shadows.shadowOf(Looper.getMainLooper()).idle()
+    private fun awaitFacts(phase:String,vm:GymViewModel,expectedDraft:JsonObject?,expectedPending:List<PendingOperation>,
+        expectedComplete:Boolean,expectedConfirmed:List<WireDocument>) {
+        var latest=emptyMap<String,Boolean>()
+        try {
+            // Existing five-second wall-clock budget. Compose waitUntil
+            // advances finite frames; drain only already-due Android Main
+            // posts as in the passing training journey (no future time).
+            compose.waitUntil(5000){
+                drainDueMain()
+                latest=compose.runOnUiThread{facts(vm,expectedDraft,expectedPending,expectedComplete,expectedConfirmed)}
+                latest.values.all{it}
+            }
+        } catch(failure:Throwable){throw AssertionError("Cut1 readiness $phase: $latest",failure)}
+    }
+    private fun cut1Facts(draft:JsonObject?=null)=facts(vm,draft,emptyList(),true,emptyList())
+    private fun awaitCut1(phase:String,draft:JsonObject?=null)=awaitFacts(phase,vm,draft,emptyList(),true,emptyList())
     @Before fun settleApplication() {
         compose.runOnUiThread{vm=ViewModelProvider(compose.activity)[GymViewModel::class.java]}
-        // A completed sync flag is not proof of the owner-scoped async
-        // routine load. Wait for the exact known fixture and current scope.
-        compose.waitUntil(5000){fixtureReady()}
-        compose.mainClock.advanceTimeBy(5000);compose.waitForIdle()
+        awaitCut1("initial owner/routine/raw and VM state")
+        drainDueMain();compose.mainClock.advanceTimeBy(5000);drainDueMain();compose.waitForIdle()
         compose.runOnIdle {
-            assertTrue(fixtureReady())
-            fixtureRoutine=vm.state.routines.single()
-            assertEquals("crono-routine",fixtureRoutine.id)
+            val observed=cut1Facts();assertTrue("Cut1 settled: $observed",observed.values.all{it})
+            fixtureRoutine=vm.state.routines.single();assertEquals("crono-routine",fixtureRoutine.id)
         }
     }
     private fun render(width:Int,scale:Float=1f,english:Boolean=false,dark:Boolean=true,content:@Composable ((String,String)->String)->Unit) {
+        matrix="width=${width}dp scale=$scale language=${if(english)"EN" else "ES"} theme=${if(dark)"dark" else "light"}"
         compose.runOnUiThread {
             compose.activity.setContent {
                 val density=LocalDensity.current
@@ -80,7 +141,13 @@ class CronoCut1VisualTest {
         node.performSemanticsAction(SemanticsActions.GetTextLayoutResult){it(layouts)}
         assertEquals(1,layouts.size)
         val result=layouts.single()
-        assertFalse("Text must not overflow: $text",result.hasVisualOverflow)
+        val detail="$matrix; text=$text; size=${result.size}; constraints=${result.layoutInput.constraints}; " +
+            "fontSize=${result.layoutInput.style.fontSize}; density=${result.layoutInput.density.density}; " +
+            "fontScale=${result.layoutInput.density.fontScale}; lines=${result.lineCount}; " +
+            "widthOverflow=${result.didOverflowWidth}; heightOverflow=${result.didOverflowHeight}; " +
+            "paragraph=${result.multiParagraph.width}x${result.multiParagraph.height}; intrinsic=${result.multiParagraph.maxIntrinsicWidth}; " +
+            "lineBounds=${(0 until result.lineCount).map{listOf(result.getLineLeft(it),result.getLineTop(it),result.getLineRight(it),result.getLineBottom(it))}}"
+        assertFalse("Text must not overflow: $detail",result.hasVisualOverflow)
         assertEquals(scale,result.layoutInput.density.fontScale,.001f)
         assertEquals(text.length,result.getLineEnd(result.lineCount-1,true))
         assertTrue((0 until result.lineCount).none{result.isLineEllipsized(it)})
@@ -99,7 +166,7 @@ class CronoCut1VisualTest {
         val bounds=fullyVisibleBounds(compose.onNodeWithContentDescription(label).assertIsEnabled())
         assertTrue(bounds.width>=48.dp && bounds.height>=48.dp)
     }
-    @Test fun `collapsed configuration recovers space and disclosure never changes captured values`() {
+    protected fun collapsedConfiguration() {
         var mode by mutableStateOf("two_hand");var load by mutableStateOf("external")
         val changes=mutableListOf<Pair<String,String>>()
         render(411) { l->
@@ -134,7 +201,7 @@ class CronoCut1VisualTest {
         toggle.performTouchInput{click(center)}
         assertEquals("one_hand",mode);assertEquals("bodyweight",load)
     }
-    @Test fun `compact disclosure preserves the whole persisted capture until an explicit original choice`() {
+    protected fun persistedDisclosure() {
         fun draft()=checkNotNull(vm.app.database.draft("owner"))
         fun checkDraft(expected:JsonObject) {
             compose.runOnIdle {
@@ -145,10 +212,13 @@ class CronoCut1VisualTest {
         listOf(false,true).forEach { english->listOf(false,true).forEach { dark->
             fun l(es:String,en:String)=if(english)en else es
             compose.runOnIdle {
-                assertTrue(fixtureReady());assertNull(vm.state.draft)
+                val observed=cut1Facts();assertTrue("Cut1 start ready: $observed",observed.values.all{it});assertNull(vm.state.draft)
                 vm.start(fixtureRoutine)
             }
-            compose.waitUntil(5000){vm.state.draft!=null}
+            val initialDraft=compose.runOnUiThread{draft()}
+            assertEquals("owner",initialDraft.getValue("userId").jsonPrimitive.content)
+            assertEquals("crono-routine",initialDraft.getValue("routineId").jsonPrimitive.content)
+            awaitCut1("initial exact draft publication",initialDraft)
             try {
                 compose.runOnIdle {
                     vm.set(0,0,"weight","12,5");vm.set(0,0,"reps","8")
@@ -193,13 +263,13 @@ class CronoCut1VisualTest {
                 completeText(compose.onNodeWithText(l("Modo: Una mano · Carga: Peso corporal","Mode: One hand · Load: Bodyweight"),useUnmergedTree=true),1.5f)
             } finally {
                 compose.runOnIdle{assertTrue(vm.discardDraft());assertNull(vm.app.database.draft("owner"))}
-                compose.waitUntil(5000){vm.state.draft==null && fixtureReady()}
+                awaitCut1("discard publication")
                 compose.waitForIdle()
                 compose.onNodeWithTag("exercise-configuration-toggle-0").assertDoesNotExist()
             }
         }}
     }
-    @Test fun `console preserves every maximum-time digit targets and true large-text wrapping in both schemes and languages`() {
+    protected fun maximumTime() {
         listOf(Triple(411,1f,36f),Triple(320,1.5f,26f),Triple(320,2f,28f)).forEach { (width,scale,minSize)->
             listOf(false,true).forEach { english->listOf(false,true).forEach { dark->
                 val actions=mutableListOf<RestOperation>()
@@ -219,7 +289,7 @@ class CronoCut1VisualTest {
             }}
         }
     }
-    @Test fun `pin and actual row stay equal and comparable geometry stays stable through expiry`() {
+    protected fun sharedPinRow() {
         listOf(false,true).forEach { english->listOf(false,true).forEach { dark->
             fun l(es:String,en:String)=if(english)en else es
             var rest by mutableStateOf(initial.copy(duration=45))
@@ -284,4 +354,32 @@ class CronoCut1VisualTest {
             assertEquals(listOf(RestOperation.FINISH,RestOperation.FINISH,RestOperation.RESTART,RestOperation.CANCEL),actions)
         }}
     }
+}
+
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk=[28],application=CronoCut1FixtureApplication::class,qualifiers="w411dp-h891dp-port-mdpi")
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+class CronoCut1VisualTest:CronoCut1VisualJourney() {
+    @Test fun `collapsed configuration recovers space and disclosure never changes captured values`()=collapsedConfiguration()
+}
+
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk=[28],application=CronoCut1FixtureApplication::class,qualifiers="w411dp-h891dp-port-mdpi")
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+class CronoCut1DisclosureVisualTest:CronoCut1VisualJourney() {
+    @Test fun `compact disclosure preserves the whole persisted capture until an explicit original choice`()=persistedDisclosure()
+}
+
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk=[28],application=CronoCut1FixtureApplication::class,qualifiers="w411dp-h891dp-port-mdpi")
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+class CronoCut1MaximumTimeVisualTest:CronoCut1VisualJourney() {
+    @Test fun `console preserves every maximum-time digit targets and true large-text wrapping in both schemes and languages`()=maximumTime()
+}
+
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk=[28],application=CronoCut1FixtureApplication::class,qualifiers="w411dp-h891dp-port-mdpi")
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+class CronoCut1SharedRowVisualTest:CronoCut1VisualJourney() {
+    @Test fun `pin and actual row stay equal and comparable geometry stays stable through expiry`()=sharedPinRow()
 }
