@@ -1176,6 +1176,40 @@ retain their separately labeled accessibility-page route. Neither local mode
 replaces the full installed real-service, shipped-upgrade or physical-user-
 device release gates.
 
+The actual compact physical run at candidate 1fba99bcf lost the Activity
+foreground immediately after a derived-gap reveal for the exact non-row
+REMOVE_LAST control. The prior 320×640 receipt showed system gesture
+bottom inset 32px, old safe bottom 584px and one 184px drag from y582 to
+y398. That temporal observation does **not** establish OS interception.
+Only the compact physical non-row REMOVE_LAST/ADD_SET **derived** fallback
+(after the unchanged fixed-lane search is exhausted) now intersects the
+original safe region with the actual same Activity Window/decor/token's
+per-side maximum of system gesture, mandatory system gesture, tappable
+element and navigation bar insets plus a 48dp margin. This rejects the
+old y582 endpoint (new exclusive bottom 560 at that actual geometry)
+while preserving a safe y553 endpoint if every other original predicate
+also holds. The bounded candidate search prefers greatest minimum
+system clearance, then the original travel and upper-endpoint tie break;
+unknown or changed inset/owner/window geometry and incomplete search fail
+closed. The old 96dp minimum, 240dp maximum, seven slots, five-second
+shared deadline, exact control/list/root identity, padded passive endpoint,
+higher-window/dismissible-overlay and original physical gesture gates
+still apply. Fixed, row-correction, normal and accessibility-page paths
+are unchanged. No alternate navigation, relaunch or retry after reported
+scope or foreground loss is permitted.
+
+Only the actual admitted derived gesture arms the existing passive
+Window.Callback observer. It delegates each MotionEvent exactly once and
+returns the original result, restores the exact former callback, and
+records fixed-category DOWN/MOVE/UP/CANCEL/OTHER counts, at most the first
+31 plus final events, scope/focus before/after/settled and bounded observer
+failure/overflow flags. Missing or cancelled delivery is diagnostic
+unknown, not proof of OS interception, movement, or a passed workout.
+No arbitrary window text, owner ID, foreign content or extra physical
+gesture is collected. `bash android/live-qa/verify-physical-gap-admission.sh`
+runs exact pure geometry/scope/identity and closed receipt/source negative
+controls before device work; these do not replace the real installed gate.
+
 `python3 android/live-qa/check-local-physical-route.py` exercises the actual
 caller/callee condition expressions over the typed and original raw string
 flags, exact ref and caller, legacy default/direct routes, forks, missing or

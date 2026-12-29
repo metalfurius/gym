@@ -75,9 +75,19 @@ class NativeRealTimerJourneyTest {
     private enum class RevealReadiness { SCOPE_LOST, ACTIVITY_NOT_READY, ACTIVE_ROOT_NOT_READY, APP_WINDOW_NOT_READY, GEOMETRY_CHANGED, ROW_SETTLING, ROW_REACHED, ROW_EDGE_UNKNOWN, CONTROL_CONTEXT_NOT_READY, NO_SAFE_LANE, SWIPE_CANDIDATE,
         ACCESSIBILITY_CANDIDATE, ACCESSIBILITY_RESULT, ACCESSIBILITY_MOVED, ACCESSIBILITY_UNVERIFIED }
     private enum class RowEdge { INTERIOR, TOP, BOTTOM, UNKNOWN }
+    // Only the compact physical REMOVE_LAST/ADD_SET derived fallback admits
+    // this extra actual native-window snapshot. No nominal display geometry.
+    private data class PhysicalGapWindow(val window:AndroidWindow,val decor:android.view.View,val token:android.os.IBinder,
+        val insetSources:List<androidx.core.graphics.Insets>,val bounds:Rect,val ownerGenerationMatch:Boolean) {
+        fun sourceArrays()=insetSources.map{intArrayOf(it.left,it.top,it.right,it.bottom)}.toTypedArray()
+        fun same(other:PhysicalGapWindow?)=other!=null &&
+            PhysicalGapAdmission.sameNative(window,decor,token,other.window,other.decor,other.token) &&
+            insetSources==other.insetSources && bounds==other.bounds &&
+            ownerGenerationMatch && other.ownerGenerationMatch
+    }
     private data class RevealContext(val sameOwner:Boolean,val sameCapture:Boolean,val session:Boolean,val lifecycle:Lifecycle.State,
         val focused:Boolean,val decorReady:Boolean,val decorBounds:Rect,val gestureInsets:androidx.core.graphics.Insets?,
-        val sameGeneration:Boolean=true,val imeClear:Boolean=true) {
+        val sameGeneration:Boolean=true,val imeClear:Boolean=true,val physicalGapWindow:PhysicalGapWindow?=null) {
         val resumed get()=lifecycle==Lifecycle.State.RESUMED
         val scoped get()=sameOwner && sameCapture && session && sameGeneration
         val ready get()=scoped && resumed && focused && decorReady && imeClear
@@ -2188,6 +2198,10 @@ class NativeRealTimerJourneyTest {
             // after a real active second series. Only these adjacent audited
             // non-row actions may use derived gaps, never a field or row.
             val gapSelector=compactGapButton(predicate)
+            val hardenedPhysicalGap=PhysicalGapAdmission.scoped(normalProbe,accessibilityNavigation,expectedRow!=null,gapSelector!=null)
+            val physicalGapScope=if(hardenedPhysicalGap)runCatching{app.auth.scope()}.getOrNull()?.takeIf{it.uid==uid}else null
+            var physicalGapDelivered=false
+            var lastDerivedWindow:PhysicalGapWindow?=null
             var rowObserved:RowRevealObservation?=null
             var rowSince=0L
             var accessibilityNonRow:Triple<Int,List<Int>,Rect>?=null
@@ -2251,6 +2265,16 @@ class NativeRealTimerJourneyTest {
                 "actionBounds" to (row?.let{bounds(it.button.actionRect)}?:JsonNull),
                 "listBounds" to (row?.let{bounds(it.list)}?:JsonNull),
                 "marginPx" to JsonPrimitive(rowMargin),"stableMs" to JsonPrimitive(stable))
+            fun physicalGapWindow(a:MainActivity,vm:GymViewModel,rect:Rect):PhysicalGapWindow? {
+                if(!hardenedPhysicalGap || rect.isEmpty)return null
+                val window=a.window;val decor=window.decorView
+                val token=decor.windowToken?:return null
+                val actual=ViewCompat.getRootWindowInsets(decor)?:return null
+                val types=listOf(WindowInsetsCompat.Type.systemGestures(),WindowInsetsCompat.Type.mandatorySystemGestures(),
+                    WindowInsetsCompat.Type.tappableElement(),WindowInsetsCompat.Type.navigationBars())
+                val sameGeneration=physicalGapScope?.let{app.auth.isCurrent(it.uid,it.generation) && vm.state.ownerGeneration==it.generation}==true
+                return PhysicalGapWindow(window,decor,token,types.map{actual.getInsets(it)},Rect(rect),sameGeneration)
+            }
             fun context()=onMain { a,vm->
                 val decor=a.window.decorView
                 val attached=decor.isAttachedToWindow && decor.isShown && decor.width>0 && decor.height>0
@@ -2260,8 +2284,24 @@ class NativeRealTimerJourneyTest {
                     vm.editors.screen.value=="session",a.lifecycle.currentState,a.hasWindowFocus(),attached,rect,
                     ViewCompat.getRootWindowInsets(decor)?.getInsets(WindowInsetsCompat.Type.systemGestures()),
                     accessibilityScope?.let{app.auth.isCurrent(it.uid,it.generation) && vm.state.ownerGeneration==it.generation}?:true,
-                    !accessibilityNavigation || ViewCompat.getRootWindowInsets(decor)?.isVisible(WindowInsetsCompat.Type.ime())==false)
+                    !accessibilityNavigation || ViewCompat.getRootWindowInsets(decor)?.isVisible(WindowInsetsCompat.Type.ime())==false,
+                    if(hardenedPhysicalGap)runCatching{physicalGapWindow(a,vm,rect)}.getOrNull()else null)
             }
+            fun rectArray(r:Rect)=intArrayOf(r.left,r.top,r.right,r.bottom)
+            fun intRect(a:IntArray)=Rect(a[0],a[1],a[2],a[3])
+            val strongGapMargin=kotlin.math.ceil(48*density.toDouble()).toInt()
+            fun strongSystemSafe(c:RevealContext):IntArray? {
+                val native=c.physicalGapWindow?:return null
+                if(!native.ownerGenerationMatch || native.bounds!=c.decorBounds)return null
+                return PhysicalGapAdmission.systemSafe(rectArray(native.bounds),native.sourceArrays(),strongGapMargin)
+            }
+            fun gapContextShape(c:RevealContext?)=obj("available" to JsonPrimitive(c!=null),
+                "sameOwner" to JsonPrimitive(c?.sameOwner==true),"sameCapture" to JsonPrimitive(c?.sameCapture==true),
+                "sameGeneration" to JsonPrimitive(c?.physicalGapWindow?.ownerGenerationMatch==true),
+                "resumed" to JsonPrimitive(c?.resumed==true),"focused" to JsonPrimitive(c?.focused==true),
+                "screenSession" to JsonPrimitive(c?.session==true),"decorReady" to JsonPrimitive(c?.decorReady==true))
+            fun gapInsetsShape(c:RevealContext)=c.physicalGapWindow?.let{w->JsonArray(w.sourceArrays().map{a->
+                JsonArray(a.map{JsonPrimitive(it)})})}?:JsonNull
             fun receipt(slot:Int,kind:RevealReadiness,c:RevealContext,vararg extra:Pair<String,JsonElement>) {
                 val insets=c.gestureInsets
                 // If the actual Activity left the foreground, read only a
@@ -2303,11 +2343,19 @@ class NativeRealTimerJourneyTest {
                     check(SystemClock.elapsedRealtime()<deadline){"Shared reveal deadline exhausted"}
                     val c=context()
                     if(!c.scoped){receipt(slot,RevealReadiness.SCOPE_LOST,c);error("Workout scope changed during reveal")}
-                    if(!c.ready){resetRow();readinessSlots++;receipt(slot,RevealReadiness.ACTIVITY_NOT_READY,c);settle();return@repeat}
+                    if(!c.ready){
+                        resetRow();readinessSlots++;receipt(slot,RevealReadiness.ACTIVITY_NOT_READY,c)
+                        check(!physicalGapDelivered){ "Actual Activity lost readiness after compact derived gap" }
+                        settle();return@repeat
+                    }
+                    if(physicalGapDelivered)check(lastDerivedWindow?.same(c.physicalGapWindow)==true){
+                        "Workout owner generation unavailable after compact derived gap"
+                    }
                     val t=try{tree()}catch(e:ActiveRootUnavailable){
                         resetRow();readinessSlots++
                         receipt(slot,RevealReadiness.ACTIVE_ROOT_NOT_READY,c,"rootPresent" to JsonPrimitive(e.present),
                             "rootIsApp" to JsonPrimitive(e.appPackage),"expectedWindowMatches" to JsonPrimitive(e.expectedWindowMatches))
+                        check(!physicalGapDelivered){ "Actual app root lost after compact derived gap" }
                         // A null/foreign root is not a license to click/scroll
                         // another app or window. Wait only this existing slot.
                         settle();return@repeat
@@ -2318,6 +2366,7 @@ class NativeRealTimerJourneyTest {
                         resetRow();readinessSlots++
                         receipt(slot,RevealReadiness.APP_WINDOW_NOT_READY,c,"windowPresent" to JsonPrimitive(own!=null),
                             "windowActive" to JsonPrimitive(own?.active==true),"windowFocused" to JsonPrimitive(own?.focused==true))
+                        check(!physicalGapDelivered){ "Actual app window lost after compact derived gap" }
                         settle();return@repeat
                     }
                     val list=t.listViewport()
@@ -2657,21 +2706,21 @@ class NativeRealTimerJourneyTest {
                     fun padded(n:Node)=Rect(n.rect.left-gapClearance,n.rect.top-gapClearance,n.rect.right+gapClearance,n.rect.bottom+gapClearance)
                     fun paddedEndpointsClear(snap:Tree,lane:SwipeLane)=snap.nodes.none{n->actualAction(n) && padded(n).let{r->
                         r.contains(lane.x,lane.upper)||r.contains(lane.x,lane.lower)}}
-                    fun freeIntervals(snap:Tree,x:Int):List<Pair<Int,Int>> {
+                    fun freeIntervals(snap:Tree,x:Int,region:Rect):List<Pair<Int,Int>> {
                         // Union actual action bounds inflated in BOTH axes.
                         // Each free interval is bottom-exclusive and remains
                         // inside the already-inset safe region; never invent
                         // coordinates from the screenshot or target label.
                         val occupied=snap.nodes.filter(::actualAction).map(::padded)
                             .filter{x>=it.left && x<it.right}
-                            .map{maxOf(safe.top,it.top) to minOf(safe.bottom,it.bottom)}
+                            .map{maxOf(region.top,it.top) to minOf(region.bottom,it.bottom)}
                             .filter{it.first<it.second}.sortedBy{it.first}
-                        val free=mutableListOf<Pair<Int,Int>>();var cursor=safe.top
+                        val free=mutableListOf<Pair<Int,Int>>();var cursor=region.top
                         for((top,bottom) in occupied){
                             if(top>cursor)free+=cursor to top
                             cursor=maxOf(cursor,bottom)
                         }
-                        if(cursor<safe.bottom)free+=cursor to safe.bottom
+                        if(cursor<region.bottom)free+=cursor to region.bottom
                         return free.filter{it.second-it.first>=3}
                     }
                     // Bounded measured candidate lanes: prefer center, then
@@ -2728,28 +2777,52 @@ class NativeRealTimerJourneyTest {
                     // in the failed compact reveal. Only after that original
                     // search has no valid lane, derive passive free gaps from
                     // the current tree: still select ONE physical drag.
-                    if(selected==null && gapSelector!=null && !safe.isEmpty){
+                    val gapSystemSafe=if(selected==null && hardenedPhysicalGap)strongSystemSafe(c)else null
+                    val gapRegion=if(gapSystemSafe!=null)PhysicalGapAdmission.intersect(rectArray(safe),gapSystemSafe)?.let(::intRect)else null
+                    var bestClearance=-1
+                    if(selected==null && gapSelector!=null && !safe.isEmpty && gapRegion!=null){
+                        check(hardenedPhysicalGap && rowSelector==null)
                         val desired=(safe.height()/2).coerceIn(minTravel,maxOf(minTravel,kotlin.math.ceil(180*density.toDouble()).toInt()))
                         val maxTravel=kotlin.math.ceil(240*density.toDouble()).toInt()
                         gaps@ for(xFraction in xs){
                             check(SystemClock.elapsedRealtime()<deadline){"Shared reveal deadline exhausted"}
                             val x=safe.left+safe.width()*xFraction/100
-                            val free=freeIntervals(t,x);gapXs++;gapCount+=free.size
+                            val free=freeIntervals(t,x,gapRegion);gapXs++;gapCount+=free.size
                             // A bounded readable tree may still be crowded.
                             // Fail this x closed rather than scan unboundedly.
                             if(free.size>16){excessiveGapSets++;continue}
                             val endpoints=free.flatMap{(top,bottom)->listOf(top+1,(top+bottom)/2,bottom-2)}.distinct().sorted()
                             val possible=endpoints.flatMap{upper->endpoints.mapNotNull{lower->
                                 if(lower-upper in minTravel..maxTravel)SwipeLane(x,upper,lower)else null
-                            }}.sortedWith(compareBy<SwipeLane>{kotlin.math.abs(it.lower-it.upper-desired)}.thenBy{it.lower-it.upper}.thenBy{it.upper})
+                            }}.sortedWith(compareByDescending<SwipeLane>{
+                                PhysicalGapAdmission.clearance(gapSystemSafe,it.x,it.upper,it.lower)
+                            }.thenBy{kotlin.math.abs(it.lower-it.upper-desired)}.thenBy{it.lower-it.upper}.thenBy{it.upper})
                             for(candidate in possible.take(128)){
                                 if(deadline-SystemClock.elapsedRealtime()<24*40+300L){gapBudgetExhausted=true;break@gaps}
                                 gapConsidered++
-                                val reason=laneRejection(t,own,candidate)?:if(!paddedEndpointsClear(t,candidate))"padded-action"else null
-                                if(reason==null){selected=candidate;derivedGap=true;break@gaps}
+                                val clearance=PhysicalGapAdmission.clearance(gapSystemSafe,candidate.x,candidate.upper,candidate.lower)
+                                val reason=laneRejection(t,own,candidate)?:when{
+                                    clearance<0 || !contained(candidate.path,gapRegion)->"outside-strong-system-gap"
+                                    !paddedEndpointsClear(t,candidate)->"padded-action"
+                                    else->null
+                                }
+                                if(reason==null){
+                                    val best=selected
+                                    if(PhysicalGapAdmission.prefer(clearance,candidate.lower-candidate.upper,candidate.upper,
+                                        bestClearance,best?.let{it.lower-it.upper}?:0,best?.upper?:0,desired)){
+                                        selected=candidate;bestClearance=clearance
+                                    }
+                                    // Sorted in exact preference order within
+                                    // this x; still compare other bounded x's.
+                                    break
+                                }
                                 gapRejects[reason]=(gapRejects[reason]?:0)+1
                             }
                         }
+                        // An incomplete search cannot prove the best bounded
+                        // lane within the existing gesture reserve.
+                        if(gapBudgetExhausted)selected=null
+                        derivedGap=selected!=null
                     }
                     fun counts(values:Map<String,Int>)=JsonObject(values.mapValues{JsonPrimitive(it.value)})
                     val lane=selected
@@ -2761,17 +2834,29 @@ class NativeRealTimerJourneyTest {
                         "gapClearancePx" to JsonPrimitive(gapClearance),"gapBudgetExhausted" to JsonPrimitive(gapBudgetExhausted),"gapRejections" to counts(gapRejects),
                         "matches" to JsonPrimitive(t.nodes.count(predicate)),"row" to (if(rowSelector!=null)rowShape(row,stable)else JsonNull),
                         "shallowBottomCorrection" to JsonPrimitive(shallowCorrection),
-                        "shallowDeficitPx" to (smallDeficit?.let{JsonPrimitive(it)}?:JsonNull))
+                        "shallowDeficitPx" to (smallDeficit?.let{JsonPrimitive(it)}?:JsonNull))+
+                        (if(hardenedPhysicalGap && (derivedGap || lane==null))arrayOf(
+                            "strongGapMarginPx" to JsonPrimitive(strongGapMargin),"actualGapInsetSources" to gapInsetsShape(c),
+                            "strongSystemSafe" to (gapSystemSafe?.let{bounds(intRect(it))}?:JsonNull),
+                            "strongGapRegion" to (gapRegion?.let(::bounds)?:JsonNull),
+                            "strongGapClearancePx" to (bestClearance.takeIf{derivedGap}?.let{JsonPrimitive(it)}?:JsonNull))else emptyArray())
                     if(lane==null){receipt(slot,RevealReadiness.NO_SAFE_LANE,c,*geometry);error("No safe natural interior list drag")}
                     val fresh=context()
                     if(!fresh.scoped){receipt(slot,RevealReadiness.SCOPE_LOST,fresh,*geometry);error("Workout scope changed before interior drag")}
-                    if(!fresh.ready || fresh.decorBounds!=c.decorBounds || fresh.gestureInsets!=inset){
+                    if(physicalGapDelivered && (!fresh.ready || lastDerivedWindow?.same(fresh.physicalGapWindow)!=true)){
+                        receipt(slot,RevealReadiness.ACTIVITY_NOT_READY,fresh,*geometry)
+                        error("Actual window or owner scope changed after compact derived gap")
+                    }
+                    if(!fresh.ready || fresh.decorBounds!=c.decorBounds || fresh.gestureInsets!=inset ||
+                        derivedGap && (c.physicalGapWindow?.same(fresh.physicalGapWindow)!=true ||
+                            strongSystemSafe(fresh)?.contentEquals(gapSystemSafe)!=true)){
                         resetRow();readinessSlots++;receipt(slot,RevealReadiness.GEOMETRY_CHANGED,fresh,*geometry);settle();return@repeat
                     }
                     val finalTree=try{tree()}catch(e:ActiveRootUnavailable){
                         resetRow();readinessSlots++;receipt(slot,RevealReadiness.ACTIVE_ROOT_NOT_READY,fresh,*geometry,
                             "rootPresent" to JsonPrimitive(e.present),"rootIsApp" to JsonPrimitive(e.appPackage),
                             "expectedWindowMatches" to JsonPrimitive(e.expectedWindowMatches))
+                        check(!physicalGapDelivered){"Actual app root lost after compact derived gap"}
                         settle();return@repeat
                     }
                     observed=finalTree
@@ -2780,7 +2865,11 @@ class NativeRealTimerJourneyTest {
                         finalTree.windowId!=t.windowId || finalTree.rootBounds!=t.rootBounds){
                         resetRow();readinessSlots++;receipt(slot,RevealReadiness.APP_WINDOW_NOT_READY,fresh,*geometry,
                             "windowPresent" to JsonPrimitive(finalOwn!=null),"windowActive" to JsonPrimitive(finalOwn?.active==true),
-                            "windowFocused" to JsonPrimitive(finalOwn?.focused==true));settle();return@repeat
+                            "windowFocused" to JsonPrimitive(finalOwn?.focused==true))
+                        check(!physicalGapDelivered || finalOwn?.active==true && finalOwn.focused && finalTree.windowId==t.windowId){
+                            "Actual app window lost after compact derived gap"
+                        }
+                        settle();return@repeat
                     }
                     if(finalTree.listViewport()!=list){
                         resetRow();readinessSlots++;receipt(slot,RevealReadiness.GEOMETRY_CHANGED,fresh,*geometry);settle();return@repeat
@@ -2818,6 +2907,8 @@ class NativeRealTimerJourneyTest {
                     val finalSmallDeficit=shallowBottomDeficit(finalTree,finalRow,list)
                     if(!laneSafe(finalTree,finalOwn,lane) || gapSelector!=null && gapTargetBefore!=gapTargetAfter ||
                         (derivedGap || shallowCorrection) && !paddedEndpointsClear(finalTree,lane) ||
+                        derivedGap && (gapRegion==null || !contained(lane.path,gapRegion) ||
+                            PhysicalGapAdmission.clearance(gapSystemSafe,lane.x,lane.upper,lane.lower)<0) ||
                         shallowCorrection && finalSmallDeficit!=smallDeficit){
                         resetRow();readinessSlots++;receipt(slot,RevealReadiness.GEOMETRY_CHANGED,fresh,*geometry);settle();return@repeat
                     }
@@ -2861,15 +2952,129 @@ class NativeRealTimerJourneyTest {
                         "freshShallowDeficitPx" to (finalSmallDeficit?.let{JsonPrimitive(it)}?:JsonNull),
                         "remainingBeforeGestureMs" to JsonPrimitive(deadline-SystemClock.elapsedRealtime()))
                     check(owned() && deadline-SystemClock.elapsedRealtime()>=measuredReserveMs+300L){"Workout not ready within shared reveal deadline"}
-                    val dragStarted=SystemClock.elapsedRealtime()
-                    check(!accessibilityNavigation){"No physical reveal fallback in local accessibility diagnostic"}
-                    check(device.swipe(lane.x,from,lane.x,to,steps)){"Actual list drag failed"}
-                    physicalRevealCount++
-                    val dragEnded=SystemClock.elapsedRealtime()
-                    lastSwipeEndElapsed=dragEnded
-                    attempts[attempts.lastIndex]=attempts.last().jsonObject.with("actualGestureMs" to JsonPrimitive(dragEnded-dragStarted))
-                    swipes++;interiorSwipes++;resetRow()
+                    // Only the new derived compact gap has a passive
+                    // Activity callback receipt. It is not proof of scroll
+                    // progress or an alternate acceptance predicate.
+                    var bindingCallback:ShortDragBinding?=null
+                    var gapPre:RevealContext?=null
+                    var gestureFailure:Throwable?=null
+                    var gapAttempted=false
+                    var delivered:Boolean?=null
+                    if(derivedGap){
+                        val admitted=checkNotNull(fresh.physicalGapWindow)
+                        check(hardenedPhysicalGap && rowSelector==null && gapSelector!=null && steps==24)
+                        // No observer on other gestures. If installing this
+                        // passive observer is unavailable but the original
+                        // callback remains untouched, the diagnostic is
+                        // unknown; preserve the actual original input gate.
+                        bindingCallback=onMain{a,_->
+                            check(a.window===admitted.window && a.window.decorView===admitted.decor &&
+                                a.window.decorView.windowToken===admitted.token)
+                            val original=a.window.callback
+                            if(original==null)null else {
+                                val observer=ShortDragObserver(original)
+                                val installed=runCatching{a.window.callback=observer;a.window.callback===observer}.getOrDefault(false)
+                                if(installed)ShortDragBinding(a.window,original,observer) else {
+                                    if(a.window.callback===observer)a.window.callback=original
+                                    check(a.window.callback===original){"Actual gap callback changed"}
+                                    null
+                                }
+                            }
+                        }
+                    }
+                    try{
+                        if(derivedGap){
+                            val before=context();gapPre=before
+                            val currentSafe=strongSystemSafe(before)
+                            check(before.ready && c.physicalGapWindow?.same(before.physicalGapWindow)==true &&
+                                currentSafe?.contentEquals(gapSystemSafe)==true &&
+                                PhysicalGapAdmission.clearance(currentSafe,lane.x,lane.upper,lane.lower)>=0 &&
+                                (bindingCallback?.let{binding->onMain{a,_->a.window===binding.window &&
+                                    a.window.callback===binding.observer}}?:true) &&
+                                deadline-SystemClock.elapsedRealtime()>=measuredReserveMs+300L){
+                                "Actual compact derived gap geometry or scope changed before gesture"
+                            }
+                            bindingCallback?.observer?.arm=ShortDragArm(SystemClock.uptimeMillis())
+                            lastDerivedWindow=before.physicalGapWindow;physicalGapDelivered=true;gapAttempted=true
+                        }
+                        val dragStarted=SystemClock.elapsedRealtime()
+                        check(!accessibilityNavigation){"No physical reveal fallback in local accessibility diagnostic"}
+                        val accepted=device.swipe(lane.x,from,lane.x,to,steps)
+                        if(derivedGap)delivered=accepted
+                        check(accepted){"Actual list drag failed"}
+                        physicalRevealCount++
+                        val dragEnded=SystemClock.elapsedRealtime()
+                        lastSwipeEndElapsed=dragEnded
+                        attempts[attempts.lastIndex]=attempts.last().jsonObject.with("actualGestureMs" to JsonPrimitive(dragEnded-dragStarted))
+                        swipes++;interiorSwipes++;resetRow()
+                    }catch(e:Throwable){gestureFailure=e;throw e}
+                    finally{
+                        if(derivedGap){
+                            val binding=bindingCallback
+                            binding?.observer?.arm=null
+                            // Restore the exact previous callback even if the
+                            // Activity lost foreground; never launch another
+                            // Activity or inspect a foreign window.
+                            val restore=if(binding==null)null else runCatching{
+                                var outcome:Result<Unit>?=null
+                                instrumentation.runOnMainSync{outcome=runCatching{
+                                    check(binding.window.callback===binding.observer)
+                                    binding.window.callback=binding.original
+                                    check(binding.window.callback===binding.original)
+                                }}
+                                checkNotNull(outcome).getOrThrow()
+                            }
+                            val restored=restore?.isSuccess
+                            val gapPost=runCatching{context()}.getOrNull()
+                            val read=runCatching{binding?.observer?.readback()}.getOrNull()
+                            fun kind(action:Int)=when(action){
+                                MotionEvent.ACTION_DOWN->"DOWN"
+                                MotionEvent.ACTION_MOVE->"MOVE"
+                                MotionEvent.ACTION_UP->"UP"
+                                MotionEvent.ACTION_CANCEL->"CANCEL"
+                                else->"OTHER"
+                            }
+                            val events=read?.events.orEmpty()
+                            val detail=events.map{e->obj("kind" to str(kind(e.action)),
+                                "pointerCount" to JsonPrimitive(e.pointers),
+                                "x" to (e.current.x.takeIf{it.isFinite()}?.let{JsonPrimitive(it)}?:JsonNull),
+                                "y" to (e.current.y.takeIf{it.isFinite()}?.let{JsonPrimitive(it)}?:JsonNull),
+                                "fromArmMs" to JsonPrimitive(e.current.fromArmMs),
+                                "historySize" to JsonPrimitive(e.historySize),"originalHandled" to JsonPrimitive(e.handled))}
+                            // Bounded first 31 actual events + last, aggregate
+                            // counts from the existing 128-event/256-sample
+                            // cap. No input text, window title or foreign UI.
+                            val sampled=if(detail.size<=32)detail else detail.take(31)+detail.last()
+                            val passive=obj("diagnosticOnly" to JsonPrimitive(true),
+                                "observerInstalled" to JsonPrimitive(binding!=null),
+                                "callbackRestored" to (restored?.let{JsonPrimitive(it)}?:JsonNull),
+                                "captureFailed" to (read?.let{JsonPrimitive(it.captureFailed)}?:JsonNull),
+                                "overflow" to (read?.let{JsonPrimitive(it.overflow)}?:JsonNull),
+                                "attempted" to JsonPrimitive(gapAttempted),
+                                "injectionReturned" to (delivered?.let{JsonPrimitive(it)}?:JsonNull),
+                                "eventCount" to JsonPrimitive(events.size),"sampleCount" to JsonPrimitive(read?.sampleCount?:0),
+                                "actionCounts" to JsonObject(listOf("DOWN","MOVE","UP","CANCEL","OTHER").associateWith{k->
+                                    JsonPrimitive(events.count{kind(it.action)==k})}),
+                                "events" to JsonArray(sampled),"before" to gapContextShape(gapPre),"after" to gapContextShape(gapPost))
+                            attempts[attempts.lastIndex]=attempts.last().jsonObject.with("physicalGapDelivery" to passive)
+                            restore?.exceptionOrNull()?.let{e->gestureFailure?.addSuppressed(e)?:throw e}
+                            // A missing event receipt is diagnostic unknown,
+                            // not a fabricated success. Actual scope/focus loss
+                            // however prohibits any subsequent input.
+                            if(gestureFailure==null)check(gapPost?.ready==true &&
+                                c.physicalGapWindow?.same(gapPost?.physicalGapWindow)==true){
+                                "Actual Activity or owner scope lost after compact derived gap"
+                            }
+                        }
+                    }
                     settle()
+                    if(derivedGap){
+                        val settledGap=runCatching{context()}.getOrNull()
+                        attempts[attempts.lastIndex]=attempts.last().jsonObject.with("physicalGapAfterSettle" to gapContextShape(settledGap))
+                        check(settledGap?.ready==true && c.physicalGapWindow?.same(settledGap.physicalGapWindow)==true){
+                            "Actual Activity or owner scope lost while compact derived gap settled"
+                        }
+                    }
                 }
                 error("Actual workout action not reachable after bounded user scroll")
             }catch(e:Throwable){
