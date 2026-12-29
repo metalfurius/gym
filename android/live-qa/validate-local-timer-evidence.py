@@ -663,6 +663,37 @@ def verify_focus_refresh_recoveries(m):
         rest=[y['elapsedMs'] for y in m['preActionRearms']]+[y['elapsedMs'] for y in m['peripheralRefreshRecoveries']]
         if rest:assert min(rest)-x['nextCoherentElapsedMs']>=200
 
+def verify_focus_dismissal_discards(m):
+    # This separate typed proof admits only an initial FOCUS whole-scan
+    # discard followed by the exact complete inventory minus two sources.
+    # Do not change the original rebound or viewport validators.
+    count=m['focusDismissalDiscardCount'];items=m['focusDismissalDiscards']
+    assert type(count) is int and type(items) is list and count==len(items)==1
+    assert count+m['focusViewportDiscardCount']+m['focusRefreshRecoveryCount']+m['preActionRearmCount']+m['peripheralRefreshRecoveryCount']<=3
+    assert not(count and (m['focusViewportDiscardCount'] or m['focusRefreshRecoveryCount']))
+    flags={'knownOwnSameSourceRefreshFalse','priorDismissOnlyRole','oneKnownPassiveChild','outsideAllSixPriorChains',
+        'sameActualRefreshedParent','soleExactChildCountDecrement','freshReciprocalOrderedSurvivorsExact','finalParentReprovedExact',
+        'entireIncompleteEnumerationDiscarded','exactWholeRawVmScopeBeforeDiscard','noSetTextAttempted','stabilityReset',
+        'exactPreviouslyProvenKeyRequired','nextCompleteActualTreeAgreed','allSubsequentCompletePreActionScansExcludedSources'}
+    proof_flags={'completeFreshInventory','bothPriorSourcesPositivelyAbsent','allSurvivingSourcesParentLinksRolesPayloadGeometryExact',
+        'freshParentAndSurvivorsReproved','allSixEndpointSourcesExact','allSixActualEndpointChainsExact','samePriorReadyKey',
+        'originalReadyAndSiblingClear','freshNativeImeHigherFocusExact','exactWholeRawVmScopeAfter','allowed'}
+    for x in items:
+        assert type(x) is dict and set(x)==flags|{'priorChildCount','currentChildCount','priorReadyElapsedMs','elapsedMs','nextCoherentElapsedMs','completeProof'}
+        assert all(x[k] is True for k in flags)
+        assert all(type(x[k]) is int for k in ('priorChildCount','currentChildCount','priorReadyElapsedMs','elapsedMs','nextCoherentElapsedMs'))
+        assert 1<=x['priorChildCount']<=256 and x['currentChildCount']==x['priorChildCount']-1
+        proof=x['completeProof']
+        assert type(proof) is dict and set(proof)==proof_flags|{'priorInventoryCount','currentInventoryCount'}
+        assert all(proof[k] is True for k in proof_flags)
+        assert type(proof['priorInventoryCount']) is int and type(proof['currentInventoryCount']) is int
+        assert 3<=proof['priorInventoryCount']<=256 and proof['currentInventoryCount']==proof['priorInventoryCount']-2
+        assert x['priorChildCount']<proof['priorInventoryCount'] and x['currentChildCount']<proof['currentInventoryCount']
+        assert 0<=x['priorReadyElapsedMs']<x['elapsedMs']<x['nextCoherentElapsedMs']<m['elapsedMs']
+        assert 200<=m['stableMs']<=m['elapsedMs']-x['nextCoherentElapsedMs']
+        rest=[y['elapsedMs'] for y in m['preActionRearms']]+[y['elapsedMs'] for y in m['peripheralRefreshRecoveries']]
+        if rest:assert min(rest)-x['nextCoherentElapsedMs']>=200
+
 def verify_local_invalid_load_input(m,reveal,correction=False):
     # Separate direct semantic proof of the one already physically
     # tapped invalid value, not a shortcut for any other field.
@@ -676,6 +707,11 @@ def verify_local_invalid_load_input(m,reveal,correction=False):
         'armedLabelMode','readbackLabelMode','armedPassiveLabelActions','readbackPassiveLabelActions',
         'higherBeforeSetText','higherReadback','finalPreActionClauses','preActionRearmCount','preActionRearms','peripheralRefreshRecoveryCount','peripheralRefreshRecoveries'}
     if not correction:fields|={'focusViewportDiscardCount','focusViewportDiscards','focusRefreshRecoveryCount','focusRefreshRecoveries'}
+    dismissal_fields={'focusDismissalDiscardCount','focusDismissalDiscards'}
+    # Old exact outer receipt remains readable and unchanged when this new
+    # separate proof is unused. Partial/zero-count new extensions reject.
+    dismissal_used=not correction and bool(dismissal_fields & set(m))
+    if dismissal_used:fields|=dismissal_fields
     assert type(m) is dict and set(m)==flags|fields and all(m[k] is True for k in flags)
     assert type(m['currentPathChangedFromPhysicalTap']) is bool and type(m['currentRectChangedFromPhysicalTap']) is bool
     assert all(type(m[k]) is int for k in ('stableMs','elapsedMs','readbackElapsedMs'))
@@ -703,6 +739,7 @@ def verify_local_invalid_load_input(m,reveal,correction=False):
     if not correction:
         verify_focus_viewport_discards(m,density)
         verify_focus_refresh_recoveries(m)
+        if dismissal_used:verify_focus_dismissal_discards(m)
 
 def verify_local_invalid_load_back(m,input_receipt,reveal,ime,correction=False):
     flags={'sameRetainedSourceBeforeAndAfter','currentReciprocalOwnedPaths',
@@ -1196,6 +1233,41 @@ if mode=='keyboard-self-test':
     try:verify_local_invalid_load_input(both_initial,drag)
     except (AssertionError,KeyError,TypeError):tests+=1
     else:raise AssertionError('Mixed initial recovery after actual locked FOCUS key accepted')
+    # Separate positive disappearance receipt and adversarial mutations;
+    # all old exact-rebound and viewport fixtures stay unchanged.
+    dismissal_flags={'knownOwnSameSourceRefreshFalse','priorDismissOnlyRole','oneKnownPassiveChild','outsideAllSixPriorChains',
+        'sameActualRefreshedParent','soleExactChildCountDecrement','freshReciprocalOrderedSurvivorsExact','finalParentReprovedExact',
+        'entireIncompleteEnumerationDiscarded','exactWholeRawVmScopeBeforeDiscard','noSetTextAttempted','stabilityReset',
+        'exactPreviouslyProvenKeyRequired','nextCompleteActualTreeAgreed','allSubsequentCompletePreActionScansExcludedSources'}
+    dismissal_proof_flags={'completeFreshInventory','bothPriorSourcesPositivelyAbsent','allSurvivingSourcesParentLinksRolesPayloadGeometryExact',
+        'freshParentAndSurvivorsReproved','allSixEndpointSourcesExact','allSixActualEndpointChainsExact','samePriorReadyKey',
+        'originalReadyAndSiblingClear','freshNativeImeHigherFocusExact','exactWholeRawVmScopeAfter','allowed'}
+    dismissal={**dict.fromkeys(dismissal_flags,True),'priorChildCount':4,'currentChildCount':3,
+        'priorReadyElapsedMs':150,'elapsedMs':300,'nextCoherentElapsedMs':400,
+        'completeProof':{**dict.fromkeys(dismissal_proof_flags,True),'priorInventoryCount':32,'currentInventoryCount':30}}
+    disappeared=deepcopy(invalid);disappeared.update(focusDismissalDiscardCount=1,focusDismissalDiscards=[dismissal])
+    verify_local_invalid_load_input(disappeared,drag);tests+=1
+    bads=[]
+    for k in dismissal_flags:
+        bad=deepcopy(disappeared);bad['focusDismissalDiscards'][0][k]=False;bads.append(bad)
+    for k in dismissal_proof_flags:
+        bad=deepcopy(disappeared);bad['focusDismissalDiscards'][0]['completeProof'][k]=False;bads.append(bad)
+    for k,v in [('priorChildCount',True),('priorChildCount',0),('currentChildCount',4),('currentChildCount',2),
+        ('priorReadyElapsedMs',300),('elapsedMs',400),('nextCoherentElapsedMs',650),('completeProof',None),('unexpected',True)]:
+        bad=deepcopy(disappeared);bad['focusDismissalDiscards'][0][k]=v;bads.append(bad)
+    for k,v in [('priorInventoryCount',257),('priorInventoryCount',True),('currentInventoryCount',31),
+        ('currentInventoryCount',29),('currentInventoryCount',True),('unresolvedForeignOverlay',True)]:
+        bad=deepcopy(disappeared);bad['focusDismissalDiscards'][0]['completeProof'][k]=v;bads.append(bad)
+    for count in (0,2,3,True):
+        bad=deepcopy(disappeared);bad['focusDismissalDiscardCount']=count;bads.append(bad)
+    for key in ('focusDismissalDiscardCount','focusDismissalDiscards'):
+        bad=deepcopy(disappeared);del bad[key];bads.append(bad)
+    for target in (refresh_ready,discarded):
+        bad=deepcopy(target);bad.update(focusDismissalDiscardCount=1,focusDismissalDiscards=[dismissal]);bads.append(bad)
+    for bad in bads:
+        try:verify_local_invalid_load_input(bad,drag)
+        except (AssertionError,KeyError,TypeError):tests+=1
+        else:raise AssertionError('Incomplete, mixed or non-exact dismissible disappearance accepted')
     no_count=deepcopy(discarded);no_count['focusViewportDiscards'][0].update(listChildCountChanged=False,currentListChildCount=5,traversedListChildCount=5)
     verify_local_invalid_load_input(no_count,drag);tests+=1
     two_discards=deepcopy(discarded);two_discards['focusViewportDiscardCount']=2
@@ -1348,6 +1420,10 @@ if mode=='keyboard-self-test':
     try:verify_local_invalid_load_input(bad,drag)
     except (AssertionError,KeyError,TypeError):tests+=1
     else:raise AssertionError('Compressed combined rearm interval accepted')
+    too_many_dismissals=deepcopy(thrice);too_many_dismissals.update(focusDismissalDiscardCount=1,focusDismissalDiscards=[dismissal])
+    try:verify_local_invalid_load_input(too_many_dismissals,drag)
+    except (AssertionError,KeyError,TypeError):tests+=1
+    else:raise AssertionError('FOCUS dismissal used separate recovery budget')
     too_many_refresh=deepcopy(thrice);too_many_refresh.update(focusRefreshRecoveryCount=1,focusRefreshRecoveries=[focus_refresh])
     try:verify_local_invalid_load_input(too_many_refresh,drag)
     except (AssertionError,KeyError,TypeError):tests+=1
@@ -1616,6 +1692,11 @@ if mode=='keyboard-self-test':
     correction=deepcopy(invalid);correction['exact14SourceReadback']=correction.pop('exact501SourceReadback')
     del correction['focusViewportDiscardCount'];del correction['focusViewportDiscards']
     del correction['focusRefreshRecoveryCount'];del correction['focusRefreshRecoveries']
+    bad_correction=deepcopy(correction)
+    bad_correction.update(focusDismissalDiscardCount=1,focusDismissalDiscards=[dismissal])
+    try:verify_local_invalid_load_input(bad_correction,drag,correction=True)
+    except (AssertionError,KeyError,TypeError):tests+=1
+    else:raise AssertionError('Initial INVALID dismissal extension accepted in correction input')
     correction_back=deepcopy(back);correction_back['exact14AndWholeRawVmDraftQueue']=correction_back.pop('exact501AndWholeRawVmDraftQueue')
     correction_back.update(stableClearMs=500,stableClearObservations=3,noKeyRequiresActualNoFocus=True,actualBothImeClearFinal=True)
     refusal_keys={'actualRefusalAndErrorDismissed','priorPhysical501InputAndBack','exactUnsubmittedRawVm501AndRepsTen',

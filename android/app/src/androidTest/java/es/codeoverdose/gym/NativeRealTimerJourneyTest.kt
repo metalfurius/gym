@@ -1059,16 +1059,21 @@ class NativeRealTimerJourneyTest {
         fun index(source:AccessibilityNodeInfo):Int=entries.indexOfFirst{it.source==source}
     }
     private class ScopedPeripheralScan(val prior:ScopedOwnedInventory?,val allow:Boolean,
-        val focusChains:(()->Map<String,Set<Int>>)?=null){
+        val focusChains:(()->Map<String,Set<Int>>)?=null,val focusSharedRecoveries:Int=0){
         var next:ScopedOwnedInventory?=null
         var failure:JsonObject?=null
         var focusFailure:JsonObject?=null
+        var focusDismissalFailure:JsonObject?=null
         fun recycleNext(){next?.recycle();next=null}
     }
     private class ScopedFocusRefreshMiss(val source:AccessibilityNodeInfo,val receipt:JsonObject):
         IllegalStateException("Independently reacquired exact initial FOCUS source")
     private class ScopedFocusRefreshReobserve(val exactKey:LocalInvalidInputKey,val missedPriorIndex:Int,val receipt:JsonObject):
         IllegalStateException("Discarded entire incomplete initial FOCUS scan")
+    private class ScopedFocusDismissalMiss(val missedPriorIndex:Int,val receipt:JsonObject):
+        IllegalStateException("Exactly proved prior dismissible child source absent from refreshed parent")
+    private class ScopedFocusDismissalReobserve(val exactKey:LocalInvalidInputKey,val missedPriorIndex:Int,val receipt:JsonObject):
+        IllegalStateException("Discarded entire initial FOCUS scan pending complete exact absence proof")
     private class ScopedPeripheralMiss(val source:AccessibilityNodeInfo,val receipt:JsonObject):IllegalStateException("Known passive peripheral refresh returned false")
     private class ScopedPeripheralReobserve(val exactKey:LocalInvalidInputKey,val receipt:JsonObject):IllegalStateException("Discarded entire peripheral-incomplete scan")
     private fun peripheralPassiveLeaf(n:Node):Boolean{
@@ -1083,6 +1088,100 @@ class NativeRealTimerJourneyTest {
     }
     private fun samePeripheralRole(before:Node,current:Node):Boolean=peripheralPassiveLeaf(before) && peripheralPassiveLeaf(current) &&
         dragRole(before,current) && before.postDragRole==current.postDragRole && before.focused==current.focused
+
+    // Distinct from the exact-rebound recovery: only a complete prior two-
+    // source dismissible subtree, with no protected/input/action descendant,
+    // can nominate a positive structural disappearance. All identity and
+    // payload comparisons below remain private; receipts contain booleans.
+    private data class FocusDismissibleSubtree(val rootIndex:Int,val childIndex:Int,val parentIndex:Int,
+        val removedSiblingIndex:Int,val siblings:List<ScopedOwnedSource>)
+    private fun priorDismissOnly(n:Node):Boolean{
+        val role=n.postDragRole?:return false
+        return LocalFocusDismissalAdmission.dismissOnly(role.className=="android.view.View",n.visible && n.enabled,
+            n.dismissable,!n.editable && !n.focused && !n.clickable && !n.actionClick && !n.scrollable &&
+                !role.longClickable && !role.inputFocusable && !role.accessibilityFocused &&
+                !LocalWorkoutField.THIRD_LOAD.exact(n) && !LocalWorkoutField.THIRD_REPS.exact(n),
+            role.childCount,role.actions.toIntArray(),AccessibilityNodeInfo.ACTION_DISMISS,AccessibilityNodeInfo.ACTION_ACCESSIBILITY_FOCUS)
+    }
+    private fun focusDismissibleSubtree(inventory:ScopedOwnedInventory,index:Int):FocusDismissibleSubtree?{
+        val item=inventory.entries.getOrNull(index)?:return null
+        val parentIndex=item.parentIndex?:return null
+        val parent=inventory.entries.getOrNull(parentIndex)?:return null
+        if(!priorDismissOnly(item.node) || item.node.path.isEmpty())return null
+        val direct=inventory.entries.withIndex().filter{it.value.parentIndex==index}.singleOrNull()?:return null
+        val child=direct.value
+        if(!peripheralPassiveLeaf(child.node) || child.node.path!=item.node.path+0 ||
+            inventory.entries.any{it.parentIndex==direct.index})return null
+        val siblings=inventory.entries.filter{it.parentIndex==parentIndex}
+        val removed=item.node.path.last()
+        if(parent.node.postDragRole?.childCount!=siblings.size || removed !in siblings.indices ||
+            siblings[removed].source!=item.source ||
+            siblings.withIndex().any{(i,sibling)->sibling.node.path!=parent.node.path+i} ||
+            siblings.map{it.source}.distinct().size!=siblings.size)return null
+        return FocusDismissibleSubtree(index,direct.index,parentIndex,removed,siblings)
+    }
+    private fun parentWithOneChildRemoved(n:Node):Node?{
+        val role=n.postDragRole?:return null
+        if(role.childCount !in 1..256)return null
+        return n.copy(postDragRole=role.copy(childCount=role.childCount-1))
+    }
+    private fun focusDismissalParentProof(inventory:ScopedOwnedInventory,subtree:FocusDismissibleSubtree,
+        actualParent:AccessibilityNodeInfo,root:AccessibilityNodeInfo,list:AccessibilityNodeInfo,window:Int,deadline:Long):Boolean{
+        val savedParent=inventory.entries[subtree.parentIndex]
+        val expectedParent=parentWithOneChildRemoved(savedParent.node)?:return false
+        val children=mutableListOf<AccessibilityNodeInfo>()
+        try{
+            refreshedDragNode(actualParent,window,deadline)
+            val actualPath=dragCurrentPath(actualParent,root,list,window,deadline,false)
+            refreshedDragNode(actualParent,window,deadline)
+            val initial=dragNode(actualParent,actualPath)
+            if(!LocalFocusDismissalAdmission.parentDelta(actualParent==savedParent.source,initial==expectedParent,
+                checkNotNull(savedParent.node.postDragRole).childCount,actualParent.childCount,subtree.removedSiblingIndex))return false
+            val surviving=subtree.siblings.filterIndexed{i,_->i!=subtree.removedSiblingIndex}
+            val count=actualParent.childCount
+            for(i in 0 until count){
+                check(SystemClock.elapsedRealtime()<deadline)
+                val child=checkNotNull(actualParent.getChild(i));children+=child
+                refreshedDragNode(child,window,deadline)
+                val prior=surviving[i]
+                val expectedPath=LocalFocusDismissalAdmission.survivorPath(prior.node.path.toIntArray(),
+                    savedParent.node.path.toIntArray(),subtree.removedSiblingIndex)?.toList()?:return false
+                val back=checkNotNull(child.parent)
+                try{refreshedDragNode(back,window,deadline);if(back!=actualParent || back!=savedParent.source)return false}
+                finally{back.recycle()}
+                if(child!=prior.source || expectedPath!=actualPath+i ||
+                    dragNode(child,expectedPath)!=prior.node.copy(path=expectedPath))return false
+            }
+            if(!LocalFocusDismissalAdmission.orderedSurvivors(subtree.siblings.map{it.source},subtree.removedSiblingIndex,children))return false
+            refreshedDragNode(actualParent,window,deadline)
+            return actualParent==savedParent.source && dragNode(actualParent,actualPath)==expectedParent &&
+                actualParent.childCount==count && SystemClock.elapsedRealtime()<deadline
+        }finally{children.forEach{it.recycle()}}
+    }
+    private fun exactFocusDismissalInventory(old:ScopedOwnedInventory,current:ScopedOwnedInventory,
+        subtree:FocusDismissibleSubtree):Boolean{
+        if(!LocalFocusDismissalAdmission.inventoryCount(old.entries.size,current.entries.size))return false
+        val removed=setOf(subtree.rootIndex,subtree.childIndex)
+        if(removed.any{current.index(old.entries[it].source)>=0})return false
+        val parent=old.entries[subtree.parentIndex]
+        val seen=mutableSetOf<Int>()
+        for((i,prior) in old.entries.withIndex()){
+            if(i in removed)continue
+            val j=current.index(prior.source);if(j<0 || !seen.add(j))return false
+            val item=current.entries[j]
+            val previousParent=prior.parentIndex?.let{old.entries[it].source}
+            val actualParent=item.parentIndex?.let{current.entries[it].source}
+            if(previousParent!=actualParent || item.source!=prior.source)return false
+            val path=LocalFocusDismissalAdmission.survivorPath(prior.node.path.toIntArray(),parent.node.path.toIntArray(),
+                subtree.removedSiblingIndex)?.toList()?:return false
+            val expected=if(i==subtree.parentIndex)parentWithOneChildRemoved(prior.node)?:return false else prior.node
+            if(item.node!=expected.copy(path=path))return false
+        }
+        // Every actual current source accounted for, including unrelated
+        // passive and critical nodes. No other omission, replacement, extra,
+        // reordering or geometry/role/payload drift.
+        return seen.size==current.entries.size
+    }
 
     private fun dragNode(n:AccessibilityNodeInfo,path:List<Int>):Node {
         val r=Rect();n.getBoundsInScreen(r)
@@ -1405,6 +1504,47 @@ class NativeRealTimerJourneyTest {
                                     }
                                 }
                             }finally{matched?.recycle()}
+                        }else if(parentIdentity && !parentExact && saved.node.dismissable){
+                            // The old exact-rebound branch above is unchanged.
+                            // This alternative admits only a source-specific
+                            // child-count decrement, never parent equality
+                            // relaxed for arbitrary missing or dismissable nodes.
+                            val now=dragNode(parent,path.dropLast(1))
+                            val oldParent=priorParent.node
+                            val exactDismissRole=priorDismissOnly(saved.node)
+                            val subtree=focusDismissibleSubtree(inventory,index)
+                            val allChains=focusChains()
+                            val outside=membership.values.none{it} && subtree!=null &&
+                                allChains.values.none{chain->subtree.rootIndex in chain || subtree.childIndex in chain}
+                            val oldCount=oldParent.postDragRole?.childCount
+                            val newCount=now.postDragRole?.childCount
+                            val onlyCount=oldCount!=null && newCount!=null &&
+                                LocalFocusDismissalAdmission.parentDelta(parentIdentity,now==parentWithOneChildRemoved(oldParent),
+                                    oldCount,newCount,saved.node.path.lastOrNull()?:-1)
+                            val samePriorSnapshot=path==saved.node.path && dragNode(before,path)==saved.node
+                            val priorSubtreeOwned=subtree!=null && listOf(subtree.rootIndex,subtree.childIndex).all{
+                                ownedDragNode(inventory.entries[it].source,window)}
+                            val parentProof=if(exactDismissRole && subtree!=null && outside && onlyCount && samePriorSnapshot && priorSubtreeOwned)
+                                runCatching{focusDismissalParentProof(inventory,subtree,parent,sourceRoot,checkNotNull(kept["list"]).source,window,deadline)}.getOrDefault(false)
+                                else false
+                            val admitted=LocalFocusDismissalAdmission.candidate(true,known && samePriorSnapshot && priorSubtreeOwned,
+                                exactDismissRole,subtree!=null,outside,onlyCount,parentProof,parentProof,
+                                scoped.focusSharedRecoveries,SystemClock.elapsedRealtime()<deadline)
+                            scoped.focusDismissalFailure=obj("priorDismissOnlyRole" to JsonPrimitive(exactDismissRole),
+                                "oneKnownPassiveChild" to JsonPrimitive(subtree!=null),"outsideAllSixPriorChains" to JsonPrimitive(outside),
+                                "priorSubtreeOwned" to JsonPrimitive(priorSubtreeOwned),"samePriorSourceSnapshot" to JsonPrimitive(samePriorSnapshot),
+                                "sameRefreshedParent" to JsonPrimitive(parentIdentity),"parentPathSame" to JsonPrimitive(now.path==oldParent.path),
+                                "parentBoundsSame" to JsonPrimitive(now.rect==oldParent.rect),"parentPayloadSame" to JsonPrimitive(dragPayload(now,oldParent)),
+                                "parentRoleSame" to JsonPrimitive(dragRole(now,oldParent)),"parentActionsSame" to JsonPrimitive(now.postDragRole?.actions==oldParent.postDragRole?.actions),
+                                "priorChildCount" to (oldCount?.let{JsonPrimitive(it)}?:JsonNull),"currentChildCount" to (newCount?.let{JsonPrimitive(it)}?:JsonNull),
+                                "onlyExactChildCountDecrement" to JsonPrimitive(onlyCount),"freshReciprocalOrderedSurvivorsExact" to JsonPrimitive(parentProof),
+                                "candidateReadOnlyDiscard" to JsonPrimitive(admitted))
+                            if(admitted)throw ScopedFocusDismissalMiss(index,obj("knownOwnSameSourceRefreshFalse" to JsonPrimitive(true),
+                                "priorDismissOnlyRole" to JsonPrimitive(true),"oneKnownPassiveChild" to JsonPrimitive(true),
+                                "outsideAllSixPriorChains" to JsonPrimitive(true),"sameActualRefreshedParent" to JsonPrimitive(true),
+                                "soleExactChildCountDecrement" to JsonPrimitive(true),"freshReciprocalOrderedSurvivorsExact" to JsonPrimitive(true),
+                                "finalParentReprovedExact" to JsonPrimitive(true),"priorChildCount" to JsonPrimitive(checkNotNull(oldCount)),
+                                "currentChildCount" to JsonPrimitive(checkNotNull(newCount))))
                         }
                     }
                     // A missing, replaced, unrefreshed or changed source is
@@ -3136,8 +3276,15 @@ class NativeRealTimerJourneyTest {
             var pendingFocusRefreshIndex:Int?=null
             var pendingFocusRefreshComplete=false
             var pendingFocusDiscardKey:LocalInvalidInputKey?=null
+            val focusDismissalDiscards=mutableListOf<JsonObject>()
+            var focusDismissalFailure:JsonObject?=null
+            var pendingFocusDismissalKey:LocalInvalidInputKey?=null
+            var pendingFocusDismissalIndex:Int?=null
+            var pendingFocusDismissalComplete=false
+            val focusDismissalAbsentSources=mutableListOf<AccessibilityNodeInfo>()
             var lastReadyElapsed:Long?=null
-            fun readOnlyRecoveryCount()=preActionRearms.size+peripheralRecoveries.size+focusViewportDiscards.size+focusRefreshRecoveries.size
+            fun readOnlyRecoveryCount()=preActionRearms.size+peripheralRecoveries.size+focusViewportDiscards.size+
+                focusRefreshRecoveries.size+focusDismissalDiscards.size
             var lastTree:Tree?=null;var lastOwn:Window?=null;var lastKeyboard:Window?=null;var lastClip:Rect?=null
             val states=mutableListOf<JsonObject>();var stateCount=0
             val labelCopies=mutableListOf<AccessibilityNodeInfo>()
@@ -3390,14 +3537,30 @@ class NativeRealTimerJourneyTest {
                 var actualLabelCopy:AccessibilityNodeInfo?=null
                 val focusRecoveryChains:(()->Map<String,Set<Int>>)?=if(edit==LocalLoadEdit.INVALID && stage=="FOCUS" && !reading && !acted &&
                     accepted==null && rearmedKey==null && pendingFocusDiscardKey==null && pendingFocusRefreshKey==null &&
-                    readOnlyRecoveryCount()<3 && priorReadyKey!=null && priorInventory!=null && lastReadyElapsed!=null)
+                    pendingFocusDismissalKey==null && readOnlyRecoveryCount()<3 && priorReadyKey!=null && priorInventory!=null && lastReadyElapsed!=null)
                     ({focusChains(checkNotNull(priorInventory),checkNotNull(priorReadyKey))})else null
                 val scan=if(!reading)ScopedPeripheralScan(priorInventory,stage in setOf("FINAL","ARMED") && accepted!=null &&
-                    accepted==priorReadyKey && readOnlyRecoveryCount()<3,focusRecoveryChains)else null
+                    accepted==priorReadyKey && readOnlyRecoveryCount()<3,focusRecoveryChains,readOnlyRecoveryCount())else null
                 try{
                     val enumeration=try{freshDragTree(kept,window,deadline,imeAllowed=true,labelKind="load",labelField=key,peripheralScan=scan)}
                     catch(miss:ScopedPeripheralMiss){recoverPeripheral(miss,deadline,stage)}
                     catch(miss:ScopedFocusRefreshMiss){recoverFocusRefresh(miss,deadline,stage)}
+                    catch(miss:ScopedFocusDismissalMiss){
+                        // No incomplete tree escapes freshDragTree. A positive
+                        // refreshed-parent proof is only permission to discard,
+                        // never to act, grant stable time or accept a new key.
+                        val priorKey=checkNotNull(priorReadyKey);val prior=checkNotNull(priorInventory)
+                        val subtree=checkNotNull(focusDismissibleSubtree(prior,miss.missedPriorIndex))
+                        check(edit==LocalLoadEdit.INVALID && stage=="FOCUS" && !reading && !acted &&
+                            accepted==null && rearmedKey==null && pendingFocusDiscardKey==null &&
+                            pendingFocusRefreshKey==null && pendingFocusDismissalKey==null && readOnlyRecoveryCount()<3 &&
+                            focusChains(prior,priorKey).values.none{chain->subtree.rootIndex in chain || subtree.childIndex in chain} &&
+                            hardScope(false) && SystemClock.elapsedRealtime()<deadline)
+                        val receipt=miss.receipt.with("priorReadyElapsedMs" to JsonPrimitive(checkNotNull(lastReadyElapsed)),
+                            "entireIncompleteEnumerationDiscarded" to JsonPrimitive(true),"exactWholeRawVmScopeBeforeDiscard" to JsonPrimitive(true),
+                            "noSetTextAttempted" to JsonPrimitive(!acted))
+                        throw ScopedFocusDismissalReobserve(priorKey,miss.missedPriorIndex,receipt)
+                    }
                     actualLabelCopy=enumeration.repsChildLabel;val t=enumeration.tree
                     val own=t.windows.singleOrNull{it.id==window}
                     val keyboard=t.windows.singleOrNull{it.id==ime.windowId && it.type==AccessibilityWindowInfo.TYPE_INPUT_METHOD}
@@ -3580,6 +3743,80 @@ class NativeRealTimerJourneyTest {
                     val readyKey=LocalInvalidInputKey(Rect(t.rootBounds),Rect(native.bounds),Rect(list.rect),window,checkNotNull(ime.windowId),
                         checkNotNull(enumeration.matches["root"]),list,field,checkNotNull(label),held,higher?.handle)
                     if(scan!=null){
+                        if(focusDismissalAbsentSources.isNotEmpty()){
+                            val complete=checkNotNull(scan.next)
+                            check(focusDismissalAbsentSources.size==2 && focusDismissalAbsentSources.none{complete.index(it)>=0}){
+                                "An exactly absent prior FOCUS source reappeared before input"
+                            }
+                        }
+                        if(pendingFocusDismissalKey!=null){
+                            // Only the next COMPLETE independently refreshed
+                            // reciprocal actual tree may close this discard.
+                            // The old whole ready key and all six real source
+                            // chains stay exact; removal of just two previous
+                            // sources is the sole explained inventory delta.
+                            val old=checkNotNull(priorInventory);val complete=checkNotNull(scan.next)
+                            val oldKey=checkNotNull(pendingFocusDismissalKey)
+                            val subtree=checkNotNull(focusDismissibleSubtree(old,checkNotNull(pendingFocusDismissalIndex)))
+                            val absent=complete.index(old.entries[subtree.rootIndex].source)<0 &&
+                                complete.index(old.entries[subtree.childIndex].source)<0
+                            val exactInventory=exactFocusDismissalInventory(old,complete,subtree)
+                            val previousEndpoints=focusEndpoints(old,oldKey);val currentEndpoints=focusEndpoints(complete,readyKey)
+                            val allEndpoints=previousEndpoints.keys==currentEndpoints.keys && previousEndpoints.all{(name,item)->
+                                val actual=checkNotNull(currentEndpoints[name]);actual.source==item.source && actual.node==item.node}
+                            val previousChains=focusChains(old,oldKey)
+                            val currentChains=focusChains(complete,readyKey)
+                            val chainsExact=previousChains.keys==currentChains.keys && previousChains.all{(name,chain)->
+                                subtree.rootIndex !in chain && subtree.childIndex !in chain &&
+                                    chain.map{old.entries[it].source}.toSet()==checkNotNull(currentChains[name]).map{complete.entries[it].source}.toSet()}
+                            val parentIndex=complete.index(old.entries[subtree.parentIndex].source)
+                            val parentExact=if(parentIndex>=0 && absent && exactInventory){
+                                val actualParent=AccessibilityNodeInfo.obtain(complete.entries[parentIndex].source)
+                                try{focusDismissalParentProof(old,subtree,actualParent,rootSource,checkNotNull(kept["list"]).source,window,deadline)}
+                                finally{actualParent.recycle()}
+                            }else false
+                            val structuralExact=absent && exactInventory && parentExact && allEndpoints && chainsExact && readyKey==oldKey
+                            // A mismatch stops the discard immediately; do not
+                            // keep probing a non-exact tree. On the one positive
+                            // structural proof, re-read actual native/IME/higher
+                            // metadata, focus and whole raw/VM scope.
+                            val currentHigherExact=if(structuralExact){
+                                val nativeNow=checkNotNull(localActivityImeRoot(window));val imeNow=localImeWindow()
+                                val nativeImeExact=LocalModalAdmission.sameNative(hand.root.decor,hand.root.token,nativeNow.decor,nativeNow.token) &&
+                                    nativeParent(nativeNow).window===hand.window && nativeNow.bounds==oldKey.nativeBounds &&
+                                    nativeNow.ime==true && imeNow.shown==true && imeNow.count==1 && imeNow.windowId==oldKey.imeWindow
+                                val currentHigher=nativeInputHigherRegion(t,checkNotNull(own),checkNotNull(keyboard),checkNotNull(clip),nativeParent(nativeNow))
+                                val focusExact=actualFocus(loadSource,deadline,edit.before)
+                                val finalNative=checkNotNull(localActivityImeRoot(window));val finalIme=localImeWindow()
+                                currentHigher.clear && currentHigher.handle==oldKey.handle && nativeImeExact && focusExact &&
+                                    LocalModalAdmission.sameNative(nativeNow.decor,nativeNow.token,finalNative.decor,finalNative.token) &&
+                                    nativeParent(finalNative).window===hand.window && finalNative.bounds==nativeNow.bounds &&
+                                    finalNative.ime==true && finalIme==imeNow
+                            }else false
+                            val scope=structuralExact && currentHigherExact && hardScope(false)
+                            val allowed=LocalFocusDismissalAdmission.complete(
+                                LocalFocusDismissalAdmission.inventoryCount(old.entries.size,complete.entries.size),absent,
+                                exactInventory,parentExact,allEndpoints && chainsExact,readyKey==oldKey,ready && siblingClear,
+                                currentHigherExact,scope,SystemClock.elapsedRealtime()<deadline)
+                            val proof=obj("completeFreshInventory" to JsonPrimitive(LocalFocusDismissalAdmission.inventoryCount(old.entries.size,complete.entries.size)),
+                                "bothPriorSourcesPositivelyAbsent" to JsonPrimitive(absent),"allSurvivingSourcesParentLinksRolesPayloadGeometryExact" to JsonPrimitive(exactInventory),
+                                "freshParentAndSurvivorsReproved" to JsonPrimitive(parentExact),"allSixEndpointSourcesExact" to JsonPrimitive(allEndpoints),
+                                "allSixActualEndpointChainsExact" to JsonPrimitive(chainsExact),"samePriorReadyKey" to JsonPrimitive(readyKey==oldKey),
+                                "originalReadyAndSiblingClear" to JsonPrimitive(ready && siblingClear),"freshNativeImeHigherFocusExact" to JsonPrimitive(currentHigherExact),
+                                "exactWholeRawVmScopeAfter" to JsonPrimitive(scope),"priorInventoryCount" to JsonPrimitive(old.entries.size),
+                                "currentInventoryCount" to JsonPrimitive(complete.entries.size),"allowed" to JsonPrimitive(allowed))
+                            note("FOCUS_DISMISSAL_COMPLETE_PROOF",proof)
+                            val i=focusDismissalDiscards.lastIndex
+                            focusDismissalDiscards[i]=focusDismissalDiscards[i].with("completeProof" to proof)
+                            check(allowed){"Initial FOCUS dismissible absence was not the sole complete exact source change"}
+                            check(focusDismissalAbsentSources.isEmpty())
+                            // Retain only the two exact removed identities so
+                            // all later COMPLETE pre-action reads can reject
+                            // reappearance, not just the first proof snapshot.
+                            focusDismissalAbsentSources+=AccessibilityNodeInfo.obtain(old.entries[subtree.rootIndex].source)
+                            focusDismissalAbsentSources+=AccessibilityNodeInfo.obtain(old.entries[subtree.childIndex].source)
+                            pendingFocusDismissalComplete=true
+                        }
                         if(pendingFocusRefreshKey!=null){
                             // This is the next COMPLETE, independently
                             // refreshed reciprocal enumeration. In addition
@@ -3613,6 +3850,7 @@ class NativeRealTimerJourneyTest {
                 }finally{
                     if(scan?.failure!=null)enumerationFailure=scan.failure
                     if(scan?.focusFailure!=null)focusRefreshFailure=scan.focusFailure
+                    if(scan?.focusDismissalFailure!=null)focusDismissalFailure=scan.focusDismissalFailure
                     scan?.recycleNext()
                     actualLabelCopy?.recycle();direct.values.forEach{it.source.recycle()}
                 }
@@ -3655,6 +3893,17 @@ class NativeRealTimerJourneyTest {
                             "nextCompleteEndpointSourcesAndChainsExact" to JsonPrimitive(pendingFocusRefreshComplete),
                             "nextCoherentElapsedMs" to JsonPrimitive(SystemClock.elapsedRealtime()-started))
                         pendingFocusRefreshKey=null;pendingFocusRefreshIndex=null;pendingFocusRefreshComplete=false
+                    }
+                    if(pendingFocusDismissalKey!=null && next!=null){
+                        check(pendingFocusDismissalComplete && pendingFocusDismissalIndex!=null &&
+                            next==pendingFocusDismissalKey && next.rootNode.rect==next.root &&
+                            next.listNode.rect==next.viewport && contained(next.viewport,next.root) &&
+                            contained(next.field.rect,next.viewport) && next.field.rect==next.label.rect)
+                        val i=focusDismissalDiscards.lastIndex
+                        focusDismissalDiscards[i]=focusDismissalDiscards[i].with(
+                            "nextCompleteActualTreeAgreed" to JsonPrimitive(true),
+                            "nextCoherentElapsedMs" to JsonPrimitive(SystemClock.elapsedRealtime()-started))
+                        pendingFocusDismissalKey=null;pendingFocusDismissalIndex=null;pendingFocusDismissalComplete=false
                     }
                     // After a positively explained transition, only that
                     // exact newly proven key may earn fresh stability.
@@ -3865,6 +4114,15 @@ class NativeRealTimerJourneyTest {
                     pendingFocusRefreshKey=reobserve.exactKey;pendingFocusRefreshIndex=reobserve.missedPriorIndex
                     pendingFocusRefreshComplete=false;rearmedKey=reobserve.exactKey;accepted=null
                     continue@armLoop
+                }catch(reobserve:ScopedFocusDismissalReobserve){
+                    check(edit==LocalLoadEdit.INVALID && !acted && readOnlyRecoveryCount()<3 &&
+                        SystemClock.elapsedRealtime()<stable.deadline && pendingFocusDismissalKey==null && rearmedKey==null)
+                    stable.observe(SystemClock.elapsedRealtime(),null,false)
+                    focusDismissalDiscards+=reobserve.receipt.with("elapsedMs" to JsonPrimitive(SystemClock.elapsedRealtime()-started),
+                        "stabilityReset" to JsonPrimitive(true),"exactPreviouslyProvenKeyRequired" to JsonPrimitive(true))
+                    pendingFocusDismissalKey=reobserve.exactKey;pendingFocusDismissalIndex=reobserve.missedPriorIndex
+                    pendingFocusDismissalComplete=false;rearmedKey=reobserve.exactKey;accepted=null
+                    continue@armLoop
                 }catch(reobserve:ScopedPeripheralReobserve){
                     check(!acted && readOnlyRecoveryCount()<3 && SystemClock.elapsedRealtime()<stable.deadline)
                     stable.observe(SystemClock.elapsedRealtime(),null,false)
@@ -3911,10 +4169,18 @@ class NativeRealTimerJourneyTest {
                     "readbackPassiveLabelActions" to (read.label.takeIf{it.path!=read.field.path}?.let{passiveDragActionProof(it,key.literal)}?:JsonNull),
                     "higherBeforeSetText" to checkNotNull(armedHigher),
                     "higherReadback" to checkNotNull(readbackHigher))
-                check(pendingFocusDiscardKey==null && pendingFocusRefreshKey==null && pendingFocusRefreshIndex==null)
-                record(edit.stage+"-input-verified",edit.inputReceipt to if(edit==LocalLoadEdit.INVALID)inputReceipt.with(
+                check(pendingFocusDiscardKey==null && pendingFocusRefreshKey==null && pendingFocusRefreshIndex==null &&
+                    pendingFocusDismissalKey==null && pendingFocusDismissalIndex==null)
+                if(focusDismissalDiscards.isNotEmpty()){
+                    check(focusDismissalDiscards.size==1 && focusDismissalAbsentSources.size==2)
+                    focusDismissalDiscards[0]=focusDismissalDiscards.single().with("allSubsequentCompletePreActionScansExcludedSources" to JsonPrimitive(true))
+                }
+                val legacyReceipt=if(edit==LocalLoadEdit.INVALID)inputReceipt.with(
                     "focusViewportDiscardCount" to JsonPrimitive(focusViewportDiscards.size),"focusViewportDiscards" to JsonArray(focusViewportDiscards),
-                    "focusRefreshRecoveryCount" to JsonPrimitive(focusRefreshRecoveries.size),"focusRefreshRecoveries" to JsonArray(focusRefreshRecoveries))else inputReceipt)
+                    "focusRefreshRecoveryCount" to JsonPrimitive(focusRefreshRecoveries.size),"focusRefreshRecoveries" to JsonArray(focusRefreshRecoveries))else inputReceipt
+                // Old receipt keys remain exact when the new proof was unused.
+                record(edit.stage+"-input-verified",edit.inputReceipt to if(focusDismissalDiscards.isNotEmpty())legacyReceipt.with(
+                    "focusDismissalDiscardCount" to JsonPrimitive(focusDismissalDiscards.size),"focusDismissalDiscards" to JsonArray(focusDismissalDiscards))else legacyReceipt)
                 val carried=LocalInvalidAfterInput(hand,edited,read.copy(labelSource=AccessibilityNodeInfo.obtain(read.labelSource)))
                 try{
                     return VerifiedWorkoutInput(key,pre,obj("field" to str(key.name),"mode" to str(if(read.label.path==read.field.path)"same-node"else "immediate-passive-child"),
@@ -3924,7 +4190,7 @@ class NativeRealTimerJourneyTest {
                         "parentRect" to bounds(read.field.rect),"labelRect" to bounds(read.label.rect)),carried)
                 }catch(e:Throwable){carried.recycle();throw e}
             }catch(e:Throwable){
-                runCatching{record(edit.stage+"-input-failed",(edit.inputReceipt+"Failure") to obj(
+                runCatching{val failure=obj(
                     "onePhysicalFieldTap" to JsonPrimitive(true),"setTextAttempted" to JsonPrimitive(acted),
                     "elapsedMs" to JsonPrimitive(SystemClock.elapsedRealtime()-started),"observations" to JsonPrimitive(stateCount),
                     "scope" to (lastScope?:JsonNull),"last" to (last?:JsonNull),
@@ -3935,9 +4201,13 @@ class NativeRealTimerJourneyTest {
                     "enumerationFailure" to (enumerationFailure?:JsonNull),
                     "focusViewportDiscardCount" to JsonPrimitive(focusViewportDiscards.size),"focusViewportDiscards" to JsonArray(focusViewportDiscards),
                     "focusRefreshRecoveryCount" to JsonPrimitive(focusRefreshRecoveries.size),"focusRefreshRecoveries" to JsonArray(focusRefreshRecoveries),
-                    "focusRefreshFailure" to (focusRefreshFailure?:JsonNull)))}
+                    "focusRefreshFailure" to (focusRefreshFailure?:JsonNull))
+                    record(edit.stage+"-input-failed",(edit.inputReceipt+"Failure") to if(edit==LocalLoadEdit.INVALID &&
+                        (focusDismissalFailure!=null || focusDismissalDiscards.isNotEmpty()))failure.with(
+                        "focusDismissalDiscardCount" to JsonPrimitive(focusDismissalDiscards.size),"focusDismissalDiscards" to JsonArray(focusDismissalDiscards),
+                        "focusDismissalFailure" to (focusDismissalFailure?:JsonNull))else failure)}
                 throw e
-            }finally{priorInventory?.recycle();labelCopies.forEach{it.recycle()}}
+            }finally{priorInventory?.recycle();labelCopies.forEach{it.recycle()};focusDismissalAbsentSources.forEach{it.recycle()}}
         }
         fun fieldValue(predicate:(Node)->Boolean,value:String,modal:Boolean=false,traceThirdLoad:Boolean=false,tracePhysicalThirdLoad:Boolean=false,
             workoutField:LocalWorkoutField?=null,invalidHandoff:LocalInvalidLoadHandoff?=null,correction:LocalCorrectionOrigin?=null):VerifiedWorkoutInput? {

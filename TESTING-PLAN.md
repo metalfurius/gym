@@ -1109,6 +1109,53 @@ the other old re-arm/peripheral/viewport paths. Correction, other
 phases, actual refusal/save/sync/web/cleanup and physical/live gates
 are unchanged.
 
+The exact local integrated candidate 10bc2808 artifact 18183896268
+(SHA256 a93f30695e67ed16fdb2d8089c686c9e70f6b558c1d42f0f848959cf498b69a6)
+proved initial INVALID/501 FOCUS ready at365/509ms; at670ms one known
+owned depth7 source returned refresh=false, prior dismissable true
+and outside all six actual endpoint chains. Its actual same parent
+refreshed, but exact prior parent equality failed, so no child search
+or SET_TEXT occurred. The previous report does not establish why the
+parent changed or that a dismissible subtree disappeared.
+
+Only in this same initial local INVALID FOCUS scope, after a positively
+complete prior ready key and before any action, a separate source-specific
+**structural absence** discard can be considered. It requires the exact
+prior enabled visible dismiss-only View (ACTION_DISMISS and one explicit
+accessibility-focus action, no input/edit/click/scroll/long/accessibility
+focus), exactly one prior known passive leaf child and neither source
+in any of the six actual protected chains. The actual same refreshed
+parent's *only* allowed change is childCount minus one; independently
+refresh and re-prove its actual reciprocal ordered surviving children by
+source equality and exact role/payload/geometry, with only the deleted
+sibling's positively derived path offset. A different parent, unchanged
+count, a different payload/geometry/role/action, reordered/replacement
+child, unknown scope or incomplete proof still fails closed, with
+bounded fixed-field comparison diagnostics. No product attribution
+(e.g. a Snackbar) is implied.
+
+This proof grants only an entire incomplete scan discard and the same
+shared stability reset, never acceptance or input. The next COMPLETE
+independently refreshed reciprocal owned tree must have exactly the
+previous inventory minus the two positively absent sources: every
+other actual source identity, actual parent link, ordered reciprocal
+path (with only the proved sibling shift), payload, role and geometry
+unchanged except that exact parent's count. Re-prove the parent again
+and its surviving actual children, all six exact source/ancestor
+chains, exact previous ready key, all original geometry/label/focus,
+current native IME/higher/sibling gates and exact whole raw/VM scope.
+The two removed identities must not reappear in any subsequent complete
+pre-action observation. Only then can the old >=200ms stability,
+FINAL/ARMED and original single SET_TEXT prove success within the same
+five-second deadline and combined max3 re-arm budget; no additional
+sleep, input, retry, correction, action on the dismissed source, or
+separate recovery budget. The existing exact rebound and viewport
+proofs and their receipt schemas are unchanged. The new separate
+sealed disappearance receipt requires every positive proof flag and
+exact count/time relations; malformed/partial/mixed receipts fail.
+Pure identity/order/path/role/budget negatives and old source invariants
+run before the local device test and do not establish installed acceptance.
+
 Pinned references: Google Maven compose-bom/2025.04.01 POM and official
 foundation-android/1.8.0 and ui-android/1.8.0 sources JARs. The source-audited
 files are AndroidCursorHandle.android.kt, AndroidSelectionHandles.android.kt,

@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "id": "2026-12-29-initial-focus-dismissible-absence",
+  "date": "2026-12-29",
+  "impact": "update",
+  "summary": "Constrain a separate read-only initial INVALID FOCUS whole-scan discard to positively proved exact two-source dismissible absence and complete refreshed surviving inventory, preserving the existing actual input and shared budget gates.",
+  "documents": ["TESTING-PLAN.md"],
+  "evidence": [
+    "android/app/src/androidTest/java/es/codeoverdose/gym/NativeRealTimerJourneyTest.kt",
+    "android/app/src/androidTest/java/es/codeoverdose/gym/LocalFocusDismissalAdmission.java",
+    "android/live-qa/LocalFocusDismissalAdmissionSelfTest.java",
+    "android/live-qa/check-focus-dismissal-source.py",
+    "android/live-qa/verify-local-keyboard-admission.sh",
+    "android/live-qa/validate-local-timer-evidence.py"
+  ]
+}
