@@ -159,6 +159,23 @@ final class LocalKeyboardAdmission {
     static boolean expectedSetText(boolean editable,boolean actualSetTextAction) {
         return editable==actualSetTextAction;
     }
+    // A Compose fake ContentDescription child exposes the standard
+    // accessibility cursor selection action + both traversal actions even
+    // with no editable semantics. The exception is for that exact
+    // positively bound passive model only. No other forbidden capability
+    // is excused and selection is never invoked by this local readback.
+    static boolean passiveDescriptionActions(int actionCount,boolean uniqueIds,boolean basePassive,
+        boolean exactDescriptionOnly,boolean fakeClass,boolean leaf,boolean selection,boolean next,boolean previous,
+        boolean forbiddenSetText,boolean forbiddenClick,boolean forbiddenClipboard,boolean forbiddenDismiss,boolean forbiddenScroll,
+        boolean a11yFocusAction,boolean clearA11yFocusAction,boolean actualA11yFocused,boolean inputFocusable,
+        boolean inputFocusAction,int unexpectedActionCount) {
+        if(actionCount<0 || actionCount>64 || !uniqueIds || !basePassive || forbiddenSetText || forbiddenClick ||
+            forbiddenClipboard || forbiddenDismiss || forbiddenScroll)return false;
+        if(!selection)return true; // unchanged strict no-selection case
+        return actionCount==4 && unexpectedActionCount==0 && exactDescriptionOnly && fakeClass && leaf && next && previous &&
+            a11yFocusAction!=clearA11yFocusAction && clearA11yFocusAction==actualA11yFocused &&
+            a11yFocusAction!=actualA11yFocused && !inputFocusable && !inputFocusAction;
+    }
     // Same representation must retain exactly the real current label
     // source over the whole stability interval. Direct/passive change
     // under the exact positive retained parent is a new candidate only.

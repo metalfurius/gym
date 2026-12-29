@@ -591,6 +591,56 @@ cover wrong/colliding source identity, missing/duplicate/foreign/
 failed refresh, reused indices, exact same-source path rebind, separate
 label expansion/contradiction, geometry-only reset and final slot/time.
 
+The next exact integrated run (a3738450, artifact 18145098142,
+SHA256 c81792e19406e5452c3050176542c67a8a42f2e645875164f695a99f8eb9f5a9)
+failed before gesture arming, slot 2 at 524ms, at the newly tightened
+passive-label clause in verifiedDragStableKey. Scope, actual exact
+load/reps, native/IME/list/lane and draft/queue remained true; the
+callback restored with zero touch events. That artifact did not expose
+the exact action IDs, so it does not prove which passive predicate
+failed. Pinned Compose ui-android 1.8.0 SHA256
+c3ffb875f30d0536daac2081e7f10d0fd39f87eae26b090ab4e35577c8c7b83c
+does establish the relevant provider behavior: Gym CronoSetField
+643–649 assigns the exact accessibleLabel description on the editable
+OutlinedTextField modifier; its separate visible Text is the simple
+label. SemanticsNode.kt 421–466 creates a fake immediate nonmerging
+description-only child under the actual parent, with no editable Text
+or Role semantics. The Android accessibility delegate 570–579
+uses the default View class in that case, 794–810 advertises the
+standard ACTION_SET_SELECTION plus next/previous movement-granularity
+actions for nonempty iterable accessibility text even without
+SemanticsActions.SetSelection, 2818–2832 prefers ContentDescription,
+and 2688–2726 implements a virtual accessibility cursor/event when
+the custom semantic selection action is absent. This is accessibility
+traversal, not evidence that the child can edit the app value.
+
+Only in the binding-checked exact local passive description predicate,
+advertised SET_SELECTION is now acceptable when the actual node has
+the exact reps description alone, empty text/hint, default android.view.View
+class, no children, no input focus/editability/clickability/long-click/
+scroll/dismiss role, and both advertised next/previous traversal
+actions. The exception is the exact four unique platform action IDs:
+SET_SELECTION, NEXT/PREVIOUS_AT_MOVEMENT_GRANULARITY and precisely one
+ACCESSIBILITY_FOCUS or CLEAR_ACCESSIBILITY_FOCUS (delegate 630–637).
+The latter must agree with actual isAccessibilityFocused: clear iff
+true, focus iff false. This is not input focus; the fake node must not
+be input-focusable or advertise input FOCUS/CLEAR_FOCUS. Unknown/custom
+or surplus action IDs reject. No invocation of SET_SELECTION or other
+capability. The
+no-selection case keeps the strict prior passive role. SET_TEXT,
+click/long-click, paste/cut, dismiss and directional scroll actions
+remain forbidden; actual action-ID sets, current source, reciprocal
+parent, uniqueness, role, current child count and actual accessibility
+focus/focusability, payload, bounds and stable key still agree
+on both independent reads and final arming/readback. Unknown
+source-model facts fail closed. The pre-arm and current passive
+receipt now records only fixed actual action counts, category/role
+booleans and reason (no raw IDs or strings), and validators reject a
+selection exception without all exact source-shape predicates or
+any forbidden capability. No production change, extra gesture,
+page/retry, clock extension, or relaxation of any original physical
+501/refusal/save/sync/web/cleanup/focused/ordinary/live gate.
+
 Pinned references: Google Maven compose-bom/2025.04.01 POM and official
 foundation-android/1.8.0 and ui-android/1.8.0 sources JARs. The source-audited
 files are AndroidCursorHandle.android.kt, AndroidSelectionHandles.android.kt,

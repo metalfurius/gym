@@ -229,6 +229,31 @@ final class LocalKeyboardAdmissionSelfTest {
         ok(!LocalKeyboardAdmission.retainedDragIdentity(bound,sameSource,true,true,true,1,false));
         ok(LocalKeyboardAdmission.expectedSetText(true,true));ok(LocalKeyboardAdmission.expectedSetText(false,false));
         ok(!LocalKeyboardAdmission.expectedSetText(true,false));ok(!LocalKeyboardAdmission.expectedSetText(false,true));
+        // Noneditable fake description nodes still advertise the
+        // standard virtual accessibility cursor selection + both traversal
+        // actions; no capability from a genuinely actionable label passes.
+        boolean[] passiveFlags={true,true,true,true,true,true,true,true,false,false,false,false,false,true,false,false,false,false};
+        ok(passiveActions(4,passiveFlags));
+        for(int i=0;i<8;i++){
+            if(i==5)continue; // no selection uses the original strict case
+            passiveFlags[i]=false;ok(!passiveActions(4,passiveFlags));passiveFlags[i]=true;
+        }
+        for(int i=8;i<13;i++){
+            passiveFlags[i]=true;ok(!passiveActions(4,passiveFlags));passiveFlags[i]=false;
+        }
+        ok(!passiveActions(2,passiveFlags));ok(!passiveActions(3,passiveFlags));ok(!passiveActions(5,passiveFlags));ok(!passiveActions(65,passiveFlags));ok(!passiveActions(-1,passiveFlags));
+        ok(!passiveActions(4,passiveFlags,1));ok(!passiveActions(4,passiveFlags,-1));
+        passiveFlags[13]=false;ok(!passiveActions(4,passiveFlags));passiveFlags[13]=true;
+        passiveFlags[14]=true;ok(!passiveActions(4,passiveFlags));passiveFlags[14]=false;
+        passiveFlags[15]=true;ok(!passiveActions(4,passiveFlags));
+        passiveFlags[13]=false;passiveFlags[14]=true;ok(passiveActions(4,passiveFlags));
+        passiveFlags[15]=false;ok(!passiveActions(4,passiveFlags));
+        passiveFlags[13]=true;passiveFlags[14]=false;
+        passiveFlags[16]=true;ok(!passiveActions(4,passiveFlags));passiveFlags[16]=false;
+        passiveFlags[17]=true;ok(!passiveActions(4,passiveFlags));passiveFlags[17]=false;
+        passiveFlags[5]=false;passiveFlags[2]=false;passiveFlags[3]=false;passiveFlags[4]=false;
+        passiveFlags[6]=false;passiveFlags[7]=false;ok(passiveActions(0,passiveFlags));
+        passiveFlags[8]=true;ok(!passiveActions(1,passiveFlags));
         // Same coordinates/path/label payload do not excuse a different
         // current source; only positive direct/passive mode change resets.
         ok(LocalKeyboardAdmission.currentLabelTransition(bound,sameSource,true,true,true,true)==LocalKeyboardAdmission.COHERENT);
@@ -279,6 +304,12 @@ final class LocalKeyboardAdmissionSelfTest {
         rejected(()->backwards.observe(9,a,true));rejected(()->new LocalKeyboardAdmission.Stability(-1));
         rejected(()->new LocalKeyboardAdmission.Stability(Long.MAX_VALUE));
         System.out.println("Local keyboard admission self-test: "+tests+" cases passed");
+    }
+    static boolean passiveActions(int count,boolean[] f){
+        return passiveActions(count,f,0);
+    }
+    static boolean passiveActions(int count,boolean[] f,int extras){
+        return LocalKeyboardAdmission.passiveDescriptionActions(count,f[0],f[1],f[2],f[3],f[4],f[5],f[6],f[7],f[8],f[9],f[10],f[11],f[12],f[13],f[14],f[15],f[16],f[17],extras);
     }
     static int postReadback(boolean[] f,long elapsed,int slots){
         return LocalKeyboardAdmission.postDragReadback(f[0],f[1],f[2],f[3],f[4],f[5],f[6],f[7],f[8],f[9],f[10],elapsed,slots);

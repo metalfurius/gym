@@ -61,7 +61,8 @@ class NativeRealTimerJourneyTest {
     private val device get()=UiDevice.getInstance(instrumentation)
     private val density get()=app.resources.displayMetrics.density
     private val timerPattern=Regex("[0-9]{2,8}:[0-9]{2}")
-    private data class PostDragRole(val className:String?,val longClickable:Boolean,val actions:List<Int>)
+    private data class PostDragRole(val className:String?,val longClickable:Boolean,val actions:List<Int>,val childCount:Int,
+        val accessibilityFocused:Boolean,val inputFocusable:Boolean)
     private data class Node(val path:List<Int>,val text:String?,val desc:String?,val hint:String?,val rect:Rect,
         val visible:Boolean,val enabled:Boolean,val clickable:Boolean,val editable:Boolean,val focused:Boolean,val scrollable:Boolean,
         val dismissable:Boolean,val actionClick:Boolean,val postDragRole:PostDragRole?=null)
@@ -177,7 +178,7 @@ class NativeRealTimerJourneyTest {
             nodes+=Node(path,n.text?.toString(),n.contentDescription?.toString(),n.hintText?.toString(),r,n.isVisibleToUser,n.isEnabled,n.isClickable,n.isEditable,n.isFocused,n.isScrollable,
                 n.isDismissable || n.actionList.any{it.id==AccessibilityNodeInfo.AccessibilityAction.ACTION_DISMISS.id},
                 n.actionList.any{it.id==AccessibilityNodeInfo.AccessibilityAction.ACTION_CLICK.id},
-                if(postDragRoles)PostDragRole(n.className?.toString(),n.isLongClickable,n.actionList.map{it.id}.sorted())else null)
+                if(postDragRoles)PostDragRole(n.className?.toString(),n.isLongClickable,n.actionList.map{it.id}.sorted(),n.childCount,n.isAccessibilityFocused,n.isFocusable)else null)
             for(i in 0 until n.childCount)n.getChild(i)?.let{child->try{walk(child,path+i)}finally{child.recycle()}}
         }
         try{walk(root,emptyList())}finally{root.recycle()}
@@ -981,7 +982,7 @@ class NativeRealTimerJourneyTest {
             n.isEnabled,n.isClickable,n.isEditable,n.isFocused,n.isScrollable,
             n.isDismissable || n.actionList.any{it.id==AccessibilityNodeInfo.ACTION_DISMISS},
             n.actionList.any{it.id==AccessibilityNodeInfo.ACTION_CLICK},
-            PostDragRole(n.className?.toString(),n.isLongClickable,n.actionList.map{it.id}.sorted()))
+            PostDragRole(n.className?.toString(),n.isLongClickable,n.actionList.map{it.id}.sorted(),n.childCount,n.isAccessibilityFocused,n.isFocusable))
     }
     private fun dragRole(a:Node,b:Node):Boolean =
         !a.postDragRole?.className.isNullOrBlank() && a.postDragRole?.className==b.postDragRole?.className &&
@@ -989,16 +990,65 @@ class NativeRealTimerJourneyTest {
             a.clickable==b.clickable && a.actionClick==b.actionClick && a.scrollable==b.scrollable && a.dismissable==b.dismissable
     private fun dragPayload(a:Node,b:Node):Boolean=a.text==b.text && a.desc==b.desc && a.hint==b.hint
     private fun dragExact(a:Node,b:Node):Boolean=dragRole(a,b) && dragPayload(a,b) &&
-        a.postDragRole?.actions==b.postDragRole?.actions && a.focused==b.focused && a.visible==b.visible &&
+        a.postDragRole?.actions==b.postDragRole?.actions &&
+        a.postDragRole?.childCount==b.postDragRole?.childCount &&
+        a.postDragRole?.accessibilityFocused==b.postDragRole?.accessibilityFocused &&
+        a.postDragRole?.inputFocusable==b.postDragRole?.inputFocusable && a.focused==b.focused && a.visible==b.visible &&
         LocalKeyboardAdmission.expectedSetText(a.editable,a.postDragRole?.actions?.contains(AccessibilityNodeInfo.ACTION_SET_TEXT)==true) &&
         LocalKeyboardAdmission.expectedSetText(b.editable,b.postDragRole?.actions?.contains(AccessibilityNodeInfo.ACTION_SET_TEXT)==true)
-    private fun passiveDragLabel(n:Node):Boolean=!n.editable && !n.focused && !n.clickable && !n.actionClick &&
-        !n.scrollable && !n.dismissable && n.postDragRole?.actions?.none{it in setOf(
-            AccessibilityNodeInfo.ACTION_SET_TEXT,AccessibilityNodeInfo.ACTION_CLICK,AccessibilityNodeInfo.ACTION_LONG_CLICK,
-            AccessibilityNodeInfo.ACTION_DISMISS,AccessibilityNodeInfo.ACTION_PASTE,AccessibilityNodeInfo.ACTION_CUT,AccessibilityNodeInfo.ACTION_SET_SELECTION,
-            AccessibilityNodeInfo.ACTION_SCROLL_FORWARD,AccessibilityNodeInfo.ACTION_SCROLL_BACKWARD,
+    // Compose ui 1.8.0 SemanticsNode.kt 421–466 creates the
+    // nonmerging fake description child with only ContentDescription.
+    // Android delegate 794–811 adds SET_SELECTION and both traversal
+    // actions for nonempty iterable accessibility text even without
+    // SemanticsActions.SetSelection (virtual accessibility cursor only);
+    // 630–637 adds exactly one accessibility-focus variant matching
+    // actual accessibility focus, distinct from input focus. No extras.
+    // This permits *observing* that one capability on the positively
+    // bound exact passive description child, never invoking selection
+    // or broadening any other editing/click/scroll role.
+    private fun passiveDragActionProof(n:Node):JsonObject {
+        val role=n.postDragRole;val actions=role?.actions.orEmpty()
+        val basePassive=role!=null && !role.longClickable && !n.editable && !n.focused && !n.clickable &&
+            !n.actionClick && !n.scrollable && !n.dismissable
+        val exactDescriptionOnly=n.desc==LocalWorkoutField.THIRD_REPS.literal && n.text.isNullOrEmpty() && n.hint.isNullOrEmpty()
+        val fakeClass=role?.className=="android.view.View"
+        val leaf=role?.childCount==0
+        val selection=AccessibilityNodeInfo.ACTION_SET_SELECTION in actions
+        val next=AccessibilityNodeInfo.ACTION_NEXT_AT_MOVEMENT_GRANULARITY in actions
+        val previous=AccessibilityNodeInfo.ACTION_PREVIOUS_AT_MOVEMENT_GRANULARITY in actions
+        val a11yFocus=AccessibilityNodeInfo.ACTION_ACCESSIBILITY_FOCUS in actions
+        val clearA11yFocus=AccessibilityNodeInfo.ACTION_CLEAR_ACCESSIBILITY_FOCUS in actions
+        val actualA11yFocused=role?.accessibilityFocused==true
+        val inputFocusable=role?.inputFocusable==true
+        val inputFocusAction=actions.any{it==AccessibilityNodeInfo.ACTION_FOCUS || it==AccessibilityNodeInfo.ACTION_CLEAR_FOCUS}
+        val expectedActions=setOf(AccessibilityNodeInfo.ACTION_SET_SELECTION,AccessibilityNodeInfo.ACTION_NEXT_AT_MOVEMENT_GRANULARITY,
+            AccessibilityNodeInfo.ACTION_PREVIOUS_AT_MOVEMENT_GRANULARITY,AccessibilityNodeInfo.ACTION_ACCESSIBILITY_FOCUS,
+            AccessibilityNodeInfo.ACTION_CLEAR_ACCESSIBILITY_FOCUS)
+        val unknown=actions.count{it !in expectedActions}
+        val setText=AccessibilityNodeInfo.ACTION_SET_TEXT in actions
+        val click=actions.any{it in setOf(AccessibilityNodeInfo.ACTION_CLICK,AccessibilityNodeInfo.ACTION_LONG_CLICK)}
+        val clipboard=actions.any{it in setOf(AccessibilityNodeInfo.ACTION_PASTE,AccessibilityNodeInfo.ACTION_CUT)}
+        val dismiss=AccessibilityNodeInfo.ACTION_DISMISS in actions
+        val scroll=actions.any{it in setOf(AccessibilityNodeInfo.ACTION_SCROLL_FORWARD,AccessibilityNodeInfo.ACTION_SCROLL_BACKWARD,
             android.R.id.accessibilityActionScrollUp,android.R.id.accessibilityActionScrollDown,
-            android.R.id.accessibilityActionScrollLeft,android.R.id.accessibilityActionScrollRight)}==true
+            android.R.id.accessibilityActionScrollLeft,android.R.id.accessibilityActionScrollRight)}
+        val admitted=LocalKeyboardAdmission.passiveDescriptionActions(actions.size,actions.distinct().size==actions.size,
+            basePassive,exactDescriptionOnly,fakeClass,leaf,selection,next,previous,setText,click,clipboard,dismiss,scroll,
+            a11yFocus,clearA11yFocus,actualA11yFocused,inputFocusable,inputFocusAction,unknown)
+        return obj("basePassiveRole" to JsonPrimitive(basePassive),"exactDescriptionOnly" to JsonPrimitive(exactDescriptionOnly),
+            "fakeDescriptionClass" to JsonPrimitive(fakeClass),"leaf" to JsonPrimitive(leaf),
+            "selectionAdvertised" to JsonPrimitive(selection),"nextTraversalAdvertised" to JsonPrimitive(next),
+            "previousTraversalAdvertised" to JsonPrimitive(previous),"actionCount" to JsonPrimitive(actions.size),
+            "uniqueActionIds" to JsonPrimitive(actions.distinct().size==actions.size),
+            "accessibilityFocusAdvertised" to JsonPrimitive(a11yFocus),"clearAccessibilityFocusAdvertised" to JsonPrimitive(clearA11yFocus),
+            "actualAccessibilityFocused" to JsonPrimitive(actualA11yFocused),"inputFocusable" to JsonPrimitive(inputFocusable),
+            "inputFocusActionAdvertised" to JsonPrimitive(inputFocusAction),"unexpectedActionCount" to JsonPrimitive(unknown),
+            "forbiddenSetText" to JsonPrimitive(setText),"forbiddenClickOrLongClick" to JsonPrimitive(click),
+            "forbiddenClipboard" to JsonPrimitive(clipboard),"forbiddenDismiss" to JsonPrimitive(dismiss),
+            "forbiddenScroll" to JsonPrimitive(scroll),"admitted" to JsonPrimitive(admitted),
+            "reason" to str(if(!admitted)"rejected" else if(selection)"source-audited-description-traversal" else "no-selection-capability"))
+    }
+    private fun passiveDragLabel(n:Node):Boolean=passiveDragActionProof(n)["admitted"]==JsonPrimitive(true)
     private fun ownedDragNode(n:AccessibilityNodeInfo,window:Int):Boolean=
         n.windowId==window && n.packageName?.toString()==app.packageName
     private fun refreshedDragNode(n:AccessibilityNodeInfo,window:Int,deadline:Long) {
@@ -3205,6 +3255,7 @@ class NativeRealTimerJourneyTest {
             var retained:Map<String,RetainedDragSource>?=null
             val heldLabelSources=mutableListOf<HeldDragLabel>()
             var preLabel:HeldDragLabel?=null;var lastLabel:HeldDragLabel?=null
+            var preArmPassiveLabelActions:JsonObject?=null
             data class Snap(val t:Tree,val root:LocalActivityImeRoot,val list:Node,val field:Node,val own:Window,
                 val safe:Rect,val slop:Int,val full:Boolean,val topClip:Boolean,val deficit:Int,val slack:Int,val focusProof:JsonObject,
                 val coherent:Boolean=true,val postKey:DragStableKey?=null,val postPaths:Map<String,List<Int>> = emptyMap(),
@@ -3342,6 +3393,7 @@ class NativeRealTimerJourneyTest {
                     val labels=t.nodes.filter{LocalWorkoutField.THIRD_LOAD.exact(it)}
                     val repsLabels=t.nodes.filter{LocalWorkoutField.THIRD_REPS.exact(it)}
                     val label=repsLabels.singleOrNull()
+                    val currentPassiveActions=label?.takeIf{it.path!=reps.path}?.let(::passiveDragActionProof)
                     val focused=t.nodes.filter{it.focused}
                     val directLabel=label!=null && label.path==reps.path && label.desc==LocalWorkoutField.THIRD_REPS.literal
                     val passive=label!=null && label.path.size==reps.path.size+1 && label.path.dropLast(1)==reps.path && passiveDragLabel(label)
@@ -3393,7 +3445,8 @@ class NativeRealTimerJourneyTest {
                     lastShape=obj("retainedSources" to JsonPrimitive(kept.size),"freshOwnedNodes" to JsonPrimitive(live.nodeCount),
                         "exactLoad" to JsonPrimitive(exactLoad),"exactReps" to JsonPrimitive(exactReps),"exactActualFocus" to JsonPrimitive(exactFocus),
                         "sameRootListWindow" to JsonPrimitive(stableContext),"noDismissibleOrHigher" to JsonPrimitive(listClear),
-                        "bothImeClear" to JsonPrimitive(imeClear),"uniqueApplicationWindow" to JsonPrimitive(windowUnique))
+                        "bothImeClear" to JsonPrimitive(imeClear),"uniqueApplicationWindow" to JsonPrimitive(windowUnique),
+                        "currentPassiveLabelActions" to (currentPassiveActions?:JsonNull))
                     check(exactLoad && exactReps && exactFocus && stableContext && listClear && imeClear && windowUnique)
                     val previousLabel=checkNotNull(lastLabel)
                     val currentSource=if(directLabel)checkNotNull(direct["reps"]).source else checkNotNull(liveLabel)
@@ -3445,6 +3498,9 @@ class NativeRealTimerJourneyTest {
                             actual.postDragRole?.actions?.contains(AccessibilityNodeInfo.ACTION_SET_TEXT)==true) &&
                             LocalKeyboardAdmission.expectedSetText(current.editable,
                                 current.postDragRole?.actions?.contains(AccessibilityNodeInfo.ACTION_SET_TEXT)==true)
+                        val exactCurrentChildCount=actual.postDragRole?.childCount==current.postDragRole?.childCount
+                        val exactCurrentAccessibilityFocus=actual.postDragRole?.accessibilityFocused==current.postDragRole?.accessibilityFocused &&
+                            actual.postDragRole?.inputFocusable==current.postDragRole?.inputFocusable
                         val sameActual=dragExact(actual,current)
                         val positive=if(kind in setOf("root","list"))actual.rect==old.rect && current.rect==old.rect else
                             contained(actual.rect,t.rootBounds) && contained(current.rect,t.rootBounds) &&
@@ -3466,10 +3522,11 @@ class NativeRealTimerJourneyTest {
                             "reciprocalOwnedAncestors" to JsonPrimitive(true),"uniqueFreshEnumeration" to JsonPrimitive(true),
                             "sameCurrentPath" to JsonPrimitive(samePath),"pathChangedFromBefore" to JsonPrimitive(current.path!=old.path),
                             "boundPayloadRole" to JsonPrimitive(boundRole),"exactCurrentPayloadRoleActionsFocus" to JsonPrimitive(sameActual),
-                            "exactSetTextMembership" to JsonPrimitive(setTextExact),"positiveOwnedIntersection" to JsonPrimitive(positive),"directional" to JsonPrimitive(direction),
+                            "exactSetTextMembership" to JsonPrimitive(setTextExact),"exactCurrentChildCount" to JsonPrimitive(exactCurrentChildCount),
+                            "exactCurrentAccessibilityFocus" to JsonPrimitive(exactCurrentAccessibilityFocus),"positiveOwnedIntersection" to JsonPrimitive(positive),"directional" to JsonPrimitive(direction),
                             "sameBounds" to JsonPrimitive(equal),"treeBounds" to bounds(current.rect),"actualBounds" to bounds(actual.rect),
                             "beforeBounds" to bounds(old.rect),"lastCoherentBounds" to bounds(last.rect))
-                        nonGeometry=nonGeometry && boundRole && sameActual && setTextExact && positive
+                        nonGeometry=nonGeometry && boundRole && sameActual && setTextExact && exactCurrentChildCount && exactCurrentAccessibilityFocus && positive
                         allBounds=allBounds && equal;directional=directional && direction;topology=topology && samePath
                         if(kind=="list")listBoundsSame=equal && direction
                     }
@@ -3504,6 +3561,7 @@ class NativeRealTimerJourneyTest {
                         "labelRepresentationChanged" to JsonPrimitive(transition==LocalKeyboardAdmission.LABEL_CHANGED),
                         "sameLabelSourceAsLastCoherent" to JsonPrimitive(sameLabelAsLast),
                         "currentRepsLabelBounds" to bounds(checkNotNull(label).rect),
+                        "currentPassiveLabelActions" to (currentPassiveActions?:JsonNull),
                         "directional" to JsonPrimitive(directional),"allBoundsEqual" to JsonPrimitive(allBounds),
                         "classification" to str(when(admission){LocalKeyboardAdmission.COHERENT->"coherent"
                             LocalKeyboardAdmission.GEOMETRY_ONLY->"geometry-only";else->"rejected"}),"nodes" to JsonObject(receipts))
@@ -3651,6 +3709,7 @@ class NativeRealTimerJourneyTest {
                         ordinaryDragSourceAgrees(armedFresh.t,armedFresh.field,kept,deadline))
                     val armedMatches=kept.mapValues{(_,source)->armedFresh.t.nodes.single{it.path==source.original.path}}
                     val armedLabel=armedFresh.t.nodes.single{LocalWorkoutField.THIRD_REPS.exact(it)}
+                    preArmPassiveLabelActions=if(initialLabel.passive)passiveDragActionProof(armedLabel)else null
                     check(armedMatches==kept.mapValues{it.value.original})
                     check(verifiedDragStableKey(armedFresh.t,armedMatches,kept,armedLabel,initialLabel,deadline)==
                         DragStableKey(armedMatches,armedLabel,initialMode,initialLabel.source) && laneSafe(armedFresh,plan))
@@ -3748,7 +3807,8 @@ class NativeRealTimerJourneyTest {
                     "ordinaryExactSourceAgreed" to (if(attempted)JsonPrimitive(true)else JsonNull),
                     "fullFinalRetainedKeyAgreed" to (if(attempted)JsonPrimitive(true)else JsonNull),
                     "preArmedRetainedKeyAgreed" to (if(attempted)JsonPrimitive(true)else JsonNull),
-                    "preGestureLabelMode" to (preLabel?.mode?.let(::str)?:JsonNull),"gestureSlot" to (gestureSlot?.let{JsonPrimitive(it)}?:JsonNull),"physicalAttempted" to JsonPrimitive(attempted),"physicalInjected" to (injected?.let{JsonPrimitive(it)}?:JsonNull),
+                    "preGestureLabelMode" to (preLabel?.mode?.let(::str)?:JsonNull),
+                    "preArmPassiveLabelActions" to (preArmPassiveLabelActions?:JsonNull),"gestureSlot" to (gestureSlot?.let{JsonPrimitive(it)}?:JsonNull),"physicalAttempted" to JsonPrimitive(attempted),"physicalInjected" to (injected?.let{JsonPrimitive(it)}?:JsonNull),
                     "physicalRevealCount" to JsonPrimitive(physicalRevealCount),"listBounds" to bounds(before.list.rect),
                     "beforeTarget" to bounds(before.field.rect),"afterTarget" to bounds(after.field.rect),
                     "safeBounds" to (selected?.let{bounds(before.safe)}?:JsonNull),
@@ -3834,7 +3894,8 @@ class NativeRealTimerJourneyTest {
                     "ownedUpControl" to (selected?.let{str(it.endKind.name)}?:JsonNull),
                     "upControlBounds" to (selected?.let{bounds(it.end.actionRect)}?:JsonNull),
                     "actualTouchDelivery" to (delivery?:JsonNull),"postDragReadbacks" to JsonArray(postReadbacks.toList()),
-                    "gestureSlot" to (gestureSlot?.let{JsonPrimitive(it)}?:JsonNull),"lastPostDragReadback" to (pendingPostReadback?:JsonNull)))}
+                    "gestureSlot" to (gestureSlot?.let{JsonPrimitive(it)}?:JsonNull),"preArmPassiveLabelActions" to (preArmPassiveLabelActions?:JsonNull),
+                    "lastPostDragReadback" to (pendingPostReadback?:JsonNull)))}
                 throw e
             }finally{heldLabelSources.forEach{it.source.recycle()};retained?.values?.forEach{it.source.recycle()}}
         }
