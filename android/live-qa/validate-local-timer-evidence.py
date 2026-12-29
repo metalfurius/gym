@@ -34,8 +34,80 @@ def verify_actual_anchor_trace(report,anchor):
     else:
         assert corrections[0]['reason']=='ALREADY_VISIBLE' and not scrolls
 
+def verify_local_modal(report,mode,receipt_key,ime_key):
+    """Closed, mode-specific success receipt from the single physical tap."""
+    m=report[receipt_key]
+    common={'mode','elapsedMs','stableMs','candidateChanges','rootBounds','labelRect','actionRect',
+        'onePhysicalTap','sameFreshIdentity','exactInput','defaultBeforeVerified','sameTimelineBeforeTap','windowVerified',
+        'separateNativeDialog','exactContentAndCancel','sameBoundNativeRootAndToken','imeClear','geometry'}
+    extras={'inputExactlyTen','defaultBeforeTwelve'} if mode=='DEFAULT_SAVE' else set()
+    assert set(m)==common|extras and m['mode']==mode
+    assert type(m['elapsedMs']) is int and type(m['stableMs']) is int and type(m['candidateChanges']) is int
+    assert 200<=m['stableMs']<=m['elapsedMs']<=5000 and m['candidateChanges']>=1
+    flags=common-{'mode','elapsedMs','stableMs','candidateChanges','rootBounds','labelRect','actionRect','geometry'}
+    assert all(m[k] is True for k in flags|extras)
+    root,label,action=(m[k] for k in ('rootBounds','labelRect','actionRect'))
+    assert all(type(r) is list and len(r)==4 and all(type(x) is int for x in r) and r[0]<r[2] and r[1]<r[3] for r in (root,label,action))
+    assert root[0]<=action[0]<=label[0]<label[2]<=action[2]<=root[2]
+    assert root[1]<=action[1]<=label[1]<label[3]<=action[3]<=root[3]
+    g=m['geometry']
+    required={'separateNativeDialog','uniqueComposeDialogProvider','rootContainedInNativeWindow','titleFieldButtonsContained','distinctControls',
+        'higherWindowClear','dismissibleSiblingClear','active','focused','uniqueActiveFocusedApplicationWindow','applicationWindow',
+        'containedInRoot','widthAtLeast48Dp','heightAtLeast48Dp'}
+    assert set(g)==required|{'modalAncestor','density','actionWidthPx','actionHeightPx'}
+    assert all(g[k] is True for k in required) and type(g['modalAncestor']) is bool
+    assert type(g['density']) in (int,float) and 0<g['density']<=10
+    assert type(g['actionWidthPx']) is int and type(g['actionHeightPx']) is int
+    assert g['actionWidthPx']==action[2]-action[0] and g['actionHeightPx']==action[3]-action[1]
+    assert g['actionWidthPx']/g['density']>=48 and g['actionHeightPx']/g['density']>=48
+    ime=report[ime_key]
+    assert ime['stage']=='verified' and type(ime['elapsedMs']) is int and 0<=ime['elapsedMs']<=5000
+    assert all(ime[k] is True for k in ['postSameBoundRoot','postSameBoundToken','dialogRootNonActivity',
+        'dialogRootAttached','dialogRootShown','dialogRootFocused','dialogInsetsAvailable',
+        'sameDialogAndExactInput','bothImeAbsent','sameOwnedTimeline'])
+    assert ime['dialogRootCount']==1 and ime['postImeWindow'] is False and ime['postDialogImeInsets'] is False
+    if ime['mode']=='one-back-key':
+        assert all(ime[k] is True for k in ('beforeImeWindow','beforeDialogImeInsets','keyAttempted','keyInjected'))
+    else:
+        assert ime['mode']=='already-clear'
+        assert all(ime[k] is False for k in ('beforeImeWindow','beforeDialogImeInsets','keyAttempted')) and ime['keyInjected'] is None
+
 mode=sys.argv.pop(1)
-if mode=='layout':
+if mode=='modal-self-test':
+    from copy import deepcopy
+    valid_flags=['onePhysicalTap','sameFreshIdentity','exactInput','defaultBeforeVerified','sameTimelineBeforeTap','windowVerified',
+        'separateNativeDialog','exactContentAndCancel','sameBoundNativeRootAndToken','imeClear']
+    geometry_flags=['separateNativeDialog','uniqueComposeDialogProvider','rootContainedInNativeWindow','titleFieldButtonsContained','distinctControls',
+        'higherWindowClear','dismissibleSiblingClear','active','focused','uniqueActiveFocusedApplicationWindow','applicationWindow',
+        'containedInRoot','widthAtLeast48Dp','heightAtLeast48Dp']
+    ime_flags=['postSameBoundRoot','postSameBoundToken','dialogRootNonActivity','dialogRootAttached','dialogRootShown','dialogRootFocused','dialogInsetsAvailable',
+        'sameDialogAndExactInput','bothImeAbsent','sameOwnedTimeline','beforeImeWindow','beforeDialogImeInsets','keyAttempted','keyInjected']
+    tests=0
+    for scenario in ('DEFAULT_SAVE','OVERRIDE'):
+        m={'mode':scenario,'elapsedMs':500,'stableMs':200,'candidateChanges':1,'rootBounds':[0,0,320,400],
+            'labelRect':[40,50,280,80],'actionRect':[28,40,292,88],
+            **dict.fromkeys(valid_flags,True),'geometry':{'modalAncestor':False,'density':1.0,'actionWidthPx':264,'actionHeightPx':48,
+            **dict.fromkeys(geometry_flags,True)}}
+        if scenario=='DEFAULT_SAVE':m.update(inputExactlyTen=True,defaultBeforeTwelve=True)
+        base={'modal':m,'ime':{'stage':'verified','elapsedMs':800,'dialogRootCount':1,'postImeWindow':False,
+            'postDialogImeInsets':False,'mode':'one-back-key',**dict.fromkeys(ime_flags,True)}}
+        verify_local_modal(base,scenario,'modal','ime');tests+=1
+        for path,val in [(('modal','mode'),'WRONG'),(('modal','elapsedMs'),5001),(('modal','stableMs'),199),
+            (('modal','candidateChanges'),0),(('modal','unknown'),True),(('modal','sameBoundNativeRootAndToken'),False),
+            (('modal','exactContentAndCancel'),False),(('modal','sameTimelineBeforeTap'),False),
+            (('modal','geometry','uniqueComposeDialogProvider'),False),(('modal','geometry','rootContainedInNativeWindow'),False),
+            (('modal','geometry','active'),False),(('modal','geometry','focused'),False),
+            (('modal','geometry','higherWindowClear'),False),(('modal','geometry','dismissibleSiblingClear'),False),
+            (('modal','geometry','actionHeightPx'),47),(('modal','labelRect'),[0,0,320,400]),
+            (('ime','postSameBoundToken'),False),(('ime','postImeWindow'),True),(('ime','keyInjected'),False)]:
+            bad=deepcopy(base);target=bad
+            for item in path[:-1]:target=target[item]
+            target[path[-1]]=val
+            try:verify_local_modal(bad,scenario,'modal','ime')
+            except (AssertionError,KeyError):tests+=1
+            else:raise AssertionError('Local modal receipt negative accepted')
+    print(f'Local modal evidence self-test: {tests} cases passed')
+elif mode=='layout':
     import json,pathlib,sys
     root=pathlib.Path(sys.argv[1]);a=json.loads((root/'native-live-qa-timer-multi.json').read_text())
     assert a['stage']=='layout-verified'
@@ -53,6 +125,7 @@ elif mode=='default-focused':
     pins=a['directStartPins']
     assert len(pins)==3 and [x['set'] for x in pins]==[1,2,3] and [x['duration'] for x in pins]==[12,12,10]
     assert all(x['sameGeneration'] is True and 0<=x['afterRawVmToPinMs']<=1000 for x in pins)
+    verify_local_modal(a,'DEFAULT_SAVE','focusedModal','defaultModalIme')
     modal=a['focusedModal']
     assert 200<=modal['stableMs'] and 0<=modal['elapsedMs']<=5000
     assert all(modal[k] is True for k in ['onePhysicalTap','sameFreshIdentity','inputExactlyTen','defaultBeforeTwelve','sameTimelineBeforeTap','windowVerified'])
@@ -127,6 +200,7 @@ elif mode in ('compact','compact-accessibility'):
     else:
         assert json.loads((root/'local-navigation-mode.json').read_text())=={'mode':'accessibility-page','alternateLocalOnly':True}
         assert a['localNavigationVenue']=='platform-accessibility-page' and a['localPhysicalRevealCount']==0
+        verify_local_modal(a,'OVERRIDE','overrideModal','overrideModalIme')
         assert a['noPostStartTestNavigation'] is True and a['noTestNavigationFirstStartThroughSamples'] is True
         assert 0<=a['navigationAtFirstTap']==a['navigationAfterAnchor']==a['navigationAfterInitialSamples']<=a['localAccessibilityActionCount']
         assert 0<a['localAccessibilityActionCount']<=84 and len(a['localAccessibilityProofs'])==a['localAccessibilityActionCount']

@@ -310,7 +310,12 @@ class NativeRealTimerJourneyTest {
         fun receipt()=synchronized(events){JsonArray(events.toList())}
     }
     private data class TapBinding(val window:AndroidWindow,val original:AndroidWindow.Callback,val observer:FirstTapObserver)
-    private fun Tree.exactButtonControl(predicate:ExactButton):ResolvedButton? {
+    private fun Tree.exactButtonControl(predicate:ExactButton):ResolvedButton? = resolveExactButtonControl(predicate)
+    // Scoped modal Cancel uses the same literal, same-node/immediate-parent
+    // resolver without adding it to the ordinary workout navigation markers.
+    private fun Tree.exactModalCancelControl():ResolvedButton? =
+        resolveExactButtonControl{it.text=="Cancelar" || it.desc=="Cancelar"}
+    private fun Tree.resolveExactButtonControl(predicate:(Node)->Boolean):ResolvedButton? {
         val labels=nodes.filter{it.visible && it.enabled && predicate(it)}
         check(labels.size<=1){"Ambiguous literal actual button"}
         val label=labels.singleOrNull() ?: return null
@@ -587,6 +592,47 @@ class NativeRealTimerJourneyTest {
             root?.isAttachedToWindow==true,root?.isShown==true,root?.hasWindowFocus()==true,
             root?.let{ViewCompat.getRootWindowInsets(it)?.isVisible(WindowInsetsCompat.Type.ime())})
     }
+    private data class LocalDialogIdentity(val decor:android.view.View,val token:android.os.IBinder,
+        val bounds:Rect,val providerCount:Int)
+    // The public Compose DialogWindowProvider binds this exact separate native
+    // dialog decor; no reflection, generic Activity fallback, or guessed root.
+    private fun actualLocalDialog(windowId:Int,keyboardRoot:DefaultModalImeRoot):LocalDialogIdentity?=onMain{a,_->
+        if(!BuildConfig.LOCAL_TIMER_QA || a.lifecycle.currentState!=Lifecycle.State.RESUMED ||
+            android.os.Build.VERSION.SDK_INT<29)return@onMain null
+        val roots=WindowInspector.getGlobalWindowViews().filter{v->
+            if(v.context.packageName!=app.packageName)false else {
+                val n=v.createAccessibilityNodeInfo()
+                try{n?.windowId==windowId}finally{n?.recycle()}
+            }
+        }
+        val root=roots.singleOrNull()?:return@onMain null
+        val token=root.windowToken?:return@onMain null
+        if(root!==keyboardRoot.view || token!==keyboardRoot.token || root===a.window.decorView ||
+            root.rootView!==root || !root.isAttachedToWindow || !root.isShown || !root.hasWindowFocus() ||
+            ViewCompat.getRootWindowInsets(root)?.isVisible(WindowInsetsCompat.Type.ime())!=false)return@onMain null
+        val providers=mutableListOf<androidx.compose.ui.window.DialogWindowProvider>()
+        var count=0
+        fun walk(v:android.view.View,depth:Int){
+            check(depth<=32 && ++count<=512){"Local dialog view hierarchy exceeds bound"}
+            check(v.rootView===root && v.context.packageName==app.packageName){"Foreign or nested native dialog root"}
+            if(v is androidx.compose.ui.window.DialogWindowProvider){
+                check(v.isAttachedToWindow && v.isShown && v.windowToken===token)
+                providers+=v
+            }
+            if(v is android.view.ViewGroup)for(i in 0 until v.childCount)walk(v.getChildAt(i),depth+1)
+        }
+        walk(root,0)
+        val provider=providers.singleOrNull()?:return@onMain null
+        if(provider.window.decorView!==root || provider.window===a.window)return@onMain null
+        val xy=IntArray(2);root.getLocationOnScreen(xy)
+        val rect=Rect(xy[0],xy[1],xy[0]+root.width,xy[1]+root.height)
+        if(rect.width()<=0 || rect.height()<=0)return@onMain null
+        LocalDialogIdentity(root,token,rect,providers.size)
+    }
+    private data class LocalModalKey(val root:Rect,val nativeBounds:Rect,val windowBounds:Rect,
+        val confirm:StableButton,val cancel:StableButton,val titlePath:List<Int>,val titleRect:Rect,
+        val fieldPath:List<Int>,val fieldRect:Rect)
+    private data class LocalModalSnapshot(val tree:Tree,val control:ResolvedButton,val geometry:JsonObject,val key:LocalModalKey)
     private fun setFocusedText(target:Node,value:String,windowId:Int,workout:FocusedWorkoutField?=null,finalOwned:(()->Boolean)?=null){
         val root=appRoot(true,windowId);val chain=mutableListOf(root)
         try {
@@ -1967,10 +2013,10 @@ class NativeRealTimerJourneyTest {
                         SystemClock.elapsedRealtime()>=expected.startElapsed+expected.duration*1000-expected.accumulated &&
                         app.getSystemService(NotificationManager::class.java).activeNotifications.any{it.id==42 &&
                             it.postTime>=expected.startEpoch+expected.duration*1000-expected.accumulated}))
-        fun hideDefaultModalIme(windowId:Int,expected:RestState):DefaultModalImeRoot{
+        fun hideDefaultModalIme(windowId:Int,expected:RestState,mode:LocalModalAdmission.Mode=LocalModalAdmission.Mode.DEFAULT_SAVE):DefaultModalImeRoot{
             check(accessibilityNavigation && BuildConfig.LOCAL_TIMER_QA && expected.owner==uid && expected.capture==capture)
             val started=SystemClock.elapsedRealtime();val deadline=started+5000L
-            val selector=button("Guardar predeterminado")
+            val selector=button(mode.confirm)
             var stage="readiness";var beforeWindow:Boolean?=null;var beforeInsets:Boolean?=null
             var keyAttempted=false;var keyInjected:Boolean?=null;var verified=false
             var lastImeWindow:Boolean?=null
@@ -1979,10 +2025,10 @@ class NativeRealTimerJourneyTest {
             var boundRoot:DefaultModalImeRoot?=null;var lastRoot:DefaultModalImeRoot?=null
             fun remaining()=deadline-SystemClock.elapsedRealtime()
             fun hardScope(){
-                check(owned(focus=false) && app.database.setting(uid,"rest.default.duration")=="12" &&
+                check(owned(focus=false) && mode.matchesTimer(expected.set,expected.duration) && app.database.setting(uid,"rest.default.duration")==mode.defaultBefore.toString() &&
                     app.database.draft(uid)?.let{it["userId"]==str(uid) && it["routineId"]==str(routine) && it["submitted"]==JsonPrimitive(false)}==true &&
                     app.timer.state()?.let{focusedTimeline(it,expected)}==true)
-                check(onMain{_,vm->vm.state.restDefaultDuration==12L &&
+                check(onMain{_,vm->vm.state.restDefaultDuration==mode.defaultBefore &&
                     vm.state.draft?.let{it["userId"]==str(uid) && it["routineId"]==str(routine) && it["submitted"]==JsonPrimitive(false)}==true &&
                     vm.state.rest?.let{focusedTimeline(it,expected)}==true})
             }
@@ -1990,9 +2036,9 @@ class NativeRealTimerJourneyTest {
                 hardScope()
                 val t=runCatching{tree(true,windowId)}.getOrNull()?:return null
                 val fields=t.nodes.filter{it.visible && it.editable}
-                val titles=t.nodes.count{it.visible && it.text=="Descanso predeterminado"}
+                val titles=t.nodes.count{it.visible && it.text==mode.title}
                 check(titles<=1 && fields.size<=1){"Ambiguous owned default modal"}
-                if(titles!=1 || fields.singleOrNull()?.text!="10" || t.exactButtonControl(selector)==null)return null
+                if(titles!=1 || fields.singleOrNull()?.text!=mode.input || t.exactButtonControl(selector)==null)return null
                 val own=t.windows.singleOrNull{it.id==windowId}?:return null
                 if(own.type!=AccessibilityWindowInfo.TYPE_APPLICATION || !(own.active||own.focused))return null
                 val root=defaultModalImeRoot(windowId);lastRoot=root
@@ -2063,10 +2109,12 @@ class NativeRealTimerJourneyTest {
                     actual!=null && !actual.first && actual.second.ime==false && actual.second.view===boundRoot?.view && actual.second.token===boundRoot?.token
                 }
                 check(remaining()>=0L);verified=true;stage="verified"
-                record("default-modal-ime-verified","defaultModalIme" to proof())
+                record(if(mode==LocalModalAdmission.Mode.DEFAULT_SAVE)"default-modal-ime-verified" else "override-modal-ime-verified",
+                    (if(mode==LocalModalAdmission.Mode.DEFAULT_SAVE)"defaultModalIme" else "overrideModalIme") to proof())
                 return checkNotNull(lastRoot)
             }catch(e:Throwable){
-                runCatching{record("default-modal-ime-failed","defaultModalIme" to proof())};throw e
+                runCatching{record(if(mode==LocalModalAdmission.Mode.DEFAULT_SAVE)"default-modal-ime-failed" else "override-modal-ime-failed",
+                    (if(mode==LocalModalAdmission.Mode.DEFAULT_SAVE)"defaultModalIme" else "overrideModalIme") to proof())};throw e
             }
         }
         fun waitDefaultPostConfirm(windowId:Int,expected:RestState,requireDefaults:Boolean){
@@ -2142,37 +2190,21 @@ class NativeRealTimerJourneyTest {
                     "elapsedMs" to JsonPrimitive(SystemClock.elapsedRealtime()-started),"samples" to JsonArray(samples)))
             }
         }
-        fun restDialog(seconds:Long,confirm:String){
-            val field:(Node)->Boolean={n->n.text=="Duración, segundos" || n.desc=="Duración, segundos" ||
-                n.text?.contains("Duración, segundos")==true || n.desc?.contains("Duración, segundos")==true ||
-                n.hint?.contains("Duración, segundos")==true}
-            // TextField's editable semantic text becomes the typed number.
-            // Once focused, the sole editable input in the active app dialog
-            // remains identifiable without its placeholder/label text.
-            waitReal{runCatching{tree().nodes.any{it.visible && field(it)}}.getOrDefault(false)}
-            val localDefault=accessibilityNavigation && BuildConfig.LOCAL_TIMER_QA && confirm=="Guardar predeterminado"
-            val modalWindow=if(localDefault)tree().windowId else -1
-            val expected=if(localDefault)checkNotNull(app.timer.state()) else null
-            val modalInput:(Node)->Boolean={n->n.editable && n.visible}
-            fieldValue(modalInput,seconds.toString(),modal=true)
-            if(localDefault){
-                check(seconds==10L)
-                hideDefaultModalIme(modalWindow,checkNotNull(expected));click(button(confirm),modal=true)
-                waitDefaultPostConfirm(modalWindow,expected,requireDefaults=false)
-            }else{
-                hideIme(workout=false);click(button(confirm),modal=true)
-                waitReal{runCatching{tree().action(button(confirm))==null && owned()}.getOrDefault(false)}
-            }
-        }
-        fun focusedConfirm(expected:RestState,modalWindow:Int,keyboardRoot:DefaultModalImeRoot){
-            check(focusedDefault && accessibilityNavigation)
-            val selector=button("Guardar predeterminado")
+        fun focusedConfirm(expected:RestState,modalWindow:Int,keyboardRoot:DefaultModalImeRoot,
+            mode:LocalModalAdmission.Mode=LocalModalAdmission.Mode.DEFAULT_SAVE){
+            check(BuildConfig.LOCAL_TIMER_QA && accessibilityNavigation &&
+                ((mode==LocalModalAdmission.Mode.DEFAULT_SAVE && focusedDefault) || (mode==LocalModalAdmission.Mode.OVERRIDE && !focusedDefault)))
+            check(modalWindow>=0 && keyboardRoot.ready && mode.matchesTimer(expected.set,expected.duration) &&
+                expected.owner==uid && expected.capture==capture && expected.exercise==0)
+            val selector=button(mode.confirm)
+            val receiptKey=if(mode==LocalModalAdmission.Mode.DEFAULT_SAVE)"focusedModal" else "overrideModal"
+            val stagePrefix=if(mode==LocalModalAdmission.Mode.DEFAULT_SAVE)"focused-default" else "override"
             val start=SystemClock.elapsedRealtime();val deadline=start+5000L
-            var candidate:Pair<Rect,StableButton>?=null;var since=0L;var changes=0
-            var finalTree:Tree?=null;var finalControl:ResolvedButton?=null
+            var candidate:LocalModalKey?=null;var since=0L;var changes=0
+            var settled:LocalModalSnapshot?=null
             var lastShape:JsonObject?=null;var last:JsonObject?=null;val states=mutableListOf<JsonObject>()
             fun note(reason:String,t:Tree?=null,b:ResolvedButton?=null,sameFresh:Boolean=false,geometryClauses:JsonObject?=null){
-                val shape=obj("reason" to str(reason),"windowSameAsCandidate" to JsonPrimitive(t!=null && candidate?.second?.windowId==t.windowId),
+                val shape=obj("reason" to str(reason),"windowSameAsCandidate" to JsonPrimitive(t!=null && candidate?.confirm?.windowId==t.windowId),
                     "rootBounds" to (t?.rootBounds?.let(::bounds)?:JsonNull),"labelRect" to (b?.label?.rect?.let(::bounds)?:JsonNull),
                     "actionRect" to (b?.action?.rect?.let(::bounds)?:JsonNull),"sameFreshIdentity" to JsonPrimitive(sameFresh),
                     "geometryClauses" to (geometryClauses?:JsonNull),"candidateChanges" to JsonPrimitive(changes))
@@ -2182,101 +2214,164 @@ class NativeRealTimerJourneyTest {
                 lastShape=shape
             }
             fun hardScope(){
-                val actualScope=checkNotNull(focusedScope)
-                check(app.auth.isCurrent(actualScope.uid,actualScope.generation) && app.auth.account?.uid==uid)
-                check(app.database.draft(uid)?.get("captureId")==str(capture) && app.database.draft(uid)?.get("userId")==str(uid) &&
-                    app.database.draft(uid)?.get("routineId")==str(routine) && app.database.draft(uid)?.get("submitted")==JsonPrimitive(false) && app.database.setting(uid,"rest.default.duration")=="12" &&
-                    app.timer.state()?.let{focusedTimeline(it,expected)}==true)
-                check(onMain{_,vm->vm.state.account?.uid==uid && vm.state.ownerGeneration==actualScope.generation &&
-                    vm.editors.screen.value=="session" && vm.state.draft?.get("captureId")==str(capture) &&
-                    vm.state.draft?.get("userId")==str(uid) && vm.state.draft?.get("routineId")==str(routine) && vm.state.restDefaultDuration==12L && vm.state.rest?.let{focusedTimeline(it,expected)}==true})
+                val scope=checkNotNull(accessibilityScope)
+                val sameAuth=app.auth.isCurrent(scope.uid,scope.generation) && app.auth.account?.uid==uid && scope.uid==uid
+                val db=app.database.draft(uid)
+                val sameDbDraft=db?.let{it["captureId"]==str(capture) && it["userId"]==str(uid) &&
+                    it["routineId"]==str(routine) && it["submitted"]==JsonPrimitive(false)}==true
+                val sameDbDefault=app.database.setting(uid,"rest.default.duration")==mode.defaultBefore.toString()
+                val sameDbTimer=app.timer.state()?.let{focusedTimeline(it,expected)}==true
+                check(LocalModalAdmission.scope(sameAuth,sameDbDraft,sameDbDefault,sameDbTimer)){"Local modal database scope changed"}
+                check(onMain{a,vm->LocalModalAdmission.scope(
+                    a.lifecycle.currentState==Lifecycle.State.RESUMED && vm.state.account?.uid==uid &&
+                        vm.state.ownerGeneration==scope.generation && vm.editors.screen.value=="session",
+                    vm.state.draft?.let{it["captureId"]==str(capture) && it["userId"]==str(uid) && it["routineId"]==str(routine) &&
+                        it["submitted"]==JsonPrimitive(false)}==true,vm.state.restDefaultDuration==mode.defaultBefore,
+                    vm.state.rest?.let{focusedTimeline(it,expected)}==true)}){"Local modal view-model scope changed"}
             }
-            fun notReady(reason:String,t:Tree?=null,b:ResolvedButton?=null,geometryClauses:JsonObject?=null):Triple<Tree,ResolvedButton,JsonObject>?{
+            fun notReady(reason:String,t:Tree?=null,b:ResolvedButton?=null,geometryClauses:JsonObject?=null):LocalModalSnapshot?{
                 candidate=null;since=0L;note(reason,t,b,geometryClauses=geometryClauses);return null
             }
-            fun snapshot():Triple<Tree,ResolvedButton,JsonObject>?{
+            fun snapshot():LocalModalSnapshot?{
                 hardScope()
-                if(!onMain{a,_->a.lifecycle.currentState==Lifecycle.State.RESUMED})return notReady("ACTIVITY_NOT_RESUMED")
                 val dialog=defaultModalImeRoot(modalWindow)
-                if(!dialog.ready || dialog.ime!=false || dialog.view!==keyboardRoot.view || dialog.token!==keyboardRoot.token)return notReady("DIALOG_IME_INSETS_NOT_CLEAR")
+                if(!dialog.ready || dialog.ime!=false ||
+                    !LocalModalAdmission.sameNative(keyboardRoot.view,keyboardRoot.token,dialog.view,dialog.token))
+                    return notReady("DIALOG_IME_INSETS_NOT_CLEAR")
+                val native=actualLocalDialog(modalWindow,keyboardRoot)?:return notReady("NATIVE_DIALOG_BINDING_NOT_READY")
                 val t=try{tree(expectedWindow=modalWindow)}catch(e:ActiveRootUnavailable){return notReady("APP_ROOT_NOT_READY")}
+                if(t.windowId!=modalWindow)return notReady("APP_ROOT_NOT_READY",t)
                 if(t.windows.any{it.type==AccessibilityWindowInfo.TYPE_INPUT_METHOD && it.rect.width()>0 && it.rect.height()>0})
                     return notReady("IME_WINDOW_NOT_CLEAR",t)
-                val labels=t.nodes.count{it.visible && it.enabled && selector(it)}
-                val titles=t.nodes.count{it.visible && it.text=="Descanso predeterminado"}
+                val labels=t.nodes.filter{it.visible && selector(it)}
+                val titles=t.nodes.filter{it.visible && it.text==mode.title}
                 val fields=t.nodes.filter{it.visible && it.editable}
-                check(labels<=1 && titles<=1 && fields.size<=1){"Ambiguous focused default modal"}
+                val cancels=t.nodes.filter{it.visible && (it.text=="Cancelar" || it.desc=="Cancelar")}
+                // A duplicate visible modal control is never resolved by
+                // choosing one. Missing or wrong content cannot admit a tap.
+                check(labels.size<=1 && titles.size<=1 && fields.size<=1 && cancels.size<=1){"Ambiguous local rest modal"}
+                if(!LocalModalAdmission.exactContent(mode,titles.size,titles.singleOrNull()?.text,fields.size,fields.singleOrNull()?.text,
+                    labels.size,labels.singleOrNull()?.let{if(it.text==mode.confirm)it.text else it.desc},cancels.size))
+                    return notReady("MODAL_INPUT_NOT_READY",t)
                 val b=t.exactButtonControl(selector)?:return notReady("EXACT_CONTROL_NOT_READY",t)
-                if(titles!=1 || fields.singleOrNull()?.text!="10")return notReady("MODAL_INPUT_NOT_READY",t,b)
+                val cancel=t.exactModalCancelControl()?:return notReady("EXACT_CANCEL_NOT_READY",t,b)
+                val title=titles.single();val field=fields.single()
+                if(!field.enabled)return notReady("MODAL_INPUT_NOT_READY",t,b)
                 val own=t.windows.singleOrNull{it.id==t.windowId}?:return notReady("OWN_WINDOW_NOT_READY",t,b)
                 val n=b.action
                 val modalAncestor=t.nodes.any{it.visible && it.dismissable && n.path.size>it.path.size && n.path.take(it.path.size)==it.path && contained(n.rect,it.rect)}
-                val clear=t.windows.none{it.layer>own.layer && it.id!=own.id && it.rect.contains(n.rect.centerX(),n.rect.centerY())} &&
-                    t.nodes.none{it.visible && it.dismissable && n.path.take(it.path.size)!=it.path && it.rect.contains(n.rect.centerX(),n.rect.centerY())}
-                // Observe only this already-collected owned tree. No new
-                // accessibility query, fallback target or extra waiting.
+                val higherWindowClear=t.windows.none{it.layer>own.layer && it.id!=own.id && it.rect.contains(n.rect.centerX(),n.rect.centerY())}
+                val dismissibleSiblingClear=t.nodes.none{it.visible && it.dismissable && n.path.take(it.path.size)!=it.path && it.rect.contains(n.rect.centerX(),n.rect.centerY())}
+                val activeFocusedCount=t.windows.count{it.type==AccessibilityWindowInfo.TYPE_APPLICATION && it.active && it.focused}
+                val rootContained=contained(t.rootBounds,native.bounds) && contained(t.rootBounds,own.rect)
+                val pathsContained=listOf(title,field,b.label,b.action,cancel.label,cancel.action).all{it.visible && contained(it.rect,t.rootBounds)}
+                val distinctControls=n.path!=cancel.action.path && n.path!=field.path && cancel.action.path!=field.path &&
+                    !Rect.intersects(n.rect,cancel.action.rect) && !Rect.intersects(n.rect,field.rect)
                 val actualDensity=density
-                val geometryClauses=obj("modalAncestor" to JsonPrimitive(modalAncestor),
-                    "higherWindowClear" to JsonPrimitive(t.windows.none{it.layer>own.layer && it.id!=own.id && it.rect.contains(n.rect.centerX(),n.rect.centerY())}),
-                    "dismissibleSiblingClear" to JsonPrimitive(t.nodes.none{it.visible && it.dismissable && n.path.take(it.path.size)!=it.path && it.rect.contains(n.rect.centerX(),n.rect.centerY())}),
-                    "activeOrFocused" to JsonPrimitive(own.active||own.focused),"active" to JsonPrimitive(own.active),"focused" to JsonPrimitive(own.focused),
+                val widthOk=actualDensity.isFinite() && actualDensity>0 && n.rect.width()/actualDensity>=48f
+                val heightOk=actualDensity.isFinite() && actualDensity>0 && n.rect.height()/actualDensity>=48f
+                val sameNative=LocalModalAdmission.sameNative(keyboardRoot.view,keyboardRoot.token,native.decor,native.token)
+                val geometryClauses=obj("modalAncestor" to JsonPrimitive(modalAncestor), // passive; not a substitute for native dialog binding
+                    "separateNativeDialog" to JsonPrimitive(sameNative && native.providerCount==1),
+                    "uniqueComposeDialogProvider" to JsonPrimitive(native.providerCount==1),"rootContainedInNativeWindow" to JsonPrimitive(rootContained),
+                    "titleFieldButtonsContained" to JsonPrimitive(pathsContained),"distinctControls" to JsonPrimitive(distinctControls),
+                    "higherWindowClear" to JsonPrimitive(higherWindowClear),"dismissibleSiblingClear" to JsonPrimitive(dismissibleSiblingClear),
+                    "active" to JsonPrimitive(own.active),"focused" to JsonPrimitive(own.focused),
+                    "uniqueActiveFocusedApplicationWindow" to JsonPrimitive(activeFocusedCount==1),
+                    "applicationWindow" to JsonPrimitive(own.type==AccessibilityWindowInfo.TYPE_APPLICATION),
                     "containedInRoot" to JsonPrimitive(contained(n.rect,t.rootBounds)),
                     "density" to JsonPrimitive(actualDensity),"actionWidthPx" to JsonPrimitive(n.rect.width()),"actionHeightPx" to JsonPrimitive(n.rect.height()),
-                    "actionWidthDp" to JsonPrimitive(n.rect.width()/actualDensity),"actionHeightDp" to JsonPrimitive(n.rect.height()/actualDensity),
-                    "widthAtLeast48Dp" to JsonPrimitive(n.rect.width()/actualDensity>=48f),"heightAtLeast48Dp" to JsonPrimitive(n.rect.height()/actualDensity>=48f),
-                    "modalAncestorPathCount" to JsonPrimitive(t.nodes.count{it.visible && it.dismissable && n.path.size>it.path.size && n.path.take(it.path.size)==it.path}),
-                    "modalAncestorCount" to JsonPrimitive(t.nodes.count{it.visible && it.dismissable && n.path.size>it.path.size && n.path.take(it.path.size)==it.path && contained(n.rect,it.rect)}),
-                    "higherWindowInterceptorCount" to JsonPrimitive(t.windows.count{it.layer>own.layer && it.id!=own.id && it.rect.contains(n.rect.centerX(),n.rect.centerY())}),
-                    "dismissibleSiblingInterceptorCount" to JsonPrimitive(t.nodes.count{it.visible && it.dismissable && n.path.take(it.path.size)!=it.path && it.rect.contains(n.rect.centerX(),n.rect.centerY())}))
-                if(!modalAncestor || !clear || !(own.active||own.focused) || !contained(n.rect,t.rootBounds) ||
-                    n.rect.width()/density<48f || n.rect.height()/density<48f)return notReady("MODAL_GEOMETRY_NOT_READY",t,b,geometryClauses)
+                    "widthAtLeast48Dp" to JsonPrimitive(widthOk),"heightAtLeast48Dp" to JsonPrimitive(heightOk))
+                if(!LocalModalAdmission.geometry(sameNative,native.providerCount,own.type==AccessibilityWindowInfo.TYPE_APPLICATION,
+                    own.active,own.focused,activeFocusedCount,rootContained,pathsContained,distinctControls,higherWindowClear,
+                    dismissibleSiblingClear,widthOk,heightOk))return notReady("MODAL_GEOMETRY_NOT_READY",t,b,geometryClauses)
                 checkTarget(t,n,true,false)
-                // Carry the facts with their own tree/control through the
-                // initial, fresh and final snapshots; never share a mutable
-                // slot overwritten by a second snapshot.
-                return Triple(t,b,geometryClauses)
+                hardScope()
+                // Rebind again after the scope/geometry reads. Neither a
+                // stale accessibility tree nor a replaced native root may tap.
+                val freshNative=actualLocalDialog(modalWindow,keyboardRoot)?:return notReady("NATIVE_DIALOG_CHANGED",t,b,geometryClauses)
+                if(!LocalModalAdmission.sameNative(native.decor,native.token,freshNative.decor,freshNative.token) ||
+                    native.bounds!=freshNative.bounds)return notReady("NATIVE_DIALOG_CHANGED",t,b,geometryClauses)
+                val key=LocalModalKey(Rect(t.rootBounds),Rect(native.bounds),Rect(own.rect),stableButton(t,b),stableButton(t,cancel),
+                    title.path,Rect(title.rect),field.path,Rect(field.rect))
+                return LocalModalSnapshot(t,b,geometryClauses,key)
             }
             try{
-                waitReal(5000){
-                    val initial=snapshot()?:return@waitReal false
-                    val (first,b,firstGeometry)=initial;val key=Rect(first.rootBounds) to stableButton(first,b)
-                    val now=SystemClock.elapsedRealtime()
-                    if(candidate!=key){candidate=key;since=now;changes++}
-                    val stable=now-since
-                    var sameFresh=false
-                    if(stable>=200L){
-                        val fresh=snapshot()?:return@waitReal false
-                        val (second,c,secondGeometry)=fresh
-                        sameFresh=key==(Rect(second.rootBounds) to stableButton(second,c))
-                        if(sameFresh){finalTree=second;finalControl=c}
-                        else{
-                            note("FINAL_IDENTITY_CHANGED",second,c,geometryClauses=secondGeometry)
-                            candidate=Rect(second.rootBounds) to stableButton(second,c);since=SystemClock.elapsedRealtime();changes++
+                // One absolute five-second budget, including the single tap;
+                // not a new five seconds for each fresh readiness snapshot.
+                while(settled==null){
+                    check(SystemClock.elapsedRealtime()<deadline){"Local modal readiness exceeded original budget"}
+                    val initial=snapshot()
+                    if(initial!=null){
+                        val now=SystemClock.elapsedRealtime()
+                        if(candidate!=initial.key){candidate=initial.key;since=now;changes++}
+                        var sameFresh=false
+                        if(now-since>=200L){
+                            val fresh=snapshot()
+                            if(fresh!=null){
+                                sameFresh=initial.key==fresh.key
+                                if(sameFresh)settled=fresh else{
+                                    note("FINAL_IDENTITY_CHANGED",fresh.tree,fresh.control,geometryClauses=fresh.geometry)
+                                    candidate=fresh.key;since=SystemClock.elapsedRealtime();changes++
+                                }
+                            }
                         }
+                        note(if(sameFresh)"READY" else "SETTLING",initial.tree,initial.control,sameFresh,initial.geometry)
                     }
-                    note(if(sameFresh)"READY" else "SETTLING",first,b,sameFresh,firstGeometry)
-                    sameFresh && SystemClock.elapsedRealtime()<=deadline
+                    if(settled==null){val left=deadline-SystemClock.elapsedRealtime();check(left>0L);SystemClock.sleep(minOf(50L,left))}
                 }
-                val settledTree=checkNotNull(finalTree);val settledControl=checkNotNull(finalControl)
-                // Final actual snapshot after readiness, never reuse stale
-                // geometry if IME/window/lifecycle changed during hardScope.
                 val final=checkNotNull(snapshot())
-                val (t,b)=final
-                check((Rect(t.rootBounds) to stableButton(t,b))==(Rect(settledTree.rootBounds) to stableButton(settledTree,settledControl)) &&
-                    candidate==(Rect(t.rootBounds) to stableButton(t,b)))
-                check(SystemClock.elapsedRealtime()<=deadline)
+                check(final.key==checkNotNull(settled).key && candidate==final.key)
+                val t=final.tree;val b=final.control
+                check(SystemClock.elapsedRealtime()-since>=200L && SystemClock.elapsedRealtime()<deadline)
                 check(device.click(b.action.rect.centerX(),b.action.rect.centerY()))
                 check(SystemClock.elapsedRealtime()<=deadline)
-                record("focused-default-confirmed","focusedModal" to obj("elapsedMs" to JsonPrimitive(SystemClock.elapsedRealtime()-start),
+                val evidence=obj("mode" to str(mode.name),"elapsedMs" to JsonPrimitive(SystemClock.elapsedRealtime()-start),
                     "stableMs" to JsonPrimitive(SystemClock.elapsedRealtime()-since),"candidateChanges" to JsonPrimitive(changes),
                     "rootBounds" to bounds(t.rootBounds),"labelRect" to bounds(b.label.rect),"actionRect" to bounds(b.action.rect),
-                    "onePhysicalTap" to JsonPrimitive(true),"sameFreshIdentity" to JsonPrimitive(true),"inputExactlyTen" to JsonPrimitive(true),
-                    "defaultBeforeTwelve" to JsonPrimitive(true),"sameTimelineBeforeTap" to JsonPrimitive(true),"windowVerified" to JsonPrimitive(t.windowId>=0)))
+                    "onePhysicalTap" to JsonPrimitive(true),"sameFreshIdentity" to JsonPrimitive(true),"exactInput" to JsonPrimitive(true),
+                    "defaultBeforeVerified" to JsonPrimitive(true),"sameTimelineBeforeTap" to JsonPrimitive(true),"windowVerified" to JsonPrimitive(true),
+                    "separateNativeDialog" to JsonPrimitive(true),"exactContentAndCancel" to JsonPrimitive(true),
+                    "sameBoundNativeRootAndToken" to JsonPrimitive(true),"imeClear" to JsonPrimitive(true),"geometry" to final.geometry)
+                record(stagePrefix+"-confirmed",receiptKey to if(mode==LocalModalAdmission.Mode.DEFAULT_SAVE)evidence.with(
+                    "inputExactlyTen" to JsonPrimitive(true),"defaultBeforeTwelve" to JsonPrimitive(true))else evidence)
             }catch(e:Throwable){
                 runCatching{if(last==null)note("HARD_SCOPE_OR_SECURITY_FAILURE")}
-                runCatching{record("focused-default-modal-failed","focusedModalFailure" to obj("elapsedMs" to JsonPrimitive(SystemClock.elapsedRealtime()-start),
+                runCatching{record(stagePrefix+"-modal-failed",(receiptKey+"Failure") to obj("mode" to str(mode.name),
+                    "elapsedMs" to JsonPrimitive(SystemClock.elapsedRealtime()-start),
                     "states" to JsonArray(states.toMutableList().apply{last?.let{if(lastOrNull()!=it)add(it)}})))}
                 throw e
+            }
+        }
+        fun restDialog(seconds:Long,confirm:String){
+            val field:(Node)->Boolean={n->n.text=="Duración, segundos" || n.desc=="Duración, segundos" ||
+                n.text?.contains("Duración, segundos")==true || n.desc?.contains("Duración, segundos")==true ||
+                n.hint?.contains("Duración, segundos")==true}
+            // TextField's editable semantic text becomes the typed number.
+            // Once focused, the sole editable input in the active app dialog
+            // remains identifiable without its placeholder/label text.
+            waitReal{runCatching{tree().nodes.any{it.visible && field(it)}}.getOrDefault(false)}
+            val localDefault=accessibilityNavigation && BuildConfig.LOCAL_TIMER_QA && confirm=="Guardar predeterminado"
+            val localOverride=accessibilityNavigation && BuildConfig.LOCAL_TIMER_QA && !focusedDefault && confirm=="Reiniciar"
+            val modalWindow=if(localDefault || localOverride)tree().windowId else -1
+            val expected=if(localDefault || localOverride)checkNotNull(app.timer.state()) else null
+            val modalInput:(Node)->Boolean={n->n.editable && n.visible}
+            fieldValue(modalInput,seconds.toString(),modal=true)
+            if(localDefault){
+                check(seconds==10L)
+                hideDefaultModalIme(modalWindow,checkNotNull(expected));click(button(confirm),modal=true)
+                waitDefaultPostConfirm(modalWindow,expected,requireDefaults=false)
+            }else if(localOverride){
+                check(seconds==45L)
+                val mode=LocalModalAdmission.Mode.OVERRIDE
+                val before=checkNotNull(expected)
+                val keyboardRoot=hideDefaultModalIme(modalWindow,before,mode)
+                focusedConfirm(before,modalWindow,keyboardRoot,mode)
+                // Same original modal-closure and owned workout predicate.
+                waitReal{runCatching{tree().action(button(confirm))==null && owned()}.getOrDefault(false)}
+            }else{
+                hideIme(workout=false);click(button(confirm),modal=true)
+                waitReal{runCatching{tree().action(button(confirm))==null && owned()}.getOrDefault(false)}
             }
         }
         fun typed(set:Int,load:Boolean,value:String,proveIme:Boolean=false,traceThirdLoad:Boolean=false){

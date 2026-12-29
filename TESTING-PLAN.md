@@ -281,3 +281,29 @@ instrumentation helper's parser, 499/500 ms boundary, all three reset clauses,
 late/slow samples, deadline and capped sleep without an emulator. The shared local
 runner requires it before any device mutation. Neither sampled setup nor this
 self-test demonstrates product acceptance or a physical-device fix.
+
+A separate actual Compose dialog does not have to expose an accessibility
+`ACTION_DISMISS` ancestor. For the local-only focused default and integrated
+override confirmation diagnostics, that formerly impossible ancestor assertion
+is replaced by a mandatory actual separate process-native dialog binding, not
+an omitted check or fallback: the unique attached, shown, focused, non-Activity
+global View and its unchanged window token are tied to the same active and
+focused accessibility application window through the public Compose
+`DialogWindowProvider.window.decorView` identity. Exactly one provider, one
+mode-specific title, editable value, exact confirm and Cancel controls must
+belong to the same contained root. Higher windows and dismissible siblings
+cannot intercept, and the confirm control remains at least 48 dp. The old
+ancestor fact is passive only. Bound View/token, bounds, paths, owner, generation,
+capture, routine, default and raw/VM timeline are checked on each pre/fresh/final
+snapshot; after 200 ms of stable matching geometry, at most one actual tap
+occurs within the original absolute five-second budget. No raw title, path,
+token or hierarchy enters the diagnostic receipt. The bound modal IME path
+requires the two actual IME signals on that same root before/after any single
+Back key; the already-successful integrated default and all original physical
+and live paths retain their previous control path. The integrated override
+still verifies actual timer replacement (set 3, 45 s, new generation), default
+10 unchanged, lock/launcher, invalid save, valid save and web/cleanup. The
+focused default still verifies actual next-only 10 s, preserved prior measured
+rests and process persistence. The local runner requires deterministic exact
+admission negative cases and strict mode-specific actual tap/IME receipts,
+without relaxing the remaining original gates or claiming physical acceptance.
