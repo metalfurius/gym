@@ -25,6 +25,7 @@ local_apk="$base/timerLocalQa/app-timerLocalQa.apk"
 test_apk="$base/androidTest/timerLocalQa/app-timerLocalQa-androidTest.apk"
 aapt="$ANDROID_HOME/build-tools/35.0.0/aapt"
 apksigner="$ANDROID_HOME/build-tools/35.0.0/apksigner"
+bash android/live-qa/verify-local-offline-readiness.sh
 # Fail before ANY Android mutation unless exactly one actual emulator is
 # present. Pin every subsequent adb invocation and Python child to it.
 device_list=$(adb devices)

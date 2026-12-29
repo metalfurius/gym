@@ -259,3 +259,25 @@ owned accessibility snapshot: ancestor/occlusion/focus/containment/density/minim
 Timing is recorded separately from bounded first/changed/last deduplication. Five-second budgets, exact assertions,
 stable fresh identity and one actual tap are preserved. No extra accessibility query,
 retry, fallback, product change or acceptance of pending live/physical gates is implied.
+
+The isolated offline setup waits for 500 ms of matching **sampled** airplane-on,
+exact shell-reported WiFi-disabled and active-network-absent state. Any failed
+clause restarts only that stability window, never the original absolute 30-second
+deadline. Sample reads and sleep are charged to that deadline, including a slow
+read crossing it; no successful sample at/after it is accepted. WiFi pipe polling
+uses only the remaining deadline, closes on every path, and rejects errors or
+output above 16 KiB before parsing. Airplane/network are sampled after that read;
+no raw shell output is persisted. A single fixed script runs in `sh` via the API 31+
+UiAutomation stdin/stdout API (not implicit shell metacharacters), and adds a
+success-only final marker. The parser accepts exactly the two disabled-state lines
+from [AOSP printStatus](https://android.googlesource.com/platform/packages/modules/Wifi/+/e95e363187359ce94906ceb88218bf5eaf802293/service/java/com/android/server/wifi/WifiShellCommand.java)
+and that complete unique terminal marker; unknown/OEM/error/partial output fails
+closed. Both descriptors close on all paths. No app permissions are added.
+This readiness correction adds no network toggles, operation retries or timeout
+extensions. The same two calls, exception checks, zero-open/current-owner
+postconditions, online restoration and later UI gates remain unchanged.
+`bash android/live-qa/verify-local-offline-readiness.sh` exercises the exact
+instrumentation helper's parser, 499/500 ms boundary, all three reset clauses,
+late/slow samples, deadline and capped sleep without an emulator. The shared local
+runner requires it before any device mutation. Neither sampled setup nor this
+self-test demonstrates product acceptance or a physical-device fix.

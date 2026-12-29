@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "id": "2026-12-29-local-offline-stability",
+  "date": "2026-12-29",
+  "impact": "update",
+  "summary": "Require a bounded sampled offline stability window in local QA setup without relaxing the transport, owner or timer gates.",
+  "documents": [
+    "TESTING-PLAN.md"
+  ],
+  "evidence": [
+    "android/app/src/androidTestTimerLocalQa/java/es/codeoverdose/gym/LocalTimerFixtureTest.kt",
+    "android/app/src/androidTestTimerLocalQa/java/es/codeoverdose/gym/LocalOfflineReadiness.java",
+    "android/live-qa/LocalOfflineReadinessSelfTest.java",
+    "android/live-qa/verify-local-offline-readiness.sh",
+    "android/live-qa/run-timer-local-qa.sh"
+  ]
+}

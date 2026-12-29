@@ -114,11 +114,71 @@ class LocalTimerFixtureTest {
         val automation=InstrumentationRegistry.getInstrumentation().uiAutomation
         fun shell(value:String)=android.os.ParcelFileDescriptor.AutoCloseInputStream(automation.executeShellCommand(value)).bufferedReader().use{it.readText()}
         fun awaitNetwork(offline:Boolean){
-            val end=SystemClock.elapsedRealtime()+30000
+            val started=SystemClock.elapsedRealtime()
+            if(offline){
+                // Local setup only: one matching sample can be a transient
+                // disconnect. Require 500 ms of matching sampled state within
+                // the same absolute 30 s; any failed clause resets the window.
+                val readiness=LocalOfflineReadiness(started)
+                while(true){
+                    val readStarted=SystemClock.elapsedRealtime()
+                    readiness.checkBeforeRead(readStarted)
+                    // Use existing instrumentation shell access, not a new
+                    // app permission. Bound the private pipe by the remaining
+                    // absolute deadline, reject errors/oversized/incomplete output.
+                    if(android.os.Build.VERSION.SDK_INT<31)error("Local WiFi readiness requires API 31 or later")
+                    // UiAutomation runs an argv command, not an implicit shell.
+                    // Send the one fixed read-only command to sh over stdin.
+                    val descriptors=automation.executeShellCommandRw("sh")
+                    val wifiStatus=try {
+                        check(descriptors.size==2)
+                        readiness.checkBeforeRead(SystemClock.elapsedRealtime())
+                        android.os.ParcelFileDescriptor.AutoCloseOutputStream(descriptors[1]).use { input->
+                            input.write(LocalOfflineReadiness.WIFI_SCRIPT.toByteArray(Charsets.UTF_8))
+                        }
+                        readiness.checkBeforeRead(SystemClock.elapsedRealtime())
+                        val descriptor=descriptors[0]
+                        android.os.ParcelFileDescriptor.AutoCloseInputStream(descriptor).use { input->
+                            val output=java.io.ByteArrayOutputStream()
+                            val buffer=ByteArray(4096)
+                            val poll=android.system.StructPollfd().apply {
+                                fd=descriptor.fileDescriptor
+                                events=(android.system.OsConstants.POLLIN or android.system.OsConstants.POLLHUP).toShort()
+                            }
+                            while(true){
+                                val remaining=readiness.remainingMs(SystemClock.elapsedRealtime())
+                                val count=android.system.Os.poll(arrayOf(poll),remaining.toInt())
+                                readiness.checkBeforeRead(SystemClock.elapsedRealtime())
+                                check(count>0 && (poll.revents.toInt() and (android.system.OsConstants.POLLERR or android.system.OsConstants.POLLNVAL))==0)
+                                check((poll.revents.toInt() and (android.system.OsConstants.POLLIN or android.system.OsConstants.POLLHUP))!=0)
+                                val read=input.read(buffer)
+                                readiness.checkBeforeRead(SystemClock.elapsedRealtime())
+                                if(read<0)break
+                                check(read>0 && output.size()+read<=16384)
+                                output.write(buffer,0,read)
+                            }
+                            output.toString("UTF-8")
+                        }
+                    } finally {
+                        // Try every close, including if setup or stdin write
+                        // failed. Double-close after AutoClose streams is safe.
+                        val closed=descriptors.map { runCatching{it.close()}.isSuccess }
+                        check(closed.all{it}){"Local WiFi command pipe close failed"}
+                    }
+                    val wifiDisabled=LocalOfflineReadiness.wifiDisabled(wifiStatus)
+                    // Sample airplane after the possibly slow shell read, not
+                    // before it, so an old setting cannot establish readiness.
+                    val airplane=Settings.Global.getInt(app.contentResolver,Settings.Global.AIRPLANE_MODE_ON,0)==1
+                    val networkAbsent=manager.activeNetwork==null
+                    if(readiness.observe(readStarted,SystemClock.elapsedRealtime(),airplane,wifiDisabled,networkAbsent))return
+                    SystemClock.sleep(readiness.sleepMs(SystemClock.elapsedRealtime()))
+                }
+            }
+            // Preserve the existing online restore predicate and polling.
+            val end=started+30000
             while(true){
                 val airplane=Settings.Global.getInt(app.contentResolver,Settings.Global.AIRPLANE_MODE_ON,0)
-                if(if(offline)airplane==1 && manager.activeNetwork==null else airplane==0 &&
-                    manager.getNetworkCapabilities(manager.activeNetwork)?.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED)==true)return
+                if(airplane==0 && manager.getNetworkCapabilities(manager.activeNetwork)?.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED)==true)return
                 check(SystemClock.elapsedRealtime()<end);SystemClock.sleep(100)
             }
         }
