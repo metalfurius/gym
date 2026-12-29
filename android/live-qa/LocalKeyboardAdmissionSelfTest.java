@@ -169,6 +169,51 @@ final class LocalKeyboardAdmissionSelfTest {
             new float[]{100,100,100,100,100},new float[]{396,413,412,439,444},
             new long[]{1,10,30,100,120},new long[]{1,1,1,1,1},new boolean[]{false,true,false,false,false},
             new boolean[]{true,true,true,true,true}));
+        // All-handled remains the ordinary positive path. Exact actual
+        // stationary false MOVE is allowed once only, after slop, between
+        // handled current MOVEs. Prior/next packet may have handled history.
+        ok(dragCount(actions,pointers,new int[]{7,7,7,7},xs,ys,times,new long[]{1,1,1,1},new boolean[4],handled)==0);
+        int[] da={0,2,2,2,2,2,1},dp={1,1,1,1,1,1,1},di={7,7,7,7,7,7,7};
+        long[] dt={1,10,20,30,70,100,120},dd={1,1,1,1,1,1,1};
+        float[] dx={100,100,100,100,100,100,100},dy={396,400,410,410,415,440,444};
+        boolean[] dh={false,true,false,false,true,false,false},okFalse={true,true,true,false,true,true,true};
+        ok(dragCount(da,dp,di,dx,dy,dt,dd,dh,okFalse)==1);
+        // The actual previous current was 412.0254 before a handled
+        // predecessor packet containing history414/current415. The false
+        // duplicate follows 415, next handled current advances to417.
+        int[] pa={0,2,2,2,2,2,2,1},pp={1,1,1,1,1,1,1,1},pi={7,7,7,7,7,7,7,7};
+        float[] px={100,100,100,100,100,100,100,100},py={396,412.0254f,414,415,415,417,440,444};
+        long[] pt={1,10,15,20,30,75,100,120},pd={1,1,1,1,1,1,1,1};
+        boolean[] ph={false,false,true,false,false,false,false,false},pf={true,true,true,true,false,true,true,true};
+        ok(dragCount(pa,pp,pi,px,py,pt,pd,ph,pf)==1);
+        ok(dragCount(pa,pp,pi,px,new float[]{396,415,415,415,415,417,440,444},pt,pd,ph,pf)==-1);
+        ok(dragCount(pa,pp,pi,px,new float[]{396,415,415,415,415,417,440,444},pt,pd,new boolean[8],pf)==-1);
+
+        ok(dragCount(da,dp,di,dx,dy,dt,dd,dh,new boolean[]{true,true,true,true,true,true,true})==0);
+        ok(dragCount(da,dp,di,dx,dy,dt,dd,dh,new boolean[]{false,true,true,false,true,true,true})==-1);
+        ok(dragCount(da,dp,di,dx,dy,dt,dd,dh,new boolean[]{true,true,true,false,true,true,false})==-1);
+        ok(dragCount(da,dp,di,dx,dy,dt,dd,dh,new boolean[]{true,false,true,false,true,true,true})==-1);
+        ok(dragCount(da,dp,di,dx,dy,dt,dd,dh,new boolean[]{true,true,false,false,true,true,true})==-1);
+        ok(dragCount(da,dp,di,dx,dy,dt,dd,dh,new boolean[]{true,true,true,false,false,true,true})==-1);
+        ok(dragCount(da,dp,di,dx,new float[]{396,400,404,404,415,440,444},dt,dd,dh,okFalse)==-1); // exactly slop
+        ok(dragCount(da,dp,di,dx,new float[]{396,400,403,403,415,440,444},dt,dd,dh,okFalse)==-1); // before slop
+        ok(dragCount(da,dp,di,dx,new float[]{396,400,410,410.001f,415,440,444},dt,dd,dh,okFalse)==-1);
+        ok(dragCount(da,dp,di,new float[]{100,100,100,100.001f,100,100,100},dy,dt,dd,dh,okFalse)==-1);
+        ok(dragCount(da,dp,di,dx,dy,new long[]{1,10,20,20,70,100,120},dd,dh,okFalse)==-1);
+        ok(dragCount(da,dp,di,dx,dy,new long[]{1,10,20,30,30,30,120},dd,dh,okFalse)==-1);
+        ok(dragCount(da,dp,di,dx,dy,dt,dd,new boolean[]{false,true,true,false,true,false,false},okFalse)==-1); // unhandled packet has history
+        ok(dragCount(da,dp,di,dx,dy,dt,dd,new boolean[]{false,true,false,true,true,false,false},okFalse)==-1);
+        ok(dragCount(da,dp,di,dx,new float[]{396,400,410,410,410,410,444},dt,dd,dh,okFalse)==-1); // next MOVE must progress
+        ok(dragCount(da,dp,new int[]{7,7,7,8,7,7,7},dx,dy,dt,dd,dh,okFalse)==-1);
+        ok(dragCount(da,new int[]{1,1,1,2,1,1,1},di,dx,dy,dt,dd,dh,okFalse)==-1);
+        ok(dragCount(da,dp,di,dx,dy,dt,new long[]{1,1,1,2,1,1,1},dh,okFalse)==-1);
+        ok(dragCount(new int[]{0,2,2,2,2,3,1},dp,di,dx,dy,dt,dd,dh,okFalse)==-1);
+        ok(dragCount(actions,pointers,new int[]{7,7,7,7},xs,new float[]{396,410,410,444},times,new long[]{1,1,1,1},new boolean[4],
+            new boolean[]{true,true,false,true})==-1); // no following MOVE
+        ok(dragCount(new int[]{0,2,2,2,2,2,2,1},new int[]{1,1,1,1,1,1,1,1},new int[]{7,7,7,7,7,7,7,7},
+            new float[]{100,100,100,100,100,100,100,100},new float[]{396,410,410,420,420,430,440,444},
+            new long[]{1,10,20,30,40,50,100,120},new long[]{1,1,1,1,1,1,1,1},new boolean[8],
+            new boolean[]{true,true,false,true,false,true,true,true})==-1); // two distinct stationary misses
         // Concrete observed 20px top clip plus 4px margin, actual slop and
         // opposing measured slack: no full page, no under/over travel.
         ok(LocalKeyboardAdmission.topCorrectionTravel(48,64,24,8,221)==48);
@@ -365,6 +410,9 @@ final class LocalKeyboardAdmissionSelfTest {
         int[] ids=new int[a.length];Arrays.fill(ids,7);
         long[] down=new long[a.length];Arrays.fill(down,1);
         return dragSamples(a,p,ids,x,y,t,down,new boolean[a.length],h);
+    }
+    static int dragCount(int[] a,int[] p,int[] ids,float[] x,float[] y,long[] t,long[] d,boolean[] hist,boolean[] h){
+        return LocalKeyboardAdmission.dragDeliveryStationaryUnhandledMoveCount(100,396,444,8,a,p,ids,x,y,t,d,hist,h);
     }
     static boolean dragSamples(int[] a,int[] p,int[] ids,float[] x,float[] y,long[] t,long[] d,boolean[] hist,boolean[] h){
         return LocalKeyboardAdmission.dragDelivery(100,396,444,8,a,p,ids,x,y,t,d,hist,h);

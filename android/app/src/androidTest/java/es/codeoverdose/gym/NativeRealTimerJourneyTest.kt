@@ -4398,18 +4398,21 @@ class NativeRealTimerJourneyTest {
                     val read=bindingCallback.observer.readback();val events=read.events
                     val complete=events.all{it.historySize==it.history.size && (it.action==MotionEvent.ACTION_MOVE || it.historySize==0)}
                     val samples=events.flatMap{e->e.history.map{ShortDragSample(e,it,true)}+ShortDragSample(e,e.current,false)}
-                    val valid=!read.captureFailed && !read.overflow && complete && samples.size==read.sampleCount &&
-                        LocalKeyboardAdmission.dragDelivery(lane.x,lane.upper,lane.lower,armed.slop,
+                    val stationaryUnhandled=if(!read.captureFailed && !read.overflow && complete && samples.size==read.sampleCount)
+                        LocalKeyboardAdmission.dragDeliveryStationaryUnhandledMoveCount(lane.x,lane.upper,lane.lower,armed.slop,
                             samples.map{it.event.action}.toIntArray(),samples.map{it.event.pointers}.toIntArray(),
                             samples.map{it.event.pointerId}.toIntArray(),samples.map{it.point.x}.toFloatArray(),
                             samples.map{it.point.y}.toFloatArray(),samples.map{it.point.fromArmMs}.toLongArray(),
                             samples.map{it.event.downFromArmMs}.toLongArray(),samples.map{it.historical}.toBooleanArray(),
-                            samples.map{it.event.handled}.toBooleanArray())
+                            samples.map{it.event.handled}.toBooleanArray())else -1
+                    val valid=stationaryUnhandled>=0
                     fun point(p:ShortDragPoint)=obj("x" to (if(p.x.isFinite())JsonPrimitive(p.x)else JsonNull),
                         "y" to (if(p.y.isFinite())JsonPrimitive(p.y)else JsonNull),"fromArmMs" to JsonPrimitive(p.fromArmMs))
                     delivery=obj("callbackRestored" to JsonPrimitive(restored),"captureFailed" to JsonPrimitive(read.captureFailed),
                         "overflow" to JsonPrimitive(read.overflow),"validActualDelivery" to JsonPrimitive(valid),
-                        "totalSampleCount" to JsonPrimitive(read.sampleCount),"events" to JsonArray(events.map{e->obj(
+                        "totalSampleCount" to JsonPrimitive(read.sampleCount),
+                        "stationaryUnhandledMoveCount" to (if(valid)JsonPrimitive(stationaryUnhandled)else JsonNull),
+                        "events" to JsonArray(events.map{e->obj(
                             "action" to JsonPrimitive(e.action),"pointers" to JsonPrimitive(e.pointers),"pointerId" to JsonPrimitive(e.pointerId),
                             "downFromArmMs" to JsonPrimitive(e.downFromArmMs),"current" to point(e.current),
                             "historySize" to JsonPrimitive(e.historySize),"history" to JsonArray(e.history.map(::point)),

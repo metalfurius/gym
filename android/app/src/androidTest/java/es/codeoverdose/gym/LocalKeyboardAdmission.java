@@ -191,29 +191,68 @@ final class LocalKeyboardAdmission {
     // Android MotionEvent actions: DOWN=0, UP=1, MOVE=2, CANCEL=3.
     static boolean dragDelivery(int x,int upper,int lower,int touchSlop,int[] actions,int[] pointers,int[] pointerIds,
                                  float[] xs,float[] ys,long[] times,long[] downTimes,boolean[] historical,boolean[] handled) {
+        return dragDeliveryStationaryUnhandledMoveCount(x,upper,lower,touchSlop,actions,pointers,pointerIds,
+            xs,ys,times,downTimes,historical,handled)>=0;
+    }
+    // Compose UI 1.8.0 AndroidComposeView.dispatchTouchEvent may return
+    // false for a zero-position-change MOVE (2165-2170, 2638-2646).
+    // Only one exact history-free duplicate between actual handled
+    // MOVE packets after touch slop is admitted. It credits no travel.
+    // Any other unhandled packet/sample, including a CANCEL or DOWN/UP,
+    // invalidates the entire original callback receipt. -1 means reject.
+    static int dragDeliveryStationaryUnhandledMoveCount(int x,int upper,int lower,int touchSlop,int[] actions,
+        int[] pointers,int[] pointerIds,float[] xs,float[] ys,long[] times,long[] downTimes,boolean[] historical,boolean[] handled) {
         int n=actions==null ? 0 : actions.length;
         if(n<3 || n>256 || pointers==null || pointerIds==null || xs==null || ys==null || times==null ||
             downTimes==null || historical==null || handled==null || pointers.length!=n || pointerIds.length!=n ||
             xs.length!=n || ys.length!=n || times.length!=n || downTimes.length!=n || historical.length!=n ||
             handled.length!=n || touchSlop<=0 || lower-upper<=touchSlop || actions[0]!=0 || actions[n-1]!=1 ||
-            historical[0] || historical[n-1] || pointerIds[0]<0 || downTimes[0]<0 || times[0]!=downTimes[0])return false;
+            historical[0] || historical[n-1] || pointerIds[0]<0 || downTimes[0]<0 || times[0]!=downTimes[0])return -1;
         boolean movedBeyondSlop=false;
-        int events=0;
+        int events=0,stationaryUnhandled=0;
         for(int i=0;i<n;i++){
             // No +/-1 tolerance: actual endpoints exactly equal the proven
             // passive point and owned destination, and every historical and
             // current sample is on the measured, covered vertical line.
-            if(pointers[i]!=1 || pointerIds[i]!=pointerIds[0] || downTimes[i]!=downTimes[0] || !handled[i] ||
+            if(pointers[i]!=1 || pointerIds[i]!=pointerIds[0] || downTimes[i]!=downTimes[0] ||
                 !Float.isFinite(xs[i]) || !Float.isFinite(ys[i]) || xs[i]!=x || ys[i]<upper || ys[i]>lower ||
-                times[i]<downTimes[i] || i>0 && (times[i]<times[i-1] || ys[i]<ys[i-1]))return false;
+                times[i]<downTimes[i] || i>0 && (times[i]<times[i-1] || ys[i]<ys[i-1]))return -1;
             if(!historical[i])events++;
-            if(i==0 && ys[i]!=upper || i==n-1 && ys[i]!=lower)return false;
-            if(i>0 && i<n-1){
-                if(actions[i]!=2 || historical[i] && i==n-2)return false;
-                if(ys[i]-ys[0]>touchSlop)movedBeyondSlop=true;
+            if(i==0 && ys[i]!=upper || i==n-1 && ys[i]!=lower)return -1;
+            if(i>0 && i<n-1 && (actions[i]!=2 || historical[i] && i==n-2))return -1;
+            if(!handled[i]){
+                // The previous *current* sample proves this packet has no
+                // history of its own. Its predecessor may have delivered
+                // real handled history. Require another later handled MOVE
+                // current sample with strictly positive travel, not merely UP.
+                if(stationaryUnhandled!=0 || i<2 || i>=n-2 || actions[i]!=2 || historical[i] ||
+                    historical[i-1] || actions[i-1]!=2 || !handled[i-1] || !movedBeyondSlop ||
+                    ys[i-1]-ys[0]<=touchSlop || xs[i]!=xs[i-1] || ys[i]!=ys[i-1] ||
+                    times[i]<=times[i-1])return -1;
+                // Prove that the predecessor packet itself advanced from
+                // its preceding actual packet current, not just that some
+                // earlier movement had exceeded slop. Its fully handled
+                // history may be skipped only to find that prior current.
+                int prior=i-2;
+                while(prior>=0 && historical[prior]){
+                    if(actions[prior]!=2 || !handled[prior])return -1;
+                    prior--;
+                }
+                if(prior<0 || !handled[prior] || (actions[prior]!=0 && actions[prior]!=2) ||
+                    ys[prior]>=ys[i-1])return -1;
+                int next=i+1;
+                while(next<n-1 && historical[next]){
+                    if(actions[next]!=2 || !handled[next])return -1;
+                    next++;
+                }
+                if(next>=n-1 || actions[next]!=2 || !handled[next] || xs[next]!=xs[i] ||
+                    ys[next]<=ys[i] || times[next]<=times[i])return -1;
+                stationaryUnhandled++;
+                continue;
             }
+            if(i>0 && i<n-1 && ys[i]-ys[0]>touchSlop)movedBeyondSlop=true;
         }
-        return events>=3 && events<=128 && movedBeyondSlop;
+        return events>=3 && events<=128 && movedBeyondSlop ? stationaryUnhandled : -1;
     }
     static boolean preTap(boolean sameNative,boolean exactContent,boolean exactAction,
                           boolean sameGeometry,boolean uniqueWindow,boolean imeClear) {

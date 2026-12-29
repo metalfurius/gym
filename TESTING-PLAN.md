@@ -468,14 +468,42 @@ IME immediately before the sole gesture. A passive Window.Callback
 observer forwards every event exactly once unchanged and is restored
 in finally on the same original window; a closed actual event receipt
 requires exactly one DOWN, real monotonic MOVE beyond actual touch
-slop, one UP, all original-handled with the same single pointer ID and
-downTime, no cancel or other action. Every batched MOVE historical
+slop, one UP, the same single pointer ID and downTime, no cancel or
+other action. All original events must be handled, with one tightly
+bounded source-audited stationary MOVE exception described below.
+Every batched MOVE historical
 sample and current sample is captured and converted by the event's
 actual local-to-raw offset. All samples have monotonic actual time and
 travel, exact measured x and exact DOWN/UP coordinates within the proven
 lane/endpoints (zero tolerance); history counts and bounded total sample
-count must agree, with no overflow or omission. No page, SHOW_ON_SCREEN,
-second gesture, fallback or extra clock may occur. Post-action only
+count must agree, with no overflow or omission.
+The exact integrated b52be958 artifact 18150572261 recorded 33 actual
+callbacks and 49 samples: one history-free false MOVE at x90/y415/t241
+followed its handled current predecessor x90/y415/t225 (which contained
+handled history), then a handled forward x90/y417/t263. The original
+callback was restored. No later target admission or input was attempted.
+Pinned [Compose UI Android 1.8.0 source](https://dl.google.com/dl/android/maven2/androidx/compose/ui/ui-android/1.8.0/ui-android-1.8.0-sources.jar),
+SHA256 c3ffb875f30d0536daac2081e7f10d0fd39f87eae26b090ab4e35577c8c7b83c,
+AndroidComposeView.android.kt 2165–2170 and 2638–2646 explicitly skip
+zero-raw-position-change single-pointer MOVE; 2354–2361 terminates an
+unhandled DOWN stream, not this MOVE. This explains a source-consistent
+false return without establishing any internal runtime branch.
+Admit at most one such isolated history-free false MOVE only if its
+immediately prior actual handled MOVE current has exactly identical
+raw coordinates (no tolerance), strictly earlier time, and already
+exceeded actual touch slop. That predecessor packet must itself have
+positively advanced from the preceding handled packet's actual current
+(either DOWN or MOVE), not just inherited earlier travel; its history
+does not replace that earlier current. The immediately subsequent
+handled MOVE current must have strictly later time and positively
+forward travel.
+Prior and subsequent packets may carry complete handled MOVE history.
+All other callback events and historical samples must be handled; the
+duplicate credits no movement/slop. Retain the entire unchanged event
+stream and independently validate stationaryUnhandledMoveCount exactly
+0 or 1. No cancellation, second duplicate, nonzero false movement,
+unhandled history, other false action, or altered identity is allowed.
+No page, SHOW_ON_SCREEN, second gesture, fallback or extra clock may occur. Post-action only
 fresh same-field/list/root observations must prove correct signed
 progression without disappearance/regression/opposite crossing, full
 >=48dp contained target stable >=200ms, and same complete raw+VM draft/

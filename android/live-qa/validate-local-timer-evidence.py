@@ -273,7 +273,7 @@ def verify_local_invalid_load_reveal(m,physical_count):
         assert passive[0]<=x<passive[2] and passive[1]<=upper<passive[3]<=end[1]<=lower<end[3] and end[0]<=x<end[2]
         assert (end[2]-end[0])/density>=48 and (end[3]-end[1])/density>=48
         delivery=m['actualTouchDelivery']
-        assert type(delivery) is dict and set(delivery)=={'callbackRestored','captureFailed','overflow','validActualDelivery','totalSampleCount','events'}
+        assert type(delivery) is dict and set(delivery)=={'callbackRestored','captureFailed','overflow','validActualDelivery','totalSampleCount','stationaryUnhandledMoveCount','events'}
         assert delivery['callbackRestored'] is True and delivery['validActualDelivery'] is True
         assert delivery['captureFailed'] is False and delivery['overflow'] is False
         e=delivery['events'];assert type(e) is list and 3<=len(e)<=128
@@ -282,7 +282,7 @@ def verify_local_invalid_load_reveal(m,physical_count):
         assert type(pointer_id) is int and pointer_id>=0 and type(down) is int and down>=0
         for v in e:
             assert set(v)=={'action','pointers','pointerId','downFromArmMs','current','historySize','history','originalHandled'}
-            assert type(v['action']) is int and type(v['pointers']) is int and v['pointers']==1 and v['originalHandled'] is True
+            assert type(v['action']) is int and type(v['pointers']) is int and v['pointers']==1 and type(v['originalHandled']) is bool
             assert type(v['pointerId']) is int and v['pointerId']==pointer_id and type(v['downFromArmMs']) is int and v['downFromArmMs']==down
             assert type(v['history']) is list and type(v['historySize']) is int and 0<=v['historySize']==len(v['history'])<=128
             assert v['action']==2 or v['historySize']==0
@@ -292,11 +292,31 @@ def verify_local_invalid_load_reveal(m,physical_count):
                 assert point['x']==x and upper<=point['y']<=lower
                 assert type(point['fromArmMs']) is int and down<=point['fromArmMs']<=m['elapsedMs']
                 samples.append(point)
-                if v['action']==2:moves.append(point)
+                if v['action']==2 and v['originalHandled']:moves.append(point)
         assert type(delivery['totalSampleCount']) is int and 3<=delivery['totalSampleCount']==len(samples)<=256
         assert samples[0]['y']==upper and samples[0]['fromArmMs']==down and samples[-1]['y']==lower
         assert all(b['y']>=a['y'] and b['fromArmMs']>=a['fromArmMs'] for a,b in zip(samples,samples[1:]))
         assert any(v['y']-samples[0]['y']>slop for v in moves)
+        # Independently classify the sole source-consistent stationary false
+        # MOVE. Keep all actual samples; an unhandled zero delta never
+        # establishes motion or touch-slop progress.
+        unhandled=[i for i,v in enumerate(e) if not v['originalHandled']]
+        count=delivery['stationaryUnhandledMoveCount']
+        assert type(count) is int and 0<=count==len(unhandled)<=1
+        if unhandled:
+            i=unhandled[0];assert 1<i<len(e)-2
+            previous,duplicate,following=e[i-1:i+2]
+            assert previous['action']==duplicate['action']==following['action']==2
+            assert previous['originalHandled'] is True and following['originalHandled'] is True
+            assert duplicate['historySize']==0 and duplicate['history']==[]
+            p,d,f=previous['current'],duplicate['current'],following['current']
+            assert p['x']==d['x']==f['x'] and p['y']==d['y']<f['y']
+            preceding=e[i-2]
+            assert preceding['action'] in (0,2) and preceding['originalHandled'] is True
+            assert preceding['current']['y']<p['y'] # predecessor packet itself moved
+            assert p['y']-samples[0]['y']>slop
+            assert p['fromArmMs']<d['fromArmMs']<f['fromArmMs']
+
         assert m['steps']==32 and type(m['gestureMs']) is int and 0<m['gestureMs']<=5000
         assert m['preStableMs']+m['postStableMs']+m['gestureMs']<=m['elapsedMs']
     else:
@@ -500,7 +520,7 @@ if mode=='keyboard-self-test':
         'deficitPx':24,'opposingSlackPx':221,'travelPx':48,'lane':[100,396,444],'steps':32,'gestureMs':500,
         'passiveStartBounds':[34,385,160,408],'ownedUpControl':'ADD_SET','upControlBounds':[34,416,155,468],
         'preFocusProof':focus_proof,'postFocusProof':no_focus,
-        'actualTouchDelivery':{'callbackRestored':True,'validActualDelivery':True,'captureFailed':False,'overflow':False,'totalSampleCount':5,
+        'actualTouchDelivery':{'callbackRestored':True,'validActualDelivery':True,'captureFailed':False,'overflow':False,'totalSampleCount':5,'stationaryUnhandledMoveCount':0,
             'events':[{'action':a,'pointers':1,'pointerId':7,'downFromArmMs':1,'current':{'x':100,'y':y,'fromArmMs':ms},
                 'historySize':len(hist),'history':[{'x':100,'y':hy,'fromArmMs':ht} for hy,ht in hist],'originalHandled':True}
                 for a,y,ms,hist in [(0,396,1,[]),(2,410,20,[(400,10)]),(2,440,100,[]),(1,444,120,[])]]}}
@@ -624,6 +644,54 @@ if mode=='keyboard-self-test':
         try:verify_local_invalid_load_reveal(bad,1)
         except (AssertionError,KeyError,TypeError):tests+=1
         else:raise AssertionError('Actual callback touch sequence negative accepted')
+    # Source-consistent duplicate while retaining complete actual MOVE
+    # history, identity, timed travel and exactly one callback stream.
+    duplicate_drag=deepcopy(drag);ddel=duplicate_drag['actualTouchDelivery'];de=ddel['events']
+    dup=deepcopy(de[1]);dup.update(historySize=0,history=[],originalHandled=False)
+    dup['current']['fromArmMs']=30
+    de.insert(2,dup);ddel.update(totalSampleCount=6,stationaryUnhandledMoveCount=1)
+    verify_local_invalid_load_reveal(duplicate_drag,1);tests+=1
+    next_history=deepcopy(duplicate_drag);nd=next_history['actualTouchDelivery'];nd['events'][3].update(historySize=1,history=[{'x':100,'y':415,'fromArmMs':70}]);nd['totalSampleCount']=7
+    verify_local_invalid_load_reveal(next_history,1);tests+=1
+    # The actual advancing predecessor was current 412.0254 -> 415,
+    # with handled predecessor history at 414 before its current.
+    prior_history=deepcopy(duplicate_drag);pd=prior_history['actualTouchDelivery'];pe=pd['events']
+    earlier=deepcopy(pe[1]);earlier.update(historySize=0,history=[]);earlier['current'].update(y=412.0254,fromArmMs=15)
+    pe[1].update(historySize=1,history=[{'x':100,'y':414,'fromArmMs':18}]);pe[1]['current']['y']=415
+    pe[2]['current']['y']=415
+    pe.insert(1,earlier);pd['totalSampleCount']=7
+    verify_local_invalid_load_reveal(prior_history,1);tests+=1
+    stationary_prior=deepcopy(prior_history);sp=stationary_prior['actualTouchDelivery']['events']
+    sp[1]['current']['y']=415;sp[2]['history'][0]['y']=415
+    try:verify_local_invalid_load_reveal(stationary_prior,1)
+    except (AssertionError,KeyError,TypeError):tests+=1
+    else:raise AssertionError('Stationary handled predecessor after earlier slop accepted')
+
+    for path,value in [(('stationaryUnhandledMoveCount',),0),(('stationaryUnhandledMoveCount',),2),(('stationaryUnhandledMoveCount',),True),
+        (('events',0,'originalHandled'),False),(('events',-1,'originalHandled'),False),(('events',1,'originalHandled'),False),
+        (('events',3,'originalHandled'),False),(('events',2,'originalHandled'),True),(('events',2,'originalHandled'),0),
+        (('events',2,'action'),3),(('events',2,'pointerId'),8),(('events',2,'downFromArmMs'),2),(('events',2,'pointers'),2),
+        (('events',2,'current','y'),410.001),(('events',2,'current','x'),100.001),(('events',2,'current','fromArmMs'),20),
+        (('events',3,'current','fromArmMs'),30),(('events',3,'current','y'),410)]:
+        bad=deepcopy(duplicate_drag);target=bad['actualTouchDelivery']
+        for k in path[:-1]:target=target[k]
+        target[path[-1]]=value
+        try:verify_local_invalid_load_reveal(bad,1)
+        except (AssertionError,KeyError,TypeError):tests+=1
+        else:raise AssertionError('Incorrect stationary unhandled MOVE accepted')
+    bad_variants=[]
+    for y in (403,404):
+        bad=deepcopy(duplicate_drag);be=bad['actualTouchDelivery']['events'];be[1]['current']['y']=be[2]['current']['y']=y
+        bad_variants.append(bad)
+    bad=deepcopy(duplicate_drag);bd=bad['actualTouchDelivery'];bd['events'][2].update(historySize=1,history=[{'x':100,'y':410,'fromArmMs':25}]);bd['totalSampleCount']=7;bad_variants.append(bad)
+    bad=deepcopy(duplicate_drag);bd=bad['actualTouchDelivery'];bd['events'].pop(3);bd['totalSampleCount']=5;bad_variants.append(bad)
+    bad=deepcopy(duplicate_drag);bd=bad['actualTouchDelivery'];second=deepcopy(bd['events'][2]);second['current'].update(y=440,fromArmMs=110)
+    bd['events'].insert(4,second);bd['stationaryUnhandledMoveCount']=2;bd['totalSampleCount']=7;bad_variants.append(bad)
+    bad=deepcopy(drag);bad['actualTouchDelivery']['stationaryUnhandledMoveCount']=1;bad_variants.append(bad)
+    for bad in bad_variants:
+        try:verify_local_invalid_load_reveal(bad,1)
+        except (AssertionError,KeyError,TypeError):tests+=1
+        else:raise AssertionError('Source-audited stationary exception accepted invalid callback')
     # Exact local invalid input after one verified physical reveal/tap;
     # a source-audited own cursor handle is allowed only here and may
     # naturally disappear on value readback.
