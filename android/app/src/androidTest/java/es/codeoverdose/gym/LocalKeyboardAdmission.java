@@ -64,6 +64,37 @@ final class LocalKeyboardAdmission {
                                     boolean boundsAgree,Boolean disjoint) {
         return coherent && available && nonempty && boundsAgree && Boolean.TRUE.equals(disjoint);
     }
+    static boolean exactSelectionMarker(String key,String type) {
+        return "SelectionHandleInfo".equals(key) &&
+            "androidx.compose.foundation.text.selection.SelectionHandleInfo".equals(type);
+    }
+    static boolean oneSelectionMarker(int markers,int exactMarkers) {
+        return markers==1 && exactMarkers==1;
+    }
+    // The pre-action actual handle may disappear naturally after text
+    // changes. A new/different handle cannot inherit the previous proof.
+    static boolean selectionHandleReadback(Object beforeView,Object beforeToken,Integer beforeWindow,
+                                           Object afterView,Object afterToken,Integer afterWindow) {
+        if(afterView==null || afterToken==null || afterWindow==null)
+            return afterView==null && afterToken==null && afterWindow==null;
+        return beforeView!=null && beforeToken!=null && beforeWindow!=null &&
+            beforeView==afterView && beforeToken==afterToken && beforeWindow.equals(afterWindow);
+    }
+    static boolean focusedReps(int count,boolean boundPath,boolean exactValue,boolean enabledEditable,boolean exactLabel,
+                               boolean visibleIntersection,boolean noNestedActions,boolean freshOwnedNodes) {
+        return count==0 || count==1 && boundPath && exactValue && enabledEditable && exactLabel &&
+            visibleIntersection && noNestedActions && freshOwnedNodes;
+    }
+    // Actual owned handle may coexist with addressed non-coordinate input.
+    // It may consume touch; this is never a coordinate interception exemption.
+    static boolean ownedSelectionHandle(boolean coherent,boolean actualRegion,boolean oneOverlap,
+        boolean applicationChild,boolean inactiveUnfocused,boolean rootOwn,boolean reciprocalParent,
+        boolean nativePopup,boolean nativeToken,boolean exactFlags,boolean nativeAnchor,
+        boolean exactlyOneMarker,boolean noCompetingNativeNodes,boolean noCompetingSemantics) {
+        return coherent && actualRegion && oneOverlap && applicationChild && inactiveUnfocused && rootOwn &&
+            reciprocalParent && nativePopup && nativeToken && exactFlags && nativeAnchor && exactlyOneMarker &&
+            noCompetingNativeNodes && noCompetingSemantics;
+    }
     // One bounded finger-down correction, never a page/fallback. The
     // measured travel must exceed deficit + real touch slop, and cannot
     // consume the opposing slack. No nominal screen dimension is used.
@@ -79,6 +110,34 @@ final class LocalKeyboardAdmission {
                 (long)afterTop-beforeTop==(long)afterBottom-beforeBottom &&
                 (long)afterTop>= (long)viewportTop+margin &&
                 (long)afterBottom<= (long)viewportBottom-margin;
+    }
+    // Actual Activity callback sequence for the ONE passive-down drag.
+    // Android MotionEvent actions: DOWN=0, UP=1, MOVE=2, CANCEL=3.
+    static boolean dragDelivery(int x,int upper,int lower,int touchSlop,int[] actions,int[] pointers,int[] pointerIds,
+                                 float[] xs,float[] ys,long[] times,long[] downTimes,boolean[] historical,boolean[] handled) {
+        int n=actions==null ? 0 : actions.length;
+        if(n<3 || n>256 || pointers==null || pointerIds==null || xs==null || ys==null || times==null ||
+            downTimes==null || historical==null || handled==null || pointers.length!=n || pointerIds.length!=n ||
+            xs.length!=n || ys.length!=n || times.length!=n || downTimes.length!=n || historical.length!=n ||
+            handled.length!=n || touchSlop<=0 || lower-upper<=touchSlop || actions[0]!=0 || actions[n-1]!=1 ||
+            historical[0] || historical[n-1] || pointerIds[0]<0 || downTimes[0]<0 || times[0]!=downTimes[0])return false;
+        boolean movedBeyondSlop=false;
+        int events=0;
+        for(int i=0;i<n;i++){
+            // No +/-1 tolerance: actual endpoints exactly equal the proven
+            // passive point and owned destination, and every historical and
+            // current sample is on the measured, covered vertical line.
+            if(pointers[i]!=1 || pointerIds[i]!=pointerIds[0] || downTimes[i]!=downTimes[0] || !handled[i] ||
+                !Float.isFinite(xs[i]) || !Float.isFinite(ys[i]) || xs[i]!=x || ys[i]<upper || ys[i]>lower ||
+                times[i]<downTimes[i] || i>0 && (times[i]<times[i-1] || ys[i]<ys[i-1]))return false;
+            if(!historical[i])events++;
+            if(i==0 && ys[i]!=upper || i==n-1 && ys[i]!=lower)return false;
+            if(i>0 && i<n-1){
+                if(actions[i]!=2 || historical[i] && i==n-2)return false;
+                if(ys[i]-ys[0]>touchSlop)movedBeyondSlop=true;
+            }
+        }
+        return events>=3 && events<=128 && movedBeyondSlop;
     }
     static boolean preTap(boolean sameNative,boolean exactContent,boolean exactAction,
                           boolean sameGeometry,boolean uniqueWindow,boolean imeClear) {

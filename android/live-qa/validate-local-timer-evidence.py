@@ -80,24 +80,47 @@ def verify_higher_region(m):
     assert type(m['candidates']) is list
     diagnostic={'active','focused','rootProbeKnown','rootPresent','rootOwnPackage','relationsKnown',
         'parentIsOwn','parentIsBoundIme','childIsOwn','childIsBoundIme'}
-    admitted={'freshIdentityAndBounds','regionAvailable','regionNonempty','regionBoundsAgree','regionDisjoint','admitted'}
+    admitted={'freshIdentityAndBounds','regionAvailable','regionNonempty','regionBoundsAgree','admitted'}
     for c in m['candidates']:
-        assert set(c)==diagnostic|admitted|{'windowType','layerAbove','ownWindowIdentity','boundImeIdentity'}
+        assert set(c)==diagnostic|admitted|{'windowType','layerAbove','ownWindowIdentity','boundImeIdentity','regionDisjoint','admission','handleProof'}
         assert type(c['windowType']) is int and type(c['layerAbove']) is int and c['layerAbove']>0
         assert all(type(c[k]) is bool for k in diagnostic)
         assert not c['rootOwnPackage'] or c['rootPresent']
         assert all(c[k] is True for k in admitted)
         assert c['ownWindowIdentity'] is False and c['boundImeIdentity'] is False
+        if c['admission']=='region-disjoint':
+            assert c['regionDisjoint'] is True and c['handleProof'] is None
+        else:
+            assert c['admission']=='owned-selection-handle' and c['regionDisjoint'] is False and n==1
+            assert c['windowType']==1 and c['active'] is False and c['focused'] is False
+            assert all(c[k] is True for k in ('rootProbeKnown','rootPresent','rootOwnPackage','relationsKnown','parentIsOwn'))
+            assert all(c[k] is False for k in ('parentIsBoundIme','childIsOwn','childIsBoundIme'))
+            h=c['handleProof']
+            flags={'positiveNativePopup','sameParentToken','exactPinnedFlags','nativeAnchor','exactMarker',
+                'noCompetingAccessibility','noCompetingSemantics','reciprocalParent','semanticOnlyNotTouchExemption'}
+            assert type(h) is dict and set(h)==flags|{'markerCount'} and all(h[k] is True for k in flags)
+            assert type(h['markerCount']) is int and h['markerCount']==1
+
+def verify_reps_focus(m):
+    flags={'boundRepsPath','exactRepsTen','enabledEditableReps','exactRepsLabel','actualRepsIntersection','noNestedRepsAction','freshActualReps'}
+    assert type(m) is dict and set(m)==flags|{'focusedCandidateCount','exactRepsLabelCount','admitted'}
+    assert m['admitted'] is True and type(m['focusedCandidateCount']) is int and type(m['exactRepsLabelCount']) is int
+    assert m['focusedCandidateCount'] in (0,1) and m['exactRepsLabelCount']>=0
+    if m['focusedCandidateCount']==1:
+        assert m['exactRepsLabelCount']==1 and all(m[k] is True for k in flags)
+    else:
+        assert all(m[k] is False for k in flags)
 
 def verify_local_invalid_load_reveal(m,physical_count):
     import math
     flags={'keyScopeVerified','sameCurrentRootListField','bothImeClear','sameRawVmTimelineAndValues',
-        'accessibilityActionsUnchanged','exactFullPhysicalTarget'}
+        'accessibilityActionsUnchanged','exactFullPhysicalTarget','wholeDraftAndQueueFrozen','noAlternateInputFocus'}
     ints={'elapsedMs','preStableMs','postStableMs','slotsUsed','physicalRevealCount','marginPx','touchSlopPx',
         'minimumTravelPx','maximumTravelPx','deficitPx','opposingSlackPx','travelPx','steps'}
     assert set(m)==flags|ints|{'mode','physicalAttempted','physicalInjected','listBounds','beforeTarget','afterTarget',
-        'safeBounds','density','lane','gestureMs'}
+        'safeBounds','density','lane','gestureMs','preFocusProof','postFocusProof','passiveStartBounds','ownedUpControl','upControlBounds','actualTouchDelivery'}
     assert all(m[k] is True for k in flags) and all(type(m[k]) is int for k in ints)
+    verify_reps_focus(m['preFocusProof']);verify_reps_focus(m['postFocusProof'])
     assert 200<=m['preStableMs']<=m['elapsedMs']<=5000 and 200<=m['postStableMs']<=m['elapsedMs'] and 2<=m['slotsUsed']<=7
     assert type(physical_count) is int and m['physicalRevealCount']==physical_count
     viewport,before,after=(m[k] for k in ('listBounds','beforeTarget','afterTarget'))
@@ -120,22 +143,55 @@ def verify_local_invalid_load_reveal(m,physical_count):
         assert rect(safe) and viewport[0]<=safe[0]<safe[2]<=viewport[2] and viewport[1]<=safe[1]<safe[3]<=viewport[3]
         assert type(lane) is list and len(lane)==3 and all(type(x) is int for x in lane)
         x,upper,lower=lane;assert lower-upper==travel and safe[0]<=x-1<x+2<=safe[2] and safe[1]<=upper<lower+1<=safe[3]
+        passive,end=m['passiveStartBounds'],m['upControlBounds']
+        assert rect(passive) and rect(end) and m['ownedUpControl'] in ('ADD_SET','REMOVE_LAST')
+        assert all(viewport[0]<=r[0]<r[2]<=viewport[2] and viewport[1]<=r[1]<r[3]<=viewport[3] for r in (passive,end))
+        assert passive[0]<=x<passive[2] and passive[1]<=upper<passive[3]<=end[1]<=lower<end[3] and end[0]<=x<end[2]
+        assert (end[2]-end[0])/density>=48 and (end[3]-end[1])/density>=48
+        delivery=m['actualTouchDelivery']
+        assert type(delivery) is dict and set(delivery)=={'callbackRestored','captureFailed','overflow','validActualDelivery','totalSampleCount','events'}
+        assert delivery['callbackRestored'] is True and delivery['validActualDelivery'] is True
+        assert delivery['captureFailed'] is False and delivery['overflow'] is False
+        e=delivery['events'];assert type(e) is list and 3<=len(e)<=128
+        assert [v['action'] for v in e]==[0]+[2]*(len(e)-2)+[1]
+        samples=[];moves=[];pointer_id=e[0]['pointerId'];down=e[0]['downFromArmMs']
+        assert type(pointer_id) is int and pointer_id>=0 and type(down) is int and down>=0
+        for v in e:
+            assert set(v)=={'action','pointers','pointerId','downFromArmMs','current','historySize','history','originalHandled'}
+            assert type(v['action']) is int and type(v['pointers']) is int and v['pointers']==1 and v['originalHandled'] is True
+            assert type(v['pointerId']) is int and v['pointerId']==pointer_id and type(v['downFromArmMs']) is int and v['downFromArmMs']==down
+            assert type(v['history']) is list and type(v['historySize']) is int and 0<=v['historySize']==len(v['history'])<=128
+            assert v['action']==2 or v['historySize']==0
+            for point in v['history']+[v['current']]:
+                assert type(point) is dict and set(point)=={'x','y','fromArmMs'}
+                assert type(point['x']) in (int,float) and type(point['y']) in (int,float) and math.isfinite(point['x']) and math.isfinite(point['y'])
+                assert point['x']==x and upper<=point['y']<=lower
+                assert type(point['fromArmMs']) is int and down<=point['fromArmMs']<=m['elapsedMs']
+                samples.append(point)
+                if v['action']==2:moves.append(point)
+        assert type(delivery['totalSampleCount']) is int and 3<=delivery['totalSampleCount']==len(samples)<=256
+        assert samples[0]['y']==upper and samples[0]['fromArmMs']==down and samples[-1]['y']==lower
+        assert all(b['y']>=a['y'] and b['fromArmMs']>=a['fromArmMs'] for a,b in zip(samples,samples[1:]))
+        assert any(v['y']-samples[0]['y']>slop for v in moves)
         assert m['steps']==32 and type(m['gestureMs']) is int and 0<m['gestureMs']<=5000
         assert m['preStableMs']+m['postStableMs']+m['gestureMs']<=m['elapsedMs']
     else:
         assert m['mode']=='already-interior' and m['physicalAttempted'] is False and m['physicalInjected'] is None and physical_count==0
         assert before==after and m['deficitPx']==0 and travel==0 and m['steps']==0
-        assert m['lane'] is None and m['safeBounds'] is None and m['gestureMs'] is None
+        assert all(m[k] is None for k in ('lane','safeBounds','gestureMs','passiveStartBounds','ownedUpControl','upControlBounds','actualTouchDelivery'))
 
 def verify_keyboard_input(m):
     flags={'onePhysicalFieldTap','oneActualSetText','sameNativeDialogAndToken','sameSemanticField',
-        'exactFreshPreTapDialog','postFocusGeometryStable','allFinalNodePredicates','sameOwnedTimeline','exactTenReadback','sameSemanticNativeReadback','phaseAwareNonActionMarkers','positiveOwnedFieldIntersection'}
+        'exactFreshPreTapDialog','postFocusGeometryStable','allFinalNodePredicates','sameOwnedTimeline','exactTenReadback','sameSemanticNativeReadback','phaseAwareNonActionMarkers','positiveOwnedFieldIntersection','sameSelectionHandleOrNaturallyAbsentReadback'}
     assert set(m)==flags|{'elapsedMs','stableMs','readbackElapsedMs','preTapElapsedMs','higherWindowRegionBeforeSetText','higherWindowRegionReadback'}
     assert all(m[k] is True for k in flags)
     assert all(type(m[k]) is int for k in ('elapsedMs','stableMs','readbackElapsedMs','preTapElapsedMs'))
     assert 200<=m['stableMs']<=m['elapsedMs']<=5000 and 0<=m['readbackElapsedMs']<=5000 and 0<=m['preTapElapsedMs']<=5000
     verify_higher_region(m['higherWindowRegionBeforeSetText'])
     verify_higher_region(m['higherWindowRegionReadback'])
+    before_handles=sum(c['admission']=='owned-selection-handle' for c in m['higherWindowRegionBeforeSetText']['candidates'])
+    after_handles=sum(c['admission']=='owned-selection-handle' for c in m['higherWindowRegionReadback']['candidates'])
+    assert after_handles<=before_handles
 
 def verify_post_return_ime(m):
     flags={'boundCurrentActivityRoot','sameSemanticRepsField','freshPreActionScopeAndIme','sameOwnedTimeline','defaultTenUnchanged',
@@ -153,7 +209,7 @@ mode=sys.argv.pop(1)
 if mode=='keyboard-self-test':
     from copy import deepcopy
     flags={'onePhysicalFieldTap','oneActualSetText','sameNativeDialogAndToken','sameSemanticField',
-        'exactFreshPreTapDialog','postFocusGeometryStable','allFinalNodePredicates','sameOwnedTimeline','exactTenReadback','sameSemanticNativeReadback','phaseAwareNonActionMarkers','positiveOwnedFieldIntersection'}
+        'exactFreshPreTapDialog','postFocusGeometryStable','allFinalNodePredicates','sameOwnedTimeline','exactTenReadback','sameSemanticNativeReadback','phaseAwareNonActionMarkers','positiveOwnedFieldIntersection','sameSelectionHandleOrNaturallyAbsentReadback'}
     region={'expectedBoundingOverlapCount':0,'freshBoundingOverlapCount':0,'coherentWindowSet':True,'higherClear':True,'candidates':[]}
     source={**dict.fromkeys(flags,True),'elapsedMs':400,'stableMs':200,'readbackElapsedMs':100,'preTapElapsedMs':400,
         'higherWindowRegionBeforeSetText':region,'higherWindowRegionReadback':region}
@@ -168,7 +224,8 @@ if mode=='keyboard-self-test':
     candidate={'windowType':3,'layerAbove':1,'active':False,'focused':False,'rootProbeKnown':True,'rootPresent':True,
         'rootOwnPackage':False,'relationsKnown':True,'ownWindowIdentity':False,'boundImeIdentity':False,
         'parentIsOwn':False,'parentIsBoundIme':False,'childIsOwn':False,'childIsBoundIme':False,
-        'freshIdentityAndBounds':True,'regionAvailable':True,'regionNonempty':True,'regionBoundsAgree':True,'regionDisjoint':True,'admitted':True}
+        'freshIdentityAndBounds':True,'regionAvailable':True,'regionNonempty':True,'regionBoundsAgree':True,'regionDisjoint':True,'admitted':True,
+        'admission':'region-disjoint','handleProof':None}
     region_one={**region,'expectedBoundingOverlapCount':1,'freshBoundingOverlapCount':1,'candidates':[candidate]}
     verify_higher_region(region_one);tests+=1
     for k,v in [('freshIdentityAndBounds',False),('regionAvailable',False),('regionNonempty',False),('regionBoundsAgree',False),
@@ -182,25 +239,82 @@ if mode=='keyboard-self-test':
         try:verify_higher_region(bad)
         except (AssertionError,KeyError):tests+=1
         else:raise AssertionError('Higher Region set negative accepted')
+    handle_flags={'positiveNativePopup','sameParentToken','exactPinnedFlags','nativeAnchor','exactMarker',
+        'noCompetingAccessibility','noCompetingSemantics','reciprocalParent','semanticOnlyNotTouchExemption'}
+    handle={**candidate,'windowType':1,'rootOwnPackage':True,'parentIsOwn':True,'regionDisjoint':False,
+        'admission':'owned-selection-handle','handleProof':{**dict.fromkeys(handle_flags,True),'markerCount':1}}
+    region_handle={**region_one,'candidates':[handle]}
+    verify_higher_region(region_handle);tests+=1
+    for k,v in [(k,False) for k in handle_flags]+[('markerCount',0),('markerCount',2),('unknown',True)]:
+        bad=deepcopy(region_handle);bad['candidates'][0]['handleProof'][k]=v
+        try:verify_higher_region(bad)
+        except (AssertionError,KeyError):tests+=1
+        else:raise AssertionError('Owned handle marker/role negative accepted')
+    for k,v in [('windowType',3),('active',True),('focused',True),('parentIsOwn',False),('rootOwnPackage',False),
+        ('regionDisjoint',None),('regionAvailable',False),('handleProof',None),('admission','blocked')]:
+        bad=deepcopy(region_handle);bad['candidates'][0][k]=v
+        try:verify_higher_region(bad)
+        except (AssertionError,KeyError,TypeError):tests+=1
+        else:raise AssertionError('Owned handle identity negative accepted')
+    # A newly present handle cannot inherit a receipt from an absent one.
+    focus_source=deepcopy(source);focus_source['higherWindowRegionBeforeSetText']=region_handle
+    focus_source['higherWindowRegionReadback']=region_handle
+    verify_keyboard_input(focus_source);tests+=1
+    focus_source['higherWindowRegionReadback']=region
+    verify_keyboard_input(focus_source);tests+=1
+    bad=deepcopy(source);bad['higherWindowRegionReadback']=region_handle
+    try:verify_keyboard_input(bad)
+    except (AssertionError,KeyError):tests+=1
+    else:raise AssertionError('New post-action handle accepted')
+    focus_flags={'boundRepsPath','exactRepsTen','enabledEditableReps','exactRepsLabel','actualRepsIntersection','noNestedRepsAction','freshActualReps'}
+    focus_proof={**dict.fromkeys(focus_flags,True),'focusedCandidateCount':1,'exactRepsLabelCount':1,'admitted':True}
+    no_focus={**dict.fromkeys(focus_flags,False),'focusedCandidateCount':0,'exactRepsLabelCount':1,'admitted':True}
+    verify_reps_focus(focus_proof);verify_reps_focus(no_focus);tests+=2
+    for k,v in [(k,False) for k in focus_flags]+[('focusedCandidateCount',2),('exactRepsLabelCount',0),('admitted',False)]:
+        bad=deepcopy(focus_proof);bad[k]=v
+        try:verify_reps_focus(bad)
+        except (AssertionError,KeyError):tests+=1
+        else:raise AssertionError('Alternate/reused reps focus accepted')
     reveal_flags={'keyScopeVerified','sameCurrentRootListField','bothImeClear','sameRawVmTimelineAndValues',
-        'accessibilityActionsUnchanged','exactFullPhysicalTarget'}
+        'accessibilityActionsUnchanged','exactFullPhysicalTarget','wholeDraftAndQueueFrozen','noAlternateInputFocus'}
     drag={**dict.fromkeys(reveal_flags,True),'mode':'one-top-drag','elapsedMs':1400,'preStableMs':250,'postStableMs':250,
         'slotsUsed':4,'physicalAttempted':True,'physicalInjected':True,'physicalRevealCount':1,
         'listBounds':[0,208,320,483],'beforeTarget':[34,188,155,258],'afterTarget':[34,231,155,301],
         'safeBounds':[24,232,296,459],'density':1.0,'marginPx':4,'touchSlopPx':8,'minimumTravelPx':48,'maximumTravelPx':64,
-        'deficitPx':24,'opposingSlackPx':221,'travelPx':48,'lane':[160,300,348],'steps':32,'gestureMs':500}
+        'deficitPx':24,'opposingSlackPx':221,'travelPx':48,'lane':[100,396,444],'steps':32,'gestureMs':500,
+        'passiveStartBounds':[34,385,160,408],'ownedUpControl':'ADD_SET','upControlBounds':[34,416,155,468],
+        'preFocusProof':focus_proof,'postFocusProof':no_focus,
+        'actualTouchDelivery':{'callbackRestored':True,'validActualDelivery':True,'captureFailed':False,'overflow':False,'totalSampleCount':5,
+            'events':[{'action':a,'pointers':1,'pointerId':7,'downFromArmMs':1,'current':{'x':100,'y':y,'fromArmMs':ms},
+                'historySize':len(hist),'history':[{'x':100,'y':hy,'fromArmMs':ht} for hy,ht in hist],'originalHandled':True}
+                for a,y,ms,hist in [(0,396,1,[]),(2,410,20,[(400,10)]),(2,440,100,[]),(1,444,120,[])]]}}
     verify_local_invalid_load_reveal(drag,1);tests+=1
     for k,v in [(k,False) for k in reveal_flags]+[('mode','other'),('elapsedMs',5001),('preStableMs',199),('postStableMs',199),
         ('slotsUsed',8),('physicalInjected',False),('physicalRevealCount',0),('deficitPx',0),('opposingSlackPx',47),
         ('travelPx',47),('lane',[160,350,302]),('lane',[0,300,348]),('afterTarget',[34,182,155,252]),
-        ('afterTarget',[34,410,155,480]),('steps',0),('gestureMs',0),('unknown',True)]:
+        ('afterTarget',[34,410,155,480]),('steps',0),('gestureMs',0),('ownedUpControl','SAVE_WORKOUT'),
+        ('passiveStartBounds',[0,208,20,230]),('upControlBounds',[34,416,155,443]),('actualTouchDelivery',None),('unknown',True)]:
         bad=deepcopy(drag);bad[k]=v
         try:verify_local_invalid_load_reveal(bad,1)
         except (AssertionError,KeyError):tests+=1
         else:raise AssertionError('Local short drag receipt negative accepted')
+    for path,v in [(('callbackRestored',),False),(('validActualDelivery',),False),(('captureFailed',),True),(('overflow',),True),
+        (('totalSampleCount',),4),(('events',1,'action'),0),(('events',1,'action'),3),(('events',1,'pointers'),2),
+        (('events',1,'pointerId'),8),(('events',1,'downFromArmMs'),2),(('events',1,'historySize'),0),
+        (('events',1,'history',0,'x'),101),(('events',1,'history',0,'y'),411),(('events',1,'history',0,'fromArmMs'),21),
+        (('events',1,'current','y'),395),(('events',2,'current','y'),409),
+        (('events',2,'current','fromArmMs'),19),(('events',2,'originalHandled'),False),
+        (('events',-1,'current','y'),445),(('events',0,'current','y'),395),(('events',1,'current','x'),101)]:
+        bad=deepcopy(drag);target=bad['actualTouchDelivery']
+        for k in path[:-1]:target=target[k]
+        target[path[-1]]=v
+        try:verify_local_invalid_load_reveal(bad,1)
+        except (AssertionError,KeyError,TypeError):tests+=1
+        else:raise AssertionError('Actual callback touch sequence negative accepted')
     natural={**drag,'mode':'already-interior','elapsedMs':400,'preStableMs':200,'postStableMs':200,'slotsUsed':2,
         'physicalAttempted':False,'physicalInjected':None,'physicalRevealCount':0,'beforeTarget':drag['afterTarget'],
-        'deficitPx':0,'opposingSlackPx':178,'travelPx':0,'lane':None,'safeBounds':None,'steps':0,'gestureMs':None}
+        'deficitPx':0,'opposingSlackPx':178,'travelPx':0,'lane':None,'safeBounds':None,'steps':0,'gestureMs':None,
+        'passiveStartBounds':None,'ownedUpControl':None,'upControlBounds':None,'actualTouchDelivery':None}
     verify_local_invalid_load_reveal(natural,0);tests+=1
     for k,v in [('physicalAttempted',True),('physicalInjected',True),('physicalRevealCount',1),('travelPx',48),('steps',32),('gestureMs',500),('lane',[160,300,348]),('beforeTarget',drag['beforeTarget'])]:
         bad=deepcopy(natural);bad[k]=v

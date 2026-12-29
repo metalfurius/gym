@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "id": "2026-12-29-local-handle-passive-drag",
+  "date": "2026-12-29",
+  "impact": "update",
+  "summary": "Identify the actual pinned Compose selection-handle child only for addressed non-coordinate input, and prove one local 501 reveal using a positive passive DOWN, known owned UP and actual callback while freezing full draft/queue.",
+  "documents": ["TESTING-PLAN.md"],
+  "evidence": [
+    "android/app/src/androidTest/java/es/codeoverdose/gym/NativeRealTimerJourneyTest.kt",
+    "android/app/src/androidTest/java/es/codeoverdose/gym/LocalKeyboardAdmission.java",
+    "android/live-qa/LocalKeyboardAdmissionSelfTest.java",
+    "android/live-qa/validate-local-timer-evidence.py"
+  ]
+}

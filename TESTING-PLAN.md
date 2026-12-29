@@ -386,47 +386,112 @@ acceptance.
 **One scoped follow-up after actual IME evidence (local fixture only).**
 In focused DEFAULT_SAVE while the bound real IME is shown, a higher
 non-bound-IME window whose bounding rectangle intersects the field is
-never exempted by its type, package, focus or relation. Android API 30+
+never exempted by type, package, focus or relation alone. Android API 30+
 public actual `AccessibilityWindowInfo.getRegionInScreen(Region)` may
-prove the bounding box was conservative: the freshly observed own window,
-bound IME and complete bounding-overlap window set must match the actual
-tree snapshot by ID/type/layer/bounds; every such higher actual window
-must have a nonempty region with the same bounding rect and be positively
-disjoint from the field intersection. Unknown, empty, changed or
-intersecting regions fail closed. The same proof is freshly obtained
-before the sole SET_TEXT and exact readback, not reused from an earlier
-poll. Failure/success receipts are closed and bounded (at most eight
-blocker classifications), recording type/layer-above, active/focused,
-root-present and own-package booleans, actual direct parent/child relation
-booleans when available, identity/bounds and region facts without raw IDs,
-package names, arbitrary strings, foreign trees or raw regions. Strict
-pre-tap, post-IME-clear confirmation and all other higher-window guards
-remain unchanged.
+prove the bounding box was conservative: fresh own/bound IME/complete
+overlap set must match actual ID/type/layer/bounds; the same nonempty
+platform region must be positively disjoint. Unknown, empty, inconsistent
+or intersecting ordinary windows fail closed.
+
+The exact later fixture proved one coherent overlapping inactive,
+unfocused own application child of this dialog. This is NOT a proof of
+nonintercepting touch. The only additional **non-coordinate SET_TEXT
+and exact readback** admission is one positively identified actual
+selection/cursor-handle popup. The pinned Gradle BOM 2025.04.01 resolves
+ui/foundation Android 1.8.0 and Material3 1.3.2. Public Google Maven source
+JARs show `AndroidCursorHandle` and `AndroidSelectionHandles.HandlePopup`
+use the exact `SelectionHandleInfo` semantics key and a non-focusable
+NO_LIMITS popup; `AndroidPopup.createLayoutParams` sets
+APPLICATION_SUB_PANEL and the parent compose view's application window
+token; the handle is touchable for dragging. Native floating toolbar
+uses a different platform ActionMode path. The Compose accessibility
+delegate addresses the actual virtual node for SET_TEXT, not a screen
+coordinate. The app's actual RestDurationDialog has a single numeric
+OutlinedTextField and no custom child popup.
+
+For an overlapping handle only, require a single actual child, fresh
+reciprocal actual accessibility parent/child proof, inactive/unfocused
+and own-package root, an actual unique attached/shown process-native
+`WindowInspector` root with public `isPopupLayout` positive, no native
+focus, exact subpanel parent token, pinned NOT_FOCUSABLE/WATCH_OUTSIDE_TOUCH/
+LAYOUT_NO_LIMITS flags (only known platform inheritance allowed), and
+positive actual native anchor intersection. In a bounded owned
+ViewRootForTest subtree, the public unmerged SemanticsOwner/config
+iterator must show exactly one `SelectionHandleInfo` key with the exact
+pinned value type name, no competing focus/edit/action semantics, and
+the bounded same-window owned accessibility nodes must have no
+competing focused/editable/clickable/dismiss/scroll controls. No marker
+contents, actions, private values, raw IDs, paths, package names or
+foreign tree are exported. Unknown/replaced/contradictory/duplicate
+marker, real toolbar, foreign or competing child remain blocked.
+The same actual native handle identity is part of the 200ms stability
+key and is freshly reverified immediately before one SET_TEXT; fresh
+exact readback requires a naturally absent handle or the same pre-action
+actual View, token and window identity (geometry may naturally change).
+A newly appearing child cannot inherit absence or another child's proof;
+a disappearing handle is not synthesized. Closed receipts record the precise actual
+source-bound proof separately from disjoint Region proof. Strict
+pre-tap, post-IME-clear confirmation and all other coordinate/window
+guards remain unchanged.
 
 The integrated local alternate alone replaces the one invalid-501
 third-load reveal immediately after the positively verified post-return
-IME dismissal. The former page overshot a known top-clipped field. Reuse
-the current actual resumed Activity root/window/token and exact third-load
-semantic path from that proof, same owner/capture/routine/generation, raw
-AND VM row 14/10, default 10, continuous 45-second timer, both IME signals
-clear and actual unique field/list with nominal >=48dp, full horizontal
-and root geometry. Natural full field fits with zero reveal actions and
-fresh stable geometry. Otherwise only a positive, top-only vertical clip
-may be corrected, within the original absolute five-second/seven-slot
-reveal. After two fresh observations stable >=200ms, choose one real
-interior finger-down drag of measured 48–64dp, strictly exceeding the
-runtime top deficit including 4dp margin plus actual scaled touch slop,
-and no greater than opposite slack. Use actual current system gesture
-insets, list/root/decor bounds, padded non-action endpoints and entire
-path free of higher windows/dismissible overlays. Before action rebind
-same native root and measured current field/list/lane/scope and both IME
-signals; no page, SHOW_ON_SCREEN, second drag, fallback or extra clock.
-After the one slow actual drag, read-only fresh same-field/list/root
-observations must prove correct signed progression without disappearance,
-regression or opposite crossing, then full >=48dp containment and the
-same geometry stable >=200ms with current scope. The dedicated closed
-receipt requires exactly one localPhysicalRevealCount only if this
-specific real drag was injected, otherwise zero; ordinary physical tap,
-real SET_TEXT501/IME reopening, invalid refusal, valid save, sync, web
-readback/cleanup and every other local page, normal, compact and physical
-live gate are unchanged.
+IME dismissal. The former page overshot a known top-clipped field,
+then an attempt to find two padded passive endpoints correctly found
+none. The pinned Compose delegate contains a SHOW_ON_SCREEN resource-ID
+handler but no explicit action-list advertisement to this virtual field;
+no unadvertised action is requested in this fixture. Reuse the current
+actual resumed Activity root/window/token and exact third-load semantic
+path from the post-return proof, same owner/capture/routine/generation,
+continuous 45-second timer, default 10, BOTH raw/VM exact entire draft
+with row 14/10 and frozen queue. Neither an alternative input focus nor
+a changed draft/queue may pass: a focused candidate, if any, must be the
+unique actual same bound third-reps editable enabled field with exact
+10 and unique exact same-node description or established immediate passive
+child path from post-return. Current positive owned intersection and
+fresh actual parent/label nodes are reverified; no-focus is allowed and
+a reused path with a different role or value is not. Natural full field fits with zero reveal
+actions and fresh stable geometry. Otherwise only a positive top-only
+clipped full-size field may be corrected within the original absolute
+five-second/seven-slot reveal. After two fresh observations stable
+>=200ms, choose one actual interior finger-down motion, measured
+48–64dp, strictly exceeding actual top deficit including 4dp margin
+plus scaled touch slop, <= opposing slack. DOWN must be positively
+inside the unique actual non-action Medido Text below the exact third
+row control, clear of every padded action. The one pre-proven UP
+endpoint may be inside only an exact fully contained source-audited
+owned + Serie or Quitar última control: no new down or click. Both
+endpoints and the whole path stay inside actual system gesture/list/
+root/decor clearance, with no higher window or dismissible overlay.
+Fresh checks rebind exact current field/list/lane/root/token/scope/
+IME immediately before the sole gesture. A passive Window.Callback
+observer forwards every event exactly once unchanged and is restored
+in finally on the same original window; a closed actual event receipt
+requires exactly one DOWN, real monotonic MOVE beyond actual touch
+slop, one UP, all original-handled with the same single pointer ID and
+downTime, no cancel or other action. Every batched MOVE historical
+sample and current sample is captured and converted by the event's
+actual local-to-raw offset. All samples have monotonic actual time and
+travel, exact measured x and exact DOWN/UP coordinates within the proven
+lane/endpoints (zero tolerance); history counts and bounded total sample
+count must agree, with no overflow or omission. No page, SHOW_ON_SCREEN,
+second gesture, fallback or extra clock may occur. Post-action only
+fresh same-field/list/root observations must prove correct signed
+progression without disappearance/regression/opposite crossing, full
+>=48dp contained target stable >=200ms, and same complete raw+VM draft/
+queue/timeline/scope. Dedicated receipt requires exactly one total
+localPhysicalRevealCount iff this specific physical gesture, otherwise
+zero. Original physical tap, real SET_TEXT501/IME reopening, invalid
+refusal, valid save, sync, web readback/cleanup and all other local
+page, normal, compact and physical/live gates remain unchanged.
+
+Pinned references: Google Maven compose-bom/2025.04.01 POM and official
+foundation-android/1.8.0 and ui-android/1.8.0 sources JARs. The source-audited
+files are AndroidCursorHandle.android.kt, AndroidSelectionHandles.android.kt,
+SelectionHandles.kt, AndroidPopup.android.kt, ViewRootForTest.android.kt,
+RootForTest.kt, SemanticsOwner.kt, SemanticsConfiguration.kt,
+SemanticsProperties.kt, AndroidTextToolbar.android.kt and
+AndroidComposeViewAccessibilityDelegateCompat.android.kt. Local pure
+admission and closed receipt validators include negative marker, role,
+token, alternate-focus, physical-count and real-event-shape controls
+before installed-device work; they do not claim installed acceptance.

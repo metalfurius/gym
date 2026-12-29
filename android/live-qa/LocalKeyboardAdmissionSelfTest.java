@@ -103,6 +103,72 @@ final class LocalKeyboardAdmissionSelfTest {
         ok(!LocalKeyboardAdmission.higherRegionSafe(true,true,true,false,true));
         ok(!LocalKeyboardAdmission.higherRegionSafe(true,true,true,true,false));
         ok(!LocalKeyboardAdmission.higherRegionSafe(true,true,true,true,null));
+        // Positive actual pinned key/type, never a package/parent guess.
+        String markerType="androidx.compose.foundation.text.selection.SelectionHandleInfo";
+        ok(LocalKeyboardAdmission.exactSelectionMarker("SelectionHandleInfo",markerType));
+        ok(!LocalKeyboardAdmission.exactSelectionMarker("SelectionHandleInfo","arbitrary.Popup"));
+        ok(!LocalKeyboardAdmission.exactSelectionMarker("OtherKey",markerType));
+        ok(!LocalKeyboardAdmission.exactSelectionMarker("SelectionHandleInfo",null));
+        ok(!LocalKeyboardAdmission.exactSelectionMarker(null,markerType));
+        ok(LocalKeyboardAdmission.oneSelectionMarker(1,1));
+        ok(!LocalKeyboardAdmission.oneSelectionMarker(0,0));
+        ok(!LocalKeyboardAdmission.oneSelectionMarker(2,1));
+        ok(!LocalKeyboardAdmission.oneSelectionMarker(2,2));
+        ok(!LocalKeyboardAdmission.oneSelectionMarker(1,0));
+        boolean[] handleFlags=new boolean[14];Arrays.fill(handleFlags,true);ok(handle(handleFlags));
+        for(int i=0;i<handleFlags.length;i++){handleFlags[i]=false;ok(!handle(handleFlags));handleFlags[i]=true;}
+        Object handleView=new Object(),handleToken=new Object(),otherHandle=new Object();
+        ok(LocalKeyboardAdmission.selectionHandleReadback(handleView,handleToken,5,handleView,handleToken,5));
+        ok(LocalKeyboardAdmission.selectionHandleReadback(handleView,handleToken,5,null,null,null));
+        ok(LocalKeyboardAdmission.selectionHandleReadback(null,null,null,null,null,null));
+        ok(!LocalKeyboardAdmission.selectionHandleReadback(null,null,null,handleView,handleToken,5));
+        ok(!LocalKeyboardAdmission.selectionHandleReadback(handleView,handleToken,5,otherHandle,handleToken,5));
+        ok(!LocalKeyboardAdmission.selectionHandleReadback(handleView,handleToken,5,handleView,otherHandle,5));
+        ok(!LocalKeyboardAdmission.selectionHandleReadback(handleView,handleToken,5,handleView,handleToken,6));
+        ok(!LocalKeyboardAdmission.selectionHandleReadback(handleView,handleToken,5,null,handleToken,5));
+        boolean[] repsFlags=new boolean[7];Arrays.fill(repsFlags,true);
+        ok(repsFocus(1,repsFlags));ok(repsFocus(0,new boolean[7]));ok(!repsFocus(2,repsFlags));ok(!repsFocus(-1,repsFlags));
+        for(int i=0;i<repsFlags.length;i++){repsFlags[i]=false;ok(!repsFocus(1,repsFlags));repsFlags[i]=true;}
+        // Actual callback event sequence, not a simulated success flag.
+        int[] actions={0,2,2,1};int[] pointers={1,1,1,1};
+        float[] xs={100,100,100,100},ys={396,410,440,444};
+        long[] times={1,20,100,120};boolean[] handled={true,true,true,true};
+        ok(drag(actions,pointers,xs,ys,times,handled));
+        ok(!drag(new int[]{0,0,2,1},pointers,xs,ys,times,handled));
+        ok(!drag(new int[]{0,2,3,1},pointers,xs,ys,times,handled));
+        ok(!drag(new int[]{0,2,2,3},pointers,xs,ys,times,handled));
+        ok(!drag(actions,new int[]{1,2,1,1},xs,ys,times,handled));
+        ok(!drag(actions,pointers,new float[]{100,105,100,100},ys,times,handled));
+        ok(!drag(actions,pointers,xs,new float[]{396,410,409,444},times,handled));
+        ok(!drag(actions,pointers,xs,new float[]{396,399,404,444},times,handled));
+        ok(!drag(actions,pointers,xs,new float[]{396,410,440,442},times,handled));
+        ok(!drag(actions,pointers,xs,ys,new long[]{1,20,19,120},handled));
+        ok(!drag(actions,pointers,xs,ys,new long[]{-1,20,100,120},handled));
+        ok(!drag(actions,pointers,xs,ys,times,new boolean[]{true,false,true,true}));
+        ok(!drag(actions,pointers,xs,new float[]{396,Float.NaN,440,444},times,handled));
+        ok(!drag(new int[]{0,1},new int[]{1,1},new float[]{100,100},new float[]{396,444},new long[]{1,120},new boolean[]{true,true}));
+        // Flattened actual MOVE history precedes each current MOVE;
+        // pointer ID/downTime never change and tolerance is exactly zero.
+        ok(dragSamples(new int[]{0,2,2,2,1},new int[]{1,1,1,1,1},new int[]{7,7,7,7,7},
+            new float[]{100,100,100,100,100},new float[]{396,400,412,439,444},
+            new long[]{1,10,30,100,120},new long[]{1,1,1,1,1},new boolean[]{false,true,false,false,false},
+            new boolean[]{true,true,true,true,true}));
+        ok(!dragSamples(actions,pointers,new int[]{7,8,7,7},xs,ys,times,new long[]{1,1,1,1},new boolean[4],handled));
+        ok(!dragSamples(actions,pointers,new int[]{7,7,7,7},xs,ys,times,new long[]{1,2,1,1},new boolean[4],handled));
+        ok(!dragSamples(actions,pointers,new int[]{7,7,7,7},xs,ys,times,new long[]{0,0,0,0},new boolean[4],handled));
+        ok(!dragSamples(actions,pointers,new int[]{7,7,7,7},xs,ys,times,new long[]{1,1,1,1},new boolean[]{true,false,false,false},handled));
+        ok(!dragSamples(actions,pointers,new int[]{7,7,7,7},xs,ys,times,new long[]{1,1,1,1},new boolean[]{false,false,true,false},handled));
+        ok(!drag(actions,pointers,new float[]{100,101,100,100},ys,times,handled));
+        ok(!drag(actions,pointers,xs,new float[]{395,410,440,444},times,handled));
+        ok(!drag(actions,pointers,xs,new float[]{396,410,440,445},times,handled));
+        ok(!dragSamples(new int[]{0,2,2,2,1},new int[]{1,1,1,1,1},new int[]{7,7,7,7,7},
+            new float[]{100,101,100,100,100},new float[]{396,400,412,439,444},
+            new long[]{1,10,30,100,120},new long[]{1,1,1,1,1},new boolean[]{false,true,false,false,false},
+            new boolean[]{true,true,true,true,true}));
+        ok(!dragSamples(new int[]{0,2,2,2,1},new int[]{1,1,1,1,1},new int[]{7,7,7,7,7},
+            new float[]{100,100,100,100,100},new float[]{396,413,412,439,444},
+            new long[]{1,10,30,100,120},new long[]{1,1,1,1,1},new boolean[]{false,true,false,false,false},
+            new boolean[]{true,true,true,true,true}));
         // Concrete observed 20px top clip plus 4px margin, actual slop and
         // opposing measured slack: no full page, no under/over travel.
         ok(LocalKeyboardAdmission.topCorrectionTravel(48,64,24,8,221)==48);
@@ -146,6 +212,20 @@ final class LocalKeyboardAdmissionSelfTest {
         rejected(()->backwards.observe(9,a,true));rejected(()->new LocalKeyboardAdmission.Stability(-1));
         rejected(()->new LocalKeyboardAdmission.Stability(Long.MAX_VALUE));
         System.out.println("Local keyboard admission self-test: "+tests+" cases passed");
+    }
+    static boolean handle(boolean[] f){
+        return LocalKeyboardAdmission.ownedSelectionHandle(f[0],f[1],f[2],f[3],f[4],f[5],f[6],f[7],f[8],f[9],f[10],f[11],f[12],f[13]);
+    }
+    static boolean repsFocus(int count,boolean[] f){
+        return LocalKeyboardAdmission.focusedReps(count,f[0],f[1],f[2],f[3],f[4],f[5],f[6]);
+    }
+    static boolean drag(int[] a,int[] p,float[] x,float[] y,long[] t,boolean[] h){
+        int[] ids=new int[a.length];Arrays.fill(ids,7);
+        long[] down=new long[a.length];Arrays.fill(down,1);
+        return dragSamples(a,p,ids,x,y,t,down,new boolean[a.length],h);
+    }
+    static boolean dragSamples(int[] a,int[] p,int[] ids,float[] x,float[] y,long[] t,long[] d,boolean[] hist,boolean[] h){
+        return LocalKeyboardAdmission.dragDelivery(100,396,444,8,a,p,ids,x,y,t,d,hist,h);
     }
     static boolean payload(String literal,boolean knownLabel,String ot,String od,String oh,String t,String d,String h){
         return LocalKeyboardAdmission.markerPayload(literal,knownLabel,ot,od,oh,t,d,h);
