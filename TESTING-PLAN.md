@@ -1153,10 +1153,39 @@ all later gates remain unchanged, as do alternate local routes.
 `python3 android/live-qa/check-physical-focus-diagnostic.py --self-test`
 checks the closed redacted schema, negative controls and exact source
 placement; the local runner executes it before device work. It validates
-only diagnostic shape, not input correctness. A manual **Local Android
-timer diagnostic** with `local_timer_qa=true` on its existing allowed branch
-selects the original physical path against `demo-gym-sync` Auth/Firestore
-emulators and the isolated `.timerqa` build; no real-service signup is
-needed for diagnosis. Automatic PR runs retain their separately labeled
-accessibility-page route. Neither local mode replaces the full installed
-real-service, shipped-upgrade or physical-user-device release gates.
+only diagnostic shape, not input correctness. The original standalone
+**Local Android timer diagnostic** manual selector (`local_timer_qa=true`)
+is available only if GitHub can dispatch that workflow from its default
+branch registration. While the workflow exists only on the candidate branch,
+use the already registered **Browser Gates** dispatcher on the exact
+`codex/android-native-rest-flow` branch in `metalfurius/gym`, with
+`local_physical_timer_qa=true` and **all three** live flags explicitly false:
+`android_native_qa`, `real_firebase_qa`, `real_editor_qa`. Inspect the actual
+branch form and a single newly created run; never substitute a live run or
+an API retry if the new field is unavailable. The same-commit reusable
+workflow receives only its explicit boolean opt-in, no inherited secrets.
+It independently checks the original caller workflow ref, event, repository,
+branch and raw dispatch strings. Any invalid or combined local request
+rejects and cannot run any live gate. The original browser matrix is skipped
+only for a valid local-only dispatch (or its existing live-only condition).
+When the new optional flag is false/unselected the previous job conditions
+remain unchanged. Both manual local routes select the original physical path
+against `demo-gym-sync` Auth/Firestore emulators and the isolated `.timerqa`
+build; no real-service signup is needed for diagnosis. Automatic PR135 runs
+retain their separately labeled accessibility-page route. Neither local mode
+replaces the full installed real-service, shipped-upgrade or physical-user-
+device release gates.
+
+`python3 android/live-qa/check-local-physical-route.py` exercises the actual
+caller/callee condition expressions over the typed and original raw string
+flags, exact ref and caller, legacy default/direct routes, forks, missing or
+malformed raw flags, and combined forbidden live selections. It checks the
+closed caller permission/argument shape and the existing demo-only emulator
+invocation. These source-level controls run before the local build; they are
+not evidence of an actual GitHub dispatch or installed acceptance. GitHub's
+[reusable context reference](https://docs.github.com/en/actions/reference/workflows-and-actions/reusing-workflow-configurations#github-context),
+[contexts](https://docs.github.com/en/actions/reference/workflows-and-actions/contexts)
+and [event reference](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#workflow_call)
+explain caller context and dispatch string inputs. The [same-repository
+reusable workflow reference](https://docs.github.com/en/actions/how-tos/reuse-automations/reuse-workflows#calling-a-reusable-workflow)
+selects the same commit, not a moving default branch.

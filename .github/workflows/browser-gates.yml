@@ -22,6 +22,11 @@ on:
                 type: boolean
                 required: false
                 default: false
+            local_physical_timer_qa:
+                description: Run only the isolated physical Android timer diagnostic (local demo Firebase emulators; no cloud account)
+                type: boolean
+                required: false
+                default: false
             qa_run_id:
                 description: Shared new UUID for the Windows A and Ubuntu B run
                 type: string
@@ -37,14 +42,71 @@ permissions:
     contents: read
 
 jobs:
+    reject-invalid-local-physical:
+        if: >-
+            github.event_name == 'workflow_dispatch' &&
+            (inputs.local_physical_timer_qa == true || (github.event.inputs.local_physical_timer_qa != '' && github.event.inputs.local_physical_timer_qa != 'false')) && !(github.event_name == 'workflow_dispatch' &&
+            github.repository == 'metalfurius/gym' &&
+            github.ref == 'refs/heads/codex/android-native-rest-flow' &&
+            github.workflow_ref == 'metalfurius/gym/.github/workflows/browser-gates.yml@refs/heads/codex/android-native-rest-flow' &&
+            inputs.local_physical_timer_qa == true &&
+            github.event.inputs.local_physical_timer_qa == 'true' &&
+            inputs.android_native_qa == false &&
+            inputs.real_firebase_qa == false &&
+            inputs.real_editor_qa == false &&
+            github.event.inputs.android_native_qa == 'false' &&
+            github.event.inputs.real_firebase_qa == 'false' &&
+            github.event.inputs.real_editor_qa == 'false')
+        runs-on: ubuntu-24.04
+        timeout-minutes: 2
+        permissions: {}
+        steps:
+            - name: Reject invalid or combined local physical QA selection
+              run: |
+                  echo 'Local physical timer QA requires the exact repository and branch and all three live flags explicitly false.'
+                  exit 1
+    android-local-physical:
+        if: >-
+            github.event_name == 'workflow_dispatch' &&
+            github.repository == 'metalfurius/gym' &&
+            github.ref == 'refs/heads/codex/android-native-rest-flow' &&
+            github.workflow_ref == 'metalfurius/gym/.github/workflows/browser-gates.yml@refs/heads/codex/android-native-rest-flow' &&
+            inputs.local_physical_timer_qa == true &&
+            github.event.inputs.local_physical_timer_qa == 'true' &&
+            inputs.android_native_qa == false &&
+            inputs.real_firebase_qa == false &&
+            inputs.real_editor_qa == false &&
+            github.event.inputs.android_native_qa == 'false' &&
+            github.event.inputs.real_firebase_qa == 'false' &&
+            github.event.inputs.real_editor_qa == 'false'
+        uses: ./.github/workflows/android-local-timer-qa.yml
+        with:
+            physical_timer_qa: true
+        permissions:
+            contents: read
     android-native-live:
-        if: github.event_name == 'workflow_dispatch' && inputs.android_native_qa == true && github.ref == 'refs/heads/codex/android-native-rest-flow'
+        if: >-
+            github.event_name == 'workflow_dispatch' && inputs.android_native_qa == true && github.ref == 'refs/heads/codex/android-native-rest-flow' &&
+            (inputs.local_physical_timer_qa != true && (github.event.inputs.local_physical_timer_qa == '' || github.event.inputs.local_physical_timer_qa == 'false'))
         uses: ./.github/workflows/android-live-qa.yml
         permissions:
             contents: read
             actions: read
     browser:
-        if: ${{ !(github.event_name == 'workflow_dispatch' && inputs.android_native_qa == true && github.ref == 'refs/heads/codex/android-native-rest-flow' && inputs.real_firebase_qa == false && inputs.real_editor_qa == false) }}
+        if: >-
+            ${{ !(github.event_name == 'workflow_dispatch' && inputs.android_native_qa == true && github.ref == 'refs/heads/codex/android-native-rest-flow' && inputs.real_firebase_qa == false && inputs.real_editor_qa == false &&
+            (inputs.local_physical_timer_qa != true && (github.event.inputs.local_physical_timer_qa == '' || github.event.inputs.local_physical_timer_qa == 'false'))) && !(github.event_name == 'workflow_dispatch' &&
+            github.repository == 'metalfurius/gym' &&
+            github.ref == 'refs/heads/codex/android-native-rest-flow' &&
+            github.workflow_ref == 'metalfurius/gym/.github/workflows/browser-gates.yml@refs/heads/codex/android-native-rest-flow' &&
+            inputs.local_physical_timer_qa == true &&
+            github.event.inputs.local_physical_timer_qa == 'true' &&
+            inputs.android_native_qa == false &&
+            inputs.real_firebase_qa == false &&
+            inputs.real_editor_qa == false &&
+            github.event.inputs.android_native_qa == 'false' &&
+            github.event.inputs.real_firebase_qa == 'false' &&
+            github.event.inputs.real_editor_qa == 'false') }}
         name: Browser / ${{ matrix.os }} / ${{ matrix.case }}
         runs-on: ${{ matrix.os }}
         timeout-minutes: 12
@@ -148,7 +210,9 @@ jobs:
 
     real-sync-qa:
         name: Opt-in real Firebase / Ubuntu role B
-        if: github.event_name == 'workflow_dispatch' && inputs.real_firebase_qa == true && github.ref == 'refs/heads/codex/roadmap-02-history-sync'
+        if: >-
+            github.event_name == 'workflow_dispatch' && inputs.real_firebase_qa == true && github.ref == 'refs/heads/codex/roadmap-02-history-sync' &&
+            (inputs.local_physical_timer_qa != true && (github.event.inputs.local_physical_timer_qa == '' || github.event.inputs.local_physical_timer_qa == 'false'))
         runs-on: ubuntu-24.04
         timeout-minutes: 30
         permissions:
@@ -198,7 +262,9 @@ jobs:
 
     real-editor-qa:
         name: Opt-in real editor / Ubuntu role B
-        if: github.event_name == 'workflow_dispatch' && inputs.real_editor_qa == true && github.ref == 'refs/heads/codex/roadmap-06-current'
+        if: >-
+            github.event_name == 'workflow_dispatch' && inputs.real_editor_qa == true && github.ref == 'refs/heads/codex/roadmap-06-current' &&
+            (inputs.local_physical_timer_qa != true && (github.event.inputs.local_physical_timer_qa == '' || github.event.inputs.local_physical_timer_qa == 'false'))
         runs-on: ubuntu-24.04
         timeout-minutes: 30
         permissions:
