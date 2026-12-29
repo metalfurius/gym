@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "id": "2026-12-29-crono-workout-cut1",
+  "date": "2026-12-29",
+  "impact": "update",
+  "summary": "Prepare isolated Crono workout visual Cut 1 with compact explicit configuration, a numeric rest rail and unchanged timer/data actions, retaining installed keyboard and release gates.",
+  "documents": ["TESTING-PLAN.md"],
+  "evidence": [
+    "android/app/src/main/java/es/codeoverdose/gym/ui/WorkoutScreens.kt",
+    "android/app/src/test/java/es/codeoverdose/gym/CronoCut1VisualTest.kt",
+    "docs/crono-workout-cut1-local.md"
+  ]
+}
