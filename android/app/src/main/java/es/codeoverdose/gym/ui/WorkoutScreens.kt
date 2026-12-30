@@ -693,7 +693,7 @@ enum class RestDurationMode { FIRST,DEFAULT,OVERRIDE }
         // zero. Keep its original caption and comparable geometry; appending
         // an extra label only at expiry would shift the compact viewport.
         if(live!=null)Text(l("Medido: ","Measured: ")+measured,
-            Modifier.testTag("rest-row-measured-$exerciseIndex-$setIndex"),
+            Modifier.fillMaxWidth().testTag("rest-row-measured-$exerciseIndex-$setIndex"),
             style=MaterialTheme.typography.bodySmall,color=MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }

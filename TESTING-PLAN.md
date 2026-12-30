@@ -2445,4 +2445,8 @@ ordinary native gate. The correction is unexecuted, local-only, no publication.
 
 ### Native previous values fill only empty fields
 - `CaptureFillEmptyTest`: typed load, repetitions, zero and measured rest survive; only empty fields are filled by set position; other exercises and capture fields are unchanged; legacy field names are read; a submitted capture is refused.
-- The web action still replaces values and is unchanged here. The full previous-session feature (PR 134) remains separate. Not executed on Android yet: ordinary native gate and installed journeys are still required.
+- The web action still replaces values and is unchanged here. The full previous-session feature (PR 134) remains separate. The pure test passed in ordinary run 52861011871; installed journeys are still required.
+
+### Crono candidate first complete build
+- Ordinary run 52861011871 on `4d9051b` compiled; 91 of 92 native tests passed. `CronoCut1SharedRowVisualTest` failed; its log hides the assertion by design.
+- The pinned measured caption had received full width after an overflow, while the same caption in the set row had not. The row caption now uses the same full width; text, typography and assertions are unchanged. The cause is confirmed only if this test passes on the corrected commit.
