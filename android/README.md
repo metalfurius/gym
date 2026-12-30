@@ -263,3 +263,41 @@ de ventana o nodo, actividad/foco, contención, densidad y tamaño real en dp.
 Se retienen primera/cambios acotados y última observación, sin nuevas consultas
 de interfaz, teclas, esperas ni destinos alternativos. Los criterios integral,
 servicio real, actualización y Pixel físico continúan pendientes y separados.
+
+
+### Inicio: claridad y ritmo (segundo corte visual local)
+
+Inicio agrupa la acción Start/Resume, el estado persistente de sincronización y
+el nombre real de la rutina del borrador en un solo hero. La acción y el estado
+preceden al nombre completo, que envuelve sin elipsis, para que un título largo
+no oculte el botón ni los bloqueos de sincronización. Un conflicto, dependencia
+o cambio bloqueado indica revisión en Ajustes; no resuelve ni descarta nada.
+El historial incompleto se identifica incluso si hay cambios pendientes. El
+snackbar global no se filtra ni se elimina por coincidencia de texto.
+
+La semana cero muestra solo la pista neutra, sin punto final lima, y su texto
+se limita a los registros confirmados disponibles: una caché completa tampoco
+prueba la frescura actual en servidor. Los datos siguen siendo los confirmados
+existentes y las métricas mes/racha tienen menor
+peso visual; no se añaden fuentes de datos, objetivos ni historia. Los cinco
+destinos, temas, idioma, guardado y temporizador no cambian. No hay movimiento
+continuo ni transición nueva: los valores reales son inmediatos también con
+movimiento del sistema desactivado.
+
+Es un candidato fuente local, no una APK ni un cambio publicado. Las nuevas
+pruebas se describen en [TESTING-PLAN](../TESTING-PLAN.md). La compilación,
+renderizado real, comparación de capturas ES/EN claro/oscuro, QA instalada y
+revisión exacta de dos jueces siguen pendientes. La aceptación/publicación
+requiere la APK funcional anterior y el primer corte visual de entrenamiento,
+con rebase y verificación sobre sus bases realmente aceptadas.
+
+### Home visual preview fixture follow-up
+
+The first preview's three Home cases timed out in setup before geometry.
+Home now has its own test-only DB path, exact raw/VM fixture and owner readiness,
+due-only Android Main drain and unchanged five-second wait. Per-case classes
+retain all prior layout/touch cases with the existing separate-JVM policy;
+only the owned database helper closes at Application termination. Run
+`--tests 'es.codeoverdose.gym.CronoHome*Test'` for all Home component cases.
+CloseGuard alone did not establish a production issue. No Home production
+source changed in this correction.

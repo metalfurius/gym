@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "id": "2026-12-29-crono-visual-preview-followup",
+  "date": "2026-12-29",
+  "impact": "update",
+  "summary": "Follow up failed ordinary visual preview: full-width Cut1 measured caption and separate bounded raw/VM fixture readiness with physical DB and worker isolation. Preserve all original runtime and release gates.",
+  "documents": ["TESTING-PLAN.md"],
+  "evidence": [
+    "https://github.com/metalfurius/gym/actions/runs/52510941995",
+    "android/app/src/main/java/es/codeoverdose/gym/ui/WorkoutScreens.kt",
+    "android/app/src/test/java/es/codeoverdose/gym/CronoCut1VisualTest.kt",
+    "android/app/src/test/java/es/codeoverdose/gym/CronoHomeTest.kt"
+  ]
+}

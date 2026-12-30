@@ -190,60 +190,7 @@ import java.util.Locale
     }
 }
 @Composable private fun HomeScreen(vm: GymViewModel,onStart:()->Unit,onQuick:()->Unit,onHistory:()->Unit) {
-    val s=vm.state;val l:(String,String)->String=vm::copy;val today=LocalDate.now();val stats=WorkoutMetrics.weekly(s.confirmed,s.preferences)
-    val month=s.confirmed.count { sessionDate(it)?.let { date -> YearMonth.from(date)==YearMonth.from(today) && date<=today }==true }
-    val draftName=s.draft?.get("routineName").contentOrNull()
-    LazyColumn(contentPadding=PaddingValues(start=20.dp,end=20.dp,top=8.dp,bottom=20.dp),verticalArrangement=Arrangement.spacedBy(16.dp)) {
-        item { Text(today.format(DateTimeFormatter.ofPattern("EEEE, d MMMM",Locale.forLanguageTag(s.language))).replaceFirstChar { it.titlecase() },color=MaterialTheme.colorScheme.onSurfaceVariant,fontSize=13.sp) }
-        // One visible training action precedes asynchronous status and secondary metrics.
-        item {
-            Column(Modifier.fillMaxWidth(),verticalArrangement=Arrangement.spacedBy(10.dp)) {
-                HorizontalDivider(color=MaterialTheme.colorScheme.outlineVariant)
-                Text(if(s.draft!=null) l("ENTRENAMIENTO EN CURSO","WORKOUT IN PROGRESS") else l("TU ENTRENAMIENTO","YOUR WORKOUT"),
-                    fontSize=11.sp,fontWeight=FontWeight.Medium,letterSpacing=1.4.sp,color=MaterialTheme.colorScheme.onSurfaceVariant)
-                Button(onClick=onStart,modifier=Modifier.fillMaxWidth().heightIn(min=64.dp),shape=RoundedCornerShape(14.dp),
-                    contentPadding=PaddingValues(horizontal=20.dp,vertical=14.dp)) {
-                    Text(if(s.draft!=null) l("Continuar entrenamiento","Resume workout") else l("Empezar entrenamiento","Start workout"),
-                        modifier=Modifier.weight(1f),style=MaterialTheme.typography.titleMedium,fontWeight=FontWeight.Bold)
-                    Spacer(Modifier.width(8.dp));Icon(Icons.Default.PlayArrow,null)
-                }
-            }
-        }
-        item { SyncNotice(vm) }
-        // A long user routine name cannot push the primary action or its
-        // persistent sync status out of the first visible portion of Home.
-        if(!draftName.isNullOrBlank()) item { Text(draftName,style=MaterialTheme.typography.bodyMedium,color=MaterialTheme.colorScheme.onSurface) }
-        item {
-            Column(Modifier.fillMaxWidth().padding(vertical=4.dp),verticalArrangement=Arrangement.spacedBy(10.dp)) {
-                HorizontalDivider(color=MaterialTheme.colorScheme.outlineVariant)
-                Text(l("TU SEMANA","YOUR WEEK"),letterSpacing=1.2.sp,fontSize=11.sp,fontWeight=FontWeight.Medium,color=MaterialTheme.colorScheme.onSurfaceVariant)
-                Text("${stats.current.count.toString().padStart(2,'0')} / ${stats.current.target.toString().padStart(2,'0')}",
-                    style=cronoDigits(32),color=MaterialTheme.colorScheme.onSurface)
-                Text(l("entrenamientos guardados","saved workouts"),style=MaterialTheme.typography.bodyMedium,color=MaterialTheme.colorScheme.onSurfaceVariant)
-                LinearProgressIndicator(progress={ (stats.current.count.toFloat()/stats.current.target).coerceIn(0f,1f) },
-                    modifier=Modifier.fillMaxWidth().height(5.dp),color=MaterialTheme.colorScheme.primary,trackColor=MaterialTheme.colorScheme.surfaceVariant)
-                Text(if(stats.current.met) l("Objetivo alcanzado. Sigue a tu ritmo.","Target reached. Keep your own pace.") else l("Cada entrenamiento suma.","Every workout adds up."),fontSize=12.sp,color=MaterialTheme.colorScheme.onSurfaceVariant)
-            }
-        }
-        item {
-            Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(12.dp)) {
-                CronoHomeMetric(Modifier.weight(1f),l("ESTE MES","THIS MONTH"),"$month")
-                CronoHomeMetric(Modifier.weight(1f),l("RACHA SEMANAL","WEEKLY STREAK"),"${stats.currentStreak}")
-            }
-        }
-        item { OutlinedButton(onClick=onQuick,modifier=Modifier.fillMaxWidth().heightIn(min=48.dp),shape=RoundedCornerShape(12.dp)) { Icon(Icons.Default.Add,null);Text(l("Registro rápido","Quick Log"),Modifier.padding(start=8.dp)) } }
-        item { SectionTitle(l("Últimos entrenamientos","Recent workouts"),action={ TextButton(onClick=onHistory) { Text(l("Ver todos","See all")) } }) }
-        if(s.sessions.isEmpty()) item { EmptyState(l("Tu próximo paso empieza aquí","Your next step starts here"),l("Elige una rutina o añade un registro rápido.","Choose a routine or add a quick log.")) }
-        items(s.sessions.take(3),key={ it.id }) { session -> SessionSummary(session,s.language,s.pending.any { it.entity==session.id },onClick=onHistory) }
-    }
-}
-@Composable private fun CronoHomeMetric(modifier:Modifier,label:String,value:String) {
-    Surface(modifier=modifier,color=MaterialTheme.colorScheme.surface,shape=RoundedCornerShape(12.dp)) {
-        Column(Modifier.padding(12.dp),verticalArrangement=Arrangement.spacedBy(6.dp)) {
-            Text(label,fontSize=11.sp,color=MaterialTheme.colorScheme.onSurfaceVariant)
-            Text(value,style=cronoDigits(26))
-        }
-    }
+    CronoHomeContent(vm.state,onStart,onQuick,onHistory)
 }
 @Composable fun SessionSummary(document: WireDocument,language: String,pending: Boolean,onClick:()->Unit) {
     val date=sessionInstant(document)?.atZone(ZoneId.systemDefault())

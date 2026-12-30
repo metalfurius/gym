@@ -2338,3 +2338,133 @@ cancel baseline, projected only for the unchanged previous success
 validator. V2 failure declares START_RESET expected baseline with reached
 raw/VM reset and original comparators; unknown remains null, and historical
 V1 verification/controls are retained but cannot satisfy current V2.
+
+IME dismissal. The former page overshot a known top-clipped field. Reuse
+the current actual resumed Activity root/window/token and exact third-load
+semantic path from that proof, same owner/capture/routine/generation, raw
+AND VM row 14/10, default 10, continuous 45-second timer, both IME signals
+clear and actual unique field/list with nominal >=48dp, full horizontal
+and root geometry. Natural full field fits with zero reveal actions and
+fresh stable geometry. Otherwise only a positive, top-only vertical clip
+may be corrected, within the original absolute five-second/seven-slot
+reveal. After two fresh observations stable >=200ms, choose one real
+interior finger-down drag of measured 48–64dp, strictly exceeding the
+runtime top deficit including 4dp margin plus actual scaled touch slop,
+and no greater than opposite slack. Use actual current system gesture
+insets, list/root/decor bounds, padded non-action endpoints and entire
+path free of higher windows/dismissible overlays. Before action rebind
+same native root and measured current field/list/lane/scope and both IME
+signals; no page, SHOW_ON_SCREEN, second drag, fallback or extra clock.
+After the one slow actual drag, read-only fresh same-field/list/root
+observations must prove correct signed progression without disappearance,
+regression or opposite crossing, then full >=48dp containment and the
+same geometry stable >=200ms with current scope. The dedicated closed
+receipt requires exactly one localPhysicalRevealCount only if this
+specific real drag was injected, otherwise zero; ordinary physical tap,
+real SET_TEXT501/IME reopening, invalid refusal, valid save, sync, web
+readback/cleanup and every other local page, normal, compact and physical
+live gate are unchanged.
+
+### Isolated Crono workout visual Cut 1
+
+The [local Cut 1 boundary and baseline](docs/crono-workout-cut1-local.md)
+adds actual Compose component regressions in `CronoCut1VisualTest`: compact
+editable Mode/Load disclosure without implicit mutations (exact persisted
+synthetic capture preserved on toggle, only the selected variant changed),
+full maximum-time digits, 48dp targets, ES/EN dark/light 411/100%, 320/150%
+and honest 320/200% wrapping, equal actual component pin/row readouts, stable
+comparable pin/row/action geometry through expiry, increasing measured time
+and explicit unchanged rest actions. No keyboard/inset policy is changed;
+extra overrun text is deferred rather than introduce an expiry-only reflow.
+Those synthetic component cases supplement rather than replace the existing
+normal/compact training, viewport anchor, timer, owner, IME and saved-workout
+gates. Integration waits for the corrected base's real installed keyboard
+precondition, then rebase, screenshot/bounds comparison, normal last-field/Save
+reachability, exact-source CI and two independent final-head reviews. A source
+modifier or component test is not evidence of real keyboard, clock continuity,
+physical Pixel, live-account or cross-client acceptance. No visual release or
+new APK is claimed by a local candidate.
+
+
+### Native Home clarity: second visual cut (local candidate)
+
+The Home-only cut extracts its read-only presentation into `ui/HomeScreen.kt`;
+`GymApp` still supplies the same Start/Resume, Quick Log and History actions.
+The same hero contains the action, persistent sync context and actual draft
+routine name. Action/status precede the unbounded name, so a long user name
+cannot move them down. Names and messages are not capped or ellipsized. The
+current global snackbar policy remains unchanged: automatic versus manual
+failure provenance is not available in `state.message`, so text matching must
+not silently suppress a manual sync failure. Conflict/dependency/blocked queues
+retain an explicit review-in-Settings notice, icon and border, without changing
+queue state. Ordinary pending counts and local-only data context remain. An
+incomplete history receives its own label even alongside pending changes; a
+complete cached observation is not represented as proof of current freshness.
+
+`CronoHomePresentationTest` covers zero/partial/full and invalid-target progress,
+localized counts, incomplete/complete cached observations and every existing
+attention status. The weekly track has no stock end stop-dot and draws no fill
+at exactly zero; confirmed sessions remain the only source of the existing
+metrics. Singular saved-workout copy and a truthful empty-week line use ES/EN.
+The latter refers to available confirmed records for both completeness states,
+not the absence of workouts on the current server. Month/streak are
+quiet secondary readouts, stacked for compact/large text. There is no new
+animation, timer, data source or sync behavior.
+
+`CronoHomeTest` is authored for the actual MainActivity with the existing
+isolated loopback-only fixture, at 320 dp/150%, 411 dp/100% and 320 dp/200%,
+in ES/EN and both themes. It compares unchanged action/status geometry after
+replacing a short routine name with a long real draft name; uses **unclipped**
+layout bounds for first-viewport action/status at the normal/150% targets;
+checks complete text layout, no zero-progress fill, complete/incomplete data
+with the same outstanding conflict and an unsuppressed synthetic manual failure
+message through the actual global snackbar. Re-evaluates full action and
+persistent status layout bounds with the nonempty dismissible overlay present
+and rejects intersections in the normal/150% targets. The fixture awaits the
+actual known routine in the asynchronous model before starting, and a real
+Resume touch preserves the exact draft and queue.
+At 200% text wraps honestly and the notice remains reachable by ordinary
+vertical scrolling rather than font reduction. Existing five-destination,
+48 dp chrome, offline notice + exposed Resume and timer journeys stay required.
+
+Focused authoring command (does not replace the complete native gate):
+
+```sh
+cd android
+./gradlew testDebugUnitTest --tests es.codeoverdose.gym.CronoHomePresentationTest \
+  --tests es.codeoverdose.gym.CronoHomeTest --console=plain
+```
+
+Local implementation checks are not installed or physical evidence. Compilation,
+Robolectric/rendered geometry, actual screenshots, integrated installed flow and
+two exact-head reviews are still required before accepting this visual cut.
+It must be rebased/revalidated after the accepted functional APK and first
+workout visual cut, not merged into their stale source or reported as delivered.
+
+### Early isolated visual preview follow-up (not acceptance)
+
+Diagnostic-only source `6036677f3132b437576437c35dadc7a7e6f5c5bc`, tree
+`80dca173f5f8c0e1425532b0329690f8ba63d278`, run `52510941995`, artifact
+`18140786345`, compiled production/debug unit Kotlin. Its 89 tests had six
+failures: Cut1 maximum-time measured caption overflowed in the first
+411dp/100% ES light case; two Cut1 cases timed out in fixture readiness, and
+three Home cases timed out in fixture preparation before geometry. Original
+77 tests, the first Cut1 disclosure case and Home presentation 5/5 passed.
+No lint or APK was reached; no undiscovered geometry failure is inferred.
+
+Cut1 gives the measured caption full native panel width with unchanged text,
+typography, honest wrapping and timer. The no-overflow assertion includes
+actual matrix/line metrics. Each cut owns its physically unique synthetic
+DB and verifies exact application, owner/generation, routine, raw/VM draft,
+queue, confirmed history and completeness on main. Home separately asserts
+the exact original conflict and draft after the fixture writes. The already-due
+Main drain from the passing training journey is reused in the original
+five-second Compose wait; no future Android Looper time, longer timeout or
+fallback success. Each case has one concrete class under existing
+one-JVM-per-class policy. Only the fixture's own helper closes at Application
+termination; the CloseGuard warning alone did not prove a production issue.
+
+All twelve new and original native/installed/live/physical gates remain.
+Focused filters: `--tests 'es.codeoverdose.gym.CronoCut1*Test'` and
+`--tests 'es.codeoverdose.gym.CronoHome*Test'`; neither substitutes the full
+ordinary native gate. The correction is unexecuted, local-only, no publication.
