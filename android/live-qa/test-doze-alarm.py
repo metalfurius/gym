@@ -203,6 +203,21 @@ class Tests(unittest.TestCase):
         self.assertLess(before,actual.index('enableInteractiveWindows()',before))
         self.assertLess(actual.index('enableInteractiveWindows()',before),actual.index('waitReal(5000)',before))
         self.assertLess(actual.index('check(flagEnabled)'),actual.index('automation.windows.map'))
+        # The single real Home input and original absolute 5s outer poll
+        # are unchanged. Read the actual launcher active root only once per
+        # poll; no UiAutomator currentPackageName nested idle/root backoff.
+        home=actual[actual.index('private fun launcherBackground('):actual.index('@Test fun startLocalDozeAlarm()')]
+        self.assertEqual(home.count('automation.rootInActiveWindow'),1)
+        self.assertIn('root.packageName?.toString()!=launcher',home)
+        self.assertIn('!root.isVisibleToUser',home)
+        self.assertIn('finally{root?.recycle()}',home)
+        self.assertIn('assertExpectedPid()',home)
+        self.assertIn('Triple(a.window.decorView===binding.decor,!a.hasWindowFocus(),a.lifecycle.currentState!=Lifecycle.State.RESUMED)',home)
+        self.assertIn('return appState?.let{it.first && it.second && it.third}==true',home)
+        for token in ('device.currentPackageName','automation.windows','SystemClock.sleep(','waitReal(','device.pressHome()'):
+            self.assertNotIn(token,home)
+        self.assertNotIn('device.currentPackageName',actual)
+        self.assertIn('check(device.pressHome())\n            waitReal(5000){launcherBackground(launcher)}\n            dozeStartStage(DozeStartStage.HOME_PRESSED)',actual)
         self.assertIn('swipes<3',actual)
         # Re-prove exact full target and live owner/VM before each real tap;
         # the source gate forbids reverting to center-only overlap or a

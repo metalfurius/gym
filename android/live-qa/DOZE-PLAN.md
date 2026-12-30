@@ -208,7 +208,16 @@ generic root or swipe. Actual scroll requires a scrollable list and measured
 safe lane, bounded at 3 gestures in 5s. Read actual unique visible pinned
 counter/measurement/status above that list. Preserve all original persisted
 timer, owner/draft, permissions, PNI/AlarmClock, offline/original/private dump
-checks and real Home. The historical Compose start is not a dispatch route.
+checks and real Home. The actual single Home input is followed by the same
+absolute 5s predicate: exact resolved launcher package via one actual active
+accessibility-root read (visible, recycled), then original same-PID/decor,
+no-focus and non-RESUMED Activity checks. Pinned UiAutomator2.3.0
+currentPackageName invokes a nested default 10s idle wait and exponential
+root retry sleeps up to 7.75s; use the underlying direct root read without
+claiming it cannot block. Do not change global Configurator timeouts, add
+inputs, extend the outer deadline or weaken the background proof. Fixed
+redacted Home observations and latency buckets remain diagnostic only.
+The historical Compose start is not a dispatch route.
 `run-doze-alarm.py` observes cold real time outside instrumentation; the final
 headless inspection and separate owned cleanup attach only to the already
 receiver-created process. Android 16 AOSP standard am instrument force-stops

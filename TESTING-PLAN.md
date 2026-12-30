@@ -2053,3 +2053,26 @@ subsequent add tap; missing/false/partial candidates or incomplete proof never
 certify the reverse. All nonterminal, alternate, normal and live paths retain
 their original source contracts. No product changes or APK acceptance from
 source tests alone.
+
+### Local Doze direct single launcher-root Home readiness read
+
+Exact long #254 (headfea176, artifact18210372654) proved the interactive-window
+flag was initially off, its exact opt-in/readback/restore, unique actual app
+window and real start, persisted timer, visible pin, exact PNI/AlarmClock,
+offline owner/fixture and private registration dump. The one actual Home
+injection returned true but the original 5s combined launcher/background
+predicate timed out; the exact failed clause is unknown. Cleanup ran; no
+accepted host kill, actual IDLE, prewake or delivery proof.
+Official pinned UiAutomator2.3.0 QueryController.getCurrentPackageName
+(510–515) waits for idle (Configurator default 10000ms) and calls getRootNode
+(177–193) with exponential retries/sleeps totaling up to 7750ms. Both nested
+waits are incompatible with the original absolute 5s predicate. Replace only
+that package read with one actual visible rootInActiveWindow read and exact
+resolved launcher package comparison, recycling the node. It may still block;
+the original 5s gate remains strict. The same one Home input, original same
+PID/decor/no-focus/non-RESUMED Activity conjunction, exact registered timer,
+cleanup and subsequent host proof remain. No global setting, new input,
+longer deadline, new Activity, product code or host change. Fixed closed
+same-sample Home booleans and elapsed category buckets are diagnostic only;
+no raw packages, nodes, IDs or exact window state is exported. No source-only
+runtime or delivery claim.

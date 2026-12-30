@@ -462,6 +462,38 @@ class LongLocalDozeJourneyTest {
         dozeStartStage(DozeStartStage.BEFORE_LANGUAGE_DONE)
     }
 
+    private fun launcherBackground(launcher:String):Boolean {
+        // UiAutomator 2.3.0's currentPackageName delegates to QueryController
+        // waitForIdle(default 10s) and retry/backoff getRootNode (up to 7.75s).
+        // One direct actual active-root read preserves the same package proof
+        // without those nested waits inside our original absolute 5s poll.
+        val before=SystemClock.elapsedRealtime()
+        val root=automation.rootInActiveWindow
+        val rootState=try{
+            when{
+                root==null->"ABSENT"
+                root.packageName?.toString()!=launcher->"OTHER_PACKAGE"
+                !root.isVisibleToUser->"LAUNCHER_INVISIBLE"
+                else->"LAUNCHER_VISIBLE"
+            }
+        }finally{root?.recycle()}
+        val rootMs=SystemClock.elapsedRealtime()-before
+        val appState=if(rootState=="LAUNCHER_VISIBLE")runMain{
+            assertExpectedPid()
+            val a=binding.activity
+            Triple(a.window.decorView===binding.decor,!a.hasWindowFocus(),a.lifecycle.currentState!=Lifecycle.State.RESUMED)
+        }else null
+        fun bit(value:Boolean?)=when(value){true->"YES";false->"NO";null->"NA"}
+        fun duration(ms:Long)=when{
+            ms<=100L->"LE100";ms<=500L->"LE500";ms<=1000L->"LE1000"
+            ms<=2500L->"LE2500";ms<=5000L->"LE5000";else->"GT5000"
+        }
+        // Fixed categories only; no launcher package, raw window or app state.
+        reportWindowFact(listOf("HOME",rootState,bit(appState?.first),bit(appState?.second),bit(appState?.third),
+            duration(rootMs),duration(SystemClock.elapsedRealtime()-before)).joinToString("|"))
+        return appState?.let{it.first && it.second && it.third}==true
+    }
+
     @Test fun startLocalDozeAlarm() {
         dozeStartStage(DozeStartStage.BODY_ENTER)
         check(checkNativeTimerQaVenue(app) && BuildConfig.LOCAL_TIMER_QA &&
@@ -576,11 +608,7 @@ class LongLocalDozeJourneyTest {
             val launcher=checkNotNull(device.launcherPackageName)
             check(launcher.isNotBlank() && launcher!=app.packageName)
             check(device.pressHome())
-            waitReal(5000){device.currentPackageName==launcher && runMain{
-                assertExpectedPid()
-                val a=binding.activity
-                a.window.decorView===binding.decor && !a.hasWindowFocus() && a.lifecycle.currentState!=Lifecycle.State.RESUMED
-            }}
+            waitReal(5000){launcherBackground(launcher)}
             dozeStartStage(DozeStartStage.HOME_PRESSED)
             succeeded=true
             dozeStartStage(DozeStartStage.BODY_COMPLETE)

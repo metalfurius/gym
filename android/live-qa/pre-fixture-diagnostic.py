@@ -101,7 +101,7 @@ DOZE_FRAME_METHODS = frozenset({
     "startLocalDozeAlarm", "consentAndLanguage", "ownedBinding", "boundActivity",
     "runMain", "onMain", "tree", "sample", "ownedContext", "longTap", "safeLane",
     "chooseLane", "resolve", "ready", "listNode", "pinnedVisible", "waitReal",
-    "ownWindow", "enableInteractiveWindows", "restoreInteractiveWindows", "reportWindowFact",
+    "ownWindow", "enableInteractiveWindows", "restoreInteractiveWindows", "reportWindowFact", "launcherBackground",
 })
 
 # Source-fixed direct long-start service flag and same-snapshot window facts.
@@ -113,14 +113,19 @@ WINDOW_FLAGS = frozenset({
     "FLAG_AT_WINDOW_ON","FLAG_AT_WINDOW_OFF","FLAG_RESTORED_EXACT","FLAG_RESTORED_MISMATCH",
 })
 WINDOW_ROW = re.compile(r"^WINDOW\|(ZERO|ONE|MULTIPLE)\|(APPLICATION|OTHER|NA)\|(YES|NO|NA)\|(YES|NO|NA)\|(ZERO|ONE|MULTIPLE)\|(YES|NO|NA)$")
+HOME_DURATIONS=("LE100","LE500","LE1000","LE2500","LE5000","GT5000")
+HOME_ROW = re.compile(r"^HOME\|(ABSENT|OTHER_PACKAGE|LAUNCHER_INVISIBLE|LAUNCHER_VISIBLE)\|(YES|NO|NA)\|(YES|NO|NA)\|(YES|NO|NA)\|(LE100|LE500|LE1000|LE2500|LE5000|GT5000)\|(LE100|LE500|LE1000|LE2500|LE5000|GT5000)$")
 
 
 def direct_window_diagnostic(raw: str, truncated: bool, available: bool) -> dict:
-    def result(state,flags=(),windows=()):
-        return {"state":state,"flags":list(flags),"windows":list(windows)}
+    def result(state,flags=(),windows=(),home=()):
+        row={"state":state,"flags":list(flags),"windows":list(windows)}
+        if home:
+            row["home"]=list(home)
+        return row
     if not available or truncated:
         return result("unavailable")
-    facts,flags,windows=[],[],[]
+    facts,flags,windows,home=[],[],[],[]
     overflow=False
     for line in raw.splitlines():
         if WINDOW_PREFIX not in line:
@@ -143,6 +148,17 @@ def direct_window_diagnostic(raw: str, truncated: bool, available: bool) -> dict
                 if fact in pair and any(v in pair for v in flags):
                     return result("invalid")
             flags.append(fact)
+        elif fact.startswith("HOME|"):
+            row=HOME_ROW.fullmatch(fact)
+            if row is None:
+                return result("invalid")
+            root,decor,no_focus,background,root_ms,total_ms=row.groups()
+            if ((root=="LAUNCHER_VISIBLE" and "NA" in (decor,no_focus,background)) or
+                (root!="LAUNCHER_VISIBLE" and (decor,no_focus,background)!=("NA","NA","NA")) or
+                HOME_DURATIONS.index(root_ms)>HOME_DURATIONS.index(total_ms)):
+                return result("invalid")
+            home.append({"root":root,"sameDecor":decor,"noFocus":no_focus,"nonResumed":background,
+                         "rootRead":root_ms,"totalRead":total_ms})
         else:
             row=WINDOW_ROW.fullmatch(fact)
             if row is None:
@@ -160,7 +176,7 @@ def direct_window_diagnostic(raw: str, truncated: bool, available: bool) -> dict
         facts.append(fact)
     if overflow:
         return result("overflow")
-    return result("observed",flags,windows) if facts else result("absent")
+    return result("observed",flags,windows,home) if facts else result("absent")
 
 
 def doze_start_diagnostic(raw: str, truncated: bool, available: bool) -> dict:
@@ -352,6 +368,24 @@ java.lang.IllegalStateException: {secret} user@example.invalid
         {"matches":"ZERO","type":"NA","active":"NA","focused":"NA","qualifiedApplicationWindows":"ZERO","rootContained":"NA"},
         {"matches":"ONE","type":"APPLICATION","active":"YES","focused":"YES","qualifiedApplicationWindows":"ONE","rootContained":"YES"}]}
     assert direct_result["directWindowDiagnostic"]=={"state":"absent","flags":[],"windows":[]}
+    home_facts=("HOME|ABSENT|NA|NA|NA|LE100|LE100","HOME|OTHER_PACKAGE|NA|NA|NA|LE500|LE500",
+                "HOME|LAUNCHER_INVISIBLE|NA|NA|NA|LE100|LE500",
+                "HOME|LAUNCHER_VISIBLE|YES|NO|YES|LE100|LE500",
+                "HOME|LAUNCHER_VISIBLE|YES|YES|YES|LE5000|GT5000")
+    home=direct_window_diagnostic(win(*facts,*home_facts),False,True)
+    assert home["state"]=="observed" and home["flags"]==observed["flags"] and home["windows"]==observed["windows"]
+    assert home["home"]==[
+        {"root":"ABSENT","sameDecor":"NA","noFocus":"NA","nonResumed":"NA","rootRead":"LE100","totalRead":"LE100"},
+        {"root":"OTHER_PACKAGE","sameDecor":"NA","noFocus":"NA","nonResumed":"NA","rootRead":"LE500","totalRead":"LE500"},
+        {"root":"LAUNCHER_INVISIBLE","sameDecor":"NA","noFocus":"NA","nonResumed":"NA","rootRead":"LE100","totalRead":"LE500"},
+        {"root":"LAUNCHER_VISIBLE","sameDecor":"YES","noFocus":"NO","nonResumed":"YES","rootRead":"LE100","totalRead":"LE500"},
+        {"root":"LAUNCHER_VISIBLE","sameDecor":"YES","noFocus":"YES","nonResumed":"YES","rootRead":"LE5000","totalRead":"GT5000"}]
+    for malformed in ("HOME|LAUNCHER_VISIBLE|NA|YES|YES|LE100|LE500",
+                      "HOME|OTHER_PACKAGE|YES|NO|YES|LE100|LE100",
+                      "HOME|ABSENT|NA|NA|NA|LE5000|LE100",
+                      "HOME|ABSENT|NA|NA|NA|"+secret+"|LE100"):
+        assert direct_window_diagnostic(win(malformed),False,True)=={"state":"invalid","flags":[],"windows":[]}
+    assert "directWindowDiagnostic" not in doze_start_diagnostic(early+"\n"+win(*home_facts),False,True)
     assert "directWindowDiagnostic" not in doze_start_diagnostic(early+"\n"+win(*facts),False,True)
     assert direct_window_diagnostic(win(*facts),True,True)["state"]=="unavailable"
     for invalid in (win(secret),win("WINDOW|ONE|APPLICATION|YES|NO|ZERO|YES"),
