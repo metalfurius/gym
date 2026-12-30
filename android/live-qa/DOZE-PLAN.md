@@ -209,14 +209,32 @@ safe lane, bounded at 3 gestures in 5s. Read actual unique visible pinned
 counter/measurement/status above that list. Preserve all original persisted
 timer, owner/draft, permissions, PNI/AlarmClock, offline/original/private dump
 checks and real Home. The actual single Home input is followed by the same
-absolute 5s predicate: exact resolved launcher package via one actual active
-accessibility-root read (visible, recycled), then original same-PID/decor,
-no-focus and non-RESUMED Activity checks. Pinned UiAutomator2.3.0
-currentPackageName invokes a nested default 10s idle wait and exponential
-root retry sleeps up to 7.75s; use the underlying direct root read without
-claiming it cannot block. Do not change global Configurator timeouts, add
-inputs, extend the outer deadline or weaken the background proof. Fixed
-redacted Home observations and latency buckets remain diagnostic only.
+absolute 5s predicate. The pinned UiAutomator2.3.0 currentPackageName nested
+idle/root backoff was removed, but exact #256 actual direct active-root
+observations still differed from its instrumentation-context launcher
+resolution; an accessibility active root alone is not the top-resumed and
+focused HOME. Resolve current user0's actual HOME with fixed shell
+resolve-activity --components/MATCH_DEFAULT_ONLY and require membership in
+query-activities's actual HOME handlers, never a resolver/chooser/fallback or
+the app. Within the original 5s, require actual native same PID/decor/no-focus
+and non-RESUMED checks before and after the OS proof: exact API36 ATM global
+ResumedActivity plus WMS visible-apps default-display focused ActivityRecord,
+same resolved HOME component and record identity/task, exact current-focus
+WindowState identity linked to its unique visible actual WindowState block
+with matching display/task/owner UID and package/ActivityRecord. Its title
+alone never establishes ownership. All shell reads are fixed read-only,
+bounded in-memory and exit-checked. Android16 UiAutomationConnection
+Runtime.exec(String) does not interpret shell operators; public
+executeShellCommandRw("sh") supplies stdout/stdin, so only a constant read
+script plus explicit exit/RC sentinel is fed to stdin. Both descriptors
+close on every result. Public Os.poll bounds pipe readiness by the same
+absolute deadline and byte cap; no assertion that a binder call cannot block.
+The pre-Home resolution reads have their own bounded 5s read-only allowance;
+post-Home all reads/native checks share the original one 5s gate, and late
+results fail. Unknown/duplicate/foreign formats fail
+closed; no raw dumps, packages or IDs are published. Fixed OS/native
+categories and latency buckets remain diagnostic only. No global setting,
+extra Home/input, timeout extension, new Activity or host proof change.
 The historical Compose start is not a dispatch route.
 `run-doze-alarm.py` observes cold real time outside instrumentation; the final
 headless inspection and separate owned cleanup attach only to the already

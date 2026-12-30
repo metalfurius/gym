@@ -449,6 +449,7 @@ class LongLocalDozeJourneyTest {
             InstrumentationRegistry.getArguments().getString("gymLocalDozeScenario")=="long-alarm")
         assertExpectedPid()
         dozeStartStage(DozeStartStage.BEFORE_VENUE_CHECKED)
+        LocalDozeHomeProof.selfTest() // pure source-shaped controls, not device evidence
         enableInteractiveWindows()
         waitReal(5000){
             val a=runMain{ownedBinding()}?:return@waitReal false
@@ -462,36 +463,97 @@ class LongLocalDozeJourneyTest {
         dozeStartStage(DozeStartStage.BEFORE_LANGUAGE_DONE)
     }
 
-    private fun launcherBackground(launcher:String):Boolean {
-        // UiAutomator 2.3.0's currentPackageName delegates to QueryController
-        // waitForIdle(default 10s) and retry/backoff getRootNode (up to 7.75s).
-        // One direct actual active-root read preserves the same package proof
-        // without those nested waits inside our original absolute 5s poll.
-        val before=SystemClock.elapsedRealtime()
-        val root=automation.rootInActiveWindow
-        val rootState=try{
-            when{
-                root==null->"ABSENT"
-                root.packageName?.toString()!=launcher->"OTHER_PACKAGE"
-                !root.isVisibleToUser->"LAUNCHER_INVISIBLE"
-                else->"LAUNCHER_VISIBLE"
+    private enum class HomeRead(val command:String,val cap:Int) {
+        USER("am get-current-user",1024),
+        RESOLVE("cmd package resolve-activity --components --user 0 --query-flags 65536 -a android.intent.action.MAIN -c android.intent.category.HOME",8192),
+        ELIGIBLE("cmd package query-activities --components --user 0 --query-flags 65536 -a android.intent.action.MAIN -c android.intent.category.HOME",32768),
+        ATM("dumpsys activity activities",4*1024*1024),
+        WMS("dumpsys window visible-apps",4*1024*1024)
+    }
+    private fun homeRead(read:HomeRead,deadline:Long):String? {
+        // UiAutomationConnection API36 Runtime.exec(String) does not parse a
+        // shell script. Public executeShellCommandRw("sh") provides stdout
+        // and stdin; send ONLY the fixed read command and exit sentinel.
+        // Bound pipe readiness and bytes; never save/report raw shell text.
+        if(SystemClock.elapsedRealtime()>=deadline)return null
+        val script=read.command+" 2>/dev/null; rc=\$?; printf '\\nGYM_HOME_READ_RC=%s\\n' \"\$rc\"; exit\n"
+        val descriptors=automation.executeShellCommandRw("sh")
+        if(descriptors.size!=2){descriptors.forEach{runCatching{it.close()}};return null}
+        val output=java.io.ByteArrayOutputStream()
+        try {
+            if(SystemClock.elapsedRealtime()>=deadline)return null
+            android.os.ParcelFileDescriptor.AutoCloseInputStream(descriptors[0]).use{input->
+                android.os.ParcelFileDescriptor.AutoCloseOutputStream(descriptors[1]).use{stdin->
+                    stdin.write(script.toByteArray(Charsets.UTF_8));stdin.flush()
+                }
+                val poll=android.system.StructPollfd()
+                poll.fd=descriptors[0].fileDescriptor
+                val readable=android.system.OsConstants.POLLIN or android.system.OsConstants.POLLHUP
+                val errors=android.system.OsConstants.POLLERR or android.system.OsConstants.POLLNVAL
+                poll.events=readable.toShort()
+                val buffer=ByteArray(8192)
+                while(true){
+                    val remaining=deadline-SystemClock.elapsedRealtime()
+                    if(remaining<=0L)return null
+                    poll.revents=0
+                    if(android.system.Os.poll(arrayOf(poll),minOf(remaining,Int.MAX_VALUE.toLong()).toInt())!=1)return null
+                    val events=poll.revents.toInt()
+                    if((events and errors)!=0 || (events and readable)==0)return null
+                    val n=input.read(buffer)
+                    if(n<0)break
+                    if(n==0 || output.size()+n>read.cap)return null
+                    output.write(buffer,0,n)
+                }
             }
-        }finally{root?.recycle()}
-        val rootMs=SystemClock.elapsedRealtime()-before
-        val appState=if(rootState=="LAUNCHER_VISIBLE")runMain{
-            assertExpectedPid()
-            val a=binding.activity
-            Triple(a.window.decorView===binding.decor,!a.hasWindowFocus(),a.lifecycle.currentState!=Lifecycle.State.RESUMED)
-        }else null
+        }finally{descriptors.forEach{runCatching{it.close()}}}
+        val text=output.toString(Charsets.UTF_8.name())
+        val sentinel="\nGYM_HOME_READ_RC=0\n"
+        if(SystemClock.elapsedRealtime()>deadline || !text.endsWith(sentinel) ||
+            text.indexOf("GYM_HOME_READ_RC=")!=text.lastIndexOf("GYM_HOME_READ_RC="))return null
+        return text.removeSuffix(sentinel)
+    }
+    private fun resolveHome():LocalDozeHomeProof.Home {
+        // Instrumentation PackageManager can see different HOME handlers.
+        // Resolve current user0's real default from the shell and require
+        // membership in the actual HOME-intent handler list, not a resolver.
+        val deadline=SystemClock.elapsedRealtime()+5000L
+        val home=LocalDozeHomeProof.resolve(homeRead(HomeRead.USER,deadline),homeRead(HomeRead.RESOLVE,deadline),
+            homeRead(HomeRead.ELIGIBLE,deadline),app.packageName)
+        reportWindowFact(if(home==null)"HOME_OS_RESOLVE_INVALID" else "HOME_OS_RESOLVE_OK")
+        return checkNotNull(home)
+    }
+    private fun appBackgroundState():Triple<Boolean,Boolean,Boolean> = runMain{
+        assertExpectedPid()
+        val a=binding.activity
+        Triple(a.window.decorView===binding.decor,!a.hasWindowFocus(),a.lifecycle.currentState!=Lifecycle.State.RESUMED)
+    }
+    private fun launcherBackground(launcher:LocalDozeHomeProof.Home,deadline:Long):Boolean {
+        // Accessibility active window is not necessarily the actual focused
+        // top-resumed Home Activity. Use only source-pinned OS foreground
+        // facts inside the SAME absolute5s after the single real Home input.
+        val before=SystemClock.elapsedRealtime()
+        if(before>=deadline)return false
+        val native=appBackgroundState()
+        fun background(s:Triple<Boolean,Boolean,Boolean>?)=s?.let{it.first && it.second && it.third}==true
+        val observed=if(!background(native))LocalDozeHomeProof.Result.NATIVE_NOT_READY else {
+            val atm=homeRead(HomeRead.ATM,deadline)
+            val wms=if(atm!=null)homeRead(HomeRead.WMS,deadline) else null
+            if(atm==null || wms==null)LocalDozeHomeProof.Result.READ_FAILED
+            else LocalDozeHomeProof.foreground(atm,wms,launcher,app.applicationInfo.uid)
+        }
+        val observation=if(observed==LocalDozeHomeProof.Result.PROVED && SystemClock.elapsedRealtime()>=deadline)
+            LocalDozeHomeProof.Result.READ_FAILED else observed
+        val finalNative=if(observation==LocalDozeHomeProof.Result.PROVED)appBackgroundState() else null
         fun bit(value:Boolean?)=when(value){true->"YES";false->"NO";null->"NA"}
         fun duration(ms:Long)=when{
             ms<=100L->"LE100";ms<=500L->"LE500";ms<=1000L->"LE1000"
             ms<=2500L->"LE2500";ms<=5000L->"LE5000";else->"GT5000"
         }
-        // Fixed categories only; no launcher package, raw window or app state.
-        reportWindowFact(listOf("HOME",rootState,bit(appState?.first),bit(appState?.second),bit(appState?.third),
-            duration(rootMs),duration(SystemClock.elapsedRealtime()-before)).joinToString("|"))
-        return appState?.let{it.first && it.second && it.third}==true
+        reportWindowFact(listOf("HOME_OS",observation.name,bit(native.first),bit(native.second),bit(native.third),
+            bit(finalNative?.first),bit(finalNative?.second),bit(finalNative?.third),
+            duration(SystemClock.elapsedRealtime()-before)).joinToString("|"))
+        return observation==LocalDozeHomeProof.Result.PROVED && background(native) && background(finalNative) &&
+            SystemClock.elapsedRealtime()<=deadline
     }
 
     @Test fun startLocalDozeAlarm() {
@@ -605,10 +667,10 @@ class LongLocalDozeJourneyTest {
             dozeStartStage(DozeStartStage.REGISTRATION_DUMP_WRITTEN)
             // Stay offline. Host independently proves normal background kill,
             // actual deep idle and natural prewake on the same pending alarm.
-            val launcher=checkNotNull(device.launcherPackageName)
-            check(launcher.isNotBlank() && launcher!=app.packageName)
+            val launcher=resolveHome()
             check(device.pressHome())
-            waitReal(5000){launcherBackground(launcher)}
+            val homeDeadline=SystemClock.elapsedRealtime()+5000L
+            waitReal(5000){launcherBackground(launcher,homeDeadline)}
             dozeStartStage(DozeStartStage.HOME_PRESSED)
             succeeded=true
             dozeStartStage(DozeStartStage.BODY_COMPLETE)

@@ -84,6 +84,7 @@ DOZE_MARKER = re.compile(r"^GYM_LONG_DOZE_STAGE=([A-Z_]{1,48})$")
 DOZE_FRAME = re.compile(r"^at ([A-Za-z_$][A-Za-z0-9_.$]*)\.([A-Za-z0-9_$<>-]+)\(([A-Za-z0-9_]+(?:\.android)?\.(?:kt|java)):(\d{1,6})\)$")
 DOZE_FRAME_SOURCES = {
     "es.codeoverdose.gym.LongLocalDozeJourneyTest": "LongLocalDozeJourneyTest.kt",
+    "es.codeoverdose.gym.LocalDozeHomeProof": "LocalDozeHomeProof.java",
     "androidx.compose.ui.test.junit4.AndroidComposeTestRule": "AndroidComposeTestRule.android.kt",
     "androidx.compose.ui.test.AndroidComposeUiTestEnvironment": "ComposeUiTest.android.kt",
     "androidx.compose.ui.test.ComposeRootRegistry": "ComposeRootRegistry.android.kt",
@@ -102,6 +103,7 @@ DOZE_FRAME_METHODS = frozenset({
     "runMain", "onMain", "tree", "sample", "ownedContext", "longTap", "safeLane",
     "chooseLane", "resolve", "ready", "listNode", "pinnedVisible", "waitReal",
     "ownWindow", "enableInteractiveWindows", "restoreInteractiveWindows", "reportWindowFact", "launcherBackground",
+    "homeRead", "resolveHome", "appBackgroundState", "resolve", "foreground", "selfTest", "must", "record", "component",
 })
 
 # Source-fixed direct long-start service flag and same-snapshot window facts.
@@ -114,18 +116,25 @@ WINDOW_FLAGS = frozenset({
 })
 WINDOW_ROW = re.compile(r"^WINDOW\|(ZERO|ONE|MULTIPLE)\|(APPLICATION|OTHER|NA)\|(YES|NO|NA)\|(YES|NO|NA)\|(ZERO|ONE|MULTIPLE)\|(YES|NO|NA)$")
 HOME_DURATIONS=("LE100","LE500","LE1000","LE2500","LE5000","GT5000")
+HOME_OS_RESOLUTION=frozenset({"HOME_OS_RESOLVE_OK","HOME_OS_RESOLVE_INVALID"})
+HOME_OS_ROW=re.compile(r"^HOME_OS\|(NATIVE_NOT_READY|READ_FAILED|ATM_UNSUPPORTED|ATM_NOT_HOME|WMS_UNSUPPORTED|WMS_NOT_HOME|FOCUS_BLOCK_UNSUPPORTED|OWNER_MISMATCH|ACTIVITY_MISMATCH|PROVED)\|(YES|NO)\|(YES|NO)\|(YES|NO)\|(YES|NO|NA)\|(YES|NO|NA)\|(YES|NO|NA)\|(LE100|LE500|LE1000|LE2500|LE5000|GT5000)$")
 HOME_ROW = re.compile(r"^HOME\|(ABSENT|OTHER_PACKAGE|LAUNCHER_INVISIBLE|LAUNCHER_VISIBLE)\|(YES|NO|NA)\|(YES|NO|NA)\|(YES|NO|NA)\|(LE100|LE500|LE1000|LE2500|LE5000|GT5000)\|(LE100|LE500|LE1000|LE2500|LE5000|GT5000)$")
 
 
 def direct_window_diagnostic(raw: str, truncated: bool, available: bool) -> dict:
-    def result(state,flags=(),windows=(),home=()):
+    def result(state,flags=(),windows=(),home=(),resolution=None,os_home=()):
         row={"state":state,"flags":list(flags),"windows":list(windows)}
         if home:
             row["home"]=list(home)
+        if resolution is not None:
+            row["osHomeResolution"]=resolution
+        if os_home:
+            row["osHome"]=list(os_home)
         return row
     if not available or truncated:
         return result("unavailable")
-    facts,flags,windows,home=[],[],[],[]
+    facts,flags,windows,home,os_home=[],[],[],[],[]
+    resolution=None
     overflow=False
     for line in raw.splitlines():
         if WINDOW_PREFIX not in line:
@@ -148,6 +157,24 @@ def direct_window_diagnostic(raw: str, truncated: bool, available: bool) -> dict
                 if fact in pair and any(v in pair for v in flags):
                     return result("invalid")
             flags.append(fact)
+        elif fact in HOME_OS_RESOLUTION:
+            if resolution is not None:
+                return result("invalid")
+            resolution=fact
+        elif fact.startswith("HOME_OS|"):
+            row=HOME_OS_ROW.fullmatch(fact)
+            if row is None or resolution!="HOME_OS_RESOLVE_OK":
+                return result("invalid")
+            os_result,decor,no_focus,background,end_decor,end_focus,end_background,total=row.groups()
+            initial=(decor,no_focus,background)
+            final=(end_decor,end_focus,end_background)
+            if ((os_result=="NATIVE_NOT_READY")!=(initial!=("YES","YES","YES")) or
+                (os_result=="PROVED" and "NA" in final) or
+                (os_result!="PROVED" and final!=("NA","NA","NA"))):
+                return result("invalid")
+            os_home.append({"osResult":os_result,"sameDecor":decor,"noFocus":no_focus,"nonResumed":background,
+                            "finalSameDecor":end_decor,"finalNoFocus":end_focus,"finalNonResumed":end_background,
+                            "totalRead":total})
         elif fact.startswith("HOME|"):
             row=HOME_ROW.fullmatch(fact)
             if row is None:
@@ -176,7 +203,7 @@ def direct_window_diagnostic(raw: str, truncated: bool, available: bool) -> dict
         facts.append(fact)
     if overflow:
         return result("overflow")
-    return result("observed",flags,windows,home) if facts else result("absent")
+    return result("observed",flags,windows,home,resolution,os_home) if facts else result("absent")
 
 
 def doze_start_diagnostic(raw: str, truncated: bool, available: bool) -> dict:
@@ -386,6 +413,24 @@ java.lang.IllegalStateException: {secret} user@example.invalid
                       "HOME|ABSENT|NA|NA|NA|"+secret+"|LE100"):
         assert direct_window_diagnostic(win(malformed),False,True)=={"state":"invalid","flags":[],"windows":[]}
     assert "directWindowDiagnostic" not in doze_start_diagnostic(early+"\n"+win(*home_facts),False,True)
+    os_facts=("HOME_OS_RESOLVE_OK","HOME_OS|NATIVE_NOT_READY|YES|NO|YES|NA|NA|NA|LE100",
+              "HOME_OS|ATM_NOT_HOME|YES|YES|YES|NA|NA|NA|LE500",
+              "HOME_OS|PROVED|YES|YES|YES|YES|YES|YES|GT5000")
+    os_home=direct_window_diagnostic(win(*facts,*os_facts),False,True)
+    assert os_home["state"]=="observed" and os_home["osHomeResolution"]=="HOME_OS_RESOLVE_OK"
+    assert os_home["osHome"]==[
+        {"osResult":"NATIVE_NOT_READY","sameDecor":"YES","noFocus":"NO","nonResumed":"YES","finalSameDecor":"NA","finalNoFocus":"NA","finalNonResumed":"NA","totalRead":"LE100"},
+        {"osResult":"ATM_NOT_HOME","sameDecor":"YES","noFocus":"YES","nonResumed":"YES","finalSameDecor":"NA","finalNoFocus":"NA","finalNonResumed":"NA","totalRead":"LE500"},
+        {"osResult":"PROVED","sameDecor":"YES","noFocus":"YES","nonResumed":"YES","finalSameDecor":"YES","finalNoFocus":"YES","finalNonResumed":"YES","totalRead":"GT5000"}]
+    for malformed in (win(os_facts[1]),win("HOME_OS_RESOLVE_INVALID",os_facts[2]),
+                      win("HOME_OS_RESOLVE_OK","HOME_OS_RESOLVE_INVALID"),
+                      win("HOME_OS_RESOLVE_OK","HOME_OS|NATIVE_NOT_READY|YES|YES|YES|NA|NA|NA|LE100"),
+                      win("HOME_OS_RESOLVE_OK","HOME_OS|PROVED|YES|YES|YES|YES|NA|YES|LE100"),
+                      win("HOME_OS_RESOLVE_OK","HOME_OS|PROVED|NO|YES|YES|YES|YES|YES|LE100"),
+                      win("HOME_OS_RESOLVE_OK","HOME_OS|"+secret+"|YES|YES|YES|NA|NA|NA|LE100")):
+        bad=direct_window_diagnostic(malformed,False,True)
+        assert bad=={"state":"invalid","flags":[],"windows":[]} and secret not in json.dumps(bad)
+    assert "directWindowDiagnostic" not in doze_start_diagnostic(early+"\n"+win(*os_facts),False,True)
     assert "directWindowDiagnostic" not in doze_start_diagnostic(early+"\n"+win(*facts),False,True)
     assert direct_window_diagnostic(win(*facts),True,True)["state"]=="unavailable"
     for invalid in (win(secret),win("WINDOW|ONE|APPLICATION|YES|NO|ZERO|YES"),

@@ -203,21 +203,38 @@ class Tests(unittest.TestCase):
         self.assertLess(before,actual.index('enableInteractiveWindows()',before))
         self.assertLess(actual.index('enableInteractiveWindows()',before),actual.index('waitReal(5000)',before))
         self.assertLess(actual.index('check(flagEnabled)'),actual.index('automation.windows.map'))
-        # The single real Home input and original absolute 5s outer poll
-        # are unchanged. Read the actual launcher active root only once per
-        # poll; no UiAutomator currentPackageName nested idle/root backoff.
-        home=actual[actual.index('private fun launcherBackground('):actual.index('@Test fun startLocalDozeAlarm()')]
-        self.assertEqual(home.count('automation.rootInActiveWindow'),1)
-        self.assertIn('root.packageName?.toString()!=launcher',home)
-        self.assertIn('!root.isVisibleToUser',home)
-        self.assertIn('finally{root?.recycle()}',home)
-        self.assertIn('assertExpectedPid()',home)
-        self.assertIn('Triple(a.window.decorView===binding.decor,!a.hasWindowFocus(),a.lifecycle.currentState!=Lifecycle.State.RESUMED)',home)
-        self.assertIn('return appState?.let{it.first && it.second && it.third}==true',home)
-        for token in ('device.currentPackageName','automation.windows','SystemClock.sleep(','waitReal(','device.pressHome()'):
+        # The single real Home input and original absolute 5s poll remain.
+        # The actual active accessibility root was OTHER_PACKAGE in #256;
+        # use current-user default HOME + same actual top-resumed/focused
+        # visible WindowState and native Activity background in this poll.
+        home=actual[actual.index('private enum class HomeRead'):actual.index('@Test fun startLocalDozeAlarm()')]
+        for token in ('am get-current-user','cmd package resolve-activity --components --user 0 --query-flags 65536',
+                      'cmd package query-activities --components --user 0 --query-flags 65536',
+                      'dumpsys activity activities','dumpsys window visible-apps',
+                      'output.size()+n>read.cap','GYM_HOME_READ_RC=0',
+                      'automation.executeShellCommandRw("sh")','AutoCloseOutputStream(descriptors[1])',
+                      'android.system.Os.poll(arrayOf(poll)','deadline-SystemClock.elapsedRealtime()',
+                      'finally{descriptors.forEach{runCatching{it.close()}}}',
+                      'SystemClock.elapsedRealtime()<=deadline',
+                      'LocalDozeHomeProof.resolve','LocalDozeHomeProof.foreground',
+                      'assertExpectedPid()','Triple(a.window.decorView===binding.decor,!a.hasWindowFocus(),a.lifecycle.currentState!=Lifecycle.State.RESUMED)',
+                      'background(native) && background(finalNative)'):
+            self.assertIn(token,home)
+        for token in ('device.currentPackageName','device.launcherPackageName','automation.rootInActiveWindow',
+                      'automation.windows','SystemClock.sleep(','waitReal(','device.pressHome()'):
             self.assertNotIn(token,home)
         self.assertNotIn('device.currentPackageName',actual)
-        self.assertIn('check(device.pressHome())\n            waitReal(5000){launcherBackground(launcher)}\n            dozeStartStage(DozeStartStage.HOME_PRESSED)',actual)
+        self.assertNotIn('device.launcherPackageName',actual)
+        self.assertIn('LocalDozeHomeProof.selfTest() // pure source-shaped controls',actual)
+        self.assertIn('check(device.pressHome())\n            val homeDeadline=SystemClock.elapsedRealtime()+5000L\n            waitReal(5000){launcherBackground(launcher,homeDeadline)}\n            dozeStartStage(DozeStartStage.HOME_PRESSED)',actual)
+        proof=(root/'android/app/src/androidTest/java/es/codeoverdose/gym/LocalDozeHomeProof.java').read_text()
+        for token in ('unique.contains(home.shortName())','record(single(activities,"  ResumedActivity: "))',
+                      'record(single(display,"  mFocusedApp="))','single(display,"  mCurrentFocus=")',
+                      'resumed.same(focused)','focusRaw.equals(bm.group(2))','single(block,"    mDisplayId=")',
+                      'single(block,"    mOwnerUid=")','owner==ownUid','home.pkg.equals(wo.group(3))',
+                      'resumed.same(record(single(block,"    mActivityRecord=")))',
+                      'WINDOW MANAGER WINDOWS (dumpsys window windows)','public static void selfTest()'):
+            self.assertIn(token,proof)
         self.assertIn('swipes<3',actual)
         # Re-prove exact full target and live owner/VM before each real tap;
         # the source gate forbids reverting to center-only overlap or a

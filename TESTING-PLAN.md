@@ -2076,3 +2076,35 @@ longer deadline, new Activity, product code or host change. Fixed closed
 same-sample Home booleans and elapsed category buckets are diagnostic only;
 no raw packages, nodes, IDs or exact window state is exported. No source-only
 runtime or delivery claim.
+
+### Local Doze direct genuine default HOME foreground proof
+
+Exact long #256 (head2f4a) again proved all actual START/persisted timer/pin,
+PNI/AlarmClock/offline fixture and private registration; the original single
+Home returned true. Direct root read was promptly OTHER_PACKAGE in every
+recorded category; no native clause was reached, no accepted Home, cold kill,
+IDLE/prewake/delivery; exact cleanup ran. The actual foreign/root package
+and reason for mismatch are unknown. Pinned UiAutomator2.3.0
+getLauncherPackageName uses instrumentation-context PM.resolveActivity with
+MATCH_DEFAULT_ONLY; pressHome success is a window-content event, not target
+proof. Do not equate any non-app or active accessibility root with HOME.
+Use shell current user0 exact default HOME resolution and actual HOME handler
+membership via source-pinned PackageManagerShellCommand --components, rejecting
+framework resolver/chooser/fallback/own app. Under the original absolute5s
+following the same single actual Home injection, bracket exact native same
+PID/decor/no-focus/non-RESUMED before/after source-pinned API36 ATM global
+ResumedActivity and WMS visible-apps default-display focused app/current window
+proof. Match exact HOME component, same ActivityRecord identity/task/user,
+and the actual unique visible WindowState block's display/task, owner package
+and user0 UID, ActivityRecord and window identity, not merely title. Fixed
+read-only exit-checked byte-bounded dumps stay in memory, no raw strings in
+receipts. API36 UiAutomationConnection uses Runtime.exec(String), not shell
+operator parsing: `executeShellCommandRw("sh")` feeds only a constant read
+script and explicit exit/RC sentinel via stdin, closes both descriptors,
+polls stdout within the one absolute deadline and caps bytes. Pre-Home
+resolution has a separate bounded 5s read-only allowance replacing unbounded
+PM resolution; post-Home all actual reads/native checks share the original
+5s deadline. Binder may still block; late result is rejected. Source-shaped positive/negative Java parser
+controls are not device proof; unsupported fields or deadline overrun fail closed. No extra input,
+longer deadline, new Activity, global setting, product or host proof change.
+No source-only runtime or delivery acceptance.
