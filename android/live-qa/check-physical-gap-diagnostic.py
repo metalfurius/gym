@@ -100,6 +100,11 @@ def verify_local_row_correction(attempt):
 
 def source_contract():
     actual=SOURCE.read_text();s=actual
+    terminal_projection=(ROOT/'android/live-qa/physical-terminal-reverse-source-projection.json').read_bytes()
+    assert sha256(terminal_projection).hexdigest()=='8d26d80e733463bc6408687be649fa7610b624646514cbe688e7662b8c4621f5'
+    for old,new,count in reversed(json.loads(terminal_projection)['kotlin']):
+        assert new and s.count(new)==count;s=s.replace(new,old)
+    assert sha256(s.encode()).hexdigest()=='0de3d21e7b2ce43af6840df501333f5f22f5ebd6ac5ce214a17e833a7253b5e6'
     row_navigation_projection=(ROOT/'android/live-qa/second-row-navigation-source-projection.json').read_bytes()
     assert sha256(row_navigation_projection).hexdigest()=='7d263a8e92835f88b55e946fff1c3668679666a2a0471f13c11770c173d453e6'
     for old,new,count in reversed(json.loads(row_navigation_projection)['kotlin']):

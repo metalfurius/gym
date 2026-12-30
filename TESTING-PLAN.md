@@ -2014,3 +2014,42 @@ No relaxed active/focused/type/uniqueness gate, new input, timeout, product
 code or OS policy change. Bounded deduped fixed categorical flag/window facts
 are redacted diagnostic only; unknown/invalid/overflow do not imply success.
 This source correction has no actual runtime or delivery acceptance.
+
+### Exact local physical +Serie after removal: one proved terminal reverse
+
+Installed manual physical 7ca826 passed independent second-row navigation
+(three actual swipes, 6275ms) and both actual twelve-second starts/pins.
+After the verified removal, four old same-lane 211px forward swipes retained
+actual owned focus, but the screenshot was the terminal footer: exercise and
+workout notes, Guardar and Descartar, with the same second timer pinned. The
+fifth gesture was never injected. The add target was absent in the recorded
+snapshots. This is a direction-selection problem; no new keyboard result or
+product timing defect is inferred.
+
+Only the exact local physical +Serie immediately following the original
+actual Quitar última tap and verified two-row owner/capture/timer scope can
+use a terminal reverse. Its two existing before/final snapshots use a
+complete bounded actual refreshed owned reciprocal tree (no null/duplicate/
+foreign node omitted), with retained actual root/list identities and same
+native window/owner generation, current raw and VM exact same two-row draft,
+unchanged default/empty queue/second twelve-second generation and actual IME
+clear. Both actual snapshots must positively show the same exact full terminal
+Guardar/Descartar markers, no +Serie literal and backward/up advertised with
+no forward/down on the same actual list. Unknown/ambiguous evidence cannot
+trigger a reverse. The original safe lane selection, 24 steps, reserve,
+300ms actual settle, five-second absolute clock and seven original slots
+remain. No accessibility action is dispatched in this physical path.
+
+Only one actual reverse gesture is allowed, and all remaining slots are
+read-only. Require the exact retained root/list/native scope, positive known
+terminal marker movement down or actual target appearance from proven absence,
+no opposite/passed target, two coherent full exact current target/label
+snapshots within the original clearance and at least200ms stability. Then the
+original fresh actual add tap and existing three-row/raw timer/VM checks apply.
+No blind second reverse/forward, no additional input or clock. A separate
+optional closed success receipt when used binds exact actual gesture, post
+movement, same counters, target geometry/stability, and the original actual
+subsequent add tap; missing/false/partial candidates or incomplete proof never
+certify the reverse. All nonterminal, alternate, normal and live paths retain
+their original source contracts. No product changes or APK acceptance from
+source tests alone.

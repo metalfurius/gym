@@ -1156,6 +1156,73 @@ PHYSICAL_FIRST_BINDING_FLAGS=frozenset({'actualSameRetainedRootListEditable','ex
     'noAdditionalNavigationOrInput','actualReciprocalLabelAndFocus','sameRetainedSourceAtFocus','sameOriginalPathVerticalGeometry'})
 PHYSICAL_FIRST_BACK_FLAGS=frozenset({'samePreTapActualRootListEditableAndAuth','noAdditionalNavigationOrInput','exactWholeRawVmEdit'})
 
+def verify_physical_terminal_add_reverse(m,buttons):
+    # This optional success is scoped to an actual physical reverse after
+    # the exact removal; a candidate/failure or accessibility page is never
+    # a successful physical reverse. The original tap/add/save gates remain.
+    import math
+    flags={'sameCompleteFreshOwnedRootList','sameActualBackwardOnlyInBoth','sameFreshTerminalMarkers',
+        'exactTargetAbsentInBoth','sameRemovalTimerAndRawVmTwoRows','actualOwnerGenerationAndImeClear',
+        'actualOneReverseGesture','actualFullUniqueTargetAfterReverse','actualMovementAndStable','noFurtherInputAfterReverse'}
+    fields={'mode','saveAction','saveLabel','discardLabel','listBounds','safeBounds','density','slot','actualX','fromY','toY',
+        'steps','minimumTravelPx','reserveMs','budgetMs','maxSlots','actualGestureMs','gestureEndedElapsedMs','swipesAtReverse',
+        'physicalRevealCountAtReverse','physicalRevealCountAtCompletion','swipesAtCompletion','observations','targetBounds',
+        'labelBounds','stableMs','completedElapsedMs'}
+    assert type(m) is dict and set(m)==flags|fields and all(m[x] is True for x in flags)
+    assert m['mode']=='LOCAL_PHYSICAL_ADD_AFTER_REMOVE_TERMINAL_REVERSE'
+    nums=fields-{'mode','saveAction','saveLabel','discardLabel','listBounds','safeBounds','density','observations','targetBounds','labelBounds'}
+    assert all(type(m[x]) is int for x in nums)
+    assert type(m['density']) in (int,float) and 0<m['density']<=10
+    assert (m['steps'],m['reserveMs'],m['budgetMs'],m['maxSlots'])==(24,960,5000,7)
+    assert 0<=m['slot']<=4 and 0<m['actualGestureMs']<=m['gestureEndedElapsedMs']<m['completedElapsedMs']<5000
+    assert 1<=m['swipesAtReverse']==m['swipesAtCompletion']<=m['slot']+1
+    assert m['physicalRevealCountAtReverse']==m['physicalRevealCountAtCompletion']>=m['swipesAtReverse']
+    def positive(r):return type(r) is list and len(r)==4 and all(type(x) is int for x in r) and r[0]<r[2] and r[1]<r[3]
+    def contains(outer,inner):return positive(outer) and positive(inner) and outer[0]<=inner[0]<inner[2]<=outer[2] and outer[1]<=inner[1]<inner[3]<=outer[3]
+    viewport=m['listBounds'];save=m['saveAction'];discard=m['discardLabel'];safe=m['safeBounds']
+    assert contains(viewport,save) and contains(save,m['saveLabel']) and contains(viewport,discard) and discard[1]>=save[3]
+    assert (save[2]-save[0])/m['density']>=48 and (save[3]-save[1])/m['density']>=48
+    assert contains(viewport,safe) and safe[0]<=m['actualX']-1 and m['actualX']+2<=safe[2]
+    assert m['minimumTravelPx']>=math.ceil(96*m['density']) and safe[1]<=m['fromY']<m['toY']<safe[3]
+    assert m['toY']-m['fromY']>=m['minimumTravelPx']
+    observations=m['observations'];assert type(observations) is list and 2<=len(observations)<=6-m['slot']
+    obflags={'sameActualRootListNativeScope','knownMarkersMovedDown','targetAppeared','positiveMovement','fullTarget'}
+    last_slot=m['slot'];last_elapsed=m['gestureEndedElapsedMs'];appeared=False;progress=False;previous_target=None
+    for ob in observations:
+        assert type(ob) is dict and set(ob)==obflags|{'slot','elapsedMs','targetBounds','labelBounds','stableMs'}
+        assert all(type(ob[k]) is bool for k in obflags) and ob['sameActualRootListNativeScope'] is True
+        assert type(ob['slot']) is int and last_slot<ob['slot']<=6
+        assert type(ob['elapsedMs']) is int and last_elapsed+300<=ob['elapsedMs']<=m['completedElapsedMs']
+        assert type(ob['stableMs']) is int and 0<=ob['stableMs']<=ob['elapsedMs']-m['gestureEndedElapsedMs']
+        target=ob['targetBounds'];label=ob['labelBounds']
+        if target is not None:
+            assert positive(target) and contains(target,label)
+            assert previous_target is None or target[1]>=previous_target[1]-1
+            previous_target=target;appeared=True
+        else:assert not appeared and label is None
+        progress=progress or ob['knownMarkersMovedDown'] or appeared
+        assert ob['targetAppeared'] is appeared and ob['positiveMovement'] is progress
+        if ob['fullTarget']:
+            assert contains(viewport,target) and contains(viewport,label)
+            assert (target[2]-target[0])/m['density']>=48 and (target[3]-target[1])/m['density']>=48
+            margin=math.ceil(4*m['density'])
+            assert target[1]>=viewport[1]+margin and target[3]<=viewport[3]-margin
+            assert label[1]>=viewport[1]+margin and label[3]<=viewport[3]-margin
+        else:assert ob['stableMs']==0
+        last_slot=ob['slot'];last_elapsed=ob['elapsedMs']
+    final=observations[-1];previous=observations[-2]
+    assert final['fullTarget'] is True and previous['fullTarget'] is True and final['targetAppeared'] is True
+    assert final['positiveMovement'] is True and 200<=m['stableMs']==final['stableMs']
+    assert final['targetBounds']==previous['targetBounds']==m['targetBounds'] and final['labelBounds']==previous['labelBounds']==m['labelBounds']
+    assert all(not x['fullTarget'] or x['stableMs']<200 for x in observations[:-1])
+    assert type(buttons) is list
+    remove=[i for i,x in enumerate(buttons) if x['kind']=='REMOVE_LAST'];add=[i for i,x in enumerate(buttons) if x['kind']=='ADD_SET']
+    assert len(remove)==len(add)==1 and add[0]==remove[0]+1
+    for b in (buttons[remove[0]],buttons[add[0]]):
+        assert all(b[k] is True for k in ('physicalTap','viewportRequired','min48Required','sameFreshPathsAndGeometry'))
+    a=buttons[add[0]]
+    assert a['actionBounds']==m['targetBounds'] and a['labelBounds']==m['labelBounds']
+
 def verify_local_second_row_navigation(m):
     # This is the independent physical navigation proof, not a timer SLA or
     # a replacement for the following actual second start and pin proof.
@@ -2252,6 +2319,45 @@ if mode=='keyboard-self-test':
         'elapsedMs':450,'density':1,'actualSwipes':0,'interiorSwipes':0,'readinessSlots':1,'reached':True,
         'attempts':[settling,reached]}
     verify_local_second_row_navigation(zero_nav);tests+=1
+    reverse={'mode':'LOCAL_PHYSICAL_ADD_AFTER_REMOVE_TERMINAL_REVERSE',
+        **dict.fromkeys(('sameCompleteFreshOwnedRootList','sameActualBackwardOnlyInBoth','sameFreshTerminalMarkers',
+        'exactTargetAbsentInBoth','sameRemovalTimerAndRawVmTwoRows','actualOwnerGenerationAndImeClear','actualOneReverseGesture',
+        'actualFullUniqueTargetAfterReverse','actualMovementAndStable','noFurtherInputAfterReverse'),True),
+        'saveAction':[34,400,286,480],'saveLabel':[50,420,260,460],'discardLabel':[34,500,286,550],
+        'listBounds':[0,208,320,616],'safeBounds':[54,232,266,584],'density':1,'slot':1,'actualX':160,'fromY':302,'toY':513,
+        'steps':24,'minimumTravelPx':96,'reserveMs':960,'budgetMs':5000,'maxSlots':7,'actualGestureMs':650,
+        'gestureEndedElapsedMs':1400,'swipesAtReverse':2,'physicalRevealCountAtReverse':8,'physicalRevealCountAtCompletion':8,
+        'swipesAtCompletion':2,'targetBounds':[34,280,155,340],'labelBounds':[48,295,140,325],'stableMs':300,'completedElapsedMs':2200}
+    reverse_ob={'slot':2,'elapsedMs':1750,'sameActualRootListNativeScope':True,'knownMarkersMovedDown':False,
+        'targetAppeared':True,'positiveMovement':True,'targetBounds':reverse['targetBounds'],'labelBounds':reverse['labelBounds'],
+        'fullTarget':True,'stableMs':0}
+    reverse['observations']=[reverse_ob,{**reverse_ob,'slot':3,'elapsedMs':2100,'stableMs':300}]
+    reverse_buttons=[{'kind':'REMOVE_LAST',**dict.fromkeys(('physicalTap','viewportRequired','min48Required','sameFreshPathsAndGeometry'),True)},
+        {'kind':'ADD_SET',**dict.fromkeys(('physicalTap','viewportRequired','min48Required','sameFreshPathsAndGeometry'),True),
+        'actionBounds':reverse['targetBounds'],'labelBounds':reverse['labelBounds']}]
+    verify_physical_terminal_add_reverse(reverse,reverse_buttons);tests+=1
+    reverse_bads=[]
+    for key in ('sameCompleteFreshOwnedRootList','sameActualBackwardOnlyInBoth','sameFreshTerminalMarkers','exactTargetAbsentInBoth',
+        'sameRemovalTimerAndRawVmTwoRows','actualOwnerGenerationAndImeClear','actualOneReverseGesture','actualFullUniqueTargetAfterReverse',
+        'actualMovementAndStable','noFurtherInputAfterReverse'):
+        bad=deepcopy(reverse);bad[key]=False;reverse_bads.append((bad,reverse_buttons))
+    for key,value in [('mode','ACCESSIBILITY'),('fromY',513),('toY',302),('steps',32),('budgetMs',10000),('maxSlots',8),
+        ('reserveMs',900),('swipesAtCompletion',3),('physicalRevealCountAtCompletion',9),('completedElapsedMs',5000),
+        ('actualGestureMs',0),('slot',5),('saveAction',[34,400,286,630]),('discardLabel',[34,300,286,350]),('stableMs',199),
+        ('targetBounds',[34,190,155,250]),('unknown',True)]:
+        bad=deepcopy(reverse);bad[key]=value;reverse_bads.append((bad,reverse_buttons))
+    for key,value in [('fullTarget',False),('positiveMovement',False),('targetAppeared',False),('sameActualRootListNativeScope',False),
+        ('stableMs',199),('elapsedMs',1900),('slot',2),('targetBounds',[34,279,155,340])]:
+        bad=deepcopy(reverse);bad['observations'][-1][key]=value;reverse_bads.append((bad,reverse_buttons))
+    for key in ('sameActualBackwardOnlyInBoth','observations','physicalRevealCountAtCompletion','actualOneReverseGesture'):
+        bad=deepcopy(reverse);del bad[key];reverse_bads.append((bad,reverse_buttons))
+    bad_buttons=deepcopy(reverse_buttons);bad_buttons[1]['physicalTap']=False;reverse_bads.append((reverse,bad_buttons))
+    bad_buttons=deepcopy(reverse_buttons);bad_buttons[1]['actionBounds']=[34,284,155,344];reverse_bads.append((reverse,bad_buttons))
+    reverse_bads.append((reverse,[reverse_buttons[1],reverse_buttons[0]]))
+    for bad,buttons in reverse_bads:
+        try:verify_physical_terminal_add_reverse(bad,buttons)
+        except (AssertionError,KeyError,TypeError):tests+=1
+        else:raise AssertionError('Physical terminal reverse accepted without exact actual route/stability/tap')
     swipe={**owned_attempt,**dict.fromkeys(('startEndClear','higherWindowClear','dismissibleOverlayClear','sameFreshWindowAndGeometry'),True),
         'slot':0,'kind':'SWIPE_CANDIDATE','elapsedMs':100,'swipes':0,'derivedGap':False,'steps':32,
         'nominalGestureMs':160,'measuredReserveMs':2560,'remainingBeforeGestureMs':9900,'actualGestureMs':2310,
@@ -2866,7 +2972,7 @@ elif mode=='default-focused':
     assert not any(k in a for k in ('integratedDefaultModal','integratedDefaultInput','integratedDefaultImeHandoff',
             'integratedOverrideInput','integratedOverrideImeHandoff','integratedDefaultExpiryDraftTransition','integratedOverrideExpiryDraftTransition',
             'integratedDefaultExpiryDraftDiagnostic','integratedOverrideExpiryDraftDiagnostic'))
-    assert not any(k in a for k in ('localInvalidRefusal','localLoadCorrectionPhysical','localLoadCorrectionInput','localLoadCorrectionBack','localSecondRowNavigation'))
+    assert not any(k in a for k in ('localInvalidRefusal','localLoadCorrectionPhysical','localLoadCorrectionInput','localLoadCorrectionBack','localSecondRowNavigation','localPhysicalTerminalAddReverse'))
     verify_local_modal(a,'DEFAULT_SAVE','focusedModal','defaultModalIme')
     modal=a['focusedModal']
     assert 200<=modal['stableMs'] and 0<=modal['elapsedMs']<=5000
@@ -2895,7 +3001,7 @@ elif mode=='normal':
     a=json.loads((root/'native-live-qa-timer-normal-probe.json').read_text())
     layout=json.loads((root/'native-live-qa-timer-multi.json').read_text())
     assert a['normalDiagnostic'] is True and a['screenWidthDp']==411 and a['fontScale']==1
-    assert not any(k in a for k in ('localInvalidRefusal','localLoadCorrectionPhysical','localLoadCorrectionInput','localLoadCorrectionBack','localSecondRowNavigation'))
+    assert not any(k in a for k in ('localInvalidRefusal','localLoadCorrectionPhysical','localLoadCorrectionInput','localLoadCorrectionBack','localSecondRowNavigation','localPhysicalTerminalAddReverse'))
     assert a['testProcess']==layout['testProcess'] and a['realTestProcess']!=layout['testProcess'] and layout['stage']=='layout-verified'
     for key in ['cleanupVerified','preparedHashRestored','serializedDraftRestored','originalFilesRoutineQueueUnchanged','ownerSettingsRestored','rawVmAbsentAndDraftRestored','interactiveWindowFlagsRestored','networkRestored']:
         assert a[key] is True,key
@@ -2945,12 +3051,13 @@ elif mode in ('compact','compact-accessibility'):
             'integratedDefaultExpiryDraftDiagnostic','integratedOverrideExpiryDraftDiagnostic'))
         assert not any(k in a for k in ('localInvalidRefusal','localLoadCorrectionPhysical','localLoadCorrectionInput','localLoadCorrectionBack','localWorkoutFieldProofs'))
         verify_local_second_row_navigation(a['localSecondRowNavigation'])
+        if 'localPhysicalTerminalAddReverse' in a:verify_physical_terminal_add_reverse(a['localPhysicalTerminalAddReverse'],a['buttonProofs'])
         verify_physical_first_load(a['physicalFirstLoadInput'],a['physicalFirstLoadBack'])
         verify_physical_first_load(a['physicalFirstRepsInput'],a['physicalFirstRepsBack'],reps=True)
         assert not any(k in a for k in ('pendingPhysicalFirstLoadInput','pendingPhysicalFirstRepsInput'))
     else:
         assert not any(k in a for k in ('physicalFirstLoadInput','physicalFirstLoadBack','pendingPhysicalFirstLoadInput',
-            'physicalFirstRepsInput','physicalFirstRepsBack','pendingPhysicalFirstRepsInput','localSecondRowNavigation'))
+            'physicalFirstRepsInput','physicalFirstRepsBack','pendingPhysicalFirstRepsInput','localSecondRowNavigation','localPhysicalTerminalAddReverse'))
         assert json.loads((root/'local-navigation-mode.json').read_text())=={'mode':'accessibility-page','alternateLocalOnly':True}
         assert a['localNavigationVenue']=='platform-accessibility-page'
         verify_local_invalid_load_reveal(a['localInvalidLoadReveal'],a['localPhysicalRevealCount'])

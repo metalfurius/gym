@@ -271,6 +271,67 @@ class NativeRealTimerJourneyTest {
             return PageScrollResult(action.first,node.performAction(action.second),terminalReverseOnly)
         }finally{chain.asReversed().forEach{it.recycle()}}
     }
+    private data class PhysicalTerminalTree(val tree:Tree,val root:AccessibilityNodeInfo,val list:AccessibilityNodeInfo,val listNode:Node){
+        fun sameList(other:PhysicalTerminalTree):Boolean=root==other.root && list==other.list &&
+            tree.windowId==other.tree.windowId && tree.rootBounds==other.tree.rootBounds &&
+            listNode.path==other.listNode.path && listNode.rect==other.listNode.rect
+        fun held():PhysicalTerminalTree{
+            val heldRoot=AccessibilityNodeInfo.obtain(root)
+            try{return PhysicalTerminalTree(tree,heldRoot,AccessibilityNodeInfo.obtain(list),listNode)}
+            catch(e:Throwable){heldRoot.recycle();throw e}
+        }
+        fun recycle(){list.recycle();root.recycle()}
+        fun reverseOnly():Boolean{
+            val target=listNode;val supported=target.postDragRole?.actions?:return false
+            val backward=AccessibilityNodeInfo.AccessibilityAction.ACTION_SCROLL_BACKWARD.id in supported ||
+                AccessibilityNodeInfo.AccessibilityAction.ACTION_SCROLL_UP.id in supported
+            val onward=AccessibilityNodeInfo.AccessibilityAction.ACTION_SCROLL_FORWARD.id in supported ||
+                AccessibilityNodeInfo.AccessibilityAction.ACTION_SCROLL_DOWN.id in supported
+            return target.enabled && target.visible && target.scrollable && !target.editable && backward && !onward
+        }
+    }
+    // Only the two existing physical post-removal +Serie snapshots use
+    // this complete owned reciprocal read. Unlike the generic diagnostic
+    // tree, a null child or ambiguous/foreign actual source is fatal.
+    // No action/scroll, hidden identity or extra deadline is introduced.
+    private fun physicalTerminalTree(deadline:Long):PhysicalTerminalTree{
+        val root=appRoot(false);val window=root.windowId
+        val seen=linkedMapOf<AccessibilityNodeInfo,Node>()
+        try{
+            refreshedDragNode(root,window,deadline)
+            val rootRect=Rect();root.getBoundsInScreen(rootRect)
+            fun walk(n:AccessibilityNodeInfo,path:List<Int>,parent:AccessibilityNodeInfo?){
+                check(SystemClock.elapsedRealtime()<deadline && path.size<=40 && seen.size<2048)
+                refreshedDragNode(n,window,deadline)
+                if(parent!=null){
+                    val back=checkNotNull(n.parent)
+                    try{check(ownedDragNode(back,window) && back==parent)}finally{back.recycle()}
+                }
+                val held=AccessibilityNodeInfo.obtain(n)
+                if(held in seen){held.recycle();error("Duplicate actual terminal tree source")}
+                val node=try{dragNode(n,path)}catch(e:Throwable){held.recycle();throw e}
+                seen[held]=node
+                val count=n.childCount;check(count in 0..2048 && node.postDragRole?.childCount==count)
+                for(i in 0 until count){
+                    val child=checkNotNull(n.getChild(i))
+                    try{walk(child,path+i,n)}finally{child.recycle()}
+                }
+            }
+            walk(root,emptyList(),null)
+            val windows=automation.windows.map{w->try{val r=Rect();w.getBoundsInScreen(r)
+                Window(w.id,w.layer,w.type,w.isActive,w.isFocused,r)}finally{w.recycle()}}
+            val t=Tree(window,rootRect,seen.values.toList(),windows)
+            val listNode=t.listNode();val listSource=seen.entries.single{it.value==listNode}.key
+            check(seen.entries.single{it.value.path.isEmpty()}.key==root &&
+                t.nodes.single{it.path.isEmpty()}.rect==rootRect &&
+                contained(listNode.rect,rootRect) && windows.size<=64 && windows.map{it.id}.distinct().size==windows.size &&
+                windows.none{it.type==AccessibilityWindowInfo.TYPE_INPUT_METHOD} &&
+                SystemClock.elapsedRealtime()<deadline)
+            val heldRoot=AccessibilityNodeInfo.obtain(root)
+            try{return PhysicalTerminalTree(t,heldRoot,AccessibilityNodeInfo.obtain(listSource),listNode)}
+            catch(e:Throwable){heldRoot.recycle();throw e}
+        }finally{seen.keys.forEach{it.recycle()};root.recycle()}
+    }
     private enum class KnownButton(val literal:String) {
         REST_OPTIONS("Opciones de descanso"),CHANGE_DEFAULT("Cambiar predeterminado"),
         CHANGE_DURATION("Cambiar duración de este descanso"),REMOVE_LAST("Quitar última"),
@@ -2549,9 +2610,35 @@ class NativeRealTimerJourneyTest {
             if(correctionSelector!=null)check(BuildConfig.LOCAL_TIMER_QA && accessibilityNavigation && !focusedDefault && !normalProbe &&
                 expectedRow==null && postRemovalAddGeneration==null &&
                 report["localInvalidRefusal"]?.jsonObject?.get("actualRefusalAndErrorDismissed")==JsonPrimitive(true))
-            check(postRemovalAddGeneration==null || accessibilityNavigation && predicate is ExactButton &&
+            val physicalPostRemovalAdd=postRemovalAddGeneration!=null && BuildConfig.LOCAL_TIMER_QA &&
+                !accessibilityNavigation && !normalProbe && !focusedDefault && expectedRow==null && predicate is ExactButton &&
+                predicate.named==KnownButton.ADD_SET && app.packageName=="es.codeoverdose.gym.timerqa" &&
+                InstrumentationRegistry.getArguments().getString("gymLocalTimerQa")=="demo-gym-sync-local-only"
+            check(postRemovalAddGeneration==null || (accessibilityNavigation || physicalPostRemovalAdd) && predicate is ExactButton &&
                 predicate.named==KnownButton.ADD_SET && expectedRow==null)
+            val physicalAddAuth=if(physicalPostRemovalAdd)app.auth.scope().also{check(it.uid==uid)}else null
             var terminalAddReverseSent=false
+            fun samePhysicalPostRemovalScope():Boolean{
+                val auth=physicalAddAuth?:return false
+                val generation=postRemovalAddGeneration?:return false
+                val removal=buttonProofs.lastOrNull()?.jsonObject?:return false
+                if(removal["kind"]!=str(KnownButton.REMOVE_LAST.name) || removal["physicalTap"]!=JsonPrimitive(true) ||
+                    removal["sameFreshPathsAndGeometry"]!=JsonPrimitive(true) || removal["viewportRequired"]!=JsonPrimitive(true))return false
+                return onMain{a,vm->
+                    fun sameTimer(raw:RestState?)=raw?.let{it.owner==uid && it.capture==capture &&
+                        it.generation==generation && it.exercise==0 && it.set==1 && it.duration==12L && it.running}==true
+                    val raw=app.database.draft(uid)
+                    val rows=raw?.get("exercises")?.jsonArray?.singleOrNull()?.jsonObject?.get("sets")?.jsonArray
+                    app.auth.scope()==auth && auth.uid==uid && vm.state.account?.uid==uid &&
+                        vm.state.ownerGeneration==auth.generation && raw!=null && vm.state.draft==raw && rows?.size==2 &&
+                        raw["captureId"]==str(capture) && raw["userId"]==str(uid) && raw["routineId"]==str(routine) &&
+                        raw["submitted"]==JsonPrimitive(false) && app.database.pending(uid).isEmpty() &&
+                        app.database.setting(uid,"rest.default.duration")=="12" && vm.state.restDefaultDuration==12L &&
+                        sameTimer(app.timer.state()) && sameTimer(vm.state.rest) && !vm.state.busy &&
+                        vm.editors.screen.value=="session" && a.lifecycle.currentState==Lifecycle.State.RESUMED && a.hasWindowFocus() &&
+                        ViewCompat.getRootWindowInsets(a.window.decorView)?.isVisible(WindowInsetsCompat.Type.ime())==false
+                }
+            }
             fun samePostRemovalTimerAndDraft():Boolean {
                 val generation=postRemovalAddGeneration?:return false
                 return onMain{_,vm->
@@ -2614,6 +2701,24 @@ class NativeRealTimerJourneyTest {
             val physicalGapScope=if(hardenedPhysicalGap)runCatching{app.auth.scope()}.getOrNull()?.takeIf{it.uid==uid}else null
             var physicalGapDelivered=false
             var lastDerivedWindow:PhysicalGapWindow?=null
+            var terminalFirst:PhysicalTerminalTree?=null
+            var terminalFinal:PhysicalTerminalTree?=null
+            var terminalWitness:PhysicalTerminalTree?=null
+            var terminalNative:PhysicalGapWindow?=null
+            var terminalBefore: AddSetTerminalMarkers?=null
+            var terminalReverseReceipt:JsonObject?=null
+            var physicalTerminalReverseSent=false
+            var terminalProgress=false;var terminalTargetAppeared=false
+            var terminalPriorTarget:Rect?=null
+            var terminalStable:StableButton?=null;var terminalStableSince=0L
+            val terminalObservations=mutableListOf<JsonElement>()
+            fun currentPhysicalTerminalTree(final:Boolean):Tree{
+                check(physicalPostRemovalAdd)
+                val snap=physicalTerminalTree(deadline)
+                if(final){terminalFinal?.recycle();terminalFinal=snap}
+                else{terminalFirst?.recycle();terminalFirst=snap}
+                return snap.tree
+            }
             var rowObserved:RowRevealObservation?=null
             var rowSince=0L
             var accessibilityNonRow:Triple<Int,List<Int>,Rect>?=null
@@ -2800,7 +2905,8 @@ class NativeRealTimerJourneyTest {
                     if(physicalGapDelivered)check(lastDerivedWindow?.same(c.physicalGapWindow)==true){
                         "Workout owner generation unavailable after compact derived gap"
                     }
-                    val t=try{if(correctionSelector!=null)tree(postDragRoles=true)else tree()}catch(e:ActiveRootUnavailable){
+                    val t=try{if(physicalPostRemovalAdd)currentPhysicalTerminalTree(false)
+                        else if(correctionSelector!=null)tree(postDragRoles=true)else tree()}catch(e:ActiveRootUnavailable){
                         resetRow();readinessSlots++
                         receipt(slot,RevealReadiness.ACTIVE_ROOT_NOT_READY,c,"rootPresent" to JsonPrimitive(e.present),
                             "rootIsApp" to JsonPrimitive(e.appPackage),"expectedWindowMatches" to JsonPrimitive(e.expectedWindowMatches))
@@ -2822,6 +2928,63 @@ class NativeRealTimerJourneyTest {
                     check(contained(list,t.rootBounds)){"Workout list outside app root"}
                     val gapBefore=gapSelector?.let{t.exactButtonControl(it)}
                     val gapLiterals=gapSelector?.let{selector->t.nodes.count{it.visible && selector(it)}}?:0
+                    if(physicalPostRemovalAdd)check(samePhysicalPostRemovalScope() && c.physicalGapWindow?.ownerGenerationMatch==true &&
+                        t.windows.none{it.type==AccessibilityWindowInfo.TYPE_INPUT_METHOD})
+                    if(physicalTerminalReverseSent){
+                        // No second blind reverse/forward or accessibility
+                        // fallback. Only these remaining original read-only
+                        // slots may prove current real movement/full target.
+                        val witness=checkNotNull(terminalWitness)
+                        check(witness.sameList(checkNotNull(terminalFirst)) && terminalNative?.same(c.physicalGapWindow)==true &&
+                            samePhysicalPostRemovalScope() && SystemClock.elapsedRealtime()<deadline)
+                        val beforeMarkers=checkNotNull(terminalBefore)
+                        val markers=terminalAddMarkers(t,t.listNode())
+                        val markerMoved=if(markers!=null){
+                            val saveDelta=markers.save.actionRect.top-beforeMarkers.save.actionRect.top
+                            val discardDelta=markers.discardRect.top-beforeMarkers.discardRect.top
+                            check(saveDelta>=-1 && discardDelta>=-1){"Physical terminal reverse moved opposite the proven direction"}
+                            saveDelta>1 && discardDelta>1
+                        }else false
+                        check(gapBefore!=null || gapLiterals==0)
+                        check(gapBefore==null || t.nodes.count(predicate)==1 && gapButtonContext(t,gapBefore,list))
+                        check(!terminalTargetAppeared || gapBefore!=null){"Physical terminal reverse passed the known add target"}
+                        val target=gapBefore?.action
+                        if(target!=null){
+                            check(terminalPriorTarget?.let{target.rect.top>=it.top-1}?:true){"Physical terminal reverse target moved opposite"}
+                            terminalPriorTarget=Rect(target.rect);terminalTargetAppeared=true
+                        }
+                        terminalProgress=terminalProgress || markerMoved || terminalTargetAppeared
+                        val full=target!=null && contained(target.rect,list) && target.rect.width()/density>=48f &&
+                            target.rect.height()/density>=48f && gapButtonInterior(t,predicate,target)
+                        val key=if(full)stableButton(t,checkNotNull(gapBefore))else null
+                        val now=SystemClock.elapsedRealtime()
+                        if(key==null || terminalStable!=key){terminalStable=key;terminalStableSince=now}
+                        val stableMs=if(key!=null)now-terminalStableSince else 0L
+                        if(full)checkTarget(t,checkNotNull(target),minSize=true,listTarget=true)
+                        val observation=obj("slot" to JsonPrimitive(slot),"elapsedMs" to JsonPrimitive(now-started),
+                            "sameActualRootListNativeScope" to JsonPrimitive(true),"knownMarkersMovedDown" to JsonPrimitive(markerMoved),
+                            "targetAppeared" to JsonPrimitive(terminalTargetAppeared),"positiveMovement" to JsonPrimitive(terminalProgress),
+                            "targetBounds" to (target?.let{bounds(it.rect)}?:JsonNull),"fullTarget" to JsonPrimitive(full),
+                            "labelBounds" to (gapBefore?.let{bounds(it.label.rect)}?:JsonNull),"stableMs" to JsonPrimitive(stableMs))
+                        terminalObservations+=observation
+                        if(full && terminalProgress && stableMs>=200L){
+                            val reverse=checkNotNull(terminalReverseReceipt)
+                            check(owned() && samePhysicalPostRemovalScope() && SystemClock.elapsedRealtime()<deadline &&
+                                reverse["swipesAtReverse"]==JsonPrimitive(swipes) && reverse["physicalRevealCountAtReverse"]==JsonPrimitive(physicalRevealCount) &&
+                                accessibilityActionCount==accessibilityAtRevealStart && "localPhysicalTerminalAddReverse" !in report)
+                            report=report.with("localPhysicalTerminalAddReverse" to reverse.with(
+                                "observations" to JsonArray(terminalObservations.toList()),"actualFullUniqueTargetAfterReverse" to JsonPrimitive(true),
+                                "actualMovementAndStable" to JsonPrimitive(true),"noFurtherInputAfterReverse" to JsonPrimitive(true),
+                                "swipesAtCompletion" to JsonPrimitive(swipes),"physicalRevealCountAtCompletion" to JsonPrimitive(physicalRevealCount),
+                                "targetBounds" to bounds(checkNotNull(target).rect),"labelBounds" to bounds(checkNotNull(gapBefore).label.rect),
+                                "stableMs" to JsonPrimitive(stableMs),"completedElapsedMs" to JsonPrimitive(SystemClock.elapsedRealtime()-started)))
+                            reached();return
+                        }
+                        // Same remaining slot and ordinary 300ms settle;
+                        // absence/partial/moving target cannot authorize input.
+                        readinessSlots++;receipt(slot,RevealReadiness.ROW_SETTLING,c,"physicalTerminalReverseObservation" to observation)
+                        settle();return@repeat
+                    }
                     if(gapSelector!=null && (gapBefore==null && gapLiterals>0 || gapBefore!=null && !gapButtonContext(t,gapBefore,list))){
                         if(accessibilityNavigation)resetRow()
                         readinessSlots++;receipt(slot,RevealReadiness.CONTROL_CONTEXT_NOT_READY,c,
@@ -3301,7 +3464,7 @@ class NativeRealTimerJourneyTest {
                             strongSystemSafe(fresh)?.contentEquals(gapSystemSafe)!=true)){
                         resetRow();readinessSlots++;receipt(slot,RevealReadiness.GEOMETRY_CHANGED,fresh,*geometry);settle();return@repeat
                     }
-                    val finalTree=try{tree()}catch(e:ActiveRootUnavailable){
+                    val finalTree=try{if(physicalPostRemovalAdd)currentPhysicalTerminalTree(true)else tree()}catch(e:ActiveRootUnavailable){
                         resetRow();readinessSlots++;receipt(slot,RevealReadiness.ACTIVE_ROOT_NOT_READY,fresh,*geometry,
                             "rootPresent" to JsonPrimitive(e.present),"rootIsApp" to JsonPrimitive(e.appPackage),
                             "expectedWindowMatches" to JsonPrimitive(e.expectedWindowMatches))
@@ -3368,7 +3531,28 @@ class NativeRealTimerJourneyTest {
                         check(top!=bottom){"Exact compact list control has no unique clipped edge"}
                         bottom
                     }else null
+                    val terminalMarkersBefore=if(physicalPostRemovalAdd && found==null && finalFound==null)terminalAddMarkers(t,t.listNode())else null
+                    val terminalMarkersAfter=if(physicalPostRemovalAdd && found==null && finalFound==null)terminalAddMarkers(finalTree,finalTree.listNode())else null
+                    val terminalPhysicalCandidate=terminalMarkersBefore!=null || terminalMarkersAfter!=null
+                    val terminalPhysicalReverse=if(terminalPhysicalCandidate){
+                        val first=checkNotNull(terminalFirst);val last=checkNotNull(terminalFinal)
+                        val proof=terminalMarkersBefore!=null && terminalMarkersBefore==terminalMarkersAfter &&
+                            t.nodes.none(predicate) && finalTree.nodes.none(predicate) &&
+                            first.sameList(last) && first.reverseOnly() && last.reverseOnly() &&
+                            t.listNode().postDragRole?.actions==finalTree.listNode().postDragRole?.actions &&
+                            c.physicalGapWindow?.same(fresh.physicalGapWindow)==true && samePhysicalPostRemovalScope() &&
+                            !physicalTerminalReverseSent && SystemClock.elapsedRealtime()<deadline
+                        if(!proof){
+                            readinessSlots++;receipt(slot,RevealReadiness.CONTROL_CONTEXT_NOT_READY,fresh,*geometry,
+                                "physicalTerminalReverseRequested" to JsonPrimitive(true),
+                                "sameFreshTerminalMarkers" to JsonPrimitive(terminalMarkersBefore!=null && terminalMarkersBefore==terminalMarkersAfter),
+                                "sameActualListAndBackwardOnly" to JsonPrimitive(first.sameList(last) && first.reverseOnly() && last.reverseOnly()))
+                            settle();return@repeat
+                        }
+                        true
+                    }else false
                     val down=when{
+                        terminalPhysicalReverse->false
                         finalRow?.edge==RowEdge.TOP->false
                         finalRow?.edge==RowEdge.BOTTOM->true
                         gapDirection!=null->gapDirection
@@ -3414,7 +3598,20 @@ class NativeRealTimerJourneyTest {
                             "rowMarginPx" to JsonPrimitive(rowMargin),"paddedEndpointsBoth" to JsonPrimitive(true))
                         else->null
                     }
-                    val actualGestureGeometry=if(localRowCorrection!=null)geometry+arrayOf("localSecondPhysicalRowCorrection" to localRowCorrection)else geometry
+                    val terminalCandidateReceipt=if(terminalPhysicalReverse){
+                        val m=checkNotNull(terminalMarkersAfter)
+                        obj("mode" to str("LOCAL_PHYSICAL_ADD_AFTER_REMOVE_TERMINAL_REVERSE"),
+                            "sameCompleteFreshOwnedRootList" to JsonPrimitive(true),"sameActualBackwardOnlyInBoth" to JsonPrimitive(true),
+                            "sameFreshTerminalMarkers" to JsonPrimitive(true),"exactTargetAbsentInBoth" to JsonPrimitive(true),
+                            "sameRemovalTimerAndRawVmTwoRows" to JsonPrimitive(true),"actualOwnerGenerationAndImeClear" to JsonPrimitive(true),
+                            "saveAction" to bounds(m.save.actionRect),"saveLabel" to bounds(m.save.labelRect),"discardLabel" to bounds(m.discardRect),
+                            "listBounds" to bounds(list),"safeBounds" to bounds(safe),"density" to JsonPrimitive(density),
+                            "slot" to JsonPrimitive(slot),"actualX" to JsonPrimitive(lane.x),"fromY" to JsonPrimitive(from),"toY" to JsonPrimitive(to),
+                            "steps" to JsonPrimitive(steps),"minimumTravelPx" to JsonPrimitive(minTravel),"reserveMs" to JsonPrimitive(measuredReserveMs),
+                            "budgetMs" to JsonPrimitive(revealBudgetMs),"maxSlots" to JsonPrimitive(7))
+                    }else null
+                    val rowGestureGeometry=if(localRowCorrection!=null)geometry+arrayOf("localSecondPhysicalRowCorrection" to localRowCorrection)else geometry
+                    val actualGestureGeometry=if(terminalCandidateReceipt!=null)rowGestureGeometry+arrayOf("physicalTerminalReverseCandidate" to terminalCandidateReceipt)else rowGestureGeometry
                     receipt(slot,RevealReadiness.SWIPE_CANDIDATE,fresh,*actualGestureGeometry,
                         "actualX" to JsonPrimitive(lane.x),"fromY" to JsonPrimitive(from),"toY" to JsonPrimitive(to),
                         "travelPx" to JsonPrimitive(lane.lower-lane.upper),"startEndClear" to JsonPrimitive(true),
@@ -3474,6 +3671,13 @@ class NativeRealTimerJourneyTest {
                         check(!accessibilityNavigation){"No physical reveal fallback in local accessibility diagnostic"}
                         if(localSecondPhysical)check(swipes<3 && deadline-SystemClock.elapsedRealtime()>=measuredReserveMs+300L){
                             "Local second-row navigation swipe cap or deadline exhausted"}
+                        if(physicalPostRemovalAdd)check(!physicalTerminalReverseSent && samePhysicalPostRemovalScope())
+                        if(terminalPhysicalReverse){
+                            val actual=context()
+                            check(steps==24 && !down && from<to && revealBudgetMs==5000L &&
+                                actual.ready && fresh.physicalGapWindow?.same(actual.physicalGapWindow)==true &&
+                                samePhysicalPostRemovalScope() && deadline-SystemClock.elapsedRealtime()>=measuredReserveMs+300L)
+                        }
                         val accepted=device.swipe(lane.x,from,lane.x,to,steps)
                         if(derivedGap)delivered=accepted
                         check(accepted){"Actual list drag failed"}
@@ -3482,6 +3686,17 @@ class NativeRealTimerJourneyTest {
                         lastSwipeEndElapsed=dragEnded
                         attempts[attempts.lastIndex]=attempts.last().jsonObject.with("actualGestureMs" to JsonPrimitive(dragEnded-dragStarted))
                         swipes++;interiorSwipes++;resetRow()
+                        if(terminalPhysicalReverse){
+                            physicalTerminalReverseSent=true
+                            terminalWitness=checkNotNull(terminalFinal).held()
+                            terminalNative=checkNotNull(fresh.physicalGapWindow)
+                            terminalBefore=checkNotNull(terminalMarkersAfter)
+                            terminalReverseReceipt=checkNotNull(terminalCandidateReceipt).with(
+                                "actualOneReverseGesture" to JsonPrimitive(true),"actualGestureMs" to JsonPrimitive(dragEnded-dragStarted),
+                                "gestureEndedElapsedMs" to JsonPrimitive(dragEnded-started),"swipesAtReverse" to JsonPrimitive(swipes),
+                                "physicalRevealCountAtReverse" to JsonPrimitive(physicalRevealCount))
+                            check(SystemClock.elapsedRealtime()<deadline)
+                        }
                         if(localSecondPhysical)check(SystemClock.elapsedRealtime()<deadline){"Local second-row navigation deadline exceeded after real swipe"}
                     }catch(e:Throwable){gestureFailure=e;throw e}
                     finally{
@@ -3560,7 +3775,7 @@ class NativeRealTimerJourneyTest {
                             if(localSecondPhysical)it.with("localSecondRowNavigationFailure" to secondRowNavigation(false))else it
                         })}
                 throw e
-            }
+            }finally{terminalFirst?.recycle();terminalFinal?.recycle();terminalWitness?.recycle()}
         }
         // The only local input phase that follows a verified 501 reveal.
         // The ordinary physical click has already succeeded. This replaces
@@ -8877,7 +9092,10 @@ class NativeRealTimerJourneyTest {
             reveal(button("Quitar última"));click(button("Quitar última"),listTarget=true)
             waitReal{draft().getValue("exercises").jsonArray[0].jsonObject.getValue("sets").jsonArray.size==2}
             check(app.timer.state()?.let{it.generation==two.generation && it.set==1 && it.duration==12L && it.running}==true)
-            reveal(button("+ Serie"),postRemovalAddGeneration=if(accessibilityNavigation)two.generation else null)
+            reveal(button("+ Serie"),postRemovalAddGeneration=if(accessibilityNavigation ||
+                BuildConfig.LOCAL_TIMER_QA && !normalProbe && !focusedDefault &&
+                app.packageName=="es.codeoverdose.gym.timerqa" && InstrumentationRegistry.getArguments().getString("gymLocalTimerQa")=="demo-gym-sync-local-only")
+                two.generation else null)
             click(button("+ Serie"),listTarget=true);waitReal{draft().getValue("exercises").jsonArray[0].jsonObject.getValue("sets").jsonArray.size==3}
             typed(2,true,"14",traceThirdLoad=accessibilityNavigation,tracePhysicalThirdLoad=!accessibilityNavigation,
                 physicalFirstExpected=if(BuildConfig.LOCAL_TIMER_QA && !accessibilityNavigation)two else null)

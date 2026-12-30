@@ -13,6 +13,20 @@ def check(ok):
     assert ok
     controls+=1
 
+# Pinned exact physical post-removal terminal reverse projection. All old
+# source and validator contracts remain byte-identical before their checks.
+import json
+terminal_reverse_projection=(ROOT/'android/live-qa/physical-terminal-reverse-source-projection.json').read_bytes()
+check(sha256(terminal_reverse_projection).hexdigest()=='8d26d80e733463bc6408687be649fa7610b624646514cbe688e7662b8c4621f5')
+terminal_reverse_actual_s=s;terminal_reverse_actual_v=v
+terminal_projection=json.loads(terminal_reverse_projection);check(set(terminal_projection)=={'kotlin','validator'})
+for old,new,count in reversed(terminal_projection['kotlin']):
+    check(bool(new) and s.count(new)==count);s=s.replace(new,old)
+for old,new,count in reversed(terminal_projection['validator']):
+    check(bool(new) and v.count(new)==count);v=v.replace(new,old)
+check(sha256(s.encode()).hexdigest()=='0de3d21e7b2ce43af6840df501333f5f22f5ebd6ac5ce214a17e833a7253b5e6')
+check(sha256(v.encode()).hexdigest()=='68ef4d3ad94c97d611353f67c818aabd68541a161e5a8175e0e3144f2635c68c')
+
 # Pinned exact independent physical second-row budget source projection.
 # All earlier source checks still run against the byte-identical old tree.
 import json
@@ -1700,3 +1714,49 @@ for fact in (
     "m['expectedRow'],m['budgetMs'],m['maxSlots'],m['maxSwipes'],m['reserveMsPerStep']" in row_navigation_actual_v,
 ):check(fact)
 print(f'Exact local physical second-row independent navigation: {controls} total source checks passed')
+
+# Current exact post-removal local physical reverse scope and complete source
+# traversal. No extra action, navigation clock, generic or alternate edit.
+cur=terminal_reverse_actual_s
+snap=cur[cur.index('    private data class PhysicalTerminalTree('):cur.index('    private enum class KnownButton(')]
+reveal=cur[cur.index('        fun reveal('):cur.index('        fun typeLocalInvalidLoad(')]
+reverse=cur[cur.index('                    val terminalMarkersBefore='):cur.index('                    val from=if(down)')]
+observations=cur[cur.index('                    if(physicalTerminalReverseSent){'):cur.index('                    if(gapSelector!=null && (gapBefore==null')]
+for fact in (
+    'root==other.root && list==other.list' in snap and 'listNode.path==other.listNode.path && listNode.rect==other.listNode.rect' in snap,
+    'ACTION_SCROLL_BACKWARD.id in supported' in snap and 'ACTION_SCROLL_UP.id in supported' in snap,
+    'ACTION_SCROLL_FORWARD.id in supported' in snap and 'ACTION_SCROLL_DOWN.id in supported' in snap and 'backward && !onward' in snap,
+    'refreshedDragNode(n,window,deadline)' in snap and 'ownedDragNode(back,window) && back==parent' in snap,
+    'if(held in seen)' in snap and 'val child=checkNotNull(n.getChild(i))' in snap,
+    'seen.size<2048' in snap and 'path.size<=40' in snap and 'SystemClock.elapsedRealtime()<deadline' in snap,
+    'windows.none{it.type==AccessibilityWindowInfo.TYPE_INPUT_METHOD}' in snap and 'seen.keys.forEach{it.recycle()};root.recycle()' in snap,
+    not any(token in snap for token in ('performAction(', 'device.', 'SystemClock.sleep(', 'waitReal(')),
+    'physicalPostRemovalAdd=postRemovalAddGeneration!=null && BuildConfig.LOCAL_TIMER_QA' in reveal,
+    '!accessibilityNavigation && !normalProbe && !focusedDefault && expectedRow==null && predicate is ExactButton' in reveal,
+    'predicate.named==KnownButton.ADD_SET && app.packageName=="es.codeoverdose.gym.timerqa"' in reveal,
+    'removal["kind"]!=str(KnownButton.REMOVE_LAST.name)' in reveal,
+    'app.auth.scope()==auth && auth.uid==uid && vm.state.account?.uid==uid' in reveal,
+    'raw!=null && vm.state.draft==raw && rows?.size==2' in reveal and 'app.database.pending(uid).isEmpty()' in reveal,
+    'it.generation==generation && it.exercise==0 && it.set==1 && it.duration==12L && it.running' in reveal,
+    'if(physicalPostRemovalAdd)currentPhysicalTerminalTree(false)' in reveal and 'if(physicalPostRemovalAdd)currentPhysicalTerminalTree(true)' in reveal,
+    reveal.count('physicalTerminalTree(deadline)')==1,
+    'terminalMarkersBefore==terminalMarkersAfter' in reverse and 't.nodes.none(predicate) && finalTree.nodes.none(predicate)' in reverse,
+    'first.sameList(last) && first.reverseOnly() && last.reverseOnly()' in reverse,
+    'c.physicalGapWindow?.same(fresh.physicalGapWindow)==true && samePhysicalPostRemovalScope()' in reverse,
+    'terminalPhysicalReverse->false' in reverse,
+    'check(steps==24 && !down && from<to && revealBudgetMs==5000L' in reveal,
+    reveal.count('device.swipe(')==1 and reveal.count('repeat(7){slot->')==1,
+    'physicalTerminalReverseSent=true' in reveal and 'if(physicalPostRemovalAdd)check(!physicalTerminalReverseSent && samePhysicalPostRemovalScope())' in reveal,
+    'witness.sameList(checkNotNull(terminalFirst)) && terminalNative?.same(c.physicalGapWindow)==true' in observations,
+    'saveDelta>=-1 && discardDelta>=-1' in observations and 'saveDelta>1 && discardDelta>1' in observations,
+    'terminalProgress=terminalProgress || markerMoved || terminalTargetAppeared' in observations,
+    'check(!terminalTargetAppeared || gapBefore!=null)' in observations,
+    't.nodes.count(predicate)==1 && gapButtonContext(t,gapBefore,list)' in observations,
+    'gapButtonInterior(t,predicate,target)' in observations and 'terminalStable!=key' in observations,
+    'full && terminalProgress && stableMs>=200L' in observations,
+    'reverse["swipesAtReverse"]==JsonPrimitive(swipes)' in observations and 'accessibilityActionCount==accessibilityAtRevealStart' in observations,
+    'settle();return@repeat' in observations and not any(token in observations for token in ('performAction(', 'device.', 'waitReal(')),
+    'terminalFirst?.recycle();terminalFinal?.recycle();terminalWitness?.recycle()' in reveal,
+    "verify_physical_terminal_add_reverse(a['localPhysicalTerminalAddReverse'],a['buttonProofs'])" in terminal_reverse_actual_v,
+):check(fact)
+print(f'Physical post-removal terminal reverse exact source: {controls} total source checks passed')
