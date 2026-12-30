@@ -78,6 +78,12 @@ def verify(a, passing):
     if a["signup"] is not None:
         assert "AUTH_SIGNUP" in stages
         trace(a["signup"])
+        if a["signup"]["valid"]:
+            wire_kind = a["signup"]["wireOutcome"]["kind"]
+            if wire_kind != "NONE":
+                assert stages[-1] == "AUTH_SIGNUP" and a["outcome"]["kind"] != "NONE"
+            if "DEMO_TOKEN" in stages:
+                assert wire_kind == "NONE"
     if "AUTH_SIGNUP" not in stages:
         assert a["signup"] is None
     if a["outcome"]["kind"] == "NONE":
@@ -134,12 +140,19 @@ def self_test():
     verify(unknown,False); cases+=1
     vault=copy.deepcopy(red);vault["outcome"]=failed
     verify(vault,False); cases+=1 # wire success does not prove vault/owner installed
+    verify(base,False); cases+=1 # body success does not prove JUnit lifecycle success
+    ambiguous_later=copy.deepcopy(vault)
+    ambiguous_later["stages"]=list(STAGES[:5])
+    ambiguous_later["signup"].update(valid=False,requestCount=2,wireOutcome=unavailable)
+    verify(ambiguous_later,False); cases+=1 # unknown attribution remains diagnostic only
     pre=changes(changes(changes(red,("signup",),None),("outcome",),failed),("stages",),list(STAGES[:3]))
     verify(pre,False); cases+=1
     overlap=copy.deepcopy(red);overlap["signup"].update(valid=False,requestCount=2,connectionAttemptDelta=None)
     verify(overlap,False); cases+=1
     negatives=[
         (network,True),(overlap,True),(http,True),(pre,True),(vault,True),
+        (changes(http,("stages",),list(STAGES[:5])),False),
+        (changes(changes(http,("stages",),list(STAGES)),("outcome",),none.copy()),False),
         (changes(base,("signup","valid"),False),True),
         (changes(base,("signup","requestCount"),2),True),
         (changes(base,("signup","requestCount"),True),True),
