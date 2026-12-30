@@ -371,6 +371,34 @@ APK/account, log clear, event injection, app kill, owned event/body,
 Doze/alarm delivery or real-account proof; the long parser is untouched
 until actual format evidence is separately reviewed.
 
+Short actual start-marker admission after actual event-format #261:
+all four modes were canonical (63/64/64/65 records, one exact initial header
+each, ordered prefixes, zero legacy accepted, zero unknown/partial; no app).
+Use exact canonical AOSP16 epoch width19/3ms/PID,TID min-width5, selected
+priority/tag and single-line arrays for the long parser, explicit threadtime
+plus epoch in both dump and continuous stream, never guess legacy padding
+or skip unknown complete rows. Keep historical legacy regex frozen in the
+format preflight as the old comparator. Preserve exact existing owned wake,
+process/UID/PID/component, notification and timing/continuity predicates.
+Before a new long delivery run, separately select only
+local_doze_start_probe, using the same guarded local workflow, actual
+63-minute-policy alarm duration/budget, installed real native start/Home
+and owned persisted registration. Observe exact normal Activity launch
+marker in live stream, compare exact ordered complete stream→dump→stream
+prefixes including multiplicity under existing 15s marker budget, reprove
+same alarm/PID/boot/clean device/offline/progress note and no later owned
+process/wake/alert. Stop before any sleep/unplug/kill/force. Probe-only
+private full draft/routine/auth snapshot supports separately guarded
+same-initial-PID no-restart cancellation while the exact owned rest is
+running/scheduled/unnotified/unexpired and ample future, exact untagged41
+progress channel/no42, original fixture/routine/queue preserved. Discard only
+that owned capture, exact defaults restored, independent host exact
+generation/notification absence and same PID/boot/offline and original peer
+hash. Failed admission still attempts only this safe scoped cleanup; failure
+remains red, standard EXIT uninstall never substitutes for cancellation.
+Dedicated receipt, no actual delivery/Doze claim and no long run until
+actual probe success with two judges.
+
 With H>=30 minutes there is **no shorter equivalent** proof of that same alarm's
 actual IDLE-to-prewake-to-delivery without changing the environment or schedule.
 Run it once alongside other work if needed. No test clock, system policy edit,

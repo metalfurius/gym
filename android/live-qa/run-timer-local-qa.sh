@@ -8,9 +8,16 @@ private="$RUNNER_TEMP/gym-local-timer-private"
 evidence="$GYM_LOCAL_TIMER_EVIDENCE"
 navigation_mode=${GYM_LOCAL_TIMER_NAVIGATION:-physical}
 scenario=${GYM_LOCAL_TIMER_SCENARIO:-integrated}
-[[ "$scenario" == integrated || "$scenario" == default-focused || "$scenario" == long-doze ]]
+[[ "$scenario" == integrated || "$scenario" == default-focused || "$scenario" == long-doze || "$scenario" == long-doze-start-probe ]]
 if [ "$scenario" = default-focused ]; then [[ "$navigation_mode" == accessibility-page ]]; fi
-if [ "$scenario" = long-doze ]; then [[ "$navigation_mode" == physical && "$GYM_LOCAL_DOZE_ALARM" == disposable-api36-demo-only ]]; fi
+if [[ "$scenario" == long-doze || "$scenario" == long-doze-start-probe ]]; then
+    [[ "$navigation_mode" == physical && "$GYM_LOCAL_DOZE_ALARM" == disposable-api36-demo-only ]]
+fi
+if [ "$scenario" = long-doze-start-probe ]; then
+    [[ "${GYM_LOCAL_DOZE_START_PROBE:-}" == disposable-api36-start-only ]]
+else
+    [[ -z "${GYM_LOCAL_DOZE_START_PROBE:-}" ]]
+fi
 [[ "$navigation_mode" == physical || "$navigation_mode" == accessibility-page ]]
 mkdir -p "$private" "$evidence"
 python3 - "$evidence/local-navigation-mode.json" "$navigation_mode" <<'PYNAV'
@@ -148,13 +155,18 @@ phase() {
     if [[ "$method" == verifyTimerDefaultFocused || "$method" == verifyTimerDefaultFocusedPersistence ]]; then
         navigation_args+=(-e gymLocalTimerScenario default-focused)
     fi
-    if [[ "$method" == startLocalDozeAlarm || "$method" == verifyLocalDozeDelivery || "$method" == discardLocalDozeFixture ]]; then
-        [[ "$scenario" == long-doze && "$doze_duration" =~ ^[0-9]+$ ]]
+    if [[ "$method" == startLocalDozeAlarm || "$method" == verifyLocalDozeDelivery || "$method" == discardLocalDozeFixture || "$method" == cancelLocalDozeStartProbe ]]; then
+        [[ ( "$scenario" == long-doze || "$scenario" == long-doze-start-probe ) && "$doze_duration" =~ ^[0-9]+$ ]]
+        case "$method" in
+            verifyLocalDozeDelivery|discardLocalDozeFixture) [[ "$scenario" == long-doze ]] ;;
+            cancelLocalDozeStartProbe) [[ "$scenario" == long-doze-start-probe ]] ;;
+        esac
         # Android 16's default instrumentation lifecycle force-stops the target
         # on start AND finish, cancelling the observed alarm/notification.
         # Attach only to the independently observed already-running PID.
         [[ "$expected_doze_pid" =~ ^[1-9][0-9]*$ && "$(single_owned_pid)" == "$expected_doze_pid" ]]
         navigation_args+=(-e gymLocalDozeScenario long-alarm -e gymLocalDozeDuration "$doze_duration" -e gymLocalDozeExpectedPid "$expected_doze_pid")
+        if [ "$scenario" = long-doze-start-probe ]; then navigation_args+=(-e gymLocalDozeStartProbe true); fi
         instrument_args+=(--no-restart)
     fi
     if [ "${#instrument_args[@]}" -ne 0 ]; then
@@ -166,7 +178,7 @@ phase() {
         case "$method" in
             startLocalDozeAlarm) reserve=$((doze_duration + doze_post_reserve)) ;;
             verifyLocalDozeDelivery) reserve=120 ;;
-            discardLocalDozeFixture) reserve=60 ;;
+            discardLocalDozeFixture|cancelLocalDozeStartProbe) reserve=60 ;;
             *) return 1 ;;
         esac
         limit=$((remaining - reserve - 5))
@@ -220,7 +232,7 @@ PYOBS
             for name in native-live-qa-timer-normal-probe.json native-live-qa-timer-normal-probe-running.png native-live-qa-timer-normal-probe-failure.png; do
                 pull_if_present "$name" "$evidence/$name"
             done ;;
-        startLocalDozeAlarm|verifyLocalDozeDelivery|discardLocalDozeFixture)
+        startLocalDozeAlarm|verifyLocalDozeDelivery|discardLocalDozeFixture|cancelLocalDozeStartProbe)
             # Never publish the private rest generation, owner or fixture.
             ;;
         *) return 1 ;;
@@ -255,8 +267,8 @@ import json,sys
 a,b=[json.load(open(p)) for p in sys.argv[1:]]
 assert b['actualLocalAuth'] is True and a['fieldsHash']==b['fieldsHash']
 PY
-# Separate manual long alarm path, no normal/compact keyboard substitute.
-if [ "$scenario" = long-doze ]; then
+# Separate manual long alarm or start-marker-only probe; no normal/compact substitute.
+if [[ "$scenario" == long-doze || "$scenario" == long-doze-start-probe ]]; then
     python3 -B android/live-qa/test-doze-policy-preflight.py
     python3 -B android/live-qa/test-doze-venue.py
     python3 -B android/live-qa/test-doze-alarm.py
@@ -291,6 +303,35 @@ PYDURATION
 import json,sys
 assert json.load(open(sys.argv[1]))['startProcess']==int(sys.argv[2])
 PYDOZEPID
+    if [ "$scenario" = long-doze-start-probe ]; then
+        # The SAME actual scheduled long-rest fixture and budget, then only
+        # read-only registration/live start-marker admission. Never reach the
+        # long host's sleep/unplug/kill/force/delivery path in this scenario.
+        probe_status=0
+        python3 -B android/live-qa/run-doze-alarm.py --serial "$serial" \
+          --private-plan "$private/doze-plan.json" --private-job-window "$private/doze-job-window.json" --private-fixture "$private/doze-alarm.json" \
+          --private-delivery "$private/doze-host-delivery.json" --private-registration "$private/doze-registration.txt" \
+          --start-probe > "$evidence/local-doze-start-probe-host.json" || probe_status=$?
+        # START was accepted. Even when the read-only marker probe fails,
+        # attempt only independently guarded same-starting-PID cancellation.
+        # A lost identity fails closed and standard disposable EXIT teardown
+        # remains distinct from scoped cancellation evidence.
+        phase cancelLocalDozeStartProbe LocalTimerFixtureTest
+        pull_file native-local-doze-start-cleanup.json "$private/doze-start-cleanup.json"
+        python3 -B android/live-qa/run-doze-alarm.py --serial "$serial" \
+          --private-plan "$private/doze-plan.json" --private-job-window "$private/doze-job-window.json" --private-fixture "$private/doze-alarm.json" \
+          --private-delivery "$private/doze-host-delivery.json" --post-start-probe-cleanup \
+          --private-app-proof "$private/doze-start-cleanup.json" > "$evidence/local-doze-start-probe-cleanup.json"
+        NODE_USE_ENV_PROXY=0 NO_PROXY=127.0.0.1 node android/live-qa/timer-local-peer.mjs "$private/account.json" read "$original_id" > "$evidence/local-original-after.json"
+        python3 - "$evidence" <<'PYPROBEORIGINAL'
+import json,pathlib,sys
+root=pathlib.Path(sys.argv[1])
+assert json.loads((root/'local-original-after.json').read_text())==json.loads((root/'local-original-read.json').read_text())
+PYPROBEORIGINAL
+        (( probe_status == 0 ))
+        printf '%s\n' 'Local synthetic actual long-rest start marker and scoped cancellation completed; no Doze or alarm delivery proof.'
+        exit 0
+    fi
     # Only this host phase normally kills the old process and observes
     # actual idle/prewake/delivery; no Activity launch after registration.
     python3 -B android/live-qa/run-doze-alarm.py --serial "$serial" \

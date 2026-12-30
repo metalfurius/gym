@@ -22,6 +22,9 @@ def load(name, filename):
 alarm=load('alarm','run-doze-alarm.py')
 venue,policy=alarm.venue,alarm.policy
 CAP=policy.MAX_BYTES
+# Frozen pre-#261 header comparator: the long observer now uses canonical
+# API36 columns; this actual format diagnostic must still test the old regex.
+LEGACY_EVENT=re.compile(r'^([0-9]+)\.([0-9]{3})\s+[0-9]+\s+[0-9]+\s+[A-Z]\s+([a-z_]+)\s*:\s*(.*)$')
 MODES=('default-dump','default-stream','explicit-dump','explicit-stream')
 TAGS=tuple(x.split(':',1)[0] for x in alarm.EVENT_TAGS)
 # Pinned AOSP16 r1 logcat.cpp sha256
@@ -159,7 +162,7 @@ def inspect(raw, mode):
             continue
         if line.startswith('---------'):
             reject('unexpected-header');continue
-        legacy=alarm.EVENT.fullmatch(line)
+        legacy=LEGACY_EVENT.fullmatch(line)
         if legacy is not None:row['legacyAcceptedRecords']+=1
         m=ROW.fullmatch(line)
         if m is None:

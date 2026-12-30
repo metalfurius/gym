@@ -332,4 +332,67 @@ class LocalTimerFixtureTest {
             "receiverProcess" to JsonPrimitive(android.os.Process.myPid())).toString())
     }
 
+    /** Start-only probe cancellation, never a delivered alarm proof. Attach
+     * only to the same already running process, no Activity or restore. */
+    @Test fun cancelLocalDozeStartProbe() {
+        checkDozeAttach()
+        check(InstrumentationRegistry.getArguments().getString("gymLocalDozeStartProbe")=="true")
+        val expected=json.parseToJsonElement(File(app.filesDir,"native-local-doze-private.json").readText()).jsonObject
+        val probe=json.parseToJsonElement(File(app.filesDir,"native-local-doze-start-probe.json").readText()).jsonObject
+        val prior=es.codeoverdose.gym.timer.RestState.parse(expected.getValue("rest").jsonObject)
+        val fixture=json.parseToJsonElement(File(app.filesDir,"native-live-qa-fixture.json").readText()).jsonObject
+        val uid=fixture.getValue("uid").jsonPrimitive.content;val scope=app.auth.scope()
+        val original=fixture.getValue("capture").jsonPrimitive.content
+        val routine=fixture.getValue("routine").jsonPrimitive.content
+        val originalHash=expected.getValue("originalHash").jsonPrimitive.content
+        val report=File(app.filesDir,"native-local-doze-start-cleanup.json")
+        check(!report.exists() && !File(app.filesDir,"native-local-doze-delivery.json").exists() &&
+            !File(app.filesDir,"native-local-doze-cleanup.json").exists() &&
+            probe.keys==setOf("schemaVersion","capture","generation","ownerGeneration","draftHash","routineHash","defaultNow","lastNow","startProcess") &&
+            probe["schemaVersion"]==JsonPrimitive(1) && probe["capture"]==str(prior.capture) &&
+            probe["generation"]==str(prior.generation) && probe["ownerGeneration"]==JsonPrimitive(scope.generation) &&
+            probe["startProcess"]==JsonPrimitive(android.os.Process.myPid()) &&
+            expected["startProcess"]==JsonPrimitive(android.os.Process.myPid()) &&
+            prior.owner==uid && scope.uid==uid && prior.capture!=original &&
+            expected["originalCapture"]==str(original) && expected["routine"]==str(routine) &&
+            app.auth.account?.email==fixture["email"].contentOrNull() &&
+            fixture["email"].contentOrNull()?.matches(Regex("gym-android-pilot-[a-f0-9]{32}@example\\.invalid"))==true)
+        val draft=checkNotNull(app.database.draft(uid))
+        fun exactRoutine()=app.repository.routines(uid,false).single().let{it.id==routine && str(hash(encodeFields(it.fields)))==probe["routineHash"]}
+        fun exactOriginal()=app.repository.sessions(uid,false).associate{it.id to hash(encodeFields(it.fields))}==mapOf(original to originalHash)
+        fun offlineNow()=app.getSystemService(ConnectivityManager::class.java).activeNetwork==null &&
+            Settings.Global.getInt(app.contentResolver,Settings.Global.AIRPLANE_MODE_ON,0)==1
+        val default=expected.getValue("restoreDefault").jsonPrimitive.content
+        val last=expected.getValue("restoreLast").jsonPrimitive.content
+        val manager=app.getSystemService(android.app.NotificationManager::class.java)
+        val notes=manager.activeNotifications
+        check(prior.running && prior.scheduled && !prior.notified && prior.accumulated==0L &&
+            prior.exercise==0 && prior.set==0 && prior.boot==app.timer.boot() &&
+            app.timer.state()==prior && !app.timer.sample(prior).expired && app.timer.sample(prior).remainingMs>60_000L &&
+            draft["captureId"]==str(prior.capture) && draft["userId"]==str(uid) &&
+            draft["routineId"]==str(routine) && draft["submitted"]==JsonPrimitive(false) &&
+            str(hash(draft))==probe["draftHash"] &&
+            default=="60" && last=="60" &&
+            str(checkNotNull(app.database.setting(uid,"rest.default.duration")))==probe["defaultNow"] &&
+            str(checkNotNull(app.database.setting(uid,"rest.duration")))==probe["lastNow"] &&
+            app.auth.isCurrent(uid,scope.generation) && app.database.pending(uid).isEmpty() &&
+            exactOriginal() && exactRoutine() && offlineNow() &&
+            notes.count{it.id==41}==1 && notes.none{it.id==42} &&
+            notes.single{it.id==41}.let{it.tag==null && it.notification.channelId=="rest-progress"})
+        check(app.timer.discard(scope,prior.capture))
+        app.database.setting(uid,"rest.default.duration",default,true)
+        app.database.setting(uid,"rest.duration",last,true)
+        val deadline=SystemClock.elapsedRealtime()+2000
+        while(manager.activeNotifications.any{it.id==41 || it.id==42} && SystemClock.elapsedRealtime()<deadline)
+            SystemClock.sleep(50)
+        checkDozeAttach()
+        check(app.timer.state()==null && app.database.draft(uid)==null && app.database.pending(uid).isEmpty() &&
+            exactOriginal() && exactRoutine() && prior.boot==app.timer.boot() && offlineNow() &&
+            app.database.setting(uid,"rest.default.duration")==default && app.database.setting(uid,"rest.duration")==last &&
+            manager.activeNotifications.none{it.id==41 || it.id==42} && app.auth.isCurrent(uid,scope.generation))
+        report.writeText(obj("schemaVersion" to JsonPrimitive(1),"ownedDraftCleaned" to JsonPrimitive(true),
+            "settingsRestored" to JsonPrimitive(true),"notificationsRemoved" to JsonPrimitive(true),
+            "originalPreserved" to JsonPrimitive(true),"startingProcess" to JsonPrimitive(android.os.Process.myPid())).toString())
+    }
+
 }

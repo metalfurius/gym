@@ -2138,3 +2138,36 @@ memory and discarded; separate redacted structural counts/compatibility do not
 prove any fixture-owned event, delivery or long Doze. Leave existing long
 parser and ordinary/physical paths unchanged pending actual format evidence
 and two independent reviews. No source-only runtime acceptance.
+
+### Local Doze canonical event parser and short actual start-marker admission
+
+Exact #261 fixture-free event-format actual PASS: canonical 63/64/64/65
+records across old dump/stream and explicit dump/stream, one exact initial
+header each, zero legacy accepted, zero unsupported/partial, exact ordered
+prefixes; no owned app marker, alarm or delivery evidence. The long host's
+previous anchored digits-only format is incompatible with observed actual
+AOSP16 width19 epoch. Adopt exact source-canonical ASCII columns/3ms/selected
+priority/tag/single-line array and initial header (no generic whitespace or
+separator skip), explicit threadtime+epoch in both long stream and dump.
+Freeze exact old comparator for historical format preflight, preserve all
+owned event body/UID/PID/component and timestamp/continuity predicates.
+New mutually exclusive typed/raw local_doze_start_probe in existing guarded
+long reusable workflow shares same actual policy/budget/native installed
+local start/Home and exact long-rest registration. Live canonical stream
+initial normal-launch marker and exact stream→dump→stream ordered prefix
+(including duplicates) must pass within original 15s marker admission, with
+no later owned process, owned wake or 42 event and same final alarm/PID/boot/
+clean active device/offline/progress-note bracket. Stop before first sleep,
+unplug, normal kill or force; no real service/account or alarm delivery claim.
+Separate guarded same-initial-PID no-restart app cancellation verifies exact
+probe-only private draft/routine hash/auth generation/capture/start process,
+prior still scheduled/running/unnotified/unexpired with ample future,
+settings/owner/routine/original/hash/queue/network and exact untagged41
+progress/no42, then discard only prior capture, restore defaults and prove
+null rest/draft/queue, original/routine/notifications preserved/restored.
+Independent host verifies exact generation alarm and notes absent and same
+PID/boot/offline; local peer original exact hash. On failed host admission
+attempt only this independently guarded cancellation when START accepted;
+original failure remains red, EXIT disposable uninstall does not prove scoped
+cancellation. Long delivered cleanup unchanged. Short mode never claims Doze
+or delivery, and no new full long run until actual short B and two judges.

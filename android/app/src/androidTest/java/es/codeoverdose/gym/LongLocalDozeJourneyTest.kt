@@ -560,6 +560,9 @@ class LongLocalDozeJourneyTest {
         dozeStartStage(DozeStartStage.BODY_ENTER)
         check(checkNativeTimerQaVenue(app) && BuildConfig.LOCAL_TIMER_QA &&
             InstrumentationRegistry.getArguments().getString("gymLocalDozeScenario")=="long-alarm")
+        val probeArg=InstrumentationRegistry.getArguments().getString("gymLocalDozeStartProbe")
+        check(probeArg==null || probeArg=="true")
+        val startProbe=probeArg=="true"
         dozeStartStage(DozeStartStage.VENUE_CHECKED)
         check(InstrumentationRegistry.getArguments().getString("gymLocalDozeExpectedPid")?.toIntOrNull()==android.os.Process.myPid())
         dozeStartStage(DozeStartStage.PID_CHECKED)
@@ -665,6 +668,25 @@ class LongLocalDozeJourneyTest {
             check(dump.startsWith("Current Alarm Manager state:") && dump.length in 1..4*1024*1024)
             registration.writeText(dump) // private only; never publish raw system dump
             dozeStartStage(DozeStartStage.REGISTRATION_DUMP_WRITTEN)
+            if(startProbe){
+                // Probe-only private full state snapshot for scoped cancellation
+                // of this exact still-running alarm. Long fixture schema is unchanged.
+                val d=checkNotNull(app.database.draft(uid))
+                val routineDoc=app.repository.routines(uid,false).single()
+                check(routineDoc.id==routine && d["captureId"]==str(newCapture) &&
+                    app.timer.state()==r && app.auth.isCurrent(uid,scope.generation) &&
+                    onMain{_,vm->vm.state.draft==d && vm.state.rest==r && vm.state.ownerGeneration==scope.generation})
+                val probeFile=File(app.filesDir,"native-local-doze-start-probe.json")
+                check(!probeFile.exists())
+                probeFile.writeText(obj("schemaVersion" to JsonPrimitive(1),
+                    "capture" to str(newCapture),"generation" to str(r.generation),
+                    "ownerGeneration" to JsonPrimitive(scope.generation),
+                    "draftHash" to str(hash(d)),
+                    "routineHash" to str(hash(encodeFields(routineDoc.fields))),
+                    "defaultNow" to str(checkNotNull(app.database.setting(uid,"rest.default.duration"))),
+                    "lastNow" to str(checkNotNull(app.database.setting(uid,"rest.duration"))),
+                    "startProcess" to JsonPrimitive(android.os.Process.myPid())).toString())
+            }
             // Stay offline. Host independently proves normal background kill,
             // actual deep idle and natural prewake on the same pending alarm.
             val launcher=resolveHome()

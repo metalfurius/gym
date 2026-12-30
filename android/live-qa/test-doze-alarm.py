@@ -39,7 +39,7 @@ SRC=f"""Current Alarm Manager state:
   Past-due non-wakeup alarms: (none)
 """
 
-def event(t,tag,body):return f'{t//1000}.{t%1000:03d}  1234  5678 I {tag}: {body}'
+def event(t,tag,body):return f'{t//1000:19d}.{t%1000:03d} {1234:5d} {5678:5d} I {tag}: {body}'
 
 class Tests(unittest.TestCase):
     def reject(self,fn):
@@ -73,23 +73,84 @@ class Tests(unittest.TestCase):
     def test_events_fixed_binding(self):
         rows=[event(DUE-100000,'device_idle','[0,alarm]'),
               event(DUE,'device_idle_wake_from_idle',f'[0,{TAG}]'),
-              event(DUE+5,'notification_enqueue',f'[10123,124,{alarm.PKG},42,NULL,0,private,0,1]'),
-              event(DUE+1,'am_proc_start',f'[0,124,10123,{alarm.PKG},broadcast,{alarm.RECEIVER}]')]
+              event(DUE+1,'am_proc_start',f'[0,124,10123,{alarm.PKG},broadcast,{alarm.RECEIVER}]'),
+              event(DUE+5,'notification_enqueue',f'[10123,124,{alarm.PKG},42,NULL,0,private,0,1]')]
         expected={'alarmActive':[DUE-100000],'wake':[DUE],'enqueue':[(DUE+5,124)],
                   'processStarts':[(DUE+1,124,'broadcast',alarm.RECEIVER)]}
-        self.assertEqual(alarm.events('\n'.join(rows),DUE-200000,FIXTURE),expected)
-        self.assertEqual(alarm.events('\n'.join(rows),DUE+6,FIXTURE),{k:[] for k in expected})
+        self.assertEqual(alarm.events('\n'.join(rows)+'\n',DUE-200000,FIXTURE),expected)
+        self.assertEqual(alarm.events('\n'.join(rows)+'\n',DUE+6,FIXTURE),{k:[] for k in expected})
         proof=alarm.event_proof(expected,FIXTURE,124,DUE+6)
         self.assertEqual(proof['receiverStartFromDueMs'],1)
         for bad in (rows[1].replace('[0,','[2,'),rows[2].replace('10123','10124'),rows[3].replace('10123','10124'),
-                    rows[2].replace('NULL','non-null'),rows[2].replace(',0,1]',',1,1]'),rows[2].replace(',0,1]',',0,0]'),'bogus raw secret'):
-            self.reject(lambda:alarm.events(bad,DUE-200000,FIXTURE))
+                    rows[3].replace('NULL','non-null'),rows[3].replace(',0,1]',',1,1]'),rows[3].replace(',0,1]',',0,0]'),'bogus raw secret'):
+            self.reject(lambda:alarm.events(bad+'\n',DUE-200000,FIXTURE))
         for key,value in [('wake',[]),('wake',[DUE-1]),('enqueue',[(DUE+5,123)]),('enqueue',[(DUE+5,124),(DUE+6,124)]),
                           ('processStarts',[(DUE+1,124,'activity',alarm.ACTIVITY)]),('processStarts',[(DUE+1,125,'broadcast',alarm.RECEIVER)]),
                           ('processStarts',[(DUE-1,124,'broadcast',alarm.RECEIVER)])]:
             broken=copy.deepcopy(expected);broken[key]=value
             self.reject(lambda:alarm.event_proof(broken,FIXTURE,124,DUE+6))
         self.reject(lambda:alarm.event_proof(expected,FIXTURE,FIXTURE['startProcess'],DUE+6))
+
+    def test_canonical_event_format(self):
+        r=event(DUE,'device_idle','[0,alarm]')
+        line=alarm.EVENT_HEADER+'\n'+r+'\n'+r+'\n'
+        rows=alarm.event_rows(line)
+        self.assertEqual(len(rows),2);self.assertEqual(rows[0],rows[1])
+        for bad in (r.lstrip(' ')+'\n',r[1:]+'\n',' '+r+'\n',r.replace(' 1234','\t1234')+'\n',
+                    r.replace(' I ',' W ')+'\n',r.replace('device_idle','other_event')+'\n',
+                    r.replace('[0,alarm]','private')+'\n',r+'\n\n',r+'\n'+alarm.EVENT_HEADER+'\n',
+                    '--------- unknown\n'+r+'\n',r,r+'\n'+event(DUE-1,'device_idle','[0,alarm]')+'\n'):
+            self.reject(lambda:alarm.event_rows(bad))
+        self.assertEqual(alarm.event_rows(''),[])
+
+    def test_start_probe_marker_and_prefix(self):
+        t=FIXTURE['rest']['startEpoch']
+        earlier=event(t-1500,'am_proc_start',f'[0,122,10123,{alarm.PKG},activity,{alarm.ACTIVITY}]')
+        marker=event(t-1000,'am_proc_start',f'[0,123,10123,{alarm.PKG},top-activity,{alarm.ACTIVITY}]')
+        stream=alarm.event_rows(earlier+'\n'+marker+'\n')
+        selected=alarm.probe_marker(stream,FIXTURE)
+        self.assertEqual(selected,(t-1000,123,'top-activity',alarm.ACTIVITY))
+        self.assertIsNone(alarm.probe_marker(alarm.event_rows(earlier+'\n'),FIXTURE))
+        suffix=event(t,'device_idle','[0,alarm]')
+        dump=alarm.event_rows(earlier+'\n'+marker+'\n'+suffix+'\n')
+        final=alarm.event_rows(earlier+'\n'+marker+'\n'+suffix+'\n'+suffix+'\n')
+        self.assertTrue(alarm.ordered_prefix(stream,dump));self.assertTrue(alarm.ordered_prefix(dump,final))
+        self.assertFalse(alarm.ordered_prefix(dump,stream));self.assertFalse(alarm.ordered_prefix(stream,dump[1:]))
+        self.assertFalse(alarm.ordered_prefix(final,dump))
+        for bad in (marker,event(t,'am_proc_start',f'[0,124,10123,{alarm.PKG},activity,{alarm.ACTIVITY}]'),
+                    event(t,'device_idle_wake_from_idle',f'[0,{TAG}]'),
+                    event(t,'notification_enqueue',f'[10123,123,{alarm.PKG},42,NULL,0,private,0,1]')):
+            self.reject(lambda:alarm.probe_marker(alarm.event_rows(earlier+'\n'+marker+'\n'+bad+'\n'),FIXTURE))
+
+    def test_start_probe_receipt_and_cleanup(self):
+        p={'horizonMs':1800000,'minimumFuzzMs':120000,'maximumFuzzMs':900000}
+        report=alarm.empty_start_probe(FIXTURE,p,{'initialBudgetSeconds':3600})
+        report.update(initialFuturityMs=1979000,finalFuturityMs=1978000,remainingJobMs=3000000,
+                      registrationIdentityPreserved=True,finalRegistrationPreserved=True,startingPidPreserved=True,
+                      bootUnchanged=True,progressNoteOnly=True,offlineBrackets=True,cleanDeviceUnchanged=True,
+                      markerActivityCount=1,markerAgeMs=1000,markerHosting='top-activity',
+                      markerStreamRecords=35,dumpRecords=36,finalStreamRecords=37,markerStreamInDump=True,
+                      dumpInFinalStream=True,noLaterOwnedProcess=True,noOwnedWake=True,noOwnedAlert=True)
+        self.assertTrue(alarm.replay_start_probe(report))
+        for key,value in (('markerActivityCount',2),('markerAgeMs',120001),('markerHosting','broadcast'),
+                          ('dumpRecords',34),('finalStreamRecords',35),('dumpInFinalStream',False),
+                          ('noLaterOwnedProcess',False),('normalKillAttempted',True),('alarmDeliveryProven',True),
+                          ('startingPidPreserved',False),('finalFuturityMs',1859000),('remainingJobMs',1)):
+            bad=copy.deepcopy(report);bad[key]=value;self.reject(lambda:alarm.replay_start_probe(bad))
+        class Fake:
+            p=[123];b=1;notes=set();raw='Current Alarm Manager state:\n'
+            def pids(self):return self.p
+            def boot(self):return self.b
+            def own_notification_ids(self):return self.notes
+            def offline(self):pass
+            def alarm(self):return self.raw
+        proof={'schemaVersion':1,'ownedDraftCleaned':True,'settingsRestored':True,'notificationsRemoved':True,
+               'originalPreserved':True,'startingProcess':123}
+        d=Fake();self.assertFalse(alarm.post_start_probe_cleanup(d,FIXTURE,proof)['alarmDeliveryProven'])
+        for key,value in (('p',[124]),('b',2),('notes',{41}),('raw','Current Alarm Manager state:\n    tag='+TAG+'\n')):
+            d=Fake();setattr(d,key,value);self.reject(lambda:alarm.post_start_probe_cleanup(d,FIXTURE,proof))
+        for key,value in (('startingProcess',124),('originalPreserved',False),('notificationsRemoved',False)):
+            bad=dict(proof);bad[key]=value;self.reject(lambda:alarm.post_start_probe_cleanup(Fake(),FIXTURE,bad))
 
     def test_replay_transition_and_negative_controls(self):
         def sample(t,deep,pid_absent=True,target=None):
@@ -157,17 +218,34 @@ class Tests(unittest.TestCase):
         calls=[node for node in ast.walk(ast.parse(source)) if isinstance(node,ast.Call)
                and isinstance(node.func,ast.Attribute) and isinstance(node.func.value,ast.Name)
                and node.func.value.id=='policy' and node.func.attr=='plan']
-        self.assertEqual(len(calls),2)
-        self.assertTrue(all(len(c.args)==3 and isinstance(c.args[2],ast.Name) and c.args[2].id=='budget' for c in calls))
+        self.assertEqual(len(calls),3)
+        self.assertTrue(all(len(c.args)==3 for c in calls))
+        self.assertEqual(sum(isinstance(c.args[2],ast.Name) and c.args[2].id=='budget' for c in calls),2)
+        self.assertEqual(sum(isinstance(c.args[2],ast.Subscript) and isinstance(c.args[2].value,ast.Name) and
+                             c.args[2].value.id=='job_window' and isinstance(c.args[2].slice,ast.Constant) and
+                             c.args[2].slice.value=='initialBudgetSeconds' for c in calls),1)
         self.assertIn("d=Device(args.serial,plan['jobBudgetSeconds'])",source)
         self.assertIn('venue.Adb(serial,budget_seconds=budget_seconds)',source)
         self.assertIn("plan['jobBudgetSeconds']==job_window['initialBudgetSeconds']",source)
         self.assertIn('max(0,due_elapsed-elapsed)+post_reserve',source)
         shell=(scripts/'run-timer-local-qa.sh').read_text()
-        self.assertEqual(shell.count('--private-job-window "$private/doze-job-window.json"'),3)
+        self.assertEqual(shell.count('--private-job-window "$private/doze-job-window.json"'),5)
         self.assertEqual(shell.count('--current-job-window > "$private/doze-job-window.json"'),1)
         self.assertIn('--remaining-job-window "$private/doze-job-window.json"',shell)
         self.assertIn('timeout --foreground --signal=TERM --kill-after=5',shell)
+        self.assertEqual(alarm.EVENT_FORMAT,('-v','threadtime','-v','epoch'))
+        self.assertIn("['logcat','-b','events',*EVENT_FORMAT,'-s',*EVENT_TAGS]",source)
+        self.assertIn("self.cmd('logcat','-b','events',*EVENT_FORMAT,'-d','-s',*EVENT_TAGS,timeout=timeout)",source)
+        probe=source[source.index('def run_start_probe('):source.index('def post_start_probe_cleanup(')]
+        for token in ('initial_start_admission','probe_progress_note','EventStream','ordered_prefix(s0,dump)',
+                      'ordered_prefix(dump,s1)','same_alarm(current,f,original=owned)','probe_marker(final,f)==marker'):
+            self.assertIn(token,probe)
+        for token in ("device.adb.act(","'am','kill'","KEYCODE_SLEEP","force-idle"):
+            self.assertNotIn(token,probe)
+        self.assertIn('phase cancelLocalDozeStartProbe LocalTimerFixtureTest',shell)
+        self.assertIn('--start-probe > "$evidence/local-doze-start-probe-host.json" || probe_status=$?',shell)
+        self.assertIn('--post-start-probe-cleanup',shell)
+        self.assertIn('(( probe_status == 0 ))',shell)
         self.assertEqual(shell.count('phase startLocalDozeAlarm LongLocalDozeJourneyTest'),1)
         self.assertNotIn('phase startLocalDozeAlarm NativeLiveJourneyTest',shell)
         actual=(root/'android/app/src/androidTest/java/es/codeoverdose/gym/LongLocalDozeJourneyTest.kt').read_text()

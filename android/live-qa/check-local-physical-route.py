@@ -147,14 +147,14 @@ def context(event='workflow_dispatch', ref=REF, repo=REPO, workflow=BROWSER, typ
 
 caller_text = (ROOT/BROWSER).read_text()
 callee_text = (ROOT/CALLEE).read_text()
-LOCAL_FLAGS=(LOCAL,'local_doze_venue','local_doze_alarm')
-LOCAL_JOBS=('android-local-physical','android-local-doze-venue','android-local-doze-alarm')
+LOCAL_FLAGS=(LOCAL,'local_doze_venue','local_doze_alarm','local_doze_start_probe')
+LOCAL_JOBS=('android-local-physical','android-local-doze-venue','android-local-doze-alarm','android-local-doze-start-probe')
 REJECT_JOBS=('reject-invalid-local-physical','reject-invalid-local-doze')
 ALL_FLAGS=LIVE+LOCAL_FLAGS
-DOZE_FILES=('.github/workflows/android-local-doze-venue.yml','.github/workflows/android-local-doze-alarm.yml')
+DOZE_FILES=('.github/workflows/android-local-doze-venue.yml','.github/workflows/android-local-doze-alarm.yml','.github/workflows/android-local-doze-alarm.yml')
 CALLEE_FILES=(CALLEE,)+DOZE_FILES
-CALLEE_JOBS=('timer-local','doze-venue-local','long-doze-local')
-CALL_INPUTS=('physical_timer_qa','local_doze_venue','local_doze_alarm')
+CALLEE_JOBS=('timer-local','doze-venue-local','long-doze-local','long-doze-local')
+CALL_INPUTS=('physical_timer_qa','local_doze_venue','local_doze_alarm','local_doze_start_probe')
 callee_texts=(callee_text,)+tuple((ROOT/p).read_text() for p in DOZE_FILES)
 expr = {name: job_if(caller_text, name) for name in (*LOCAL_JOBS,*REJECT_JOBS,'browser',*JOBS)}
 callees=tuple(job_if(text,job) for text,job in zip(callee_texts,CALLEE_JOBS))
@@ -167,7 +167,9 @@ def decision(ctx):
 
 def local_call(ctx, index=0, opt=True):
     # Reusable workflows read their call inputs, not the caller's typed inputs.
-    return condition(callees[index], {'github':ctx['github'],'inputs':{CALL_INPUTS[index]:opt}})
+    inputs={CALL_INPUTS[index]:opt} if index<2 else {
+        'local_doze_alarm':index==2 and opt,'local_doze_start_probe':index==3 and opt}
+    return condition(callees[index], {'github':ctx['github'],'inputs':inputs})
 
 
 def raw_flags(typed):
@@ -210,13 +212,19 @@ def verify(ctx,check_callee=True):
 
 
 # Verify exact dispatch schema and privilege shape without another dependency.
-for flag,job,path,call_input,text in zip(LOCAL_FLAGS,LOCAL_JOBS,CALLEE_FILES,CALL_INPUTS,callee_texts):
+for index,(flag,job,path,call_input,text) in enumerate(zip(LOCAL_FLAGS,LOCAL_JOBS,CALLEE_FILES,CALL_INPUTS,callee_texts)):
     assert re.search(r'^ {12}'+flag+r':\n {16}description: [^\n]+\n {16}type: boolean\n {16}required: false\n {16}default: false\n',caller_text,re.M)
     call_block=job_block(caller_text,job)
-    assert re.search(r'^        uses: \./'+re.escape(path)+r'\n        with:\n            '+call_input+r': true\n        permissions:\n            contents: read\n$',call_block,re.M)
+    call_values=(f'            {call_input}: true\n' if index<2 else
+                 '            local_doze_alarm: '+('true' if index==2 else 'false')+'\n'
+                 '            local_doze_start_probe: '+('true' if index==3 else 'false')+'\n')
+    assert re.search(r'^        uses: \./'+re.escape(path)+r'\n        with:\n'+re.escape(call_values)+r'        permissions:\n            contents: read\n$',call_block,re.M)
     assert 'secrets:' not in call_block and 'secrets.' not in call_block and 'secrets.' not in text
     assert 'persist-credentials: false' in text
-    assert re.search(r'^ {4}workflow_call:\n {8}inputs:\n {12}'+call_input+r':\n(?: {16}description: [^\n]+\n)? {16}type: boolean\n {16}required: true\npermissions:\n {4}contents: read\njobs:',text,re.M)
+    if index<2:
+        assert re.search(r'^ {4}workflow_call:\n {8}inputs:\n {12}'+call_input+r':\n(?: {16}description: [^\n]+\n)? {16}type: boolean\n {16}required: true\npermissions:\n {4}contents: read\njobs:',text,re.M)
+    else:
+        assert re.search(r'^ {4}workflow_call:\n {8}inputs:\n {12}local_doze_alarm:\n {16}type: boolean\n {16}required: true\n {12}local_doze_start_probe:\n {16}type: boolean\n {16}required: true\npermissions:\n {4}contents: read\njobs:',text,re.M)
 for job in REJECT_JOBS:
     assert 'permissions: {}' in job_block(caller_text,job) and 'exit 1' in job_block(caller_text,job)
 for text in (callee_text,callee_texts[2]):
@@ -226,7 +234,7 @@ for text in (callee_text,callee_texts[2]):
 assert callee_text.count("github.event_name == 'pull_request' && 'accessibility-page' || 'physical'")==2
 assert not any(x in callee_texts[1] for x in ('firebase emulators:exec','adb install','gradlew','npm ci','workflow_dispatch:\n'))
 assert 'GYM_LOCAL_DOZE_VENUE: disposable-api36-only' in callee_texts[1]
-assert 'timeout-minutes: 100' in callee_texts[2] and 'GYM_LOCAL_TIMER_SCENARIO: long-doze' in callee_texts[2]
+assert 'timeout-minutes: 100' in callee_texts[2] and "GYM_LOCAL_TIMER_SCENARIO: "+'$'+"{{ inputs.local_doze_start_probe && 'long-doze-start-probe' || 'long-doze' }}" in callee_texts[2]
 assert 'workflow_dispatch:\n' not in callee_texts[2]
 # Dedicated actual normal prelaunch has no Compose/ActivityScenario teardown.
 # The historical Compose start is not a callable dispatch path.
@@ -247,7 +255,7 @@ for event,ref,repo,flags,local_omitted in product(('pull_request','push','workfl
 
 # Every canonical combination, all exact/foreign caller/repository/ref shapes.
 for ref,repo,workflow,bits in product((*LIVE_REFS,'refs/heads/main','refs/tags/candidate'),
-        (REPO,'fork/gym'),(BROWSER,'.github/workflows/other.yml',CALLEE),product((False,True),repeat=6)):
+        (REPO,'fork/gym'),(BROWSER,'.github/workflows/other.yml',CALLEE),product((False,True),repeat=len(ALL_FLAGS))):
     typed=dict(zip(ALL_FLAGS,bits));raw=raw_flags(typed)
     verify(context('workflow_dispatch',ref,repo,workflow,typed,raw));count+=1
 
@@ -286,6 +294,17 @@ for ref,selected,raw_local,typed_local in product(LIVE_REFS,LOCAL_FLAGS,('true',
     typed={key:True for key in LIVE};typed.update({key:False for key in LOCAL_FLAGS});raw=raw_flags(typed);raw[selected]=raw_local
     if typed_local is None:del typed[selected]
     verify(context(ref=ref,typed=typed,raw=raw));count+=1
+
+# The shared long workflow has two independently required call inputs.
+# A caller cannot silently choose the other mode, both, or neither.
+for selected in LOCAL_FLAGS[2:]:
+    typed={key:key==selected for key in ALL_FLAGS};raw=raw_flags(typed);ctx=context(typed=typed,raw=raw)
+    for alarm_opt,probe_opt in product((False,True),repeat=2):
+        # Required typed inputs are schema-checked above; test every
+        # platform-canonical pair (both true/false or wrong mode reject).
+        call={'local_doze_alarm':alarm_opt,'local_doze_start_probe':probe_opt}
+        assert condition(callees[2],{'github':ctx['github'],'inputs':call})==(alarm_opt == (selected==LOCAL_FLAGS[2]) and probe_opt == (selected==LOCAL_FLAGS[3]))
+        count+=1
 
 # Callee's original standalone paths: same PR135 future updates use the
 # accessibility-page mode; exact explicit direct dispatch remains physical.

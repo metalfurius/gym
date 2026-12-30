@@ -5,9 +5,9 @@ import crypto from 'node:crypto';
 import { projectLegacyBrowserWorkflow, reviewedGuardBlocks as priorGuards,
     restRef, repository, callerRef, liveFlags, liveJobs, legacyLive, localFlag } from './browser-gates-contract.js';
 export { legacyBrowserGuard } from './browser-gates-contract.js';
-export const dozeFlags = ['local_doze_venue', 'local_doze_alarm'];
+export const dozeFlags = ['local_doze_venue', 'local_doze_alarm', 'local_doze_start_probe'];
 export const localFlags = [localFlag, ...dozeFlags];
-export const localJobs = ['android-local-physical', 'android-local-doze-venue', 'android-local-doze-alarm'];
+export const localJobs = ['android-local-physical', 'android-local-doze-venue', 'android-local-doze-alarm', 'android-local-doze-start-probe'];
 export const rejectJobs = ['reject-invalid-local-physical', 'reject-invalid-local-doze'];
 const folded = expression => '        if: >-\n' + expression.split('\n').map(line => '            ' + line + '\n').join('');
 const neutral = flag => '(inputs.' + flag + ' != true && (github.event.inputs.' + flag + " == '' || github.event.inputs." + flag + " == 'false'))";
@@ -25,15 +25,15 @@ const valid = flag => [
     ...liveFlags.map(other => 'github.event.inputs.' + other + " == 'false' &&"),
     ...localFlags.filter(other => other !== flag).map((other, i, list) => 'github.event.inputs.' + other + " == 'false'" + (i < list.length - 1 ? ' &&' : '')),
 ].join('\n');
-const [validPhysical, validVenue, validAlarm] = localFlags.map(valid);
+const [validPhysical, validVenue, validAlarm, validProbe] = localFlags.map(valid);
 const legacyNativeOnly = legacyLive['android-native-live'] + ' && inputs.real_firebase_qa == false && inputs.real_editor_qa == false';
 export const reviewedDozeGuardBlocks = {
     [rejectJobs[0]]: folded("github.event_name == 'workflow_dispatch' &&\n" + requested(localFlag) + ' && !(' + validPhysical + ')'),
     [localJobs[0]]: folded(validPhysical),
-    [rejectJobs[1]]: folded("github.event_name == 'workflow_dispatch' &&\n!" + requested(localFlag) + ' &&\n(' + requested(dozeFlags[0]) + ' || ' + requested(dozeFlags[1]) + ') && !(' + validVenue + ') && !(' + validAlarm + ')'),
-    [localJobs[1]]: folded(validVenue), [localJobs[2]]: folded(validAlarm),
+    [rejectJobs[1]]: folded("github.event_name == 'workflow_dispatch' &&\n!" + requested(localFlag) + ' &&\n(' + requested(dozeFlags[0]) + ' || ' + requested(dozeFlags[1]) + ' || ' + requested(dozeFlags[2]) + ') && !(' + validVenue + ') && !(' + validAlarm + ') && !(' + validProbe + ')'),
+    [localJobs[1]]: folded(validVenue), [localJobs[2]]: folded(validAlarm), [localJobs[3]]: folded(validProbe),
     ...Object.fromEntries(liveJobs.map(job => [job, folded(legacyLive[job] + ' &&\n' + allNeutral)])),
-    browser: folded('$' + '{{ !(' + legacyNativeOnly + ' &&\n' + allNeutral + ') && !(' + validPhysical + ') && !(' + validVenue + ') && !(' + validAlarm + ') }}'),
+    browser: folded('$' + '{{ !(' + legacyNativeOnly + ' &&\n' + allNeutral + ') && !(' + validPhysical + ') && !(' + validVenue + ') && !(' + validAlarm + ') && !(' + validProbe + ') }}'),
 };
 const unfold = block => {
     const expression = block.slice('        if: >-\n'.length).trim().split('\n').map(line => line.trim()).join(' ');
@@ -52,6 +52,11 @@ const newInputs = [
     '                type: boolean',
     '                required: false',
     '                default: false',
+    '            local_doze_start_probe:',
+    '                description: Run only actual local long-rest start marker and scoped cancellation (no Doze or alarm delivery)',
+    '                type: boolean',
+    '                required: false',
+    '                default: false',
     inputAnchor,
 ].join('\n');
 const newJobs = '    ' + rejectJobs[1] + ':\n' + reviewedDozeGuardBlocks[rejectJobs[1]] + [
@@ -66,7 +71,10 @@ const newJobs = '    ' + rejectJobs[1] + ':\n' + reviewedDozeGuardBlocks[rejectJ
     '',
 ].join('\n') + localJobs.slice(1).map((job, i) => '    ' + job + ':\n' + reviewedDozeGuardBlocks[job] +
     '        uses: ./.github/workflows/android-local-doze-' + (i === 0 ? 'venue' : 'alarm') + '.yml\n' +
-    '        with:\n            ' + dozeFlags[i] + ': true\n        permissions:\n            contents: read\n').join('');
+    '        with:\n' + (i === 0 ? '            local_doze_venue: true\n' :
+        i === 1 ? '            local_doze_alarm: true\n            local_doze_start_probe: false\n' :
+            '            local_doze_alarm: false\n            local_doze_start_probe: true\n') +
+    '        permissions:\n            contents: read\n').join('');
 const liveAnchor = '    android-native-live:\n';
 const priorMessage = "                  echo 'Local physical timer QA requires the exact repository and branch and all three live flags explicitly false.'\n";
 const newMessage = "                  echo 'Local physical timer QA requires the exact repository and branch and every other QA flag explicitly false.'\n";

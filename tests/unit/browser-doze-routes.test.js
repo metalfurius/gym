@@ -47,14 +47,14 @@ function expected(ctx) {
 }
 const assertDecision = ctx => expect({ ctx, decision: decide(ctx) }).toEqual({ ctx, decision: expected(ctx) });
 
-describe('Exclusive local physical / venue / long alarm dispatch', () => {
+describe('Exclusive local physical / venue / long alarm / start probe dispatch', () => {
     it('reconstructs the exact prior approved Browser Gates object, preserving all legacy hash contracts', () => {
         const prior = projectPreDozeBrowserWorkflow(workflow);
         expect(crypto.createHash('sha1').update('blob ' + Buffer.byteLength(prior) + '\0' + prior).digest('hex'))
             .toBe('6d4b21ba74d21882ac581f1af28f51450553b252');
         expect(guards).toEqual(reviewedDozeExpressions);
         expect([...workflow.slice(workflow.indexOf('jobs:\n')).matchAll(/^ {4}([a-z][a-z-]+):$/gm)].map(x => x[1]))
-            .toEqual([rejectJobs[0],localJobs[0],rejectJobs[1],localJobs[1],localJobs[2],liveJobs[0],'browser',liveJobs[1],liveJobs[2]]);
+            .toEqual([rejectJobs[0],localJobs[0],rejectJobs[1],localJobs[1],localJobs[2],localJobs[3],liveJobs[0],'browser',liveJobs[1],liveJobs[2]]);
     });
     it('never projects an altered guard, privilege, reusable call, or unchanged legacy body', () => {
         for (const guard of Object.values(reviewedDozeGuardBlocks)) {
@@ -64,6 +64,7 @@ describe('Exclusive local physical / venue / long alarm dispatch', () => {
         for (const changed of [
             workflow.replace('            local_doze_venue: true', '            local_doze_venue: false'),
             workflow.replace('            local_doze_alarm: true', '            local_doze_alarm: false'),
+            workflow.replace('            local_doze_start_probe: true', '            local_doze_start_probe: false'),
             workflow.replace('        uses: ./.github/workflows/android-local-doze-alarm.yml',
                 '        secrets: inherit\n        uses: ./.github/workflows/android-local-doze-alarm.yml'),
             workflow.replace('                  exit 1', '                  exit 0'),
@@ -77,7 +78,7 @@ describe('Exclusive local physical / venue / long alarm dispatch', () => {
         }
         for (const event of ['pull_request','push','repository_dispatch']) {
             assertDecision(context(event, restRef, {}, {}));
-            assertDecision(context(event, restRef, flags(63), rawFlags(flags(63))));
+            assertDecision(context(event, restRef, flags(2 ** keys.length - 1), rawFlags(flags(2 ** keys.length - 1))));
         }
         const typed = Object.fromEntries(liveFlags.map(x => [x, false]));
         assertDecision(context('workflow_dispatch', restRef, typed, rawFlags(typed)));
@@ -107,7 +108,8 @@ describe('Exclusive local physical / venue / long alarm dispatch', () => {
         for (let i = 0; i < dozeFlags.length; i++) {
             const name = i === 0 ? 'venue' : 'alarm', flag = dozeFlags[i];
             const called = read('.github/workflows/android-local-doze-' + name + '.yml');
-            expect(called).toContain('workflow_call:\n        inputs:\n            ' + flag + ':\n                type: boolean\n                required: true');
+            expect(called).toContain('workflow_call:\n        inputs:\n            ' + (i === 0 ? 'local_doze_venue' : 'local_doze_alarm') + ':\n                type: boolean\n                required: true');
+            if (i !== 0) expect(called).toContain('            local_doze_start_probe:\n                type: boolean\n                required: true');
             expect(called).not.toContain('workflow_dispatch:\n');
             expect(called).not.toMatch(/secrets[.:]/);
             expect(called).toContain('persist-credentials: false');
@@ -121,7 +123,8 @@ describe('Exclusive local physical / venue / long alarm dispatch', () => {
                 expect(called).toContain('timeout-minutes: 100');
                 expect(called).toContain('--project demo-gym-sync');
                 expect(called).toContain('env -u GOOGLE_APPLICATION_CREDENTIALS -u FIREBASE_TOKEN -u FIREBASE_CONFIG -u CLOUDSDK_AUTH_CREDENTIAL_FILE_OVERRIDE');
-                expect(called).toContain('GYM_LOCAL_TIMER_SCENARIO: long-doze');
+                expect(called).toContain("GYM_LOCAL_TIMER_SCENARIO: " + '$' + "{{ inputs.local_doze_start_probe && 'long-doze-start-probe' || 'long-doze' }}");
+                expect(called).toContain("GYM_LOCAL_DOZE_START_PROBE: " + '$' + "{{ inputs.local_doze_start_probe && 'disposable-api36-start-only' || '' }}");
             }
         }
         const physical = read('.github/workflows/android-local-timer-qa.yml');

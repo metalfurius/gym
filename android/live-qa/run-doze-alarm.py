@@ -28,7 +28,11 @@ NEAR_DUE_MS = 2_000
 LATE_MS = 5_000
 # Source-defined exact record header; OEM/system-image variation is not guessed.
 ALARM_SUMMARY = r'Alarm\{([0-9a-f]+) type ([0-3]) origWhen ([0-9]+) whenElapsed ([0-9]+) ([A-Za-z0-9_.]+)\}'
-EVENT = re.compile(r'^([0-9]+)\.([0-9]{3})\s+[0-9]+\s+[0-9]+\s+[A-Z]\s+([a-z_]+)\s*:\s*(.*)$')
+# Actual API36 venue #261 observed width19 epoch seconds (left ASCII pad),
+# .%03ld, minwidth5 PID/TID, one events divider, explicit threadtime base.
+EVENT = re.compile(r'^([ ]*[0-9]+)\.([0-9]{3}) ([ ]*[0-9]+) ([ ]*[0-9]+) ([A-Z]) ([a-z_]+): (.*)$')
+EVENT_HEADER = '--------- beginning of events'
+EVENT_FORMAT = ('-v','threadtime','-v','epoch')
 FIXTURE_KEYS = {'rest','dueEpoch','appUid','originalCapture','originalHash','routine',
                 'restoreDefault','restoreLast','startProcess'}
 REST_KEYS = {'owner','capture','exercise','set','generation','duration','startElapsed','startEpoch',
@@ -153,14 +157,36 @@ def unquote(text):
     return text[1:-1] if text.startswith('"') and text.endswith('"') else text
 
 
-def events(raw, since_epoch, f):
-    result={'alarmActive':[],'wake':[],'enqueue':[],'processStarts':[]}
-    target=TAG_PREFIX+f['rest']['generation']
-    for line in policy.text(raw).splitlines():
-        if line.startswith('---------') or not line.strip():continue
+def event_rows(raw):
+    """Exact actual API36 selected binary event records, in printed order.
+    One optional initial divider only; no broad whitespace/dash skip, legacy
+    guessing, deduplication or discarding a complete line."""
+    if raw=='':return []
+    require(type(raw) is str and raw.endswith('\n') and '\r' not in raw and '\t' not in raw and
+            len(raw.encode('utf-8'))<=policy.MAX_BYTES,'unsupported-event-log-format')
+    records=[];previous=None
+    for ix,line in enumerate(raw[:-1].split('\n')):
+        if ix==0 and line==EVENT_HEADER:continue
         parsed=EVENT.fullmatch(line)
         require(parsed is not None,'unsupported-event-log-format')
-        stamp=int(parsed[1])*1000+int(parsed[2]);name=parsed[3];body=parsed[4]
+        epoch_field,ms,pid_field,tid_field,priority,name,body=parsed.groups()
+        require(len(epoch_field)==19 and len(pid_field)<=10 and len(tid_field)<=10,'unsupported-event-log-format')
+        epoch,pid,tid=int(epoch_field),int(pid_field),int(tid_field)
+        require(epoch_field==f'{epoch:19d}' and pid_field==f'{pid:5d}' and tid_field==f'{tid:5d}' and
+                0<pid<=2147483647 and 0<tid<=2147483647 and priority=='I' and
+                name+':I' in EVENT_TAGS and body.startswith('[') and body.endswith(']') and
+                all(ord(c)>=32 and ord(c)!=127 for c in body),'unsupported-event-log-format')
+        stamp=epoch*1000+int(ms)
+        require(previous is None or stamp>=previous,'event-log-timestamp-regression')
+        previous=stamp
+        records.append((stamp,pid,tid,priority,name,body))
+    return records
+
+
+def events_from_rows(rows, since_epoch, f):
+    result={'alarmActive':[],'wake':[],'enqueue':[],'processStarts':[]}
+    target=TAG_PREFIX+f['rest']['generation']
+    for stamp,_,__,___,name,body in rows:
         if stamp<since_epoch:continue
         if name=='device_idle':
             if body in ('[0,alarm]','[0,"alarm"]'):result['alarmActive'].append(stamp)
@@ -189,6 +215,10 @@ def events(raw, since_epoch, f):
         else:
             raise Rejected('unexpected-event-tag')
     return result
+
+
+def events(raw, since_epoch, f):
+    return events_from_rows(event_rows(raw),since_epoch,f)
 
 
 def activity_marker(rows,f):
@@ -262,21 +292,26 @@ class EventStream:
         self.path=Path(path);self.error=Path(str(path)+'.stderr')
         self.out=self.path.open('xb');self.err=self.error.open('xb')
         try:
-            self.proc=subprocess.Popen(device.prefix+['logcat','-b','events','-v','epoch','-s',*EVENT_TAGS],
+            self.proc=subprocess.Popen(device.prefix+['logcat','-b','events',*EVENT_FORMAT,'-s',*EVENT_TAGS],
                                        stdout=self.out,stderr=self.err)
         except OSError:
             self.out.close();self.err.close()
             raise Rejected('event-stream-start-failed') from None
-    def read(self,since,f):
+    def complete_rows(self):
         require(self.proc.poll() is None and self.error.stat().st_size==0 and
                 self.path.stat().st_size<=policy.MAX_BYTES,'event-stream-interrupted-or-overflow')
-        try:raw=self.path.read_bytes().decode('utf-8')
+        try:
+            with self.path.open('rb') as handle:raw=handle.read(policy.MAX_BYTES+1)
+            require(len(raw)<=policy.MAX_BYTES and self.proc.poll() is None and self.error.stat().st_size==0 and
+                    self.path.stat().st_size<=policy.MAX_BYTES,'event-stream-interrupted-or-overflow')
+            # A concurrently written final fragment is never evidence and is
+            # re-read later. Split BYTES before decoding possible partial UTF8.
+            if raw and not raw.endswith(b'\n'):
+                complete,sep,_=raw.rpartition(b'\n');raw=complete+sep
+            return event_rows(raw.decode('utf-8'))
         except (OSError,UnicodeError):raise Rejected('event-stream-unreadable') from None
-        # A writer may have a trailing incomplete line; it cannot be used as
-        # evidence and is re-read later. Complete unknown lines reject.
-        if not raw.endswith('\n'):raw=raw.rpartition('\n')[0]
-        if not raw:return {k:[] for k in ('alarmActive','wake','enqueue','processStarts')}
-        return events(raw,since,f)
+    def read(self,since,f):
+        return events_from_rows(self.complete_rows(),since,f)
     def close(self):
         try:
             if self.proc.poll() is None:
@@ -291,11 +326,11 @@ class Device:
         self.adb=venue.Adb(serial,budget_seconds=budget_seconds)
         self.serial=serial
         self.prefix=['adb','-s',serial,'shell']
-    def cmd(self,*args, absent=False):
+    def cmd(self,*args, absent=False, timeout=20):
         # Fixed commands at call sites; fixture values are not interpolated
         # into commands. Never invoke a shell string containing untrusted text.
         try:
-            r=subprocess.run(self.prefix+list(args),capture_output=True,timeout=20,check=False)
+            r=subprocess.run(self.prefix+list(args),capture_output=True,timeout=timeout,check=False)
         except (OSError,subprocess.SubprocessError):
             raise Rejected('adb-command-failed') from None
         require(not r.stderr.strip() and len(r.stdout)<=policy.MAX_BYTES,'adb-command-failed')
@@ -322,10 +357,10 @@ class Device:
         value=self.cmd('settings','get','global','boot_count').strip()
         require(re.fullmatch(r'[0-9]+',value),'boot-count-unsupported')
         return int(value)
+    def raw_event_rows(self,timeout=20):
+        return event_rows(self.cmd('logcat','-b','events',*EVENT_FORMAT,'-d','-s',*EVENT_TAGS,timeout=timeout))
     def events(self,since,f):
-        raw=self.cmd('logcat','-b','events','-v','epoch','-d','-s',
-                     *EVENT_TAGS)
-        return events(raw,since,f)
+        return events_from_rows(self.raw_event_rows(),since,f)
 
 
 def replay(report):
@@ -414,6 +449,30 @@ def require_job_remaining(window, minimum_ms):
     return remaining
 
 
+def initial_start_admission(device,f,planned_policy,job_window,registration,report):
+    """Original shared read-only long registration/clean-device/PID/budget admission."""
+    post_reserve=policy.POST_DUE_RESERVE_SECONDS*1000
+    before=device.adb.snapshot();i,p,b,state=before
+    report['venueProof']={'before':venue.fixed_snapshot(before),'restored':None,'forceAttempted':False,
+                          'forceResult':'not-attempted','restorationVerified':False,'stableIdleMs':None,'idleSamples':[]}
+    require(i['deepEnabled'] and not i['forceIdle'] and i['screenOn'] and i['charging'] and
+            i['deepState']==state=='ACTIVE' and p['wakefulness']=='Awake' and not p['idle'] and p['powered'] and
+            not b['updatesStopped'] and any(b[x] for x in ('AC','USB','Wireless','Dock')),
+            'not-clean-device-before-alarm')
+    registered=same_alarm(registration,f);reg_rtc,reg_elapsed=clock(registration)
+    require(f['rest']['startEpoch']<=reg_rtc<f['dueEpoch'] and
+            f['rest']['startElapsed']<=reg_elapsed<registered['whenElapsed'],'registration-dump-outside-start')
+    initial=device.alarm();owned=same_alarm(initial,f,original=registered);rtc,elapsed=clock(initial)
+    report['registrationIdentityPreserved']=True
+    report['initialFuturityMs']=owned['whenElapsed']-elapsed
+    require_job_remaining(job_window,report['initialFuturityMs']+post_reserve)
+    require(report['initialFuturityMs']>planned_policy['horizonMs']+SETUP_MARGIN_MS and
+            device.boot()==f['rest']['boot'] and device.pids()==[f['startProcess']] and device.note() is None,
+            'initial-alarm-or-process-admission')
+    device.offline()
+    return before,owned
+
+
 def run(device,f,planned_policy,job_window,stream_path,registration):
     """Host only. No instrumentation launches until receiver process/alert
     already observed. Keep private exact identities out of the evidence."""
@@ -430,24 +489,7 @@ def run(device,f,planned_policy,job_window,stream_path,registration):
             'appPersistedProofRequired':True,'failure':None}
     mutations=[];before=None;stream=None;delivery=None
     try:
-        before=device.adb.snapshot();i,p,b,state=before
-        report['venueProof']={'before':venue.fixed_snapshot(before),'restored':None,'forceAttempted':False,
-                              'forceResult':'not-attempted','restorationVerified':False,'stableIdleMs':None,'idleSamples':[]}
-        require(i['deepEnabled'] and not i['forceIdle'] and i['screenOn'] and i['charging'] and
-                i['deepState']==state=='ACTIVE' and p['wakefulness']=='Awake' and not p['idle'] and p['powered'] and
-                not b['updatesStopped'] and any(b[x] for x in ('AC','USB','Wireless','Dock')),
-                'not-clean-device-before-alarm')
-        registered=same_alarm(registration,f);reg_rtc,reg_elapsed=clock(registration)
-        require(f['rest']['startEpoch']<=reg_rtc<f['dueEpoch'] and
-                f['rest']['startElapsed']<=reg_elapsed<registered['whenElapsed'],'registration-dump-outside-start')
-        initial=device.alarm();owned=same_alarm(initial,f,original=registered);rtc,elapsed=clock(initial)
-        report['registrationIdentityPreserved']=True
-        report['initialFuturityMs']=owned['whenElapsed']-elapsed
-        require_job_remaining(job_window,report['initialFuturityMs']+post_reserve)
-        require(report['initialFuturityMs']>planned_policy['horizonMs']+SETUP_MARGIN_MS and
-                device.boot()==f['rest']['boot'] and device.pids()==[f['startProcess']] and device.note() is None,
-                'initial-alarm-or-process-admission')
-        device.offline()
+        before,owned=initial_start_admission(device,f,planned_policy,job_window,registration,report)
         stream=EventStream(device,stream_path)
         # Require the known normal Activity launch marker before allowing a
         # normal kill; no log buffer continuity assumption after late read.
@@ -577,6 +619,157 @@ def run(device,f,planned_policy,job_window,stream_path,registration):
     return report,delivery
 
 
+def probe_progress_note(device,f):
+    """Exact actual untagged user0 note41 key and no other app notification."""
+    raw=device.cmd('cmd','notification','list')
+    ids=owned_notification_ids(raw)
+    require(ids=={41},'probe-progress-note-missing-or-foreign')
+    rows=policy.text(raw).splitlines()
+    own=[row for row in rows if row.split('|',2)[1]==PKG]
+    require(own==[f'0|{PKG}|41|null|{f["appUid"]}'],'probe-progress-note-key-invalid')
+
+
+def probe_marker(records,f):
+    ev=events_from_rows(records,f['rest']['startEpoch']-120000,f)
+    if not activity_marker(ev['processStarts'],f):return None
+    marker=next(row for row in ev['processStarts'] if row[1]==f['startProcess'])
+    # Earlier ordinary fixture instrumentation starts may be in the buffer.
+    # After the exact normal launch marker, no second owned process, owned
+    # wake or completion notification is admissible in a start-only probe.
+    require([row for row in ev['processStarts'] if row[0]>=marker[0]]==[marker] and
+            not ev['wake'] and not ev['enqueue'],'probe-early-owned-event')
+    return marker
+
+
+def ordered_prefix(earlier,later):
+    return bool(earlier) and len(earlier)<=len(later) and earlier==later[:len(earlier)]
+
+
+def empty_start_probe(f,planned_policy,job_window):
+    return {'schemaVersion':1,'kind':'local-doze-start-marker-probe',
+            'effectivePolicy':planned_policy,'plannedDurationMs':f['rest']['duration']*1000,
+            'initialJobBudgetSeconds':job_window['initialBudgetSeconds'],
+            'postDueReserveMs':policy.POST_DUE_RESERVE_SECONDS*1000,
+            'initialFuturityMs':None,'finalFuturityMs':None,'remainingJobMs':None,
+            'registrationIdentityPreserved':False,'finalRegistrationPreserved':False,
+            'startingPidPreserved':False,'bootUnchanged':False,'progressNoteOnly':False,
+            'offlineBrackets':False,'cleanDeviceUnchanged':False,
+            'markerActivityCount':0,'markerAgeMs':None,'markerHosting':None,
+            'markerStreamRecords':0,'dumpRecords':0,'finalStreamRecords':0,
+            'markerStreamInDump':False,'dumpInFinalStream':False,
+            'noLaterOwnedProcess':False,'noOwnedWake':False,'noOwnedAlert':False,
+            'screenMutationAttempted':False,'batteryMutationAttempted':False,
+            'normalKillAttempted':False,'forceAttempted':False,'alarmDeliveryProven':False,
+            'appPersistedProofRequired':True,'failure':None}
+
+
+def replay_start_probe(report):
+    keys={'schemaVersion','kind','effectivePolicy','plannedDurationMs','initialJobBudgetSeconds','postDueReserveMs',
+          'initialFuturityMs','finalFuturityMs','remainingJobMs','registrationIdentityPreserved','finalRegistrationPreserved',
+          'startingPidPreserved','bootUnchanged','progressNoteOnly','offlineBrackets','cleanDeviceUnchanged',
+          'markerActivityCount','markerAgeMs','markerHosting','markerStreamRecords','dumpRecords','finalStreamRecords',
+          'markerStreamInDump','dumpInFinalStream','noLaterOwnedProcess','noOwnedWake','noOwnedAlert',
+          'screenMutationAttempted','batteryMutationAttempted','normalKillAttempted','forceAttempted',
+          'alarmDeliveryProven','appPersistedProofRequired','failure'}
+    require(type(report) is dict and set(report)==keys and type(report['schemaVersion']) is int and
+            report['schemaVersion']==1 and report['kind']=='local-doze-start-marker-probe' and report['failure'] is None,
+            'probe-receipt-schema')
+    positive=('registrationIdentityPreserved','finalRegistrationPreserved','startingPidPreserved','bootUnchanged',
+              'progressNoteOnly','offlineBrackets','cleanDeviceUnchanged','markerStreamInDump','dumpInFinalStream',
+              'noLaterOwnedProcess','noOwnedWake','noOwnedAlert','appPersistedProofRequired')
+    negative=('screenMutationAttempted','batteryMutationAttempted','normalKillAttempted','forceAttempted','alarmDeliveryProven')
+    require(all(report[k] is True for k in positive) and all(report[k] is False for k in negative),'probe-receipt-scope')
+    p=report['effectivePolicy']
+    require(type(p) is dict and set(p)=={'horizonMs','minimumFuzzMs','maximumFuzzMs'} and
+            all(type(v) is int and 0<=v<=policy.MAX_POLICY_MS for v in p.values()) and
+            p['minimumFuzzMs']<=p['maximumFuzzMs'],'probe-policy-schema')
+    # Use the same exact admission arithmetic as the existing alarm planner.
+    duration=policy.planned_rest_seconds(p,report['initialJobBudgetSeconds'])*1000
+    require(all(type(report[k]) is int for k in ('plannedDurationMs','initialJobBudgetSeconds','postDueReserveMs',
+            'initialFuturityMs','finalFuturityMs','remainingJobMs','markerActivityCount','markerAgeMs',
+            'markerStreamRecords','dumpRecords','finalStreamRecords')) and
+            report['plannedDurationMs']==duration and report['postDueReserveMs']==policy.POST_DUE_RESERVE_SECONDS*1000 and
+            900<=report['initialJobBudgetSeconds']<=policy.MAX_JOB_SECONDS-policy.TERMINAL_RESERVE_SECONDS and
+            duration+policy.SETUP_RESERVE_MS<=report['initialJobBudgetSeconds']*1000 and
+            p['horizonMs']+SETUP_MARGIN_MS<report['finalFuturityMs']<=report['initialFuturityMs']<=duration+100 and
+            report['remainingJobMs']>=report['finalFuturityMs']+report['postDueReserveMs'] and
+            report['remainingJobMs']<=report['initialJobBudgetSeconds']*1000,'probe-futurity-replay')
+    require(report['markerActivityCount']==1 and 0<=report['markerAgeMs']<=120000 and
+            report['markerHosting'] in ACTIVITY_HOSTS and
+            0<report['markerStreamRecords']<=report['dumpRecords']<=report['finalStreamRecords']<=policy.MAX_BYTES,
+            'probe-marker-replay')
+    return True
+
+
+def run_start_probe(device,f,planned_policy,job_window,stream_path,registration):
+    """Actual start/registration/live event marker probe, no device mutation."""
+    report=empty_start_probe(f,planned_policy,job_window);admission={};stream=None
+    try:
+        before,owned=initial_start_admission(device,f,planned_policy,job_window,registration,admission)
+        report.update(registrationIdentityPreserved=True,initialFuturityMs=admission['initialFuturityMs'])
+        probe_progress_note(device,f)
+        stream=EventStream(device,stream_path)
+        until=time.monotonic()+15
+        while time.monotonic()<until:
+            s0=stream.complete_rows()
+            marker=probe_marker(s0,f)
+            if marker is not None:break
+            time.sleep(min(.25,max(0,until-time.monotonic())))
+        else:raise Rejected('event-stream-launch-marker-missing')
+        remaining=until-time.monotonic()
+        require(remaining>0,'probe-marker-budget-expired')
+        dump=device.raw_event_rows(timeout=remaining)
+        require(time.monotonic()<until and ordered_prefix(s0,dump) and probe_marker(dump,f)==marker,
+                'probe-marker-dump-prefix-lost')
+        while time.monotonic()<until:
+            s1=stream.complete_rows()
+            n=min(len(s1),len(dump))
+            require(ordered_prefix(s0,s1) and s1[:n]==dump[:n],'probe-stream-prefix-lost')
+            if ordered_prefix(dump,s1) and probe_marker(s1,f)==marker:break
+            time.sleep(min(.25,max(0,until-time.monotonic())))
+        else:raise Rejected('probe-stream-dump-catchup-expired')
+        require(time.monotonic()<=until,'probe-marker-budget-expired')
+        # Reprove the still-running exact alarm and process, original clean
+        # active venue and offline bracket after the actual marker. No sleep,
+        # unplug, kill, force, clock changes, reschedule or delivery attempt.
+        current=device.alarm();_,elapsed=clock(current);same_alarm(current,f,original=owned)
+        report['finalFuturityMs']=owned['whenElapsed']-elapsed
+        require(report['finalFuturityMs']>planned_policy['horizonMs']+SETUP_MARGIN_MS and
+                device.boot()==f['rest']['boot'] and device.pids()==[f['startProcess']] and
+                device.adb.snapshot()==before and
+                policy.plan(device.cmd('dumpsys','deviceidle'),current,job_window['initialBudgetSeconds'])['policy']==planned_policy,
+                'probe-final-registration-or-device-lost')
+        device.offline();probe_progress_note(device,f)
+        final=stream.complete_rows()
+        require(ordered_prefix(s1,final) and probe_marker(final,f)==marker,'probe-final-stream-marker-lost')
+        report.update(finalRegistrationPreserved=True,startingPidPreserved=True,bootUnchanged=True,
+                      progressNoteOnly=True,offlineBrackets=True,cleanDeviceUnchanged=True,
+                      markerActivityCount=1,markerAgeMs=f['rest']['startEpoch']-marker[0],markerHosting=marker[2],
+                      markerStreamRecords=len(s0),dumpRecords=len(dump),finalStreamRecords=len(final),
+                      markerStreamInDump=True,dumpInFinalStream=True,noLaterOwnedProcess=True,noOwnedWake=True,noOwnedAlert=True,
+                      remainingJobMs=require_job_remaining(job_window,report['finalFuturityMs']+report['postDueReserveMs']))
+        replay_start_probe(report)
+    except Rejected as e:report['failure']=str(e)
+    finally:
+        if stream is not None:stream.close()
+    return report
+
+
+def post_start_probe_cleanup(device,f,app_proof):
+    require(type(app_proof) is dict and set(app_proof)=={'schemaVersion','ownedDraftCleaned','settingsRestored',
+            'notificationsRemoved','originalPreserved','startingProcess'} and type(app_proof['schemaVersion']) is int and
+            app_proof['schemaVersion']==1 and type(app_proof['startingProcess']) is int and app_proof['startingProcess']==f['startProcess'] and
+            all(app_proof[k] is True for k in ('ownedDraftCleaned','settingsRestored','notificationsRemoved','originalPreserved')) and
+            device.pids()==[f['startProcess']] and device.boot()==f['rest']['boot'] and
+            not (device.own_notification_ids() & {41,42}),'probe-cleanup-proof-invalid')
+    device.offline()
+    require(not re.search(r'^ +tag='+re.escape(TAG_PREFIX+f['rest']['generation'])+r'$',device.alarm(),re.M),
+            'owned-generation-alarm-remains')
+    return {'schemaVersion':1,'kind':'local-doze-start-probe-cleanup','ownedDraftCleaned':True,'settingsRestored':True,
+            'ownedAlarmAbsent':True,'notificationsRemoved':True,'startingPidPreserved':True,'originalPreserved':True,
+            'alarmDeliveryProven':False}
+
+
 def post_check(device,f,delivery,app_proof,cleanup):
     require(type(delivery) is dict and set(delivery)=={'receiverPid','notificationEpoch','killEpoch','wakeEpoch','processEpoch','enqueueEpoch'}
             and all(type(v) is int and v>0 for v in delivery.values()),'private-host-proof-invalid')
@@ -621,8 +814,11 @@ def main():
     modes=parser.add_mutually_exclusive_group()
     modes.add_argument('--post-inspection',action='store_true')
     modes.add_argument('--post-cleanup',action='store_true')
+    modes.add_argument('--start-probe',action='store_true')
+    modes.add_argument('--post-start-probe-cleanup',action='store_true')
     parser.add_argument('--private-app-proof')
     args=parser.parse_args()
+    is_probe=args.start_probe or args.post_start_probe_cleanup
     def interrupted(*_):raise Rejected('interrupted')
     signal.signal(signal.SIGTERM,interrupted);signal.signal(signal.SIGINT,interrupted)
     try:
@@ -630,6 +826,10 @@ def main():
                 os.environ.get('GCLOUD_PROJECT')=='demo-gym-sync' and
                 os.environ.get('FIREBASE_AUTH_EMULATOR_HOST')=='127.0.0.1:9099' and
                 os.environ.get('FIRESTORE_EMULATOR_HOST')=='127.0.0.1:8189','explicit-local-opt-in-required')
+        marker=os.environ.get('GYM_LOCAL_DOZE_START_PROBE','')
+        require((os.environ.get('GYM_LOCAL_TIMER_SCENARIO')=='long-doze-start-probe')==is_probe and
+                marker==('disposable-api36-start-only' if is_probe else ''),
+                'explicit-start-probe-mode-required')
         job_window=policy.read_job_window(args.private_job_window)
         require_job_remaining(job_window,1)
         plan=json.loads(policy.read_file(args.private_plan),object_pairs_hook=unique)
@@ -640,7 +840,18 @@ def main():
         require(plan['policy']==d.adb.plan['policy'] and plan['proposedRestSeconds']==d.adb.plan['proposedRestSeconds'] and
                 plan['jobBudgetSeconds']==d.adb.plan['jobBudgetSeconds'],'policy-changed-before-run')
         f=fixture(policy.read_file(args.private_fixture),plan['proposedRestSeconds'])
-        if args.post_inspection or args.post_cleanup:
+        if args.start_probe:
+            require(args.private_app_proof is None and args.private_registration is not None and
+                    not Path(args.private_delivery).exists(),'private-probe-registration-invalid')
+            report=run_start_probe(d,f,plan['policy'],job_window,args.private_delivery+'.probe.events.raw',
+                                   policy.read_file(args.private_registration))
+        elif args.post_start_probe_cleanup:
+            require(args.private_app_proof is not None and args.private_registration is None and
+                    not Path(args.private_delivery).exists(),'private-probe-cleanup-invalid')
+            require_job_remaining(job_window,1)
+            report=post_start_probe_cleanup(d,f,json.loads(policy.read_file(args.private_app_proof),object_pairs_hook=unique))
+            require_job_remaining(job_window,1)
+        elif args.post_inspection or args.post_cleanup:
             require(args.private_app_proof is not None and args.private_registration is None,'private-proof-missing')
             require_job_remaining(job_window,1)
             report=post_check(d,f,json.loads(policy.read_file(args.private_delivery),object_pairs_hook=unique),
@@ -653,11 +864,15 @@ def main():
                 require(delivery is not None,'private-delivery-missing')
                 with open(args.private_delivery,'x') as out:json.dump(delivery,out)
     except Rejected as e:
-        report={'schemaVersion':3,'kind':'local-doze-alarm-host-only','failure':str(e),
-                'appPersistedProofRequired':True}
+        report={'schemaVersion':1 if is_probe else 3,
+                'kind':'local-doze-start-marker-probe' if args.start_probe else 'local-doze-start-probe-cleanup' if args.post_start_probe_cleanup else 'local-doze-alarm-host-only',
+                'failure':str(e),'appPersistedProofRequired':True}
+        if is_probe:report['alarmDeliveryProven']=False
     except (ValueError,KeyError,TypeError,OSError):
-        report={'schemaVersion':3,'kind':'local-doze-alarm-host-only','failure':'preflight-or-input-rejected',
-                'appPersistedProofRequired':True}
+        report={'schemaVersion':1 if is_probe else 3,
+                'kind':'local-doze-start-marker-probe' if args.start_probe else 'local-doze-start-probe-cleanup' if args.post_start_probe_cleanup else 'local-doze-alarm-host-only',
+                'failure':'preflight-or-input-rejected','appPersistedProofRequired':True}
+        if is_probe:report['alarmDeliveryProven']=False
     print(json.dumps(report,indent=2,sort_keys=True))
     if report.get('failure'):raise SystemExit(1)
 

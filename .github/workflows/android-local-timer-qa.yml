@@ -31,7 +31,8 @@ jobs:
             (github.workflow_ref == 'metalfurius/gym/.github/workflows/browser-gates.yml@refs/heads/codex/android-native-rest-flow' &&
             inputs.physical_timer_qa == true && github.event.inputs.local_physical_timer_qa == 'true' &&
             github.event.inputs.android_native_qa == 'false' && github.event.inputs.real_firebase_qa == 'false' && github.event.inputs.real_editor_qa == 'false' &&
-            github.event.inputs.local_doze_venue == 'false' && github.event.inputs.local_doze_alarm == 'false'))))
+            github.event.inputs.local_doze_venue == 'false' && github.event.inputs.local_doze_alarm == 'false' &&
+            github.event.inputs.local_doze_start_probe == 'false'))))
         runs-on: ubuntu-24.04
         timeout-minutes: 30
         steps:
