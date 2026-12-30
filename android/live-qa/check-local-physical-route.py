@@ -226,7 +226,7 @@ for text in (callee_text,callee_texts[2]):
 assert callee_text.count("github.event_name == 'pull_request' && 'accessibility-page' || 'physical'")==2
 assert not any(x in callee_texts[1] for x in ('firebase emulators:exec','adb install','gradlew','npm ci','workflow_dispatch:\n'))
 assert 'GYM_LOCAL_DOZE_VENUE: disposable-api36-only' in callee_texts[1]
-assert 'timeout-minutes: 60' in callee_texts[2] and 'GYM_LOCAL_TIMER_SCENARIO: long-doze' in callee_texts[2]
+assert 'timeout-minutes: 100' in callee_texts[2] and 'GYM_LOCAL_TIMER_SCENARIO: long-doze' in callee_texts[2]
 assert 'workflow_dispatch:\n' not in callee_texts[2]
 
 count=0

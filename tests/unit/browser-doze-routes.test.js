@@ -118,7 +118,7 @@ describe('Exclusive local physical / venue / long alarm dispatch', () => {
                 expect(called).not.toMatch(/firebase emulators:exec|adb install|gradlew|npm ci/);
                 expect(called).toContain('GYM_LOCAL_DOZE_VENUE: disposable-api36-only');
             } else {
-                expect(called).toContain('timeout-minutes: 60');
+                expect(called).toContain('timeout-minutes: 100');
                 expect(called).toContain('--project demo-gym-sync');
                 expect(called).toContain('env -u GOOGLE_APPLICATION_CREDENTIALS -u FIREBASE_TOKEN -u FIREBASE_CONFIG -u CLOUDSDK_AUTH_CREDENTIAL_FILE_OVERRIDE');
                 expect(called).toContain('GYM_LOCAL_TIMER_SCENARIO: long-doze');

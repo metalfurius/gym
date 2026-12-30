@@ -136,6 +136,9 @@ single_owned_pid() {
     [[ "$value" =~ ^[1-9][0-9]*$ ]]
     printf '%s\n' "$value"
 }
+doze_remaining_seconds() {
+    python3 -B android/live-qa/doze-policy-preflight.py --remaining-job-window "$private/doze-job-window.json"
+}
 phase() {
     local method="$1" test_class="$2" raw="$private/$1.raw" status=0
     local -a navigation_args=() instrument_args=()
@@ -154,7 +157,24 @@ phase() {
         navigation_args+=(-e gymLocalDozeScenario long-alarm -e gymLocalDozeDuration "$doze_duration" -e gymLocalDozeExpectedPid "$expected_doze_pid")
         instrument_args+=(--no-restart)
     fi
-    adb shell am instrument "${instrument_args[@]}" -w -e gymLocalTimerQa demo-gym-sync-local-only "${navigation_args[@]}" -e class "es.codeoverdose.gym.$test_class#$method" "$instrumentation" > "$raw" 2>&1 || status=$?
+    if [ "${#instrument_args[@]}" -ne 0 ]; then
+        # The long-only phases consume the original job window (not a renewed
+        # alarm reservation). Leave enough time for scoped discard/teardown;
+        # the terminal 60s reserve is already outside the window.
+        local remaining reserve limit
+        remaining=$(doze_remaining_seconds)
+        case "$method" in
+            startLocalDozeAlarm) reserve=$((doze_duration + doze_post_reserve)) ;;
+            verifyLocalDozeDelivery) reserve=120 ;;
+            discardLocalDozeFixture) reserve=60 ;;
+            *) return 1 ;;
+        esac
+        limit=$((remaining - reserve - 5))
+        (( limit > 0 ))
+        timeout --foreground --signal=TERM --kill-after=5 "${limit}s" adb shell am instrument "${instrument_args[@]}" -w -e gymLocalTimerQa demo-gym-sync-local-only "${navigation_args[@]}" -e class "es.codeoverdose.gym.$test_class#$method" "$instrumentation" > "$raw" 2>&1 || status=$?
+    else
+        adb shell am instrument "${instrument_args[@]}" -w -e gymLocalTimerQa demo-gym-sync-local-only "${navigation_args[@]}" -e class "es.codeoverdose.gym.$test_class#$method" "$instrumentation" > "$raw" 2>&1 || status=$?
+    fi
     if [ "${#instrument_args[@]}" -ne 0 ]; then
         # Do not let a runner silently replace the process, even on failure.
         if [ "$(single_owned_pid)" != "$expected_doze_pid" ]; then status=1; fi
@@ -240,11 +260,17 @@ if [ "$scenario" = long-doze ]; then
     python3 -B android/live-qa/test-doze-policy-preflight.py
     python3 -B android/live-qa/test-doze-venue.py
     python3 -B android/live-qa/test-doze-alarm.py
-    # Bound the actual remaining 60-minute job allowance, including build.
-    # No policy shortening or deadline override if the venue cannot fit.
-    [[ "${GYM_DOZE_JOB_STARTED_EPOCH:-}" =~ ^[0-9]+$ ]]
-    doze_budget=$((3600 - ($(date +%s) - GYM_DOZE_JOB_STARTED_EPOCH) - 60))
-    (( doze_budget >= 900 && doze_budget <= 3600 ))
+    # One actual remaining 100-minute manual job reservation, including all
+    # build/boot/fixture setup already elapsed and 60s terminal cleanup reserve.
+    # The private paired wall+monotonic anchor remains the same in every phase.
+    python3 -B android/live-qa/doze-policy-preflight.py --current-job-window > "$private/doze-job-window.json"
+    read -r doze_budget doze_post_reserve < <(python3 - "$private/doze-job-window.json" <<'PYWINDOW'
+import json,sys
+x=json.load(open(sys.argv[1]));b=x['initialBudgetSeconds'];r=x['postDueReserveSeconds']
+assert type(b) is int and 900<=b<=6000 and type(r) is int and r==240
+print(b,r)
+PYWINDOW
+)
     python3 -B android/live-qa/doze-policy-preflight.py --collect "$serial" --budget-seconds "$doze_budget" > "$private/doze-plan.json"
     doze_duration=$(python3 - "$private/doze-plan.json" <<'PYDURATION'
 import json,sys
@@ -268,7 +294,7 @@ PYDOZEPID
     # Only this host phase normally kills the old process and observes
     # actual idle/prewake/delivery; no Activity launch after registration.
     python3 -B android/live-qa/run-doze-alarm.py --serial "$serial" \
-      --private-plan "$private/doze-plan.json" --private-fixture "$private/doze-alarm.json" \
+      --private-plan "$private/doze-plan.json" --private-job-window "$private/doze-job-window.json" --private-fixture "$private/doze-alarm.json" \
       --private-delivery "$private/doze-host-delivery.json" --private-registration "$private/doze-registration.txt" > "$evidence/local-doze-host.json"
     expected_doze_pid=$(python3 - "$private/doze-host-delivery.json" <<'PYPOSTPID'
 import json,sys
@@ -281,7 +307,7 @@ PYPOSTPID
     phase verifyLocalDozeDelivery LocalTimerFixtureTest
     pull_file native-local-doze-delivery.json "$private/doze-delivery.json"
     python3 -B android/live-qa/run-doze-alarm.py --serial "$serial" \
-      --private-plan "$private/doze-plan.json" --private-fixture "$private/doze-alarm.json" \
+      --private-plan "$private/doze-plan.json" --private-job-window "$private/doze-job-window.json" --private-fixture "$private/doze-alarm.json" \
       --private-delivery "$private/doze-host-delivery.json" --post-inspection \
       --private-app-proof "$private/doze-delivery.json" > "$evidence/local-doze-inspection.json"
     # Scoped cleanup only after inspection proves the same live receiver PID,
@@ -289,7 +315,7 @@ PYPOSTPID
     phase discardLocalDozeFixture LocalTimerFixtureTest
     pull_file native-local-doze-cleanup.json "$private/doze-cleanup.json"
     python3 -B android/live-qa/run-doze-alarm.py --serial "$serial" \
-      --private-plan "$private/doze-plan.json" --private-fixture "$private/doze-alarm.json" \
+      --private-plan "$private/doze-plan.json" --private-job-window "$private/doze-job-window.json" --private-fixture "$private/doze-alarm.json" \
       --private-delivery "$private/doze-host-delivery.json" --post-cleanup \
       --private-app-proof "$private/doze-cleanup.json" > "$evidence/local-doze-cleanup.json"
     NODE_USE_ENV_PROXY=0 NO_PROXY=127.0.0.1 node android/live-qa/timer-local-peer.mjs "$private/account.json" read "$original_id" > "$evidence/local-original-after.json"

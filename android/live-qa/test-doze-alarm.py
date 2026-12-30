@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Synthetic source-shaped parser/replay controls; not device evidence."""
+import ast
 import copy
 import importlib.util
 import json
@@ -92,12 +93,14 @@ class Tests(unittest.TestCase):
 
     def test_replay_transition_and_negative_controls(self):
         def sample(t,deep,pid_absent=True,target=None):
-            return {'rtcFromDueMs':t,'elapsedFromDueMs':t,'hostBeforeMs':t+2000000,'hostAfterMs':t+2000001,
+            return {'rtcFromDueMs':t,'elapsedFromDueMs':t,'hostBeforeMs':t+4000000,'hostAfterMs':t+4000001,
                     'bootUnchanged':True,'policyUnchanged':True,'alarmIdentitySame':True if t<0 else None,
                     'deepState':deep,'cmdDeep':deep,'powerIdle':deep=='IDLE','screenOff':True,
                     'unpowered':True,'processAbsent':pid_absent,'idleTargetFromDueMs':target}
-        report={'schemaVersion':2,'kind':'local-doze-alarm-host-only','appPersistedProofRequired':True,'failure':None,'effectivePolicy':{'horizonMs':1800000,'minimumFuzzMs':120000,'maximumFuzzMs':900000},
+        report={'schemaVersion':3,'kind':'local-doze-alarm-host-only','appPersistedProofRequired':True,'failure':None,'effectivePolicy':{'horizonMs':1800000,'minimumFuzzMs':120000,'maximumFuzzMs':900000},
                 'plannedDurationMs':1980000,'initialFuturityMs':1970000,'forceFuturityMs':1900000,
+                'initialJobBudgetSeconds':3600,'setupReserveMs':600000,'postDueReserveMs':240000,
+                'remainingBeforeForceMs':2500000,'remainingAfterHostMs':500000,
                 'idleStableMs':650,'restorationVerified':True,'normalKillAbsent':True,'eventStreamCoveredKill':True,
                 'timeline':[sample(-1890000,'IDLE',target=-150000),sample(-150050,'IDLE',target=-150000),
                             sample(-149900,'ACTIVE'),sample(100,'ACTIVE',False)],
@@ -116,6 +119,20 @@ class Tests(unittest.TestCase):
                               'restorationVerified':True,'stableIdleMs':650,
                               'idleSamples':[{'relativeMs':0,'snapshot':idle},{'relativeMs':650,'snapshot':idle}]}
         self.assertTrue(alarm.replay(report))
+        # Same exact replay with the actual measured 60min horizon and 63min rest.
+        long=copy.deepcopy(report)
+        long.update(effectivePolicy={'horizonMs':3600000,'minimumFuzzMs':120000,'maximumFuzzMs':900000},
+                    plannedDurationMs=3780000,initialFuturityMs=3770000,forceFuturityMs=3700000,
+                    initialJobBudgetSeconds=4380,remainingBeforeForceMs=4200000,remainingAfterHostMs=300000,
+                    timeline=[sample(-3690000,'IDLE',target=-150000),sample(-150050,'IDLE',target=-150000),
+                              sample(-149900,'ACTIVE'),sample(100,'ACTIVE',False)])
+        self.assertTrue(alarm.replay(long))
+        for key,value in (('initialJobBudgetSeconds',4379),('initialJobBudgetSeconds',6000),
+                          ('plannedDurationMs',3779000),('plannedDurationMs',3781000),
+                          ('setupReserveMs',599999),('postDueReserveMs',239999),
+                          ('remainingBeforeForceMs',3939999),('remainingBeforeForceMs',4380001),
+                          ('remainingAfterHostMs',0),('remainingAfterHostMs',4200001)):
+            bad=copy.deepcopy(long);bad[key]=value;self.reject(lambda:alarm.replay(bad))
         for key,value in [('restorationVerified',False),('eventStreamCoveredKill',False),('prewakeReason','motion'),
                           ('prewakeEventCount',0),('prewakeTargetFromDueMs',-240000),('prewakeFromDueMs',-1000),
                           ('forceFuturityMs',1800000),('idleStableMs',499),('registrationIdentityPreserved',False),
@@ -131,6 +148,31 @@ class Tests(unittest.TestCase):
         bad=copy.deepcopy(report);bad['timeline'].insert(3,sample(-10000,'IDLE',target=-5));self.reject(lambda:alarm.replay(bad))
         bad=copy.deepcopy(report);bad['unexpected']=True;self.reject(lambda:alarm.replay(bad))
         bad=copy.deepcopy(report);del bad['failure'];self.reject(lambda:alarm.replay(bad))
+    def test_fixed_job_cap_and_same_budget_call_path(self):
+        # The source guard prevents a default or a fresh maximum allowance
+        # from replacing the original admitted budget on a repeated plan.
+        scripts=Path(__file__).parent
+        root=scripts.parent.parent
+        source=(scripts/'run-doze-alarm.py').read_text()
+        calls=[node for node in ast.walk(ast.parse(source)) if isinstance(node,ast.Call)
+               and isinstance(node.func,ast.Attribute) and isinstance(node.func.value,ast.Name)
+               and node.func.value.id=='policy' and node.func.attr=='plan']
+        self.assertEqual(len(calls),2)
+        self.assertTrue(all(len(c.args)==3 and isinstance(c.args[2],ast.Name) and c.args[2].id=='budget' for c in calls))
+        self.assertIn("d=Device(args.serial,plan['jobBudgetSeconds'])",source)
+        self.assertIn('venue.Adb(serial,budget_seconds=budget_seconds)',source)
+        self.assertIn("plan['jobBudgetSeconds']==job_window['initialBudgetSeconds']",source)
+        self.assertIn('max(0,due_elapsed-elapsed)+post_reserve',source)
+        shell=(scripts/'run-timer-local-qa.sh').read_text()
+        self.assertEqual(shell.count('--private-job-window "$private/doze-job-window.json"'),3)
+        self.assertEqual(shell.count('--current-job-window > "$private/doze-job-window.json"'),1)
+        self.assertIn('--remaining-job-window "$private/doze-job-window.json"',shell)
+        self.assertIn('timeout --foreground --signal=TERM --kill-after=5',shell)
+        workflow=(root/'.github/workflows/android-local-doze-alarm.yml').read_text()
+        self.assertIn(f'timeout-minutes: {alarm.policy.MAX_JOB_SECONDS//60}',workflow)
+        self.assertEqual(alarm.policy.DEFAULT_JOB_SECONDS,3600)
+        self.assertEqual(alarm.policy.MAX_JOB_SECONDS,6000)
+
     def test_exact_initial_activity_marker(self):
         stamp=FIXTURE['rest']['startEpoch']-20
         for hosting in alarm.ACTIVITY_HOSTS:

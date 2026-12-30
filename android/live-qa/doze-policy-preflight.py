@@ -10,15 +10,21 @@ read-only adb commands only. Unknown/duplicate formats fail closed.
 import argparse
 import hashlib
 import json
+import os
 import re
 import subprocess
 import sys
+import time
 from pathlib import Path
 
 MAX_BYTES = 4 * 1024 * 1024
 MAX_POLICY_MS = 86_400_000
 MARGIN_MS = 180_000
 SETUP_RESERVE_MS = 600_000
+DEFAULT_JOB_SECONDS = 3600
+MAX_JOB_SECONDS = 6000  # manual standard-runner ceiling, not ordinary CI
+TERMINAL_RESERVE_SECONDS = 60
+POST_DUE_RESERVE_SECONDS = 240
 STATES = {'ACTIVE', 'INACTIVE', 'IDLE_PENDING', 'SENSING', 'LOCATING', 'IDLE',
           'IDLE_MAINTENANCE', 'QUICK_DOZE_DELAY'}
 LIGHT_STATES = {'ACTIVE', 'INACTIVE', 'IDLE', 'WAITING_FOR_NETWORK',
@@ -202,19 +208,111 @@ def replay_inspection(receipt):
     return True
 
 
-def plan(deviceidle, alarm, budget_seconds=3600, device=None):
-    require(type(budget_seconds) is int and 900 <= budget_seconds <= 3600,
+def validate_budget(budget_seconds):
+    require(type(budget_seconds) is int and 900 <= budget_seconds <= MAX_JOB_SECONDS,
             'unsupported-budget')
-    facts = policy_facts(deviceidle, alarm)
-    numbers = facts['policy']
-    # Unchanged alarm admission. Venue inspection cannot substitute for a plan.
+
+
+def planned_rest_seconds(numbers, budget_seconds):
+    validate_budget(budget_seconds)
+    # Same exact duration and reserve formula. The larger manual ceiling is
+    # not a grant of additional runtime; the actual admitted budget is passed.
     duration_seconds = (max(numbers['horizonMs'], numbers['maximumFuzzMs']) + MARGIN_MS + 999) // 1000
     require(1 <= duration_seconds <= 86400, 'unsupported-rest-duration')
     require(duration_seconds * 1000 + SETUP_RESERVE_MS <= budget_seconds * 1000,
             'policy-exceeds-job-budget')
+    return duration_seconds
+
+
+def plan(deviceidle, alarm, budget_seconds=DEFAULT_JOB_SECONDS, device=None):
+    validate_budget(budget_seconds)
+    facts = policy_facts(deviceidle, alarm)
+    duration_seconds = planned_rest_seconds(facts['policy'], budget_seconds)
     return dict(observation_fields(facts, device), kind='local-doze-policy-plan',
                 proposedRestSeconds=duration_seconds, setupReserveMs=SETUP_RESERVE_MS,
                 jobBudgetSeconds=budget_seconds)
+
+
+def replay_alarm_plan(receipt):
+    """Closed original read-only emulator plan, not a venue inspection."""
+    require(type(receipt) is dict and receipt.get('kind')=='local-doze-policy-plan' and
+            type(receipt.get('setupReserveMs')) is int and receipt['setupReserveMs']==SETUP_RESERVE_MS and
+            type(receipt.get('proposedRestSeconds')) is int and
+            type(receipt.get('jobBudgetSeconds')) is int,'alarm-plan-schema')
+    # Reuse the closed observation validation without changing the original
+    # plan or admitting an inspection in place of its duration/budget.
+    observed={k:v for k,v in receipt.items() if k not in
+              ('kind','proposedRestSeconds','setupReserveMs','jobBudgetSeconds')}
+    require(not {'alarmBudgetEvaluated','alarmBudgetAdmitted'} & set(observed),'alarm-plan-schema')
+    observed.update(kind='local-doze-policy-inspection',alarmBudgetEvaluated=False,alarmBudgetAdmitted=False)
+    replay_inspection(observed)
+    require(receipt['proposedRestSeconds']==planned_rest_seconds(receipt['policy'],receipt['jobBudgetSeconds']),
+            'alarm-plan-duration')
+    return True
+
+
+def parse_job_start(raw):
+    require(type(raw) is str and re.fullmatch(r'[1-9][0-9]{0,11}',raw) is not None,
+            'missing-actual-job-start')
+    return int(raw)
+
+
+def make_job_window(started_epoch, epoch_ms, monotonic_ms):
+    """Pure original job reservation, never renewed in later processes."""
+    require(type(started_epoch) is int and started_epoch>0 and
+            type(epoch_ms) is int and epoch_ms>=started_epoch*1000 and
+            type(monotonic_ms) is int and monotonic_ms>=0,'job-window-clock')
+    end_ms=(started_epoch+MAX_JOB_SECONDS-TERMINAL_RESERVE_SECONDS)*1000
+    budget_seconds=(end_ms-epoch_ms)//1000  # never round remaining time up
+    validate_budget(budget_seconds)
+    return {'schemaVersion':1,'kind':'local-doze-job-window','jobStartedEpoch':started_epoch,
+            'planEpochMs':epoch_ms,'planMonotonicMs':monotonic_ms,'initialBudgetSeconds':budget_seconds,
+            'jobMaxSeconds':MAX_JOB_SECONDS,'terminalReserveSeconds':TERMINAL_RESERVE_SECONDS,
+            'postDueReserveSeconds':POST_DUE_RESERVE_SECONDS}
+
+
+def actual_job_start():
+    return parse_job_start(os.environ.get('GYM_DOZE_JOB_STARTED_EPOCH'))
+
+
+def current_job_window():
+    return make_job_window(actual_job_start(),time.time_ns()//1000000,time.monotonic_ns()//1000000)
+
+
+def remaining_job_ms(window, started_epoch, epoch_ms, monotonic_ms):
+    """Same private paired wall/monotonic anchor across host/post processes."""
+    require(type(window) is dict and set(window)=={'schemaVersion','kind','jobStartedEpoch','planEpochMs',
+            'planMonotonicMs','initialBudgetSeconds','jobMaxSeconds','terminalReserveSeconds','postDueReserveSeconds'} and
+            all(type(v) is int for k,v in window.items() if k!='kind') and
+            window['jobStartedEpoch']==started_epoch and
+            window==make_job_window(started_epoch,window['planEpochMs'],window['planMonotonicMs']),
+            'job-window-schema')
+    require(type(epoch_ms) is int and type(monotonic_ms) is int,'job-window-clock')
+    wall_delta=epoch_ms-window['planEpochMs']
+    mono_delta=monotonic_ms-window['planMonotonicMs']
+    require(wall_delta>=0 and mono_delta>=0 and abs(wall_delta-mono_delta)<=2000,
+            'job-window-clock-changed')
+    end_ms=(started_epoch+MAX_JOB_SECONDS-TERMINAL_RESERVE_SECONDS)*1000
+    remaining=min(end_ms-epoch_ms,window['initialBudgetSeconds']*1000-mono_delta)
+    require(remaining>0,'job-window-expired')
+    return remaining
+
+
+def actual_remaining_job_ms(window):
+    return remaining_job_ms(window,actual_job_start(),time.time_ns()//1000000,time.monotonic_ns()//1000000)
+
+
+def read_job_window(path):
+    def unique(pairs):
+        values={}
+        for key,value in pairs:
+            require(key not in values,'duplicate-job-window-key')
+            values[key]=value
+        return values
+    try:
+        return json.loads(read_file(path),object_pairs_hook=unique)
+    except (ValueError,TypeError):
+        raise Rejected('invalid-job-window') from None
 
 
 def read_file(path):
@@ -283,11 +381,19 @@ def main():
     source = parser.add_mutually_exclusive_group(required=True)
     source.add_argument('--policy-files', nargs=2, metavar=('DEVICEIDLE', 'ALARM'))
     source.add_argument('--collect', metavar='EMULATOR_SERIAL')
-    parser.add_argument('--budget-seconds', type=int, default=3600)
+    source.add_argument('--current-job-window', action='store_true')
+    source.add_argument('--remaining-job-window', metavar='PRIVATE_WINDOW')
+    parser.add_argument('--budget-seconds', type=int, default=DEFAULT_JOB_SECONDS)
     args = parser.parse_args()
     try:
-        result = (plan(*(read_file(p) for p in args.policy_files), args.budget_seconds)
-                  if args.policy_files else collect(args.collect, args.budget_seconds))
+        if args.current_job_window or args.remaining_job_window:
+            require(os.environ.get('GYM_LOCAL_DOZE_ALARM')=='disposable-api36-demo-only',
+                    'explicit-local-job-window-required')
+            result=(current_job_window() if args.current_job_window else
+                    actual_remaining_job_ms(read_job_window(args.remaining_job_window))//1000)
+        else:
+            result = (plan(*(read_file(p) for p in args.policy_files), args.budget_seconds)
+                      if args.policy_files else collect(args.collect, args.budget_seconds))
     except Rejected as failure:
         raise SystemExit('Doze policy preflight rejected: ' + str(failure)) from None
     print(json.dumps(result, sort_keys=True, indent=2))

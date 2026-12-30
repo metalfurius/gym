@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "id": "2026-12-30-doze-measured-alarm-job-budget",
+  "date": "2026-12-30",
+  "impact": "update",
+  "summary": "Size the separate manual-only actual API36 Doze alarm job to measured 60-minute horizon with unchanged 63-minute rest and immutable remaining job window across all phases.",
+  "documents": [
+    "TESTING-PLAN.md"
+  ],
+  "evidence": [
+    "android/live-qa/doze-policy-preflight.py",
+    "android/live-qa/run-doze-alarm.py",
+    "android/live-qa/run-doze-venue.py",
+    "android/live-qa/run-timer-local-qa.sh",
+    "android/live-qa/test-doze-policy-preflight.py",
+    "android/live-qa/test-doze-alarm.py",
+    ".github/workflows/android-local-doze-alarm.yml",
+    "android/live-qa/check-local-physical-route.py",
+    "tests/unit/browser-doze-routes.test.js",
+    "android/live-qa/DOZE-PLAN.md"
+  ]
+}

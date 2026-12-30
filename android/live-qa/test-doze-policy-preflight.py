@@ -160,7 +160,7 @@ class Contract(unittest.TestCase):
         self.assertEqual(module.plan(IDLE.replace('\n', '\r\n'), ALARM)['policy'], module.plan(IDLE, ALARM)['policy'])
 
     def test_budget_and_types(self):
-        for budget in (True, 899, 3601, 900.0, '3600', None):
+        for budget in (True, 899, 6001, 900.0, '3600', None):
             self.reject(lambda: module.plan(IDLE, ALARM, budget))
         self.reject(lambda: module.plan(IDLE, ALARM, 1800))
         self.reject(lambda: module.plan(IDLE.replace('+30m0s0ms', '+50m0s0ms'), ALARM))
@@ -170,6 +170,55 @@ class Contract(unittest.TestCase):
             # Dict equality equates True/1; schema must not accept the latter.
             self.reject(lambda: module.plan(IDLE, ALARM, device=device))
             self.reject(lambda: module.inspect_policy(IDLE, ALARM, device))
+
+    def test_measured_policy_long_manual_budget_exact_boundaries(self):
+        actual=IDLE.replace('+30m0s0ms','+1h0m0s0ms')
+        self.reject(lambda:module.plan(actual,ALARM))
+        self.reject(lambda:module.plan(actual,ALARM,4379))
+        p=module.plan(actual,ALARM,4380,{'emulator':True,'api':36})
+        self.assertEqual(p['proposedRestSeconds'],3780)
+        self.assertEqual(p['setupReserveMs'],600000)
+        self.assertTrue(module.replay_alarm_plan(p))
+        self.assertEqual(module.plan(actual,ALARM,6000)['proposedRestSeconds'],3780)
+        for key,value in (('jobBudgetSeconds',4379),('jobBudgetSeconds',6001),
+                          ('jobBudgetSeconds',True),('setupReserveMs',599999),
+                          ('proposedRestSeconds',3779),('proposedRestSeconds',3781),
+                          ('alarmBudgetEvaluated',False),('unknown',1),('source',{})):
+            bad=copy.deepcopy(p);bad[key]=value
+            self.reject(lambda:module.replay_alarm_plan(bad))
+        for key in p:
+            bad=copy.deepcopy(p);del bad[key];self.reject(lambda:module.replay_alarm_plan(bad))
+        self.reject(lambda:module.replay_alarm_plan(module.inspect_policy(actual,ALARM,{'emulator':True,'api':36})))
+        self.reject(lambda:module.plan(actual.replace('+1h0m0s0ms','+1h30m0s0ms'),ALARM,6000))
+
+    def test_original_job_window_does_not_renew_after_planning(self):
+        start=1760000000;anchor=(start+1560)*1000;mono=5000000
+        w=module.make_job_window(start,anchor,mono)
+        self.assertEqual(w['initialBudgetSeconds'],4380)
+        self.assertEqual(w['postDueReserveSeconds'],240)
+        self.assertEqual(module.remaining_job_ms(w,start,anchor,mono),4380000)
+        self.assertEqual(module.remaining_job_ms(w,start,anchor+1000,mono+1000),4379000)
+        # Later process uses same private monotonic anchor, never restarts budget.
+        self.assertEqual(module.remaining_job_ms(w,start,anchor+3780000,mono+3780000),600000)
+        self.assertEqual(module.remaining_job_ms(w,start,anchor+3780001,mono+3780002),599998)
+        for wall,clock in ((anchor-1,mono),(anchor,mono-1),(anchor+3000,mono),
+                           (anchor,mono+3000),(anchor+4380000,mono+4380000)):
+            self.reject(lambda:module.remaining_job_ms(w,start,wall,clock))
+        self.reject(lambda:module.remaining_job_ms(w,start+1,anchor,mono))
+        self.reject(lambda:module.make_job_window(start,anchor-1560001,mono))
+        self.reject(lambda:module.make_job_window(start,(start+5041)*1000,mono))
+        for key,value in (('initialBudgetSeconds',4381),('jobMaxSeconds',6001),
+                          ('jobStartedEpoch',start-1),('planEpochMs',anchor-1000),
+                          ('schemaVersion',True),('terminalReserveSeconds',0),
+                          ('postDueReserveSeconds',0),('extra',1)):
+            bad=copy.deepcopy(w);bad[key]=value
+            self.reject(lambda:module.remaining_job_ms(bad,start,anchor,mono))
+        for key in w:
+            bad=copy.deepcopy(w);del bad[key];self.reject(lambda:module.remaining_job_ms(bad,start,anchor,mono))
+        self.assertEqual(module.make_job_window(start,anchor+1,mono)['initialBudgetSeconds'],4379)
+        self.assertEqual(module.parse_job_start(str(start)),start)
+        for raw in (None,True,'0','001','-1','1+2','x'):
+            self.reject(lambda:module.parse_job_start(raw))
 
     def reader(self, mutate=None):
         calls = []

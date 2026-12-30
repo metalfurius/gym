@@ -1762,3 +1762,24 @@ bounded failure categories/counts. No selection by global first/last occurrence.
 All independent DeviceIdle/cmd/power/battery, no-wake, one force, stable-state
 and restoration requirements remain. This is a source-backed parser correction,
 not proof that the next actual venue run passes or that an alarm was delivered.
+
+### Local Doze manual long alarm uses one bounded actual job window
+
+The exact b3c8d75b venue inspection measured H=3600000ms, min fuzz120000ms and
+max fuzz900000ms. The unchanged max(H,Fmax)+180000ms rounded-up planner therefore
+requires 3780 seconds (63 minutes); the separate manual-only public standard
+runner ceiling is 100 minutes, with the original 600-second setup/cleanup and
+60-second terminal reserve. Initial actual setup may use at most 1560 seconds.
+The standalone default remains 3600 seconds. A private paired monotonic/epoch
+job window derives the remaining initial budget rounded down, is reused
+unchanged through all repeated plan/host/post/cleanup phases, and rejects drift,
+expired or forged windows, and insufficient actual remaining before due plus
+240-second post/restore allowance. Only long-mode instrumentation is bounded by
+that original window. Fixed redacted replay requires the exact computed duration,
+admitted budget and remaining allowances, unchanged alarm and cleanup proof.
+No device policy override, no renewed job reservation, no ordinary gate change,
+no paid runner. Actual venue PASS is prerequisite to the separate alarm run.
+
+The exact d46716d1 venue run separately passed actual independent IDLE/cmd/power
+samples at 0/326/586ms with exact restoration (artifact 18205403450, both judges).
+It remains no app/fixture and no alarm-delivery proof.

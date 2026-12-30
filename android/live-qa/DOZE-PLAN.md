@@ -11,7 +11,7 @@ BatterySaverStateMachine `mIsPowered` field, so the shared power parser now
 requires a unique canonical `Power Manager State` section before `Settings and
 Configuration` and only admits the known separate battery-saver field outside.
 Unknown or malformed duplicates fail with bounded redacted categories/counts.
-Actual deep IDLE, alarm compilation and delivery remain unverified. This does not repair or waive the compact physical
+The corrected d46716d1 venue run observed actual deep IDLE with matching cmd/power/DIC samples at 0/326/586ms, one acknowledged force and exact restoration; independently verified fixed redacted receipt, artifact 18205403450. It accessed no app/fixture and proved no alarm delivery. Long alarm compilation and delivery remain unverified. This does not repair or waive the compact physical
 keyboard gate, installed live gate, or shipped-device acceptance.
 
 ## Why the short cold-alarm result is not Doze acceptance
@@ -85,9 +85,16 @@ Proposed rest is `ceil((max(H, Fmax) + 180000)/1000)` seconds, where H is the
 actual idle horizon and Fmax the actual maximum fuzz. The 3-minute margin is a
 planning allowance, **not an admission waiver**; setup must later verify enough
 futurity at force time. A 10-minute setup/cleanup reserve must fit within a
-manual-only job budget of at most 60 minutes. Oversized effective policy fails
-closed: do not lower system constants to make it fit. H=30 minutes normally
-proposes a 33-minute rest, roughly 43 minutes with that reserve.
+manual-only job budget of at most 100 minutes. The standalone planner keeps
+its conservative default of 60 minutes; the long manual job explicitly supplies
+its actual remaining budget. Oversized effective policy fails closed: do not
+lower system constants to make it fit. H=30 minutes proposes a 33-minute rest,
+roughly 43 minutes with the reserve. Actual API36 venue observation on exact
+b3c8d75b measured H=60 minutes, Fmin=2 minutes, Fmax=15 minutes. The unchanged
+formula therefore proposes a 63-minute rest. A 100-minute manual job retains
+600 seconds setup/cleanup and another 60 seconds terminal reserve, so at most
+26 minutes may have elapsed before initial planning. This is a true measured
+policy, not actual deep-idle or alarm-delivery acceptance.
 
 The separate Stage B manual opt-in workflow job uses the exact same strict
 read-only inspection and emulator identity checks before any mutation, but it
@@ -114,8 +121,9 @@ neither actual deep IDLE nor delivery by itself. Retain the validated inspection
 even when later venue admission or restoration fails. A standalone replay
 requires this exact closed inspection and the original deep-idle state proof;
 the Stage C nested state replay is unchanged. The prior 60-minute budget rejection
-implies max(H,Fmax)>47 minutes, not an actual measured H or Fmax. Do not extend
-the alarm job until a real H/F receipt is available.
+implied max(H,Fmax)>47 minutes, not an actual measured H or Fmax.
+The later b3c8d75b read-only receipt provides the actual numerical policy above.
+A longer alarm job remains separate from venue acceptance.
 `python3 -B android/live-qa/test-doze-venue.py` tests deterministic reject and
 restore behavior.
 
@@ -143,13 +151,15 @@ forced transition as the natural prewake later required below.
 Run separately from compact keyboard QA, on a fresh isolated local variant
 `.timerqa` and demo Auth/Firestore transport, with cloud credentials unset and
 strict local routes. Standard public GitHub-hosted runner only (no paid runner,
-new billing or real cloud signup). A manually opted-in 60-minute job is a
-candidate; exact free runner/quota and review are prerequisites. Do not copy the
+new billing or real cloud signup). The independently reviewed 100-minute
+manual-only standard public runner cap is sized for the measured 63-minute rest,
+not a new default or ordinary gate. Actual venue PASS remains prerequisite to
+launching the long alarm. Exact free runner/quota and review remain prerequisites. Do not copy the
 existing live short-alarm run and rename it Doze, and do not reschedule an alarm
 after entering IDLE to create a shorter artificial test.
 
 The supplied source harness adds a separate standard-runner reusable workflow
-`android-local-doze-alarm.yml` (workflow_call explicit true, 60min, no scheduled
+`android-local-doze-alarm.yml` (workflow_call explicit true, 100min, no scheduled
 or PR trigger). The existing main-dispatchable Browser Gates now wires the
 exclusive `local_doze_alarm=true` selector; all other local/live flags must be
 explicitly false. The shell scenario
@@ -234,8 +244,19 @@ locally, so Kotlin compilation and actual device results are **unverified**.
    Absolute timestamps, UID, PID, generation, private hashes and dump text
    remain private. Actual app activeNetwork=null is bracketed at start and
    final inspection; shell airplane/WiFi setting checks between are not a
-   claim of uninterrupted physical radio isolation. Job-start budget is
-   checked against actual remaining allowance before starting a long alarm. Report unsupported formats separately; never dump raw data to
+   claim of uninterrupted physical radio isolation. The private original job
+   window records actual job-start epoch, paired plan wall and monotonic
+   readings, initial remaining budget (rounded down), fixed 100-minute cap
+   and 60-second terminal reserve. The exact immutable budget is used in each
+   repeated policy plan for the one already-admitted alarm. The same original
+   window, not a renewed allowance, bounds start, host, post-inspection and
+   cleanup; actual remaining is conservatively bounded by both clocks. Reject
+   clock drift, future/expired windows, plan/window mismatch or insufficient
+   actual remaining due plus four-minute post/restore allowance. Only the
+   long instrumentation phases get host timeouts derived from the same
+   remaining window; ordinary and physical flows are unchanged. Public host
+   replay includes the numeric original budget, planned duration and relative
+   remaining allowances, never absolute host clock anchors. Report unsupported formats separately; never dump raw data to
    public logs as a fallback.
 
 With H>=30 minutes there is **no shorter equivalent** proof of that same alarm's

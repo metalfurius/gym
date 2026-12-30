@@ -116,10 +116,10 @@ class Adb:
                  ('dumpsys', 'battery', 'unplug'), ('dumpsys', 'battery', 'reset'),
                  ('cmd', 'deviceidle', 'force-idle', 'deep'), ('cmd', 'deviceidle', 'unforce')}
 
-    def __init__(self, serial, reader=policy.run_readonly):
+    def __init__(self, serial, reader=policy.run_readonly, *, budget_seconds=policy.DEFAULT_JOB_SECONDS):
         self.serial = serial
         self.reader = reader
-        self.plan = policy.collect(serial, 3600, reader)
+        self.plan = policy.collect(serial, budget_seconds, reader)
         self.prefix = ['adb', '-s', serial, 'shell']
 
     def read(self, *args):

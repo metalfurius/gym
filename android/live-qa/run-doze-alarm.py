@@ -287,8 +287,8 @@ class EventStream:
 
 
 class Device:
-    def __init__(self, serial):
-        self.adb=venue.Adb(serial)
+    def __init__(self, serial, budget_seconds):
+        self.adb=venue.Adb(serial,budget_seconds=budget_seconds)
         self.serial=serial
         self.prefix=['adb','-s',serial,'shell']
     def cmd(self,*args, absent=False):
@@ -332,21 +332,31 @@ def replay(report):
     """Independently replay fixed public values, never identities or raw dumps.
     Source-derived booleans alone cannot pass this gate."""
     keys={'schemaVersion','kind','effectivePolicy','plannedDurationMs','initialFuturityMs','forceFuturityMs',
+          'initialJobBudgetSeconds','setupReserveMs','postDueReserveMs','remainingBeforeForceMs','remainingAfterHostMs',
           'idleStableMs','normalKillAbsent','eventStreamCoveredKill','registrationIdentityPreserved','venueProof',
           'alarmActiveFromDueMs','timeline','prewakeReason','prewakeEventCount','prewakeFromDueMs',
           'prewakeTargetFromDueMs','events','restorationVerified','appPersistedProofRequired','failure'}
     require(type(report) is dict and set(report)==keys and type(report['schemaVersion']) is int and
-            report['schemaVersion']==2 and report['kind']=='local-doze-alarm-host-only' and
+            report['schemaVersion']==3 and report['kind']=='local-doze-alarm-host-only' and
             report['appPersistedProofRequired'] is True and report['failure'] is None and
             all(type(report[k]) is int for k in ('plannedDurationMs','initialFuturityMs','forceFuturityMs',
+                'initialJobBudgetSeconds','setupReserveMs','postDueReserveMs','remainingBeforeForceMs','remainingAfterHostMs',
                 'idleStableMs','prewakeEventCount','prewakeFromDueMs','prewakeTargetFromDueMs')) and
             type(report['venueProof']) is dict and set(report['venueProof'])=={'before','restored','forceAttempted',
                 'forceResult','restorationVerified','stableIdleMs','idleSamples'},'replay-top-level-schema')
     p=report['effectivePolicy'];t=report['timeline'];e=report['events']
     require(type(p) is dict and set(p)=={'horizonMs','minimumFuzzMs','maximumFuzzMs'} and
-            all(type(v) is int and v>=0 for v in p.values()) and p['minimumFuzzMs']<=p['maximumFuzzMs'],
+            all(type(v) is int and 0<=v<=policy.MAX_POLICY_MS for v in p.values()) and p['minimumFuzzMs']<=p['maximumFuzzMs'],
             'replay-policy')
-    require(type(t) is list and 3<=len(t)<=1000 and report['plannedDurationMs']>=max(p['horizonMs'],p['maximumFuzzMs'])+180000 and
+    budget=report['initialJobBudgetSeconds']
+    require(900<=budget<=policy.MAX_JOB_SECONDS-policy.TERMINAL_RESERVE_SECONDS and
+            report['setupReserveMs']==policy.SETUP_RESERVE_MS and
+            report['postDueReserveMs']==policy.POST_DUE_RESERVE_SECONDS*1000 and
+            report['plannedDurationMs']==policy.planned_rest_seconds(p,budget)*1000 and
+            report['forceFuturityMs']+report['postDueReserveMs']<=report['remainingBeforeForceMs']<=budget*1000 and
+            0<report['remainingAfterHostMs']<=report['remainingBeforeForceMs'],
+            'replay-job-budget')
+    require(type(t) is list and 3<=len(t)<=1000 and
             report['idleStableMs']>=500 and report['restorationVerified'] is True and
             p['horizonMs']+SETUP_MARGIN_MS<report['forceFuturityMs']<=report['initialFuturityMs']<=report['plannedDurationMs']+100 and
             report['normalKillAbsent'] is True and report['eventStreamCoveredKill'] is True and
@@ -398,11 +408,21 @@ def replay(report):
     return True
 
 
-def run(device,f,planned_policy,stream_path,registration):
+def require_job_remaining(window, minimum_ms):
+    remaining=policy.actual_remaining_job_ms(window)
+    require(remaining>=minimum_ms,'job-window-insufficient-remaining')
+    return remaining
+
+
+def run(device,f,planned_policy,job_window,stream_path,registration):
     """Host only. No instrumentation launches until receiver process/alert
     already observed. Keep private exact identities out of the evidence."""
-    report={'schemaVersion':2,'kind':'local-doze-alarm-host-only','effectivePolicy':planned_policy,
+    budget=job_window['initialBudgetSeconds']
+    post_reserve=policy.POST_DUE_RESERVE_SECONDS*1000
+    report={'schemaVersion':3,'kind':'local-doze-alarm-host-only','effectivePolicy':planned_policy,
             'plannedDurationMs':f['rest']['duration']*1000,'initialFuturityMs':None,'forceFuturityMs':None,
+            'initialJobBudgetSeconds':budget,'setupReserveMs':policy.SETUP_RESERVE_MS,'postDueReserveMs':post_reserve,
+            'remainingBeforeForceMs':None,'remainingAfterHostMs':None,
             'idleStableMs':None,'normalKillAbsent':False,'eventStreamCoveredKill':False,
             'registrationIdentityPreserved':False,'venueProof':None,'alarmActiveFromDueMs':[],
             'timeline':[],'prewakeReason':None,'prewakeEventCount':0,'prewakeFromDueMs':None,
@@ -423,6 +443,7 @@ def run(device,f,planned_policy,stream_path,registration):
         initial=device.alarm();owned=same_alarm(initial,f,original=registered);rtc,elapsed=clock(initial)
         report['registrationIdentityPreserved']=True
         report['initialFuturityMs']=owned['whenElapsed']-elapsed
+        require_job_remaining(job_window,report['initialFuturityMs']+post_reserve)
         require(report['initialFuturityMs']>planned_policy['horizonMs']+SETUP_MARGIN_MS and
                 device.boot()==f['rest']['boot'] and device.pids()==[f['startProcess']] and device.note() is None,
                 'initial-alarm-or-process-admission')
@@ -451,9 +472,10 @@ def run(device,f,planned_policy,stream_path,registration):
         report['normalKillAbsent']=True
         current=device.alarm();_,now_elapsed=clock(current);same_alarm(current,f,original=owned)
         report['forceFuturityMs']=owned['whenElapsed']-now_elapsed
-        require(policy.plan(device.cmd('dumpsys','deviceidle'),current)['policy']==planned_policy and
+        require(policy.plan(device.cmd('dumpsys','deviceidle'),current,budget)['policy']==planned_policy and
                 report['forceFuturityMs']>planned_policy['horizonMs']+SETUP_MARGIN_MS and not device.pid(),
                 'force-admission-failed')
+        report['remainingBeforeForceMs']=require_job_remaining(job_window,report['forceFuturityMs']+post_reserve)
         mutations.append('idle')
         report['venueProof'].update(forceAttempted=True,forceResult='not-acknowledged')
         require(device.adb.act('cmd','deviceidle','force-idle','deep')=='Now forced in to deep idle mode','force-idle-not-acknowledged')
@@ -469,11 +491,12 @@ def run(device,f,planned_policy,stream_path,registration):
         while time.monotonic()<deadline:
             host_before=round((time.monotonic()-origin)*1000)
             raw=device.alarm();rtc,elapsed=clock(raw)
+            require_job_remaining(job_window,max(0,due_elapsed-elapsed)+post_reserve)
             host_after=round((time.monotonic()-origin)*1000)
             require(abs((rtc-due)-(elapsed-due_elapsed))<=350 and device.boot()==f['rest']['boot'],'clock-or-boot-changed')
             raw_idle=device.cmd('dumpsys','deviceidle');i=policy.idle_snapshot(raw_idle);p=device.power()
             deep=device.cmd('cmd','deviceidle','get','deep').strip()
-            require(deep==i['deepState'] and policy.plan(raw_idle,raw)['policy']==planned_policy,'policy-or-idle-readback-changed')
+            require(deep==i['deepState'] and policy.plan(raw_idle,raw,budget)['policy']==planned_policy,'policy-or-idle-readback-changed')
             require(not i['screenOn'] and not i['charging'] and not p['powered'] and p['wakefulness'] in ('Asleep','Dozing'),'device-woke-externally')
             device.offline()
             pids=device.pids();require(len(pids)<=1 and (not pids or rtc>=due-NEAR_DUE_MS),'early-or-multiple-process')
@@ -547,7 +570,9 @@ def run(device,f,planned_policy,stream_path,registration):
             except Rejected as e:report['failure']=str(e)
             finally:stream.close()
     if report['failure'] is None:
-        try:replay(report)
+        try:
+            report['remainingAfterHostMs']=require_job_remaining(job_window,1)
+            replay(report)
         except Rejected as e:report['failure']=str(e)
     return report,delivery
 
@@ -590,6 +615,7 @@ def main():
     parser.add_argument('--serial',required=True)
     parser.add_argument('--private-fixture',required=True)
     parser.add_argument('--private-plan',required=True)
+    parser.add_argument('--private-job-window',required=True)
     parser.add_argument('--private-delivery',required=True)
     parser.add_argument('--private-registration')
     modes=parser.add_mutually_exclusive_group()
@@ -604,24 +630,33 @@ def main():
                 os.environ.get('GCLOUD_PROJECT')=='demo-gym-sync' and
                 os.environ.get('FIREBASE_AUTH_EMULATOR_HOST')=='127.0.0.1:9099' and
                 os.environ.get('FIRESTORE_EMULATOR_HOST')=='127.0.0.1:8189','explicit-local-opt-in-required')
-        d=Device(args.serial)
+        job_window=policy.read_job_window(args.private_job_window)
+        require_job_remaining(job_window,1)
         plan=json.loads(policy.read_file(args.private_plan),object_pairs_hook=unique)
-        require(plan['kind']=='local-doze-policy-plan' and plan['provenance']=='read-only-emulator' and
-                plan['policy']==d.adb.plan['policy'] and plan['proposedRestSeconds']==d.adb.plan['proposedRestSeconds'],
-                'policy-changed-before-run')
+        policy.replay_alarm_plan(plan)
+        require(plan['jobBudgetSeconds']==job_window['initialBudgetSeconds'],'alarm-plan-window-budget-mismatch')
+        d=Device(args.serial,plan['jobBudgetSeconds'])
+        policy.replay_alarm_plan(d.adb.plan)
+        require(plan['policy']==d.adb.plan['policy'] and plan['proposedRestSeconds']==d.adb.plan['proposedRestSeconds'] and
+                plan['jobBudgetSeconds']==d.adb.plan['jobBudgetSeconds'],'policy-changed-before-run')
         f=fixture(policy.read_file(args.private_fixture),plan['proposedRestSeconds'])
         if args.post_inspection or args.post_cleanup:
             require(args.private_app_proof is not None and args.private_registration is None,'private-proof-missing')
+            require_job_remaining(job_window,1)
             report=post_check(d,f,json.loads(policy.read_file(args.private_delivery),object_pairs_hook=unique),
                               json.loads(policy.read_file(args.private_app_proof),object_pairs_hook=unique),args.post_cleanup)
+            require_job_remaining(job_window,1)
         else:
             require(args.private_app_proof is None and args.private_registration is not None and not Path(args.private_delivery).exists(),'private-delivery-or-registration-invalid')
-            report,delivery=run(d,f,plan['policy'],args.private_delivery+'.events.raw',policy.read_file(args.private_registration))
+            report,delivery=run(d,f,plan['policy'],job_window,args.private_delivery+'.events.raw',policy.read_file(args.private_registration))
             if report['failure'] is None:
                 require(delivery is not None,'private-delivery-missing')
                 with open(args.private_delivery,'x') as out:json.dump(delivery,out)
-    except (Rejected,ValueError,KeyError,TypeError,OSError):
-        report={'schemaVersion':2,'kind':'local-doze-alarm-host-only','failure':'preflight-or-input-rejected',
+    except Rejected as e:
+        report={'schemaVersion':3,'kind':'local-doze-alarm-host-only','failure':str(e),
+                'appPersistedProofRequired':True}
+    except (ValueError,KeyError,TypeError,OSError):
+        report={'schemaVersion':3,'kind':'local-doze-alarm-host-only','failure':'preflight-or-input-rejected',
                 'appPersistedProofRequired':True}
     print(json.dumps(report,indent=2,sort_keys=True))
     if report.get('failure'):raise SystemExit(1)

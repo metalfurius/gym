@@ -20,7 +20,7 @@ jobs:
             github.event.inputs.android_native_qa == 'false' && github.event.inputs.real_firebase_qa == 'false' &&
             github.event.inputs.real_editor_qa == 'false'
         runs-on: ubuntu-24.04
-        timeout-minutes: 60
+        timeout-minutes: 100
         steps:
             - name: Record actual runner job allowance
               run: echo "GYM_DOZE_JOB_STARTED_EPOCH=$(date +%s)" >> "$GITHUB_ENV"
