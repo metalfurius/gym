@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "id": "2026-12-30-cold-rtc-boundary-qualification",
+  "date": "2026-12-30",
+  "impact": "update",
+  "summary": "Qualify the isolated actual raw minus-one millisecond ordinary cold wall label only with exact app elapsed deadline, sampled boundary and persisted inspection; no long acceptance change.",
+  "documents": [
+    "TESTING-PLAN.md"
+  ],
+  "evidence": [
+    "android/live-qa/run-cold-alarm.py",
+    "android/live-qa/test-cold-alarm.py",
+    "android/live-qa/DOZE-PLAN.md"
+  ]
+}

@@ -70,8 +70,94 @@ def empty_receipt():
             'wakeBitCategory':None,'events':None,'failure':None}
 
 
+def boundary_evidence(offset,timeline):
+    """Only the observed one-ms-compatible ordinary elapsed boundary.
+
+    AOSP16 r1 LazyAlarmStore removes an alarm only at getWhenElapsed <=
+    nowElapsed, before its owned WakeFromIdle event. The sampled RTC/elapsed
+    labels are compatible with a one-ms conversion boundary; they do not
+    establish a continuously constant clock offset.
+    """
+    require(type(offset) is int and 0<=offset<=100,'cold-boundary-registered-app-due-offset')
+    require(type(timeline) is list and 3<=len(timeline)<=100,'cold-boundary-timeline')
+    diffs=[row['rtcFromDueMs']-row['elapsedFromDueMs'] for row in timeline]
+    require(all(v in (-1,0) for v in diffs),'cold-boundary-offset-incompatible')
+    index=next((i for i,row in enumerate(timeline) if row['rtcFromDueMs']>=0 and row['elapsedFromDueMs']>=0),None)
+    require(index is not None and index>0,'cold-boundary-bracket-missing')
+    pre,post=timeline[index-1],timeline[index]
+    require(pre['rtcFromDueMs']<=-1<=post['rtcFromDueMs'] and pre['elapsedFromDueMs']<0<=post['elapsedFromDueMs'] and
+            pre['processAbsent'] is True and pre['alarmIdentitySame'] is True and post['processAbsent'] is False and
+            post['alarmIdentitySame'] is None and all(row['processAbsent'] is True and row['alarmIdentitySame'] is True
+                and row['rtcFromDueMs']<0 and row['elapsedFromDueMs']<0 for row in timeline[:index]) and
+            -1 in diffs[index-1:index+1],'cold-boundary-bracket-incompatible')
+    return {'schemaVersion':1,'kind':'source-compatible-raw-minus-one-ms',
+            'source':'AOSP16_R1_LAZY_ALARM_STORE_ELAPSED_ADMISSION','constantClockOffsetProven':False,
+            'registeredElapsedFromAppDueMs':offset,'preIndex':index-1,'postIndex':index,
+            'preRtcFromDueMs':pre['rtcFromDueMs'],'preElapsedFromDueMs':pre['elapsedFromDueMs'],
+            'postRtcFromDueMs':post['rtcFromDueMs'],'postElapsedFromDueMs':post['elapsedFromDueMs'],
+            'offsetMinusOneSamples':diffs.count(-1),'offsetZeroSamples':diffs.count(0)}
+
+
+def replay_boundary(receipt,timeline):
+    require(type(receipt) is dict and type(receipt.get('registeredElapsedFromAppDueMs')) is int,
+            'cold-boundary-receipt-schema')
+    expected=boundary_evidence(receipt['registeredElapsedFromAppDueMs'],timeline)
+    require(set(receipt)==set(expected) and all(type(receipt[k]) is type(v) and receipt[k]==v for k,v in expected.items()),
+            'cold-boundary-receipt-mismatch')
+    return True
+
+
+def boundary_aggregate(ev,f,receiver_pid,delivered):
+    """Unchanged original identity/order/limits, solely raw wake == due−1.
+
+    The caller must independently prove the exact elapsed boundary. Never
+    normalize the timestamp or use this as a long/ordinary fallback.
+    """
+    due=f['dueEpoch']
+    require(len(ev['wake'])==len(ev['enqueue'])==len(ev['processStarts'])==1,'cold-boundary-event-count')
+    wake=ev['wake'][0]
+    event_epoch,event_pid,hosting,component=ev['processStarts'][0]
+    enqueue_epoch,enqueue_pid=ev['enqueue'][0]
+    require(wake==due-1 and due<=event_epoch<=enqueue_epoch<=delivered+alarm.LATE_MS and
+            event_epoch-due<=alarm.LATE_MS and enqueue_epoch-due<=alarm.LATE_MS and
+            0<=delivered-due<=alarm.LATE_MS and abs(enqueue_epoch-delivered)<=alarm.LATE_MS and
+            receiver_pid!=f['startProcess'] and receiver_pid==event_pid==enqueue_pid and
+            hosting=='broadcast' and component==alarm.RECEIVER,'cold-boundary-original-aggregate')
+    return {'wakeFromDueMs':wake-due,'receiverStartFromDueMs':event_epoch-due,
+            'enqueueFromDueMs':enqueue_epoch-due,'notificationFromDueMs':delivered-due,
+            'wakeCount':1,'receiverStartCount':1,'newAppProvidedEnqueueCount':1,'receiverUidAndPidBound':True}
+
+
+def cold_event_proof(report,ev,f,receiver_pid,delivered,registered_elapsed,bits):
+    # All original nonnegative deliveries keep the exact original path and
+    # successful schema. Only a source-qualified raw -1 may take this branch.
+    try:return alarm.prove_event_with_diagnostic(report,ev,f,receiver_pid,delivered)
+    except Rejected as original:
+        if ev['wake']!=[f['dueEpoch']-1]:raise
+        offset=registered_elapsed-(f['rest']['startElapsed']+f['rest']['duration']*1000)
+        try:
+            diagnostic=report.get('eventFailureDiagnostic')
+            require(type(diagnostic) is dict and alarm.replay_event_failure_diagnostic(diagnostic,str(original)) and
+                    diagnostic['clauses']['wakeAtOrAfterDue'] is False and
+                    all(v is True for k,v in diagnostic['clauses'].items() if k!='wakeAtOrAfterDue'),
+                    'cold-boundary-not-sole-wake-clause')
+            require(bits==[0],'cold-boundary-wake-bit')
+            boundary=boundary_evidence(offset,report['timeline'])
+            proof=boundary_aggregate(ev,f,receiver_pid,delivered)
+        except Rejected as qualification:
+            # Preserve the original aggregate red and its closed diagnostic.
+            # Only fixed redacted relative registration and reason are added.
+            report['clockBoundaryRejection']={'registeredElapsedFromAppDueMs':offset,
+                                              'reason':str(qualification)}
+            raise original
+        report.pop('eventFailureDiagnostic')
+        report['clockBoundary']=boundary
+        return proof
+
+
 def replay(report):
-    require(type(report) is dict and set(report)==set(empty_receipt()) and
+    boundary=type(report) is dict and 'clockBoundary' in report
+    require(type(report) is dict and set(report)==set(empty_receipt()) | ({'clockBoundary'} if boundary else set()) and
             type(report['schemaVersion']) is int and report['schemaVersion']==1 and report['kind']=='local-ordinary-cold-alarm-host-only' and
             type(report['durationSeconds']) is int and report['durationSeconds']==DURATION and
             report['failure'] is None and all(report[k] is True for k in ('appPersistedProofRequired',
@@ -126,10 +212,12 @@ def replay(report):
                 'wakeCount','receiverStartCount','newAppProvidedEnqueueCount')) and
             e['wakeCount']==e['receiverStartCount']==e['newAppProvidedEnqueueCount']==1 and
             e['receiverUidAndPidBound'] is True and
-            0<=e['wakeFromDueMs']<=e['receiverStartFromDueMs']<=e['enqueueFromDueMs']<=alarm.LATE_MS and
+            (e['wakeFromDueMs']==-1 and 0<=e['receiverStartFromDueMs']<=e['enqueueFromDueMs']<=alarm.LATE_MS
+             if boundary else 0<=e['wakeFromDueMs']<=e['receiverStartFromDueMs']<=e['enqueueFromDueMs']<=alarm.LATE_MS) and
             0<=e['notificationFromDueMs']<=alarm.LATE_MS and
             e['enqueueFromDueMs']<=e['notificationFromDueMs']+alarm.LATE_MS and
             abs(e['enqueueFromDueMs']-e['notificationFromDueMs'])<=alarm.LATE_MS,'cold-replay-events')
+    if boundary:replay_boundary(report['clockBoundary'],t)
     return True
 
 
@@ -217,7 +305,7 @@ def run(device,f,window,path,registration):
         rows=stream.complete_rows();require(alarm.ordered_prefix(previous,rows),'cold-event-stream-prefix-lost')
         ev=alarm.events_from_rows(rows,kill_epoch,f);bits=owned_wake_bits(rows,kill_epoch,f)
         report['wakeBitCategory']='EXACT_ZERO' if bits==[0] else 'EXACT_ONE' if bits==[1] else 'OTHER_COUNT'
-        report['events']=alarm.prove_event_with_diagnostic(report,ev,f,receiver_pid,delivered)
+        report['events']=cold_event_proof(report,ev,f,receiver_pid,delivered,owned['whenElapsed'],bits)
         require(bits==[0],'cold-wake-bit-not-zero')
         report['activeVenueAfter']=venue.fixed_snapshot(device.adb.snapshot())
         report['remainingAfterHostMs']=alarm.require_job_remaining(window,1)
@@ -225,10 +313,78 @@ def run(device,f,window,path,registration):
         delivery={'receiverPid':receiver_pid,'notificationEpoch':delivered,'killEpoch':kill_epoch,
                   'wakeEpoch':ev['wake'][0],'processEpoch':ev['processStarts'][0][0],
                   'enqueueEpoch':ev['enqueue'][0][0]}
+        if 'clockBoundary' in report:
+            delivery.update(boundaryRegisteredElapsed=owned['whenElapsed'],boundaryHostReceipt=report)
     except Rejected as e:report['failure']=str(e)
     finally:
         if stream is not None:stream.close()
     return report,delivery
+
+
+DELIVERY_KEYS={'receiverPid','notificationEpoch','killEpoch','wakeEpoch','processEpoch','enqueueEpoch'}
+
+
+def boundary_delivery(delivery,f):
+    """Private exact host proof is replayed before either post phase."""
+    require(type(delivery) is dict and set(delivery)==DELIVERY_KEYS|{'boundaryRegisteredElapsed','boundaryHostReceipt'} and
+            all(type(delivery[k]) is int and delivery[k]>0 for k in DELIVERY_KEYS|{'boundaryRegisteredElapsed'}),
+            'cold-boundary-private-delivery-schema')
+    old={key:delivery[key] for key in DELIVERY_KEYS};host=delivery['boundaryHostReceipt'];due=f['dueEpoch']
+    require(type(host) is dict and 'clockBoundary' in host and replay(host) and
+            old['receiverPid']!=f['startProcess'] and old['killEpoch']<old['wakeEpoch']==due-1 and
+            host['clockBoundary']['registeredElapsedFromAppDueMs']==
+                delivery['boundaryRegisteredElapsed']-(f['rest']['startElapsed']+f['rest']['duration']*1000),
+            'cold-boundary-private-delivery-replay')
+    require(all(old[k]-due==host['events'][v] for k,v in (
+            ('wakeEpoch','wakeFromDueMs'),('processEpoch','receiverStartFromDueMs'),
+            ('enqueueEpoch','enqueueFromDueMs'),('notificationEpoch','notificationFromDueMs'))),
+            'cold-boundary-private-events')
+    return old,host
+
+
+def post_boundary_inspection(device,f,delivery,host,app_proof):
+    """Same existing post readbacks, strictly stronger elapsed/notification
+    proof on the isolated exceptional branch only."""
+    pid=delivery['receiverPid'];due=f['dueEpoch']
+    require(device.pids()==[pid] and pid!=f['startProcess'] and device.boot()==f['rest']['boot'],
+            'cold-boundary-receiver-pid-not-preserved')
+    device.offline()
+    require(type(app_proof) is dict and set(app_proof)=={'schemaVersion','sameGenerationDelivered','receiverProcess',
+            'notificationEpoch','measurementSeconds','actualAndroidNetworkAbsent'} and
+            type(app_proof['schemaVersion']) is int and app_proof['schemaVersion']==1 and
+            app_proof['sameGenerationDelivered'] is True and app_proof['actualAndroidNetworkAbsent'] is True and
+            type(app_proof['receiverProcess']) is int and app_proof['receiverProcess']==pid and
+            type(app_proof['notificationEpoch']) is int and app_proof['notificationEpoch']==delivery['notificationEpoch'] and
+            0<=app_proof['notificationEpoch']-due<=alarm.LATE_MS and
+            type(app_proof['measurementSeconds']) is int and f['rest']['duration']<=app_proof['measurementSeconds']<=f['rest']['duration']+5 and
+            device.note()==delivery['notificationEpoch'] and device.note(41) is None,'cold-boundary-persisted-inspection-invalid')
+    rows=device.raw_event_rows()
+    require(owned_wake_bits(rows,delivery['killEpoch'],f)==[0],'cold-boundary-post-wake-bit-not-zero')
+    ev=alarm.events_from_rows(rows,delivery['killEpoch'],f)
+    proof=boundary_aggregate(ev,f,pid,delivery['notificationEpoch'])
+    require(proof==host['events'] and ev['wake'][0]==delivery['wakeEpoch'] and
+            ev['processStarts'][0][0]==delivery['processEpoch'] and ev['enqueue'][0][0]==delivery['enqueueEpoch'],
+            'cold-boundary-post-events-changed')
+    return {'schemaVersion':1,'kind':'local-ordinary-cold-alarm-inspection','sameGenerationDelivered':True,
+            'receiverPidPreserved':True,'oneUnchangedNotification':True,'actualAndroidNetworkAbsent':True,
+            'measurementSeconds':app_proof['measurementSeconds'],'appNotificationFromDueMs':app_proof['notificationEpoch']-due,
+            'events':proof,'clockBoundary':host['clockBoundary']}
+
+
+def boundary_inspection_marker(delivery,host,measurement):
+    return {'schemaVersion':1,'kind':'ordinary-cold-boundary-inspected','receiverPid':delivery['receiverPid'],
+            'notificationEpoch':delivery['notificationEpoch'],'measurementSeconds':measurement,
+            'clockBoundary':host['clockBoundary']}
+
+
+def replay_boundary_inspection_marker(marker,delivery,host):
+    require(type(marker) is dict and type(marker.get('measurementSeconds')) is int and
+            DURATION<=marker['measurementSeconds']<=DURATION+5,'cold-boundary-inspection-marker')
+    expected=boundary_inspection_marker(delivery,host,marker['measurementSeconds'])
+    require(set(marker)==set(expected) and all(type(marker[k]) is type(v) and marker[k]==v for k,v in expected.items()),
+            'cold-boundary-inspection-marker')
+    replay_boundary(marker['clockBoundary'],host['timeline'])
+    return True
 
 
 def main():
@@ -262,16 +418,34 @@ def main():
             require(args.private_registration is None and args.private_app_proof is not None,'cold-post-input-invalid')
             delivery=json.loads(policy.read_file(args.private_delivery),object_pairs_hook=alarm.unique)
             proof=json.loads(policy.read_file(args.private_app_proof),object_pairs_hook=alarm.unique)
+            boundary_mode=type(delivery) is dict and bool({'boundaryRegisteredElapsed','boundaryHostReceipt'} & set(delivery))
+            if boundary_mode:
+                delivery,host=boundary_delivery(delivery,f)
+                marker_path=Path(args.private_delivery+'.boundary-inspection.json')
+                if args.post_inspection:require(not marker_path.exists(),'cold-boundary-inspection-marker-exists')
+                else:
+                    marker=json.loads(policy.read_file(marker_path),object_pairs_hook=alarm.unique)
+                    replay_boundary_inspection_marker(marker,delivery,host)
             if args.post_inspection:
                 require(owned_wake_bits(device.raw_event_rows(),delivery['killEpoch'],f)==[0],'cold-post-wake-bit-not-zero')
                 exact_alert(device,f)
-            report=alarm.post_check(device,f,delivery,proof,args.post_cleanup)
+            if boundary_mode and args.post_inspection:
+                report=post_boundary_inspection(device,f,delivery,host,proof)
+            else:
+                report=alarm.post_check(device,f,delivery,proof,args.post_cleanup)
             if args.post_cleanup:require(not device.own_notification_ids(),'cold-cleanup-not-exact')
             else:exact_alert(device,f)
             require(active(device.adb.snapshot()) and device.boot()==f['rest']['boot'],'cold-post-venue-changed')
             alarm.require_job_remaining(window,1)
             report.update(kind='local-ordinary-cold-alarm-cleanup' if args.post_cleanup else 'local-ordinary-cold-alarm-inspection',
                           actualDozeProven=False,prewakeProven=False)
+            if boundary_mode:
+                if args.post_inspection:
+                    marker=boundary_inspection_marker(delivery,host,report['measurementSeconds'])
+                    replay_boundary_inspection_marker(marker,delivery,host)
+                    with marker_path.open('x') as out:json.dump(marker,out)
+                else:
+                    report.update(clockBoundary=host['clockBoundary'],clockBoundaryInspectionVerified=True)
         else:
             require(args.private_registration is not None and args.private_app_proof is None and
                     not Path(args.private_delivery).exists(),'cold-start-input-invalid')

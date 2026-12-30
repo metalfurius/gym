@@ -2338,3 +2338,8 @@ cancel baseline, projected only for the unchanged previous success
 validator. V2 failure declares START_RESET expected baseline with reached
 raw/VM reset and original comparators; unknown remains null, and historical
 V1 verification/controls are retained but cannot satisfy current V2.
+
+### Ordinary cold one-millisecond boundary qualification
+- #275's only aggregate failure was raw wake−1 ms; receiver+10 and enqueue/notification+407 ms. Sampled paired offsets −1/0 are compatible with pinned AOSP16 RTC conversion and exact elapsed alarm-store admission, not evidence of continuous constant offset. No retroactive pass.
+- Short-only raw exactly−1 exception requires actual unchanged registered elapsed ≥ app monotonic deadline (relative0..100 ms), exact own wake0 and all other original clauses, sampled −1/0 and actual nearest absent/identity→present RTC/elapsed bracket, existing boot/host chronology; preserve signed raw value. No −2, negative registration/receiver/post or missing proof. Nonnegative and original full long paths unchanged.
+- Replay prior private host and exact event/notification/PID in persisted post phase; actual measurement≥180 and same positive note. Separate closed private inspection marker required before original scoped cleanup. Any qualification failure remains red; no Doze/prewake or release claim.
