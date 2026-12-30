@@ -73,8 +73,8 @@ const newJobs = '    ' + rejectJobs[1] + ':\n' + reviewedDozeGuardBlocks[rejectJ
 ].join('\n') + localJobs.slice(1).map((job, i) => '    ' + job + ':\n' + reviewedDozeGuardBlocks[job] +
     '        uses: ./.github/workflows/android-local-doze-' + (i === 0 ? 'venue' : 'alarm') + '.yml\n' +
     '        with:\n' + (i === 0 ? '            local_doze_venue: true\n' :
-        i === 1 ? '            local_doze_alarm: true\n            local_doze_start_probe: false\n' :
-            '            local_doze_alarm: false\n            local_doze_start_probe: true\n') +
+    i === 1 ? '            local_doze_alarm: true\n            local_doze_start_probe: false\n' :
+        '            local_doze_alarm: false\n            local_doze_start_probe: true\n') +
     '        permissions:\n            contents: read\n').join('');
 const liveAnchor = '    android-native-live:\n';
 const priorMessage = "                  echo 'Local physical timer QA requires the exact repository and branch and all three live flags explicitly false.'\n";

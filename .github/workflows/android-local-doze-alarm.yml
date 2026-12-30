@@ -95,3 +95,10 @@ jobs:
                   name: native-doze-${{ inputs.local_doze_start_probe && 'start-probe' || 'alarm' }}-local-${{ github.sha }}-${{ github.run_attempt }}
                   path: ${{ runner.temp }}/${{ inputs.local_doze_start_probe && 'gym-local-doze-start-probe-evidence' || 'gym-local-doze-alarm-evidence' }}
                   if-no-files-found: warn
+            - name: Upload fixed redacted local build diagnostic separately
+              if: always()
+              uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+              with:
+                  name: native-doze-${{ inputs.local_doze_start_probe && 'start-probe' || 'alarm' }}-local-build-${{ github.sha }}-${{ github.run_attempt }}
+                  path: ${{ runner.temp }}/gym-local-timer-evidence/local-build-diagnostic.json
+                  if-no-files-found: warn

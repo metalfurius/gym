@@ -124,8 +124,8 @@ describe('Exclusive local physical / venue / long alarm / start probe dispatch',
                 expect(called).toContain('timeout-minutes: 100');
                 expect(called).toContain('--project demo-gym-sync');
                 expect(called).toContain('env -u GOOGLE_APPLICATION_CREDENTIALS -u FIREBASE_TOKEN -u FIREBASE_CONFIG -u CLOUDSDK_AUTH_CREDENTIAL_FILE_OVERRIDE');
-                expect(called).toContain("GYM_LOCAL_TIMER_SCENARIO: " + '$' + "{{ inputs.local_doze_start_probe && 'long-doze-start-probe' || 'long-doze' }}");
-                expect(called).toContain("GYM_LOCAL_DOZE_START_PROBE: " + '$' + "{{ inputs.local_doze_start_probe && 'disposable-api36-start-only' || '' }}");
+                expect(called).toContain('GYM_LOCAL_TIMER_SCENARIO: ' + '$' + "{{ inputs.local_doze_start_probe && 'long-doze-start-probe' || 'long-doze' }}");
+                expect(called).toContain('GYM_LOCAL_DOZE_START_PROBE: ' + '$' + "{{ inputs.local_doze_start_probe && 'disposable-api36-start-only' || '' }}");
             }
         }
         const physical = read('.github/workflows/android-local-timer-qa.yml');
