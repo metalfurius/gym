@@ -1156,6 +1156,79 @@ PHYSICAL_FIRST_BINDING_FLAGS=frozenset({'actualSameRetainedRootListEditable','ex
     'noAdditionalNavigationOrInput','actualReciprocalLabelAndFocus','sameRetainedSourceAtFocus','sameOriginalPathVerticalGeometry'})
 PHYSICAL_FIRST_BACK_FLAGS=frozenset({'samePreTapActualRootListEditableAndAuth','noAdditionalNavigationOrInput','exactWholeRawVmEdit'})
 
+def verify_local_second_row_navigation(m):
+    # This is the independent physical navigation proof, not a timer SLA or
+    # a replacement for the following actual second start and pin proof.
+    import math
+    fields={'mode','navigationOnly','expectedRow','budgetMs','maxSlots','maxSwipes','reserveMsPerStep',
+        'startElapsedMs','deadlineElapsedMs','finishElapsedMs','elapsedMs','density','actualSwipes',
+        'interiorSwipes','readinessSlots','reached','attempts'}
+    assert type(m) is dict and set(m)==fields and m['mode']=='LOCAL_PHYSICAL_SECOND_ROW_NAVIGATION'
+    assert m['navigationOnly'] is True and m['reached'] is True
+    nums=fields-{'mode','navigationOnly','reached','density','attempts'}
+    assert all(type(m[k]) is int for k in nums)
+    assert (m['expectedRow'],m['budgetMs'],m['maxSlots'],m['maxSwipes'],m['reserveMsPerStep'])==(1,10000,7,3,80)
+    assert 0<=m['startElapsedMs']<m['finishElapsedMs']<m['deadlineElapsedMs']
+    assert m['deadlineElapsedMs']-m['startElapsedMs']==m['budgetMs']
+    assert m['finishElapsedMs']-m['startElapsedMs']==m['elapsedMs']<10000
+    assert 0<=m['actualSwipes']==m['interiorSwipes']<=3
+    assert type(m['density']) in (int,float) and 0<m['density']<=10
+    attempts=m['attempts'];assert type(attempts) is list and 1<=len(attempts)<=7
+    assert 0<=m['readinessSlots']==len(attempts)-m['actualSwipes']-1<=6
+    readiness={'ACTIVITY_NOT_READY','ACTIVE_ROOT_NOT_READY','APP_WINDOW_NOT_READY','CONTROL_CONTEXT_NOT_READY',
+        'ROW_SETTLING','GEOMETRY_CHANGED'}
+    own_flags=('sameOwner','sameCapture','screenSession','resumed','focused','decorReady')
+    def positive(r):return type(r) is list and len(r)==4 and all(type(x) is int for x in r) and r[0]<r[2] and r[1]<r[3]
+    def contains(outer,inner):return positive(outer) and positive(inner) and outer[0]<=inner[0]<inner[2]<=outer[2] and outer[1]<=inner[1]<inner[3]<=outer[3]
+    completed=0;last_elapsed=0
+    for i,a in enumerate(attempts):
+        assert type(a) is dict and type(a.get('slot')) is int and a['slot']==i
+        assert type(a.get('localSecondRowBudgetMs')) is int and a['localSecondRowBudgetMs']==10000
+        assert type(a.get('elapsedMs')) is int and last_elapsed<=a['elapsedMs']<=m['elapsedMs']
+        assert type(a.get('swipes')) is int and a['swipes']==completed
+        assert a['sameOwner'] is True and a['sameCapture'] is True and a['screenSession'] is True
+        kind=a['kind']
+        if i==len(attempts)-1:
+            assert kind=='ROW_REACHED' and all(a[k] is True for k in own_flags) and a['lifecycle']=='RESUMED'
+            row=a['row'];assert type(row) is dict and set(row)=={'present','edge','labelBounds','actionBounds','listBounds','marginPx','stableMs'}
+            assert row['present'] is True and row['edge']=='INTERIOR'
+            assert type(row['stableMs']) is int and 200<=row['stableMs']<=a['elapsedMs']
+            assert i>0 and attempts[i-1]['kind']=='ROW_SETTLING'
+            previous=attempts[i-1].get('freshRow',attempts[i-1].get('row'))
+            assert type(previous) is dict and set(previous)==set(row)
+            assert all(previous[x]==row[x] for x in ('present','edge','labelBounds','actionBounds','listBounds','marginPx'))
+            assert type(previous['stableMs']) is int and 0<=previous['stableMs']<=row['stableMs']
+            assert type(row['marginPx']) is int and row['marginPx']==math.ceil(4*m['density'])
+            action=row['actionBounds'];label=row['labelBounds'];viewport=row['listBounds'];margin=row['marginPx']
+            assert contains(a['decorBounds'],viewport) and contains(viewport,action) and contains(action,label)
+            assert action[1]>=viewport[1]+margin and action[3]<=viewport[3]-margin
+            assert label[1]>=viewport[1]+margin and label[3]<=viewport[3]-margin
+            assert (action[2]-action[0])/m['density']>=48 and (action[3]-action[1])/m['density']>=48
+            assert 'actualGestureMs' not in a
+        elif kind=='SWIPE_CANDIDATE':
+            assert completed<3 and all(a[k] is True for k in own_flags) and a['lifecycle']=='RESUMED'
+            assert all(a[k] is True for k in ('startEndClear','higherWindowClear','dismissibleOverlayClear','sameFreshWindowAndGeometry'))
+            assert a['derivedGap'] is False
+            assert type(a['steps']) is int and a['steps'] in (16,24,32)
+            assert type(a['nominalGestureMs']) is int and a['nominalGestureMs']==a['steps']*5
+            assert type(a['measuredReserveMs']) is int and a['measuredReserveMs']==a['steps']*80
+            assert type(a['remainingBeforeGestureMs']) is int and a['measuredReserveMs']+300<=a['remainingBeforeGestureMs']<=10000
+            assert type(a['actualGestureMs']) is int and 0<a['actualGestureMs']<=10000
+            # Reserve is only admission; validate the real completed gesture
+            # and original 300ms settle, not an asserted latency estimate.
+            assert a['elapsedMs']+a['actualGestureMs']+300<=attempts[i+1]['elapsedMs']<=m['elapsedMs']
+            assert all(type(a[k]) is int for k in ('actualX','fromY','toY','travelPx','minimumTravelPx'))
+            assert a['travelPx']==abs(a['fromY']-a['toY']) and a['travelPx']>=a['minimumTravelPx']>0
+            assert positive(a['safeBounds']) and contains(a['listBounds'],a['safeBounds'])
+            r=a['safeBounds'];x=a['actualX'];upper=min(a['fromY'],a['toY']);lower=max(a['fromY'],a['toY'])
+            assert r[0]<=x-1 and x+2<=r[2] and r[1]<=upper<lower<r[3]
+            completed+=1
+        else:
+            assert kind in readiness and 'actualGestureMs' not in a
+            assert a['elapsedMs']+300<=attempts[i+1]['elapsedMs']
+        last_elapsed=a['elapsedMs']
+    assert completed==m['actualSwipes']
+
 def verify_physical_viewport(g,density,pre,shown,phase=False):
     import math
     fields={'rootBounds','listBounds','fieldBounds','labelBounds','pinBounds','imeBounds','marginPx'}
@@ -2166,6 +2239,58 @@ if mode=='keyboard-self-test':
         'pinBounds':[100,100,180,150],'marginPx':4,'imeBounds':[0,354,320,root[3]]}
     shown_geometry={**viewport_geometry,**dict.fromkeys(('bothImeShown','sameBoundNative','uniqueOwnedImeAndWindow','higherClear'),True),
         'nativeBounds':root,'ownBounds':root,'elapsedMs':400}
+    # The current exact ROW1 navigation can succeed without any swipe, or
+    # via up to three real safe gestures under the separate actual deadline.
+    row_geometry={'present':True,'edge':'INTERIOR','labelBounds':[34,400,286,504],
+        'actionBounds':[34,400,286,504],'listBounds':[0,208,320,616],'marginPx':4,'stableMs':300}
+    owned_attempt={**dict.fromkeys(('sameOwner','sameCapture','screenSession','resumed','focused','decorReady'),True),
+        'lifecycle':'RESUMED','decorBounds':[0,0,320,640],'localSecondRowBudgetMs':10000}
+    reached={**owned_attempt,'slot':1,'kind':'ROW_REACHED','elapsedMs':400,'swipes':0,'row':row_geometry}
+    settling={**owned_attempt,'slot':0,'kind':'ROW_SETTLING','elapsedMs':50,'swipes':0,'row':{**row_geometry,'stableMs':0}}
+    zero_nav={'mode':'LOCAL_PHYSICAL_SECOND_ROW_NAVIGATION','navigationOnly':True,'expectedRow':1,'budgetMs':10000,
+        'maxSlots':7,'maxSwipes':3,'reserveMsPerStep':80,'startElapsedMs':1000,'deadlineElapsedMs':11000,'finishElapsedMs':1450,
+        'elapsedMs':450,'density':1,'actualSwipes':0,'interiorSwipes':0,'readinessSlots':1,'reached':True,
+        'attempts':[settling,reached]}
+    verify_local_second_row_navigation(zero_nav);tests+=1
+    swipe={**owned_attempt,**dict.fromkeys(('startEndClear','higherWindowClear','dismissibleOverlayClear','sameFreshWindowAndGeometry'),True),
+        'slot':0,'kind':'SWIPE_CANDIDATE','elapsedMs':100,'swipes':0,'derivedGap':False,'steps':32,
+        'nominalGestureMs':160,'measuredReserveMs':2560,'remainingBeforeGestureMs':9900,'actualGestureMs':2310,
+        'actualX':160,'fromY':496,'toY':337,'travelPx':159,'minimumTravelPx':96,
+        'safeBounds':[54,232,266,584],'listBounds':[0,208,320,616]}
+    three_nav=deepcopy(zero_nav);three_nav.update(finishElapsedMs=8100,elapsedMs=7100,actualSwipes=3,interiorSwipes=3,readinessSlots=1,
+        attempts=[swipe,{**swipe,'slot':1,'elapsedMs':2800,'swipes':1,'remainingBeforeGestureMs':7200,'actualGestureMs':1442},
+            {**swipe,'slot':2,'elapsedMs':5000,'swipes':2,'remainingBeforeGestureMs':5000,'steps':16,'nominalGestureMs':80,
+             'measuredReserveMs':1280,'actualGestureMs':900,'fromY':468,'toY':420,'travelPx':48,'minimumTravelPx':48},
+            {**settling,'slot':3,'elapsedMs':6500,'swipes':3},{**reached,'slot':4,'elapsedMs':6900,'swipes':3}])
+    verify_local_second_row_navigation(three_nav);tests+=1
+    nav_bads=[]
+    for key,value in [('expectedRow',0),('expectedRow',2),('budgetMs',5000),('budgetMs',10001),('maxSlots',8),('maxSwipes',4),
+        ('reserveMsPerStep',60),('elapsedMs',10000),('finishElapsedMs',11000),('deadlineElapsedMs',12000),('actualSwipes',4),
+        ('interiorSwipes',2),('readinessSlots',2),('reached',False),('navigationOnly',False),('mode','OTHER'),('unknown',True)]:
+        bad=deepcopy(three_nav);bad[key]=value;nav_bads.append(bad)
+    for key in zero_nav:
+        bad=deepcopy(zero_nav);del bad[key];nav_bads.append(bad)
+    for key,value in [('localSecondRowBudgetMs',5000),('swipes',1),('kind','ACCESSIBILITY_CANDIDATE'),('derivedGap',True),('steps',48),
+        ('measuredReserveMs',1280),('remainingBeforeGestureMs',2859),('actualGestureMs',None),('actualGestureMs',2600),
+        ('higherWindowClear',False),('startEndClear',False),('sameOwner',False),('sameCapture',False),('focused',False),
+        ('travelPx',1),('actualX',320),('fromY',640)]:
+        bad=deepcopy(three_nav);bad['attempts'][0][key]=value;nav_bads.append(bad)
+    for key,value in [('stableMs',199),('edge','BOTTOM'),('marginPx',3),('present',False),
+        ('actionBounds',[34,519,286,630]),('labelBounds',[34,400,286,615])]:
+        bad=deepcopy(three_nav);bad['attempts'][-1]['row'][key]=value;nav_bads.append(bad)
+    bad=deepcopy(three_nav);bad['attempts'][3]['row']['actionBounds']=[34,401,286,505];nav_bads.append(bad)
+    bad=deepcopy(three_nav);del bad['attempts'][3]['row'];nav_bads.append(bad)
+    bad=deepcopy(three_nav);bad['attempts'][3]['row']['stableMs']=301;nav_bads.append(bad)
+    for path,key,value in [(1,'slot',0),(1,'elapsedMs',2600),(4,'elapsedMs',6501),(4,'kind','ROW_SETTLING'),(4,'focused',False)]:
+        bad=deepcopy(three_nav);bad['attempts'][path][key]=value;nav_bads.append(bad)
+    # A rejected candidate with no real injection cannot masquerade as
+    # an actual successful swipe, nor grant a fourth gesture.
+    bad=deepcopy(three_nav);del bad['attempts'][0]['actualGestureMs'];nav_bads.append(bad)
+    bad=deepcopy(three_nav);bad['attempts'].insert(3,{**swipe,'slot':3,'swipes':3});bad.update(actualSwipes=4,interiorSwipes=4);nav_bads.append(bad)
+    for bad in nav_bads:
+        try:verify_local_second_row_navigation(bad)
+        except (AssertionError,KeyError,TypeError):tests+=1
+        else:raise AssertionError('Physical second-row navigation accepted without original bounded actual proof')
     physical_input={**dict.fromkeys(PHYSICAL_FIRST_INPUT_FLAGS,True),'field':'THIRD_LOAD','mode':'immediate-passive-child',
         'parentRect':relocated,'labelRect':relocated,'physicalFirstLoadBinding':{**dict.fromkeys(PHYSICAL_FIRST_BINDING_FLAGS,True),
             'mode':'PHYSICAL_FIRST_LOAD14','physicalTapElapsedMs':400,'density':1,'preTapRootBounds':root,'preTapListBounds':vp,
@@ -2741,7 +2866,7 @@ elif mode=='default-focused':
     assert not any(k in a for k in ('integratedDefaultModal','integratedDefaultInput','integratedDefaultImeHandoff',
             'integratedOverrideInput','integratedOverrideImeHandoff','integratedDefaultExpiryDraftTransition','integratedOverrideExpiryDraftTransition',
             'integratedDefaultExpiryDraftDiagnostic','integratedOverrideExpiryDraftDiagnostic'))
-    assert not any(k in a for k in ('localInvalidRefusal','localLoadCorrectionPhysical','localLoadCorrectionInput','localLoadCorrectionBack'))
+    assert not any(k in a for k in ('localInvalidRefusal','localLoadCorrectionPhysical','localLoadCorrectionInput','localLoadCorrectionBack','localSecondRowNavigation'))
     verify_local_modal(a,'DEFAULT_SAVE','focusedModal','defaultModalIme')
     modal=a['focusedModal']
     assert 200<=modal['stableMs'] and 0<=modal['elapsedMs']<=5000
@@ -2770,7 +2895,7 @@ elif mode=='normal':
     a=json.loads((root/'native-live-qa-timer-normal-probe.json').read_text())
     layout=json.loads((root/'native-live-qa-timer-multi.json').read_text())
     assert a['normalDiagnostic'] is True and a['screenWidthDp']==411 and a['fontScale']==1
-    assert not any(k in a for k in ('localInvalidRefusal','localLoadCorrectionPhysical','localLoadCorrectionInput','localLoadCorrectionBack'))
+    assert not any(k in a for k in ('localInvalidRefusal','localLoadCorrectionPhysical','localLoadCorrectionInput','localLoadCorrectionBack','localSecondRowNavigation'))
     assert a['testProcess']==layout['testProcess'] and a['realTestProcess']!=layout['testProcess'] and layout['stage']=='layout-verified'
     for key in ['cleanupVerified','preparedHashRestored','serializedDraftRestored','originalFilesRoutineQueueUnchanged','ownerSettingsRestored','rawVmAbsentAndDraftRestored','interactiveWindowFlagsRestored','networkRestored']:
         assert a[key] is True,key
@@ -2819,12 +2944,13 @@ elif mode in ('compact','compact-accessibility'):
             'integratedOverrideInput','integratedOverrideImeHandoff','integratedDefaultExpiryDraftTransition','integratedOverrideExpiryDraftTransition',
             'integratedDefaultExpiryDraftDiagnostic','integratedOverrideExpiryDraftDiagnostic'))
         assert not any(k in a for k in ('localInvalidRefusal','localLoadCorrectionPhysical','localLoadCorrectionInput','localLoadCorrectionBack','localWorkoutFieldProofs'))
+        verify_local_second_row_navigation(a['localSecondRowNavigation'])
         verify_physical_first_load(a['physicalFirstLoadInput'],a['physicalFirstLoadBack'])
         verify_physical_first_load(a['physicalFirstRepsInput'],a['physicalFirstRepsBack'],reps=True)
         assert not any(k in a for k in ('pendingPhysicalFirstLoadInput','pendingPhysicalFirstRepsInput'))
     else:
         assert not any(k in a for k in ('physicalFirstLoadInput','physicalFirstLoadBack','pendingPhysicalFirstLoadInput',
-            'physicalFirstRepsInput','physicalFirstRepsBack','pendingPhysicalFirstRepsInput'))
+            'physicalFirstRepsInput','physicalFirstRepsBack','pendingPhysicalFirstRepsInput','localSecondRowNavigation'))
         assert json.loads((root/'local-navigation-mode.json').read_text())=={'mode':'accessibility-page','alternateLocalOnly':True}
         assert a['localNavigationVenue']=='platform-accessibility-page'
         verify_local_invalid_load_reveal(a['localInvalidLoadReveal'],a['localPhysicalRevealCount'])

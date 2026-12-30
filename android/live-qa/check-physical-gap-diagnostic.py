@@ -88,7 +88,11 @@ def verify_local_row_correction(attempt):
             assert within(row['listBounds'],row['actionBounds']) and within(row['actionBounds'],row['labelBounds'])
             assert row['listBounds']==attempt['listBounds'] and row['actionBounds'][3]-(row['listBounds'][3]-m['rowMarginPx'])==m['deficitPx']
         assert all(before[k]==after[k] for k in ('actionBounds','labelBounds','listBounds','marginPx'))
-    assert attempt['nominalGestureMs']==attempt['steps']*5 and attempt['measuredReserveMs']==attempt['steps']*60
+    reserve=60
+    if 'localSecondRowBudgetMs' in attempt:
+        assert type(attempt['localSecondRowBudgetMs']) is int and attempt['localSecondRowBudgetMs']==10000
+        reserve=80
+    assert attempt['nominalGestureMs']==attempt['steps']*5 and attempt['measuredReserveMs']==attempt['steps']*reserve
     if 'actualGestureMs' in attempt:
         integer(attempt['actualGestureMs'],0,2**63-1)
         assert attempt['remainingBeforeGestureMs']>=attempt['measuredReserveMs']+300
@@ -96,6 +100,11 @@ def verify_local_row_correction(attempt):
 
 def source_contract():
     actual=SOURCE.read_text();s=actual
+    row_navigation_projection=(ROOT/'android/live-qa/second-row-navigation-source-projection.json').read_bytes()
+    assert sha256(row_navigation_projection).hexdigest()=='7d263a8e92835f88b55e946fff1c3668679666a2a0471f13c11770c173d453e6'
+    for old,new,count in reversed(json.loads(row_navigation_projection)['kotlin']):
+        assert new and s.count(new)==count;s=s.replace(new,old)
+    assert sha256(s.encode()).hexdigest()=='eace835a55b26994ebb45ea2ae5fd69e8031690030e647272f24812d86e092dd'
     ime_projection=(ROOT/'android/live-qa/session-ime-source-projection.json').read_bytes()
     assert sha256(ime_projection).hexdigest()=='0f92db16443f4a586c9ba5590d5de5d49be656d2ec23355da23a1ca37c3d855b'
     for old,new,count in reversed(json.loads(ime_projection)['kotlin']):
@@ -232,7 +241,11 @@ def source_contract():
     # actual gesture acceptance and all later workout/field/timer gates.
     assert 'check(accepted){"Actual list drag failed"}' in physical
     assert 'if(gestureFailure==null)check(gapPost?.ready==true' in physical
-    return 54
+    assert 'val revealBudgetMs=if(localSecondPhysical)10000L else 5000L' in actual_reveal
+    assert 'if(localSecondPhysical)check(swipes<3 && deadline-SystemClock.elapsedRealtime()>=measuredReserveMs+300L)' in actual_reveal
+    assert 'if(localSecondPhysical)steps*80L else if(shallowCorrection || localAbsentCadence)steps*60L' in actual_reveal
+    assert 'localSecondRowNavigationFailure" to secondRowNavigation(false)' in actual_reveal
+    return 58
 
 
 def self_test():
@@ -359,6 +372,21 @@ def self_test():
         try:verify_local_row_correction(bad_row)
         except (AssertionError,KeyError,TypeError):receipt_cases+=1
         else:raise AssertionError('Unstable, clipped or mismatched margin receipt accepted')
+    for sample in (base,margin):
+        scoped=deepcopy(sample);scoped['localSecondRowBudgetMs']=10000
+        scoped['measuredReserveMs']=scoped['steps']*80
+        scoped['remainingBeforeGestureMs']=max(scoped.get('remainingBeforeGestureMs',0),scoped['measuredReserveMs']+300)
+        verify_local_row_correction(scoped);receipt_cases+=1
+        for key,value in [('localSecondRowBudgetMs',5000),('localSecondRowBudgetMs',True),('measuredReserveMs',scoped['steps']*60),
+                          ('remainingBeforeGestureMs',scoped['measuredReserveMs']+299)]:
+            bad_row=deepcopy(scoped);bad_row[key]=value
+            try:verify_local_row_correction(bad_row)
+            except (AssertionError,KeyError,TypeError):receipt_cases+=1
+            else:raise AssertionError('Scoped row correction reserve accepted without exact actual route/time')
+        bad_row=deepcopy(scoped);del bad_row['localSecondRowBudgetMs']
+        try:verify_local_row_correction(bad_row)
+        except (AssertionError,KeyError,TypeError):receipt_cases+=1
+        else:raise AssertionError('New reserve accepted without explicit local exact budget marker')
     print(f'Compact physical gap diagnostic: {source_contract()} source controls, {len(bad)+2} schema cases, {cases} shallow row threshold cases, {scope_cases} new scope cases, {receipt_cases} row correction receipt cases passed')
 
 

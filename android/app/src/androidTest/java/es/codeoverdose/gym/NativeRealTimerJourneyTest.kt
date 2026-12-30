@@ -2585,10 +2585,15 @@ class NativeRealTimerJourneyTest {
                 checkTarget(t,save.action,minSize=true,listTarget=true)
                 return AddSetTerminalMarkers(stableButton(t,save),discard.path.toList(),Rect(discard.rect))
             }
-            // Seven existing gesture/settle slots, bounded by one real
-            // deadline. A transient absent/foreign root or lost focus consumes
-            // a slot without interaction; no alternate window or dismissal.
-            val started=SystemClock.elapsedRealtime();val deadline=started+5000L
+            val localSecondPhysical=BuildConfig.LOCAL_TIMER_QA && !accessibilityNavigation && !normalProbe && !focusedDefault &&
+                expectedRow==1 && app.packageName=="es.codeoverdose.gym.timerqa" &&
+                InstrumentationRegistry.getArguments().getString("gymLocalTimerQa")=="demo-gym-sync-local-only"
+            // Only the exact local physical second-row navigation receives
+            // an independent bounded ten-second diagnostic clock. The
+            // actual timer-start and pin clocks begin after this reveal.
+            // Seven original slots, no alternate window or dismissal.
+            val revealBudgetMs=if(localSecondPhysical)10000L else 5000L
+            val started=SystemClock.elapsedRealtime();val deadline=started+revealBudgetMs
             val accessibilityAtRevealStart=accessibilityActionCount
             var accessibilityConsumedThroughSlot=-1
             var observed:Tree?=null
@@ -2601,9 +2606,6 @@ class NativeRealTimerJourneyTest {
                 predicate as ExactButton
             }
             val rowMargin=rowVerticalMargin
-            val localSecondPhysical=BuildConfig.LOCAL_TIMER_QA && !accessibilityNavigation && !normalProbe && !focusedDefault &&
-                expectedRow==1 && app.packageName=="es.codeoverdose.gym.timerqa" &&
-                InstrumentationRegistry.getArguments().getString("gymLocalTimerQa")=="demo-gym-sync-local-only"
             // Evidence was for the compact training list's Quitar última
             // after a real active second series. Only these adjacent audited
             // non-row actions may use derived gaps, never a field or row.
@@ -2739,14 +2741,37 @@ class NativeRealTimerJourneyTest {
                     "foregroundPackagePresent" to (if(c.ready)JsonNull else JsonPrimitive(pkg!=null)),
                     "foregroundIsApp" to (if(c.ready)JsonNull else JsonPrimitive(pkg==app.packageName)),
                     "decorReady" to JsonPrimitive(c.decorReady),"decorBounds" to bounds(c.decorBounds),
-                    "systemGestureInsets" to (insets?.let{JsonArray(listOf(it.left,it.top,it.right,it.bottom).map{v->JsonPrimitive(v)})}?:JsonNull),*extra)
+                    "systemGestureInsets" to (insets?.let{JsonArray(listOf(it.left,it.top,it.right,it.bottom).map{v->JsonPrimitive(v)})}?:JsonNull),*extra).let{
+                    if(localSecondPhysical)it.with("localSecondRowBudgetMs" to JsonPrimitive(revealBudgetMs))else it
+                }
+            }
+            fun secondRowNavigation(reached:Boolean):JsonObject{
+                check(localSecondPhysical)
+                val finished=SystemClock.elapsedRealtime()
+                if(reached)check(finished in started until deadline && swipes in 0..3 && attempts.size in 1..7 &&
+                    rowObserved?.edge==RowEdge.INTERIOR && attempts.last().jsonObject["kind"]==str(RevealReadiness.ROW_REACHED.name))
+                return obj("mode" to str("LOCAL_PHYSICAL_SECOND_ROW_NAVIGATION"),"navigationOnly" to JsonPrimitive(true),
+                    "expectedRow" to JsonPrimitive(1),"budgetMs" to JsonPrimitive(revealBudgetMs),
+                    "maxSlots" to JsonPrimitive(7),"maxSwipes" to JsonPrimitive(3),"reserveMsPerStep" to JsonPrimitive(80),
+                    "startElapsedMs" to JsonPrimitive(started),"deadlineElapsedMs" to JsonPrimitive(deadline),
+                    "finishElapsedMs" to JsonPrimitive(finished),"elapsedMs" to JsonPrimitive(finished-started),
+                    "density" to JsonPrimitive(density),"actualSwipes" to JsonPrimitive(swipes),
+                    "interiorSwipes" to JsonPrimitive(interiorSwipes),"readinessSlots" to JsonPrimitive(readinessSlots),
+                    "reached" to JsonPrimitive(reached),"attempts" to JsonArray(attempts))
             }
             fun settle(){
                 check(deadline-SystemClock.elapsedRealtime()>=300L){"Shared reveal deadline exhausted"}
                 SystemClock.sleep(300)
+                if(localSecondPhysical)check(SystemClock.elapsedRealtime()<deadline){"Local second-row navigation deadline exceeded after settle"}
             }
             fun reached(){
                 check(owned() && SystemClock.elapsedRealtime()<deadline)
+                if(localSecondPhysical){
+                    // Independent of the bounded old diagnostic list, even
+                    // a real already-visible row gets the exact receipt.
+                    check("localSecondRowNavigation" !in report)
+                    report=report.with("localSecondRowNavigation" to secondRowNavigation(true))
+                }
                 if((interiorSwipes>0 || readinessSlots>0 || accessibilityNavigation && attempts.isNotEmpty()) && revealProofs.size<12){
                     val proof=obj("actualSwipes" to JsonPrimitive(swipes),"interiorSwipes" to JsonPrimitive(interiorSwipes),
                         "readinessSlots" to JsonPrimitive(readinessSlots),"elapsedMs" to JsonPrimitive(SystemClock.elapsedRealtime()-started),
@@ -3374,9 +3399,11 @@ class NativeRealTimerJourneyTest {
                         finalRow?.button?.actionRect?.let{it.bottom<=list.bottom && contained(it,list)}==true
                     val steps=if(shallowCorrection)16 else if(localAbsentCadence)24 else if(rowSelector!=null){if(normalProbe)48 else 32}else 24
                     val nominalGestureMs=steps*5L
-                    // 1848ms /32 actual steps is ~57.75ms/step. Reserve
-                    // 60ms/step plus the same 300ms, not a widened budget.
-                    val measuredReserveMs=if(shallowCorrection || localAbsentCadence)steps*60L else if(rowSelector!=null)steps*(if(normalProbe)25L else 40L)
+                    // Latest actual second-row 2310ms/32 (~72.2ms/step)
+                    // warrants 80ms/step admission reserve only there,
+                    // without changing the existing step count/safe route
+                    // or the actual subsequent 300ms settle.
+                    val measuredReserveMs=if(localSecondPhysical)steps*80L else if(shallowCorrection || localAbsentCadence)steps*60L else if(rowSelector!=null)steps*(if(normalProbe)25L else 40L)
                         else if(gapSelector!=null)steps*40L else 0L
                     val localRowCorrection=when{
                         localAbsentCadence->obj("mode" to str("ABSENT_FIXED_CADENCE"),"expectedRow" to JsonPrimitive(1),
@@ -3445,6 +3472,8 @@ class NativeRealTimerJourneyTest {
                         }
                         val dragStarted=SystemClock.elapsedRealtime()
                         check(!accessibilityNavigation){"No physical reveal fallback in local accessibility diagnostic"}
+                        if(localSecondPhysical)check(swipes<3 && deadline-SystemClock.elapsedRealtime()>=measuredReserveMs+300L){
+                            "Local second-row navigation swipe cap or deadline exhausted"}
                         val accepted=device.swipe(lane.x,from,lane.x,to,steps)
                         if(derivedGap)delivered=accepted
                         check(accepted){"Actual list drag failed"}
@@ -3453,6 +3482,7 @@ class NativeRealTimerJourneyTest {
                         lastSwipeEndElapsed=dragEnded
                         attempts[attempts.lastIndex]=attempts.last().jsonObject.with("actualGestureMs" to JsonPrimitive(dragEnded-dragStarted))
                         swipes++;interiorSwipes++;resetRow()
+                        if(localSecondPhysical)check(SystemClock.elapsedRealtime()<deadline){"Local second-row navigation deadline exceeded after real swipe"}
                     }catch(e:Throwable){gestureFailure=e;throw e}
                     finally{
                         if(derivedGap){
@@ -3526,7 +3556,9 @@ class NativeRealTimerJourneyTest {
             }catch(e:Throwable){
                 runCatching{record("control-readiness-failed","controlReadiness" to controlFailureShape(observed,predicate,ControlReadiness.LIST_REVEAL),
                     "revealReadiness" to obj("elapsedMs" to JsonPrimitive(SystemClock.elapsedRealtime()-started),"actualSwipes" to JsonPrimitive(swipes),
-                        "attempts" to JsonArray(attempts),"expectedRow" to (expectedRow?.let{rowReadinessShape(observed,it)}?:JsonNull)))}
+                        "attempts" to JsonArray(attempts),"expectedRow" to (expectedRow?.let{rowReadinessShape(observed,it)}?:JsonNull)).let{
+                            if(localSecondPhysical)it.with("localSecondRowNavigationFailure" to secondRowNavigation(false))else it
+                        })}
                 throw e
             }
         }

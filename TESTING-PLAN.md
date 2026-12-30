@@ -1929,3 +1929,39 @@ checks; same actual PID and registration after successful JUnit exit before
 normal kill, force-idle, natural prewake and delivery remain mandatory.
 No clock/policy override or failed-test waiver. The historical Compose start
 is not an admitted dispatch path. This cut has no actual runtime claim.
+
+### Independent bounded local physical second-row navigation clock
+
+Installed manual physical f765 evidence again stopped before reaching the
+second control, before any first numeric field input. Two old 159px/32-step
+interior fixed-lane swipes completed in 1442ms and 2310ms (about 72.2ms/step
+worst). A fresh shallow bottom correction was positively resolved, but
+only 172ms remained in the original five-second reveal budget. The actual
+candidate was not injected. The first rest/pause/expiry/alert proofs were
+not the cause and no additional IME result is inferred from this run.
+
+For exactly the existing local demo physical expected second row (ROW1
+zero-based; not alternate/normal/focused/live), give navigation its own
+absolute 10,000ms clock, seven original slots and explicit at-most-three
+actual swipes. The physical steps, fixed safe lane selection, conservative
+padding/target/owner/window/geometry predicates, original 4dp final row
+margin, 200ms stable row and 300ms real settle are unchanged. Only this
+route uses 80ms per-step admission reserve plus that same 300ms settle.
+A completed gesture must still leave the original absolute clock valid;
+no retry, additional slot, fourth swipe, action, renewed clock or product
+change. Other reveals still use the original 5000ms budget. The direct
+start, raw/VM/timeline, pinned-clock SLA, actual rest/notification/measurement
+and all subsequent input/save/sync gates begin as before after actual reveal.
+
+A separate mandatory localSecondRowNavigation success receipt is emitted
+only after the actual stable interior ROW_REACHED proof, regardless of
+whether zero swipes were needed or the bounded old diagnostic list is full.
+It records actual monotonic start/finish/deadline and scoped exact limits,
+actual swipe count and original redacted attempt chronology. Its validator
+requires the final current full 4dp row/label and prior identical settled
+geometry, actual source-owned scope, original stable evidence, accepted
+safe swipe candidate delivery and real 300ms settle chronology; missing,
+wrong-mode, excess, expired, clipped or partial records fail. A failure
+keeps a separate diagnostic and never asserts success. Historical 60ms
+optional shallow/cadence receipts remain exact absent the new explicit
+local budget marker. Source projections retain all prior exact goldens.

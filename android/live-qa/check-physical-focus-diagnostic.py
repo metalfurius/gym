@@ -126,6 +126,11 @@ def source_contract():
     s=source.read_text()
     actual=s
     from hashlib import sha256
+    row_navigation_projection=(Path(__file__).parent/'second-row-navigation-source-projection.json').read_bytes()
+    assert sha256(row_navigation_projection).hexdigest()=='7d263a8e92835f88b55e946fff1c3668679666a2a0471f13c11770c173d453e6'
+    for old,new,count in reversed(json.loads(row_navigation_projection)['kotlin']):
+        assert new and s.count(new)==count;s=s.replace(new,old)
+    assert sha256(s.encode()).hexdigest()=='eace835a55b26994ebb45ea2ae5fd69e8031690030e647272f24812d86e092dd'
     projection=(Path(__file__).parent/'session-ime-source-projection.json').read_bytes()
     assert sha256(projection).hexdigest()=='0f92db16443f4a586c9ba5590d5de5d49be656d2ec23355da23a1ca37c3d855b'
     for old,new,count in reversed(json.loads(projection)['kotlin']):

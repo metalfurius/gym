@@ -13,6 +13,20 @@ def check(ok):
     assert ok
     controls+=1
 
+# Pinned exact independent physical second-row budget source projection.
+# All earlier source checks still run against the byte-identical old tree.
+import json
+row_navigation_projection=(ROOT/'android/live-qa/second-row-navigation-source-projection.json').read_bytes()
+check(sha256(row_navigation_projection).hexdigest()=='7d263a8e92835f88b55e946fff1c3668679666a2a0471f13c11770c173d453e6')
+row_navigation_actual_s=s;row_navigation_actual_v=v
+row_projection=json.loads(row_navigation_projection);check(set(row_projection)=={'kotlin','validator'})
+for old,new,count in reversed(row_projection['kotlin']):
+    check(bool(new) and s.count(new)==count);s=s.replace(new,old)
+for old,new,count in reversed(row_projection['validator']):
+    check(bool(new) and v.count(new)==count);v=v.replace(new,old)
+check(sha256(s.encode()).hexdigest()=='eace835a55b26994ebb45ea2ae5fd69e8031690030e647272f24812d86e092dd')
+check(sha256(v.encode()).hexdigest()=='0ea3109bfe42307940042f36911f206c448f4d1ea0824ef794e29eadc9d35727')
+
 # Pinned exact session IME product/physical numeric QA projection; all
 # previous source contracts remain byte-identical, never re-pin old hashes.
 import json
@@ -1652,3 +1666,37 @@ for fact in (
     "verify_physical_first_load(a['physicalFirstRepsInput'],a['physicalFirstRepsBack'],reps=True)" in session_ime_actual_v,
 ):check(fact)
 print(f'Session-only IME and actual retained physical load/reps: {controls} total source checks passed')
+
+# Current exact local second-row independent real navigation clock. Actual
+# timer-start and pin gates remain the exact old source by full projection.
+nav_reveal=row_navigation_actual_s[row_navigation_actual_s.index('        fun reveal('):row_navigation_actual_s.index('        fun typeLocalInvalidLoad(')]
+nav_scope=nav_reveal[nav_reveal.index('            val localSecondPhysical='):nav_reveal.index('            val accessibilityAtRevealStart=')]
+for fact in (
+    'BuildConfig.LOCAL_TIMER_QA && !accessibilityNavigation && !normalProbe && !focusedDefault' in nav_scope,
+    'expectedRow==1 && app.packageName=="es.codeoverdose.gym.timerqa"' in nav_scope,
+    'InstrumentationRegistry.getArguments().getString("gymLocalTimerQa")=="demo-gym-sync-local-only"' in nav_scope,
+    'val revealBudgetMs=if(localSecondPhysical)10000L else 5000L' in nav_scope,
+    'val started=SystemClock.elapsedRealtime();val deadline=started+revealBudgetMs' in nav_scope,
+    nav_reveal.count('repeat(7){slot->')==1 and nav_reveal.count('device.swipe(')==1,
+    'check(predicate is ExactButton && predicate.set==set)' in nav_reveal,
+    'if(localSecondPhysical)check(swipes<3 && deadline-SystemClock.elapsedRealtime()>=measuredReserveMs+300L)' in nav_reveal,
+    nav_reveal.index('check(swipes<3')<nav_reveal.index('val accepted=device.swipe('),
+    'if(localSecondPhysical)steps*80L else if(shallowCorrection || localAbsentCadence)steps*60L' in nav_reveal,
+    'val steps=if(shallowCorrection)16 else if(localAbsentCadence)24 else if(rowSelector!=null){if(normalProbe)48 else 32}else 24' in nav_reveal,
+    'check(deadline-SystemClock.elapsedRealtime()>=300L)' in nav_reveal and 'SystemClock.sleep(300)' in nav_reveal,
+    'Local second-row navigation deadline exceeded after settle' in nav_reveal and 'Local second-row navigation deadline exceeded after real swipe' in nav_reveal,
+    'if(localSecondPhysical)it.with("localSecondRowBudgetMs" to JsonPrimitive(revealBudgetMs))else it' in nav_reveal,
+    'if(reached)check(finished in started until deadline && swipes in 0..3 && attempts.size in 1..7' in nav_reveal,
+    'rowObserved?.edge==RowEdge.INTERIOR && attempts.last().jsonObject["kind"]==str(RevealReadiness.ROW_REACHED.name)' in nav_reveal,
+    'report=report.with("localSecondRowNavigation" to secondRowNavigation(true))' in nav_reveal,
+    nav_reveal.index('report=report.with("localSecondRowNavigation"')<nav_reveal.index('revealProofs.size<12'),
+    'localSecondRowNavigationFailure" to secondRowNavigation(false)' in nav_reveal,
+    'val two=direct(1,12,resumed.generation)' in row_navigation_actual_s,
+    'reveal(rowControl(set),forward,expectedRow=set)\n            val traceFirst=' in row_navigation_actual_s,
+    'val low=SystemClock.elapsedRealtime();click(rowControl(set),listTarget=true' in row_navigation_actual_s,
+    "verify_local_second_row_navigation(a['localSecondRowNavigation'])" in row_navigation_actual_v,
+    "a['elapsedMs']+a['actualGestureMs']+300<=attempts[i+1]['elapsedMs']" in row_navigation_actual_v,
+    "attempts[i-1]['kind']=='ROW_SETTLING'" in row_navigation_actual_v,
+    "m['expectedRow'],m['budgetMs'],m['maxSlots'],m['maxSwipes'],m['reserveMsPerStep']" in row_navigation_actual_v,
+):check(fact)
+print(f'Exact local physical second-row independent navigation: {controls} total source checks passed')
