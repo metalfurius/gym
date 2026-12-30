@@ -1965,3 +1965,32 @@ wrong-mode, excess, expired, clipped or partial records fail. A failure
 keeps a separate diagnostic and never asserts success. Historical 60ms
 optional shallow/cadence receipts remain exact absent the new explicit
 local budget marker. Source projections retain all prior exact goldens.
+
+### Bounded Gradle heap for disposable four-APK local QA
+
+The integrated local run 52674850453 at exact head
+`2a6a56a98ca2ce7c958d8245ceb6b6aa91c2dc3f` failed during
+`:app:packageRelease`, before its emulator. Redacted build diagnostic
+artifact 18209742475 (SHA-256
+`97dbc65641f76ce77e6e5012afe9a1dd8d564b150a0eae7e5f54fdbaaea9ae53`)
+records the actual failed Gradle exit, nested outOfMemory alias and heap flag.
+Available runner memory before the build was about 14.9M KiB. AGP 8.9.2
+packages through a no-isolation worker in the Gradle process; the project
+currently requests a 1536 MiB Gradle heap and two workers.
+
+Only the existing disposable local four-APK build invocation now requests
+the single argument `-Dorg.gradle.jvmargs=-Xmx3072m -Dfile.encoding=UTF-8`.
+The actual string, including its embedded space, is one subprocess argv.
+The bounded receipt records the requested argument, not an observed effective
+heap value or a guarantee against OOM. The task list/order, local variant
+properties, worker limit, compiler strategy, stacktrace parsing, real exit,
+APK CRC/hash checks and raw-private/redacted evidence remain unchanged.
+Ordinary Android CI, project Gradle properties and the already launched
+long alarm run are not modified. No paid runner, cache, additional Gradle
+invocation, retry or bypass is introduced.
+
+The existing self-test now checks the exact command and exercises a synthetic
+failed child-process boundary: one invocation, real nonzero status preserved,
+missing APKs not accepted, bounded heap alias/flag and no raw private marker
+or leftover raw trace. That control is not a real Gradle build or APK pass.
+The next natural hosted build must still complete every original gate.

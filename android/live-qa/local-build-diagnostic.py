@@ -18,7 +18,8 @@ import time
 import zipfile
 
 COMMAND = (
-    "./gradlew", "-Pgym.timerLocalQa=true", "-Pgym.qaBuildType=timerLocalQa",
+    "./gradlew", "-Dorg.gradle.jvmargs=-Xmx3072m -Dfile.encoding=UTF-8",
+    "-Pgym.timerLocalQa=true", "-Pgym.qaBuildType=timerLocalQa",
     "assembleDebug", "assembleRelease", "assembleTimerLocalQa",
     "assembleTimerLocalQaAndroidTest", "--console=plain", "--stacktrace",
 )
@@ -246,6 +247,7 @@ def main():
         return 1
     before = resources()
     receipt = {"localBuildOnly": True, "stage": "build-started", "resourcesBefore": before,
+               "requestedGradleJvmArgsArgument": COMMAND[1],
                "gradleExit": None, "elapsedMs": None}
     write_receipt(destination, receipt)
     started = time.monotonic_ns()
@@ -297,7 +299,69 @@ def main():
     return status
 
 
+def verify_local_heap_command():
+    # The only build change is one fixed Gradle JVM property argument. In
+    # particular the embedded space belongs inside a single process argv.
+    assert COMMAND == (
+        "./gradlew", "-Dorg.gradle.jvmargs=-Xmx3072m -Dfile.encoding=UTF-8",
+        "-Pgym.timerLocalQa=true", "-Pgym.qaBuildType=timerLocalQa",
+        "assembleDebug", "assembleRelease", "assembleTimerLocalQa",
+        "assembleTimerLocalQaAndroidTest", "--console=plain", "--stacktrace",
+    )
+
+
+def verify_failure_unchanged():
+    # Synthetic process boundary only: never launch Gradle during self-test.
+    from contextlib import redirect_stdout
+    import io
+    from unittest.mock import patch
+
+    private_marker = "PRIVATE_HEAP_FAILURE_DO_NOT_EMIT"
+    calls = []
+
+    def fail_build(command, *, stdout, stderr, check):
+        calls.append(command)
+        assert command == COMMAND and stderr == subprocess.STDOUT and check is False
+        stdout.write((
+            "> Task :app:packageRelease FAILED\n"
+            "Caused by: java.lang.OutOfMemoryError: Java heap space " + private_marker + "\n"
+        ).encode())
+        return subprocess.CompletedProcess(command, 42)
+
+    original_cwd = Path.cwd()
+    original_umask = os.umask(0o077)
+    try:
+        with tempfile.TemporaryDirectory(prefix="gym-heap-command-test-") as temporary:
+            root = Path(temporary).absolute()
+            (root / "gradlew").touch()
+            os.chdir(root)
+            output = io.StringIO()
+            with (patch.dict(os.environ, {"RUNNER_TEMP": str(root)}),
+                  patch.object(subprocess, "run", side_effect=fail_build), redirect_stdout(output)):
+                assert main() == 42
+            assert calls == [COMMAND]
+            receipt_path = root / "gym-local-timer-evidence" / "local-build-diagnostic.json"
+            serialized = receipt_path.read_text(encoding="utf-8")
+            receipt = json.loads(serialized)
+            assert receipt["requestedGradleJvmArgsArgument"] == (
+                "-Dorg.gradle.jvmargs=-Xmx3072m -Dfile.encoding=UTF-8")
+            assert receipt["gradleExit"] == 42 and receipt["stage"] == "build-finished"
+            assert receipt["apkIntegrityVerified"] is False
+            assert receipt["gradle"]["tasks"] == {":app:packageRelease": "FAILED"}
+            assert receipt["gradle"]["nestedCauseAliases"] == ["outOfMemory"]
+            assert receipt["gradle"]["nestedCauseFlags"]["heap"] is True
+            assert private_marker not in serialized and private_marker not in output.getvalue()
+            assert sorted(path.name for path in root.iterdir()) == ["gradlew", "gym-local-timer-evidence"]
+            assert sorted(path.name for path in receipt_path.parent.iterdir()) == [receipt_path.name]
+            os.chdir(original_cwd)
+    finally:
+        os.chdir(original_cwd)
+        os.umask(original_umask)
+
+
 def self_test():
+    verify_local_heap_command()
+    verify_failure_unchanged()
     marker = "PRIVATE_DO_NOT_EMIT"
     sample = [
         "> Task :app:compileReleaseKotlin\n",
