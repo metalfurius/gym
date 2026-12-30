@@ -2286,3 +2286,27 @@ no speculative gate relaxation is made.
 - After #267 actual deep/63-minute prewake+notification observation rejected its original aggregate gate, expose the exact same snapshot's fixed redacted per-clause failure facts; no successful-schema, predicate, long policy or acceptance change.
 - Explicit `local_cold_alarm_qa`, every other selector false, genuine 180-second installed local timer; actual original UI/owner/PNI/Home/registration, ordinary kill and process absent, unchanged sampled ACTIVE/plugged/awake, actual API36 WakeFromIdle bit0 per pinned AOSP16 AlarmClock source. No force/clock/battery/screen override or short-long policy admission.
 - Original exact wake/receiver/notification aggregate, same PID and one alert, real persisted inspection and scoped cleanup/peer proof; fixed separate ordinary-cold receipts. Any failure remains red; never substitute for actual deep Doze or release proof. Source controls and actual run required; no runtime claim yet.
+
+### Initial local fixture online readiness (read-only admission)
+
+The actual #272 fixture observation ended at the sole signup's local
+transport guard: exact route, active network absent, no connection object
+or attempt, API_FAILURE(0,UNAVAILABLE), no UI journey. Before the existing
+private synthetic credential seed, after the exact local venue and fixture
+absence checks, now observe only the actual airplane setting (0 required;
+missing/unknown fails) and nonnull ConnectivityManager active Network.
+One absolute monotonic 30s budget, 100ms bounded sleeps; require consecutive
+same actual Network equality with airplane off, at least 500ms sampled
+span and at most 250ms read duration and end-to-end gap. Reset on absence,
+airplane change, identity change or sample/gap bound. A late observation
+cannot pass. No radio/network command, external VALIDATED requirement,
+new route, account, signup retry, or production/guard change. The existing
+single actual signup and its independent transport guard remain decisive;
+READY then actual ABSENT is still red, not guaranteed connectivity.
+A versioned private redacted fixture observation adds the closed readiness
+stage, count, last sample and bounded final stable run (≤7) with relative
+monotonic times and comparison boolean only, never Network IDs/SSID/IP or
+credentials. Timeout or unknown readiness failure cannot reach seed/signup.
+Current passing receipt must prove READY and the original exact fixture
+and wire contracts; the old verifier/controls are retained via strict
+projection of only this added stage and field.

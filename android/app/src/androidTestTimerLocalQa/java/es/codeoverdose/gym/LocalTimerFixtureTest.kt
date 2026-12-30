@@ -68,10 +68,58 @@ class LocalTimerFixtureTest {
         File(app.filesDir,"local-timer-guard.json").writeText(obj("strictLocalRoutes" to JsonPrimitive(true),"wrongRoutesDeniedBeforeOpen" to JsonPrimitive(true),
             "redirectsAndProxyDisabled" to JsonPrimitive(true),"loopbackOnlyCleartext" to JsonPrimitive(true),"defaultTransportDeniedBeforeOpen" to JsonPrimitive(true),"localVenue" to JsonPrimitive(true)).toString())
     }
+    private data class FixtureOnlineSample(val index:Int,val readStartMs:Long,val observedMs:Long,
+        val airplane:String,val networkPresent:Boolean,val sameNetworkAsPrevious:Boolean?) {
+        fun encoded()=obj("index" to JsonPrimitive(index),"readStartMs" to JsonPrimitive(readStartMs),
+            "observedMs" to JsonPrimitive(observedMs),"airplane" to str(airplane),"networkPresent" to JsonPrimitive(networkPresent),
+            "sameNetworkAsPrevious" to (sameNetworkAsPrevious?.let{JsonPrimitive(it)}?:JsonNull))
+    }
+    // Read-only local fixture admission before generating credentials or
+    // entering the single existing signup. The actual LocalTimerRoute open
+    // guard remains authoritative: sampled readiness is not a request,
+    // a socket proof, or a promise of availability during that later call.
+    private fun awaitFixtureOnline():JsonObject {
+        val started=SystemClock.elapsedRealtime()
+        val manager=app.getSystemService(ConnectivityManager::class.java)
+        val stable=mutableListOf<FixtureOnlineSample>()
+        var previousNetwork:android.net.Network?=null
+        var last:FixtureOnlineSample?=null
+        var count=0
+        fun receipt(ready:Boolean,elapsed:Long)=obj("state" to str(if(ready)"READY" else "TIMEOUT"),
+            "deadlineMs" to JsonPrimitive(30000),"stableRequiredMs" to JsonPrimitive(500),
+            "maxReadMs" to JsonPrimitive(250),"maxGapMs" to JsonPrimitive(250),"pollSleepMs" to JsonPrimitive(100),
+            "elapsedMs" to JsonPrimitive(elapsed),"sampleCount" to JsonPrimitive(count),
+            "stableSamples" to JsonArray(stable.map{it.encoded()}),"lastSample" to (last?.encoded()?:JsonNull))
+        while(true){
+            val readStart=SystemClock.elapsedRealtime()-started
+            if(readStart>=30000L)return receipt(false,readStart)
+            val airplane=when(Settings.Global.getInt(app.contentResolver,Settings.Global.AIRPLANE_MODE_ON,-1)){
+                0->"OFF";1->"ON";else->"UNKNOWN"
+            }
+            val network=manager.activeNetwork
+            val observed=SystemClock.elapsedRealtime()-started
+            val sameNetwork=if(network!=null&&previousNetwork!=null)network==previousNetwork else null
+            val sample=FixtureOnlineSample(count++,readStart,observed,airplane,network!=null,sameNetwork)
+            previousNetwork=network;last=sample
+            if(airplane!="OFF"||network==null||observed-readStart !in 0L..250L||observed>30000L){
+                stable.clear()
+            }else{
+                val prior=stable.lastOrNull()
+                if(prior==null||sameNetwork!=true||readStart<prior.observedMs||observed-prior.observedMs !in 0L..250L)
+                    stable.clear()
+                stable+=sample
+                check(stable.size<=7)
+                if(observed-stable.first().observedMs>=500L)return receipt(true,observed)
+            }
+            if(observed>=30000L)return receipt(false,observed)
+            SystemClock.sleep(minOf(100L,30000L-observed))
+        }
+    }
     @Test fun prepareLocalTimerFixture()=runBlocking {
         val stages=mutableListOf<String>()
         fun stage(name:String){stages.add(name)}
         var signup:JsonObject?=null
+        var onlineReadiness:JsonObject?=null
         var venueConfirmed=false
         var failure:Throwable?=null
         try{
@@ -81,6 +129,10 @@ class LocalTimerFixtureTest {
             stage("PRIVATE_FIXTURE_ABSENCE")
             val fixture=File(app.filesDir,"native-live-qa-fixture.json")
             check(!fixture.exists())
+            stage("ONLINE_READINESS")
+            val networkReadiness=awaitFixtureOnline()
+            onlineReadiness=networkReadiness
+            check(networkReadiness["state"]==str("READY")){"Initial local fixture network readiness timed out"}
             val email="gym-android-pilot-${UUID.randomUUID().toString().replace("-","")}@example.invalid"
             val password=UUID.randomUUID().toString()+UUID.randomUUID().toString()
             val created=Instant.now().toString()
@@ -132,9 +184,10 @@ class LocalTimerFixtureTest {
             // on a passing isolated run is rejected by the host validator.
             if(venueConfirmed)runCatching{
                 File(app.filesDir,"local-timer-fixture-observation.json").writeText(obj(
-                    "schemaVersion" to JsonPrimitive(1),
+                    "schemaVersion" to JsonPrimitive(2),
                     "stages" to JsonArray(stages.map(::str)),
                     "outcome" to LocalFixtureSignupTrace.outcome(failure),
+                    "onlineReadiness" to (onlineReadiness?:JsonNull),
                     "signup" to (signup?:JsonNull)).toString())
             }
         }
