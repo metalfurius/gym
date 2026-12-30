@@ -62,7 +62,13 @@ def verify(receipt):
 def source_contract():
     s=SOURCE.read_text()
     assert 'it.named in setOf(KnownButton.REMOVE_LAST,KnownButton.ADD_SET)' in s
-    reveal=s[s.index('        fun reveal('):s.index('        fun focusedTimeline(')]
+    # focusedTimeline is now declared before its correction callers. Bound
+    # the complete reveal function by the actual following local function.
+    start='        fun reveal('
+    end='        fun typeLocalInvalidLoad('
+    assert s.count(start)==1 and s.count(end)==1
+    assert s.index(start)<s.index(end)
+    reveal=s[s.index(start):s.index(end,s.index(start))]
     # Immutable pre-candidate1fba99bcf safe-region, old path rejection, and
     # fixed-lane search. A new arbitrary body hash is not a valid migration.
     for a,b,want in (
