@@ -32,8 +32,44 @@ import java.util.UUID
  * accounts; ordinary CI never dispatches this production-service journey. */
 @RunWith(AndroidJUnit4::class)
 class NativeLiveJourneyTest {
+    // Phase-only best-effort diagnostic. Never emit values, messages or IDs.
+    // API36 am instrument -w prints REPORT_KEY_STREAMRESULT as a stream.
+    private enum class DozeStartStage {
+        CONSTRUCTOR_ENTER, COMPOSE_RULE_CREATED, RULE_ENTER, BEFORE_ENTER,
+        BEFORE_VENUE_CHECKED, BEFORE_LANGUAGE_DONE, BODY_ENTER, VENUE_CHECKED,
+        PID_CHECKED, DISPLAY_CHECKED, DURATION_PERMISSIONS_CHECKED, OWNER_CHECKED,
+        BASELINE_CHECKED, PRIVATE_ABSENCE_CHECKED, DEFAULT_SEEDED, DEFAULT_OBSERVED,
+        OFFLINE_OBSERVED, OVERLAY_CLEAR, ROUTINES_OPEN, WORKOUT_STARTED,
+        DRAFT_BOUND, WORKOUT_READY, NOTIFICATION_ABSENCE, START_TOUCHED,
+        TIMER_PERSISTENCE, COUNTER_VISIBLE, PENDING_INTENT_FOUND, ALARM_CLOCK_BOUND,
+        OFFLINE_PERSISTENCE_CHECKED, PRIVATE_FIXTURE_WRITTEN, REGISTRATION_DUMP_WRITTEN, HOME_PRESSED,
+        BODY_COMPLETE,
+        CLEANUP_ENTER, CLEANUP_COMPLETE, RULE_EXIT,
+    }
+    private fun dozeStartStage(stage:DozeStartStage) {
+        if(!BuildConfig.LOCAL_TIMER_QA)return
+        try {
+            if(InstrumentationRegistry.getArguments().getString("gymLocalDozeScenario")!="long-alarm")return
+            val result=android.os.Bundle()
+            result.putString(android.app.Instrumentation.REPORT_KEY_STREAMRESULT,"\nGYM_LONG_DOZE_STAGE=${stage.name}\n")
+            InstrumentationRegistry.getInstrumentation().sendStatus(7781,result)
+        }catch(_:RuntimeException) {
+            // Missing/partial telemetry is unknown, never a new assertion.
+        }
+    }
+    init { dozeStartStage(DozeStartStage.CONSTRUCTOR_ENTER) }
     @get:Rule val compose=createAndroidComposeRule<MainActivity>()
+    init { dozeStartStage(DozeStartStage.COMPOSE_RULE_CREATED) }
     @get:Rule val currentCase=org.junit.rules.TestName()
+    @get:Rule(order=Int.MIN_VALUE) val dozeOuterTrace=org.junit.rules.TestRule { base, description ->
+        if(!BuildConfig.LOCAL_TIMER_QA || description.methodName!="startLocalDozeAlarm")base
+        else object:org.junit.runners.model.Statement() {
+            override fun evaluate() {
+                dozeStartStage(DozeStartStage.RULE_ENTER)
+                try{base.evaluate()}finally{dozeStartStage(DozeStartStage.RULE_EXIT)}
+            }
+        }
+    }
     private val instrumentation get()=InstrumentationRegistry.getInstrumentation()
     private val app get()=instrumentation.targetContext.applicationContext as GymApplication
     private val device get()=UiDevice.getInstance(instrumentation)
@@ -245,9 +281,12 @@ class NativeLiveJourneyTest {
         visualRemaining(deadline)
     }
     @Before fun consentAndLanguage(){
+        dozeStartStage(DozeStartStage.BEFORE_ENTER)
         val local=checkNativeTimerQaVenue(app)
         if(local)check(currentCase.methodName in setOf("verifyTimerMultiSet","verifyTimerSessionCleanup","startLocalDozeAlarm"))
+        dozeStartStage(DozeStartStage.BEFORE_VENUE_CHECKED)
         compose.runOnIdle{model().language("es")}
+        dozeStartStage(DozeStartStage.BEFORE_LANGUAGE_DONE)
     }
 
     /** Seed only synthetic default via the isolated fixture, then use the
@@ -255,18 +294,24 @@ class NativeLiveJourneyTest {
      * rule is used for reliable physical touch/geometry only: no elapsed
      * countdown / idle / notification acceptance until the host cold phase. */
     @Test fun startLocalDozeAlarm() {
+        dozeStartStage(DozeStartStage.BODY_ENTER)
         check(checkNativeTimerQaVenue(app) && BuildConfig.LOCAL_TIMER_QA &&
             InstrumentationRegistry.getArguments().getString("gymLocalDozeScenario")=="long-alarm")
+        dozeStartStage(DozeStartStage.VENUE_CHECKED)
         check(InstrumentationRegistry.getArguments().getString("gymLocalDozeExpectedPid")?.toIntOrNull()==android.os.Process.myPid())
+        dozeStartStage(DozeStartStage.PID_CHECKED)
         check(installedVersionCode()==5L && compose.activity.resources.configuration.screenWidthDp>=360 &&
             kotlin.math.abs(compose.density.fontScale-1f)<.001f)
+        dozeStartStage(DozeStartStage.DISPLAY_CHECKED)
         val duration=checkNotNull(InstrumentationRegistry.getArguments().getString("gymLocalDozeDuration")?.toLongOrNull())
         check(duration in 180L..86400L && app.timer.exactAllowed() && app.timer.notificationsAllowed())
+        dozeStartStage(DozeStartStage.DURATION_PERMISSIONS_CHECKED)
         val f=fixture();val uid=f.getValue("uid").jsonPrimitive.content
         val original=f.getValue("capture").jsonPrimitive.content;val routine=f.getValue("routine").jsonPrimitive.content
         val scope=app.auth.scope()
         check(scope.uid==uid && app.auth.account?.email==f["email"].contentOrNull() &&
             f["email"].contentOrNull()?.matches(Regex("gym-android-pilot-[a-f0-9]{32}@example\\.invalid"))==true)
+        dozeStartStage(DozeStartStage.OWNER_CHECKED)
         val originalFile=File(app.filesDir,"native-live-qa-expected.json")
         val originalHash=json.parseToJsonElement(originalFile.readText()).jsonObject["fieldsHash"].contentOrNull()!!
         fun confirmed()=app.repository.sessions(uid,false).associate{it.id to hash(encodeFields(it.fields))}
@@ -275,28 +320,40 @@ class NativeLiveJourneyTest {
         check(priorDefault=="60" && priorLast=="60" && confirmed()==mapOf(original to originalHash) &&
             app.repository.routines(uid,false).single().id==routine && app.database.pending(uid).isEmpty() &&
             app.database.draft(uid)==null && app.timer.state()==null)
+        dozeStartStage(DozeStartStage.BASELINE_CHECKED)
         val privateFile=File(app.filesDir,"native-local-doze-private.json")
         check(!privateFile.exists())
+        dozeStartStage(DozeStartStage.PRIVATE_ABSENCE_CHECKED)
         var capture:String?=null
         var succeeded=false
         try {
             // Synthetic setup only; the user-facing actual rest click below
             // issues the real fenced START and registers the production alarm.
             app.database.setting(uid,"rest.default.duration",duration.toString(),true)
+            dozeStartStage(DozeStartStage.DEFAULT_SEEDED)
             compose.waitUntil(5000){compose.runOnUiThread{model().state.restDefaultDuration==duration}}
+            dozeStartStage(DozeStartStage.DEFAULT_OBSERVED)
             offline(true)
+            dozeStartStage(DozeStartStage.OFFLINE_OBSERVED)
             compose.waitUntil(5000){compose.onAllNodes(SemanticsMatcher.keyIsDefined(SemanticsActions.Dismiss)).fetchSemanticsNodes().isEmpty()}
+            dozeStartStage(DozeStartStage.OVERLAY_CLEAR)
             actualTouch(compose.onNodeWithText("Rutinas"),viewport=false)
+            dozeStartStage(DozeStartStage.ROUTINES_OPEN)
             scrollTo("Entrenar");actualTouch(compose.onNodeWithText("Entrenar"))
+            dozeStartStage(DozeStartStage.WORKOUT_STARTED)
             val draft=checkNotNull(app.database.draft(uid));val newCapture=draft.getValue("captureId").jsonPrimitive.content
             capture=newCapture
             check(newCapture!=original && draft["userId"]==str(uid) && draft["routineId"]==str(routine) &&
                 draft["submitted"]==JsonPrimitive(false) && app.database.pending(uid).isEmpty())
+            dozeStartStage(DozeStartStage.DRAFT_BOUND)
             compose.waitUntil(5000){sameWorkout(uid,newCapture)}
+            dozeStartStage(DozeStartStage.WORKOUT_READY)
             val manager=app.getSystemService(NotificationManager::class.java)
             check(manager.activeNotifications.none{it.id==41 || it.id==42})
+            dozeStartStage(DozeStartStage.NOTIFICATION_ABSENCE)
             val before=SystemClock.elapsedRealtime()
             actualTouch(compose.onNode(hasClickAction() and hasContentDescription("Ejercicio 1, Serie 1, Control descanso")))
+            dozeStartStage(DozeStartStage.START_TOUCHED)
             compose.waitUntil(5000){
                 val r=app.timer.state()
                 r!=null && r.owner==uid && r.capture==newCapture && r.exercise==0 && r.set==0 &&
@@ -305,7 +362,9 @@ class NativeLiveJourneyTest {
             }
             val r=checkNotNull(app.timer.state()); val after=SystemClock.elapsedRealtime()
             check(r.startElapsed in before..after && r.boot==app.timer.boot() && app.auth.isCurrent(uid,scope.generation))
+            dozeStartStage(DozeStartStage.TIMER_PERSISTENCE)
             compose.onNodeWithTag("rest-pinned-counter").assertIsDisplayed()
+            dozeStartStage(DozeStartStage.COUNTER_VISIBLE)
             // Verify an EXISTING exact immutable broadcast PendingIntent only;
             // FLAG_NO_CREATE forbids inventing an absent registration.
             val alarm=app.getSystemService(android.app.AlarmManager::class.java)
@@ -313,32 +372,40 @@ class NativeLiveJourneyTest {
                 android.content.Intent(app,es.codeoverdose.gym.timer.RestAlarmReceiver::class.java)
                     .setAction("es.codeoverdose.gym.REST."+r.generation).putExtra("generation",r.generation),
                 android.app.PendingIntent.FLAG_NO_CREATE or android.app.PendingIntent.FLAG_IMMUTABLE))
+            dozeStartStage(DozeStartStage.PENDING_INTENT_FOUND)
             val clock=checkNotNull(alarm.nextAlarmClock)
             val due=r.startEpoch+duration*1000
             check(operation.creatorPackage==app.packageName && operation.creatorUid==app.applicationInfo.uid &&
                 clock.showIntent.creatorPackage==app.packageName && clock.showIntent.creatorUid==app.applicationInfo.uid &&
                 kotlin.math.abs(clock.triggerTime-due)<=100L && app.timer.exactAllowed() && app.timer.notificationsAllowed())
+            dozeStartStage(DozeStartStage.ALARM_CLOCK_BOUND)
             check(manager.activeNotifications.count{it.id==41}==1 && manager.activeNotifications.none{it.id==42} &&
                 app.getSystemService(ConnectivityManager::class.java).activeNetwork==null &&
                 Settings.Global.getInt(app.contentResolver,Settings.Global.AIRPLANE_MODE_ON,0)==1 &&
                 app.database.pending(uid).isEmpty() && confirmed()==mapOf(original to originalHash))
+            dozeStartStage(DozeStartStage.OFFLINE_PERSISTENCE_CHECKED)
             // Private only; never upload state/uid/generation or fixture data.
             privateFile.writeText(obj("rest" to r.raw(),"dueEpoch" to JsonPrimitive(clock.triggerTime),
                 "appUid" to JsonPrimitive(app.applicationInfo.uid),"originalCapture" to str(original),
                 "originalHash" to str(originalHash),"routine" to str(routine),
                 "restoreDefault" to str(priorDefault),"restoreLast" to str(priorLast),
                 "startProcess" to JsonPrimitive(android.os.Process.myPid())).toString())
+            dozeStartStage(DozeStartStage.PRIVATE_FIXTURE_WRITTEN)
             val registration=File(app.filesDir,"native-local-doze-registration.txt")
             check(!registration.exists())
             val dump=shell("dumpsys alarm")
             check(dump.startsWith("Current Alarm Manager state:") && dump.length in 1..4*1024*1024)
             registration.writeText(dump) // private only; never publish raw system dump
+            dozeStartStage(DozeStartStage.REGISTRATION_DUMP_WRITTEN)
             // Stay offline. Host independently proves normal background kill,
             // actual deep idle and natural prewake on the same pending alarm.
             check(device.pressHome())
+            dozeStartStage(DozeStartStage.HOME_PRESSED)
             succeeded=true
+            dozeStartStage(DozeStartStage.BODY_COMPLETE)
         } finally {
             if(!succeeded){
+                dozeStartStage(DozeStartStage.CLEANUP_ENTER)
                 try {
                     check(app.auth.account?.uid==uid)
                     capture?.let{own->
@@ -351,6 +418,7 @@ class NativeLiveJourneyTest {
                     app.database.setting(uid,"rest.default.duration",priorDefault,true)
                     app.database.setting(uid,"rest.duration",priorLast,true)
                 } finally {offline(false)}
+                dozeStartStage(DozeStartStage.CLEANUP_COMPLETE)
             }
         }
     }

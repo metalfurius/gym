@@ -54,6 +54,91 @@ FRAME = re.compile(r"^at ([A-Za-z_$][A-Za-z0-9_.$]*)\.([A-Za-z0-9_$<>]+)\(([A-Za
 LIMIT = 1024 * 1024
 
 
+# Exact long-start-only diagnostic contract. Source names from official Maven
+# runner1.6.2/core1.6.1/junit1.2.1/monitor1.7.2/Compose1.8.0 source jars.
+# Do not broaden the older non-Doze fixture diagnostic.
+DOZE_START_STAGES = (
+    "CONSTRUCTOR_ENTER", "COMPOSE_RULE_CREATED", "RULE_ENTER", "BEFORE_ENTER",
+    "BEFORE_VENUE_CHECKED", "BEFORE_LANGUAGE_DONE", "BODY_ENTER", "VENUE_CHECKED",
+    "PID_CHECKED", "DISPLAY_CHECKED", "DURATION_PERMISSIONS_CHECKED", "OWNER_CHECKED",
+    "BASELINE_CHECKED", "PRIVATE_ABSENCE_CHECKED", "DEFAULT_SEEDED", "DEFAULT_OBSERVED",
+    "OFFLINE_OBSERVED", "OVERLAY_CLEAR", "ROUTINES_OPEN", "WORKOUT_STARTED",
+    "DRAFT_BOUND", "WORKOUT_READY", "NOTIFICATION_ABSENCE", "START_TOUCHED",
+    "TIMER_PERSISTENCE", "COUNTER_VISIBLE", "PENDING_INTENT_FOUND", "ALARM_CLOCK_BOUND",
+    "OFFLINE_PERSISTENCE_CHECKED", "PRIVATE_FIXTURE_WRITTEN", "REGISTRATION_DUMP_WRITTEN", "HOME_PRESSED",
+    "BODY_COMPLETE",
+)
+DOZE_STAGE_PREFIX = "GYM_LONG_DOZE_STAGE="
+DOZE_MARKER = re.compile(r"^GYM_LONG_DOZE_STAGE=([A-Z_]{1,48})$")
+DOZE_FRAME = re.compile(r"^at ([A-Za-z_$][A-Za-z0-9_.$]*)\.([A-Za-z0-9_$<>-]+)\(([A-Za-z0-9_]+(?:\.android)?\.(?:kt|java)):(\d{1,6})\)$")
+DOZE_FRAME_SOURCES = {
+    "androidx.compose.ui.test.junit4.AndroidComposeTestRule": "AndroidComposeTestRule.android.kt",
+    "androidx.compose.ui.test.AndroidComposeUiTestEnvironment": "ComposeUiTest.android.kt",
+    "androidx.compose.ui.test.ComposeRootRegistry": "ComposeRootRegistry.android.kt",
+    "androidx.test.core.app.ActivityScenario": "ActivityScenario.java",
+    "androidx.test.core.app.InstrumentationActivityInvoker": "InstrumentationActivityInvoker.java",
+    "androidx.test.ext.junit.rules.ActivityScenarioRule": "ActivityScenarioRule.java",
+    "androidx.test.runner.MonitoringInstrumentation": "MonitoringInstrumentation.java",
+    "androidx.test.internal.runner.TestExecutor": "TestExecutor.java",
+}
+DOZE_FRAME_METHODS = frozenset({
+    "<init>", "<clinit>", "apply", "evaluate", "runTest", "getActivity", "getScenario",
+    "before", "after", "launch", "launchInternal", "startActivity", "startActivitySync",
+    "waitForActivityToBecomeAnyOf", "waitForIdleSync", "onStart", "finish", "execute",
+    "getInstrumentation", "registerComposeRoot", "run", "invoke", "invokeSuspend",
+})
+
+
+def doze_start_diagnostic(raw: str, truncated: bool, available: bool) -> dict:
+    stages, frames = [], []
+    invalid = False
+    overflow = False
+    for line in raw.splitlines():
+        # AOSP -w pretty stream writes a standalone fixed marker, not a
+        # generic substring or arbitrary message. Never export malformed text.
+        if DOZE_STAGE_PREFIX in line:
+            marker = DOZE_MARKER.fullmatch(line)
+            if marker is None or len(stages)>=len(DOZE_START_STAGES)+3:
+                invalid = True
+            elif marker[1] not in DOZE_START_STAGES+("CLEANUP_ENTER","CLEANUP_COMPLETE","RULE_EXIT"):
+                invalid = True
+            else:
+                stages.append(marker[1])
+        frame = DOZE_FRAME.fullmatch(line.strip())
+        if frame is None:
+            continue
+        owner, method, source, index = frame.groups()
+        known = next((name for name, file in DOZE_FRAME_SOURCES.items()
+                      if (owner==name or owner.startswith(name+"$")) and source==file), None)
+        if known is None:
+            continue
+        row = {"class":known,"method":method if method in DOZE_FRAME_METHODS else "other","line":int(index)}
+        if row not in frames:
+            if len(frames)<32:frames.append(row)
+            else:overflow=True
+    # Marker emission is best-effort: only a complete chronological prefix
+    # and explicitly possible failure-cleanup/final rule tail are interpretable.
+    if not available or truncated:
+        state = "unavailable"
+    elif invalid:
+        state = "invalid"
+    elif not stages:
+        state = "absent"
+    else:
+        split = next((i for i,v in enumerate(stages) if v in ("CLEANUP_ENTER","CLEANUP_COMPLETE","RULE_EXIT")),len(stages))
+        prefix,tail = stages[:split],stages[split:]
+        valid = bool(prefix) and tuple(prefix)==DOZE_START_STAGES[:len(prefix)]
+        if tail and tail[-1]=="RULE_EXIT":
+            valid = valid and "RULE_ENTER" in prefix
+            tail = tail[:-1]
+        if tail:
+            valid = (valid and "PRIVATE_ABSENCE_CHECKED" in prefix and "BODY_COMPLETE" not in prefix
+                     and tail in (["CLEANUP_ENTER"],["CLEANUP_ENTER","CLEANUP_COMPLETE"]))
+        state = "observed-prefix" if valid else "invalid"
+    return {"checkpointState":state,"checkpoints":stages if state=="observed-prefix" else [],
+            "frameworkFrames":frames,"frameworkFramesTruncated":overflow}
+
+
 def receipt(raw: str, phase: str, instrument: int, adb_root: int, adb_wait: int,
             fixture_check: int, pull: int, parse: int, raw_bytes: int, truncated: bool,
             raw_available: bool = True) -> dict:
@@ -91,7 +176,7 @@ def receipt(raw: str, phase: str, instrument: int, adb_root: int, adb_wait: int,
             if known and source == known.rsplit(".", 1)[-1]:
                 frames.append({"class": known, "method": method if method in METHODS else "other",
                                "line": int(number)})
-    return {
+    result = {
         "stage": "fixture-unavailable", "phase": phase,
         "instrumentExit": instrument, "adbRootExit": adb_root, "adbWaitExit": adb_wait,
         "fixtureCheckExit": fixture_check, "fixturePullExit": pull, "fixtureParseExit": parse,
@@ -101,6 +186,9 @@ def receipt(raw: str, phase: str, instrument: int, adb_root: int, adb_wait: int,
         "exceptionTypes": sorted(types), "knownLinkageSymbols": sorted(linkage),
         "knownFrames": frames,
     }
+    if phase == "startLocalDozeAlarm":
+        result["dozeStartDiagnostic"] = doze_start_diagnostic(raw,truncated,raw_available)
+    return result
 
 
 def self_test() -> None:
@@ -133,6 +221,49 @@ FAILURES!!!
     hostile = "\n".join(f"INSTRUMENTATION_STATUS: stack={secret}{n}" for n in range(100))
     out = receipt(hostile, "verifyTimerMultiSet", 0, 0, 0, 1, -1, -1, len(hostile), False)
     assert not out["exceptionTypes"] and not out["knownFrames"] and secret not in json.dumps(out)
+    # Long-only source-backed framework frames and fixed marker evidence.
+    marker_rows=lambda stages:"\n".join(DOZE_STAGE_PREFIX+name for name in stages)
+    early=marker_rows(DOZE_START_STAGES[:3]+("RULE_EXIT",))
+    raw_long=early+f"""
+java.lang.IllegalStateException: {secret} user@example.invalid
+    at androidx.compose.ui.test.junit4.AndroidComposeTestRule$apply$1.evaluate(AndroidComposeTestRule.android.kt:291)
+    at androidx.test.core.app.ActivityScenario.launchInternal(ActivityScenario.java:349)
+    at androidx.test.core.app.ActivityScenario.{secret}(ActivityScenario.java:400)
+    at androidx.test.core.app.ActivityScenario.launchInternal(Other.java:349)
+    at androidx.test.core.app.{secret}.launchInternal({secret}.java:349)
+    at androidx.compose.ui.test.AndroidComposeUiTestEnvironment.runTest(ComposeUiTest.android.kt:356)
+    at androidx.test.runner.AndroidJUnitRunner.onStart(AndroidJUnitRunner.java:463)
+"""
+    long=receipt(raw_long,"startLocalDozeAlarm",0,0,0,-1,-1,-1,len(raw_long.encode()),False)
+    d=long["dozeStartDiagnostic"]
+    assert d["checkpointState"]=="observed-prefix" and d["checkpoints"]==list(DOZE_START_STAGES[:3]+("RULE_EXIT",))
+    assert d["frameworkFrames"]==[
+        {"class":"androidx.compose.ui.test.junit4.AndroidComposeTestRule","method":"evaluate","line":291},
+        {"class":"androidx.test.core.app.ActivityScenario","method":"launchInternal","line":349},
+        {"class":"androidx.test.core.app.ActivityScenario","method":"other","line":400},
+        {"class":"androidx.compose.ui.test.AndroidComposeUiTestEnvironment","method":"runTest","line":356}]
+    assert secret not in json.dumps(long) and "user@example.invalid" not in json.dumps(long)
+    assert long["exceptionTypes"]==["java.lang.IllegalStateException"]
+    normal=receipt(raw_long,"verifyTimerMultiSet",0,0,0,-1,-1,-1,len(raw_long.encode()),False)
+    assert "dozeStartDiagnostic" not in normal
+    prefix=DOZE_START_STAGES[:DOZE_START_STAGES.index("DEFAULT_SEEDED")+1]
+    for sequence in (DOZE_START_STAGES,DOZE_START_STAGES+("RULE_EXIT",),prefix,
+                     prefix+("CLEANUP_ENTER",),prefix+("CLEANUP_ENTER","CLEANUP_COMPLETE","RULE_EXIT")):
+        actual=doze_start_diagnostic(marker_rows(sequence),False,True)
+        assert actual["checkpointState"]=="observed-prefix" and actual["checkpoints"]==list(sequence)
+    for sequence in (("RULE_ENTER",),DOZE_START_STAGES[:3]+("RULE_ENTER",),
+                     DOZE_START_STAGES[:2]+("CLEANUP_ENTER",),prefix+("CLEANUP_COMPLETE",),
+                     DOZE_START_STAGES[:2]+("RULE_EXIT",),DOZE_START_STAGES+("CLEANUP_ENTER",),
+                     prefix+("RULE_EXIT","CLEANUP_ENTER"),prefix+(secret,)):
+        actual=doze_start_diagnostic(marker_rows(sequence),False,True)
+        assert actual["checkpointState"]=="invalid" and not actual["checkpoints"] and secret not in json.dumps(actual)
+    assert doze_start_diagnostic("Nested "+early,False,True)["checkpointState"]=="invalid"
+    assert doze_start_diagnostic("",False,True)["checkpointState"]=="absent"
+    assert doze_start_diagnostic(early,True,True)["checkpointState"]=="unavailable"
+    assert doze_start_diagnostic(early,False,False)["checkpointState"]=="unavailable"
+    many="\n".join("at androidx.test.core.app.ActivityScenario.launchInternal(ActivityScenario.java:"+str(i)+")" for i in range(1,40))
+    bounded=doze_start_diagnostic(many,False,True)
+    assert len(bounded["frameworkFrames"])==32 and bounded["frameworkFramesTruncated"]
     print("Pre-fixture diagnostic allowlist self-test passed")
 
 

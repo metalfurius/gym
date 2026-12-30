@@ -1832,3 +1832,20 @@ observation loop is granted. Only the original two complete equal strict
 READBACK/FRESH_READBACK samples and final exact edited raw/VM scope can close
 the separate optional correction receipt, whose absence preserves the old
 schema. A discarded sample alone is not success.
+
+### Local Doze long-start fixed diagnostic, not lifecycle correction
+
+Exact long alarm 373daaf4 run 52668026813 failed the single startLocalDozeAlarm
+instrumentation test with IllegalStateException after local guard, fixture,
+offline and build isolation passed. Only runner1.6.2 generic TestExecutor
+frame onStart:463 was recognized; raw messages were not retained or exported.
+No host/registration/kill/force/prewake/delivery proof, exact local teardown.
+The original no-restart process, normal Activity launch, physical touch,
+assertions, scope, timer, alarm identity and actual job budget are unchanged.
+The exact long-start method alone has best-effort fixed constructor/outer-rule/
+Before/body/cleanup/rule-exit checkpoints via AOSP pretty stream status; closed
+redaction emits only valid ordered enum prefix and exact source-known framework
+class/file/method categories/lines. Missing, malformed, contradictory or
+truncated trace is unknown, never success. Other installed fixture receipts
+retain their existing schema. Use the resulting diagnostic to establish the
+concrete cause before modifying Activity/lifecycle behavior.

@@ -11,7 +11,17 @@ BatterySaverStateMachine `mIsPowered` field, so the shared power parser now
 requires a unique canonical `Power Manager State` section before `Settings and
 Configuration` and only admits the known separate battery-saver field outside.
 Unknown or malformed duplicates fail with bounded redacted categories/counts.
-The corrected d46716d1 venue run observed actual deep IDLE with matching cmd/power/DIC samples at 0/326/586ms, one acknowledged force and exact restoration; independently verified fixed redacted receipt, artifact 18205403450. It accessed no app/fixture and proved no alarm delivery. Long alarm compilation and delivery remain unverified. This does not repair or waive the compact physical
+The corrected d46716d1 venue run observed actual deep IDLE with matching cmd/power/DIC samples at 0/326/586ms, one acknowledged force and exact restoration; independently verified fixed redacted receipt, artifact 18205403450. It accessed no app/fixture and proved no alarm delivery. The first long-alarm run on exact 373daaf4 (run 52668026813, redacted artifact
+18206971881) compiled the local variant and passed its local transport guard,
+fixture/original and offline preparation, then failed the single
+`startLocalDozeAlarm` instrumentation test with IllegalStateException.
+The only recognized frame was AndroidJUnitRunner.onStart:463, which is the
+generic TestExecutor call in official runner1.6.2 source. No private registration,
+host receipt, normal kill, force-idle, prewake or delivery was proved. Teardown
+restored the scoped local device state. The concrete exception subtype is unknown;
+the diagnostic-only fixed checkpoints and source-owned framework frame categories
+below are intended to localize it without exposing raw output. This does not
+repair or waive the compact physical
 keyboard gate, installed live gate, or shipped-device acceptance.
 
 ## Why the short cold-alarm result is not Doze acceptance
@@ -177,6 +187,22 @@ The registration dump is retained privately immediately after UI START,
 before HOME/instrumentation exit; host must match both Alarm summary identity
 and exact PendingIntent and binder-record identities at every pre-due read.
 No Activity launch or app restore is accepted after registration. Existing body/physical/compact gates remain separate.
+
+The long-start diagnostic alone now reports fixed allowlisted checkpoint enums
+through API36 `am instrument -w` pretty stream
+(`Instrumentation.REPORT_KEY_STREAMRESULT`, AOSP Instrument.java blob
+e0d949e04a921457ff8ae05286ce9a85144743ab, status 7781). Best-effort side-channel
+failure does not change the actual test. The additional outer JUnit rule only
+wraps the original exact long-start method; constructor, Before and test body
+markers have no values, messages, credentials, IDs or raw dumps. Fixed
+chronological prefix and optional cleanup/rule-exit tail are diagnostic only;
+malformed, incomplete or absent markers are not acceptance. Framework frames
+are limited to exact owner/source-file pairs and method categories from official
+Google Maven runner1.6.2, monitor1.7.2, core1.6.1, junit extension1.2.1 and
+Compose ui-test/UI-test-junit4 Android1.8.0 source (BOM2025.04.01). No arbitrary
+stack text, exception message, or dynamically named class/method is exported.
+This does not change the original physical touch, PID, no-restart lifecycle,
+alarm registration, budget, state or final proof gate.
 Source-shaped fixture parser tests: `python3 -B android/live-qa/test-doze-alarm.py`.
 Before remote execution, both independent reviewers must validate exact source,
 fixed evidence, negativity and actual command shapes. The Android SDK is absent
