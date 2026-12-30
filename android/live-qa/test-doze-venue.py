@@ -92,10 +92,36 @@ class Fake:
 
 class Test(unittest.TestCase):
     def test_exact_parsers(self):
-        p = '  mWakefulness=Awake\n  mIsPowered=true\n  mDeviceIdleMode=false\n'
-        self.assertEqual(venue.power(p), {'idle':False,'powered':True,'wakefulness':'Awake'})
-        for raw in ('',p+'  mDeviceIdleMode=true\n',p.replace('false','unknown'),p.replace('Awake','IDLE')):
-            with self.assertRaises(venue.Rejected): venue.power(raw)
+        p = ('POWER MANAGER (dumpsys power)\n\nPower Manager State:\n'
+             '  mWakefulness=Awake\n  mIsPowered=true\n  mDeviceIdleMode=false\n\n'
+             'Settings and Configuration:\n  other=true\n')
+        expected={'idle':False,'powered':True,'wakefulness':'Awake'}
+        self.assertEqual(venue.power(p), expected)
+        # Exact source-shaped separate state machine, deliberately different
+        # cached powered flag. It is not authoritative PowerManager evidence.
+        saver=('\nBattery saver state machine:\n  Enabled=false\n'
+               '  mIsPowered=false\nAttentionDetector:\n mRequested=false\n')
+        self.assertEqual(venue.power(p+saver),expected)
+        for raw in ('',p+'  mDeviceIdleMode=true\n',p.replace('false','unknown'),p.replace('Awake','IDLE'),
+                    p.replace('Power Manager State:',' Power Manager State:'),
+                    p.replace('Settings and Configuration:','Settings and Configuration: unknown'),
+                    p.replace('Power Manager State:','Settings and Configuration:'),
+                    p+'Power Manager State:\n',p+'Settings and Configuration:\n',
+                    p.replace('  mIsPowered=true','  mIsPowered=true\n  mIsPowered=false'),
+                    p.replace('  mIsPowered=true','  mIsPowered=true\n  mIsPowered : false'),
+                    p.replace('  mIsPowered=true','   mIsPowered=true'),
+                    p+'\nUnknown section:\n  mIsPowered=false\n',
+                    p+saver+'  mIsPowered=true\n',p+saver.replace('mIsPowered=false','mIsPowered=unknown'),
+                    p+saver.replace('  mIsPowered=false','  mIsPowered=false\n  mWakefulness=Asleep'),
+                    p+saver.replace('  mIsPowered=false','Unexpected section:\n  mIsPowered=false'),
+                    p+saver.replace('AttentionDetector:','Unknown:'),
+                    p+saver+'Battery saver state machine:\n'):
+            with self.subTest(raw=raw):
+                with self.assertRaises(venue.Rejected): venue.power(raw)
+        with self.assertRaisesRegex(venue.Rejected,'^power-primary-powered-count-2$'):
+            venue.power(p.replace('  mIsPowered=true','  mIsPowered=true\n  mIsPowered=false'))
+        with self.assertRaisesRegex(venue.Rejected,'^power-outside-powered-count-1$'):
+            venue.power(p+'  mIsPowered=false\n')
         b = 'Current Battery Service state:\n  AC powered: false\n  USB powered: true\n  Wireless powered: false\n  Dock powered: false\n'
         self.assertFalse(venue.battery(b)['updatesStopped'])
         self.assertTrue(venue.battery(b.replace('  AC','  (UPDATES STOPPED -- use \'reset\' to restart)\n  AC'))['updatesStopped'])

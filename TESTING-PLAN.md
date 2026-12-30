@@ -1747,3 +1747,18 @@ battery observations, exact restoration, and closed replay. Stage C's separate
 alarm planner, budget cap, duration/reserve and remaining-job checks are unchanged.
 Read the real numeric policy before proposing an independently reviewed longer
 manual standard-runner alarm job; never change Android constants to fit.
+
+### Local Doze authoritative PowerManager state scope
+
+The second actual venue run on exact b3c8d75b observed effective H=3600000ms,
+Fmin=120000ms and Fmax=900000ms, but failed state-field-not-unique before any
+mutation. The exact raw duplicate subtype was not retained. Android 16 AOSP
+`PowerManagerService` (blob bef505867a14a761791aab7a04a7849766bd794f) prints the
+canonical state before Settings and Configuration; `BatterySaverStateMachine`
+(blob 4d63fdf4570458fc9fbd416407fa2f4d66b3b194) separately prints mIsPowered.
+Validate the exact unique headers, authoritative state fields and known
+subordinate scope, rejecting unexpected or malformed duplicates with fixed
+bounded failure categories/counts. No selection by global first/last occurrence.
+All independent DeviceIdle/cmd/power/battery, no-wake, one force, stable-state
+and restoration requirements remain. This is a source-backed parser correction,
+not proof that the next actual venue run passes or that an alarm was delivered.

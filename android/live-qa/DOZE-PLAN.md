@@ -4,8 +4,14 @@ Status: **policy parser, venue-only runtime and local app-alarm source harness
 implemented.** The first actual venue run on exact 3406ad57 reached the read-only
 policy parser but rejected on `policy-exceeds-job-budget` before any mutation.
 The numeric effective policy was not recorded. The venue-only read-only inspection
-is now separate from alarm-duration admission. Actual deep IDLE, alarm compilation
-and delivery remain unverified. This does not repair or waive the compact physical
+is now separate from alarm-duration admission. The second actual venue run on exact b3c8d75b recorded H=3600000ms, Fmin=120000ms,
+Fmax=900000ms, but failed `state-field-not-unique` before any mutation.
+The exact raw field was not retained. The API36 source has a distinct
+BatterySaverStateMachine `mIsPowered` field, so the shared power parser now
+requires a unique canonical `Power Manager State` section before `Settings and
+Configuration` and only admits the known separate battery-saver field outside.
+Unknown or malformed duplicates fail with bounded redacted categories/counts.
+Actual deep IDLE, alarm compilation and delivery remain unverified. This does not repair or waive the compact physical
 keyboard gate, installed live gate, or shipped-device acceptance.
 
 ## Why the short cold-alarm result is not Doze acceptance

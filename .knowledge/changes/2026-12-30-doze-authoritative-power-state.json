@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "id": "2026-12-30-doze-authoritative-power-state",
+  "date": "2026-12-30",
+  "impact": "update",
+  "summary": "Scope shared API36 PowerManager observation to exact canonical state, distinguish source-defined subordinate battery saver field, reject unknown duplicates without exposing raw output.",
+  "documents": [
+    "TESTING-PLAN.md"
+  ],
+  "evidence": [
+    "android/live-qa/run-doze-venue.py",
+    "android/live-qa/test-doze-venue.py",
+    "android/live-qa/DOZE-PLAN.md"
+  ]
+}

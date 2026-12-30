@@ -22,19 +22,60 @@ require = policy.require
 Rejected = policy.Rejected
 
 
-def flag(raw, name):
-    occurrences = re.findall(r'^[ \t]*' + re.escape(name) + r'\s*=.*$', policy.text(raw), re.M)
-    require(len(occurrences) == 1, 'state-field-not-unique')
-    return policy.one_matches(r'^  ' + re.escape(name) + r'=(true|false)$', raw,
-                              'unsupported-state-format') == 'true'
-
-
 def power(raw):
-    raw = policy.text(raw)
-    wake = policy.one_matches(r'^  mWakefulness=(Awake|Asleep|Dreaming|Dozing)$', raw,
-                              'power-wakefulness-not-unique')
-    return {'idle': flag(raw, 'mDeviceIdleMode'), 'powered': flag(raw, 'mIsPowered'),
-            'wakefulness': wake}
+    """Pinned API36 authoritative Power Manager State, not the saver machine.
+
+    PowerManagerService r1 blob bef505867a14a761791aab7a04a7849766bd794f
+    prints three two-space fields before Settings and Configuration.
+    BatterySaverStateMachine r1 blob 4d63fdf4570458fc9fbd416407fa2f4d66b3b194
+    prints its distinct mIsPowered in its own two-space-indented section.
+    Only fixed categories and bounded counts may enter failure receipts.
+    """
+    lines = policy.text(raw).splitlines()
+
+    def count(rows, expected, category):
+        require(len(rows)==expected, f'power-{category}-count-{min(len(rows),9)}')
+
+    def header(value, category, optional=False):
+        rows=[i for i,line in enumerate(lines) if line.strip()==value]
+        if optional and not rows:return None
+        count(rows,1,category)
+        require(lines[rows[0]]==value,f'power-{category}-format')
+        return rows[0]
+
+    root=header('POWER MANAGER (dumpsys power)','root-header')
+    state=header('Power Manager State:','state-header')
+    settings=header('Settings and Configuration:','settings-header')
+    require(root<state<settings,'power-primary-header-order')
+    saver=header('Battery saver state machine:','saver-header',optional=True)
+    saver_end=None
+    if saver is not None:
+        saver_end=header('AttentionDetector:','saver-end-header')
+        require(settings<saver<saver_end,'power-saver-header-order')
+        require(all(not line.strip() or line.startswith('  ') for line in lines[saver+1:saver_end]),
+                'power-saver-section-boundary')
+
+    def authoritative(name, category, grammar):
+        pattern=r'^[ \t]*'+re.escape(name)+r'(?=$|[^A-Za-z0-9_])'
+        rows=[i for i,line in enumerate(lines) if re.match(pattern,line)]
+        primary=[i for i in rows if state<i<settings]
+        count(primary,1,'primary-'+category)
+        match=re.fullmatch(r'  '+re.escape(name)+'=('+grammar+')',lines[primary[0]])
+        require(match is not None,f'power-primary-{category}-format')
+        outside=[i for i in rows if not state<i<settings]
+        if name=='mIsPowered' and saver is not None:
+            count(outside,1,'outside-'+category)
+            require(saver<outside[0]<saver_end and
+                    re.fullmatch(r'  mIsPowered=(true|false)',lines[outside[0]]) is not None,
+                    'power-saver-powered-format-or-scope')
+        else:
+            count(outside,0,'outside-'+category)
+        return match[1]
+
+    wake=authoritative('mWakefulness','wakefulness','Awake|Asleep|Dreaming|Dozing')
+    powered=authoritative('mIsPowered','powered','true|false')
+    idle=authoritative('mDeviceIdleMode','idle','true|false')
+    return {'idle':idle=='true','powered':powered=='true','wakefulness':wake}
 
 
 def battery(raw):
