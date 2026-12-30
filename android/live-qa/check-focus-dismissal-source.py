@@ -13,6 +13,109 @@ def check(ok):
     assert ok
     controls+=1
 
+# Closed inverse of the single initial501 post-action null-child discard and
+# bounded focused failure diagnostics. Preserve the complete prior source,
+# including all previous declaration-order, recovery and action constraints.
+READBACK_SOURCE_PROJECTION = [
+  [
+    "    private class ScopedPeripheralMiss(val source:",
+    "    private class ScopedReadbackNullChild(val receipt:JsonObject):\n        IllegalStateException(\"Discarded entire initial501 readback with a known actual ancestry and unavailable child slot\")\n    private class ScopedPeripheralMiss(val source:",
+    1
+  ],
+  [
+    "        observeActualAncestor:((AccessibilityNodeInfo)->Unit)?=null):List<Int> {",
+    "        observeActualAncestor:((AccessibilityNodeInfo)->Unit)?=null,\n        observeMissingChild:((AccessibilityNodeInfo,AccessibilityNodeInfo,Int,Int,Int)->Unit)?=null):List<Int> {",
+    1
+  ],
+  [
+    "                    val candidate=checkNotNull(parent.getChild(i))\n                    try{\n                        check(ownedDragNode(candidate,window))\n                        if(candidate==child){",
+    "                    val currentChild=parent.getChild(i)\n                    if(currentChild==null)observeMissingChild?.invoke(child,parent,count,i,indices.size)\n                    val candidate=checkNotNull(currentChild)\n                    try{\n                        check(ownedDragNode(candidate,window))\n                        if(candidate==child){",
+    1
+  ],
+  [
+    "    private fun readRetainedDragSources(kept:Map<String,RetainedDragSource>,window:Int,deadline:Long):Map<String,FreshDragSource>{",
+    "    private fun readRetainedDragSources(kept:Map<String,RetainedDragSource>,window:Int,deadline:Long,\n        observeMissingChild:((String,AccessibilityNodeInfo,AccessibilityNodeInfo,Int,Int,Int)->Unit)?=null):Map<String,FreshDragSource>{",
+    1
+  ],
+  [
+    "                    val path=dragCurrentPath(fresh,root,list,window,deadline,kind !in setOf(\"root\",\"list\"))\n                    refreshedDragNode(fresh,window,deadline)",
+    "                    val missing:((AccessibilityNodeInfo,AccessibilityNodeInfo,Int,Int,Int)->Unit)?=\n                        observeMissingChild?.let{observer->{child,parent,count,index,depth->observer(kind,child,parent,count,index,depth)}}\n                    val path=dragCurrentPath(fresh,root,list,window,deadline,kind !in setOf(\"root\",\"list\"),observeMissingChild=missing)\n                    refreshedDragNode(fresh,window,deadline)",
+    1
+  ],
+  [
+    "            var priorReadyKey:LocalInvalidInputKey?=null\n            var enumerationFailure:JsonObject?=null",
+    "            var priorReadyKey:LocalInvalidInputKey?=null\n            var readbackNullChildDiscard:JsonObject?=null\n            var enumerationFailure:JsonObject?=null",
+    1
+  ],
+  [
+    "                val direct=readRetainedDragSources(kept,window,deadline)\n                var actualLabelCopy:AccessibilityNodeInfo?=null\n                val focusRecoveryChains:",
+    "                // Only an already-edited initial501 readback may discard one\n                // incomplete identity read. No unavailable slot is inferred\n                // from its index; every original reciprocal proof remains.\n                val readbackAnchor=accepted\n                val priorReadbackInventory=priorInventory\n                val eligibleReadback=edit==LocalLoadEdit.INVALID && reading && acted && scopeReady &&\n                    expectedValue==edit.after && stage in setOf(\"READBACK\",\"FRESH_READBACK\") &&\n                    readbackNullChildDiscard==null && readbackAnchor!=null && readbackAnchor==priorReadyKey &&\n                    lastReadyStage==InitialViewportReadyStage.ARMED && priorReadbackInventory!=null &&\n                    readbackAnchor.ownerWindow==window && readbackAnchor.nativeBounds==native.bounds &&\n                    imeShown && ime.windowId==readbackAnchor.imeWindow\n                val missingReadbackChild:((String,AccessibilityNodeInfo,AccessibilityNodeInfo,Int,Int,Int)->Unit)?=\n                    if(eligibleReadback)({kind,child,parent,count,index,depth->\n                        val prior=checkNotNull(priorReadbackInventory)\n                        val childIndex=prior.index(child);val parentIndex=prior.index(parent)\n                        val originIndex=kept[kind]?.source?.let{prior.index(it)}?:-1\n                        val childEntry=prior.entries.getOrNull(childIndex)\n                        val parentEntry=prior.entries.getOrNull(parentIndex)\n                        val origin=prior.entries.getOrNull(originIndex)\n                        val priorCount=parentEntry?.node?.postDragRole?.childCount\n                        val priorChildSlot=childEntry?.node?.path?.lastOrNull()\n                        val relativeElapsed=SystemClock.elapsedRealtime()-(deadline-5000L)\n                        val knownRelation=kind in setOf(\"list\",\"load\") && child!=parent &&\n                            ownedDragNode(child,window) && ownedDragNode(parent,window) &&\n                            prior.entries.size in 2..256 && childEntry!=null && parentEntry!=null && origin!=null &&\n                            prior.entries.count{it.source==child}==1 && prior.entries.count{it.source==parent}==1 &&\n                            childEntry.parentIndex==parentIndex && childEntry.node.path.dropLast(1)==parentEntry.node.path &&\n                            depth in 0..39 && origin.node.path.size-childEntry.node.path.size==depth &&\n                            origin.node.path.take(childEntry.node.path.size)==childEntry.node.path &&\n                            count in 1..2048 && priorCount==count && priorChildSlot!=null && priorChildSlot in 0 until count &&\n                            index in 0 until count && relativeElapsed in 0L until 5000L\n                        if(knownRelation)throw ScopedReadbackNullChild(obj(\n                            \"mode\" to str(\"INITIAL_INVALID_501\"),\"discardAt\" to str(stage),\"retainedTarget\" to str(kind),\n                            \"priorCompleteReadyKeyExact\" to JsonPrimitive(true),\"sameActualRefreshedChildAndParent\" to JsonPrimitive(true),\n                            \"priorReciprocalRelationExact\" to JsonPrimitive(true),\"sameBoundNativeDualImeAndEditedScope\" to JsonPrimitive(true),\n                            \"nullSlotIdentityNotInferred\" to JsonPrimitive(true),\"priorInventoryCount\" to JsonPrimitive(prior.entries.size),\n                            \"ascendedDepth\" to JsonPrimitive(depth),\"parentChildCount\" to JsonPrimitive(count),\n                            \"priorChildIndex\" to JsonPrimitive(checkNotNull(priorChildSlot)),\"missingChildIndex\" to JsonPrimitive(index),\n                            \"discardElapsedMs\" to JsonPrimitive(relativeElapsed)))\n                    })else null\n                val direct=try{readRetainedDragSources(kept,window,deadline,observeMissingChild=missingReadbackChild)}\n                catch(miss:ScopedReadbackNullChild){\n                    check(eligibleReadback && readbackNullChildDiscard==null && SystemClock.elapsedRealtime()<deadline)\n                    // The existing reader has already recycled every partial\n                    // map/source. Return only non-readiness to the old wait.\n                    readbackNullChildDiscard=miss.receipt.with(\"entirePartialReadDiscarded\" to JsonPrimitive(true))\n                    return null\n                }\n                var actualLabelCopy:AccessibilityNodeInfo?=null\n                val focusRecoveryChains:",
+    1
+  ],
+  [
+    "                record(edit.stage+\"-input-verified\",edit.inputReceipt to correctionReceipt)",
+    "                val completeReadbackReceipt=readbackNullChildDiscard?.let{receipt->\n                    check(edit==LocalLoadEdit.INVALID && acted && finalRead==read &&\n                        readbackElapsed>(receipt[\"discardElapsedMs\"]?.jsonPrimitive?.longOrNull?:5000L) && readbackElapsed<=5000L)\n                    correctionReceipt.with(\"readbackNullChildDiscard\" to receipt.with(\n                        \"oneDiscardOnly\" to JsonPrimitive(true),\"noAdditionalInputOrNavigation\" to JsonPrimitive(true),\n                        \"completeEqualReadbackPair\" to JsonPrimitive(true),\"finalExactEditedScope\" to JsonPrimitive(true),\n                        \"completedPairElapsedMs\" to JsonPrimitive(readbackElapsed)))\n                }?:correctionReceipt\n                record(edit.stage+\"-input-verified\",edit.inputReceipt to completeReadbackReceipt)",
+    1
+  ],
+  [
+    "                    record(edit.stage+\"-input-failed\",(edit.inputReceipt+\"Failure\") to finalFailure)}",
+    "                    val readbackFailure=readbackNullChildDiscard?.let{finalFailure.with(\"readbackNullChildDiscardDiagnostic\" to it)}?:finalFailure\n                    record(edit.stage+\"-input-failed\",(edit.inputReceipt+\"Failure\") to readbackFailure)}",
+    1
+  ],
+  [
+    "            var lastHigherProof:JsonObject?=null;var armedHigherProof:JsonObject?=null",
+    "            var lastHigherProof:JsonObject?=null;var armedHigherProof:JsonObject?=null\n            val focusedFailureGeometry=mutableListOf<JsonObject>()\n            var lastFocusedGeometry:JsonObject?=null;var lastFocusedGeometryShape:JsonObject?=null",
+    1
+  ],
+  [
+    "                note(if(ready)kind+\"_READY\" else kind+\"_NOT_READY\",obj(\n                    \"rawEditableCount\" to JsonPrimitive(rawFields.size),",
+    "                if(focusedDefault && !ready){\n                    // Diagnostic only, from this already captured sample.\n                    // Keep original note sampling and readiness unchanged.\n                    val shape=obj(\"rootBounds\" to bounds(t.rootBounds),\n                        \"nativeBounds\" to (native?.let{bounds(it.bounds)}?:JsonNull),\n                        \"ownWindowBounds\" to (own?.let{bounds(it.rect)}?:JsonNull),\n                        \"fieldBounds\" to (field?.let{bounds(it.rect)}?:JsonNull),\n                        \"clipBounds\" to (clip?.let{bounds(it)}?:JsonNull),\n                        \"imeBounds\" to (imeWindow?.let{bounds(it.rect)}?:JsonNull),\n                        \"rootInNative\" to (native?.let{JsonPrimitive(contained(t.rootBounds,it.bounds))}?:JsonNull),\n                        \"rootInOwnWindow\" to (own?.let{JsonPrimitive(contained(t.rootBounds,it.rect))}?:JsonNull),\n                        \"freshOwnedNode\" to JsonPrimitive(freshNode),\"diagnosticOnly\" to JsonPrimitive(true))\n                    val sample=shape.with(\"elapsedMs\" to JsonPrimitive(SystemClock.elapsedRealtime()-started))\n                    if(shape!=lastFocusedGeometryShape && focusedFailureGeometry.size<7)focusedFailureGeometry+=sample\n                    lastFocusedGeometry=sample;lastFocusedGeometryShape=shape\n                }\n                note(if(ready)kind+\"_READY\" else kind+\"_NOT_READY\",obj(\n                    \"rawEditableCount\" to JsonPrimitive(rawFields.size),",
+    1
+  ],
+  [
+    "                        \"genuineDualImeAtReadback\" to JsonPrimitive(integratedDualImeReadback))else failure),failure=true)}",
+    "                        \"genuineDualImeAtReadback\" to JsonPrimitive(integratedDualImeReadback))\n                        else if(focusedDefault && lastFocusedGeometry!=null)failure.with(\"focusedFailureGeometry\" to JsonArray(\n                            focusedFailureGeometry.toMutableList().apply{lastFocusedGeometry?.let{if(lastOrNull()!=it)add(it)}}))\n                        else failure),failure=true)}",
+    1
+  ]
+]
+READBACK_VALIDATOR_PROJECTION = [
+  [
+    "def verify_local_invalid_load_input(m,reveal,correction=False):",
+    "READBACK_NULL_CHILD_FLAGS=frozenset({'priorCompleteReadyKeyExact','sameActualRefreshedChildAndParent',\n    'priorReciprocalRelationExact','sameBoundNativeDualImeAndEditedScope','nullSlotIdentityNotInferred',\n    'entirePartialReadDiscarded','oneDiscardOnly','noAdditionalInputOrNavigation',\n    'completeEqualReadbackPair','finalExactEditedScope'})\n\ndef verify_readback_null_child(m,readback_elapsed):\n    numbers={'priorInventoryCount','ascendedDepth','parentChildCount','priorChildIndex','missingChildIndex',\n        'discardElapsedMs','completedPairElapsedMs'}\n    assert type(m) is dict and set(m)==READBACK_NULL_CHILD_FLAGS|numbers|{'mode','discardAt','retainedTarget'}\n    assert all(m[k] is True for k in READBACK_NULL_CHILD_FLAGS) and all(type(m[k]) is int for k in numbers)\n    assert m['mode']=='INITIAL_INVALID_501' and m['discardAt'] in ('READBACK','FRESH_READBACK') and m['retainedTarget'] in ('list','load')\n    assert 2<=m['priorInventoryCount']<=256 and 0<=m['ascendedDepth']<40 and 1<=m['parentChildCount']<=2048\n    assert 0<=m['priorChildIndex']<m['parentChildCount'] and 0<=m['missingChildIndex']<m['parentChildCount']\n    assert 0<=m['discardElapsedMs']<m['completedPairElapsedMs']==readback_elapsed<=5000\n\ndef verify_local_invalid_load_input(m,reveal,correction=False):",
+    1
+  ],
+  [
+    "    if passive_correction_used:fields.add('correctionPassiveLabelContinuity')\n    assert type(m) is dict",
+    "    if passive_correction_used:fields.add('correctionPassiveLabelContinuity')\n    readback_discard_used=not correction and 'readbackNullChildDiscard' in m\n    if readback_discard_used:fields.add('readbackNullChildDiscard')\n    assert type(m) is dict",
+    1
+  ],
+  [
+    "    if passive_correction_used:verify_correction_passive_continuity(m['correctionPassiveLabelContinuity'],m)\n    verify_higher_region",
+    "    if passive_correction_used:verify_correction_passive_continuity(m['correctionPassiveLabelContinuity'],m)\n    if readback_discard_used:verify_readback_null_child(m['readbackNullChildDiscard'],m['readbackElapsedMs'])\n    verify_higher_region",
+    1
+  ],
+  [
+    "    verify_local_invalid_load_input(invalid,drag);tests+=1\n    refresh_flags=",
+    "    verify_local_invalid_load_input(invalid,drag);tests+=1\n    # Missing slot is not presumed to be the known prior child. Only a\n    # completed exact later pair can validate this single read-only discard.\n    readback_null={**dict.fromkeys(READBACK_NULL_CHILD_FLAGS,True),'mode':'INITIAL_INVALID_501','discardAt':'READBACK',\n        'retainedTarget':'list','priorInventoryCount':32,'ascendedDepth':2,'parentChildCount':4,\n        'priorChildIndex':1,'missingChildIndex':3,'discardElapsedMs':10,'completedPairElapsedMs':100}\n    readback_complete=deepcopy(invalid);readback_complete['readbackNullChildDiscard']=readback_null\n    verify_local_invalid_load_input(readback_complete,drag);tests+=1\n    readback_fresh=deepcopy(readback_complete);readback_fresh['readbackNullChildDiscard'].update(\n        discardAt='FRESH_READBACK',retainedTarget='load',missingChildIndex=1)\n    verify_local_invalid_load_input(readback_fresh,drag);tests+=1\n    readback_bads=[]\n    for key in READBACK_NULL_CHILD_FLAGS:\n        bad=deepcopy(readback_complete);bad['readbackNullChildDiscard'][key]=False;readback_bads.append(bad)\n        bad=deepcopy(readback_complete);del bad['readbackNullChildDiscard'][key];readback_bads.append(bad)\n    for key,value in [('mode','CORRECTION_501_TO_14'),('discardAt','FOCUS'),('discardAt','ARMED'),('retainedTarget','root'),\n        ('retainedTarget','unknown'),('priorInventoryCount',257),('priorInventoryCount',1),('ascendedDepth',40),('ascendedDepth',-1),\n        ('parentChildCount',0),('parentChildCount',2049),('priorChildIndex',4),('missingChildIndex',-1),('missingChildIndex',4),\n        ('discardElapsedMs',100),('discardElapsedMs',-1),('completedPairElapsedMs',101),('completedPairElapsedMs',5001),\n        ('ascendedDepth',True),('unexpected',True)]:\n        bad=deepcopy(readback_complete);bad['readbackNullChildDiscard'][key]=value;readback_bads.append(bad)\n    for value in (None,[],[readback_null,readback_null]):\n        bad=deepcopy(readback_complete);bad['readbackNullChildDiscard']=value;readback_bads.append(bad)\n    for bad in readback_bads:\n        try:verify_local_invalid_load_input(bad,drag)\n        except (AssertionError,KeyError,TypeError):tests+=1\n        else:raise AssertionError('Incomplete, repeated or out-of-scope readback null-child discard accepted')\n    refresh_flags=",
+    1
+  ],
+  [
+    "    bad_correction=deepcopy(correction)\n    wrong_final_correction=deepcopy(correction)",
+    "    bad_correction=deepcopy(correction)\n    wrong_readback_correction=deepcopy(correction);wrong_readback_correction['readbackNullChildDiscard']=readback_null\n    try:verify_local_invalid_load_input(wrong_readback_correction,drag,correction=True)\n    except (AssertionError,KeyError,TypeError):tests+=1\n    else:raise AssertionError('Initial501 readback discard accepted for correction input')\n    wrong_final_correction=deepcopy(correction)",
+    1
+  ]
+]
+readback_actual_s=s
+readback_actual_v=v
+for old,new,count in reversed(READBACK_SOURCE_PROJECTION):
+    check(s.count(new)==count)
+    s=s.replace(new,old)
+check(sha256(s.encode()).hexdigest()=='0d47572cf37e6799f6689554288303df1a2f48f6297c6822dee8e2574f5a6218')
+for old,new,count in reversed(READBACK_VALIDATOR_PROJECTION):
+    check(v.count(new)==count)
+    v=v.replace(new,old)
+check(sha256(v.encode()).hexdigest()=='fc1e3b1a8a629ead47bb880422934d2dcdd490e461028aba56fca32605c59422')
+
 # Closed exact inverse of the narrowly scoped correction selector and
 # actual pre-tap/continuity receipts. Entire c72 Kotlin and validator
 # must reconstruct byte-for-byte before any previous golden checks.
@@ -844,3 +947,44 @@ check(model([parent,child,other_focus]) is None)
 for flag in ('owner','ime_clear','higher_clear','scope'):
     check(model([parent,child],**{flag:False}) is None)
 print(f'Local initial FOCUS dismissible absence source: {controls} checks passed')
+
+# Exact actual post-action scope; no generic null-child skip or retry.
+rb=readback_actual_s
+path=rb[rb.index('    private fun dragCurrentPath('):rb.index('    private fun retainDragSources(')]
+reader=rb[rb.index('    private fun readRetainedDragSources('):rb.index('    private fun freshDragTree(')]
+input_phase=rb[rb.index('        fun typeLocalInvalidLoad('):rb.index('        fun fieldValue(')]
+cut=input_phase[input_phase.index('                val readbackAnchor=accepted'):input_phase.index('                var actualLabelCopy:')]
+for clause in (
+    'observeMissingChild:((AccessibilityNodeInfo,AccessibilityNodeInfo,Int,Int,Int)->Unit)?=null' in path,
+    'if(currentChild==null)observeMissingChild?.invoke(child,parent,count,i,indices.size)' in path,
+    'val candidate=checkNotNull(currentChild)' in path,
+    'refreshedDragNode(child,window,deadline)' in path and 'refreshedDragNode(parent,window,deadline)' in path,
+    'matches==1 && index>=0' in path and 'back==parent' in path,
+    'observeMissingChild:((String,AccessibilityNodeInfo,AccessibilityNodeInfo,Int,Int,Int)->Unit)?=null' in reader,
+    'all.values.forEach{it.source.recycle()};throw e' in reader,
+    'edit==LocalLoadEdit.INVALID && reading && acted && scopeReady' in cut,
+    'expectedValue==edit.after && stage in setOf("READBACK","FRESH_READBACK")' in cut,
+    'readbackNullChildDiscard==null && readbackAnchor!=null && readbackAnchor==priorReadyKey' in cut,
+    'lastReadyStage==InitialViewportReadyStage.ARMED && priorReadbackInventory!=null' in cut,
+    'readbackAnchor.nativeBounds==native.bounds' in cut and 'imeShown && ime.windowId==readbackAnchor.imeWindow' in cut,
+    'kind in setOf("list","load") && child!=parent' in cut,
+    'ownedDragNode(child,window) && ownedDragNode(parent,window)' in cut,
+    'childEntry.parentIndex==parentIndex && childEntry.node.path.dropLast(1)==parentEntry.node.path' in cut,
+    'prior.entries.count{it.source==child}==1 && prior.entries.count{it.source==parent}==1' in cut,
+    'priorCount==count && priorChildSlot!=null && priorChildSlot in 0 until count' in cut,
+    'origin.node.path.size-childEntry.node.path.size==depth' in cut,
+    'relativeElapsed in 0L until 5000L' in cut,
+    'catch(miss:ScopedReadbackNullChild)' in cut and 'return null' in cut,
+    'entirePartialReadDiscarded' in cut and 'readbackNullChildDiscard==null' in cut,
+    'val first=observe(edit.after,true,rbDeadline,"READBACK")' in input_phase,
+    'val fresh=observe(edit.after,true,rbDeadline,"FRESH_READBACK")' in input_phase,
+    'fresh!=null && fresh==first && fresh.imeWindow==checkNotNull(accepted).imeWindow' in input_phase,
+    'val read=checkNotNull(finalRead);check(acted && hardScope(true))' in input_phase,
+    'completeReadbackReceipt' in input_phase and 'completeEqualReadbackPair' in input_phase,
+    'readbackNullChildDiscardDiagnostic' in input_phase,
+    not any(token in cut for token in ('performAction(', 'device.', 'SystemClock.sleep(', 'waitReal(', 'tree(', 'hardScope(', 'freshDragTree(')),
+    input_phase.count('performAction(AccessibilityNodeInfo.ACTION_SET_TEXT')==1,
+    'readback_discard_used=not correction' in readback_actual_v,
+    '0<=m[\'discardElapsedMs\']<m[\'completedPairElapsedMs\']==readback_elapsed<=5000' in readback_actual_v,
+):check(clause)
+print(f'Initial501 post-action readback null-child exact source: {controls} total checks passed')

@@ -6,6 +6,30 @@ from pathlib import Path
 ROOT=Path(__file__).resolve().parents[2]
 s=(ROOT/'android/app/src/androidTest/java/es/codeoverdose/gym/NativeRealTimerJourneyTest.kt').read_text()
 v=(ROOT/'android/live-qa/validate-local-timer-evidence.py').read_text()
+# Restore only exact passive focused failure geometry before the immutable
+# integrated input helper projection. No acceptance predicate is altered.
+FOCUSED_GEOMETRY_PROJECTION = [
+  [
+    "            var lastHigherProof:JsonObject?=null;var armedHigherProof:JsonObject?=null",
+    "            var lastHigherProof:JsonObject?=null;var armedHigherProof:JsonObject?=null\n            val focusedFailureGeometry=mutableListOf<JsonObject>()\n            var lastFocusedGeometry:JsonObject?=null;var lastFocusedGeometryShape:JsonObject?=null",
+    1
+  ],
+  [
+    "                note(if(ready)kind+\"_READY\" else kind+\"_NOT_READY\",obj(\n                    \"rawEditableCount\" to JsonPrimitive(rawFields.size),",
+    "                if(focusedDefault && !ready){\n                    // Diagnostic only, from this already captured sample.\n                    // Keep original note sampling and readiness unchanged.\n                    val shape=obj(\"rootBounds\" to bounds(t.rootBounds),\n                        \"nativeBounds\" to (native?.let{bounds(it.bounds)}?:JsonNull),\n                        \"ownWindowBounds\" to (own?.let{bounds(it.rect)}?:JsonNull),\n                        \"fieldBounds\" to (field?.let{bounds(it.rect)}?:JsonNull),\n                        \"clipBounds\" to (clip?.let{bounds(it)}?:JsonNull),\n                        \"imeBounds\" to (imeWindow?.let{bounds(it.rect)}?:JsonNull),\n                        \"rootInNative\" to (native?.let{JsonPrimitive(contained(t.rootBounds,it.bounds))}?:JsonNull),\n                        \"rootInOwnWindow\" to (own?.let{JsonPrimitive(contained(t.rootBounds,it.rect))}?:JsonNull),\n                        \"freshOwnedNode\" to JsonPrimitive(freshNode),\"diagnosticOnly\" to JsonPrimitive(true))\n                    val sample=shape.with(\"elapsedMs\" to JsonPrimitive(SystemClock.elapsedRealtime()-started))\n                    if(shape!=lastFocusedGeometryShape && focusedFailureGeometry.size<7)focusedFailureGeometry+=sample\n                    lastFocusedGeometry=sample;lastFocusedGeometryShape=shape\n                }\n                note(if(ready)kind+\"_READY\" else kind+\"_NOT_READY\",obj(\n                    \"rawEditableCount\" to JsonPrimitive(rawFields.size),",
+    1
+  ],
+  [
+    "                        \"genuineDualImeAtReadback\" to JsonPrimitive(integratedDualImeReadback))else failure),failure=true)}",
+    "                        \"genuineDualImeAtReadback\" to JsonPrimitive(integratedDualImeReadback))\n                        else if(focusedDefault && lastFocusedGeometry!=null)failure.with(\"focusedFailureGeometry\" to JsonArray(\n                            focusedFailureGeometry.toMutableList().apply{lastFocusedGeometry?.let{if(lastOrNull()!=it)add(it)}}))\n                        else failure),failure=true)}",
+    1
+  ]
+]
+focused_geometry_actual=s
+for old,new,count in reversed(FOCUSED_GEOMETRY_PROJECTION):
+    assert s.count(new)==count
+    s=s.replace(new,old)
+assert sha256(s[s.index('        fun typeLocalFocusedDefault('):s.index('        fun dismissLocalPostReturnIme(')].encode()).hexdigest()=='533234d5ad291d27114fbb4d43269e0874ab92fabb2c4043cb8028fcf8d152f2'
 actual_t=s[s.index('        fun typeLocalFocusedDefault('):s.index('        fun dismissLocalPostReturnIme(')]
 actual_h=s[s.index('        fun hideDefaultModalIme('):s.index('        fun waitDefaultPostConfirm(')]
 c=s[s.index('        fun focusedConfirm('):s.index('        fun restDialog(')]
@@ -473,3 +497,11 @@ for idx,duration in ((1,12),(2,10)):
             bad=deepcopy(actual);bad['exercises'][0]['sets'].append({'rest':'00:00'});check(not any(bad==candidate for candidate in pool))
 check('lockedThroughLastCompleteScope' in expiry_actual_t and 'subsequentLockedScopeChecks' in expiry_actual_t)
 print(f'Integrated DEFAULT_SAVE/OVERRIDE input reuse: {checks} exact source controls passed')
+
+# The separate focused geometry trace has no additional UI sampling, no
+# readiness/action changes and is attached only to failed focused input.
+d=focused_geometry_actual[focused_geometry_actual.index('                if(focusedDefault && !ready){'):focused_geometry_actual.index('                note(if(ready)kind+"_READY"',focused_geometry_actual.index('                if(focusedDefault && !ready){'))]
+assert 'focusedFailureGeometry.size<7' in d and 'lastFocusedGeometry=sample' in d
+assert 'rootInNative' in d and 'rootInOwnWindow' in d and 'freshOwnedNode' in d
+assert not any(x in d for x in ('tree(', 'freshLocalKeyboardNode(', 'localImeWindow(', 'actualLocalInputDialog(', 'performAction(', 'device.', 'SystemClock.sleep(', 'waitReal('))
+assert 'else if(focusedDefault && lastFocusedGeometry!=null)failure.with("focusedFailureGeometry"' in focused_geometry_actual

@@ -1563,3 +1563,29 @@ and [event reference](https://docs.github.com/en/actions/reference/workflows-and
 explain caller context and dispatch string inputs. The [same-repository
 reusable workflow reference](https://docs.github.com/en/actions/how-tos/reuse-automations/reuse-workflows#calling-a-reusable-workflow)
 selects the same commit, not a moving default branch.
+
+### Initial invalid-load post-action incomplete readback
+
+The installed initial 501 flow may encounter a null child slot while independently
+reacquiring an actual retained list/load ancestry after its one `SET_TEXT`.
+Treat only this exact local post-action observation as not ready once: the whole
+partial direct map is recycled; the prior complete ARMED inventory must identify
+both the refreshed owned child and its actual parent, with the old reciprocal
+relationship, valid equal child count and actual current slot/depth. The same
+bound native root, both actual IME signals and exact edited raw/VM scope must
+already hold. A missing slot does not identify a source; it is never skipped.
+The original five-second readback and existing equal complete READBACK and
+FRESH_READBACK pair still prove the retained editable, full geometry, role,
+label, higher-window, native IME and final whole edited scope. A second null,
+unknown/foreign relation, other mode or other exception fails the original gate.
+No extra action, navigation, input, retry budget or delay is introduced. An
+optional strict receipt records the one discarded observation and only the later
+complete equal pair; it cannot substitute for any previous receipt. When unused,
+the prior exact receipt is unchanged.
+
+The focused default-input failure envelope additionally keeps at most seven
+changed numeric geometry shapes and a final sample, from its existing failed
+observations. Root/native/app-window/field/intersection/IME rectangles and the
+two root containment clauses separate the actual required root gate from the
+old diagnostic-only IME/intersection relation. No extra UI read or readiness
+predicate is added; successful receipts and prior state sampling stay unchanged.

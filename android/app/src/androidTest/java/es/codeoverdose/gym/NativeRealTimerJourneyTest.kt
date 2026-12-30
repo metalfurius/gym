@@ -1132,6 +1132,8 @@ class NativeRealTimerJourneyTest {
     private enum class InitialViewportReadyStage { FOCUS, FINAL, ARMED }
     private class ScopedFinalViewportReobserve(val exactKey:LocalInvalidInputKey,val receipt:JsonObject):
         IllegalStateException("Discarded entire paired initial FINAL/ARMED viewport mismatch before SET_TEXT")
+    private class ScopedReadbackNullChild(val receipt:JsonObject):
+        IllegalStateException("Discarded entire initial501 readback with a known actual ancestry and unavailable child slot")
     private class ScopedPeripheralMiss(val source:AccessibilityNodeInfo,val receipt:JsonObject):IllegalStateException("Known passive peripheral refresh returned false")
     private class ScopedPeripheralReobserve(val exactKey:LocalInvalidInputKey,val receipt:JsonObject):IllegalStateException("Discarded entire peripheral-incomplete scan")
     private fun peripheralPassiveLeaf(n:Node):Boolean{
@@ -1330,7 +1332,8 @@ class NativeRealTimerJourneyTest {
     // An old index may never nominate a new source.
     private fun dragCurrentPath(n:AccessibilityNodeInfo,root:AccessibilityNodeInfo,list:AccessibilityNodeInfo,
         window:Int,deadline:Long,requireList:Boolean,forbiddenSource:AccessibilityNodeInfo?=null,
-        observeActualAncestor:((AccessibilityNodeInfo)->Unit)?=null):List<Int> {
+        observeActualAncestor:((AccessibilityNodeInfo)->Unit)?=null,
+        observeMissingChild:((AccessibilityNodeInfo,AccessibilityNodeInfo,Int,Int,Int)->Unit)?=null):List<Int> {
         val held=mutableListOf<AccessibilityNodeInfo>();val indices=mutableListOf<Int>()
         var child=AccessibilityNodeInfo.obtain(n);held+=child
         var listSeen=child==list
@@ -1349,7 +1352,9 @@ class NativeRealTimerJourneyTest {
                 var matches=0;var index=-1
                 for(i in 0 until count){
                     check(SystemClock.elapsedRealtime()<deadline)
-                    val candidate=checkNotNull(parent.getChild(i))
+                    val currentChild=parent.getChild(i)
+                    if(currentChild==null)observeMissingChild?.invoke(child,parent,count,i,indices.size)
+                    val candidate=checkNotNull(currentChild)
                     try{
                         check(ownedDragNode(candidate,window))
                         if(candidate==child){
@@ -1400,7 +1405,8 @@ class NativeRealTimerJourneyTest {
         }catch(e:Throwable){kept.values.forEach{it.source.recycle()};throw e}
         finally{root.recycle()}
     }
-    private fun readRetainedDragSources(kept:Map<String,RetainedDragSource>,window:Int,deadline:Long):Map<String,FreshDragSource>{
+    private fun readRetainedDragSources(kept:Map<String,RetainedDragSource>,window:Int,deadline:Long,
+        observeMissingChild:((String,AccessibilityNodeInfo,AccessibilityNodeInfo,Int,Int,Int)->Unit)?=null):Map<String,FreshDragSource>{
         val all=linkedMapOf<String,FreshDragSource>()
         try{
             val root=checkNotNull(kept["root"]).source;val list=checkNotNull(kept["list"]).source
@@ -1409,7 +1415,9 @@ class NativeRealTimerJourneyTest {
                 try{
                     refreshedDragNode(fresh,window,deadline)
                     check(LocalKeyboardAdmission.retainedDragIdentity(item.source,fresh,true,ownedDragNode(fresh,window),true,1,true) && all.values.none{it.source==fresh})
-                    val path=dragCurrentPath(fresh,root,list,window,deadline,kind !in setOf("root","list"))
+                    val missing:((AccessibilityNodeInfo,AccessibilityNodeInfo,Int,Int,Int)->Unit)?=
+                        observeMissingChild?.let{observer->{child,parent,count,index,depth->observer(kind,child,parent,count,index,depth)}}
+                    val path=dragCurrentPath(fresh,root,list,window,deadline,kind !in setOf("root","list"),observeMissingChild=missing)
                     refreshedDragNode(fresh,window,deadline)
                     check(fresh==item.source)
                     all[kind]=FreshDragSource(dragNode(fresh,path),fresh)
@@ -3380,6 +3388,7 @@ class NativeRealTimerJourneyTest {
             var rearmedKey:LocalInvalidInputKey?=null
             var priorInventory:ScopedOwnedInventory?=null
             var priorReadyKey:LocalInvalidInputKey?=null
+            var readbackNullChildDiscard:JsonObject?=null
             var enumerationFailure:JsonObject?=null
             val peripheralRecoveries=mutableListOf<JsonObject>()
             val focusViewportDiscards=mutableListOf<JsonObject>()
@@ -3685,7 +3694,54 @@ class NativeRealTimerJourneyTest {
                     check(ime.shown!=null && native.ime!=null){"Unknown actual IME signal in local invalid load input"}
                     return null
                 }
-                val direct=readRetainedDragSources(kept,window,deadline)
+                // Only an already-edited initial501 readback may discard one
+                // incomplete identity read. No unavailable slot is inferred
+                // from its index; every original reciprocal proof remains.
+                val readbackAnchor=accepted
+                val priorReadbackInventory=priorInventory
+                val eligibleReadback=edit==LocalLoadEdit.INVALID && reading && acted && scopeReady &&
+                    expectedValue==edit.after && stage in setOf("READBACK","FRESH_READBACK") &&
+                    readbackNullChildDiscard==null && readbackAnchor!=null && readbackAnchor==priorReadyKey &&
+                    lastReadyStage==InitialViewportReadyStage.ARMED && priorReadbackInventory!=null &&
+                    readbackAnchor.ownerWindow==window && readbackAnchor.nativeBounds==native.bounds &&
+                    imeShown && ime.windowId==readbackAnchor.imeWindow
+                val missingReadbackChild:((String,AccessibilityNodeInfo,AccessibilityNodeInfo,Int,Int,Int)->Unit)?=
+                    if(eligibleReadback)({kind,child,parent,count,index,depth->
+                        val prior=checkNotNull(priorReadbackInventory)
+                        val childIndex=prior.index(child);val parentIndex=prior.index(parent)
+                        val originIndex=kept[kind]?.source?.let{prior.index(it)}?:-1
+                        val childEntry=prior.entries.getOrNull(childIndex)
+                        val parentEntry=prior.entries.getOrNull(parentIndex)
+                        val origin=prior.entries.getOrNull(originIndex)
+                        val priorCount=parentEntry?.node?.postDragRole?.childCount
+                        val priorChildSlot=childEntry?.node?.path?.lastOrNull()
+                        val relativeElapsed=SystemClock.elapsedRealtime()-(deadline-5000L)
+                        val knownRelation=kind in setOf("list","load") && child!=parent &&
+                            ownedDragNode(child,window) && ownedDragNode(parent,window) &&
+                            prior.entries.size in 2..256 && childEntry!=null && parentEntry!=null && origin!=null &&
+                            prior.entries.count{it.source==child}==1 && prior.entries.count{it.source==parent}==1 &&
+                            childEntry.parentIndex==parentIndex && childEntry.node.path.dropLast(1)==parentEntry.node.path &&
+                            depth in 0..39 && origin.node.path.size-childEntry.node.path.size==depth &&
+                            origin.node.path.take(childEntry.node.path.size)==childEntry.node.path &&
+                            count in 1..2048 && priorCount==count && priorChildSlot!=null && priorChildSlot in 0 until count &&
+                            index in 0 until count && relativeElapsed in 0L until 5000L
+                        if(knownRelation)throw ScopedReadbackNullChild(obj(
+                            "mode" to str("INITIAL_INVALID_501"),"discardAt" to str(stage),"retainedTarget" to str(kind),
+                            "priorCompleteReadyKeyExact" to JsonPrimitive(true),"sameActualRefreshedChildAndParent" to JsonPrimitive(true),
+                            "priorReciprocalRelationExact" to JsonPrimitive(true),"sameBoundNativeDualImeAndEditedScope" to JsonPrimitive(true),
+                            "nullSlotIdentityNotInferred" to JsonPrimitive(true),"priorInventoryCount" to JsonPrimitive(prior.entries.size),
+                            "ascendedDepth" to JsonPrimitive(depth),"parentChildCount" to JsonPrimitive(count),
+                            "priorChildIndex" to JsonPrimitive(checkNotNull(priorChildSlot)),"missingChildIndex" to JsonPrimitive(index),
+                            "discardElapsedMs" to JsonPrimitive(relativeElapsed)))
+                    })else null
+                val direct=try{readRetainedDragSources(kept,window,deadline,observeMissingChild=missingReadbackChild)}
+                catch(miss:ScopedReadbackNullChild){
+                    check(eligibleReadback && readbackNullChildDiscard==null && SystemClock.elapsedRealtime()<deadline)
+                    // The existing reader has already recycled every partial
+                    // map/source. Return only non-readiness to the old wait.
+                    readbackNullChildDiscard=miss.receipt.with("entirePartialReadDiscarded" to JsonPrimitive(true))
+                    return null
+                }
                 var actualLabelCopy:AccessibilityNodeInfo?=null
                 val focusRecoveryChains:(()->Map<String,Set<Int>>)?=if(edit==LocalLoadEdit.INVALID && stage=="FOCUS" && !reading && !acted &&
                     accepted==null && rearmedKey==null && pendingFocusDiscardKey==null && pendingFocusRefreshKey==null &&
@@ -4460,7 +4516,15 @@ class NativeRealTimerJourneyTest {
                     "firstObservedLabelMode" to str(checkNotNull(correctionSeedFirstMode)),
                     "armedLabelMode" to str(if(checkNotNull(accepted).label.path==checkNotNull(accepted).field.path)"direct"else "passive"),
                     "readbackLabelMode" to str(if(read.label.path==read.field.path)"direct"else "passive")))else viewportReceipt
-                record(edit.stage+"-input-verified",edit.inputReceipt to correctionReceipt)
+                val completeReadbackReceipt=readbackNullChildDiscard?.let{receipt->
+                    check(edit==LocalLoadEdit.INVALID && acted && finalRead==read &&
+                        readbackElapsed>(receipt["discardElapsedMs"]?.jsonPrimitive?.longOrNull?:5000L) && readbackElapsed<=5000L)
+                    correctionReceipt.with("readbackNullChildDiscard" to receipt.with(
+                        "oneDiscardOnly" to JsonPrimitive(true),"noAdditionalInputOrNavigation" to JsonPrimitive(true),
+                        "completeEqualReadbackPair" to JsonPrimitive(true),"finalExactEditedScope" to JsonPrimitive(true),
+                        "completedPairElapsedMs" to JsonPrimitive(readbackElapsed)))
+                }?:correctionReceipt
+                record(edit.stage+"-input-verified",edit.inputReceipt to completeReadbackReceipt)
                 val carried=LocalInvalidAfterInput(hand,edited,read.copy(labelSource=AccessibilityNodeInfo.obtain(read.labelSource)))
                 try{
                     return VerifiedWorkoutInput(key,pre,obj("field" to str(key.name),"mode" to str(if(read.label.path==read.field.path)"same-node"else "immediate-passive-child"),
@@ -4488,7 +4552,8 @@ class NativeRealTimerJourneyTest {
                         "focusDismissalFailure" to (focusDismissalFailure?:JsonNull))else failure
                     val finalFailure=if(edit==LocalLoadEdit.INVALID && finalViewportDiagnostic!=null) dismissalFailure.with(
                         "finalViewportDiagnostic" to checkNotNull(finalViewportDiagnostic),"finalViewportDiscard" to (finalViewportReceipt?:JsonNull))else dismissalFailure
-                    record(edit.stage+"-input-failed",(edit.inputReceipt+"Failure") to finalFailure)}
+                    val readbackFailure=readbackNullChildDiscard?.let{finalFailure.with("readbackNullChildDiscardDiagnostic" to it)}?:finalFailure
+                    record(edit.stage+"-input-failed",(edit.inputReceipt+"Failure") to readbackFailure)}
                 throw e
             }finally{priorInventory?.recycle();finalViewportLock?.inventory?.recycle();labelCopies.forEach{it.recycle()};focusDismissalAbsentSources.forEach{it.recycle()}}
         }
@@ -5816,6 +5881,8 @@ class NativeRealTimerJourneyTest {
             var last:JsonObject?=null;val states=mutableListOf<JsonObject>();var lastShape:JsonObject?=null
             var acceptedKey:LocalFocusedInputKey?=null;var stableMs=0L;var acted=false;var actionElapsedMs=0L
             var lastHigherProof:JsonObject?=null;var armedHigherProof:JsonObject?=null
+            val focusedFailureGeometry=mutableListOf<JsonObject>()
+            var lastFocusedGeometry:JsonObject?=null;var lastFocusedGeometryShape:JsonObject?=null
             var integratedShownRoot:DefaultModalImeRoot?=null;var integratedShownIme:LocalImeWindow?=null
             var integratedDualImeBeforeSetText=false;var integratedDualImeReadback=false
             fun shownInputRoot(imeWindow:Int):DefaultModalImeRoot{
@@ -5917,6 +5984,22 @@ class NativeRealTimerJourneyTest {
                 val nativeBound=sameNative && providerSame
                 val ready=LocalKeyboardAdmission.shownDialogField(focused.size,visibleFields.size,sameSemantic,exactValue,actualNode,positive,
                     higherClear && siblingClear,nativeBound,rootContained,uniqueWindow,imeBound,title.admitted,confirm.admitted,cancel.admitted)
+                if(focusedDefault && !ready){
+                    // Diagnostic only, from this already captured sample.
+                    // Keep original note sampling and readiness unchanged.
+                    val shape=obj("rootBounds" to bounds(t.rootBounds),
+                        "nativeBounds" to (native?.let{bounds(it.bounds)}?:JsonNull),
+                        "ownWindowBounds" to (own?.let{bounds(it.rect)}?:JsonNull),
+                        "fieldBounds" to (field?.let{bounds(it.rect)}?:JsonNull),
+                        "clipBounds" to (clip?.let{bounds(it)}?:JsonNull),
+                        "imeBounds" to (imeWindow?.let{bounds(it.rect)}?:JsonNull),
+                        "rootInNative" to (native?.let{JsonPrimitive(contained(t.rootBounds,it.bounds))}?:JsonNull),
+                        "rootInOwnWindow" to (own?.let{JsonPrimitive(contained(t.rootBounds,it.rect))}?:JsonNull),
+                        "freshOwnedNode" to JsonPrimitive(freshNode),"diagnosticOnly" to JsonPrimitive(true))
+                    val sample=shape.with("elapsedMs" to JsonPrimitive(SystemClock.elapsedRealtime()-started))
+                    if(shape!=lastFocusedGeometryShape && focusedFailureGeometry.size<7)focusedFailureGeometry+=sample
+                    lastFocusedGeometry=sample;lastFocusedGeometryShape=shape
+                }
                 note(if(ready)kind+"_READY" else kind+"_NOT_READY",obj(
                     "rawEditableCount" to JsonPrimitive(rawFields.size),"visibleEditableCount" to JsonPrimitive(visibleFields.size),
                     "rawFocusedEditableCount" to JsonPrimitive(focused.size),"visibleFocusedEditableCount" to JsonPrimitive(focused.count{it.visible}),
@@ -6047,7 +6130,10 @@ class NativeRealTimerJourneyTest {
                     recordModalScope(stagePrefix+"-input-failed",(receiptPrefix+"InputFailure") to (if(integratedDefault || integratedOverride)failure.with(
                         "integratedScope" to (integratedScopeClauses?:JsonNull),
                         "genuineDualImeBeforeSetText" to JsonPrimitive(integratedDualImeBeforeSetText),
-                        "genuineDualImeAtReadback" to JsonPrimitive(integratedDualImeReadback))else failure),failure=true)}
+                        "genuineDualImeAtReadback" to JsonPrimitive(integratedDualImeReadback))
+                        else if(focusedDefault && lastFocusedGeometry!=null)failure.with("focusedFailureGeometry" to JsonArray(
+                            focusedFailureGeometry.toMutableList().apply{lastFocusedGeometry?.let{if(lastOrNull()!=it)add(it)}}))
+                        else failure),failure=true)}
                 throw e
             }
         }

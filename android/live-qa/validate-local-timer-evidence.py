@@ -921,6 +921,21 @@ def verify_correction_passive_continuity(m,input_receipt):
     assert m['armedLabelMode']==input_receipt['armedLabelMode'] and m['readbackLabelMode']==input_receipt['readbackLabelMode']
 
 
+READBACK_NULL_CHILD_FLAGS=frozenset({'priorCompleteReadyKeyExact','sameActualRefreshedChildAndParent',
+    'priorReciprocalRelationExact','sameBoundNativeDualImeAndEditedScope','nullSlotIdentityNotInferred',
+    'entirePartialReadDiscarded','oneDiscardOnly','noAdditionalInputOrNavigation',
+    'completeEqualReadbackPair','finalExactEditedScope'})
+
+def verify_readback_null_child(m,readback_elapsed):
+    numbers={'priorInventoryCount','ascendedDepth','parentChildCount','priorChildIndex','missingChildIndex',
+        'discardElapsedMs','completedPairElapsedMs'}
+    assert type(m) is dict and set(m)==READBACK_NULL_CHILD_FLAGS|numbers|{'mode','discardAt','retainedTarget'}
+    assert all(m[k] is True for k in READBACK_NULL_CHILD_FLAGS) and all(type(m[k]) is int for k in numbers)
+    assert m['mode']=='INITIAL_INVALID_501' and m['discardAt'] in ('READBACK','FRESH_READBACK') and m['retainedTarget'] in ('list','load')
+    assert 2<=m['priorInventoryCount']<=256 and 0<=m['ascendedDepth']<40 and 1<=m['parentChildCount']<=2048
+    assert 0<=m['priorChildIndex']<m['parentChildCount'] and 0<=m['missingChildIndex']<m['parentChildCount']
+    assert 0<=m['discardElapsedMs']<m['completedPairElapsedMs']==readback_elapsed<=5000
+
 def verify_local_invalid_load_input(m,reveal,correction=False):
     # Separate direct semantic proof of the one already physically
     # tapped invalid value, not a shortcut for any other field.
@@ -944,6 +959,8 @@ def verify_local_invalid_load_input(m,reveal,correction=False):
     if final_viewport_used:fields|=final_viewport_fields
     passive_correction_used=correction and 'correctionPassiveLabelContinuity' in m
     if passive_correction_used:fields.add('correctionPassiveLabelContinuity')
+    readback_discard_used=not correction and 'readbackNullChildDiscard' in m
+    if readback_discard_used:fields.add('readbackNullChildDiscard')
     assert type(m) is dict and set(m)==flags|fields and all(m[k] is True for k in flags)
     assert type(m['currentPathChangedFromPhysicalTap']) is bool and type(m['currentRectChangedFromPhysicalTap']) is bool
     assert all(type(m[k]) is int for k in ('stableMs','elapsedMs','readbackElapsedMs'))
@@ -963,6 +980,7 @@ def verify_local_invalid_load_input(m,reveal,correction=False):
         else:assert proof is None
     assert m['currentRectChangedFromPhysicalTap']==(m['readbackBounds']!=m['physicalTapBounds'])
     if passive_correction_used:verify_correction_passive_continuity(m['correctionPassiveLabelContinuity'],m)
+    if readback_discard_used:verify_readback_null_child(m['readbackNullChildDiscard'],m['readbackElapsedMs'])
     verify_higher_region(m['higherBeforeSetText']);verify_higher_region(m['higherReadback'])
     before=sum(c['admission']=='owned-selection-handle' for c in m['higherBeforeSetText']['candidates'])
     after=sum(c['admission']=='owned-selection-handle' for c in m['higherReadback']['candidates'])
@@ -1393,6 +1411,32 @@ if mode=='keyboard-self-test':
         'peripheralRefreshRecoveryCount':0,'peripheralRefreshRecoveries':[],
         'focusViewportDiscardCount':0,'focusViewportDiscards':[],'focusRefreshRecoveryCount':0,'focusRefreshRecoveries':[]}
     verify_local_invalid_load_input(invalid,drag);tests+=1
+    # Missing slot is not presumed to be the known prior child. Only a
+    # completed exact later pair can validate this single read-only discard.
+    readback_null={**dict.fromkeys(READBACK_NULL_CHILD_FLAGS,True),'mode':'INITIAL_INVALID_501','discardAt':'READBACK',
+        'retainedTarget':'list','priorInventoryCount':32,'ascendedDepth':2,'parentChildCount':4,
+        'priorChildIndex':1,'missingChildIndex':3,'discardElapsedMs':10,'completedPairElapsedMs':100}
+    readback_complete=deepcopy(invalid);readback_complete['readbackNullChildDiscard']=readback_null
+    verify_local_invalid_load_input(readback_complete,drag);tests+=1
+    readback_fresh=deepcopy(readback_complete);readback_fresh['readbackNullChildDiscard'].update(
+        discardAt='FRESH_READBACK',retainedTarget='load',missingChildIndex=1)
+    verify_local_invalid_load_input(readback_fresh,drag);tests+=1
+    readback_bads=[]
+    for key in READBACK_NULL_CHILD_FLAGS:
+        bad=deepcopy(readback_complete);bad['readbackNullChildDiscard'][key]=False;readback_bads.append(bad)
+        bad=deepcopy(readback_complete);del bad['readbackNullChildDiscard'][key];readback_bads.append(bad)
+    for key,value in [('mode','CORRECTION_501_TO_14'),('discardAt','FOCUS'),('discardAt','ARMED'),('retainedTarget','root'),
+        ('retainedTarget','unknown'),('priorInventoryCount',257),('priorInventoryCount',1),('ascendedDepth',40),('ascendedDepth',-1),
+        ('parentChildCount',0),('parentChildCount',2049),('priorChildIndex',4),('missingChildIndex',-1),('missingChildIndex',4),
+        ('discardElapsedMs',100),('discardElapsedMs',-1),('completedPairElapsedMs',101),('completedPairElapsedMs',5001),
+        ('ascendedDepth',True),('unexpected',True)]:
+        bad=deepcopy(readback_complete);bad['readbackNullChildDiscard'][key]=value;readback_bads.append(bad)
+    for value in (None,[],[readback_null,readback_null]):
+        bad=deepcopy(readback_complete);bad['readbackNullChildDiscard']=value;readback_bads.append(bad)
+    for bad in readback_bads:
+        try:verify_local_invalid_load_input(bad,drag)
+        except (AssertionError,KeyError,TypeError):tests+=1
+        else:raise AssertionError('Incomplete, repeated or out-of-scope readback null-child discard accepted')
     refresh_flags={'entireIncompleteEnumerationDiscarded','sameCriticalRetainedRootListLoad','sameActualAppRoot',
         'allSixActualCriticalEndpointsExact','samePriorCurrentActualChainMembership','failedActualSourceAndParentReproved',
         'sameExactLoadLabel','sameActualRepsTenAndLabel','sameActualFocus','sameNativeActivity','sameActualBoundIme',
@@ -2001,6 +2045,10 @@ if mode=='keyboard-self-test':
     del correction['focusViewportDiscardCount'];del correction['focusViewportDiscards']
     del correction['focusRefreshRecoveryCount'];del correction['focusRefreshRecoveries']
     bad_correction=deepcopy(correction)
+    wrong_readback_correction=deepcopy(correction);wrong_readback_correction['readbackNullChildDiscard']=readback_null
+    try:verify_local_invalid_load_input(wrong_readback_correction,drag,correction=True)
+    except (AssertionError,KeyError,TypeError):tests+=1
+    else:raise AssertionError('Initial501 readback discard accepted for correction input')
     wrong_final_correction=deepcopy(correction)
     wrong_final_correction.update(finalViewportDiscardCount=1,finalViewportDiscard=final_only)
     try:verify_local_invalid_load_input(wrong_final_correction,drag,correction=True)
