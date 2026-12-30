@@ -611,10 +611,10 @@ enum class RestDurationMode { FIRST,DEFAULT,OVERRIDE }
             val stacked=maxWidth<248.dp || density.fontScale>1.5f
             val fieldWidth=if(stacked)maxWidth else (maxWidth-10.dp)/2
             // Reserve Material's horizontal text-field padding and a cursor
-            // margin for a common decimal. Retain the original 24sp on narrow
+            // margin for a full three-digit decimal load. Retain the original 24sp on narrow
             // columns rather than enlarging the text until normal input
             // scrolls away. The choice depends on layout, never typed values.
-            val measured=rememberTextMeasurer().measure("12,5",style=cronoDigits(28),softWrap=false)
+            val measured=rememberTextMeasurer().measure("102,75",style=cronoDigits(28),softWrap=false)
             val needed=with(density){(ceil(maxOf(measured.size.width.toDouble(),measured.multiParagraph.width.toDouble())).toInt()+2).toDp()}+32.dp
             val digitSize=if(needed<=fieldWidth)28 else 24
             if(stacked) {

@@ -146,7 +146,7 @@ class GymViewModel(application: Application) : AndroidViewModel(application) {
         val prior=state.confirmed.firstNotNullOfOrNull { session -> session.fields["ejercicios"].values().map { it.fields() }.firstOrNull {
             it.string("nombreEjercicio")==name && it.string("modoEjecucion","two_hand")==mode && loadType(it)==load
         } } ?: return message(copy("No hay una sesión anterior para esta variante","No previous session for this variant"))
-        if(Capture.fillEmpty(draft,exercise,prior)==draft)return message(copy("No quedan campos vacíos por rellenar","No empty fields left to fill"))
+        if(Capture.fillEmpty(draft,exercise,prior)==draft)return message(copy("No hay valores anteriores para los campos vacíos","No previous values for the empty fields"))
         draftChange { Capture.fillEmpty(it,exercise,prior) }
     }
     fun discardDraft():Boolean {

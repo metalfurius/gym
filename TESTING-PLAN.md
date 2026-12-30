@@ -2339,32 +2339,6 @@ validator. V2 failure declares START_RESET expected baseline with reached
 raw/VM reset and original comparators; unknown remains null, and historical
 V1 verification/controls are retained but cannot satisfy current V2.
 
-IME dismissal. The former page overshot a known top-clipped field. Reuse
-the current actual resumed Activity root/window/token and exact third-load
-semantic path from that proof, same owner/capture/routine/generation, raw
-AND VM row 14/10, default 10, continuous 45-second timer, both IME signals
-clear and actual unique field/list with nominal >=48dp, full horizontal
-and root geometry. Natural full field fits with zero reveal actions and
-fresh stable geometry. Otherwise only a positive, top-only vertical clip
-may be corrected, within the original absolute five-second/seven-slot
-reveal. After two fresh observations stable >=200ms, choose one real
-interior finger-down drag of measured 48–64dp, strictly exceeding the
-runtime top deficit including 4dp margin plus actual scaled touch slop,
-and no greater than opposite slack. Use actual current system gesture
-insets, list/root/decor bounds, padded non-action endpoints and entire
-path free of higher windows/dismissible overlays. Before action rebind
-same native root and measured current field/list/lane/scope and both IME
-signals; no page, SHOW_ON_SCREEN, second drag, fallback or extra clock.
-After the one slow actual drag, read-only fresh same-field/list/root
-observations must prove correct signed progression without disappearance,
-regression or opposite crossing, then full >=48dp containment and the
-same geometry stable >=200ms with current scope. The dedicated closed
-receipt requires exactly one localPhysicalRevealCount only if this
-specific real drag was injected, otherwise zero; ordinary physical tap,
-real SET_TEXT501/IME reopening, invalid refusal, valid save, sync, web
-readback/cleanup and every other local page, normal, compact and physical
-live gate are unchanged.
-
 ### Isolated Crono workout visual Cut 1
 
 The [local Cut 1 boundary and baseline](docs/crono-workout-cut1-local.md)
