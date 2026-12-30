@@ -6,12 +6,14 @@ import { setCalendarClock } from '../../js/utils/calendar-clock.js';
 import { localFirstCache } from '../../js/utils/local-first-cache.js';
 import { firebaseUsageTracker } from '../../js/utils/firebase-usage-tracker.js';
 import { seedSyncProtocol } from '../utils/sync-protocol-fixture.js';
-import { setLanguage } from '../../js/i18n.js';
+import { getLocale, setLanguage } from '../../js/i18n.js';
 
 const notice = () => document.getElementById('daily-hub-data-status');
 const count = () => document.getElementById('daily-hub-month-count').textContent;
 const preferencesPath = uid => 'users/' + uid + '/app_data/user_preferences';
 const cacheKey = uid => 'daily-hub:' + uid + ':weekly';
+const calendarCacheKey = uid => 'calendar:' + uid + ':2026-11';
+const calendarDates = ['2026-11-16', '2026-11-17', '2026-11-18'];
 const setOnline = (online, dispatch = true) => {
     Object.defineProperty(navigator, 'onLine', { configurable: true, value: online });
     if (dispatch) window.dispatchEvent(new Event(online ? 'online' : 'offline'));
@@ -52,8 +54,43 @@ async function warmHub(uid, language = 'es') {
     document.getElementById('nav-dashboard').click();
     await until(() => count() === '3' && notice().classList.contains('hidden')
         && [...document.getElementById('day-select').options].some(option => option.value === 'routine-two'));
-    await waitForUi(30);
+    // Authentication also schedules the debounced calendar. The hub being
+    // ready does not prove that the calendar's online reads have finished.
+    await waitForWarmCalendar(uid);
     expect((await localFirstCache.getEntry(cacheKey(uid))).value.sessions).toHaveLength(3);
+}
+function calendarIsWarm(entry, uid) {
+    const metadata = entry?.metadata;
+    const activity = entry?.value;
+    const month = new Date(2026, 10, 1).toLocaleDateString(getLocale(), { month: 'long', year: 'numeric' });
+    const activeDays = [...document.querySelectorAll('#activity-calendar .day-cell:not(.is-placeholder):not(.level-0)')]
+        .map(cell => cell.textContent);
+    return __authState.currentUser?.uid === uid && metadata?.ownerId === uid
+        && metadata.year === 2026 && metadata.month === 11 && metadata.complete === true
+        && activity && Object.keys(activity).length === calendarDates.length
+        && calendarDates.every(date => activity[date]?.count === 1)
+        && document.getElementById('current-month-display').textContent === month
+        && !document.getElementById('activity-calendar-container').classList.contains('hidden')
+        && document.getElementById('calendar-loading-spinner').classList.contains('hidden')
+        && !document.getElementById('calendar-data-status')
+        && activeDays.join(',') === '16,17,18';
+}
+async function waitForWarmCalendar(uid) {
+    // app-harness.until accepts only synchronous predicates; an async predicate
+    // would pass immediately. Await verified cache reads under one deadline.
+    const timeoutMs = 3000;
+    const deadline = Date.now() + timeoutMs;
+    const failure = new Error('Current owner November calendar did not finish warming');
+    let timer;
+    const expired = new Promise((_, reject) => { timer = setTimeout(() => reject(failure), timeoutMs); });
+    try {
+        while (Date.now() < deadline) {
+            const entry = await Promise.race([localFirstCache.getEntry(calendarCacheKey(uid)), expired]);
+            if (Date.now() < deadline && calendarIsWarm(entry, uid)) return;
+            await Promise.race([waitForUi(10), expired]);
+        }
+        throw failure;
+    } finally { clearTimeout(timer); }
 }
 function addRemoteSession(uid) {
     __firestoreState.documents.set('users/' + uid + '/sesiones_entrenamiento/session-3', session(uid, 3));
@@ -94,6 +131,54 @@ describe('Daily Hub connectivity and invalidation through public application con
         await waitForUi(20);
     });
     afterAll(() => setCalendarClock());
+
+    it('does not finish warming while the actual monthly calendar query is held', async () => {
+        const uid = 'hub-delayed-monthly-calendar';
+        let release; let held = 0; let released = false; let incompleteReads = 0;
+        const gate = new Promise(resolve => { release = resolve; });
+        __setMockQueryResultHandler((snapshot, source) => {
+            const constraints = source.constraints || [];
+            if (source.source?.path === 'users/' + uid + '/sesiones_entrenamiento'
+                && constraints.some(c => c.__constraint === 'where' && c.field === 'fecha' && c.operator === '>='
+                    && c.value.toDate().getTime() === new Date(2026, 10, 1).getTime())
+                && constraints.some(c => c.__constraint === 'where' && c.field === 'fecha' && c.operator === '<'
+                    && c.value.toDate().getTime() === new Date(2026, 11, 1).getTime())
+                && constraints.some(c => c.__constraint === 'limit' && c.count === 1501)) {
+                held++;
+                return gate.then(() => snapshot);
+            }
+            return snapshot;
+        });
+        const getEntry = localFirstCache.getEntry.bind(localFirstCache);
+        const cacheReads = jest.spyOn(localFirstCache, 'getEntry').mockImplementation(async (key, ...args) => {
+            const entry = await getEntry(key, ...args);
+            if (key === calendarCacheKey(uid) && held > 0 && !released && !entry) incompleteReads++;
+            return entry;
+        });
+        let settled = false;
+        const warming = warmHub(uid, 'en').finally(() => { settled = true; });
+        // Observe an early rejection in the awaited warming below, not as an
+        // unhandled rejection while the mock query is intentionally blocked.
+        void warming.catch(() => {});
+        try {
+            await until(() => held > 0 && incompleteReads >= 2);
+            expect(count()).toBe('3');
+            expect(notice().classList.contains('hidden')).toBe(true);
+            expect(settled).toBe(false);
+            expect(await getEntry(calendarCacheKey(uid))).toBeNull();
+            expect(document.getElementById('calendar-loading-spinner').classList.contains('hidden')).toBe(false);
+            expect(settled).toBe(false);
+            released = true;
+            release();
+            await warming;
+            expect(calendarIsWarm(await getEntry(calendarCacheKey(uid)), uid)).toBe(true);
+        } finally {
+            released = true;
+            release();
+            await warming.catch(() => {});
+            cacheReads.mockRestore();
+        }
+    });
 
     it.each([['es', 'selection'], ['en', 'selection'], ['es', 'navigation'], ['en', 'navigation']])(
         'keeps warm data visibly limited through offline %s %s and language changes', async (language, route) => {
