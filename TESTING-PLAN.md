@@ -2339,6 +2339,11 @@ validator. V2 failure declares START_RESET expected baseline with reached
 raw/VM reset and original comparators; unknown remains null, and historical
 V1 verification/controls are retained but cannot satisfy current V2.
 
+### Ordinary cold one-millisecond boundary qualification
+- #275's only aggregate failure was raw wake−1 ms; receiver+10 and enqueue/notification+407 ms. Sampled paired offsets −1/0 are compatible with pinned AOSP16 RTC conversion and exact elapsed alarm-store admission, not evidence of continuous constant offset. No retroactive pass.
+- Short-only raw exactly−1 exception requires actual unchanged registered elapsed ≥ app monotonic deadline (relative0..100 ms), exact own wake0 and all other original clauses, sampled −1/0 and actual nearest absent/identity→present RTC/elapsed bracket, existing boot/host chronology; preserve signed raw value. No −2, negative registration/receiver/post or missing proof. Nonnegative and original full long paths unchanged.
+- Replay prior private host and exact event/notification/PID in persisted post phase; actual measurement≥180 and same positive note. Separate closed private inspection marker required before original scoped cleanup. Any qualification failure remains red; no Doze/prewake or release claim.
+
 ### Isolated Crono workout visual Cut 1
 
 The [local Cut 1 boundary and baseline](docs/crono-workout-cut1-local.md)
@@ -2449,4 +2454,4 @@ ordinary native gate. The correction is unexecuted, local-only, no publication.
 
 ### Crono candidate first complete build
 - Ordinary run 52861011871 on `4d9051b` compiled; 91 of 92 native tests passed. `CronoCut1SharedRowVisualTest` failed; its log hides the assertion by design.
-- The pinned measured caption had received full width after an overflow, while the same caption in the set row had not. The row caption now uses the same full width; text, typography and assertions are unchanged. The cause is confirmed only if this test passes on the corrected commit.
+- The pinned measured caption had received full width after an overflow, while the same caption in the set row had not. The row caption now uses the same full width; text, typography and assertions are unchanged. Ordinary run 52862233605 on `a62263e` confirmed it: 92 of 92 native tests, lint and both builds passed. No installed journey is implied.

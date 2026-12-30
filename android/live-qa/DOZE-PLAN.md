@@ -438,3 +438,42 @@ and closed hosting/component categories. No raw identifiers, tag, package,
 timestamps, arguments or event lines. A passing long receipt retains the old
 schema and exact original aggregate and admission. No short result can waive
 or certify the long gate. No dispatch of another full long run is implied.
+
+### Strict one-millisecond wall-label compatibility (ordinary cold only)
+
+Actual #275 ordinary cold run rejected the original aggregate solely because
+the owned WakeFromIdle event wall label was −1 ms relative to the registered
+RTC deadline. Receiver +10 ms, enqueue/notification +407 ms; all other
+aggregate clauses were true. Its 45 paired timeline samples had RTC minus
+registered-elapsed relative offsets only −1/0, with actual pre/post samples
+(−282/−282 and +990/+991 ms). This is compatible with integer clock conversion
+and event timestamp reporting, not proof of constant offset. #275 did not
+publish the exact registered-versus-app elapsed offset or persisted inspection,
+so it remains red.
+
+Pinned AOSP16 r1 `AlarmManagerService.java` blob
+`44e4999ccf44dd1e7a4bcaf72cf43ca44134a29e` lines 1331–1335 converts RTC using
+sequential integral wall then elapsed reads; `LazyAlarmStore.java` blob
+`020b510269f8e5c9af3de756931e836028956cb3` removes only alarms with
+getWhenElapsed ≤ nowElapsed before the exact owned wake event
+(AlarmManagerService 4184–4206). For a stable continuous wall/elapsed offset,
+the sequential floors imply at most a one-ms earlier wall label. The actual
+elapsed scheduler admission, not an assumed constant offset, is decisive.
+
+Only the ordinary 180-second local cold route may admit raw exactly −1 after
+the original aggregate rejects **solely** its wake-at/after-RTC clause, with
+unchanged exact same-generation registration and registered elapsed ≥ actual
+app elapsed due (relative 0..100 ms, prior source bound), canonical owned bit0
+and every other original identity/order/time condition, including receiver,
+enqueue and note wall times nonnegative. Every sampled relative offset is −1
+or 0; the nearest actual absent/identity-pre and present-post samples bracket
+the event and include a −1 offset. Existing exact boot, monotonic chronology,
+ACTIVE and offline evidence remains mandatory. Preserve signed −1, explicit
+source-compatible category and closed derived proof; no label normalization,
+no tolerance for −2 or another mismatch. Unknown/negative registration offset
+or missing bracket stays red. Post-inspection replays the private host proof,
+rechecks exact same wake/process/enqueue, PID and exact positive note timestamp,
+and requires actual persisted measurement ≥180 seconds; scoped cleanup requires
+the closed successful inspection marker and the existing original checks.
+The ordinary nonnegative path and full long aggregate/replay remain unchanged.
+This is not a Doze/prewake or release substitute and not a retroactive #275 pass.

@@ -1619,6 +1619,17 @@ print(f'Correction-only stale text post-action readback: {controls} total source
 # Product layout precise inverse proves no other production changes.
 app_layout=(ROOT/'android/app/src/main/java/es/codeoverdose/gym/ui/GymApp.kt').read_text()
 workout_layout=(ROOT/'android/app/src/main/java/es/codeoverdose/gym/ui/WorkoutScreens.kt').read_text()
+# Pinned exact Crono design inverse. The reviewed design is removed first, so
+# every earlier product layout control still runs on byte-identical old files.
+design_projection=(ROOT/'android/live-qa/crono-design-source-projection.json').read_bytes()
+check(sha256(design_projection).hexdigest()=='e8f8a842a80a799ba8f07b02695b1f016627f856cfec608b89f0ab2111cc7be6')
+check(sha256((ROOT/'android/app/src/main/java/es/codeoverdose/gym/ui/HomeScreen.kt').read_bytes()).hexdigest()=='03a973a9879f703e0593e1c429a8870d4d918b9cff9308efc3d0c296e3b552e6')
+design=json.loads(design_projection);check(set(design)=={'app','workout'})
+for old,new,count in reversed(design['app']):
+    check(bool(new) and app_layout.count(new)==count);app_layout=app_layout.replace(new,old)
+for old,new,count in reversed(design['workout']):
+    check(bool(new) and workout_layout.count(new)==count);workout_layout=workout_layout.replace(new,old)
+check('CronoHomeContent' not in app_layout and 'CronoRestConsole' not in workout_layout)
 check(app_layout.count('                    // Scaffold has physically applied its safe content\n                    // padding. Only the workout consumes it before the\n                    // scrolling slot handles the remaining actual IME.\n                    val workoutInsets=if(screen=="session")Modifier.consumeWindowInsets(padding)else Modifier\n                    Box(Modifier.padding(padding).then(workoutInsets).fillMaxSize()) {')==1)
 app_layout=app_layout.replace('                    // Scaffold has physically applied its safe content\n                    // padding. Only the workout consumes it before the\n                    // scrolling slot handles the remaining actual IME.\n                    val workoutInsets=if(screen=="session")Modifier.consumeWindowInsets(padding)else Modifier\n                    Box(Modifier.padding(padding).then(workoutInsets).fillMaxSize()) {','                    Box(Modifier.padding(padding).fillMaxSize()) {')
 check(workout_layout.count('        // Only the scrolling slot shrinks below the same fixed rest\n        // banner. Scaffold already consumed the navigation-bar padding.\n        // The extra four dp exists only with a real bottom IME inset, so\n        // a fully contained focused field keeps its entire lower border.\n        val imeBottom=WindowInsets.ime.getBottom(LocalDensity.current)\n        Box(Modifier.weight(1f).imePadding().padding(bottom=if(imeBottom>0)4.dp else 0.dp)) {\n        LazyColumn(state=listState,modifier=Modifier.fillMaxSize().onGloballyPositioned{listPosition.coordinates=it},contentPadding=PaddingValues(start=20.dp,end=20.dp,top=8.dp,bottom=20.dp),verticalArrangement=Arrangement.spacedBy(14.dp)) {')==1)
