@@ -1691,3 +1691,19 @@ blob before checking the earlier immutable legacy hashes, and exercise
 caller/callee routes and negative selections. Source checks are not proof
 of a real dispatch, Kotlin compile, AndroidX no-restart compatibility,
 Doze, alarm delivery or release.
+
+### Local physical second-row shallow bottom correction
+
+The exact local physical second-series reveal observed a fully root-contained
+start parent extending 14px below the viewport, plus the already required 4px
+row margin. That 18px clearance deficit is not an 18px actual clip. Only this
+explicit local physical row-one target can use the existing shallow correction
+when its actual bottom clip is at most 16dp and required clearance equals that
+clip plus the original row margin, with the original 16dp-deficit rule retained
+for every previously admitted case and all other routes. The existing actual
+48–64dp/16-step candidate, padded endpoints, same fresh geometry/deficit,
+required 300ms settle, seven slots and five-second absolute deadline are
+unchanged. No additional tap, gesture, retry, deadline or alternate acceptance
+is introduced. Numeric controls preserve every legacy threshold and reject
+wrong-mode/row, overlimit clip and inconsistent clearance. Installed motion and
+fresh fully visible target proof remain mandatory.

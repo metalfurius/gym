@@ -78,6 +78,21 @@ def source_contract():
     ):
         body=reveal[reveal.index(a):reveal.index(b,reveal.index(a))]
         assert sha256(body.encode()).hexdigest()==want, a
+    # Only the actual tiny second-row clip plus the original clearance
+    # margin may select the already existing shorter physical correction.
+    shallow=reveal[reveal.index('            fun shallowBottomDeficit('):reveal.index('            fun noteRow(')]
+    old_shallow=shallow.replace("                val deficit=maxOf(action.bottom,label.bottom)-(list.bottom-rowMargin)\n                val shallowLimit=kotlin.math.ceil(16*density.toDouble()).toInt()\n                // The exact local physical second-row clip and the required\n                // clearance are distinct: 14dp clipped + the existing 4dp\n                // row margin is 18dp, still a shallow actual clip. Only this\n                // route uses the expanded clearance budget; all old shallow\n                // cases retain their exact prior admission.\n                val localSecondPhysical=BuildConfig.LOCAL_TIMER_QA && !accessibilityNavigation && !normalProbe && !focusedDefault &&\n                    expectedRow==1 && app.packageName==\"es.codeoverdose.gym.timerqa\" &&\n                    InstrumentationRegistry.getArguments().getString(\"gymLocalTimerQa\")==\"demo-gym-sync-local-only\"\n                val actualClip=action.bottom-list.bottom\n                return deficit.takeIf{it in 1..shallowLimit || localSecondPhysical && actualClip in 1..shallowLimit &&\n                    it==actualClip+rowMargin && it in 1..(shallowLimit+rowMargin)}","                val deficit=maxOf(action.bottom,label.bottom)-(list.bottom-rowMargin)\n                return deficit.takeIf{it in 1..kotlin.math.ceil(16*density.toDouble()).toInt()}")
+    assert sha256(old_shallow.encode()).hexdigest()=='565641e8cc14e9b8b4bf96928fbff7fca447bb10def1d34a138d344cbc10db33'
+    assert 'localSecondPhysical=BuildConfig.LOCAL_TIMER_QA && !accessibilityNavigation && !normalProbe && !focusedDefault' in shallow
+    assert 'expectedRow==1 && app.packageName=="es.codeoverdose.gym.timerqa"' in shallow
+    assert 'InstrumentationRegistry.getArguments().getString("gymLocalTimerQa")=="demo-gym-sync-local-only"' in shallow
+    assert 'actualClip=action.bottom-list.bottom' in shallow
+    assert 'it in 1..shallowLimit || localSecondPhysical && actualClip in 1..shallowLimit' in shallow
+    assert 'it==actualClip+rowMargin && it in 1..(shallowLimit+rowMargin)' in shallow
+    assert 'shallowCorrection && finalSmallDeficit!=smallDeficit' in reveal
+    assert 'val steps=if(shallowCorrection)16' in reveal
+    assert 'if(shallowCorrection)steps*60L' in reveal
+    assert 'deadline-SystemClock.elapsedRealtime()>=measuredReserveMs+300L' in reveal
     assert 'val started=SystemClock.elapsedRealtime();val deadline=started+5000L' in reveal and 'repeat(7){slot->' in reveal
     assert 'PhysicalGapAdmission.scoped(normalProbe,accessibilityNavigation,expectedRow!=null,gapSelector!=null)' in reveal
     assert 'if(!hardenedPhysicalGap || rect.isEmpty)return null' in reveal
@@ -113,7 +128,7 @@ def source_contract():
     # actual gesture acceptance and all later workout/field/timer gates.
     assert 'check(accepted){"Actual list drag failed"}' in physical
     assert 'if(gestureFailure==null)check(gapPost?.ready==true' in physical
-    return 32
+    return 42
 
 
 def self_test():
@@ -139,7 +154,45 @@ def self_test():
         try:verify(row)
         except (AssertionError,TypeError,KeyError):continue
         raise AssertionError('Malformed physical gap receipt accepted')
-    print(f'Compact physical gap diagnostic: {source_contract()} source controls, {len(bad)+2} schema cases passed')
+    def shallow(local,alt,normal,focused,row,demo,clip,deficit,limit,margin):
+        if normal or row not in (1,2):return False
+        # All original geometry prerequisites (actual bottom clip/full root,
+        # action/label containment, exact row) precede this threshold.
+        scope=local and not alt and not normal and not focused and row==1 and demo
+        return 1<=deficit<=limit or scope and 1<=clip<=limit and deficit==clip+margin and 1<=deficit<=limit+margin
+    # The observed 14px clip +4px original row margin, plus adversarial
+    # boundaries, wrong routes, and contradictory clip/required clearance.
+    rows=[(True,False,False,False,1,True,14,18,16,4,True),
+          (True,False,False,False,1,True,16,20,16,4,True),
+          (True,False,False,False,1,True,17,21,16,4,False),
+          (True,False,False,False,1,True,13,18,16,4,False),
+          (True,False,False,False,1,True,0,20,16,4,False),
+          (True,False,False,False,1,True,-1,20,16,4,False),
+          (True,False,False,False,1,True,14,21,16,4,False),
+          (True,False,False,False,1,True,24,30,24,6,True),
+          (True,False,False,False,1,True,25,31,24,6,False),
+          (False,False,False,False,1,True,14,18,16,4,False),
+          (True,True,False,False,1,True,14,18,16,4,False),
+          (True,False,True,False,1,True,14,18,16,4,False),
+          (True,False,False,True,1,True,14,18,16,4,False),
+          (True,False,False,False,2,True,14,18,16,4,False),
+          (True,False,False,False,1,False,14,18,16,4,False),
+          (False,False,False,False,2,False,12,16,16,4,True),
+          (True,True,False,False,1,True,12,16,16,4,True)]
+    for *args,want in rows:assert shallow(*args)==want
+    # Legacy admission remains numerically identical in every other route.
+    cases=len(rows)
+    for local in (False,True):
+        for alt in (False,True):
+            for normal in (False,True):
+                for focused in (False,True):
+                    for row in (0,1,2):
+                        for demo in (False,True):
+                            if local and not alt and not normal and not focused and row==1 and demo:continue
+                            for deficit in range(-1,23):
+                                assert shallow(local,alt,normal,focused,row,demo,deficit-4,deficit,16,4)==(not normal and row in (1,2) and 1<=deficit<=16)
+                                cases+=1
+    print(f'Compact physical gap diagnostic: {source_contract()} source controls, {len(bad)+2} schema cases, {cases} shallow row threshold cases passed')
 
 
 if __name__=='__main__':
