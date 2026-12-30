@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "id": "2026-12-30-doze-direct-native-start",
+  "date": "2026-12-30",
+  "impact": "update",
+  "summary": "Replace only long-start lane with actual already-launched normal Activity binding and physical owned UI taps after proven Compose test coroutine teardown failure; retain all timer/delivery gates.",
+  "documents": [
+    "TESTING-PLAN.md"
+  ],
+  "evidence": [
+    "android/app/src/androidTest/java/es/codeoverdose/gym/LongLocalDozeJourneyTest.kt",
+    "android/live-qa/run-timer-local-qa.sh",
+    "android/live-qa/test-doze-alarm.py",
+    "android/live-qa/pre-fixture-diagnostic.py",
+    "android/live-qa/check-local-physical-route.py",
+    "android/live-qa/DOZE-PLAN.md"
+  ]
+}

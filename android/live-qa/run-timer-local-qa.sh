@@ -284,7 +284,7 @@ PYDURATION
     adb shell am start -W -n "$pkg/es.codeoverdose.gym.MainActivity" > "$private/doze-activity-start.raw"
     grep -Fxq 'Status: ok' "$private/doze-activity-start.raw"
     expected_doze_pid=$(single_owned_pid)
-    phase startLocalDozeAlarm NativeLiveJourneyTest
+    phase startLocalDozeAlarm LongLocalDozeJourneyTest
     pull_file native-local-doze-private.json "$private/doze-alarm.json"
     pull_file native-local-doze-registration.txt "$private/doze-registration.txt"
     python3 - "$private/doze-alarm.json" "$expected_doze_pid" <<'PYDOZEPID'

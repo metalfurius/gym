@@ -228,6 +228,11 @@ assert not any(x in callee_texts[1] for x in ('firebase emulators:exec','adb ins
 assert 'GYM_LOCAL_DOZE_VENUE: disposable-api36-only' in callee_texts[1]
 assert 'timeout-minutes: 100' in callee_texts[2] and 'GYM_LOCAL_TIMER_SCENARIO: long-doze' in callee_texts[2]
 assert 'workflow_dispatch:\n' not in callee_texts[2]
+# Dedicated actual normal prelaunch has no Compose/ActivityScenario teardown.
+# The historical Compose start is not a callable dispatch path.
+shell=(ROOT/'android/live-qa/run-timer-local-qa.sh').read_text()
+assert shell.count('phase startLocalDozeAlarm LongLocalDozeJourneyTest')==1
+assert 'phase startLocalDozeAlarm NativeLiveJourneyTest' not in shell
 
 count=0
 # Keep all original legacy truth cases with the newly introduced selectors

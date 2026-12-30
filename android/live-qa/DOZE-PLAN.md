@@ -20,8 +20,15 @@ generic TestExecutor call in official runner1.6.2 source. No private registratio
 host receipt, normal kill, force-idle, prewake or delivery was proved. Teardown
 restored the scoped local device state. The concrete exception subtype is unknown;
 the diagnostic-only fixed checkpoints and source-owned framework frame categories
-below are intended to localize it without exposing raw output. This does not
-repair or waive the compact physical
+localized the next exact ac86 long run (artifact 18208666429) after the complete
+actual body: all 33 checkpoints through exact timer persistence/visible counter,
+PendingIntent/AlarmClock/offline/private fixture/dump and Home, then RULE_EXIT.
+The one JUnit test still failed with IllegalStateException at the official
+Compose1.8.0 AndroidComposeUiTestEnvironment teardown
+`ComposeUiTest.android.kt:430`, calling testCoroutineScope.runTest {}.
+That proves actual start registration in the body but not accepted test exit,
+host normal kill/deep idle/prewake/delivery. The exact ISE subtype and Home
+causality are unknown. This does not repair or waive the compact physical
 keyboard gate, installed live gate, or shipped-device acceptance.
 
 ## Why the short cold-alarm result is not Doze acceptance
@@ -175,8 +182,25 @@ exclusive `local_doze_alarm=true` selector; all other local/live flags must be
 explicitly false. The shell scenario
 `long-doze` uses existing strict local demo setup. The seeded duration is a
 synthetic-only fixture default; the actual rendered normal-device routine and
-rest control receive a physical Compose touch via the existing root/geometry
-check. The Compose rule is **only start/geometry**, not a clock/Doze claim.
+rest control receive a real physical UiDevice touch via the dedicated
+`LongLocalDozeJourneyTest` owned native accessibility tree and actual Activity
+geometry checks. It does not instantiate a Compose test rule or ActivityScenario,
+replace a recomposer, start/finish an Activity, or use a virtual clock. Bind the
+already normally launched same-PID MainActivity using the public
+WindowInspector global decor and ViewTreeLifecycleOwner installed by
+ComponentActivity1.10.1 (lifecycle-runtime2.9.0 findViewTreeLifecycleOwner).
+Reprove the same window/decor/token/owner/application/resumed/focused geometry
+and exact native AccessibilityNodeInfo source/window equality to the actual
+platform root. The source-defined unique literal Rutinas, Entrenar and row0
+buttons require two fresh stable snapshots, direct action or exact immediate
+action parent, no separate nested action and one actual click. If visible
+full-fit LazyColumn has no scrollable flag, only an exact unique
+collectionInfo(-1,1) ancestor can establish the contained viewport, never a
+generic root or swipe. Actual scroll requires a scrollable list and measured
+safe lane, bounded at 3 gestures in 5s. Read actual unique visible pinned
+counter/measurement/status above that list. Preserve all original persisted
+timer, owner/draft, permissions, PNI/AlarmClock, offline/original/private dump
+checks and real Home. The historical Compose start is not a dispatch route.
 `run-doze-alarm.py` observes cold real time outside instrumentation; the final
 headless inspection and separate owned cleanup attach only to the already
 receiver-created process. Android 16 AOSP standard am instrument force-stops
@@ -186,15 +210,20 @@ the actual same PID, and rejects any mismatch or unsupported runner behavior.
 The registration dump is retained privately immediately after UI START,
 before HOME/instrumentation exit; host must match both Alarm summary identity
 and exact PendingIntent and binder-record identities at every pre-due read.
-No Activity launch or app restore is accepted after registration. Existing body/physical/compact gates remain separate.
+No Activity launch or app restore is accepted after registration. The direct
+binding does not need the ActivityScenario close path that launches its
+test EmptyActivity; the host checks the same PID and same registration after
+successful ordinary JUnit exit, then normal kill, actual IDLE, prewake, delivery
+and cleanup. Existing body/physical/compact gates remain separate.
 
 The long-start diagnostic alone now reports fixed allowlisted checkpoint enums
 through API36 `am instrument -w` pretty stream
 (`Instrumentation.REPORT_KEY_STREAMRESULT`, AOSP Instrument.java blob
 e0d949e04a921457ff8ae05286ce9a85144743ab, status 7781). Best-effort side-channel
-failure does not change the actual test. The additional outer JUnit rule only
-wraps the original exact long-start method; constructor, Before and test body
-markers have no values, messages, credentials, IDs or raw dumps. Fixed
+failure does not change the actual test. The additional outer diagnostic JUnit wrapper only
+wraps the exact long-start method and never manages Activity lifetime;
+constructor, direct binder, Before, body and cleanup markers have no values,
+messages, credentials, IDs or raw dumps. Fixed
 chronological prefix and optional cleanup/rule-exit tail are diagnostic only;
 malformed, incomplete or absent markers are not acceptance. Framework frames
 are limited to exact owner/source-file pairs and method categories from official

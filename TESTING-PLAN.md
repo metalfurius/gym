@@ -1898,3 +1898,34 @@ Existing installed normal411/100 timer/pin and normal synthetic load/reps
 layout coverage remains mandatory; actual numeric IME interaction is measured
 in the compact worst-case route, not claimed for normal installed mode.
 No APK or release acceptance follows from source checks alone.
+
+### Local Doze direct actual normal Activity start without Compose test teardown
+
+The exact ac86 long run artifact 18208666429 observed all 33 body checkpoints
+including real timer/visible counter, exact alarm registration, private fixture
+and Home, then failed the single JUnit test in the official Compose1.8.0
+AndroidComposeUiTestEnvironment finally (ComposeUiTest.android.kt:430
+`testCoroutineScope.runTest {}`). No accepted host/cold/Doze/delivery proof.
+The exact IllegalStateException subtype and specific Home causality are not
+proved. Use only a dedicated LongLocalDozeJourneyTest for the actual long START.
+It directly binds the already normal-launched MainActivity in the same
+--no-restart PID using public WindowInspector and ComponentActivity1.10.1
+ViewTreeLifecycleOwner (lifecycle-runtime2.9.0 public extension), re-proving
+same native window/decor/token and exact native/platform accessibility source
+and current owner/Activity before actual UiDevice taps. No ActivityScenario
+close/dummy Activity, Compose test coroutine or semantic input. Exact unique
+literal/parent, full root/list/owned active-and-focused window min48dp,
+whole-target clear of higher/nonancestor dismissible overlays, no dismissible
+action/label/nested action, two fresh stable target and own-window snapshots,
+one physical click each. Current owner/VM/DB exact draft and empty queue
+are re-proved, and no active rest is permitted before the three taps.
+A source-known fully fit collectionInfo(-1,1) LazyColumn may prove a fully
+contained tap only; scroll requires an actual scrollable viewport, measured
+clear interior lane wholly inside the owned window, and at most three gestures
+within the original 5s including a conservative 24*60ms and 300ms settle
+reserve and post-input deadline verification. Preserve all original real timer/pin, owner,
+fixture, PNI/AlarmClock, permissions, offline, Home and private registration
+checks; same actual PID and registration after successful JUnit exit before
+normal kill, force-idle, natural prewake and delivery remain mandatory.
+No clock/policy override or failed-test waiver. The historical Compose start
+is not an admitted dispatch path. This cut has no actual runtime claim.

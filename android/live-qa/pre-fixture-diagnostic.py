@@ -68,10 +68,22 @@ DOZE_START_STAGES = (
     "OFFLINE_PERSISTENCE_CHECKED", "PRIVATE_FIXTURE_WRITTEN", "REGISTRATION_DUMP_WRITTEN", "HOME_PRESSED",
     "BODY_COMPLETE",
 )
+DIRECT_DOZE_START_STAGES = (
+    "CONSTRUCTOR_ENTER", "DIRECT_BINDER_CREATED", "RULE_ENTER", "BEFORE_ENTER",
+    "BEFORE_VENUE_CHECKED", "BEFORE_ACTIVITY_BOUND", "BEFORE_LANGUAGE_DONE", "BODY_ENTER",
+    "VENUE_CHECKED", "PID_CHECKED", "DISPLAY_CHECKED", "DURATION_PERMISSIONS_CHECKED",
+    "OWNER_CHECKED", "BASELINE_CHECKED", "PRIVATE_ABSENCE_CHECKED", "DEFAULT_SEEDED",
+    "DEFAULT_OBSERVED", "OFFLINE_OBSERVED", "OVERLAY_CLEAR", "ROUTINES_OPEN",
+    "WORKOUT_STARTED", "DRAFT_BOUND", "WORKOUT_READY", "NOTIFICATION_ABSENCE",
+    "START_TOUCHED", "TIMER_PERSISTENCE", "COUNTER_VISIBLE", "PENDING_INTENT_FOUND",
+    "ALARM_CLOCK_BOUND", "OFFLINE_PERSISTENCE_CHECKED", "PRIVATE_FIXTURE_WRITTEN", "REGISTRATION_DUMP_WRITTEN",
+    "HOME_PRESSED", "BODY_COMPLETE",
+)
 DOZE_STAGE_PREFIX = "GYM_LONG_DOZE_STAGE="
 DOZE_MARKER = re.compile(r"^GYM_LONG_DOZE_STAGE=([A-Z_]{1,48})$")
 DOZE_FRAME = re.compile(r"^at ([A-Za-z_$][A-Za-z0-9_.$]*)\.([A-Za-z0-9_$<>-]+)\(([A-Za-z0-9_]+(?:\.android)?\.(?:kt|java)):(\d{1,6})\)$")
 DOZE_FRAME_SOURCES = {
+    "es.codeoverdose.gym.LongLocalDozeJourneyTest": "LongLocalDozeJourneyTest.kt",
     "androidx.compose.ui.test.junit4.AndroidComposeTestRule": "AndroidComposeTestRule.android.kt",
     "androidx.compose.ui.test.AndroidComposeUiTestEnvironment": "ComposeUiTest.android.kt",
     "androidx.compose.ui.test.ComposeRootRegistry": "ComposeRootRegistry.android.kt",
@@ -86,6 +98,9 @@ DOZE_FRAME_METHODS = frozenset({
     "before", "after", "launch", "launchInternal", "startActivity", "startActivitySync",
     "waitForActivityToBecomeAnyOf", "waitForIdleSync", "onStart", "finish", "execute",
     "getInstrumentation", "registerComposeRoot", "run", "invoke", "invokeSuspend",
+    "startLocalDozeAlarm", "consentAndLanguage", "ownedBinding", "boundActivity",
+    "runMain", "onMain", "tree", "sample", "ownedContext", "longTap", "safeLane",
+    "chooseLane", "resolve", "ready", "listNode", "pinnedVisible", "waitReal",
 })
 
 
@@ -98,9 +113,9 @@ def doze_start_diagnostic(raw: str, truncated: bool, available: bool) -> dict:
         # generic substring or arbitrary message. Never export malformed text.
         if DOZE_STAGE_PREFIX in line:
             marker = DOZE_MARKER.fullmatch(line)
-            if marker is None or len(stages)>=len(DOZE_START_STAGES)+3:
+            if marker is None or len(stages)>=max(len(DOZE_START_STAGES),len(DIRECT_DOZE_START_STAGES))+3:
                 invalid = True
-            elif marker[1] not in DOZE_START_STAGES+("CLEANUP_ENTER","CLEANUP_COMPLETE","RULE_EXIT"):
+            elif marker[1] not in DOZE_START_STAGES+DIRECT_DOZE_START_STAGES+("CLEANUP_ENTER","CLEANUP_COMPLETE","RULE_EXIT"):
                 invalid = True
             else:
                 stages.append(marker[1])
@@ -127,7 +142,8 @@ def doze_start_diagnostic(raw: str, truncated: bool, available: bool) -> dict:
     else:
         split = next((i for i,v in enumerate(stages) if v in ("CLEANUP_ENTER","CLEANUP_COMPLETE","RULE_EXIT")),len(stages))
         prefix,tail = stages[:split],stages[split:]
-        valid = bool(prefix) and tuple(prefix)==DOZE_START_STAGES[:len(prefix)]
+        expected = DIRECT_DOZE_START_STAGES if len(prefix)>1 and prefix[1]=="DIRECT_BINDER_CREATED" else DOZE_START_STAGES
+        valid = bool(prefix) and tuple(prefix)==expected[:len(prefix)]
         if tail and tail[-1]=="RULE_EXIT":
             valid = valid and "RULE_ENTER" in prefix
             tail = tail[:-1]
@@ -258,6 +274,12 @@ java.lang.IllegalStateException: {secret} user@example.invalid
         actual=doze_start_diagnostic(marker_rows(sequence),False,True)
         assert actual["checkpointState"]=="invalid" and not actual["checkpoints"] and secret not in json.dumps(actual)
     assert doze_start_diagnostic("Nested "+early,False,True)["checkpointState"]=="invalid"
+    direct=marker_rows(DIRECT_DOZE_START_STAGES+("RULE_EXIT",))+"\n    at es.codeoverdose.gym.LongLocalDozeJourneyTest.longTap(LongLocalDozeJourneyTest.kt:254)"
+    direct_result=doze_start_diagnostic(direct,False,True)
+    assert direct_result["checkpointState"]=="observed-prefix" and direct_result["checkpoints"]==list(DIRECT_DOZE_START_STAGES+("RULE_EXIT",))
+    assert direct_result["frameworkFrames"]==[{"class":"es.codeoverdose.gym.LongLocalDozeJourneyTest","method":"longTap","line":254}]
+    mixed=DOZE_START_STAGES[:2]+DIRECT_DOZE_START_STAGES[2:]
+    assert doze_start_diagnostic(marker_rows(mixed),False,True)["checkpointState"]=="invalid"
     assert doze_start_diagnostic("",False,True)["checkpointState"]=="absent"
     assert doze_start_diagnostic(early,True,True)["checkpointState"]=="unavailable"
     assert doze_start_diagnostic(early,False,False)["checkpointState"]=="unavailable"

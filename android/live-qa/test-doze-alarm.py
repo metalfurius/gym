@@ -168,6 +168,44 @@ class Tests(unittest.TestCase):
         self.assertEqual(shell.count('--current-job-window > "$private/doze-job-window.json"'),1)
         self.assertIn('--remaining-job-window "$private/doze-job-window.json"',shell)
         self.assertIn('timeout --foreground --signal=TERM --kill-after=5',shell)
+        self.assertEqual(shell.count('phase startLocalDozeAlarm LongLocalDozeJourneyTest'),1)
+        self.assertNotIn('phase startLocalDozeAlarm NativeLiveJourneyTest',shell)
+        actual=(root/'android/app/src/androidTest/java/es/codeoverdose/gym/LongLocalDozeJourneyTest.kt').read_text()
+        # One normal prelaunch remains in the shell; the new test binds its
+        # exact decor without launching/closing ActivityScenario or Compose.
+        self.assertEqual(shell.count('adb shell am start -W -n "$pkg/es.codeoverdose.gym.MainActivity"'),1)
+        for token in ('ActivityScenarioRule(', 'createAndroidComposeRule', 'performAction(', 'performClick(', 'startActivity(', 'launchActivity('):
+            self.assertNotIn(token,actual)
+        for token in ('WindowInspector.getGlobalWindowViews()', 'findViewTreeLifecycleOwner() as? MainActivity',
+                      'activity.window.decorView!==decor','b.decor.windowToken===b.token','native.windowId==root.windowId && native==root',
+                      'instrumentation.runOnMainSync','rootInActiveWindow','device.click(target.actionRect.centerX(),target.actionRect.centerY())',
+                      'check(device.pressHome())','android.app.PendingIntent.FLAG_NO_CREATE',
+                      'registration.writeText(dump)','app.auth.isCurrent(uid,scope.generation)'):
+            self.assertIn(token,actual)
+        for token in ('longTap(Button.ROUTINES,','longTap(Button.TRAIN,','longTap(Button.REST,','device.click(','device.swipe(','device.pressHome()'):
+            self.assertEqual(actual.count(token),1)
+        self.assertIn('swipes<3',actual)
+        # Re-prove exact full target and live owner/VM before each real tap;
+        # the source gate forbids reverting to center-only overlap or a
+        # gesture with just a pre-input deadline check.
+        for token in ('own.active && own.focused',
+                      'windows.count{it.type==AccessibilityWindowInfo.TYPE_APPLICATION && (it.active || it.focused)}==1',
+                      'a.tree.ownWindow()==b.tree.ownWindow()',
+                      'Rect.intersects(it.rect,n.rect)', '!n.dismissable',
+                      'label.dismissable', 'it.visible && (it.dismissable ||',
+                      'contained(lane.path,own.rect)', 'vm.state.draft==d',
+                      'app.database.pending(uid).isNotEmpty()',
+                      'preStart && (app.timer.state()!=null || vm.state.rest!=null)',
+                      'deadline-SystemClock.elapsedRealtime()>=steps*60L+settleMs',
+                      'check(deadline-SystemClock.elapsedRealtime()>=settleMs)',
+                      'SystemClock.sleep(settleMs)',
+                      'check(SystemClock.elapsedRealtime()<=deadline)'):
+            self.assertIn(token,actual)
+        self.assertEqual(actual.count('Rect.intersects(it.rect,n.rect)'),2)
+        self.assertEqual(actual.count('preStart=true'),4)
+        self.assertNotIn('it.rect.contains(n.rect.centerX()',actual)
+        self.assertIn('listNode(false)',actual)
+        self.assertIn('it.rows==-1 && it.columns==1',actual)
         workflow=(root/'.github/workflows/android-local-doze-alarm.yml').read_text()
         self.assertIn(f'timeout-minutes: {alarm.policy.MAX_JOB_SECONDS//60}',workflow)
         self.assertEqual(alarm.policy.DEFAULT_JOB_SECONDS,3600)
