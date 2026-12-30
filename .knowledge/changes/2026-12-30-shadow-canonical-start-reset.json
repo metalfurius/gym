@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "id": "2026-12-30-shadow-canonical-start-reset",
+  "date": "2026-12-30",
+  "impact": "update",
+  "summary": "Correct only the independent installed normal shadow's whole-draft expectation for actual START measurement reset evidenced by #276; retain original cleanup and all existing gates.",
+  "documents": [
+    "TESTING-PLAN.md"
+  ],
+  "evidence": [
+    "android/app/src/androidTestTimerLocalQa/java/es/codeoverdose/gym/NativeNormalShadowJourneyTest.kt",
+    "android/live-qa/validate-shadow-normal.py",
+    "android/live-qa/validate-local-timer-evidence.py"
+  ]
+}

@@ -2310,3 +2310,31 @@ credentials. Timeout or unknown readiness failure cannot reach seed/signup.
 Current passing receipt must prove READY and the original exact fixture
 and wire contracts; the old verifier/controls are retained via strict
 projection of only this added stage and field.
+
+### Independent normal shadow exact START measurement reset
+
+#276 proved the actual first row's handler accepted a new same-owned
+generation, with the original 12s running/scheduled/deadline clauses true,
+and the sole reached draft failure comparing the actual raw whole draft to
+the pre-start prepared draft. The existing diagnostic established that
+the canonical START reset would change the prepared row and the actual
+raw draft exactly matched that canonical whole draft; VM was not reached
+by the prior short circuit. This is a legitimate product transition, not
+evidence of a timer defect. Native shadow admission now derives immutable
+`Capture.editSet(prepared,0,0,"rest","00:00")` once from the precise producer
+draft. All active same-generation native/sample checks require BOTH raw and
+VM whole canonical draft, never either version or a general mutation.
+Pre-start checks remain pristine prepared; actual Cancel must change only
+the exact measured rest leaf from canonical START within the same old
+monotonic tap bracket, possibly coincidentally equalling the original
+prepared measurement. Cleanup still restores original serialized bytes/hash
+and settings. No product, gesture, clock, deadline, geometry or anchor
+changes: actual prior trace requested and consumed259px after pin285px,
+compatible with the existing minimum-overflow+margin equation; final
+current geometry, five actual seconds, real Cancel and cleanup remain
+mandatory. V2 success binds the actual final coherent readiness sample's
+raw and VM canonical equality, original-equality relation and measured
+cancel baseline, projected only for the unchanged previous success
+validator. V2 failure declares START_RESET expected baseline with reached
+raw/VM reset and original comparators; unknown remains null, and historical
+V1 verification/controls are retained but cannot satisfy current V2.

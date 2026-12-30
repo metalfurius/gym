@@ -134,6 +134,84 @@ def verify(a,normal,layout):
     assert pins[0]["set"]==1 and pins[0]["duration"]==12 and pins[0]["sameGeneration"] is True
     return True
 
+# Current successful shadow adds exactly the canonical START draft proof
+# and cancellation baseline. Project only these new fields/version to the
+# unchanged original success verifier; no clock/window/anchor/cleanup edits.
+def verify_canonical_success(a,normal,layout):
+    assert isinstance(a,dict) and integer(a["schemaVersion"])==2
+    proof=a["startReset"]
+    exact(proof,{"baseline","preparedResetWouldChange","rawResetExact","vmResetExact","rawPreparedExact","vmPreparedExact","sameRawVmCanonicalReset",
+                 "observationIndex","observationCount","readinessElapsedMs"})
+    index,total,elapsed=map(integer,(proof["observationIndex"],proof["observationCount"],proof["readinessElapsedMs"]))
+    assert 1<=total<=101 and index==total-1 and 50*index<=elapsed<=5000
+    assert proof["baseline"]=="START_RESET" and type(proof["preparedResetWouldChange"]) is bool
+    require_true(proof,["rawResetExact","vmResetExact","sameRawVmCanonicalReset"])
+    assert proof["rawPreparedExact"] is (not proof["preparedResetWouldChange"])
+    assert proof["vmPreparedExact"] is (not proof["preparedResetWouldChange"])
+    projected=dict(a)
+    projected.pop("startReset");projected["schemaVersion"]=1
+    cancel=dict(projected["cancel"])
+    assert cancel.pop("measurementFromCanonicalStartReset") is True
+    projected["cancel"]=cancel
+    assert verify(projected,normal,layout)
+    pin=normal["directStartPins"][0]
+    start=integer(projected["cancel"]["startElapsedMs"])
+    start_to_pin,after_raw_vm=map(integer,(pin["startToPinMs"],pin["afterRawVmToPinMs"]))
+    assert start_to_pin>=after_raw_vm>=0
+    pin_seen=start+start_to_pin
+    confirmed=pin_seen-after_raw_vm
+    assert integer(a["taps"][1]["highElapsedMs"])+elapsed<=confirmed<=pin_seen<=integer(normal["sampledSeconds"][0]["lowElapsedMs"])
+    assert integer(projected["cancel"]["measuredSeconds"])>0
+    return True
+
+def canonical_success_self_test(legacy,normal,layout):
+    normal=copy.deepcopy(normal)
+    # Current-only proof: physical row tap high=1000, actual raw/VM
+    # confirmation=1170, pin=1180, and first real sample low=1200.
+    normal["directStartPins"][0]["startToPinMs"]=180
+    normal["sampledSeconds"][0].update(lowElapsedMs=1200,highElapsedMs=1210,rawSampleLow=1210,
+        rawSampleHigh=1211,sampleElapsedMs=210)
+    base=copy.deepcopy(legacy);base["schemaVersion"]=2
+    base["startReset"]={"baseline":"START_RESET","preparedResetWouldChange":True,"rawResetExact":True,"vmResetExact":True,
+                        "rawPreparedExact":False,"vmPreparedExact":False,"sameRawVmCanonicalReset":True,
+                        "observationIndex":2,"observationCount":3,"readinessElapsedMs":170}
+    base["cancel"]["measurementFromCanonicalStartReset"]=True
+    assert verify_canonical_success(base,normal,layout);count=1
+    same=copy.deepcopy(base);same["startReset"].update(preparedResetWouldChange=False,rawPreparedExact=True,vmPreparedExact=True)
+    assert verify_canonical_success(same,normal,layout);count+=1
+    candidates=[copy.deepcopy(legacy)]
+    for route,path,value in [
+        ("a",("schemaVersion",),1),("a",("startReset","baseline"),"PREPARED"),("a",("startReset","preparedResetWouldChange"),False),
+        ("a",("startReset","preparedResetWouldChange"),1),("a",("startReset","rawResetExact"),False),
+        ("a",("startReset","vmResetExact"),False),("a",("startReset","sameRawVmCanonicalReset"),False),
+        ("a",("startReset","observationIndex"),1),("a",("startReset","observationCount"),129),
+        ("a",("startReset","readinessElapsedMs"),5001),
+        ("a",("startReset","readinessElapsedMs"),99),("a",("startReset","readinessElapsedMs"),171),
+        ("n",("directStartPins",0,"startToPinMs"),9),("n",("directStartPins",0,"startToPinMs"),179),
+        ("n",("directStartPins",0,"startToPinMs"),205),("n",("directStartPins",0,"startToPinMs"),211),
+        ("n",("directStartPins",0,"startToPinMs"),True),("a",("taps",1,"highElapsedMs"),1001),
+        ("a",("cancel","measuredSeconds"),0),
+        ("a",("startReset","rawPreparedExact"),True),("a",("startReset","vmPreparedExact"),True),
+        ("a",("startReset","rawPreparedExact"),None),("a",("cancel","measurementFromCanonicalStartReset"),False),
+        ("a",("cancel","exactMeasuredLeafOnly"),False),("a",("cancel","measuredSeconds"),5),
+        ("n",("cleanupVerified",),False),("n",("anchorAfterStart","beforeRow"),[10,221,100,271]),
+    ]:
+        a,n=copy.deepcopy(base),copy.deepcopy(normal);dest=a if route=="a" else n
+        for key in path[:-1]:dest=dest[key]
+        dest[path[-1]]=value
+        try:verify_canonical_success(a,n,layout)
+        except (AssertionError,TypeError,KeyError,IndexError):count+=1
+        else:raise AssertionError("Invalid canonical shadow success admitted")
+    a=copy.deepcopy(base);a["startReset"].update(observationIndex=101,observationCount=102,readinessElapsedMs=5000);candidates.append(a)
+    a=copy.deepcopy(base);del a["startReset"];candidates.append(a)
+    a=copy.deepcopy(base);del a["cancel"]["measurementFromCanonicalStartReset"];candidates.append(a)
+    a=copy.deepcopy(base);a["startReset"]["rawDraft"]="private";candidates.append(a)
+    for a in candidates:
+        try:verify_canonical_success(a,normal,layout)
+        except (AssertionError,TypeError,KeyError,IndexError):count+=1
+        else:raise AssertionError("Missing or unclosed canonical shadow success admitted")
+    print(f"Normal shadow canonical START success {count} controls passed")
+
 def read(path):
     def pairs(items):
         result={}
@@ -219,6 +297,7 @@ def self_test():
         except (AssertionError,TypeError,KeyError,IndexError):count+=1
         else:raise AssertionError("Invalid shadow receipt admitted")
     print(f"Normal shadow closed evidence {count} controls passed")
+    canonical_success_self_test(base,normal,layout)
 
 
 # This closed failure receipt has no authority to accept the original journey.
@@ -305,10 +384,12 @@ def verify_start_anchor_trace(trace):
         else:assert e["accepted"] is None
     return True
 
-def verify_start_readiness(a,normal,layout,status):
-    exact(a,{"schemaVersion","scenario","producer","stage","deadlineMs","pollSleepMs","actualHomeAndRowTapsReturned",
-             "noPostRowSwipe","rowTapDurationMs","preparedResetWouldChange","observationCount","omittedObservations","observations","existingAnchorTrace"})
-    assert integer(a["schemaVersion"])==1 and a["scenario"]=="normal-shadow" and a["producer"]=="NativeNormalShadowJourneyTest"
+def verify_start_readiness(a,normal,layout,status,canonical=False):
+    keys={"schemaVersion","scenario","producer","stage","deadlineMs","pollSleepMs","actualHomeAndRowTapsReturned",
+          "noPostRowSwipe","rowTapDurationMs","preparedResetWouldChange","observationCount","omittedObservations","observations","existingAnchorTrace"}
+    exact(a,keys|({"draftBaseline"} if canonical else set()))
+    assert integer(a["schemaVersion"])==(2 if canonical else 1) and a["scenario"]=="normal-shadow" and a["producer"]=="NativeNormalShadowJourneyTest"
+    if canonical:assert a["draftBaseline"]=="START_RESET"
     assert a["stage"]=="first-row-readiness-timeout" and integer(a["deadlineMs"])==5000 and integer(a["pollSleepMs"])==50
     assert 0<=integer(a["rowTapDurationMs"])<=5000 and type(a["preparedResetWouldChange"]) is bool
     require_true(a,["actualHomeAndRowTapsReturned","noPostRowSwipe"])
@@ -326,7 +407,8 @@ def verify_start_readiness(a,normal,layout,status):
     assert observations[0]["index"]==0 and observations[-1]["index"]==total-1
     index=-1;elapsed=-1;shape=None
     for i, o in enumerate(observations):
-        exact(o,{"index","elapsedMs","ready","clauses","rawResetExact","vmResetExact"})
+        exact(o,{"index","elapsedMs","ready","clauses","rawResetExact","vmResetExact"}|
+              ({"rawPreparedExact","vmPreparedExact"} if canonical else set()))
         n,t=integer(o["index"]),integer(o["elapsedMs"])
         assert index<n<total and 0<=t<=1_000_000_000 and elapsed<=t and type(o["ready"]) is bool
         reached=o["clauses"];exact(reached,START_CLAUSES)
@@ -338,14 +420,22 @@ def verify_start_readiness(a,normal,layout,status):
                 assert type(value) is bool
                 if value is False:stopped=True
         assert o["ready"] is (not stopped)
-        for name,marker in (("rawDraftExact","rawResetExact"),("vmDraftExact","vmResetExact")):
+        for name,marker,prepared_marker in (("rawDraftExact","rawResetExact","rawPreparedExact"),("vmDraftExact","vmResetExact","vmPreparedExact")):
             value=o[marker];nullable_boolean(value)
-            if reached[name] is None:assert value is None
+            if canonical:
+                original=o[prepared_marker];nullable_boolean(original)
+                if reached[name] is None:assert value is None and original is None
+                else:
+                    assert type(value) is bool and type(original) is bool and value is reached[name]
+                    if a["preparedResetWouldChange"]:assert not (value and original)
+                    else:assert value is original
+            elif reached[name] is None:assert value is None
             else:
                 assert type(value) is bool
                 if a["preparedResetWouldChange"]:assert not (value and reached[name])
                 else:assert value is reached[name]
         signature=(o["ready"],reached,o["rawResetExact"],o["vmResetExact"])
+        if canonical:signature+=(o["rawPreparedExact"],o["vmPreparedExact"])
         if 0<i<len(observations)-1:assert signature!=shape
         if i<len(observations)-1:assert not o["ready"] and t<5000
         else:assert t>=5000 and (t>5000 or o["ready"] is False)
@@ -438,6 +528,58 @@ def start_readiness_self_test():
     except AssertionError:count+=1
     else:raise AssertionError("Unclosed shadow diagnostic admitted")
     print(f"Normal shadow start diagnostic {count} controls passed")
+    canonical_failure_self_test(base,normal,layout,status,observation)
+
+def canonical_failure_self_test(legacy,normal,layout,status,observation):
+    def item(index,elapsed,failed,raw_reset=None,vm_reset=None,raw_prepared=None,vm_prepared=None):
+        a=observation(index,elapsed,failed,raw_reset,vm_reset)
+        a.update(rawPreparedExact=raw_prepared,vmPreparedExact=vm_prepared)
+        return a
+    base=copy.deepcopy(legacy);base["schemaVersion"]=2;base["draftBaseline"]="START_RESET"
+    base["observations"]=[item(0,20,"rawPresent"),item(1,90,"rawDraftExact",False,None,True,None),
+                          item(7,5000,"rawDraftExact",False,None,True,None)]
+    assert verify_start_readiness(base,normal,layout,status,canonical=True);count=1
+    positives=[
+        [item(0,20,"rawPresent"),item(1,90,"rawDraftExact",False,None,True,None),
+         item(2,170,"rawDraftExact",False,None,False,None),item(7,5000,"rawDraftExact",False,None,False,None)],
+        [item(0,20,"rawPresent"),item(7,5000,"vmDraftExact",True,False,False,True)],
+        [item(0,20,"rawPresent"),item(7,5000,"providerPresent",True,True,False,False)],
+        [item(0,20,"rawPresent"),item(7,5001,None,True,True,False,False)],
+    ]
+    for steps in positives:
+        a=copy.deepcopy(base);a["observations"]=steps;a["omittedObservations"]=8-len(steps)
+        assert verify_start_readiness(a,normal,layout,status,canonical=True);count+=1
+    same=copy.deepcopy(base);same["preparedResetWouldChange"]=False
+    same["observations"]=[item(0,20,"rawPresent"),item(7,5000,"providerPresent",True,True,True,True)]
+    same["omittedObservations"]=6
+    assert verify_start_readiness(same,normal,layout,status,canonical=True);count+=1
+    for route,path,value in [
+        ("a",("schemaVersion",),1),("a",("draftBaseline",),"PREPARED"),
+        ("a",("preparedResetWouldChange",),False),("a",("observations",0,"rawPreparedExact"),False),
+        ("a",("observations",1,"rawResetExact"),True),("a",("observations",1,"rawPreparedExact"),None),
+        ("a",("observations",1,"vmPreparedExact"),False),("a",("observations",1,"vmResetExact"),True),
+        ("a",("observations",2,"elapsedMs"),4999),("a",("observations",1,"clauses","rawDraftExact"),True),
+        ("a",("observations",1,"clauses","vmDraftExact"),True),("a",("observations",1,"rawPreparedExact"),"true"),
+        ("n",("cleanupVerified",),False),("s",("oneTestPassed",),True),
+    ]:
+        a,n,l,st=map(copy.deepcopy,(base,normal,layout,status))
+        dest={"a":a,"n":n,"l":l,"s":st}[route]
+        for k in path[:-1]:dest=dest[k]
+        dest[path[-1]]=value
+        try:verify_start_readiness(a,n,l,st,canonical=True)
+        except (AssertionError,TypeError,KeyError,IndexError,ValueError):count+=1
+        else:raise AssertionError("Invalid canonical shadow start failure admitted")
+    a=copy.deepcopy(base);a["observations"]=[item(0,20,"rawPresent"),item(7,5000,"providerPresent",True,True,True,False)]
+    a["omittedObservations"]=6
+    for candidate in (a,legacy):
+        try:verify_start_readiness(candidate,normal,layout,status,canonical=True)
+        except (AssertionError,TypeError,KeyError,IndexError):count+=1
+        else:raise AssertionError("Wrong baseline or historical failure admitted as current")
+    a=copy.deepcopy(base);del a["observations"][1]["rawPreparedExact"]
+    try:verify_start_readiness(a,normal,layout,status,canonical=True)
+    except AssertionError:count+=1
+    else:raise AssertionError("Missing actual original-draft comparator admitted")
+    print(f"Normal shadow canonical START failure {count} controls passed")
 
 if __name__=="__main__":
     if sys.argv[1:]==["--self-test"]:
@@ -447,13 +589,13 @@ if __name__=="__main__":
         try:
             root=Path(sys.argv[2])
             verify_start_readiness(read(sys.argv[3]),read(root/"native-live-qa-timer-normal-probe.json"),
-                read(root/"native-live-qa-timer-multi.json"),read(root/"verifyTimerNormalProbe-status.json"))
+                read(root/"native-live-qa-timer-multi.json"),read(root/"verifyTimerNormalProbe-status.json"),canonical=True)
         except (AssertionError,TypeError,KeyError,IndexError,ValueError,OSError):
             raise SystemExit("Local normal shadow start diagnostic did not match its closed failure contract")
     elif len(sys.argv)==3:
         try:
             root=Path(sys.argv[1])
-            verify(read(sys.argv[2]),read(root/"native-live-qa-timer-normal-probe.json"),
+            verify_canonical_success(read(sys.argv[2]),read(root/"native-live-qa-timer-normal-probe.json"),
                    read(root/"native-live-qa-timer-multi.json"))
             assert read(root/"verifyTimerNormalProbe-status.json")["oneTestPassed"] is True
             assert read(root/"local-original-after.json")==read(root/"local-original-read.json")

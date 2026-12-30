@@ -56,6 +56,7 @@ class NativeNormalShadowJourneyTest {
     private lateinit var routine:String
     private lateinit var scope:OwnerScope
     private lateinit var prepared:JsonObject
+    private lateinit var startedDraft:JsonObject
     private lateinit var ownerActivity:MainActivity
     private lateinit var ownerDecor:View
     private lateinit var ownerToken:IBinder
@@ -71,10 +72,12 @@ class NativeNormalShadowJourneyTest {
         return checkNotNull(result).getOrThrow()
     }
     private fun shell(command:String)=android.os.ParcelFileDescriptor.AutoCloseInputStream(automation.executeShellCommand(command)).bufferedReader().use{it.readText()}
-    // Failure-only, fixed-field observation of the original first ROW
-    // confirmation. Unknown/unreached remains null; no extra actual reads,
-    // input, UI traversal or polling. Complete first/changed/last samples only.
-    private class StartReadiness(val reset:JsonObject,val preparedResetWouldChange:Boolean,val tapDurationMs:Long) {
+    // Fixed-field observation of the original first ROW confirmation.
+    // Unknown/unreached remains null; no extra reads, input or polling.
+    // Only the actual successful final sample can certify canonical START.
+    // Failure still retains bounded complete first/changed/last samples.
+    private class StartReadiness(val prepared:JsonObject,val reset:JsonObject,val tapDurationMs:Long) {
+        val preparedResetWouldChange=prepared!=reset
         companion object {
             val clauses=listOf(
             "rawPresent","rawOwner","rawCapture","rawExercise","rawSet","rawDuration",
@@ -92,36 +95,52 @@ class NativeNormalShadowJourneyTest {
         private val state=linkedMapOf<String,Boolean?>()
         private var rawReset:Boolean?=null
         private var vmReset:Boolean?=null
+        private var rawPrepared:Boolean?=null
+        private var vmPrepared:Boolean?=null
         private data class Observation(val index:Int,val elapsedMs:Long,val ready:Boolean,
-            val clauses:Map<String,Boolean?>,val rawReset:Boolean?,val vmReset:Boolean?) {
-            fun sameShape(other:Observation)=ready==other.ready&&clauses==other.clauses&&rawReset==other.rawReset&&vmReset==other.vmReset
+            val clauses:Map<String,Boolean?>,val rawReset:Boolean?,val vmReset:Boolean?,val rawPrepared:Boolean?,val vmPrepared:Boolean?) {
+            fun sameShape(other:Observation)=ready==other.ready&&clauses==other.clauses&&rawReset==other.rawReset&&vmReset==other.vmReset&&
+                rawPrepared==other.rawPrepared&&vmPrepared==other.vmPrepared
             fun encoded()=obj("index" to JsonPrimitive(index),"elapsedMs" to JsonPrimitive(elapsedMs),"ready" to JsonPrimitive(ready),
                 "clauses" to JsonObject(clauses.mapValues{(_,v)->v?.let{JsonPrimitive(it)}?:JsonNull}),
-                "rawResetExact" to (rawReset?.let{JsonPrimitive(it)}?:JsonNull),"vmResetExact" to (vmReset?.let{JsonPrimitive(it)}?:JsonNull))
+                "rawResetExact" to (rawReset?.let{JsonPrimitive(it)}?:JsonNull),"vmResetExact" to (vmReset?.let{JsonPrimitive(it)}?:JsonNull),
+                "rawPreparedExact" to (rawPrepared?.let{JsonPrimitive(it)}?:JsonNull),"vmPreparedExact" to (vmPrepared?.let{JsonPrimitive(it)}?:JsonNull))
         }
         private val kept=mutableListOf<Observation>()
         private var last:Observation?=null
         private var count=0
         var timedOut=false
             private set
-        fun begin(){state.clear();rawReset=null;vmReset=null}
+        fun begin(){state.clear();rawReset=null;vmReset=null;rawPrepared=null;vmPrepared=null}
         fun mark(name:String,value:Boolean):Boolean {state[name]=value;return value}
         fun draft(name:String,value:JsonObject?,expected:JsonObject):Boolean {
             val equal=value==expected
-            if(name=="rawDraftExact")rawReset=value==reset else vmReset=value==reset
+            if(name=="rawDraftExact"){rawReset=value==reset;rawPrepared=value==prepared}
+            else{vmReset=value==reset;vmPrepared=value==prepared}
             return mark(name,equal)
         }
         fun complete(remaining:Long,ready:Boolean) {
-            val sample=Observation(count++,5000L-remaining,ready,clauses.associateWith{state[it]},rawReset,vmReset)
+            val sample=Observation(count++,5000L-remaining,ready,clauses.associateWith{state[it]},rawReset,vmReset,rawPrepared,vmPrepared)
             if(kept.isEmpty() || (kept.size<6 && last?.sameShape(sample)==false))kept+=sample
             last=sample
             timedOut=remaining<0L || (!ready&&remaining==0L)
         }
+        fun successReceipt():JsonObject {
+            val sample=checkNotNull(last)
+            check(sample.ready&&!timedOut&&sample.clauses.values.all{it==true}&&sample.rawReset==true&&sample.vmReset==true&&
+                sample.rawPrepared==!preparedResetWouldChange&&sample.vmPrepared==!preparedResetWouldChange)
+            return obj("baseline" to str("START_RESET"),"preparedResetWouldChange" to JsonPrimitive(preparedResetWouldChange),
+                "rawResetExact" to JsonPrimitive(checkNotNull(sample.rawReset)),"vmResetExact" to JsonPrimitive(checkNotNull(sample.vmReset)),
+                "rawPreparedExact" to JsonPrimitive(checkNotNull(sample.rawPrepared)),"vmPreparedExact" to JsonPrimitive(checkNotNull(sample.vmPrepared)),
+                "sameRawVmCanonicalReset" to JsonPrimitive(true),"observationIndex" to JsonPrimitive(sample.index),
+                "observationCount" to JsonPrimitive(count),"readinessElapsedMs" to JsonPrimitive(sample.elapsedMs))
+        }
         fun receipt(trace:JsonObject,physicalRowReturned:Boolean,noPostRowSwipe:Boolean):JsonObject {
             val terminal=checkNotNull(last)
             val reports=if(kept.last().index==terminal.index)kept.toList()else kept+terminal
-            return obj("schemaVersion" to JsonPrimitive(1),"scenario" to str("normal-shadow"),
+            return obj("schemaVersion" to JsonPrimitive(2),"scenario" to str("normal-shadow"),
                 "producer" to str("NativeNormalShadowJourneyTest"),"stage" to str("first-row-readiness-timeout"),
+                "draftBaseline" to str("START_RESET"),
                 "deadlineMs" to JsonPrimitive(5000),"pollSleepMs" to JsonPrimitive(50),
                 "actualHomeAndRowTapsReturned" to JsonPrimitive(physicalRowReturned),"noPostRowSwipe" to JsonPrimitive(noPostRowSwipe),
                 "rowTapDurationMs" to JsonPrimitive(tapDurationMs),"preparedResetWouldChange" to JsonPrimitive(preparedResetWouldChange),
@@ -177,10 +196,12 @@ class NativeNormalShadowJourneyTest {
         fun same(other:Native)=view===other.view && token===other.token && rect==other.rect &&
             windowId==other.windowId && gestures==other.gestures && popup==other.popup
     }
-    // Same native Activity, exact prepared DB/VM scope and real dual absence
-    // of IME before all inputs. A known app popup may own focus instead of
-    // the Activity; no generic foreign-root or cached provider fallback.
-    private fun native(screen:String,expected:RestState?,popup:Boolean=false,draftExpected:JsonObject=prepared,
+    // Same native Activity and exact phase-specific whole DB/VM draft.
+    // Home/initial ROW require pristine prepared; a bound running timer
+    // requires the canonical START reset of that one measurement leaf.
+    // A known app popup may own focus instead of the Activity; no generic
+    // foreign-root or cached provider fallback.
+    private fun native(screen:String,expected:RestState?,popup:Boolean=false,draftExpected:JsonObject=if(expected==null)prepared else startedDraft,
         trace:StartReadiness?=null):Native?=onMain{a,v->
         val decor=a.window.decorView
         if(!observed(trace,"sameActivity",a===ownerActivity) || !observed(trace,"sameDecor",decor===ownerDecor) ||
@@ -295,7 +316,7 @@ class NativeNormalShadowJourneyTest {
             if(!retained)seen.forEach{it.recycle()}
         }
     }
-    private fun sample(screen:String,expected:RestState?,popup:Boolean=false,draftExpected:JsonObject=prepared):Tree? {
+    private fun sample(screen:String,expected:RestState?,popup:Boolean=false,draftExpected:JsonObject=if(expected==null)prepared else startedDraft):Tree? {
         val a=native(screen,expected,popup,draftExpected)?:return null
         val t=tree(a)?:return null
         val b=native(screen,expected,popup,draftExpected)
@@ -649,6 +670,10 @@ class NativeNormalShadowJourneyTest {
         val rows=prepared.getValue("exercises").jsonArray.single().jsonObject.getValue("sets").jsonArray
         check(rows.size==3&&rows.map{it.jsonObject["weight"]}==listOf(str("12"),str("13"),str("14"))&&
             rows.map{it.jsonObject["reps"]}==listOf(str("8"),str("9"),str("10")))
+        // The real RestTimer START resets the active measurement to 00:00.
+        // Derive its immutable exact whole-draft expectation once, without
+        // changing the stored prepared bytes or any product state.
+        startedDraft=Capture.editSet(prepared,0,0,"rest","00:00")
         fun confirmed()=app.repository.sessions(uid,false).associate{it.id to hash(encodeFields(it.fields))}
         fun routineHashes()=app.repository.routines(uid,false).associate{it.id to hash(encodeFields(it.fields))}
         val frozenRoutines=routineHashes()
@@ -662,7 +687,7 @@ class NativeNormalShadowJourneyTest {
             if(d==null)return null
             val v=d.getValue("exercises").jsonArray.single().jsonObject.getValue("sets").jsonArray[0].jsonObject["rest"]?.contentOrNull()?:return null
             val seconds=runCatching{parseTime(v)}.getOrNull()?:return null
-            return seconds.takeIf{elapsedText(it)==v&&d==Capture.editSet(prepared,0,0,"rest",v)}
+            return seconds.takeIf{elapsedText(it)==v&&d==Capture.editSet(startedDraft,0,0,"rest",v)}
         }
         fun knownDraft(d:JsonObject?)=d==prepared||runCatching{exactLeaf(d)!=null}.getOrDefault(false)
         fun record(stage:String,vararg entries:Pair<String,JsonElement>){report=report.with("stage" to str(stage),*entries);reportFile.writeText(report.toString())}
@@ -689,7 +714,7 @@ class NativeNormalShadowJourneyTest {
         var cancelProof:JsonObject?=null;var anchorProof:JsonObject?=null
         var frameProof:JsonObject?=null
         var startTrace:StartReadiness?=null
-        val startReset=Capture.editSet(prepared,0,0,"rest","00:00")
+        var startProof:JsonObject?=null
         val samples=mutableListOf<JsonElement>()
         fun verifyRestored(){
             waitReal{onMain{_,v->exactOwner(v)&&!v.state.busy&&!v.state.syncing&&v.state.rest==null&&
@@ -741,7 +766,7 @@ class NativeNormalShadowJourneyTest {
             waitReal{native("session",null)!=null}
             record("shadow-home-resumed","homeResumePhysicalTap" to JsonPrimitive(true))
             val firstTap=tap(Button.ROW,null){_->sink.beginRestAnchorTrace();traceArmed=true;startSwipeCount=swipes}
-            val readiness=StartReadiness(startReset,startReset!=prepared,firstTap.high-firstTap.low)
+            val readiness=StartReadiness(prepared,startedDraft,firstTap.high-firstTap.low)
             startTrace=readiness
             waitReal(startTrace=readiness){
                 val raw=app.timer.state()
@@ -752,6 +777,7 @@ class NativeNormalShadowJourneyTest {
             }
             val timer=checkNotNull(one);val confirmedAt=SystemClock.elapsedRealtime()
             check(timer.startElapsed in firstTap.low..confirmedAt&&timer.generation.isNotBlank())
+            startProof=readiness.successReceipt()
             waitReal(1000){
                 val t=sample("session",timer)
                 t?.use{(readyTimer(it,false)?.remaining?:0)>0&&it.nodes.none{n->n.visible&&(n.text=="Guardar e iniciar"||n.text=="Duración, segundos")}}==true
@@ -841,14 +867,15 @@ class NativeNormalShadowJourneyTest {
                 val measured=checkNotNull(exactLeaf(d))
                 val lower=(chosen.low-timer.startElapsed).coerceAtLeast(0)/1000
                 val upper=(observed-timer.startElapsed).coerceAtLeast(0)/1000
-                check(d!=prepared&&measured in lower..upper&&measured<timer.duration)
+                check(d!=startedDraft&&measured in lower..upper&&measured<timer.duration)
                 val t=sample("session",null,draftExpected=checkNotNull(d))
                 if(t==null||!noRestNotes()||!popupGone(chosen.native,t)){t?.close();false}else{
                     t.close();frozen()
                     cancelProof=obj("sameOwnedRawVmTimerNull" to JsonPrimitive(true),"actualPopupGone" to JsonPrimitive(true),
                         "boundPopupViewTokenWindowAbsent" to JsonPrimitive(true),"noReplacementPopup" to JsonPrimitive(true),
                         "stillRunningBeforeRealCancel" to JsonPrimitive(true),
-                        "exactMeasuredLeafOnly" to JsonPrimitive(true),"notesAbsent" to JsonPrimitive(true),
+                        "exactMeasuredLeafOnly" to JsonPrimitive(true),"measurementFromCanonicalStartReset" to JsonPrimitive(true),
+                        "notesAbsent" to JsonPrimitive(true),
                         "startElapsedMs" to JsonPrimitive(timer.startElapsed),"cancelTapLowMs" to JsonPrimitive(chosen.low),
                         "cancelTapHighMs" to JsonPrimitive(chosen.high),"rawNullObservedMs" to JsonPrimitive(observed),
                         "measuredSeconds" to JsonPrimitive(measured),"measurementMin" to JsonPrimitive(lower),"measurementMax" to JsonPrimitive(upper))
@@ -883,7 +910,8 @@ class NativeNormalShadowJourneyTest {
                     "cleanupVerified" to JsonPrimitive(true),"preparedHashRestored" to JsonPrimitive(true),"serializedDraftRestored" to JsonPrimitive(true),
                     "originalFilesRoutineQueueUnchanged" to JsonPrimitive(true),"ownerSettingsRestored" to JsonPrimitive(true),
                     "rawVmAbsentAndDraftRestored" to JsonPrimitive(true),"interactiveWindowFlagsRestored" to JsonPrimitive(true),"networkRestored" to JsonPrimitive(true))
-                if(success)shadowFile.writeText(obj("schemaVersion" to JsonPrimitive(1),"scenario" to str("normal-shadow"),
+                if(success)shadowFile.writeText(obj("schemaVersion" to JsonPrimitive(2),"scenario" to str("normal-shadow"),
+                    "startReset" to checkNotNull(startProof),
                     "producer" to str("NativeNormalShadowJourneyTest"),"exactPreparedLayout" to JsonPrimitive(true),
                     "differentActualProcess" to JsonPrimitive(true),"taps" to JsonArray(taps),"preStartSwipes" to JsonPrimitive(checkNotNull(startSwipeCount)),
                     "swipeProofs" to JsonArray(swipeProofs),"density" to JsonPrimitive(density),
