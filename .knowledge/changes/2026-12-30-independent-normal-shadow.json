@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "id": "2026-12-30-independent-normal-shadow",
+  "date": "2026-12-30",
+  "impact": "update",
+  "summary": "Add independent installed local normal shadow with existing layout producer, real gestures/clock/popup and exact cleanup, retaining all legacy gates and product unchanged.",
+  "documents": [
+    "TESTING-PLAN.md"
+  ],
+  "evidence": [
+    "android/app/src/androidTestTimerLocalQa/java/es/codeoverdose/gym/NativeNormalShadowJourneyTest.kt",
+    "android/live-qa/validate-shadow-normal.py",
+    "android/live-qa/validate-local-timer-evidence.py",
+    "android/live-qa/run-timer-local-qa.sh",
+    "android/live-qa/check-local-physical-route.py",
+    ".github/workflows/browser-gates.yml",
+    ".github/workflows/android-local-timer-qa.yml",
+    "tests/utils/shadow-gates-contract.js",
+    "tests/unit/browser-shadow-routes.test.js"
+  ]
+}

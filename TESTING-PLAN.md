@@ -2212,3 +2212,53 @@ shadow normal installed 411dp/100, then isolate compact physical numeric
 IME with active pinned timer and exact save/peer/cleanup; legacy required
 journeys retained until independent equivalent actual evidence. No product
 or runtime success claimed by this source cut.
+
+### Independent installed normal shadow (migration, not replacement)
+
+Explicit local-only `local_shadow_normal` route uses the existing exact
+disposable guard/prepare/offline/peer fixtures and the unchanged actual
+`verifyTimerMultiSet` layout producer. Restore actual normal 411dp/100%
+display and prove a new process. No new synthetic dataset or real service,
+account, APK product source or release claim. A distinct local test APK
+class `NativeNormalShadowJourneyTest` uses ordinary MainActivity
+ActivityScenario, real platform accessibility/native windows/physical input,
+not a Compose test clock or old monolithic verifyRealClock. Exact frozen
+producer draft/owner/capture/routine/original hash/queue/settings; two fresh
+complete bounded reciprocal owned trees bind the actual literal, same
+source, full 48dp target and window/viewport/overlay. Every tap has two
+actual stable snapshots ≥200ms apart and final target-specific owned
+root/list/literal/action refresh with reciprocal provider paths; actual
+slot/deadline and swipe settle ≥300ms chronology are replayed. The row tap
+bounds/list are cross-linked to the unchanged anchor evidence. Only before the first
+run, at most three measured safe physical swipes within the original 5s/7
+slots; no swipe after first actual timer touch. Actual Home Continue and
+first-series 12s rest each one physical tap, raw persisted/VM new exact
+generation/boot/running/scheduled/unnotified, pin within 1s of actual rawVM
+confirmation. Exact old anchor geometry/minimal displacement and real
+RestAnchorTraceSink; same-tree pin+active row/status/measured caption,
+positive monotonic bracket and at least five distinct consecutive visible
+seconds within 8s, cadence/plateau <=1.5s, actual committed frame screenshot
+only with same actual owned root/provider/window and visible pin/row/status/
+measurement before and after the frame. Only expected target absence can
+await the original pin/anchor readiness bounds; other evidence is strict.
+
+Actual owned options then Cancel popup: separate unique native
+TYPE_APPLICATION_SUB_PANEL root, same Activity application token, current
+source/geometry and 200ms stable, no semantic or retry action. Before real
+Cancel the exact timer must still be running/unnotified/scheduled/unexpired.
+Prove actual raw+VM+persisted timer absent, exact tapped popup View/token/
+window absent, detached and unshown with no replacement, notes absent, and
+only the exact active measured-rest leaf allowed by the actual cancel tap
+and first raw-null draft bracket. Unknown/late expiry remains red; failure
+fallback cleanup only the exact disposable prepared capture/timer, never
+accept as real Cancel. Restore exact prepared serialized bytes/hash/settings,
+owner/original/routine/queue, flags and network, reprove after online. Peer
+reads original exact hash and independently proves prepared capture absent.
+Existing `normal` verifier unchanged, distinct closed shadow receipt and
+exact producer/head/tree/run/attempt; nonzero actual instrumentation always
+red even if failed-clean normal replay passed. Successful final receipt only
+after actual disposable teardown. Old normal, integrated, physical,
+focused, fixture and Doze gates remain mandatory and byte-projected to
+their exact prior workflow contracts. Shadow is diagnostic only pending
+separate actual evidence and dual review; no automatic retirement or
+substitution of older acceptance.

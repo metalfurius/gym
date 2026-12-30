@@ -18,7 +18,7 @@ jobs:
             github.event.inputs.local_doze_alarm == 'false' && github.event.inputs.local_doze_start_probe == 'false' &&
             github.event.inputs.local_physical_timer_qa == 'false' &&
             github.event.inputs.android_native_qa == 'false' && github.event.inputs.real_firebase_qa == 'false' &&
-            github.event.inputs.real_editor_qa == 'false' && github.event.inputs.local_fixture_qa == 'false'
+            github.event.inputs.real_editor_qa == 'false' && github.event.inputs.local_fixture_qa == 'false' && github.event.inputs.local_shadow_normal == 'false'
         runs-on: ubuntu-24.04
         timeout-minutes: 12
         steps:

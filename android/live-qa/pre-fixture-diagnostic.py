@@ -27,6 +27,7 @@ SYMBOLS = (
     "es.codeoverdose.gym.NativeBaselineJourneyTest",
     "es.codeoverdose.gym.NativeLiveJourneyTest",
     "es.codeoverdose.gym.NativeRealTimerJourneyTest",
+    "es.codeoverdose.gym.NativeNormalShadowJourneyTest",
     "es.codeoverdose.gym.MainActivity", "es.codeoverdose.gym.GymApplication",
     "es.codeoverdose.gym.GymViewModel", "es.codeoverdose.gym.GymState",
     "es.codeoverdose.gym.timer.RestReading", "es.codeoverdose.gym.timer.RestAction", "es.codeoverdose.gym.timer.RestTarget",

@@ -1,6 +1,7 @@
 // Exact fixture-route projection to the independently reviewed Doze B Browser
 // Gates blob. The pre-existing Doze/physical/legacy hash chain is unchanged.
 import crypto from 'node:crypto';
+import { hasShadowBrowserRoute, hasShadowCalleeRoute, projectPreShadowBrowserWorkflow, projectPreShadowLocalTimerWorkflow } from './shadow-gates-contract.js';
 import { restRef,repository,callerRef,liveFlags,liveJobs,legacyLive,localFlag } from './browser-gates-contract.js';
 export const fixtureFlag='local_fixture_qa';
 export const fixtureJob='android-local-fixture';
@@ -79,7 +80,7 @@ const deltas=[
 ];
 export const hasFixtureRoute=source => source.includes('            local_fixture_qa:\n');
 export function projectPreFixtureBrowserWorkflow(source) {
-    let projected=source;
+    let projected=hasShadowBrowserRoute(source)?projectPreShadowBrowserWorkflow(source):source;
     for(const {before,after,label} of [...deltas].reverse()) {
         if(projected.split(after).length!==2)throw new Error('Unreviewed fixture workflow change: '+label);
         projected=projected.replace(after,() => before);
@@ -89,6 +90,7 @@ export function projectPreFixtureBrowserWorkflow(source) {
     return projected;
 }
 export function actualFixtureExpressions(source) {
+    source=hasShadowBrowserRoute(source)?projectPreShadowBrowserWorkflow(source):source;
     projectPreFixtureBrowserWorkflow(source);
     return Object.fromEntries(Object.entries(reviewedFixtureGuardBlocks).map(([job,expected]) => {
         const start=source.indexOf('    '+job+':\n');
@@ -117,7 +119,7 @@ const localTimerDeltas = [
         "                  name: native-timer-local-${{ inputs.fixture_only_qa == true && 'fixture-only' || (github.event_name == 'pull_request' && 'accessibility-page' || 'physical') }}-${{ github.sha }}-${{ github.run_attempt }}\n", 'fixture artifact scenario'),
 ];
 export function projectPreFixtureLocalTimerWorkflow(source) {
-    let projected = source;
+    let projected = hasShadowCalleeRoute(source) ? projectPreShadowLocalTimerWorkflow(source) : source;
     for (const { before, after, label } of [...localTimerDeltas].reverse()) {
         if (projected.split(after).length !== 2) throw new Error('Unreviewed fixture local timer workflow change: ' + label);
         projected = projected.replace(after, () => before);

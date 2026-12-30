@@ -10,7 +10,8 @@ import { fixtureFlag, fixtureJob, fixtureRejectJob, actualFixtureExpressions, re
     priorLocalTimerWorkflowBlob } from '../utils/fixture-gates-contract.js';
 
 const read = p => fs.readFileSync(new URL('../../'+p,import.meta.url),'utf8').replace(/\r\n/g,'\n');
-const workflow=read('.github/workflows/browser-gates.yml');
+import { projectPreShadowBrowserWorkflow, projectPreShadowLocalTimerWorkflow } from '../utils/shadow-gates-contract.js';
+const workflow=projectPreShadowBrowserWorkflow(read('.github/workflows/browser-gates.yml'));
 const guards=actualFixtureExpressions(workflow);
 const scripts=Object.fromEntries(Object.entries(guards).map(([job,expression]) => [job,new vm.Script(expression)]));
 const locals=[...localFlags,fixtureFlag], jobs=[...localJobs,fixtureJob], keys=[...liveFlags,...locals];
@@ -92,7 +93,7 @@ describe('Exclusive isolated fixture-only admission',() => {
         assertDecision(context('workflow_dispatch',restRef,legacy,rawFlags(legacy)));
     });
     it('rejects every unreviewed local timer callee schema, selector, scenario, privilege or runtime mutation', () => {
-        const local = read('.github/workflows/android-local-timer-qa.yml');
+        const local = projectPreShadowLocalTimerWorkflow(read('.github/workflows/android-local-timer-qa.yml'));
         for (const altered of [
             local.replace('            fixture_only_qa:\n', '            other_qa:\n'),
             local.replace('                required: true\npermissions:\n', '                required: false\npermissions:\n'),
@@ -112,7 +113,7 @@ describe('Exclusive isolated fixture-only admission',() => {
         }
     });
     it('uses the same local-only APK/emulator workflow with explicit opposite call flags and no secrets',() => {
-        const local=read('.github/workflows/android-local-timer-qa.yml');
+        const local=projectPreShadowLocalTimerWorkflow(read('.github/workflows/android-local-timer-qa.yml'));
         const prior = projectPreFixtureLocalTimerWorkflow(local);
         expect(crypto.createHash('sha1').update('blob ' + Buffer.byteLength(prior) + '\0' + prior).digest('hex')).toBe(priorLocalTimerWorkflowBlob);
         expect(local).toMatch(/^ {4}workflow_call:\n {8}inputs:\n {12}physical_timer_qa:\n {16}description: [^\n]+\n {16}type: boolean\n {16}required: true\n {12}fixture_only_qa:\n {16}description: [^\n]+\n {16}type: boolean\n {16}required: true\npermissions:\n {4}contents: read\njobs:/m);

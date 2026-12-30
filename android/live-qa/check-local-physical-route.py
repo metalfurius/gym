@@ -19,6 +19,7 @@ BROWSER = '.github/workflows/browser-gates.yml'
 CALLEE = '.github/workflows/android-local-timer-qa.yml'
 LOCAL = 'local_physical_timer_qa'
 FIXTURE = 'local_fixture_qa'
+SHADOW = 'local_shadow_normal'
 LIVE = ('android_native_qa', 'real_firebase_qa', 'real_editor_qa')
 JOBS = ('android-native-live', 'real-sync-qa', 'real-editor-qa')
 LIVE_REFS = (REF, 'refs/heads/codex/roadmap-02-history-sync', 'refs/heads/codex/roadmap-06-current')
@@ -148,15 +149,15 @@ def context(event='workflow_dispatch', ref=REF, repo=REPO, workflow=BROWSER, typ
 
 caller_text = (ROOT/BROWSER).read_text()
 callee_text = (ROOT/CALLEE).read_text()
-LOCAL_FLAGS=(LOCAL,'local_doze_venue','local_doze_alarm','local_doze_start_probe',FIXTURE)
-LOCAL_JOBS=('android-local-physical','android-local-doze-venue','android-local-doze-alarm','android-local-doze-start-probe','android-local-fixture')
-REJECT_JOBS=('reject-invalid-local-physical','reject-invalid-local-doze','reject-invalid-local-fixture')
+LOCAL_FLAGS=(LOCAL,'local_doze_venue','local_doze_alarm','local_doze_start_probe',FIXTURE,SHADOW)
+LOCAL_JOBS=('android-local-physical','android-local-doze-venue','android-local-doze-alarm','android-local-doze-start-probe','android-local-fixture','android-local-shadow-normal')
+REJECT_JOBS=('reject-invalid-local-physical','reject-invalid-local-doze','reject-invalid-local-fixture','reject-invalid-local-shadow-normal')
 ALL_FLAGS=LIVE+LOCAL_FLAGS
 DOZE_FILES=('.github/workflows/android-local-doze-venue.yml','.github/workflows/android-local-doze-alarm.yml','.github/workflows/android-local-doze-alarm.yml')
-CALLEE_FILES=(CALLEE,)+DOZE_FILES+(CALLEE,)
-CALLEE_JOBS=('timer-local','doze-venue-local','long-doze-local','long-doze-local','timer-local')
-CALL_INPUTS=('physical_timer_qa','local_doze_venue','local_doze_alarm','local_doze_start_probe','fixture_only_qa')
-callee_texts=(callee_text,)+tuple((ROOT/p).read_text() for p in DOZE_FILES)+(callee_text,)
+CALLEE_FILES=(CALLEE,)+DOZE_FILES+(CALLEE,CALLEE)
+CALLEE_JOBS=('timer-local','doze-venue-local','long-doze-local','long-doze-local','timer-local','timer-local')
+CALL_INPUTS=('physical_timer_qa','local_doze_venue','local_doze_alarm','local_doze_start_probe','fixture_only_qa','shadow_normal_qa')
+callee_texts=(callee_text,)+tuple((ROOT/p).read_text() for p in DOZE_FILES)+(callee_text,callee_text)
 expr = {name: job_if(caller_text, name) for name in (*LOCAL_JOBS,*REJECT_JOBS,'browser',*JOBS)}
 callees=tuple(job_if(text,job) for text,job in zip(callee_texts,CALLEE_JOBS))
 callee=callees[0]
@@ -168,8 +169,8 @@ def decision(ctx):
 
 def local_call(ctx, index=0, opt=True):
     # Reusable workflows read their call inputs, not the caller's typed inputs.
-    if index in (0,4):
-        inputs={'physical_timer_qa':index==0 and opt,'fixture_only_qa':index==4 and opt}
+    if index in (0,4,5):
+        inputs={'physical_timer_qa':index==0 and opt,'fixture_only_qa':index==4 and opt,'shadow_normal_qa':index==5 and opt}
     elif index==1:
         inputs={CALL_INPUTS[index]:opt}
     else:
@@ -196,10 +197,11 @@ def expected(ctx):
     no_local=not requested
     native_only=manual and no_local and g['ref']==REF and typed.get(LIVE[0]) is True and not any(typed.get(k) is True for k in LIVE[1:])
     d={job:valid==flag for job,flag in zip(LOCAL_JOBS,LOCAL_FLAGS)}
-    d.update({REJECT_JOBS[0]:manual and FIXTURE not in requested and LOCAL in requested and valid!=LOCAL,
-              REJECT_JOBS[1]:manual and FIXTURE not in requested and LOCAL not in requested and any(x in LOCAL_FLAGS[1:-1] for x in requested) and valid is None,
-              REJECT_JOBS[2]:manual and FIXTURE in requested and valid!=FIXTURE,
-              'browser':valid is None and not native_only and not (manual and FIXTURE in requested)})
+    d.update({REJECT_JOBS[0]:manual and SHADOW not in requested and FIXTURE not in requested and LOCAL in requested and valid!=LOCAL,
+              REJECT_JOBS[1]:manual and SHADOW not in requested and FIXTURE not in requested and LOCAL not in requested and any(x in LOCAL_FLAGS[1:4] for x in requested) and valid is None,
+              REJECT_JOBS[2]:manual and SHADOW not in requested and FIXTURE in requested and valid!=FIXTURE,
+              REJECT_JOBS[3]:manual and SHADOW in requested and valid!=SHADOW,
+              'browser':valid is None and not native_only and not (manual and (FIXTURE in requested or SHADOW in requested))})
     d.update({job:manual and no_local and g['ref']==ref and typed.get(flag) is True for job,ref,flag in zip(JOBS,LIVE_REFS,LIVE)})
     return d
 
@@ -221,9 +223,10 @@ def verify(ctx,check_callee=True):
 for index,(flag,job,path,call_input,text) in enumerate(zip(LOCAL_FLAGS,LOCAL_JOBS,CALLEE_FILES,CALL_INPUTS,callee_texts)):
     assert re.search(r'^ {12}'+flag+r':\n {16}description: [^\n]+\n {16}type: boolean\n {16}required: false\n {16}default: false\n',caller_text,re.M)
     call_block=job_block(caller_text,job)
-    if index in (0,4):
+    if index in (0,4,5):
         call_values=('            physical_timer_qa: '+('true' if index==0 else 'false')+'\n'
-                     '            fixture_only_qa: '+('true' if index==4 else 'false')+'\n')
+                     '            fixture_only_qa: '+('true' if index==4 else 'false')+'\n'
+                     '            shadow_normal_qa: '+('true' if index==5 else 'false')+'\n')
     elif index==1:
         call_values=f'            {call_input}: true\n'
     else:
@@ -232,8 +235,8 @@ for index,(flag,job,path,call_input,text) in enumerate(zip(LOCAL_FLAGS,LOCAL_JOB
     assert re.search(r'^        uses: \./'+re.escape(path)+r'\n        with:\n'+re.escape(call_values)+r'        permissions:\n            contents: read\n$',call_block,re.M)
     assert 'secrets:' not in call_block and 'secrets.' not in call_block and 'secrets.' not in text
     assert 'persist-credentials: false' in text
-    if index in (0,4):
-        assert re.search(r'^ {4}workflow_call:\n {8}inputs:\n {12}physical_timer_qa:\n {16}description: [^\n]+\n {16}type: boolean\n {16}required: true\n {12}fixture_only_qa:\n {16}description: [^\n]+\n {16}type: boolean\n {16}required: true\npermissions:\n {4}contents: read\njobs:',text,re.M)
+    if index in (0,4,5):
+        assert re.search(r'^ {4}workflow_call:\n {8}inputs:\n {12}physical_timer_qa:\n {16}description: [^\n]+\n {16}type: boolean\n {16}required: true\n {12}fixture_only_qa:\n {16}description: [^\n]+\n {16}type: boolean\n {16}required: true\n {12}shadow_normal_qa:\n {16}description: [^\n]+\n {16}type: boolean\n {16}required: true\npermissions:\n {4}contents: read\njobs:',text,re.M)
     elif index==1:
         assert re.search(r'^ {4}workflow_call:\n {8}inputs:\n {12}'+call_input+r':\n(?: {16}description: [^\n]+\n)? {16}type: boolean\n {16}required: true\npermissions:\n {4}contents: read\njobs:',text,re.M)
     else:
@@ -245,7 +248,8 @@ for text in (callee_text,callee_texts[2]):
     assert '--only auth,firestore' in text and '--project demo-gym-sync --config firebase.timer-local.json' in text
     assert 'FIREBASE_AUTH_EMULATOR_HOST=127.0.0.1:9099 FIRESTORE_EMULATOR_HOST=127.0.0.1:8189 GCLOUD_PROJECT=demo-gym-sync ./android/live-qa/run-timer-local-qa.sh' in text
 assert callee_text.count("github.event_name == 'pull_request' && 'accessibility-page' || 'physical'")==2
-assert "GYM_LOCAL_TIMER_SCENARIO: "+'$'+"{{ inputs.fixture_only_qa == true && 'fixture-only' || 'integrated' }}" in callee_text
+assert "GYM_LOCAL_TIMER_SCENARIO: "+'$'+"{{ inputs.shadow_normal_qa == true && 'normal-shadow' || (inputs.fixture_only_qa == true && 'fixture-only' || 'integrated') }}" in callee_text
+assert "GYM_LOCAL_SHADOW_NORMAL: "+'$'+"{{ inputs.shadow_normal_qa == true && 'disposable-api36-shadow-normal' || '' }}" in callee_text
 assert "GYM_LOCAL_FIXTURE_ONLY: "+'$'+"{{ inputs.fixture_only_qa == true && 'disposable-api36-fixture-only' || '' }}" in callee_text
 assert not any(x in callee_texts[1] for x in ('firebase emulators:exec','adb install','gradlew','npm ci','workflow_dispatch:\n'))
 assert 'GYM_LOCAL_DOZE_VENUE: disposable-api36-only' in callee_texts[1]
@@ -261,6 +265,14 @@ assert shell.count(fixture_branch)==1
 assert shell.index("phase guardLocalTransport LocalTimerFixtureTest") < shell.index("phase prepareLocalTimerFixture LocalTimerFixtureTest") < shell.index("phase verifyLocalOfflineTransport LocalTimerFixtureTest") < shell.index("assert b['actualLocalAuth'] is True and a['fieldsHash']==b['fieldsHash']") < shell.index(fixture_branch) < shell.index("phase startLocalDozeAlarm LongLocalDozeJourneyTest")
 assert shell.index(fixture_branch)<shell.index("phase verifyTimerMultiSet NativeLiveJourneyTest")
 assert 'python3 android/live-qa/validate-fixture-observation.py "$private/local-timer-fixture-observation.json" "$fixture_status"' in shell
+assert shell.count('phase verifyTimerNormalProbe NativeNormalShadowJourneyTest')==1
+assert shell.count('phase verifyTimerNormalProbe NativeRealTimerJourneyTest')==1
+a=shell.index('phase verifyTimerMultiSet NativeLiveJourneyTest')
+b=shell.index('phase verifyTimerNormalProbe NativeNormalShadowJourneyTest')
+c=shell.index('phase verifyTimerNormalProbe NativeRealTimerJourneyTest')
+assert a<b<c and shell.index('python3 android/live-qa/validate-local-timer-evidence.py layout "$evidence"',a)<b
+assert b<shell.index('[[ "$shadow_exit" == 0 ]]',b)<shell.index('python3 android/live-qa/validate-shadow-normal.py "$evidence" "$private/native-local-normal-shadow.json"',b)<c
+assert 'node android/live-qa/timer-local-peer.mjs "$private/account.json" absent "$prepared_id"' in shell
 
 count=0
 # Keep all original legacy truth cases with the newly introduced selectors
@@ -317,7 +329,7 @@ for ref,selected,raw_local,typed_local in product(LIVE_REFS,LOCAL_FLAGS,('true',
 
 # The shared long workflow has two independently required call inputs.
 # A caller cannot silently choose the other mode, both, or neither.
-for selected in LOCAL_FLAGS[2:-1]:
+for selected in LOCAL_FLAGS[2:4]:
     typed={key:key==selected for key in ALL_FLAGS};raw=raw_flags(typed);ctx=context(typed=typed,raw=raw)
     for alarm_opt,probe_opt in product((False,True),repeat=2):
         # Required typed inputs are schema-checked above; test every
@@ -335,18 +347,18 @@ for event,repo,workflow,pr_num,head_repo,head,base,ref,opt in product(('pull_req
     expected_auto=event=='pull_request' and repo==REPO and workflow==CALLEE and pr_num==135 and head_repo==REPO and head=='codex/android-native-rest-flow' and base=='main'
     expected_manual=event=='workflow_dispatch' and repo==REPO and workflow==CALLEE and ref==REF and opt
     assert condition(callee,ctx)==(expected_auto or expected_manual)
-    assert all(not condition(c,ctx) for c in callees[1:-1])
-    assert condition(callees[-1],ctx)==(expected_auto or expected_manual)
+    assert all(not condition(c,ctx) for c in callees[1:4])
+    assert all(condition(c,ctx)==(expected_auto or expected_manual) for c in callees[4:])
     count+=1
 
-# Both required reusable-call Booleans must agree with the exact canonical
+# Required reusable-call Booleans must agree with the sole exact canonical
 # outer selector. The workflow_call schema rejects omitted inputs.
-for selected in (LOCAL,FIXTURE):
+for selected in (LOCAL,FIXTURE,SHADOW):
     raw=raw_flags({key:key==selected for key in ALL_FLAGS})
     ctx=context(raw=raw)
-    for physical,fixture in product((False,True),repeat=2):
-        inputs={'physical_timer_qa':physical,'fixture_only_qa':fixture}
-        allowed=(selected==LOCAL and physical is True and fixture is False) or (selected==FIXTURE and physical is False and fixture is True)
+    for physical,fixture,shadow in product((False,True),repeat=3):
+        inputs={'physical_timer_qa':physical,'fixture_only_qa':fixture,'shadow_normal_qa':shadow}
+        allowed=(physical==(selected==LOCAL) and fixture==(selected==FIXTURE) and shadow==(selected==SHADOW))
         assert condition(callee,{'github':ctx['github'],'inputs':inputs})==allowed
         count+=1
-print(f'Exclusive local physical/Doze/fixture dispatch source guard matrix: {count} cases passed (not runtime or release acceptance)')
+print(f'Exclusive local physical/Doze/fixture/shadow dispatch source guard matrix: {count} cases passed (not runtime or release acceptance)')

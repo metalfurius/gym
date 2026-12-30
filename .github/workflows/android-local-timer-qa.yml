@@ -19,6 +19,10 @@ on:
                 description: Explicit same-commit call for only the isolated local fixture checks, never UI or live service
                 type: boolean
                 required: true
+            shadow_normal_qa:
+                description: Explicit same-commit call for independent local native normal-screen shadow only
+                type: boolean
+                required: true
 permissions:
     contents: read
 jobs:
@@ -33,10 +37,12 @@ jobs:
             (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/codex/android-native-rest-flow' && (
             (github.workflow_ref == 'metalfurius/gym/.github/workflows/android-local-timer-qa.yml@refs/heads/codex/android-native-rest-flow' && inputs.local_timer_qa == true) ||
             (github.workflow_ref == 'metalfurius/gym/.github/workflows/browser-gates.yml@refs/heads/codex/android-native-rest-flow' &&
-            ((inputs.physical_timer_qa == true && inputs.fixture_only_qa == false &&
-            github.event.inputs.local_physical_timer_qa == 'true' && github.event.inputs.local_fixture_qa == 'false') ||
-            (inputs.fixture_only_qa == true && inputs.physical_timer_qa == false &&
-            github.event.inputs.local_fixture_qa == 'true' && github.event.inputs.local_physical_timer_qa == 'false')) &&
+            ((inputs.physical_timer_qa == true && inputs.fixture_only_qa == false && inputs.shadow_normal_qa == false &&
+            github.event.inputs.local_physical_timer_qa == 'true' && github.event.inputs.local_fixture_qa == 'false' && github.event.inputs.local_shadow_normal == 'false') ||
+            (inputs.fixture_only_qa == true && inputs.physical_timer_qa == false && inputs.shadow_normal_qa == false &&
+            github.event.inputs.local_fixture_qa == 'true' && github.event.inputs.local_physical_timer_qa == 'false' && github.event.inputs.local_shadow_normal == 'false') ||
+            (inputs.shadow_normal_qa == true && inputs.physical_timer_qa == false && inputs.fixture_only_qa == false &&
+            github.event.inputs.local_shadow_normal == 'true' && github.event.inputs.local_physical_timer_qa == 'false' && github.event.inputs.local_fixture_qa == 'false')) &&
             github.event.inputs.android_native_qa == 'false' && github.event.inputs.real_firebase_qa == 'false' && github.event.inputs.real_editor_qa == 'false' &&
             github.event.inputs.local_doze_venue == 'false' && github.event.inputs.local_doze_alarm == 'false' &&
             github.event.inputs.local_doze_start_probe == 'false'))))
@@ -78,8 +84,9 @@ jobs:
               env:
                   GYM_LOCAL_TIMER_EVIDENCE: ${{ runner.temp }}/gym-local-timer-evidence
                   GYM_LOCAL_TIMER_NAVIGATION: ${{ github.event_name == 'pull_request' && 'accessibility-page' || 'physical' }}
-                  GYM_LOCAL_TIMER_SCENARIO: ${{ inputs.fixture_only_qa == true && 'fixture-only' || 'integrated' }}
+                  GYM_LOCAL_TIMER_SCENARIO: ${{ inputs.shadow_normal_qa == true && 'normal-shadow' || (inputs.fixture_only_qa == true && 'fixture-only' || 'integrated') }}
                   GYM_LOCAL_FIXTURE_ONLY: ${{ inputs.fixture_only_qa == true && 'disposable-api36-fixture-only' || '' }}
+                  GYM_LOCAL_SHADOW_NORMAL: ${{ inputs.shadow_normal_qa == true && 'disposable-api36-shadow-normal' || '' }}
               with:
                   api-level: 36
                   target: google_apis
@@ -99,6 +106,6 @@ jobs:
               if: always()
               uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
               with:
-                  name: native-timer-local-${{ inputs.fixture_only_qa == true && 'fixture-only' || (github.event_name == 'pull_request' && 'accessibility-page' || 'physical') }}-${{ github.sha }}-${{ github.run_attempt }}
+                  name: native-timer-local-${{ inputs.shadow_normal_qa == true && 'normal-shadow' || (inputs.fixture_only_qa == true && 'fixture-only' || (github.event_name == 'pull_request' && 'accessibility-page' || 'physical')) }}-${{ github.sha }}-${{ github.run_attempt }}
                   path: ${{ runner.temp }}/gym-local-timer-evidence
                   if-no-files-found: warn

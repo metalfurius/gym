@@ -8,8 +8,14 @@ private="$RUNNER_TEMP/gym-local-timer-private"
 evidence="$GYM_LOCAL_TIMER_EVIDENCE"
 navigation_mode=${GYM_LOCAL_TIMER_NAVIGATION:-physical}
 scenario=${GYM_LOCAL_TIMER_SCENARIO:-integrated}
-[[ "$scenario" == integrated || "$scenario" == default-focused || "$scenario" == long-doze || "$scenario" == long-doze-start-probe || "$scenario" == fixture-only ]]
+[[ "$scenario" == integrated || "$scenario" == default-focused || "$scenario" == long-doze || "$scenario" == long-doze-start-probe || "$scenario" == fixture-only || "$scenario" == normal-shadow ]]
 fixture_only_proved=0
+shadow_proved=0
+if [ "$scenario" = normal-shadow ]; then
+    [[ "$navigation_mode" == physical && "${GYM_LOCAL_SHADOW_NORMAL:-}" == disposable-api36-shadow-normal ]]
+else
+    [[ -z "${GYM_LOCAL_SHADOW_NORMAL:-}" ]]
+fi
 if [ "$scenario" = fixture-only ]; then
     [[ "$navigation_mode" == physical && "${GYM_LOCAL_FIXTURE_ONLY:-}" == disposable-api36-fixture-only ]]
 else
@@ -49,6 +55,7 @@ python3 android/live-qa/check-physical-focus-diagnostic.py --self-test
 python3 android/live-qa/validate-local-timer-evidence.py modal-self-test
 python3 android/live-qa/validate-local-timer-evidence.py keyboard-self-test
 python3 android/live-qa/validate-fixture-observation.py --self-test
+if [ "$scenario" = normal-shadow ]; then python3 android/live-qa/validate-shadow-normal.py --self-test; fi
 # Fail before ANY Android mutation unless exactly one actual emulator is
 # present. Pin every subsequent adb invocation and Python child to it.
 device_list=$(adb devices)
@@ -133,6 +140,18 @@ json.dump({'schemaVersion':1,'scenario':'fixture-only','guardPassed':True,'fixtu
 PYFIXDONE
         fi
     fi
+    if [ "$scenario" = normal-shadow ] && [ "$primary" = 0 ] && [ "$failed" = 0 ]; then
+        if [ "$shadow_proved" != 1 ]; then
+            failed=1
+        else
+            python3 - "$evidence/local-normal-shadow-only.json" <<'PYSHADOWDONE' || failed=1
+import json,sys
+json.dump({'schemaVersion':1,'scenario':'normal-shadow','layoutProducerVerified':True,'legacyNormalValidatorPassed':True,
+    'shadowActionsVerified':True,'peerOriginalUnchanged':True,'preparedCaptureAbsent':True,'deviceTeardownVerified':True,
+    'notIntegratedAcceptance':True,'localVenueOnly':True},open(sys.argv[1],'w'))
+PYSHADOWDONE
+        fi
+    fi
     if [ "$primary" -ne 0 ]; then exit "$primary"; fi
     exit "$failed"
 }
@@ -175,6 +194,12 @@ phase() {
     fi
     if [[ "$method" == verifyTimerDefaultFocused || "$method" == verifyTimerDefaultFocusedPersistence ]]; then
         navigation_args+=(-e gymLocalTimerScenario default-focused)
+    fi
+    if [ "$test_class" = NativeNormalShadowJourneyTest ]; then
+        [[ "$scenario" == normal-shadow && "$method" == verifyTimerNormalProbe ]]
+        navigation_args+=(-e gymLocalTimerScenario normal-shadow)
+    elif [[ "$scenario" == normal-shadow && "$method" == verifyTimerNormalProbe ]]; then
+        return 1
     fi
     if [[ "$method" == startLocalDozeAlarm || "$method" == verifyLocalDozeDelivery || "$method" == discardLocalDozeFixture || "$method" == cancelLocalDozeStartProbe ]]; then
         [[ ( "$scenario" == long-doze || "$scenario" == long-doze-start-probe ) && "$doze_duration" =~ ^[0-9]+$ ]]
@@ -269,7 +294,12 @@ PYOBS
         verifyTimerNormalProbe)
             for name in native-live-qa-timer-normal-probe.json native-live-qa-timer-normal-probe-running.png native-live-qa-timer-normal-probe-failure.png; do
                 pull_if_present "$name" "$evidence/$name"
-            done ;;
+            done
+            if [ "$test_class" = NativeNormalShadowJourneyTest ]; then
+                test ! -e "$private/native-local-normal-shadow.json"
+                test ! -e "$evidence/native-local-normal-shadow.json"
+                pull_if_present native-local-normal-shadow.json "$private/native-local-normal-shadow.json"
+            fi ;;
         startLocalDozeAlarm|verifyLocalDozeDelivery|discardLocalDozeFixture|cancelLocalDozeStartProbe)
             # Never publish the private rest generation, owner or fixture.
             ;;
@@ -420,6 +450,53 @@ adb shell wm size 320x640
 adb shell settings put system font_scale 1.5
 phase verifyTimerMultiSet NativeLiveJourneyTest
 python3 android/live-qa/validate-local-timer-evidence.py layout "$evidence"
+if [ "$scenario" = normal-shadow ]; then
+    # Same actual layout producer and frozen private prepared draft. This
+    # independent actual normal-screen shadow never substitutes the mandatory
+    # old normal+compact/integrated journey and never changes product data.
+    restore_display
+    adb shell am force-stop "$pkg"
+    adb shell "if pidof $pkg >/dev/null; then exit 42; else code=\$?; test \"\$code\" -eq 1; fi"
+    for name in native-live-qa-timer-normal-probe.json native-live-qa-timer-normal-probe-running.png native-live-qa-timer-normal-probe-failure.png native-local-normal-shadow.json; do
+        test ! -e "$evidence/$name"
+        adb shell run-as "$pkg" test ! -e "files/$name"
+    done
+    set +e
+    ( trap - EXIT; set -e; phase verifyTimerNormalProbe NativeNormalShadowJourneyTest )
+    shadow_exit=$?
+    set -e
+    python3 android/live-qa/validate-local-timer-evidence.py normal "$evidence" "$shadow_exit"
+    # The original normal validator can accept verified cleanup on failure.
+    # This independent gate cannot: any nonzero actual instrumentation is red.
+    [[ "$shadow_exit" == 0 ]]
+    pull_file native-live-qa-timer-prepared.json "$private/shadow-prepared.json"
+    prepared_id=$(python3 - "$private/account.json" "$private/original.json" "$private/shadow-prepared.json" <<'PYPREPARED'
+import json,sys,uuid
+try:
+    account,original,prepared=[json.load(open(p)) for p in sys.argv[1:]]
+    value=prepared['captureId'];assert str(uuid.UUID(value))==value and value!=account['capture']
+    assert prepared['originalHash']==original['fieldsHash']
+    print(value)
+except Exception:
+    raise SystemExit('Normal shadow private prepared identity did not match fixture')
+PYPREPARED
+)
+    NODE_USE_ENV_PROXY=0 NO_PROXY=127.0.0.1 node android/live-qa/timer-local-peer.mjs "$private/account.json" read "$original_id" > "$evidence/local-original-after.json"
+    NODE_USE_ENV_PROXY=0 NO_PROXY=127.0.0.1 node android/live-qa/timer-local-peer.mjs "$private/account.json" absent "$prepared_id" > "$evidence/local-shadow-prepared-absent.json"
+    python3 android/live-qa/validate-shadow-normal.py "$evidence" "$private/native-local-normal-shadow.json"
+    mv "$private/native-local-normal-shadow.json" "$evidence/native-local-normal-shadow.json"
+    python3 - "$evidence/local-shadow-provenance.json" <<'PYSHADOWPROVENANCE'
+import json,os,re,subprocess,sys
+git=lambda *args:subprocess.check_output(['git',*args],text=True).strip()
+head,tree=git('rev-parse','HEAD'),git('rev-parse','HEAD^{tree}')
+assert re.fullmatch('[a-f0-9]{40}',head) and re.fullmatch('[a-f0-9]{40}',tree) and head==os.environ['GITHUB_SHA']
+assert re.fullmatch('[0-9]+',os.environ['GITHUB_RUN_ID']) and re.fullmatch('[0-9]+',os.environ['GITHUB_RUN_ATTEMPT'])
+json.dump({'schemaVersion':1,'head':head,'tree':tree,'run':os.environ['GITHUB_RUN_ID'],'attempt':os.environ['GITHUB_RUN_ATTEMPT'],
+    'scenario':'normal-shadow','producer':'NativeNormalShadowJourneyTest','layoutProducer':'NativeLiveJourneyTest.verifyTimerMultiSet'},open(sys.argv[1],'w'))
+PYSHADOWPROVENANCE
+    shadow_proved=1
+    exit 0
+fi
 if [ "$scenario" = default-focused ]; then
     # Explicit separate focused diagnostic only. Integrated acceptance below
     # remains unchanged; focused success cannot certify that gate.
