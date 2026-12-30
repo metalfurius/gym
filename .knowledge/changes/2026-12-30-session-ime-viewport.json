@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "id": "2026-12-30-session-ime-viewport",
+  "date": "2026-12-30",
+  "impact": "update",
+  "summary": "Installed compact physical field clip under real IME corrected with session-only consumed Scaffold insets and weighted list IME viewport plus conditional four-dp clearance. Keep pinned timer and all data semantics. Exact physical load/reps actual retained source/current geometry/IME/readback/Back required; normal installed pin/synthetic layout remains, no false release claim.",
+  "documents": [
+    "TESTING-PLAN.md"
+  ],
+  "evidence": [
+    "android/app/src/main/java/es/codeoverdose/gym/ui/GymApp.kt",
+    "android/app/src/main/java/es/codeoverdose/gym/ui/WorkoutScreens.kt",
+    "android/app/src/androidTest/java/es/codeoverdose/gym/NativeRealTimerJourneyTest.kt",
+    "android/live-qa/validate-local-timer-evidence.py",
+    "android/live-qa/check-focus-dismissal-source.py",
+    "android/live-qa/check-physical-focus-diagnostic.py",
+    "android/live-qa/check-physical-gap-diagnostic.py",
+    "android/live-qa/session-ime-source-projection.json"
+  ]
+}

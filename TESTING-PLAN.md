@@ -1849,3 +1849,52 @@ class/file/method categories/lines. Missing, malformed, contradictory or
 truncated trace is unknown, never success. Other installed fixture receipts
 retain their existing schema. Use the resulting diagnostic to establish the
 concrete cause before modifying Activity/lifecycle behavior.
+
+### Session-only IME viewport and actual physical numeric regression
+
+Installed compact320/150 physical evidence from ed8f showed the first two
+real 12-second starts succeeded, but the third-set focused LOAD field occupied
+[34,330,155,400] while the actual numeric IME began at y395. The bottom
+outline was genuinely obscured in the owned screenshot and the same retained
+focus persisted to the original five-second timeout. This is a product layout
+issue, not merely an old selector failure.
+
+The edge-to-edge Activity already uses adjustResize. Consume the existing
+Scaffold content padding only for Session, then apply one remaining IME inset
+to the weighted scrolling slot, not the pinned banner. Four dp of extra
+bottom clearance exists only with a positive actual bottom IME inset. The
+actual LazyColumn inside the slot fills its available viewport, retains the
+same list state, coordinates and content padding. Before IME the layout and
+anchor behavior remain unchanged; no app-specific animation, focus action,
+timer code, data operation or additional scrolling loop is introduced.
+Compose Foundation's ordinary focus relocation on viewport shrink is used.
+
+The exact local physical third-set LOAD14 and immediately subsequent REPS10
+now use one same retained root/list/editable source proof from each original
+sole physical tap. The latter is eligible only after the actual load14 input
+and Back receipt, with exact current raw/VM draft weight14, same owner/capture,
+second set's twelve-second timeline, frozen queue/default and one precise
+Capture.editSet operation. The original tap path and full rectangle are kept;
+actual current vertical relocation of the same width/height and horizontal
+bounds is validated against the real retained source, reciprocal path/label,
+actual focus and exact role. No generic or alternate selector is widened.
+
+The existing same-clock focus, final pre-action and readback samples must
+show a fully contained current field/label (at least48dp), real bound dual
+IME, actual shortened list at least4dp above the IME, and the actual pinned
+second timer visible above the list and not obscured. Current source, scope,
+IME and higher-window checks remain mandatory before the sole SET_TEXT and
+on exact whole raw/VM edit readback. The existing at-most-one Back and stable
+clear proof observes the same actual source/current geometry before/after,
+not an obsolete screen rect. Separate mandatory LOAD14/REPS10 receipts and
+negative schema controls prohibit cross-mode, stale/partial/foreign, size,
+overlap, missing pin, false margin, unfinished Back, or unproved states.
+The original five-second budgets and one tap/SET_TEXT/Back maximum remain;
+no extra test swipe, semantic input, focus action or wait loop is added to
+an existing field flow. Earlier diagnostic and source gates retain their
+exact prior hashes through a pinned, closed source projection.
+
+Existing installed normal411/100 timer/pin and normal synthetic load/reps
+layout coverage remains mandatory; actual numeric IME interaction is measured
+in the compact worst-case route, not claimed for normal installed mode.
+No APK or release acceptance follows from source checks alone.

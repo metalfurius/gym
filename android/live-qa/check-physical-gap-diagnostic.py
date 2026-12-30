@@ -96,6 +96,11 @@ def verify_local_row_correction(attempt):
 
 def source_contract():
     actual=SOURCE.read_text();s=actual
+    ime_projection=(ROOT/'android/live-qa/session-ime-source-projection.json').read_bytes()
+    assert sha256(ime_projection).hexdigest()=='0f92db16443f4a586c9ba5590d5de5d49be656d2ec23355da23a1ca37c3d855b'
+    for old,new,count in reversed(json.loads(ime_projection)['kotlin']):
+        assert new and s.count(new)==count;s=s.replace(new,old)
+    assert sha256(s.encode()).hexdigest()=='2d428a037008fed97e1206db57e80a4e3a9d0dd1eb9ce19dabc878ba0d13614a'
     # Exact unrelated correction-only source projection; preserve all old gap goldens.
     for old,new,count in reversed([
   [

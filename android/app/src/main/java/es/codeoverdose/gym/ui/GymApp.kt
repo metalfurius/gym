@@ -80,7 +80,11 @@ import java.util.Locale
                             label={ Text(labels[index],Modifier.fillMaxWidth(),style=MaterialTheme.typography.labelMedium.copy(fontSize=10.sp,textAlign=TextAlign.Center,
                                 textDecoration=if(screen==tab)TextDecoration.Underline else TextDecoration.None)) })
                     } }) { padding ->
-                    Box(Modifier.padding(padding).fillMaxSize()) {
+                    // Scaffold has physically applied its safe content
+                    // padding. Only the workout consumes it before the
+                    // scrolling slot handles the remaining actual IME.
+                    val workoutInsets=if(screen=="session")Modifier.consumeWindowInsets(padding)else Modifier
+                    Box(Modifier.padding(padding).then(workoutInsets).fillMaxSize()) {
                         when(screen) {
                             "home" -> HomeScreen(vm,onStart={ screen=if(state.draft!=null) "session" else "routines" },onQuick={ quick=true },onHistory={ screen="history" })
                             "routines" -> RoutinesScreen(vm,onStart={ routine -> if(state.draft==null) vm.start(routine);screen="session" },onEdit={ vm.editors.routine(it);screen="routine-edit" },onAdd={ vm.editors.routine(null);screen="routine-edit" },exportFile=exportFile,importRoutines=importRoutines)

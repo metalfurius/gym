@@ -124,6 +124,13 @@ def verify(d):
 def source_contract():
     source=Path(__file__).parents[1]/'app/src/androidTest/java/es/codeoverdose/gym/NativeRealTimerJourneyTest.kt'
     s=source.read_text()
+    actual=s
+    from hashlib import sha256
+    projection=(Path(__file__).parent/'session-ime-source-projection.json').read_bytes()
+    assert sha256(projection).hexdigest()=='0f92db16443f4a586c9ba5590d5de5d49be656d2ec23355da23a1ca37c3d855b'
+    for old,new,count in reversed(json.loads(projection)['kotlin']):
+        assert new and s.count(new)==count;s=s.replace(new,old)
+    assert sha256(s.encode()).hexdigest()=='2d428a037008fed97e1206db57e80a4e3a9d0dd1eb9ce19dabc878ba0d13614a'
     assert s.count('tracePhysicalThirdLoad=!accessibilityNavigation')==1
     assert 'typed(2,true,"14",traceThirdLoad=accessibilityNavigation,tracePhysicalThirdLoad=!accessibilityNavigation,' in s
     assert 'physicalFirstExpected=if(BuildConfig.LOCAL_TIMER_QA && !accessibilityNavigation)two else null);typed(2,false,"10")' in s
@@ -142,7 +149,14 @@ def source_contract():
     assert '}else if(!traceThirdLoad)waitReal{runCatching{ready(tree(true,originalWindow))}.getOrDefault(false)}' in s
     assert 'val focused=t.nodes.single{it.visible && it.editable && it.focused && predicate(it)}' in s
     assert 'setFocusedText(focused,value,t.windowId)' in s
-    return 13
+    block=actual.split('            if(tracePhysicalThirdLoad){',1)[1].split('            }else if(physicalFirstReps)',1)[0]
+    wait=block.split('                    waitReal{',1)[1].split('                }finally{',1)[0]
+    assert wait.count('tree(true,originalWindow,postDragRoles=physicalFirst)')==1 and 'ready(snapshot)' in wait
+    assert 'val coherent=observed?.let{physicalReady(it,started)}' in wait
+    assert 'physicalThirdLoadFocusShape(observed,originalWindow,tap,category,actualReady)' in wait and 'states.size<7' in wait
+    assert not any(x in wait for x in ('record(', 'writeText(', 'setFocusedText(', 'performAction(', 'click(', 'SystemClock.sleep('))
+    assert block.count('record(')==1 and block.index('record(')>block.index('finally{')
+    return 18
 
 def self_test():
     shape_sample={k:False for k in SHAPE_FLAGS}

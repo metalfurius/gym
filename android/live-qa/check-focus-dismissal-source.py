@@ -13,6 +13,20 @@ def check(ok):
     assert ok
     controls+=1
 
+# Pinned exact session IME product/physical numeric QA projection; all
+# previous source contracts remain byte-identical, never re-pin old hashes.
+import json
+session_ime_projection=(ROOT/'android/live-qa/session-ime-source-projection.json').read_bytes()
+check(sha256(session_ime_projection).hexdigest()=='0f92db16443f4a586c9ba5590d5de5d49be656d2ec23355da23a1ca37c3d855b')
+projection=json.loads(session_ime_projection);check(set(projection)=={'kotlin','validator'})
+session_ime_actual_s=s;session_ime_actual_v=v
+for old,new,count in reversed(projection['kotlin']):
+    check(bool(new) and s.count(new)==count);s=s.replace(new,old)
+for old,new,count in reversed(projection['validator']):
+    check(bool(new) and v.count(new)==count);v=v.replace(new,old)
+check(sha256(s.encode()).hexdigest()=='2d428a037008fed97e1206db57e80a4e3a9d0dd1eb9ce19dabc878ba0d13614a')
+check(sha256(v.encode()).hexdigest()=='673477e27c10afb2c49dcccf3e85174b81e0a9027ffa6188ad4c3634e532ea10')
+
 # Exact correction-only post-action stale text discard inverse. All previous
 # source/validator assertions run on byte-identical old inputs.
 CORRECTION_STALE_SOURCE_PROJECTION=[
@@ -1573,3 +1587,68 @@ for clause in (
     "0<=m['discardElapsedMs']<m['completedPairElapsedMs']==readback_elapsed<=5000" in correction_stale_actual_v,
 ):check(clause)
 print(f'Correction-only stale text post-action readback: {controls} total source checks passed')
+
+# Product layout precise inverse proves no other production changes.
+app_layout=(ROOT/'android/app/src/main/java/es/codeoverdose/gym/ui/GymApp.kt').read_text()
+workout_layout=(ROOT/'android/app/src/main/java/es/codeoverdose/gym/ui/WorkoutScreens.kt').read_text()
+check(app_layout.count('                    // Scaffold has physically applied its safe content\n                    // padding. Only the workout consumes it before the\n                    // scrolling slot handles the remaining actual IME.\n                    val workoutInsets=if(screen=="session")Modifier.consumeWindowInsets(padding)else Modifier\n                    Box(Modifier.padding(padding).then(workoutInsets).fillMaxSize()) {')==1)
+app_layout=app_layout.replace('                    // Scaffold has physically applied its safe content\n                    // padding. Only the workout consumes it before the\n                    // scrolling slot handles the remaining actual IME.\n                    val workoutInsets=if(screen=="session")Modifier.consumeWindowInsets(padding)else Modifier\n                    Box(Modifier.padding(padding).then(workoutInsets).fillMaxSize()) {','                    Box(Modifier.padding(padding).fillMaxSize()) {')
+check(workout_layout.count('        // Only the scrolling slot shrinks below the same fixed rest\n        // banner. Scaffold already consumed the navigation-bar padding.\n        // The extra four dp exists only with a real bottom IME inset, so\n        // a fully contained focused field keeps its entire lower border.\n        val imeBottom=WindowInsets.ime.getBottom(LocalDensity.current)\n        Box(Modifier.weight(1f).imePadding().padding(bottom=if(imeBottom>0)4.dp else 0.dp)) {\n        LazyColumn(state=listState,modifier=Modifier.fillMaxSize().onGloballyPositioned{listPosition.coordinates=it},contentPadding=PaddingValues(start=20.dp,end=20.dp,top=8.dp,bottom=20.dp),verticalArrangement=Arrangement.spacedBy(14.dp)) {')==1)
+workout_layout=workout_layout.replace('        // Only the scrolling slot shrinks below the same fixed rest\n        // banner. Scaffold already consumed the navigation-bar padding.\n        // The extra four dp exists only with a real bottom IME inset, so\n        // a fully contained focused field keeps its entire lower border.\n        val imeBottom=WindowInsets.ime.getBottom(LocalDensity.current)\n        Box(Modifier.weight(1f).imePadding().padding(bottom=if(imeBottom>0)4.dp else 0.dp)) {\n        LazyColumn(state=listState,modifier=Modifier.fillMaxSize().onGloballyPositioned{listPosition.coordinates=it},contentPadding=PaddingValues(start=20.dp,end=20.dp,top=8.dp,bottom=20.dp),verticalArrangement=Arrangement.spacedBy(14.dp)) {','        LazyColumn(state=listState,modifier=Modifier.weight(1f).onGloballyPositioned{listPosition.coordinates=it},contentPadding=PaddingValues(start=20.dp,end=20.dp,top=8.dp,bottom=20.dp),verticalArrangement=Arrangement.spacedBy(14.dp)) {')
+check(workout_layout.count('        if(!submitted) item { TextButton(onClick={ cancel=true },modifier=Modifier.fillMaxWidth()) { Text(l("Descartar entrenamiento en curso","Discard current workout"),color=MaterialTheme.colorScheme.error) } }\n        }\n    }\n    }\n    if(cancel)')==1)
+workout_layout=workout_layout.replace('        if(!submitted) item { TextButton(onClick={ cancel=true },modifier=Modifier.fillMaxWidth()) { Text(l("Descartar entrenamiento en curso","Discard current workout"),color=MaterialTheme.colorScheme.error) } }\n        }\n    }\n    }\n    if(cancel)','        if(!submitted) item { TextButton(onClick={ cancel=true },modifier=Modifier.fillMaxWidth()) { Text(l("Descartar entrenamiento en curso","Discard current workout"),color=MaterialTheme.colorScheme.error) } }\n    }\n    }\n    if(cancel)')
+check(sha256(app_layout.encode()).hexdigest()=='c0a6440e127223adb6519f89795555a142940e98bf4271065604cb4fe4716c58')
+check(sha256(workout_layout.encode()).hexdigest()=='36b5ff8d5cdafd77c618a6103935f3c9df89bd9ddd8c4e0a98711e426eec8840')
+# Current source-only contract; actual installed geometry remains required.
+cur=session_ime_actual_s
+helper=cur[cur.index('    private fun physicalViewport('):cur.index('    private fun label(value:String)')]
+actual=cur[cur.index('    private fun actualBoundOrdinaryField('):cur.index('    private fun setFocusedText(')]
+field=cur[cur.index('        fun fieldValue('):cur.index('        fun hideIme(')]
+back=cur[cur.index('        fun hideLocalTypedIme('):cur.index('        fun menu(')]
+focus=field[field.index('            fun physicalReady('):field.index('            fun ready(snapshot:Tree)')]
+for fact in (
+    'val list=t.listViewport();val pin=readTimer(t,1,requireRow=false).pinBounds' in helper,
+    'kotlin.math.ceil(4f*density).toInt()' in helper,
+    'list.bottom+margin<=keyboard.rect.top && field.parent.rect.bottom+margin<=keyboard.rect.top' in helper,
+    'contained(pin,t.rootBounds) && pin.bottom<=list.top' in helper,
+    '!Rect.intersects(pin,keyboard.rect)' in helper,
+    'field.parent.rect.width()/density>=48f && field.parent.rect.height()/density>=48f' in helper,
+    'current.left==original.left && current.right==original.right' in helper and 'current.height()==original.height()' in helper,
+    'it.path==tap.path && it.visible && it.editable' in helper,
+    'focusedWorkoutField(key,tap.copy(rect=Rect(current.rect)),requireFocus)' in helper,
+    'if(physicalListSource==null)current.rect==pre.rect else physicalImeVerticalGeometry(pre.rect,current.rect)' in actual,
+    'node==fieldSource && current.path==pre.path && originalGeometry && exactList' in actual,
+    'actual==physicalListSource' in actual and 'dragNode(actual,list.path)==list' in actual,
+    'ownedDragNode(back,workoutWindow) && back==parent' in actual or 'back==parent && ownedDragNode(back,workoutWindow)' in actual,
+    'dragExact(current,field.parent)' in actual and 'passiveDragLabel(actual,key.literal)' in actual,
+    'focus==node && focus==fieldSource' in actual,
+    'physicalFirstReps || physicalFirst && !tracePhysicalThirdLoad && value=="10"' in field,
+    'report["physicalFirstLoadInput"]?.jsonObject?.get("exactDraftValue")==JsonPrimitive(true)' in field,
+    'report["physicalFirstLoadBack"]?.jsonObject?.get("exactWholeRawVmEdit")==JsonPrimitive(true)' in field,
+    'rows[2].jsonObject["weight"]==str("14")' in field,
+    'physicalFirstField=physicalKey' in field,
+    'actualBoundOrdinaryField(snapshot,field,checkNotNull(hand.sources["root"]).source' in focus,
+    'actual.sameSource && actual.exactRoleAndLabel && actual.sameFocus && !actual.noFocus' in focus,
+    'dragRole(checkNotNull(hand.sources["load"]).original,field.parent)' in focus,
+    'app.auth.scope()==hand.auth && app.database.draft(uid)==hand.draft' in focus,
+    'vm.state.ownerGeneration==hand.auth.generation && vm.state.draft==hand.draft' in focus,
+    'native.ime==true && ime.shown==true && ime.count==1' in focus,
+    'lastNative.ime==true && localImeWindow()==ime' in focus,
+    'val elapsed=SystemClock.elapsedRealtime()-started;check(elapsed in 0L until 5000L)' in focus,
+    not any(token in focus for token in ('performAction(', 'device.', 'SystemClock.sleep(', 'waitReal(', 'tree(', 'setFocusedText(')),
+    'physicalReady(tree(true,originalWindow,postDragRoles=true),started)' in field,
+    'physicalFocusDeadline=started+5000L' in field,
+    'exactPhysicalPreTapChain()' in field and 'current.identity()==focused.identity()' in field,
+    'check(SystemClock.elapsedRealtime()<deadline)' in field,
+    'val viewport=physicalViewport(snapshot,field,checkNotNull(ime))' in field,
+    'check(SystemClock.elapsedRealtime()<rbDeadline)' in field,
+    'val rbStarted=SystemClock.elapsedRealtime();val rbDeadline=rbStarted+5000L' in field,
+    field.count('setFocusedText(focused.parent,value,t.windowId')==1,
+    'physicalFirstRepsBinding' in field and 'physicalFirstLoadBinding' in field,
+    'physicalImeField(input.key,input.pre,requireFocus=shown)' in back,
+    'physicalViewport(t,exact,keyboard)' in back and 'if(physical!=null && viewport==null)return note' in back,
+    'val quiet=LocalKeyboardAdmission.TypedClearStability(started)' in back and back.count('device.pressKeyCode(KeyEvent.KEYCODE_BACK)')==1,
+    'sameRetainedOriginalFieldPathAndCurrentGeometryRole' in back and 'physicalImeViewport' in back,
+    "verify_physical_first_load(a['physicalFirstRepsInput'],a['physicalFirstRepsBack'],reps=True)" in session_ime_actual_v,
+):check(fact)
+print(f'Session-only IME and actual retained physical load/reps: {controls} total source checks passed')

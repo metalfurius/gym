@@ -443,7 +443,13 @@ private fun unclippedRestBounds(position:RestAnchorPosition,reject:(AnchorReason
         }
         // A reserved, independent layout slot, not a sheet/overlay nor a Lazy
         // item. The counter remains visible beside the current set.
-        LazyColumn(state=listState,modifier=Modifier.weight(1f).onGloballyPositioned{listPosition.coordinates=it},contentPadding=PaddingValues(start=20.dp,end=20.dp,top=8.dp,bottom=20.dp),verticalArrangement=Arrangement.spacedBy(14.dp)) {
+        // Only the scrolling slot shrinks below the same fixed rest
+        // banner. Scaffold already consumed the navigation-bar padding.
+        // The extra four dp exists only with a real bottom IME inset, so
+        // a fully contained focused field keeps its entire lower border.
+        val imeBottom=WindowInsets.ime.getBottom(LocalDensity.current)
+        Box(Modifier.weight(1f).imePadding().padding(bottom=if(imeBottom>0)4.dp else 0.dp)) {
+        LazyColumn(state=listState,modifier=Modifier.fillMaxSize().onGloballyPositioned{listPosition.coordinates=it},contentPadding=PaddingValues(start=20.dp,end=20.dp,top=8.dp,bottom=20.dp),verticalArrangement=Arrangement.spacedBy(14.dp)) {
         item { SectionTitle(draft.getValue("routineName").jsonPrimitive.content,if(submitted) l("Guardado localmente · pendiente de verificar en la nube","Saved locally · awaiting cloud verification") else l("El progreso se conserva en este dispositivo","Progress is saved on this device")) }
         if(submitted) item { Panel { Text(l("Este envío conserva su identidad y sus valores originales. Sincroniza para verificar el resultado.","This submission keeps its original identity and values. Sync to verify its outcome."));Button(onClick=vm::refresh){Text(l("Sincronizar","Sync"))} } }
         item { OutlinedTextField(draft["bodyweight"].contentOrNull().orEmpty(),{ value->vm.draftChange { it.with("bodyweight" to str(value)) } },label={ Text(l("Peso corporal, kg (opcional)","Bodyweight, kg (optional)")) },keyboardOptions=KeyboardOptions(keyboardType=KeyboardType.Decimal),modifier=Modifier.fillMaxWidth(),enabled=!submitted && !s.busy,textStyle=cronoDigits(24)) }
@@ -485,6 +491,7 @@ private fun unclippedRestBounds(position:RestAnchorPosition,reject:(AnchorReason
         item { OutlinedTextField(draft["notes"].contentOrNull().orEmpty(),{ value->vm.draftChange { it.with("notes" to str(value)) } },label={ Text(l("Notas del entrenamiento","Workout notes")) },modifier=Modifier.fillMaxWidth(),enabled=!submitted && !s.busy) }
         item { Button(onClick={ vm.saveCapture(onDone) },enabled=!s.busy && !submitted,modifier=Modifier.fillMaxWidth().heightIn(min=64.dp),shape=RoundedCornerShape(14.dp)) { Text(l("Guardar entrenamiento","Save workout"),fontWeight=FontWeight.Bold) } }
         if(!submitted) item { TextButton(onClick={ cancel=true },modifier=Modifier.fillMaxWidth()) { Text(l("Descartar entrenamiento en curso","Discard current workout"),color=MaterialTheme.colorScheme.error) } }
+        }
     }
     }
     if(cancel) AlertDialog(onDismissRequest={ cancel=false },title={ Text(l("¿Descartar el entrenamiento?","Discard this workout?")) },text={ Text(l("Se borrará este borrador local y se cancelará su descanso.","This local draft will be removed and its rest alarm cancelled.")) },
