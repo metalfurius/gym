@@ -231,6 +231,13 @@ def replay(receipt):
         policy.require(type(counts) is dict and set(counts)==set(TAGS) and
                        all(type(v) is int and v>=0 for v in counts.values()) and sum(counts.values())==row['canonicalRecords'],
                        'event-format-tag-counts')
+    # A true ordered-prefix claim cannot lose a disclosed record or tag
+    # occurrence. Exact private sequences are compared by observe(); replay
+    # independently rejects contradictions in the public structural counts.
+    for earlier,later in zip(rows,rows[1:]):
+        policy.require(earlier['canonicalRecords']<=later['canonicalRecords'] and
+                       all(earlier['tagCounts'][tag]<=later['tagCounts'][tag] for tag in TAGS),
+                       'event-format-prefix-count-contradiction')
     comparisons=receipt['orderedPrefix']
     policy.require(type(comparisons) is dict and set(comparisons)==set(empty_receipt()['orderedPrefix']) and
                    all(v is True for v in comparisons.values()) and receipt['canonicalFormatObserved'] is True and

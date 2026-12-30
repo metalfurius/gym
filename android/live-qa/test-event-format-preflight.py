@@ -111,6 +111,24 @@ class Tests(unittest.TestCase):
             r[key]=True
             with self.assertRaises(preflight.policy.Rejected):preflight.replay(r)
             r[key]=False
+        # Each mode is independently well formed and the claimed prefix
+        # booleans remain true; a disappearing total or a same-total tag
+        # substitution must still fail public-count replay.
+        original=r['modes']
+        # The same-record and appended multiplicity/tag-count cases remain
+        # admissible structural receipts.
+        r['modes']=[self.canonical(raw(*([record()]+[record(tag='am_proc_start')]*ix)),mode)[0]
+                    for ix,mode in enumerate(preflight.MODES)]
+        self.assertTrue(preflight.replay(r))
+        for contradictory in (
+            [self.canonical(raw(record(),record()),mode)[0] if ix==0 else original[ix]
+             for ix,mode in enumerate(preflight.MODES)],
+            [original[ix] if ix==0 else self.canonical(raw(record(tag='am_proc_start')),mode)[0]
+             for ix,mode in enumerate(preflight.MODES)]):
+            r['modes']=contradictory
+            with self.assertRaisesRegex(preflight.policy.Rejected,'^event-format-prefix-count-contradiction$'):
+                preflight.replay(r)
+        r['modes']=original
         r['modes'][0]['canonicalRecords']=0
         with self.assertRaises(preflight.policy.Rejected):preflight.replay(r)
 
