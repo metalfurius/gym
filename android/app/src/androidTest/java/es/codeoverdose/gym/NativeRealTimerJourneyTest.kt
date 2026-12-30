@@ -1116,7 +1116,8 @@ class NativeRealTimerJourneyTest {
         fun index(source:AccessibilityNodeInfo):Int=entries.indexOfFirst{it.source==source}
     }
     private class ScopedPeripheralScan(val prior:ScopedOwnedInventory?,val allow:Boolean,
-        val focusChains:(()->Map<String,Set<Int>>)?=null,val focusSharedRecoveries:Int=0){
+        val focusChains:(()->Map<String,Set<Int>>)?=null,val focusSharedRecoveries:Int=0,
+        val readback:Boolean=false,val readbackProtected:Set<Int>?=null,val readbackAlreadyDiscarded:Boolean=false){
         var next:ScopedOwnedInventory?=null
         var failure:JsonObject?=null
         var focusFailure:JsonObject?=null
@@ -1136,6 +1137,8 @@ class NativeRealTimerJourneyTest {
         IllegalStateException("Discarded entire paired initial FINAL/ARMED viewport mismatch before SET_TEXT")
     private class ScopedReadbackNullChild(val receipt:JsonObject):
         IllegalStateException("Discarded entire initial501 readback with a known actual ancestry and unavailable child slot")
+    private class ScopedReadbackPassiveMiss(val priorIndex:Int,val receipt:JsonObject):
+        IllegalStateException("Known passive initial501 post-action refresh returned false")
     private class ScopedPeripheralMiss(val source:AccessibilityNodeInfo,val receipt:JsonObject):IllegalStateException("Known passive peripheral refresh returned false")
     private class ScopedPeripheralReobserve(val exactKey:LocalInvalidInputKey,val receipt:JsonObject):IllegalStateException("Discarded entire peripheral-incomplete scan")
     private fun peripheralPassiveLeaf(n:Node):Boolean{
@@ -1150,6 +1153,15 @@ class NativeRealTimerJourneyTest {
     }
     private fun samePeripheralRole(before:Node,current:Node):Boolean=peripheralPassiveLeaf(before) && peripheralPassiveLeaf(current) &&
         dragRole(before,current) && before.postDragRole==current.postDragRole && before.focused==current.focused
+    private fun nonActionParent(node:Node):Boolean{
+        val r=node.postDragRole?:return false
+        val allowed=setOf(AccessibilityNodeInfo.ACTION_ACCESSIBILITY_FOCUS,AccessibilityNodeInfo.ACTION_CLEAR_ACCESSIBILITY_FOCUS,
+            AccessibilityNodeInfo.ACTION_SET_SELECTION,AccessibilityNodeInfo.ACTION_NEXT_AT_MOVEMENT_GRANULARITY,
+            AccessibilityNodeInfo.ACTION_PREVIOUS_AT_MOVEMENT_GRANULARITY)
+        return !node.editable && !node.focused && !node.clickable && !node.actionClick && !node.dismissable && !node.scrollable &&
+            !r.longClickable && !r.inputFocusable && !r.accessibilityFocused && r.actions.distinct().size==r.actions.size &&
+            r.actions.all{it in allowed}
+    }
 
     // Distinct from the exact-rebound recovery: only a complete prior two-
     // source dismissible subtree, with no protected/input/action descendant,
@@ -1456,7 +1468,22 @@ class NativeRealTimerJourneyTest {
                     "sameKnownPassiveLeafRole" to JsonPrimitive(passive),"outsidePriorCriticalChains" to JsonPrimitive(outsideCritical),
                     "freshParentReciprocalChild" to JsonPrimitive(reciprocalParent),"currentParentNonAction" to JsonPrimitive(currentParentNonAction),
                     "independentChildRefreshTrue" to JsonPrimitive(independentChildRefresh),"uniqueActualChildIndex" to JsonPrimitive(uniqueChildIndex),
-                    "eligibleReadOnlyDiscard" to JsonPrimitive(eligible))
+                    "eligibleReadOnlyDiscard" to JsonPrimitive(eligible)).let{proof->
+                        if(!scoped.readback)proof else proof.with("mode" to str("INITIAL_INVALID_501_POST_ACTION"),
+                            "priorSixChainProof" to JsonPrimitive(scoped.readbackProtected!=null),
+                            "readbackCategory" to str(when{
+                                !ownedBefore || !ownedAfter->"FOREIGN_OR_OWNERSHIP_CHANGED"
+                                refreshed==null->"REFRESH_UNKNOWN"
+                                !same || refreshed==true->"IDENTITY_OR_REFRESH_MISMATCH"
+                                scoped.readbackAlreadyDiscarded->"SECOND_DISCARD_FORBIDDEN"
+                                !known->"UNKNOWN_PRIOR_SOURCE"
+                                !passive->"NOT_KNOWN_PASSIVE_LEAF"
+                                !outsideCritical || scoped.readbackProtected==null->"PROTECTED_OR_UNKNOWN_CHAIN"
+                                !scoped.allow->"SCOPE_NOT_ELIGIBLE"
+                                eligible->"EXACT_PASSIVE_REBOUND"
+                                else->"PARENT_CHILD_REPROOF_FAILED"
+                            }))
+                    }
                 if(!ownedBefore){scoped.failure=diagnostic(null,false,false);error("Foreign actual source in scoped enumeration")}
                 val refreshed=try{n.refresh()}catch(e:Throwable){scoped.failure=diagnostic(null,before==n,ownedDragNode(n,window));throw e}
                 val same=before==n;val ownedAfter=ownedDragNode(n,window)
@@ -1619,28 +1646,24 @@ class NativeRealTimerJourneyTest {
                     // never silently skipped or retried as another node.
                     error("Exact initial FOCUS source could not be independently reacquired")
                 }
-                val passive=known && same && ownedAfter && samePeripheralRole(checkNotNull(priorNode).node,dragNode(n,path))
-                val outside=known && index !in checkNotNull(prior).critical && kept.values.none{it.source==n}
+                val passive=known && same && ownedAfter && (if(scoped.readback)peripheralPassiveLeaf(checkNotNull(priorNode).node)
+                    else samePeripheralRole(checkNotNull(priorNode).node,dragNode(n,path)))
+                val outside=known && index !in checkNotNull(prior).critical && kept.values.none{it.source==n} &&
+                    (!scoped.readback || scoped.readbackProtected?.let{index !in it}==true)
                 var reciprocal=false;var currentParentNonAction=false;var independentChildRefresh=false;var uniqueChildIndex=false
-                fun nonActionParent(node:Node):Boolean{
-                    val r=node.postDragRole?:return false
-                    val allowed=setOf(AccessibilityNodeInfo.ACTION_ACCESSIBILITY_FOCUS,AccessibilityNodeInfo.ACTION_CLEAR_ACCESSIBILITY_FOCUS,
-                        AccessibilityNodeInfo.ACTION_SET_SELECTION,AccessibilityNodeInfo.ACTION_NEXT_AT_MOVEMENT_GRANULARITY,
-                        AccessibilityNodeInfo.ACTION_PREVIOUS_AT_MOVEMENT_GRANULARITY)
-                    return !node.editable && !node.focused && !node.clickable && !node.actionClick && !node.dismissable && !node.scrollable &&
-                        !r.longClickable && !r.inputFocusable && !r.accessibilityFocused && r.actions.distinct().size==r.actions.size &&
-                        r.actions.all{it in allowed}
-                }
+                var readbackCount:Int?=null;var readbackIndex:Int?=null
                 scoped.failure=diagnostic(refreshed,same,ownedAfter,known,passive,outside)
                 if(scoped.allow && !refreshed && ownedBefore && same && ownedAfter && known && passive && outside && parent!=null && path.isNotEmpty()){
                     val priorParent=priorNode?.parentIndex?.let{checkNotNull(prior).entries[it]}
-                    if(priorParent!=null && priorParent.source==parent && nonActionParent(priorParent.node)){
+                    if(priorParent!=null && priorParent.source==parent && nonActionParent(priorParent.node) &&
+                        (!scoped.readback || checkNotNull(priorNode).node.path==path && priorParent.node.path==path.dropLast(1))){
                         refreshedDragNode(parent,window,deadline)
                         val parentNow=dragNode(parent,path.dropLast(1))
                         currentParentNonAction=nonActionParent(parentNow) && dragRole(priorParent.node,parentNow) &&
                             priorParent.node.postDragRole?.actions==parentNow.postDragRole?.actions
                         val i=path.last();val childCount=parent.childCount
-                        if(currentParentNonAction && childCount in 1..2048 && i in 0 until childCount){
+                        if(currentParentNonAction && childCount in 1..2048 && i in 0 until childCount &&
+                            (!scoped.readback || priorParent.node.postDragRole?.childCount==childCount && parentNow.postDragRole?.childCount==childCount)){
                             val again=parent.getChild(i)
                             try{
                                 if(again!=null && again==n && ownedDragNode(again,window)){
@@ -1664,7 +1687,8 @@ class NativeRealTimerJourneyTest {
                                         currentParentNonAction=nonActionParent(lastParent) && dragRole(parentNow,lastParent) &&
                                             parentNow.postDragRole?.actions==lastParent.postDragRole?.actions
                                         val finalCount=parent.childCount
-                                        if(currentParentNonAction && finalCount in 1..2048 && i in 0 until finalCount){
+                                        if(currentParentNonAction && finalCount in 1..2048 && i in 0 until finalCount &&
+                                            (!scoped.readback || finalCount==childCount && lastParent.postDragRole?.childCount==finalCount)){
                                             var matches=0;var actualIndex=-1
                                             for(j in 0 until finalCount){
                                                 check(SystemClock.elapsedRealtime()<deadline)
@@ -1679,6 +1703,7 @@ class NativeRealTimerJourneyTest {
                                                 }finally{child.recycle()}
                                             }
                                             uniqueChildIndex=matches==1 && actualIndex==i
+                                            if(scoped.readback && uniqueChildIndex){readbackCount=finalCount;readbackIndex=actualIndex}
                                         }
                                     }
                                 }
@@ -1691,7 +1716,19 @@ class NativeRealTimerJourneyTest {
                 val receipt=diagnostic(refreshed,same,ownedAfter,known,passive,outside,reciprocal,currentParentNonAction,
                     independentChildRefresh,uniqueChildIndex,eligible)
                 scoped.failure=receipt
-                if(eligible)throw ScopedPeripheralMiss(AccessibilityNodeInfo.obtain(n),receipt)
+                if(eligible){
+                    if(scoped.readback){
+                        val count=checkNotNull(readbackCount);val childIndex=checkNotNull(readbackIndex)
+                        val elapsed=SystemClock.elapsedRealtime()-(deadline-5000L)
+                        check(!scoped.readbackAlreadyDiscarded && scoped.readbackProtected!=null && index !in scoped.readbackProtected &&
+                            count in 1..2048 && childIndex in 0 until count && path.size in 1..40 && elapsed in 0L until 5000L)
+                        throw ScopedReadbackPassiveMiss(index,obj("mode" to str("INITIAL_INVALID_501_POST_ACTION"),"providerProof" to receipt,
+                            "priorCompletePassiveLeafOutsideAllSixChains" to JsonPrimitive(true),"samePriorParentPathIndexCount" to JsonPrimitive(true),
+                            "priorInventoryCount" to JsonPrimitive(checkNotNull(prior).entries.size),"parentChildCount" to JsonPrimitive(count),
+                            "childIndex" to JsonPrimitive(childIndex),"depth" to JsonPrimitive(path.size),"discardElapsedMs" to JsonPrimitive(elapsed)))
+                    }
+                    throw ScopedPeripheralMiss(AccessibilityNodeInfo.obtain(n),receipt)
+                }
                 error("Retained actual node refresh/identity failed")
             }finally{before.recycle()}
         }
@@ -3464,6 +3501,10 @@ class NativeRealTimerJourneyTest {
             var priorInventory:ScopedOwnedInventory?=null
             var priorReadyKey:LocalInvalidInputKey?=null
             var readbackNullChildDiscard:JsonObject?=null
+            var readbackPassiveDiscard:JsonObject?=null;var readbackPassivePriorIndex:Int?=null
+            var readbackPassiveFailure:JsonObject?=null
+            var readbackPassiveFirstReproved=false;var readbackPassiveFreshReproved=false
+            fun alreadyReadbackDiscarded()=readbackNullChildDiscard!=null || readbackPassiveDiscard!=null
             var enumerationFailure:JsonObject?=null
             val peripheralRecoveries=mutableListOf<JsonObject>()
             val focusViewportDiscards=mutableListOf<JsonObject>()
@@ -3627,6 +3668,25 @@ class NativeRealTimerJourneyTest {
                     while(at!=null){val index=checkNotNull(at);check(index in prior.entries.indices && chain.add(index))
                         at=prior.entries[index].parentIndex}
                     chain.toSet()}
+            // The missed prior passive source may never be hidden by the
+            // next complete tree. The actual current inventory must contain
+            // its same reciprocal parent/index and stable nonaction role.
+            fun completeReadbackPassiveSource(complete:ScopedOwnedInventory,missedIndex:Int):Int{
+                val prior=checkNotNull(priorInventory);val old=prior.entries[missedIndex]
+                val currentIndex=complete.index(old.source);check(currentIndex>=0 && currentIndex !in complete.critical)
+                val current=complete.entries[currentIndex]
+                val oldParent=prior.entries[checkNotNull(old.parentIndex)]
+                val currentParent=complete.entries[checkNotNull(current.parentIndex)]
+                val count=checkNotNull(oldParent.node.postDragRole).childCount
+                val childIndex=old.node.path.last()
+                check(current.source==old.source && samePeripheralRole(old.node,current.node) && current.node.path==old.node.path &&
+                    currentParent.source==oldParent.source && currentParent.node.path==oldParent.node.path &&
+                    current.node.path.dropLast(1)==currentParent.node.path && nonActionParent(oldParent.node) && nonActionParent(currentParent.node) &&
+                    dragRole(oldParent.node,currentParent.node) && oldParent.node.postDragRole?.actions==currentParent.node.postDragRole?.actions &&
+                    count in 1..2048 && childIndex in 0 until count && currentParent.node.postDragRole?.childCount==count &&
+                    complete.entries.count{it.source==old.source}==1 && complete.entries.count{it.source==oldParent.source}==1)
+                return currentIndex
+            }
             fun recoverFocusRefresh(miss:ScopedFocusRefreshMiss,deadline:Long,stage:String):Nothing{
                 try{
                     val prior=checkNotNull(priorInventory);val priorKey=checkNotNull(priorReadyKey)
@@ -3774,9 +3834,9 @@ class NativeRealTimerJourneyTest {
                 // from its index; every original reciprocal proof remains.
                 val readbackAnchor=accepted
                 val priorReadbackInventory=priorInventory
-                val eligibleReadback=edit==LocalLoadEdit.INVALID && reading && acted && scopeReady &&
-                    expectedValue==edit.after && stage in setOf("READBACK","FRESH_READBACK") &&
-                    readbackNullChildDiscard==null && readbackAnchor!=null && readbackAnchor==priorReadyKey &&
+                val readbackMode=edit==LocalLoadEdit.INVALID && reading && acted && expectedValue==edit.after && stage in setOf("READBACK","FRESH_READBACK")
+                val eligibleReadback=readbackMode && scopeReady && !alreadyReadbackDiscarded() &&
+                    readbackAnchor!=null && readbackAnchor==priorReadyKey &&
                     lastReadyStage==InitialViewportReadyStage.ARMED && priorReadbackInventory!=null &&
                     readbackAnchor.ownerWindow==window && readbackAnchor.nativeBounds==native.bounds &&
                     imeShown && ime.windowId==readbackAnchor.imeWindow
@@ -3811,7 +3871,7 @@ class NativeRealTimerJourneyTest {
                     })else null
                 val direct=try{readRetainedDragSources(kept,window,deadline,observeMissingChild=missingReadbackChild)}
                 catch(miss:ScopedReadbackNullChild){
-                    check(eligibleReadback && readbackNullChildDiscard==null && SystemClock.elapsedRealtime()<deadline)
+                    check(eligibleReadback && !alreadyReadbackDiscarded() && SystemClock.elapsedRealtime()<deadline)
                     // The existing reader has already recycled every partial
                     // map/source. Return only non-readiness to the old wait.
                     readbackNullChildDiscard=miss.receipt.with("entirePartialReadDiscarded" to JsonPrimitive(true))
@@ -3822,10 +3882,27 @@ class NativeRealTimerJourneyTest {
                     accepted==null && rearmedKey==null && pendingFocusDiscardKey==null && pendingFocusRefreshKey==null &&
                     pendingFocusDismissalKey==null && readOnlyRecoveryCount()<3 && priorReadyKey!=null && priorInventory!=null && lastReadyElapsed!=null)
                     ({focusChains(checkNotNull(priorInventory),checkNotNull(priorReadyKey))})else null
+                val readbackProtected=if(readbackMode && priorReadbackInventory!=null && priorReadyKey!=null)runCatching{
+                    val chains=focusChains(priorReadbackInventory,checkNotNull(priorReadyKey))
+                    check(chains.keys==setOf("root","list","load","loadLabel","reps","repsLabel"));chains.values.flatten().toSet()
+                }.getOrNull()else null
                 val scan=if(!reading)ScopedPeripheralScan(priorInventory,stage in setOf("FINAL","ARMED") && accepted!=null &&
-                    accepted==priorReadyKey && readOnlyRecoveryCount()<3 && finalViewportLock==null,focusRecoveryChains,readOnlyRecoveryCount())else null
+                    accepted==priorReadyKey && readOnlyRecoveryCount()<3 && finalViewportLock==null,focusRecoveryChains,readOnlyRecoveryCount())
+                else if(readbackMode)ScopedPeripheralScan(priorReadbackInventory,eligibleReadback && readbackProtected!=null,
+                    readback=true,readbackProtected=readbackProtected,readbackAlreadyDiscarded=alreadyReadbackDiscarded())else null
                 try{
                     val enumeration=try{freshDragTree(kept,window,deadline,imeAllowed=true,labelKind="load",labelField=key,peripheralScan=scan)}
+                    catch(miss:ScopedReadbackPassiveMiss){
+                        check(readbackMode && eligibleReadback && readbackProtected!=null && miss.priorIndex !in readbackProtected &&
+                            !alreadyReadbackDiscarded() && SystemClock.elapsedRealtime()<deadline)
+                        // The failed complete-tree construction recycled all
+                        // partial identities. The enclosing finally releases
+                        // the direct map too: no partial result can be used.
+                        readbackPassivePriorIndex=miss.priorIndex
+                        readbackPassiveDiscard=miss.receipt.with("discardAt" to str(stage),"priorCompleteReadyKeyExact" to JsonPrimitive(true),
+                            "sameBoundNativeDualImeAndEditedScope" to JsonPrimitive(true),"entirePartialReadDiscarded" to JsonPrimitive(true))
+                        return null
+                    }
                     catch(miss:ScopedPeripheralMiss){recoverPeripheral(miss,deadline,stage)}
                     catch(miss:ScopedFocusRefreshMiss){recoverFocusRefresh(miss,deadline,stage)}
                     catch(miss:ScopedFocusDismissalMiss){
@@ -3845,6 +3922,8 @@ class NativeRealTimerJourneyTest {
                         throw ScopedFocusDismissalReobserve(priorKey,miss.missedPriorIndex,receipt)
                     }
                     actualLabelCopy=enumeration.repsChildLabel;val t=enumeration.tree
+                    val recoveredReadbackIndex=if(readbackMode && readbackPassivePriorIndex!=null)
+                        completeReadbackPassiveSource(checkNotNull(scan?.next),checkNotNull(readbackPassivePriorIndex))else null
                     val own=t.windows.singleOrNull{it.id==window}
                     val keyboard=t.windows.singleOrNull{it.id==ime.windowId && it.type==AccessibilityWindowInfo.TYPE_INPUT_METHOD}
                     val field=checkNotNull(enumeration.matches["load"])
@@ -4099,7 +4178,15 @@ class NativeRealTimerJourneyTest {
                     lastTree=t;lastOwn=own;lastKeyboard=keyboard;lastClip=clip
                     val readyKey=LocalInvalidInputKey(Rect(t.rootBounds),Rect(native.bounds),Rect(list.rect),window,checkNotNull(ime.windowId),
                         checkNotNull(enumeration.matches["root"]),list,field,checkNotNull(label),held,higher?.handle)
-                    if(scan!=null){
+                    if(recoveredReadbackIndex!=null){
+                        val complete=checkNotNull(scan?.next)
+                        val chains=focusChains(complete,readyKey)
+                        check(chains.keys==setOf("root","list","load","loadLabel","reps","repsLabel") &&
+                            chains.values.none{recoveredReadbackIndex in it})
+                        if(stage=="READBACK")readbackPassiveFirstReproved=true
+                        else{check(stage=="FRESH_READBACK");readbackPassiveFreshReproved=true}
+                    }
+                    if(scan!=null && !reading){
                         finalViewportLock?.let{lock->
                             val complete=checkNotNull(scan.next)
                             val keyExact=readyKey==lock.key
@@ -4233,7 +4320,9 @@ class NativeRealTimerJourneyTest {
                     }
                     return readyKey
                 }finally{
-                    if(scan?.failure!=null)enumerationFailure=scan.failure
+                    if(scan?.failure!=null){
+                        if(scan.readback)readbackPassiveFailure=scan.failure else enumerationFailure=scan.failure
+                    }
                     if(scan?.focusFailure!=null)focusRefreshFailure=scan.focusFailure
                     if(scan?.focusDismissalFailure!=null)focusDismissalFailure=scan.focusDismissalFailure
                     scan?.recycleNext()
@@ -4532,10 +4621,12 @@ class NativeRealTimerJourneyTest {
                 // Separate EXISTING post-SET_TEXT five-second readback.
                 val rbStart=SystemClock.elapsedRealtime();val rbDeadline=rbStart+5000L
                 waitReal{
+                    readbackPassiveFirstReproved=false;readbackPassiveFreshReproved=false
                     val first=observe(edit.after,true,rbDeadline,"READBACK")
                     if(first==null)false else {
                         val fresh=observe(edit.after,true,rbDeadline,"FRESH_READBACK")
                         if(fresh!=null && fresh==first && fresh.imeWindow==checkNotNull(accepted).imeWindow){
+                            check(readbackPassiveDiscard==null || readbackPassiveFirstReproved && readbackPassiveFreshReproved)
                             finalRead=fresh;readbackHigher=lastHigher;true
                         }else false
                     }
@@ -4599,7 +4690,18 @@ class NativeRealTimerJourneyTest {
                         "completeEqualReadbackPair" to JsonPrimitive(true),"finalExactEditedScope" to JsonPrimitive(true),
                         "completedPairElapsedMs" to JsonPrimitive(readbackElapsed)))
                 }?:correctionReceipt
-                record(edit.stage+"-input-verified",edit.inputReceipt to completeReadbackReceipt)
+                val completePassiveReceipt=readbackPassiveDiscard?.let{receipt->
+                    check(edit==LocalLoadEdit.INVALID && acted && readbackNullChildDiscard==null && readbackPassivePriorIndex!=null && finalRead==read &&
+                        readbackPassiveFirstReproved && readbackPassiveFreshReproved &&
+                        readbackElapsed>(receipt["discardElapsedMs"]?.jsonPrimitive?.longOrNull?:5000L) && readbackElapsed<=5000L)
+                    completeReadbackReceipt.with("readbackPassiveDiscard" to receipt.with(
+                        "oneDiscardOnly" to JsonPrimitive(true),"noAdditionalInputOrNavigation" to JsonPrimitive(true),
+                        "completeReadbackSamePassiveSourceParentAndChains" to JsonPrimitive(true),
+                        "completeFreshReadbackSamePassiveSourceParentAndChains" to JsonPrimitive(true),
+                        "completeEqualReadbackPair" to JsonPrimitive(true),"finalExactEditedScope" to JsonPrimitive(true),
+                        "completedPairElapsedMs" to JsonPrimitive(readbackElapsed)))
+                }?:completeReadbackReceipt
+                record(edit.stage+"-input-verified",edit.inputReceipt to completePassiveReceipt)
                 val carried=LocalInvalidAfterInput(hand,edited,read.copy(labelSource=AccessibilityNodeInfo.obtain(read.labelSource)))
                 try{
                     return VerifiedWorkoutInput(key,pre,obj("field" to str(key.name),"mode" to str(if(read.label.path==read.field.path)"same-node"else "immediate-passive-child"),
@@ -4628,7 +4730,9 @@ class NativeRealTimerJourneyTest {
                     val finalFailure=if(edit==LocalLoadEdit.INVALID && finalViewportDiagnostic!=null) dismissalFailure.with(
                         "finalViewportDiagnostic" to checkNotNull(finalViewportDiagnostic),"finalViewportDiscard" to (finalViewportReceipt?:JsonNull))else dismissalFailure
                     val readbackFailure=readbackNullChildDiscard?.let{finalFailure.with("readbackNullChildDiscardDiagnostic" to it)}?:finalFailure
-                    record(edit.stage+"-input-failed",(edit.inputReceipt+"Failure") to readbackFailure)}
+                    val passiveFailure=if(readbackPassiveFailure!=null || readbackPassiveDiscard!=null)readbackFailure.with(
+                        "readbackPassiveFailure" to (readbackPassiveFailure?:JsonNull),"readbackPassiveDiscardDiagnostic" to (readbackPassiveDiscard?:JsonNull))else readbackFailure
+                    record(edit.stage+"-input-failed",(edit.inputReceipt+"Failure") to passiveFailure)}
                 throw e
             }finally{priorInventory?.recycle();finalViewportLock?.inventory?.recycle();labelCopies.forEach{it.recycle()};focusDismissalAbsentSources.forEach{it.recycle()}}
         }

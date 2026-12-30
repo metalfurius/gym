@@ -936,6 +936,25 @@ def verify_readback_null_child(m,readback_elapsed):
     assert 0<=m['priorChildIndex']<m['parentChildCount'] and 0<=m['missingChildIndex']<m['parentChildCount']
     assert 0<=m['discardElapsedMs']<m['completedPairElapsedMs']==readback_elapsed<=5000
 
+READBACK_PASSIVE_FLAGS=frozenset({'priorCompletePassiveLeafOutsideAllSixChains','samePriorParentPathIndexCount','priorCompleteReadyKeyExact',
+    'sameBoundNativeDualImeAndEditedScope','entirePartialReadDiscarded','oneDiscardOnly','noAdditionalInputOrNavigation',
+    'completeReadbackSamePassiveSourceParentAndChains','completeFreshReadbackSamePassiveSourceParentAndChains',
+    'completeEqualReadbackPair','finalExactEditedScope'})
+READBACK_PASSIVE_PROVIDER_FLAGS=frozenset({'ownedBefore','sameActualSource','ownedAfter','knownPriorSource','sameKnownPassiveLeafRole',
+    'outsidePriorCriticalChains','freshParentReciprocalChild','currentParentNonAction','independentChildRefreshTrue',
+    'uniqueActualChildIndex','eligibleReadOnlyDiscard','priorSixChainProof'})
+
+def verify_readback_passive(m,readback_elapsed):
+    numbers={'priorInventoryCount','parentChildCount','childIndex','depth','discardElapsedMs','completedPairElapsedMs'}
+    assert type(m) is dict and set(m)==READBACK_PASSIVE_FLAGS|numbers|{'mode','discardAt','providerProof'}
+    assert all(m[k] is True for k in READBACK_PASSIVE_FLAGS) and all(type(m[k]) is int for k in numbers)
+    assert m['mode']=='INITIAL_INVALID_501_POST_ACTION' and m['discardAt'] in ('READBACK','FRESH_READBACK')
+    assert 2<=m['priorInventoryCount']<=256 and 1<=m['parentChildCount']<=2048 and 0<=m['childIndex']<m['parentChildCount']
+    assert 1<=m['depth']<=40 and 0<=m['discardElapsedMs']<m['completedPairElapsedMs']==readback_elapsed<=5000
+    p=m['providerProof'];assert type(p) is dict and set(p)==READBACK_PASSIVE_PROVIDER_FLAGS|{'depth','refreshReturned','mode','readbackCategory'}
+    assert all(p[k] is True for k in READBACK_PASSIVE_PROVIDER_FLAGS) and p['refreshReturned'] is False
+    assert p['mode']==m['mode'] and p['readbackCategory']=='EXACT_PASSIVE_REBOUND' and type(p['depth']) is int and p['depth']==m['depth']
+
 def verify_local_invalid_load_input(m,reveal,correction=False):
     # Separate direct semantic proof of the one already physically
     # tapped invalid value, not a shortcut for any other field.
@@ -961,6 +980,9 @@ def verify_local_invalid_load_input(m,reveal,correction=False):
     if passive_correction_used:fields.add('correctionPassiveLabelContinuity')
     readback_discard_used=not correction and 'readbackNullChildDiscard' in m
     if readback_discard_used:fields.add('readbackNullChildDiscard')
+    readback_passive_used=not correction and 'readbackPassiveDiscard' in m
+    if readback_passive_used:fields.add('readbackPassiveDiscard')
+    assert not (readback_discard_used and readback_passive_used)
     assert type(m) is dict and set(m)==flags|fields and all(m[k] is True for k in flags)
     assert type(m['currentPathChangedFromPhysicalTap']) is bool and type(m['currentRectChangedFromPhysicalTap']) is bool
     assert all(type(m[k]) is int for k in ('stableMs','elapsedMs','readbackElapsedMs'))
@@ -981,6 +1003,7 @@ def verify_local_invalid_load_input(m,reveal,correction=False):
     assert m['currentRectChangedFromPhysicalTap']==(m['readbackBounds']!=m['physicalTapBounds'])
     if passive_correction_used:verify_correction_passive_continuity(m['correctionPassiveLabelContinuity'],m)
     if readback_discard_used:verify_readback_null_child(m['readbackNullChildDiscard'],m['readbackElapsedMs'])
+    if readback_passive_used:verify_readback_passive(m['readbackPassiveDiscard'],m['readbackElapsedMs'])
     verify_higher_region(m['higherBeforeSetText']);verify_higher_region(m['higherReadback'])
     before=sum(c['admission']=='owned-selection-handle' for c in m['higherBeforeSetText']['candidates'])
     after=sum(c['admission']=='owned-selection-handle' for c in m['higherReadback']['candidates'])
@@ -1484,6 +1507,37 @@ if mode=='keyboard-self-test':
         try:verify_local_invalid_load_input(bad,drag)
         except (AssertionError,KeyError,TypeError):tests+=1
         else:raise AssertionError('Incomplete, repeated or out-of-scope readback null-child discard accepted')
+    # Post-action actual passive rebound and two independently complete
+    # exact readback scans; one shared discard budget with direct-null.
+    readback_passive={**dict.fromkeys(READBACK_PASSIVE_FLAGS,True),'mode':'INITIAL_INVALID_501_POST_ACTION','discardAt':'READBACK',
+        'priorInventoryCount':32,'parentChildCount':4,'childIndex':2,'depth':7,'discardElapsedMs':10,'completedPairElapsedMs':100,
+        'providerProof':{**dict.fromkeys(READBACK_PASSIVE_PROVIDER_FLAGS,True),'depth':7,'refreshReturned':False,
+            'mode':'INITIAL_INVALID_501_POST_ACTION','readbackCategory':'EXACT_PASSIVE_REBOUND'}}
+    passive_readback=deepcopy(invalid);passive_readback['readbackPassiveDiscard']=readback_passive
+    verify_local_invalid_load_input(passive_readback,drag);tests+=1
+    fresh_passive=deepcopy(passive_readback);fresh_passive['readbackPassiveDiscard']['discardAt']='FRESH_READBACK'
+    verify_local_invalid_load_input(fresh_passive,drag);tests+=1
+    passive_readback_bads=[]
+    for key in READBACK_PASSIVE_FLAGS:
+        bad=deepcopy(passive_readback);bad['readbackPassiveDiscard'][key]=False;passive_readback_bads.append(bad)
+        bad=deepcopy(passive_readback);del bad['readbackPassiveDiscard'][key];passive_readback_bads.append(bad)
+    for key in READBACK_PASSIVE_PROVIDER_FLAGS:
+        bad=deepcopy(passive_readback);bad['readbackPassiveDiscard']['providerProof'][key]=False;passive_readback_bads.append(bad)
+    for key,value in [('mode','CORRECTION_501_TO_14'),('discardAt','FOCUS'),('discardAt','ARMED'),('priorInventoryCount',257),
+        ('parentChildCount',0),('parentChildCount',2049),('childIndex',-1),('childIndex',4),('depth',0),('depth',41),
+        ('discardElapsedMs',100),('completedPairElapsedMs',101),('completedPairElapsedMs',5001),('unexpected',True)]:
+        bad=deepcopy(passive_readback);bad['readbackPassiveDiscard'][key]=value;passive_readback_bads.append(bad)
+    for key,value in [('refreshReturned',True),('refreshReturned',None),('depth',8),('mode','OTHER'),('readbackCategory','UNKNOWN_PRIOR_SOURCE'),
+        ('readbackCategory','SECOND_DISCARD_FORBIDDEN'),('readbackCategory','PROTECTED_OR_UNKNOWN_CHAIN'),('readbackCategory','FOREIGN_OR_OWNERSHIP_CHANGED'),
+        ('readbackCategory','IDENTITY_OR_REFRESH_MISMATCH'),('readbackCategory','PARENT_CHILD_REPROOF_FAILED')]:
+        bad=deepcopy(passive_readback);bad['readbackPassiveDiscard']['providerProof'][key]=value;passive_readback_bads.append(bad)
+    for value in (None,[],[readback_passive,readback_passive]):
+        bad=deepcopy(passive_readback);bad['readbackPassiveDiscard']=value;passive_readback_bads.append(bad)
+    mixed=deepcopy(passive_readback);mixed['readbackNullChildDiscard']=readback_null;passive_readback_bads.append(mixed)
+    for bad in passive_readback_bads:
+        try:verify_local_invalid_load_input(bad,drag)
+        except (AssertionError,KeyError,TypeError):tests+=1
+        else:raise AssertionError('Unknown, protected, repeated or unproved post-action passive readback accepted')
     refresh_flags={'entireIncompleteEnumerationDiscarded','sameCriticalRetainedRootListLoad','sameActualAppRoot',
         'allSixActualCriticalEndpointsExact','samePriorCurrentActualChainMembership','failedActualSourceAndParentReproved',
         'sameExactLoadLabel','sameActualRepsTenAndLabel','sameActualFocus','sameNativeActivity','sameActualBoundIme',
@@ -2135,6 +2189,10 @@ if mode=='keyboard-self-test':
     del correction['focusViewportDiscardCount'];del correction['focusViewportDiscards']
     del correction['focusRefreshRecoveryCount'];del correction['focusRefreshRecoveries']
     bad_correction=deepcopy(correction)
+    wrong_passive_correction=deepcopy(correction);wrong_passive_correction['readbackPassiveDiscard']=readback_passive
+    try:verify_local_invalid_load_input(wrong_passive_correction,drag,correction=True)
+    except (AssertionError,KeyError,TypeError):tests+=1
+    else:raise AssertionError('Initial501 passive readback discard accepted for correction input')
     wrong_readback_correction=deepcopy(correction);wrong_readback_correction['readbackNullChildDiscard']=readback_null
     try:verify_local_invalid_load_input(wrong_readback_correction,drag,correction=True)
     except (AssertionError,KeyError,TypeError):tests+=1

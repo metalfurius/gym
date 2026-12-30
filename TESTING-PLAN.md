@@ -1707,3 +1707,28 @@ unchanged. No additional tap, gesture, retry, deadline or alternate acceptance
 is introduced. Numeric controls preserve every legacy threshold and reject
 wrong-mode/row, overlimit clip and inconsistent clearance. Installed motion and
 fresh fully visible target proof remain mandatory.
+
+### Initial invalid-load post-action passive refresh readback
+
+The installed initial 501 edit may succeed while a subsequent provider refresh
+fails inside the complete owned readback tree. A prior failed run did not
+identify the source subtype, so there is no generic retry or presumed harmless
+node. Only an observed false refresh of the same actually owned known prior
+passive nonaction leaf, outside every prior critical or actual endpoint ancestor
+chain, can nominate a single discarded readback. The existing independent
+child refresh, same parent identity and reciprocal unique path/index must prove
+the same prior/current parent child count and nonaction role. Missing, foreign,
+critical, unknown-role, replaced, mismatched-success or second failures remain
+failures with bounded categories.
+
+This shares the one already existing initial post-action discard limit with the
+known direct null-slot readback. Both cannot occur in a successful receipt.
+The partial enumeration and retained direct map are released entirely; exactly
+the original wait and deadline remain. Every later complete scan must contain
+the actual same passive source and reciprocal same parent/path/count without
+silent disappearance. Both original equal READBACK and FRESH_READBACK ready
+snapshots additionally re-prove that source outside all six current endpoint
+chains, and the original final exact edited raw/VM scope still holds.
+The optional separate receipt requires both successful current source proofs,
+exact provider category, chronology and final scope, never diagnostic-only
+or incomplete evidence. No extra tap, SET_TEXT, rearm, wait or deadline.

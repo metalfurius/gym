@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "id": "2026-12-30-initial-readback-passive-refresh",
+  "date": "2026-12-30",
+  "impact": "update",
+  "summary": "Narrow initial501 post-action known owned passive leaf refresh-false discard shares one original readback budget; both complete original equal pair observations re-prove actual same source and reciprocal parent outside all six protected chains. Unknown remains failure.",
+  "documents": ["TESTING-PLAN.md"],
+  "evidence": ["android/app/src/androidTest/java/es/codeoverdose/gym/NativeRealTimerJourneyTest.kt", "android/live-qa/check-focus-dismissal-source.py", "android/live-qa/validate-local-timer-evidence.py"]
+}

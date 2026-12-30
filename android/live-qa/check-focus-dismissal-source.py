@@ -13,6 +13,168 @@ def check(ok):
     assert ok
     controls+=1
 
+# Exact post-action passive refresh-only readback inverse, preserving all
+# original readback/null-slot, pre-action, physical and Doze gates.
+READBACK_PASSIVE_SOURCE_PROJECTION=[
+  [
+    "    private class ScopedPeripheralScan(val prior:ScopedOwnedInventory?,val allow:Boolean,\n        val focusChains:(()->Map<String,Set<Int>>)?=null,val focusSharedRecoveries:Int=0){",
+    "    private class ScopedPeripheralScan(val prior:ScopedOwnedInventory?,val allow:Boolean,\n        val focusChains:(()->Map<String,Set<Int>>)?=null,val focusSharedRecoveries:Int=0,\n        val readback:Boolean=false,val readbackProtected:Set<Int>?=null,val readbackAlreadyDiscarded:Boolean=false){",
+    1
+  ],
+  [
+    "    private class ScopedPeripheralMiss(val source:AccessibilityNodeInfo,val receipt:JsonObject):IllegalStateException(\"Known passive peripheral refresh returned false\")",
+    "    private class ScopedReadbackPassiveMiss(val priorIndex:Int,val receipt:JsonObject):\n        IllegalStateException(\"Known passive initial501 post-action refresh returned false\")\n    private class ScopedPeripheralMiss(val source:AccessibilityNodeInfo,val receipt:JsonObject):IllegalStateException(\"Known passive peripheral refresh returned false\")",
+    1
+  ],
+  [
+    "                fun nonActionParent(node:Node):Boolean{\n                    val r=node.postDragRole?:return false\n                    val allowed=setOf(AccessibilityNodeInfo.ACTION_ACCESSIBILITY_FOCUS,AccessibilityNodeInfo.ACTION_CLEAR_ACCESSIBILITY_FOCUS,\n                        AccessibilityNodeInfo.ACTION_SET_SELECTION,AccessibilityNodeInfo.ACTION_NEXT_AT_MOVEMENT_GRANULARITY,\n                        AccessibilityNodeInfo.ACTION_PREVIOUS_AT_MOVEMENT_GRANULARITY)\n                    return !node.editable && !node.focused && !node.clickable && !node.actionClick && !node.dismissable && !node.scrollable &&\n                        !r.longClickable && !r.inputFocusable && !r.accessibilityFocused && r.actions.distinct().size==r.actions.size &&\n                        r.actions.all{it in allowed}\n                }\n                scoped.failure=diagnostic(refreshed,same,ownedAfter,known,passive,outside)",
+    "                scoped.failure=diagnostic(refreshed,same,ownedAfter,known,passive,outside)",
+    1
+  ],
+  [
+    "    private fun samePeripheralRole(before:Node,current:Node):Boolean=peripheralPassiveLeaf(before) && peripheralPassiveLeaf(current) &&\n        dragRole(before,current) && before.postDragRole==current.postDragRole && before.focused==current.focused\n",
+    "    private fun samePeripheralRole(before:Node,current:Node):Boolean=peripheralPassiveLeaf(before) && peripheralPassiveLeaf(current) &&\n        dragRole(before,current) && before.postDragRole==current.postDragRole && before.focused==current.focused\n    private fun nonActionParent(node:Node):Boolean{\n        val r=node.postDragRole?:return false\n        val allowed=setOf(AccessibilityNodeInfo.ACTION_ACCESSIBILITY_FOCUS,AccessibilityNodeInfo.ACTION_CLEAR_ACCESSIBILITY_FOCUS,\n            AccessibilityNodeInfo.ACTION_SET_SELECTION,AccessibilityNodeInfo.ACTION_NEXT_AT_MOVEMENT_GRANULARITY,\n            AccessibilityNodeInfo.ACTION_PREVIOUS_AT_MOVEMENT_GRANULARITY)\n        return !node.editable && !node.focused && !node.clickable && !node.actionClick && !node.dismissable && !node.scrollable &&\n            !r.longClickable && !r.inputFocusable && !r.accessibilityFocused && r.actions.distinct().size==r.actions.size &&\n            r.actions.all{it in allowed}\n    }\n",
+    1
+  ],
+  [
+    "                    \"independentChildRefreshTrue\" to JsonPrimitive(independentChildRefresh),\"uniqueActualChildIndex\" to JsonPrimitive(uniqueChildIndex),\n                    \"eligibleReadOnlyDiscard\" to JsonPrimitive(eligible))",
+    "                    \"independentChildRefreshTrue\" to JsonPrimitive(independentChildRefresh),\"uniqueActualChildIndex\" to JsonPrimitive(uniqueChildIndex),\n                    \"eligibleReadOnlyDiscard\" to JsonPrimitive(eligible)).let{proof->\n                        if(!scoped.readback)proof else proof.with(\"mode\" to str(\"INITIAL_INVALID_501_POST_ACTION\"),\n                            \"priorSixChainProof\" to JsonPrimitive(scoped.readbackProtected!=null),\n                            \"readbackCategory\" to str(when{\n                                !ownedBefore || !ownedAfter->\"FOREIGN_OR_OWNERSHIP_CHANGED\"\n                                refreshed==null->\"REFRESH_UNKNOWN\"\n                                !same || refreshed==true->\"IDENTITY_OR_REFRESH_MISMATCH\"\n                                scoped.readbackAlreadyDiscarded->\"SECOND_DISCARD_FORBIDDEN\"\n                                !known->\"UNKNOWN_PRIOR_SOURCE\"\n                                !passive->\"NOT_KNOWN_PASSIVE_LEAF\"\n                                !outsideCritical || scoped.readbackProtected==null->\"PROTECTED_OR_UNKNOWN_CHAIN\"\n                                !scoped.allow->\"SCOPE_NOT_ELIGIBLE\"\n                                eligible->\"EXACT_PASSIVE_REBOUND\"\n                                else->\"PARENT_CHILD_REPROOF_FAILED\"\n                            }))\n                    }",
+    1
+  ],
+  [
+    "                val passive=known && same && ownedAfter && samePeripheralRole(checkNotNull(priorNode).node,dragNode(n,path))\n                val outside=known && index !in checkNotNull(prior).critical && kept.values.none{it.source==n}\n                var reciprocal=false;var currentParentNonAction=false;var independentChildRefresh=false;var uniqueChildIndex=false",
+    "                val passive=known && same && ownedAfter && (if(scoped.readback)peripheralPassiveLeaf(checkNotNull(priorNode).node)\n                    else samePeripheralRole(checkNotNull(priorNode).node,dragNode(n,path)))\n                val outside=known && index !in checkNotNull(prior).critical && kept.values.none{it.source==n} &&\n                    (!scoped.readback || scoped.readbackProtected?.let{index !in it}==true)\n                var reciprocal=false;var currentParentNonAction=false;var independentChildRefresh=false;var uniqueChildIndex=false\n                var readbackCount:Int?=null;var readbackIndex:Int?=null",
+    1
+  ],
+  [
+    "                    if(priorParent!=null && priorParent.source==parent && nonActionParent(priorParent.node)){",
+    "                    if(priorParent!=null && priorParent.source==parent && nonActionParent(priorParent.node) &&\n                        (!scoped.readback || checkNotNull(priorNode).node.path==path && priorParent.node.path==path.dropLast(1))){",
+    1
+  ],
+  [
+    "                        if(currentParentNonAction && childCount in 1..2048 && i in 0 until childCount){",
+    "                        if(currentParentNonAction && childCount in 1..2048 && i in 0 until childCount &&\n                            (!scoped.readback || priorParent.node.postDragRole?.childCount==childCount && parentNow.postDragRole?.childCount==childCount)){",
+    1
+  ],
+  [
+    "                                        if(currentParentNonAction && finalCount in 1..2048 && i in 0 until finalCount){",
+    "                                        if(currentParentNonAction && finalCount in 1..2048 && i in 0 until finalCount &&\n                                            (!scoped.readback || finalCount==childCount && lastParent.postDragRole?.childCount==finalCount)){",
+    1
+  ],
+  [
+    "                                            uniqueChildIndex=matches==1 && actualIndex==i",
+    "                                            uniqueChildIndex=matches==1 && actualIndex==i\n                                            if(scoped.readback && uniqueChildIndex){readbackCount=finalCount;readbackIndex=actualIndex}",
+    1
+  ],
+  [
+    "                if(eligible)throw ScopedPeripheralMiss(AccessibilityNodeInfo.obtain(n),receipt)\n                error(\"Retained actual node refresh/identity failed\")",
+    "                if(eligible){\n                    if(scoped.readback){\n                        val count=checkNotNull(readbackCount);val childIndex=checkNotNull(readbackIndex)\n                        val elapsed=SystemClock.elapsedRealtime()-(deadline-5000L)\n                        check(!scoped.readbackAlreadyDiscarded && scoped.readbackProtected!=null && index !in scoped.readbackProtected &&\n                            count in 1..2048 && childIndex in 0 until count && path.size in 1..40 && elapsed in 0L until 5000L)\n                        throw ScopedReadbackPassiveMiss(index,obj(\"mode\" to str(\"INITIAL_INVALID_501_POST_ACTION\"),\"providerProof\" to receipt,\n                            \"priorCompletePassiveLeafOutsideAllSixChains\" to JsonPrimitive(true),\"samePriorParentPathIndexCount\" to JsonPrimitive(true),\n                            \"priorInventoryCount\" to JsonPrimitive(checkNotNull(prior).entries.size),\"parentChildCount\" to JsonPrimitive(count),\n                            \"childIndex\" to JsonPrimitive(childIndex),\"depth\" to JsonPrimitive(path.size),\"discardElapsedMs\" to JsonPrimitive(elapsed)))\n                    }\n                    throw ScopedPeripheralMiss(AccessibilityNodeInfo.obtain(n),receipt)\n                }\n                error(\"Retained actual node refresh/identity failed\")",
+    1
+  ],
+  [
+    "            var readbackNullChildDiscard:JsonObject?=null\n            var enumerationFailure:JsonObject?=null",
+    "            var readbackNullChildDiscard:JsonObject?=null\n            var readbackPassiveDiscard:JsonObject?=null;var readbackPassivePriorIndex:Int?=null\n            var readbackPassiveFailure:JsonObject?=null\n            var readbackPassiveFirstReproved=false;var readbackPassiveFreshReproved=false\n            fun alreadyReadbackDiscarded()=readbackNullChildDiscard!=null || readbackPassiveDiscard!=null\n            var enumerationFailure:JsonObject?=null",
+    1
+  ],
+  [
+    "            fun recoverFocusRefresh(miss:ScopedFocusRefreshMiss,deadline:Long,stage:String):Nothing{",
+    "            // The missed prior passive source may never be hidden by the\n            // next complete tree. The actual current inventory must contain\n            // its same reciprocal parent/index and stable nonaction role.\n            fun completeReadbackPassiveSource(complete:ScopedOwnedInventory,missedIndex:Int):Int{\n                val prior=checkNotNull(priorInventory);val old=prior.entries[missedIndex]\n                val currentIndex=complete.index(old.source);check(currentIndex>=0 && currentIndex !in complete.critical)\n                val current=complete.entries[currentIndex]\n                val oldParent=prior.entries[checkNotNull(old.parentIndex)]\n                val currentParent=complete.entries[checkNotNull(current.parentIndex)]\n                val count=checkNotNull(oldParent.node.postDragRole).childCount\n                val childIndex=old.node.path.last()\n                check(current.source==old.source && samePeripheralRole(old.node,current.node) && current.node.path==old.node.path &&\n                    currentParent.source==oldParent.source && currentParent.node.path==oldParent.node.path &&\n                    current.node.path.dropLast(1)==currentParent.node.path && nonActionParent(oldParent.node) && nonActionParent(currentParent.node) &&\n                    dragRole(oldParent.node,currentParent.node) && oldParent.node.postDragRole?.actions==currentParent.node.postDragRole?.actions &&\n                    count in 1..2048 && childIndex in 0 until count && currentParent.node.postDragRole?.childCount==count &&\n                    complete.entries.count{it.source==old.source}==1 && complete.entries.count{it.source==oldParent.source}==1)\n                return currentIndex\n            }\n            fun recoverFocusRefresh(miss:ScopedFocusRefreshMiss,deadline:Long,stage:String):Nothing{",
+    1
+  ],
+  [
+    "                val eligibleReadback=edit==LocalLoadEdit.INVALID && reading && acted && scopeReady &&\n                    expectedValue==edit.after && stage in setOf(\"READBACK\",\"FRESH_READBACK\") &&\n                    readbackNullChildDiscard==null && readbackAnchor!=null && readbackAnchor==priorReadyKey &&",
+    "                val readbackMode=edit==LocalLoadEdit.INVALID && reading && acted && expectedValue==edit.after && stage in setOf(\"READBACK\",\"FRESH_READBACK\")\n                val eligibleReadback=readbackMode && scopeReady && !alreadyReadbackDiscarded() &&\n                    readbackAnchor!=null && readbackAnchor==priorReadyKey &&",
+    1
+  ],
+  [
+    "                    check(eligibleReadback && readbackNullChildDiscard==null && SystemClock.elapsedRealtime()<deadline)",
+    "                    check(eligibleReadback && !alreadyReadbackDiscarded() && SystemClock.elapsedRealtime()<deadline)",
+    1
+  ],
+  [
+    "                val scan=if(!reading)ScopedPeripheralScan(priorInventory,stage in setOf(\"FINAL\",\"ARMED\") && accepted!=null &&\n                    accepted==priorReadyKey && readOnlyRecoveryCount()<3 && finalViewportLock==null,focusRecoveryChains,readOnlyRecoveryCount())else null",
+    "                val readbackProtected=if(readbackMode && priorReadbackInventory!=null && priorReadyKey!=null)runCatching{\n                    val chains=focusChains(priorReadbackInventory,checkNotNull(priorReadyKey))\n                    check(chains.keys==setOf(\"root\",\"list\",\"load\",\"loadLabel\",\"reps\",\"repsLabel\"));chains.values.flatten().toSet()\n                }.getOrNull()else null\n                val scan=if(!reading)ScopedPeripheralScan(priorInventory,stage in setOf(\"FINAL\",\"ARMED\") && accepted!=null &&\n                    accepted==priorReadyKey && readOnlyRecoveryCount()<3 && finalViewportLock==null,focusRecoveryChains,readOnlyRecoveryCount())\n                else if(readbackMode)ScopedPeripheralScan(priorReadbackInventory,eligibleReadback && readbackProtected!=null,\n                    readback=true,readbackProtected=readbackProtected,readbackAlreadyDiscarded=alreadyReadbackDiscarded())else null",
+    1
+  ],
+  [
+    "                    val enumeration=try{freshDragTree(kept,window,deadline,imeAllowed=true,labelKind=\"load\",labelField=key,peripheralScan=scan)}\n                    catch(miss:ScopedPeripheralMiss){recoverPeripheral(miss,deadline,stage)}",
+    "                    val enumeration=try{freshDragTree(kept,window,deadline,imeAllowed=true,labelKind=\"load\",labelField=key,peripheralScan=scan)}\n                    catch(miss:ScopedReadbackPassiveMiss){\n                        check(readbackMode && eligibleReadback && readbackProtected!=null && miss.priorIndex !in readbackProtected &&\n                            !alreadyReadbackDiscarded() && SystemClock.elapsedRealtime()<deadline)\n                        // The failed complete-tree construction recycled all\n                        // partial identities. The enclosing finally releases\n                        // the direct map too: no partial result can be used.\n                        readbackPassivePriorIndex=miss.priorIndex\n                        readbackPassiveDiscard=miss.receipt.with(\"discardAt\" to str(stage),\"priorCompleteReadyKeyExact\" to JsonPrimitive(true),\n                            \"sameBoundNativeDualImeAndEditedScope\" to JsonPrimitive(true),\"entirePartialReadDiscarded\" to JsonPrimitive(true))\n                        return null\n                    }\n                    catch(miss:ScopedPeripheralMiss){recoverPeripheral(miss,deadline,stage)}",
+    1
+  ],
+  [
+    "                    actualLabelCopy=enumeration.repsChildLabel;val t=enumeration.tree\n                    val own=t.windows.singleOrNull{it.id==window}",
+    "                    actualLabelCopy=enumeration.repsChildLabel;val t=enumeration.tree\n                    val recoveredReadbackIndex=if(readbackMode && readbackPassivePriorIndex!=null)\n                        completeReadbackPassiveSource(checkNotNull(scan?.next),checkNotNull(readbackPassivePriorIndex))else null\n                    val own=t.windows.singleOrNull{it.id==window}",
+    1
+  ],
+  [
+    "                    if(scan!=null){\n                        finalViewportLock?.let{lock->",
+    "                    if(recoveredReadbackIndex!=null){\n                        val complete=checkNotNull(scan?.next)\n                        val chains=focusChains(complete,readyKey)\n                        check(chains.keys==setOf(\"root\",\"list\",\"load\",\"loadLabel\",\"reps\",\"repsLabel\") &&\n                            chains.values.none{recoveredReadbackIndex in it})\n                        if(stage==\"READBACK\")readbackPassiveFirstReproved=true\n                        else{check(stage==\"FRESH_READBACK\");readbackPassiveFreshReproved=true}\n                    }\n                    if(scan!=null && !reading){\n                        finalViewportLock?.let{lock->",
+    1
+  ],
+  [
+    "                    if(scan?.failure!=null)enumerationFailure=scan.failure\n                    if(scan?.focusFailure!=null)focusRefreshFailure=scan.focusFailure",
+    "                    if(scan?.failure!=null){\n                        if(scan.readback)readbackPassiveFailure=scan.failure else enumerationFailure=scan.failure\n                    }\n                    if(scan?.focusFailure!=null)focusRefreshFailure=scan.focusFailure",
+    1
+  ],
+  [
+    "                waitReal{\n                    val first=observe(edit.after,true,rbDeadline,\"READBACK\")",
+    "                waitReal{\n                    readbackPassiveFirstReproved=false;readbackPassiveFreshReproved=false\n                    val first=observe(edit.after,true,rbDeadline,\"READBACK\")",
+    1
+  ],
+  [
+    "                        if(fresh!=null && fresh==first && fresh.imeWindow==checkNotNull(accepted).imeWindow){\n                            finalRead=fresh;readbackHigher=lastHigher;true",
+    "                        if(fresh!=null && fresh==first && fresh.imeWindow==checkNotNull(accepted).imeWindow){\n                            check(readbackPassiveDiscard==null || readbackPassiveFirstReproved && readbackPassiveFreshReproved)\n                            finalRead=fresh;readbackHigher=lastHigher;true",
+    1
+  ],
+  [
+    "                record(edit.stage+\"-input-verified\",edit.inputReceipt to completeReadbackReceipt)",
+    "                val completePassiveReceipt=readbackPassiveDiscard?.let{receipt->\n                    check(edit==LocalLoadEdit.INVALID && acted && readbackNullChildDiscard==null && readbackPassivePriorIndex!=null && finalRead==read &&\n                        readbackPassiveFirstReproved && readbackPassiveFreshReproved &&\n                        readbackElapsed>(receipt[\"discardElapsedMs\"]?.jsonPrimitive?.longOrNull?:5000L) && readbackElapsed<=5000L)\n                    completeReadbackReceipt.with(\"readbackPassiveDiscard\" to receipt.with(\n                        \"oneDiscardOnly\" to JsonPrimitive(true),\"noAdditionalInputOrNavigation\" to JsonPrimitive(true),\n                        \"completeReadbackSamePassiveSourceParentAndChains\" to JsonPrimitive(true),\n                        \"completeFreshReadbackSamePassiveSourceParentAndChains\" to JsonPrimitive(true),\n                        \"completeEqualReadbackPair\" to JsonPrimitive(true),\"finalExactEditedScope\" to JsonPrimitive(true),\n                        \"completedPairElapsedMs\" to JsonPrimitive(readbackElapsed)))\n                }?:completeReadbackReceipt\n                record(edit.stage+\"-input-verified\",edit.inputReceipt to completePassiveReceipt)",
+    1
+  ],
+  [
+    "                    record(edit.stage+\"-input-failed\",(edit.inputReceipt+\"Failure\") to readbackFailure)}",
+    "                    val passiveFailure=if(readbackPassiveFailure!=null || readbackPassiveDiscard!=null)readbackFailure.with(\n                        \"readbackPassiveFailure\" to (readbackPassiveFailure?:JsonNull),\"readbackPassiveDiscardDiagnostic\" to (readbackPassiveDiscard?:JsonNull))else readbackFailure\n                    record(edit.stage+\"-input-failed\",(edit.inputReceipt+\"Failure\") to passiveFailure)}",
+    1
+  ]
+]
+READBACK_PASSIVE_VALIDATOR_PROJECTION=[
+  [
+    "def verify_local_invalid_load_input(m,reveal,correction=False):",
+    "READBACK_PASSIVE_FLAGS=frozenset({'priorCompletePassiveLeafOutsideAllSixChains','samePriorParentPathIndexCount','priorCompleteReadyKeyExact',\n    'sameBoundNativeDualImeAndEditedScope','entirePartialReadDiscarded','oneDiscardOnly','noAdditionalInputOrNavigation',\n    'completeReadbackSamePassiveSourceParentAndChains','completeFreshReadbackSamePassiveSourceParentAndChains',\n    'completeEqualReadbackPair','finalExactEditedScope'})\nREADBACK_PASSIVE_PROVIDER_FLAGS=frozenset({'ownedBefore','sameActualSource','ownedAfter','knownPriorSource','sameKnownPassiveLeafRole',\n    'outsidePriorCriticalChains','freshParentReciprocalChild','currentParentNonAction','independentChildRefreshTrue',\n    'uniqueActualChildIndex','eligibleReadOnlyDiscard','priorSixChainProof'})\n\ndef verify_readback_passive(m,readback_elapsed):\n    numbers={'priorInventoryCount','parentChildCount','childIndex','depth','discardElapsedMs','completedPairElapsedMs'}\n    assert type(m) is dict and set(m)==READBACK_PASSIVE_FLAGS|numbers|{'mode','discardAt','providerProof'}\n    assert all(m[k] is True for k in READBACK_PASSIVE_FLAGS) and all(type(m[k]) is int for k in numbers)\n    assert m['mode']=='INITIAL_INVALID_501_POST_ACTION' and m['discardAt'] in ('READBACK','FRESH_READBACK')\n    assert 2<=m['priorInventoryCount']<=256 and 1<=m['parentChildCount']<=2048 and 0<=m['childIndex']<m['parentChildCount']\n    assert 1<=m['depth']<=40 and 0<=m['discardElapsedMs']<m['completedPairElapsedMs']==readback_elapsed<=5000\n    p=m['providerProof'];assert type(p) is dict and set(p)==READBACK_PASSIVE_PROVIDER_FLAGS|{'depth','refreshReturned','mode','readbackCategory'}\n    assert all(p[k] is True for k in READBACK_PASSIVE_PROVIDER_FLAGS) and p['refreshReturned'] is False\n    assert p['mode']==m['mode'] and p['readbackCategory']=='EXACT_PASSIVE_REBOUND' and type(p['depth']) is int and p['depth']==m['depth']\n\ndef verify_local_invalid_load_input(m,reveal,correction=False):",
+    1
+  ],
+  [
+    "    if readback_discard_used:fields.add('readbackNullChildDiscard')\n    assert type(m) is dict",
+    "    if readback_discard_used:fields.add('readbackNullChildDiscard')\n    readback_passive_used=not correction and 'readbackPassiveDiscard' in m\n    if readback_passive_used:fields.add('readbackPassiveDiscard')\n    assert not (readback_discard_used and readback_passive_used)\n    assert type(m) is dict",
+    1
+  ],
+  [
+    "    if readback_discard_used:verify_readback_null_child(m['readbackNullChildDiscard'],m['readbackElapsedMs'])\n    verify_higher_region",
+    "    if readback_discard_used:verify_readback_null_child(m['readbackNullChildDiscard'],m['readbackElapsedMs'])\n    if readback_passive_used:verify_readback_passive(m['readbackPassiveDiscard'],m['readbackElapsedMs'])\n    verify_higher_region",
+    1
+  ],
+  [
+    "    refresh_flags={'entireIncompleteEnumerationDiscarded','sameCriticalRetainedRootListLoad','sameActualAppRoot',",
+    "    # Post-action actual passive rebound and two independently complete\n    # exact readback scans; one shared discard budget with direct-null.\n    readback_passive={**dict.fromkeys(READBACK_PASSIVE_FLAGS,True),'mode':'INITIAL_INVALID_501_POST_ACTION','discardAt':'READBACK',\n        'priorInventoryCount':32,'parentChildCount':4,'childIndex':2,'depth':7,'discardElapsedMs':10,'completedPairElapsedMs':100,\n        'providerProof':{**dict.fromkeys(READBACK_PASSIVE_PROVIDER_FLAGS,True),'depth':7,'refreshReturned':False,\n            'mode':'INITIAL_INVALID_501_POST_ACTION','readbackCategory':'EXACT_PASSIVE_REBOUND'}}\n    passive_readback=deepcopy(invalid);passive_readback['readbackPassiveDiscard']=readback_passive\n    verify_local_invalid_load_input(passive_readback,drag);tests+=1\n    fresh_passive=deepcopy(passive_readback);fresh_passive['readbackPassiveDiscard']['discardAt']='FRESH_READBACK'\n    verify_local_invalid_load_input(fresh_passive,drag);tests+=1\n    passive_readback_bads=[]\n    for key in READBACK_PASSIVE_FLAGS:\n        bad=deepcopy(passive_readback);bad['readbackPassiveDiscard'][key]=False;passive_readback_bads.append(bad)\n        bad=deepcopy(passive_readback);del bad['readbackPassiveDiscard'][key];passive_readback_bads.append(bad)\n    for key in READBACK_PASSIVE_PROVIDER_FLAGS:\n        bad=deepcopy(passive_readback);bad['readbackPassiveDiscard']['providerProof'][key]=False;passive_readback_bads.append(bad)\n    for key,value in [('mode','CORRECTION_501_TO_14'),('discardAt','FOCUS'),('discardAt','ARMED'),('priorInventoryCount',257),\n        ('parentChildCount',0),('parentChildCount',2049),('childIndex',-1),('childIndex',4),('depth',0),('depth',41),\n        ('discardElapsedMs',100),('completedPairElapsedMs',101),('completedPairElapsedMs',5001),('unexpected',True)]:\n        bad=deepcopy(passive_readback);bad['readbackPassiveDiscard'][key]=value;passive_readback_bads.append(bad)\n    for key,value in [('refreshReturned',True),('refreshReturned',None),('depth',8),('mode','OTHER'),('readbackCategory','UNKNOWN_PRIOR_SOURCE'),\n        ('readbackCategory','SECOND_DISCARD_FORBIDDEN'),('readbackCategory','PROTECTED_OR_UNKNOWN_CHAIN'),('readbackCategory','FOREIGN_OR_OWNERSHIP_CHANGED'),\n        ('readbackCategory','IDENTITY_OR_REFRESH_MISMATCH'),('readbackCategory','PARENT_CHILD_REPROOF_FAILED')]:\n        bad=deepcopy(passive_readback);bad['readbackPassiveDiscard']['providerProof'][key]=value;passive_readback_bads.append(bad)\n    for value in (None,[],[readback_passive,readback_passive]):\n        bad=deepcopy(passive_readback);bad['readbackPassiveDiscard']=value;passive_readback_bads.append(bad)\n    mixed=deepcopy(passive_readback);mixed['readbackNullChildDiscard']=readback_null;passive_readback_bads.append(mixed)\n    for bad in passive_readback_bads:\n        try:verify_local_invalid_load_input(bad,drag)\n        except (AssertionError,KeyError,TypeError):tests+=1\n        else:raise AssertionError('Unknown, protected, repeated or unproved post-action passive readback accepted')\n    refresh_flags={'entireIncompleteEnumerationDiscarded','sameCriticalRetainedRootListLoad','sameActualAppRoot',",
+    1
+  ],
+  [
+    "    wrong_readback_correction=deepcopy(correction);wrong_readback_correction['readbackNullChildDiscard']=readback_null",
+    "    wrong_passive_correction=deepcopy(correction);wrong_passive_correction['readbackPassiveDiscard']=readback_passive\n    try:verify_local_invalid_load_input(wrong_passive_correction,drag,correction=True)\n    except (AssertionError,KeyError,TypeError):tests+=1\n    else:raise AssertionError('Initial501 passive readback discard accepted for correction input')\n    wrong_readback_correction=deepcopy(correction);wrong_readback_correction['readbackNullChildDiscard']=readback_null",
+    1
+  ]
+]
+readback_passive_actual_s=s
+readback_passive_actual_v=v
+for old,new,count in reversed(READBACK_PASSIVE_SOURCE_PROJECTION):
+    check(s.count(new)==count)
+    s=s.replace(new,old)
+check(sha256(s.encode()).hexdigest()=='d332e8096c6d4a55b4e8f527fb95978a3f5d6d763c21df48b83efcfc5965d494')
+for old,new,count in reversed(READBACK_PASSIVE_VALIDATOR_PROJECTION):
+    check(v.count(new)==count)
+    v=v.replace(new,old)
+check(sha256(v.encode()).hexdigest()=='20274b005ec76e06d06352f02b4adc870ed1c6e5efc5b159189f523098909dc4')
+
 # Closed local physical second-row shallow clip correction; preserve every
 # previous source gate and the entire exact prior Kotlin source.
 ROW_SHALLOW_LEGACY="                val deficit=maxOf(action.bottom,label.bottom)-(list.bottom-rowMargin)\n                return deficit.takeIf{it in 1..kotlin.math.ceil(16*density.toDouble()).toInt()}"
@@ -1214,3 +1376,45 @@ for clause in (
     hide.count('device.pressKeyCode(KeyEvent.KEYCODE_BACK)')==1,
 ):check(clause)
 print(f'Physical first third-load strict reuse: {controls} total source checks passed')
+
+# Actual post-action passive refresh: one common discard, exact known source,
+# complete current reciprocal source/parent and original equal pair.
+passive=readback_passive_actual_s
+scan=passive[passive.index('    private fun freshDragTree('):passive.index('    // Exact passive current label under the same retained editable.') ]
+input_phase=passive[passive.index('        fun typeLocalInvalidLoad('):passive.index('        fun fieldValue(')]
+for ok in (
+    'val readback:Boolean=false,val readbackProtected:Set<Int>?=null,val readbackAlreadyDiscarded:Boolean=false' in passive,
+    'fun alreadyReadbackDiscarded()=readbackNullChildDiscard!=null || readbackPassiveDiscard!=null' in input_phase,
+    'eligibleReadback=readbackMode && scopeReady && !alreadyReadbackDiscarded()' in input_phase,
+    'edit==LocalLoadEdit.INVALID && reading && acted && expectedValue==edit.after' in input_phase,
+    'priorReadbackInventory,eligibleReadback && readbackProtected!=null' in input_phase,
+    'chains.keys==setOf("root","list","load","loadLabel","reps","repsLabel")' in input_phase,
+    'scoped.readbackProtected?.let{index !in it}==true' in scan,
+    'if(scoped.readback)peripheralPassiveLeaf(checkNotNull(priorNode).node)' in scan,
+    'scoped.allow && !refreshed && ownedBefore && same && ownedAfter && known && passive && outside' in scan,
+    'priorParent.source==parent && nonActionParent(priorParent.node)' in scan,
+    'checkNotNull(priorNode).node.path==path && priorParent.node.path==path.dropLast(1)' in scan,
+    'priorParent.node.postDragRole?.childCount==childCount' in scan,
+    'again.refresh() && again==childBefore && again==n && ownedDragNode(again,window)' in scan,
+    'samePeripheralRole(checkNotNull(priorNode).node,dragNode(again,path))' in scan,
+    'finalCount==childCount && lastParent.postDragRole?.childCount==finalCount' in scan,
+    'uniqueChildIndex=matches==1 && actualIndex==i' in scan,
+    'throw ScopedReadbackPassiveMiss(index,obj(' in scan,
+    'if(!transferred)currentLabel?.recycle();seen.forEach{it.recycle()};root.recycle()' in scan,
+    'catch(miss:ScopedReadbackPassiveMiss)' in input_phase and 'entirePartialReadDiscarded' in input_phase,
+    'completeReadbackPassiveSource(checkNotNull(scan?.next),checkNotNull(readbackPassivePriorIndex))' in input_phase,
+    'currentIndex>=0 && currentIndex !in complete.critical' in input_phase,
+    'current.source==old.source && samePeripheralRole(old.node,current.node) && current.node.path==old.node.path' in input_phase,
+    'currentParent.source==oldParent.source && currentParent.node.path==oldParent.node.path' in input_phase,
+    'chains.values.none{recoveredReadbackIndex in it}' in input_phase,
+    'if(scan!=null && !reading)' in input_phase,
+    'if(scan.readback)readbackPassiveFailure=scan.failure else enumerationFailure=scan.failure' in input_phase,
+    'readbackPassiveFirstReproved=false;readbackPassiveFreshReproved=false' in input_phase,
+    'check(readbackPassiveDiscard==null || readbackPassiveFirstReproved && readbackPassiveFreshReproved)' in input_phase,
+    'readbackPassiveDiscard?.let' in input_phase and 'readbackNullChildDiscard==null' in input_phase,
+    'assert not (readback_discard_used and readback_passive_used)' in readback_passive_actual_v,
+    'readback_passive_used=not correction' in readback_passive_actual_v,
+    input_phase.count('performAction(AccessibilityNodeInfo.ACTION_SET_TEXT')==1,
+    input_phase.count('val rbStart=SystemClock.elapsedRealtime();val rbDeadline=rbStart+5000L')==1,
+):check(ok)
+print(f'Initial501 post-action passive complete readback: {controls} total source checks passed')
