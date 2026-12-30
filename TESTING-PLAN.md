@@ -2108,3 +2108,33 @@ PM resolution; post-Home all actual reads/native checks share the original
 controls are not device proof; unsupported fields or deadline overrun fail closed. No extra input,
 longer deadline, new Activity, global setting, product or host proof change.
 No source-only runtime or delivery acceptance.
+
+### Local API36 fixture-free event log format preflight
+
+Exact long #259 (head38e84e) accepted actual native start, Home and exact
+registration; the long host then rejected unsupported-event-log-format
+before any screen sleep, battery unplug or normal process kill. The exact
+raw offending row is intentionally unavailable, so no claimed cause. Pinned
+AOSP16 liblog/logprint.cpp uses decimal epoch width19 left-pad, three-digit
+milliseconds and threadtime minimum width5 PID/TID; the old anchored epoch
+regex rejects canonical leading padding. Before another 63-minute run, use
+only the existing guarded disposable venue workflow: retain its original
+actual force/IDLE/exact restore and receipt intact. After venue success and
+replay plus fresh restored-device readback, make four bounded read-only
+captures (old epoch dump/continuous stream, explicit threadtime+epoch
+dump/continuous stream), no APK/account, log clear, event injection, new
+force or app kill. One exact optional initial events header, source-canonical
+ASCII fields, fixed tags/priority/array structure and nondecreasing timestamps.
+Pinned official Android16 r1 logcat.cpp SHA256
+9b2ae4d65e2fe6e690ceb1574f128ca0ea4b9c74e4d72f5f35d2d90c2239316c
+(322–335) confirms the single exact initial events divider; lines937–952
+also show epoch-only can inherit ANDROID_PRINTF_LOG base, while explicit
+threadtime avoids that default. Measure actual output; reject alternatives.
+Reject every complete unknown row, overflow, missing prefix, interrupted
+stream or incomparable order. Exact ordered record multiplicity, not sets;
+only appended new records may differ. Count an incomplete final stream fragment
+without using it as evidence. Raw values are retained only in bounded private
+memory and discarded; separate redacted structural counts/compatibility do not
+prove any fixture-owned event, delivery or long Doze. Leave existing long
+parser and ordinary/physical paths unchanged pending actual format evidence
+and two independent reviews. No source-only runtime acceptance.

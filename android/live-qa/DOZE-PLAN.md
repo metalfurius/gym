@@ -349,6 +349,28 @@ locally, so Kotlin compilation and actual device results are **unverified**.
    remaining allowances, never absolute host clock anchors. Report unsupported formats separately; never dump raw data to
    public logs as a fallback.
 
+Separate event-format preflight, not a long-alarm substitute: after the
+existing fixture-free actual venue force/IDLE/restore passes and its receipt
+replays, the same restored API36 disposable emulator may run a bounded
+read-only comparison of the exact old logcat epoch dump/continuous capture
+and explicit threadtime+epoch dump/continuous capture. AOSP16 logprint
+formats decimal epoch seconds with width19, three-digit milliseconds,
+minimum width5 PID/TID and threadtime priority/tag. Pinned AOSP16 r1
+logcat.cpp SHA256 9b2ae4d65e2fe6e690ceb1574f128ca0ea4b9c74e4d72f5f35d2d90c2239316c
+confirms the exact initial events divider and epoch-only's possible inherited
+base format; explicit threadtime avoids that base default. One exact initial
+events buffer divider is allowed; complete unknown/foreign/invalid rows, time
+regression, overflow, interrupted streams, missing ordered prefix or ring
+rotation fail closed. Exact ordered multiplicities, including identical
+records, must survive the round of captures; only new appended suffix is
+permitted. Only an explicitly counted incomplete final stream fragment is
+not evidence. Raw rows stay in bounded memory, are discarded, and the
+separate fixed structural receipt reports canonical versus legacy parser
+compatibility without identities/timestamps/bodies. No new mutation,
+APK/account, log clear, event injection, app kill, owned event/body,
+Doze/alarm delivery or real-account proof; the long parser is untouched
+until actual format evidence is separately reviewed.
+
 With H>=30 minutes there is **no shorter equivalent** proof of that same alarm's
 actual IDLE-to-prewake-to-delivery without changing the environment or schedule.
 Run it once alongside other work if needed. No test clock, system policy edit,

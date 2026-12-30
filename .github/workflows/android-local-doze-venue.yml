@@ -29,6 +29,7 @@ jobs:
                   python3 -B android/live-qa/check-local-physical-route.py
                   python3 -B android/live-qa/test-doze-policy-preflight.py
                   python3 -B android/live-qa/test-doze-venue.py
+                  python3 -B android/live-qa/test-event-format-preflight.py
             - uses: android-actions/setup-android@9fc6c4e9069bf8d3d10b2204b1fb8f6ef7065407 # v3
               with:
                   packages: 'platform-tools platforms;android-35 build-tools;35.0.0'
@@ -55,11 +56,14 @@ jobs:
                   script: >-
                       bash -euc 'mkdir -p "$RUNNER_TEMP/gym-local-doze-venue";
                       serial=$(adb get-serialno);
-                      python3 -B android/live-qa/run-doze-venue.py --serial "$serial" > "$RUNNER_TEMP/gym-local-doze-venue/result.json"'
-            - name: Upload fixed redacted venue observation only
+                      python3 -B android/live-qa/run-doze-venue.py --serial "$serial" > "$RUNNER_TEMP/gym-local-doze-venue/result.json";
+                      python3 -B android/live-qa/event-format-preflight.py --serial "$serial" --venue-receipt "$RUNNER_TEMP/gym-local-doze-venue/result.json" > "$RUNNER_TEMP/gym-local-doze-venue/event-format.json"'
+            - name: Upload fixed redacted venue and event-format observations only
               if: always()
               uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
               with:
                   name: native-doze-venue-local-${{ github.sha }}-${{ github.run_attempt }}
-                  path: ${{ runner.temp }}/gym-local-doze-venue/result.json
+                  path: |
+                      ${{ runner.temp }}/gym-local-doze-venue/result.json
+                      ${{ runner.temp }}/gym-local-doze-venue/event-format.json
                   if-no-files-found: warn
