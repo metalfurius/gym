@@ -6,7 +6,8 @@ import { describe, expect, it } from '@jest/globals';
 import { repository, restRef, callerRef, liveFlags, liveJobs, liveRefs } from '../utils/browser-gates-contract.js';
 import { localFlags, localJobs, rejectJobs, dozeFlags, projectPreDozeBrowserWorkflow } from '../utils/doze-gates-contract.js';
 import { fixtureFlag, fixtureJob, fixtureRejectJob, actualFixtureExpressions, reviewedFixtureGuardBlocks,
-    projectPreFixtureBrowserWorkflow, priorBrowserBlob } from '../utils/fixture-gates-contract.js';
+    projectPreFixtureBrowserWorkflow, priorBrowserBlob, projectPreFixtureLocalTimerWorkflow,
+    priorLocalTimerWorkflowBlob } from '../utils/fixture-gates-contract.js';
 
 const read = p => fs.readFileSync(new URL('../../'+p,import.meta.url),'utf8').replace(/\r\n/g,'\n');
 const workflow=read('.github/workflows/browser-gates.yml');
@@ -90,9 +91,36 @@ describe('Exclusive isolated fixture-only admission',() => {
         const legacy=Object.fromEntries(liveFlags.map(x => [x,false]));
         assertDecision(context('workflow_dispatch',restRef,legacy,rawFlags(legacy)));
     });
+    it('rejects every unreviewed local timer callee schema, selector, scenario, privilege or runtime mutation', () => {
+        const local = read('.github/workflows/android-local-timer-qa.yml');
+        for (const altered of [
+            local.replace('            fixture_only_qa:\n', '            other_qa:\n'),
+            local.replace('                required: true\npermissions:\n', '                required: false\npermissions:\n'),
+            local.replace('inputs.physical_timer_qa == true && inputs.fixture_only_qa == false', 'inputs.physical_timer_qa == true && inputs.fixture_only_qa == true'),
+            local.replace('inputs.fixture_only_qa == true && inputs.physical_timer_qa == false', 'inputs.fixture_only_qa == true && inputs.physical_timer_qa == true'),
+            local.replace("github.event.inputs.local_fixture_qa == 'false'", "github.event.inputs.local_fixture_qa == 'true'"),
+            local.replace("github.event.inputs.local_physical_timer_qa == 'false'", "github.event.inputs.local_physical_timer_qa == 'true'"),
+            local.replace("github.event.inputs.local_doze_start_probe == 'false'", "github.event.inputs.local_doze_start_probe == 'true'"),
+            local.replace('                  persist-credentials: false', '                  secrets: inherit\n                  persist-credentials: false'),
+            local.replace('timeout-minutes: 30', 'timeout-minutes: 31'),
+            local.replace('disposable-api36-fixture-only', 'other-mode'),
+            local.replace("'fixture-only' || (github.event_name", "'physical' || (github.event_name"),
+            local.replace('--project demo-gym-sync', '--project other-demo'),
+        ]) {
+            expect(altered).not.toBe(local);
+            expect(() => projectPreFixtureLocalTimerWorkflow(altered)).toThrow();
+        }
+    });
     it('uses the same local-only APK/emulator workflow with explicit opposite call flags and no secrets',() => {
         const local=read('.github/workflows/android-local-timer-qa.yml');
-        expect(local).toContain('            fixture_only_qa:\n');
+        const prior = projectPreFixtureLocalTimerWorkflow(local);
+        expect(crypto.createHash('sha1').update('blob ' + Buffer.byteLength(prior) + '\0' + prior).digest('hex')).toBe(priorLocalTimerWorkflowBlob);
+        expect(local).toMatch(/^ {4}workflow_call:\n {8}inputs:\n {12}physical_timer_qa:\n {16}description: [^\n]+\n {16}type: boolean\n {16}required: true\n {12}fixture_only_qa:\n {16}description: [^\n]+\n {16}type: boolean\n {16}required: true\npermissions:\n {4}contents: read\njobs:/m);
+        expect(local).toContain("github.event.inputs.local_physical_timer_qa == 'true' && github.event.inputs.local_fixture_qa == 'false'");
+        expect(local).toContain("github.event.inputs.local_fixture_qa == 'true' && github.event.inputs.local_physical_timer_qa == 'false'");
+        expect(workflow).toContain('    ' + fixtureJob + ':\n' + reviewedFixtureGuardBlocks[fixtureJob] +
+            '        uses: ./.github/workflows/android-local-timer-qa.yml\n        with:\n            physical_timer_qa: false\n            fixture_only_qa: true\n        permissions:\n            contents: read\n');
+        expect(workflow).toContain('        uses: ./.github/workflows/android-local-timer-qa.yml\n        with:\n            physical_timer_qa: true\n            fixture_only_qa: false\n        permissions:\n            contents: read\n');
         expect(local).toContain('inputs.fixture_only_qa == true && inputs.physical_timer_qa == false');
         expect(local).toContain('inputs.physical_timer_qa == true && inputs.fixture_only_qa == false');
         for(const flag of keys.filter(x => x!==fixtureFlag&&x!==localFlags[0]))expect(local).toContain('github.event.inputs.'+flag+" == 'false'");

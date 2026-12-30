@@ -8,6 +8,7 @@ import {
     legacyBrowserGuard, restRef, repository, callerRef, liveFlags, liveJobs, liveRefs, localFlag,
 } from '../utils/browser-gates-contract.js';
 import { projectPreDozeBrowserWorkflow } from '../utils/doze-gates-contract.js';
+import { projectPreFixtureLocalTimerWorkflow } from '../utils/fixture-gates-contract.js';
 
 const actualWorkflow = fs.readFileSync(new URL('../../.github/workflows/browser-gates.yml', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
 const workflow = projectPreDozeBrowserWorkflow(actualWorkflow);
@@ -191,7 +192,8 @@ describe('Browser Gates native-only and isolated physical dispatch boundaries', 
     });
 
     it('retains independently guarded reusable local workflow, no secret inheritance and demo-loopback-only execution', () => {
-        const called = fs.readFileSync(new URL('../../.github/workflows/android-local-timer-qa.yml', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
+        const actualCalled = fs.readFileSync(new URL('../../.github/workflows/android-local-timer-qa.yml', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
+        const called = projectPreFixtureLocalTimerWorkflow(actualCalled);
         expect(called).toMatch(/^ {4}workflow_call:\n {8}inputs:\n {12}physical_timer_qa:\n {16}description: [^\n]+\n {16}type: boolean\n {16}required: true\npermissions:\n {4}contents: read\njobs:/m);
         expect(called).not.toMatch(/secrets[.:]/);
         expect(called).toContain('persist-credentials: false');

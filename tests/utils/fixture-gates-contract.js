@@ -100,3 +100,29 @@ export function actualFixtureExpressions(source) {
         return [job,expr.startsWith('$'+'{{ ')&&expr.endsWith(' }}')?expr.slice(4,-3):expr];
     }));
 }
+
+// The original reusable local timer workflow was independently reviewed at
+// 6e5217d. Restore only the four exact fixture additions; every other byte,
+// including the original PR/manual guard, timeouts, permissions and steps,
+// must match that prior Git blob before the legacy assertions can run.
+export const priorLocalTimerWorkflowBlob = '7e361cc8447a9bea6f794d32acba50cc16da33a6';
+const localTimerDeltas = [
+    delta('                required: true\npermissions:\n',
+        '                required: true\n            fixture_only_qa:\n                description: Explicit same-commit call for only the isolated local fixture checks, never UI or live service\n                type: boolean\n                required: true\npermissions:\n', 'fixture required input'),
+    delta("            inputs.physical_timer_qa == true && github.event.inputs.local_physical_timer_qa == 'true' &&\n",
+        "            ((inputs.physical_timer_qa == true && inputs.fixture_only_qa == false &&\n            github.event.inputs.local_physical_timer_qa == 'true' && github.event.inputs.local_fixture_qa == 'false') ||\n            (inputs.fixture_only_qa == true && inputs.physical_timer_qa == false &&\n            github.event.inputs.local_fixture_qa == 'true' && github.event.inputs.local_physical_timer_qa == 'false')) &&\n", 'exclusive fixture callee guard'),
+    delta("                  GYM_LOCAL_TIMER_NAVIGATION: ${{ github.event_name == 'pull_request' && 'accessibility-page' || 'physical' }}\n",
+        "                  GYM_LOCAL_TIMER_NAVIGATION: ${{ github.event_name == 'pull_request' && 'accessibility-page' || 'physical' }}\n                  GYM_LOCAL_TIMER_SCENARIO: ${{ inputs.fixture_only_qa == true && 'fixture-only' || 'integrated' }}\n                  GYM_LOCAL_FIXTURE_ONLY: ${{ inputs.fixture_only_qa == true && 'disposable-api36-fixture-only' || '' }}\n", 'fixture scenario environment'),
+    delta("                  name: native-timer-local-${{ github.event_name == 'pull_request' && 'accessibility-page' || 'physical' }}-${{ github.sha }}-${{ github.run_attempt }}\n",
+        "                  name: native-timer-local-${{ inputs.fixture_only_qa == true && 'fixture-only' || (github.event_name == 'pull_request' && 'accessibility-page' || 'physical') }}-${{ github.sha }}-${{ github.run_attempt }}\n", 'fixture artifact scenario'),
+];
+export function projectPreFixtureLocalTimerWorkflow(source) {
+    let projected = source;
+    for (const { before, after, label } of [...localTimerDeltas].reverse()) {
+        if (projected.split(after).length !== 2) throw new Error('Unreviewed fixture local timer workflow change: ' + label);
+        projected = projected.replace(after, () => before);
+    }
+    const sha = crypto.createHash('sha1').update('blob ' + Buffer.byteLength(projected) + '\0' + projected).digest('hex');
+    if (sha !== priorLocalTimerWorkflowBlob) throw new Error('Unreviewed prior local timer workflow bytes');
+    return projected;
+}
