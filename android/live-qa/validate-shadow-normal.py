@@ -220,9 +220,236 @@ def self_test():
         else:raise AssertionError("Invalid shadow receipt admitted")
     print(f"Normal shadow closed evidence {count} controls passed")
 
+
+# This closed failure receipt has no authority to accept the original journey.
+# A raw state null may also represent a parse failure. Anchor hints alone
+# and an absent/truncated trace never establish causality.
+START_CLAUSES=(
+    "rawPresent","rawOwner","rawCapture","rawExercise","rawSet","rawDuration",
+    "rawAccumulated","rawRunning","rawScheduled","rawUnnotified","rawBoot","rawBeforeDue",
+    "rawStartAfterTap","sameActivity","sameDecor","sameDecorToken","resumed","sameDecorRoot",
+    "decorAttached","decorShown","authCurrent","appOwner","vmOwner","vmGeneration",
+    "queueEmpty","sessionScreen","notBusy","notSyncing","rawDraftExact","vmDraftExact",
+    "rawDefault","vmDefault","airplaneOn","noNetwork","nativeRawSame","persistedSame",
+    "vmTimerSame","innerOwner","innerCapture","innerExercise","innerSet","innerDuration",
+    "innerAccumulated","innerRunning","innerScheduled","innerUnnotified","innerBoot","innerBeforeDue",
+    "uniqueDecor","noOtherOwnShown","activityFocused","decorFocused","insetsPresent","imeClear",
+    "nativeTokenPresent","providerPresent","providerOwned","viewGeometryValid",
+)
+ANCHOR_POINTS=set((
+    "CAPTURE","CAPTURE_SCOPE","CAPTURE_WINDOW","CAPTURE_FRAME","ADMIT","ADMIT_SCOPE",
+    "ADMIT_WINDOW","ADMIT_FRAME","ARM","ARM_SCOPE","EFFECT","EFFECT_SCOPE",
+    "EFFECT_WINDOW","PIN_HEIGHT","AFTER_FRAME","AFTER_FRAME_SCOPE","AFTER_FRAME_WINDOW","CORRECTION",
+    "SCROLL","SCROLL_SCOPE","SCROLL_WINDOW","SCROLL_FRAME","INVALIDATION",
+))
+ANCHOR_REASONS=set((
+    "OK","WRONG_OPERATION","OBSERVED_REST","EXISTING_REST","LIST_SCROLLING","AUTH_SCOPE",
+    "VM_OWNER","VM_GENERATION","VM_CAPTURE","SCREEN","NOT_RESUMED","VIEW_DETACHED",
+    "VIEW_HIDDEN","WINDOW_UNFOCUSED","WINDOW_EMPTY","FOCUS_OBSERVER_INVALID","TOKEN_MISSING","INSETS_MISSING",
+    "IME_VISIBLE","WINDOW_CHANGED","COORDINATES_MISSING","COORDINATES_DETACHED","COORDINATES_INVALID","VIEWPORT_SIZE_MISMATCH",
+    "BOUNDS_NOT_FULL","TARGET_TOO_SMALL","NO_CANDIDATE","TARGET_CHANGED","FRAME_CHANGED","ACTION_REJECTED",
+    "NEW_GENERATION_MISSING","ARMED","NO_ARM","ACTIVE_GENERATION_CHANGED","REST_ABSENT","REST_TARGET_CHANGED",
+    "REST_GENERATION_CHANGED","REST_PAUSED","REST_NOTIFIED","REST_ACCUMULATED","REST_EXPIRED","PIN_NOT_MEASURED",
+    "PIN_MEASURED","STALE_EFFECT_KEY","PIN_WAIT_STARTED","PIN_WAIT_TIMED_OUT","PIN_WAIT_CANCELLED","PIN_INVALIDATED",
+    "PIN_MEASUREMENT_CHANGED","ARM_REPLACED","CONSUMED_HINT","FRAME_RESUMED","FRAME_CANCELLED","SCROLL_CANCELLED",
+    "SCROLL_CONSUMED","LIFECYCLE_PAUSE","LIFECYCLE_STOP","LIFECYCLE_DESTROY","FOCUS_LOST","VIEW_ATTACHED",
+    "DISPOSED","INVALID_PIN_MARGIN","LIST_POSITION_CHANGED","INVALID_BEFORE","INVALID_AFTER","LIST_WIDTH_BOTTOM_CHANGED",
+    "PIN_DISPLACEMENT_CHANGED","ROW_WIDTH_CHANGED","ROW_OUTSIDE","ROW_DISPLACEMENT_CHANGED","ALREADY_VISIBLE","ROW_TOO_TALL",
+    "UNSAFE_CORRECTION",
+))
+ANCHOR_PARTS=set((
+    "ROW","LIST",
+))
+
+def nullable_number(x):
+    assert x is None or (type(x) in (int,float) and math.isfinite(x) and abs(x)<=1_000_000_000)
+
+def nullable_boolean(x):
+    assert x is None or type(x) is bool
+
+def trace_rect(x):
+    if x is None:return
+    assert type(x) is list and len(x)==4
+    for v in x:nullable_number(v)
+
+def trace_frame(x):
+    if x is None:return
+    exact(x,{"row","list","index","offset"})
+    trace_rect(x["row"]);trace_rect(x["list"])
+    nullable_number(x["index"]);nullable_number(x["offset"])
+
+def verify_start_anchor_trace(trace):
+    exact(trace,{"count","omitted","events"})
+    assert type(trace["events"]) is list and integer(trace["count"])==len(trace["events"]) and 0<=len(trace["events"])<=32
+    assert 0<=integer(trace["omitted"])<=1_000_000
+    if trace["count"]<32:assert trace["omitted"]==0
+    nums={"viewportWidth","viewportHeight","pinHeight","marginPx","minimumTargetPx","requestedPx","consumedPx"}
+    bools={"sameView","sameToken","sameEpoch","accepted","newGeneration","samePinGeneration","sameEffectGeneration"}
+    for e in trace["events"]:
+        exact(e,nums|bools|{"point","reason","part","knownList","frame","previousFrame","window"})
+        assert e["point"] in ANCHOR_POINTS and e["reason"] in ANCHOR_REASONS and (e["part"] is None or e["part"] in ANCHOR_PARTS)
+        for k in nums:nullable_number(e[k])
+        for k in bools:nullable_boolean(e[k])
+        trace_rect(e["knownList"]);trace_frame(e["frame"]);trace_frame(e["previousFrame"])
+        w=e["window"]
+        if w is not None:
+            exact(w,{"x","y","width","height","orientation","densityDpi","fontScale","insets"})
+            assert type(w["insets"]) is list and len(w["insets"])==4
+            for k,v in w.items():
+                if k!="insets":nullable_number(v)
+            for v in w["insets"]:nullable_number(v)
+        if e["reason"]=="ACTION_REJECTED":
+            assert e["point"]=="ADMIT" and e["accepted"] is False and e["newGeneration"] is False
+        elif e["point"]=="ADMIT" and e["reason"]=="OK":
+            assert e["accepted"] is True and type(e["newGeneration"]) is bool
+        else:assert e["accepted"] is None
+    return True
+
+def verify_start_readiness(a,normal,layout,status):
+    exact(a,{"schemaVersion","scenario","producer","stage","deadlineMs","pollSleepMs","actualHomeAndRowTapsReturned",
+             "noPostRowSwipe","rowTapDurationMs","preparedResetWouldChange","observationCount","omittedObservations","observations","existingAnchorTrace"})
+    assert integer(a["schemaVersion"])==1 and a["scenario"]=="normal-shadow" and a["producer"]=="NativeNormalShadowJourneyTest"
+    assert a["stage"]=="first-row-readiness-timeout" and integer(a["deadlineMs"])==5000 and integer(a["pollSleepMs"])==50
+    assert 0<=integer(a["rowTapDurationMs"])<=5000 and type(a["preparedResetWouldChange"]) is bool
+    require_true(a,["actualHomeAndRowTapsReturned","noPostRowSwipe"])
+    assert status["stage"]=="local-instrumentation-result" and status["oneTestPassed"] is False
+    assert status["phase"]=="verifyTimerNormalProbe"
+    assert normal["stage"]=="normal-probe-failed-clean" and normal["normalProbePassed"] is False
+    assert normal["normalDiagnostic"] is True and normal["screenWidthDp"]==411 and normal["fontScale"]==1
+    assert layout["stage"]=="layout-verified" and normal["testProcess"]==layout["testProcess"] and normal["realTestProcess"]!=layout["testProcess"]
+    require_true(normal,["ordinaryRecomposerVenue","samePreparedCapture","homeResumePhysicalTap","cleanupVerified","preparedHashRestored",
+        "serializedDraftRestored","originalFilesRoutineQueueUnchanged","ownerSettingsRestored","rawVmAbsentAndDraftRestored","interactiveWindowFlagsRestored","networkRestored"])
+    observations=a["observations"]
+    assert type(observations) is list and 1<=len(observations)<=7
+    total=integer(a["observationCount"])
+    assert 1<=total<=128 and integer(a["omittedObservations"])==total-len(observations)>=0
+    assert observations[0]["index"]==0 and observations[-1]["index"]==total-1
+    index=-1;elapsed=-1;shape=None
+    for i, o in enumerate(observations):
+        exact(o,{"index","elapsedMs","ready","clauses","rawResetExact","vmResetExact"})
+        n,t=integer(o["index"]),integer(o["elapsedMs"])
+        assert index<n<total and 0<=t<=1_000_000_000 and elapsed<=t and type(o["ready"]) is bool
+        reached=o["clauses"];exact(reached,START_CLAUSES)
+        stopped=False
+        for name in START_CLAUSES:
+            value=reached[name];nullable_boolean(value)
+            if stopped:assert value is None
+            else:
+                assert type(value) is bool
+                if value is False:stopped=True
+        assert o["ready"] is (not stopped)
+        for name,marker in (("rawDraftExact","rawResetExact"),("vmDraftExact","vmResetExact")):
+            value=o[marker];nullable_boolean(value)
+            if reached[name] is None:assert value is None
+            else:
+                assert type(value) is bool
+                if a["preparedResetWouldChange"]:assert not (value and reached[name])
+                else:assert value is reached[name]
+        signature=(o["ready"],reached,o["rawResetExact"],o["vmResetExact"])
+        if 0<i<len(observations)-1:assert signature!=shape
+        if i<len(observations)-1:assert not o["ready"] and t<5000
+        else:assert t>=5000 and (t>5000 or o["ready"] is False)
+        index,elapsed,shape=n,t,signature
+    return verify_start_anchor_trace(a["existingAnchorTrace"])
+
+def start_readiness_self_test():
+    normal={"stage":"normal-probe-failed-clean","normalProbePassed":False,"normalDiagnostic":True,
+            "screenWidthDp":411,"fontScale":1,"testProcess":1,"realTestProcess":2}
+    for key in ("ordinaryRecomposerVenue","samePreparedCapture","homeResumePhysicalTap","cleanupVerified","preparedHashRestored",
+                "serializedDraftRestored","originalFilesRoutineQueueUnchanged","ownerSettingsRestored","rawVmAbsentAndDraftRestored",
+                "interactiveWindowFlagsRestored","networkRestored"):normal[key]=True
+    layout={"stage":"layout-verified","testProcess":1}
+    status={"stage":"local-instrumentation-result","oneTestPassed":False,"phase":"verifyTimerNormalProbe"}
+    def observation(index,elapsed,failed,raw_reset=None,vm_reset=None):
+        limit=START_CLAUSES.index(failed) if failed is not None else len(START_CLAUSES)
+        return {"index":index,"elapsedMs":elapsed,"ready":failed is None,
+                "clauses":{k:True if i<limit else False if i==limit else None for i,k in enumerate(START_CLAUSES)},
+                "rawResetExact":raw_reset,"vmResetExact":vm_reset}
+    event={k:None for k in ("viewportWidth","viewportHeight","pinHeight","marginPx","minimumTargetPx","requestedPx","consumedPx",
+        "sameView","sameToken","sameEpoch","accepted","newGeneration","samePinGeneration","sameEffectGeneration",
+        "part","knownList","frame","previousFrame","window")}
+    event.update({"point":"ADMIT","reason":"OK","accepted":True,"newGeneration":True})
+    base={"schemaVersion":1,"scenario":"normal-shadow","producer":"NativeNormalShadowJourneyTest","stage":"first-row-readiness-timeout",
+          "deadlineMs":5000,"pollSleepMs":50,"actualHomeAndRowTapsReturned":True,"noPostRowSwipe":True,"rowTapDurationMs":80,
+          "preparedResetWouldChange":True,"observationCount":8,"omittedObservations":5,
+          "observations":[observation(0,20,"rawPresent"),observation(1,90,"rawDraftExact",True),observation(7,5000,"rawDraftExact",True)],
+          "existingAnchorTrace":{"count":1,"omitted":0,"events":[event]}}
+    assert verify_start_readiness(base,normal,layout,status)
+    positives=[
+        [observation(0,70,"rawPresent"),observation(7,5000,"rawPresent")],
+        [observation(0,70,"rawPresent"),observation(7,5001,None,False,False)],
+        [observation(0,70,"rawPresent"),observation(7,5000,"vmDraftExact",False,True)],
+        [observation(0,70,"rawPresent"),observation(7,5000,"providerPresent",False,False)],
+    ]
+    count=1
+    for steps in positives:
+        a=copy.deepcopy(base);a["observations"]=steps;a["omittedObservations"]=8-len(steps)
+        assert verify_start_readiness(a,normal,layout,status);count+=1
+    a=copy.deepcopy(base);a["existingAnchorTrace"]={"count":0,"omitted":0,"events":[]}
+    assert verify_start_readiness(a,normal,layout,status);count+=1
+    hint=copy.deepcopy(event);hint.update({"point":"EFFECT","reason":"NO_ARM","accepted":None,"newGeneration":None})
+    a=copy.deepcopy(base);a["existingAnchorTrace"]={"count":32,"omitted":2,"events":[event]+[hint]*31}
+    assert verify_start_readiness(a,normal,layout,status);count+=1
+    for point,reason,accepted,new_generation in (("ADMIT","ACTION_REJECTED",False,False),("ADMIT","NO_CANDIDATE",None,None)):
+        a=copy.deepcopy(base)
+        a["existingAnchorTrace"]["events"][0].update({"point":point,"reason":reason,"accepted":accepted,"newGeneration":new_generation})
+        assert verify_start_readiness(a,normal,layout,status);count+=1
+    for part,path,value in [
+        ("a",("schemaVersion",),True),("a",("scenario",),"physical"),("a",("stage",),"verified"),
+        ("a",("actualHomeAndRowTapsReturned",),False),("a",("noPostRowSwipe",),False),
+        ("a",("deadlineMs",),5001),("a",("pollSleepMs",),51),("a",("rowTapDurationMs",),5001),
+        ("a",("observationCount",),129),("a",("omittedObservations",),0),("a",("observations",0,"index"),1),
+        ("a",("observations",2,"index"),6),("a",("observations",2,"elapsedMs"),4999),
+        ("a",("observations",1,"elapsedMs"),5000),("a",("observations",0,"clauses","rawOwner"),True),
+        ("a",("observations",1,"clauses","rawDraftExact"),True),("a",("observations",1,"clauses","vmDraftExact"),True),
+        ("a",("observations",1,"vmResetExact"),True),("a",("observations",1,"rawResetExact"),None),
+        ("a",("preparedResetWouldChange",),False),("a",("observations",0,"rawResetExact"),False),
+        ("a",("observations",1,"ready"),True),("a",("existingAnchorTrace","count"),2),
+        ("a",("existingAnchorTrace","events",0,"point"),"UNKNOWN"),("a",("existingAnchorTrace","events",0,"reason"),"UNKNOWN"),
+        ("a",("existingAnchorTrace","events",0,"accepted"),False),("a",("existingAnchorTrace","events",0,"newGeneration"),"true"),
+        ("a",("existingAnchorTrace","omitted"),1),("a",("existingAnchorTrace","events",0,"accepted"),None),
+        ("a",("existingAnchorTrace","events",0,"reason"),"ACTION_REJECTED"),
+        ("a",("existingAnchorTrace","events",0,"reason"),"NO_CANDIDATE"),
+        ("a",("existingAnchorTrace","events",0,"window"),{"secret":"not allowed"}),("a",("existingAnchorTrace","events",0,"knownList"),[0,0,"text",0]),
+        ("s",("oneTestPassed",),True),("s",("phase",),"verifyTimerRealClock"),("n",("normalProbePassed",),True),("n",("cleanupVerified",),False),
+        ("n",("realTestProcess",),1),("l",("stage",),"verified"),
+    ]:
+        a,n,l,st=map(copy.deepcopy,(base,normal,layout,status))
+        dest={"a":a,"n":n,"l":l,"s":st}[part]
+        for k in path[:-1]:dest=dest[k]
+        dest[path[-1]]=value
+        try:verify_start_readiness(a,n,l,st)
+        except (AssertionError,TypeError,KeyError,IndexError,ValueError):count+=1
+        else:raise AssertionError("Invalid shadow start diagnostic admitted")
+    for point,reason,accepted,new_generation in (("ADMIT","ACTION_REJECTED",None,False),
+            ("CAPTURE","ACTION_REJECTED",False,False),("ADMIT","ACTION_REJECTED",False,True),
+            ("ADMIT","OK",True,None),("CAPTURE","OK",True,True)):
+        a=copy.deepcopy(base)
+        a["existingAnchorTrace"]["events"][0].update({"point":point,"reason":reason,"accepted":accepted,"newGeneration":new_generation})
+        try:verify_start_readiness(a,normal,layout,status)
+        except AssertionError:count+=1
+        else:raise AssertionError("Impossible shadow anchor result admitted")
+    a=copy.deepcopy(base);a["existingAnchorTrace"]={"count":0,"omitted":2,"events":[]}
+    try:verify_start_readiness(a,normal,layout,status)
+    except AssertionError:count+=1
+    else:raise AssertionError("Truncated empty anchor trace admitted")
+    a=copy.deepcopy(base);a["observations"][0]["clauses"]["unverifiedRawPayload"]="secret"
+    try:verify_start_readiness(a,normal,layout,status)
+    except AssertionError:count+=1
+    else:raise AssertionError("Unclosed shadow diagnostic admitted")
+    print(f"Normal shadow start diagnostic {count} controls passed")
+
 if __name__=="__main__":
     if sys.argv[1:]==["--self-test"]:
         self_test()
+        start_readiness_self_test()
+    elif len(sys.argv)==4 and sys.argv[1]=="--start-readiness-failure":
+        try:
+            root=Path(sys.argv[2])
+            verify_start_readiness(read(sys.argv[3]),read(root/"native-live-qa-timer-normal-probe.json"),
+                read(root/"native-live-qa-timer-multi.json"),read(root/"verifyTimerNormalProbe-status.json"))
+        except (AssertionError,TypeError,KeyError,IndexError,ValueError,OSError):
+            raise SystemExit("Local normal shadow start diagnostic did not match its closed failure contract")
     elif len(sys.argv)==3:
         try:
             root=Path(sys.argv[1])

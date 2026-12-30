@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "id": "2026-12-30-shadow-initial-start-readiness",
+  "date": "2026-12-30",
+  "impact": "update",
+  "summary": "Record bounded passive reached-clause and existing anchor trace evidence only on initial normal-shadow ROW confirmation timeout; no acceptance or product change.",
+  "documents": [
+    "TESTING-PLAN.md"
+  ],
+  "evidence": [
+    "android/app/src/androidTestTimerLocalQa/java/es/codeoverdose/gym/NativeNormalShadowJourneyTest.kt",
+    "android/live-qa/validate-shadow-normal.py",
+    "android/live-qa/run-timer-local-qa.sh"
+  ]
+}

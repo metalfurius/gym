@@ -299,6 +299,9 @@ PYOBS
                 test ! -e "$private/native-local-normal-shadow.json"
                 test ! -e "$evidence/native-local-normal-shadow.json"
                 pull_if_present native-local-normal-shadow.json "$private/native-local-normal-shadow.json"
+                test ! -e "$private/native-local-normal-shadow-start-failure.json"
+                test ! -e "$evidence/native-local-normal-shadow-start-failure.json"
+                pull_if_present native-local-normal-shadow-start-failure.json "$private/native-local-normal-shadow-start-failure.json"
             fi ;;
         startLocalDozeAlarm|verifyLocalDozeDelivery|discardLocalDozeFixture|cancelLocalDozeStartProbe)
             # Never publish the private rest generation, owner or fixture.
@@ -457,7 +460,7 @@ if [ "$scenario" = normal-shadow ]; then
     restore_display
     adb shell am force-stop "$pkg"
     adb shell "if pidof $pkg >/dev/null; then exit 42; else code=\$?; test \"\$code\" -eq 1; fi"
-    for name in native-live-qa-timer-normal-probe.json native-live-qa-timer-normal-probe-running.png native-live-qa-timer-normal-probe-failure.png native-local-normal-shadow.json; do
+    for name in native-live-qa-timer-normal-probe.json native-live-qa-timer-normal-probe-running.png native-live-qa-timer-normal-probe-failure.png native-local-normal-shadow.json native-local-normal-shadow-start-failure.json; do
         test ! -e "$evidence/$name"
         adb shell run-as "$pkg" test ! -e "files/$name"
     done
@@ -466,6 +469,14 @@ if [ "$scenario" = normal-shadow ]; then
     shadow_exit=$?
     set -e
     python3 android/live-qa/validate-local-timer-evidence.py normal "$evidence" "$shadow_exit"
+    # Only the actual failed shadow, with original cleanup validation, can
+    # publish this bounded redacted start-readiness observation. It is not
+    # success evidence and cannot affect the original nonzero verdict.
+    if [ -f "$private/native-local-normal-shadow-start-failure.json" ]; then
+        [[ "$shadow_exit" != 0 ]]
+        python3 android/live-qa/validate-shadow-normal.py --start-readiness-failure "$evidence" "$private/native-local-normal-shadow-start-failure.json"
+        mv "$private/native-local-normal-shadow-start-failure.json" "$evidence/native-local-normal-shadow-start-failure.json"
+    fi
     # The original normal validator can accept verified cleanup on failure.
     # This independent gate cannot: any nonzero actual instrumentation is red.
     [[ "$shadow_exit" == 0 ]]

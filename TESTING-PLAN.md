@@ -2262,3 +2262,22 @@ focused, fixture and Doze gates remain mandatory and byte-projected to
 their exact prior workflow contracts. Shadow is diagnostic only pending
 separate actual evidence and dual review; no automatic retirement or
 substitution of older acceptance.
+
+### Independent normal shadow start-readiness diagnostic
+
+Only on the initial actual ROW confirmation timeout, passively retain the
+first/changed/last (at most seven) completed observations of the existing
+5s/50ms wait. Each reached old short-circuit clause is a fixed boolean;
+unreached is null, including VM draft when the raw draft mismatches. No
+additional DB/VM reads, UI tree, input, retry, deadline or action. Compare
+only the already-read draft against the canonical exact START rest-leaf
+reset and the frozen producer draft; a raw timer null may also mean a
+parse failure, and neither a mismatch nor a missing observation establishes
+cause. Preserve the existing once-ended bounded anchor trace before failure
+cleanup: actual CAPTURE/ADMIT and accepted/newGeneration evidence, visual
+hint failure, no observed callback or omitted events remain distinct.
+A separate closed failure receipt is staged privately and validated only
+alongside actual failed instrumentation and the old cleanup/layout checks
+before artifact publication. Old success receipts, mandatory gates and
+primary red remain unchanged. No product fault is inferred from #270 and
+no speculative gate relaxation is made.

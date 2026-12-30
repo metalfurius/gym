@@ -71,10 +71,73 @@ class NativeNormalShadowJourneyTest {
         return checkNotNull(result).getOrThrow()
     }
     private fun shell(command:String)=android.os.ParcelFileDescriptor.AutoCloseInputStream(automation.executeShellCommand(command)).bufferedReader().use{it.readText()}
-    private fun waitReal(timeout:Long=5000,condition:()->Boolean) {
+    // Failure-only, fixed-field observation of the original first ROW
+    // confirmation. Unknown/unreached remains null; no extra actual reads,
+    // input, UI traversal or polling. Complete first/changed/last samples only.
+    private class StartReadiness(val reset:JsonObject,val preparedResetWouldChange:Boolean,val tapDurationMs:Long) {
+        companion object {
+            val clauses=listOf(
+            "rawPresent","rawOwner","rawCapture","rawExercise","rawSet","rawDuration",
+            "rawAccumulated","rawRunning","rawScheduled","rawUnnotified","rawBoot","rawBeforeDue",
+            "rawStartAfterTap","sameActivity","sameDecor","sameDecorToken","resumed","sameDecorRoot",
+            "decorAttached","decorShown","authCurrent","appOwner","vmOwner","vmGeneration",
+            "queueEmpty","sessionScreen","notBusy","notSyncing","rawDraftExact","vmDraftExact",
+            "rawDefault","vmDefault","airplaneOn","noNetwork","nativeRawSame","persistedSame",
+            "vmTimerSame","innerOwner","innerCapture","innerExercise","innerSet","innerDuration",
+            "innerAccumulated","innerRunning","innerScheduled","innerUnnotified","innerBoot","innerBeforeDue",
+            "uniqueDecor","noOtherOwnShown","activityFocused","decorFocused","insetsPresent","imeClear",
+            "nativeTokenPresent","providerPresent","providerOwned","viewGeometryValid"
+            )
+        }
+        private val state=linkedMapOf<String,Boolean?>()
+        private var rawReset:Boolean?=null
+        private var vmReset:Boolean?=null
+        private data class Observation(val index:Int,val elapsedMs:Long,val ready:Boolean,
+            val clauses:Map<String,Boolean?>,val rawReset:Boolean?,val vmReset:Boolean?) {
+            fun sameShape(other:Observation)=ready==other.ready&&clauses==other.clauses&&rawReset==other.rawReset&&vmReset==other.vmReset
+            fun encoded()=obj("index" to JsonPrimitive(index),"elapsedMs" to JsonPrimitive(elapsedMs),"ready" to JsonPrimitive(ready),
+                "clauses" to JsonObject(clauses.mapValues{(_,v)->v?.let{JsonPrimitive(it)}?:JsonNull}),
+                "rawResetExact" to (rawReset?.let{JsonPrimitive(it)}?:JsonNull),"vmResetExact" to (vmReset?.let{JsonPrimitive(it)}?:JsonNull))
+        }
+        private val kept=mutableListOf<Observation>()
+        private var last:Observation?=null
+        private var count=0
+        var timedOut=false
+            private set
+        fun begin(){state.clear();rawReset=null;vmReset=null}
+        fun mark(name:String,value:Boolean):Boolean {state[name]=value;return value}
+        fun draft(name:String,value:JsonObject?,expected:JsonObject):Boolean {
+            val equal=value==expected
+            if(name=="rawDraftExact")rawReset=value==reset else vmReset=value==reset
+            return mark(name,equal)
+        }
+        fun complete(remaining:Long,ready:Boolean) {
+            val sample=Observation(count++,5000L-remaining,ready,clauses.associateWith{state[it]},rawReset,vmReset)
+            if(kept.isEmpty() || (kept.size<6 && last?.sameShape(sample)==false))kept+=sample
+            last=sample
+            timedOut=remaining<0L || (!ready&&remaining==0L)
+        }
+        fun receipt(trace:JsonObject,physicalRowReturned:Boolean,noPostRowSwipe:Boolean):JsonObject {
+            val terminal=checkNotNull(last)
+            val reports=if(kept.last().index==terminal.index)kept.toList()else kept+terminal
+            return obj("schemaVersion" to JsonPrimitive(1),"scenario" to str("normal-shadow"),
+                "producer" to str("NativeNormalShadowJourneyTest"),"stage" to str("first-row-readiness-timeout"),
+                "deadlineMs" to JsonPrimitive(5000),"pollSleepMs" to JsonPrimitive(50),
+                "actualHomeAndRowTapsReturned" to JsonPrimitive(physicalRowReturned),"noPostRowSwipe" to JsonPrimitive(noPostRowSwipe),
+                "rowTapDurationMs" to JsonPrimitive(tapDurationMs),"preparedResetWouldChange" to JsonPrimitive(preparedResetWouldChange),
+                "observationCount" to JsonPrimitive(count),"omittedObservations" to JsonPrimitive(count-reports.size),
+                "observations" to JsonArray(reports.map{it.encoded()}),"existingAnchorTrace" to trace)
+        }
+    }
+    private fun observed(trace:StartReadiness?,name:String,value:Boolean)=trace?.mark(name,value)?:value
+    private fun draftMatches(value:JsonObject?,expected:JsonObject,trace:StartReadiness?,name:String)=
+        trace?.draft(name,value,expected)?: (value==expected)
+    private fun waitReal(timeout:Long=5000,startTrace:StartReadiness?=null,condition:()->Boolean) {
         val deadline=SystemClock.elapsedRealtime()+timeout
         while(true){
+            startTrace?.begin()
             val ready=condition();val remaining=deadline-SystemClock.elapsedRealtime()
+            startTrace?.complete(remaining,ready)
             check(remaining>=0L){"Shadow actual readiness timed out"}
             if(ready)return
             check(remaining>0L){"Shadow actual readiness timed out"}
@@ -94,18 +157,22 @@ class NativeNormalShadowJourneyTest {
     }
     private fun contained(r:Rect,within:Rect)=r.width()>0 && r.height()>0 && within.contains(r)
     private fun bounds(r:Rect)=JsonArray(listOf(r.left,r.top,r.right,r.bottom).map{JsonPrimitive(it)})
-    private fun viewBounds(v:View):Rect {
+    private fun viewBounds(v:View,trace:StartReadiness?=null):Rect {
         val xy=IntArray(2){Int.MIN_VALUE};v.getLocationOnScreen(xy)
-        check(xy.none{it==Int.MIN_VALUE} && v.width>0 && v.height>0)
+        check(observed(trace,"viewGeometryValid",xy.none{it==Int.MIN_VALUE} && v.width>0 && v.height>0))
         return Rect(xy[0],xy[1],xy[0]+v.width,xy[1]+v.height)
     }
-    private fun exactOwner(v:GymViewModel)=app.auth.isCurrent(uid,scope.generation) &&
-        app.auth.account?.uid==uid && v.state.account?.uid==uid && v.state.ownerGeneration==scope.generation &&
-        app.database.pending(uid).isEmpty()
+    private fun exactOwner(v:GymViewModel,trace:StartReadiness?=null)=observed(trace,"authCurrent",app.auth.isCurrent(uid,scope.generation)) &&
+        observed(trace,"appOwner",app.auth.account?.uid==uid) && observed(trace,"vmOwner",v.state.account?.uid==uid) &&
+        observed(trace,"vmGeneration",v.state.ownerGeneration==scope.generation) && observed(trace,"queueEmpty",app.database.pending(uid).isEmpty())
     private fun persistedTimer():RestState?=app.database.local("rest.active")?.let{RestState.parse(json.parseToJsonElement(it).jsonObject)}
-    private fun stillRunning(t:RestState)=t.owner==uid && t.capture==capture && t.exercise==0 && t.set==0 &&
-        t.duration==12L && t.accumulated==0L && t.running && t.scheduled && !t.notified &&
-        t.boot==app.timer.boot() && SystemClock.elapsedRealtime()<t.startElapsed+t.duration*1000
+    private fun stillRunning(t:RestState,trace:StartReadiness?=null,prefix:String="raw")=
+        observed(trace,prefix+"Owner",t.owner==uid) && observed(trace,prefix+"Capture",t.capture==capture) &&
+        observed(trace,prefix+"Exercise",t.exercise==0) && observed(trace,prefix+"Set",t.set==0) &&
+        observed(trace,prefix+"Duration",t.duration==12L) && observed(trace,prefix+"Accumulated",t.accumulated==0L) &&
+        observed(trace,prefix+"Running",t.running) && observed(trace,prefix+"Scheduled",t.scheduled) &&
+        observed(trace,prefix+"Unnotified",!t.notified) && observed(trace,prefix+"Boot",t.boot==app.timer.boot()) &&
+        observed(trace,prefix+"BeforeDue",SystemClock.elapsedRealtime()<t.startElapsed+t.duration*1000)
     private data class Native(val view:View,val token:IBinder,val rect:Rect,val windowId:Int,val gestures:Insets,val popup:Boolean) {
         fun same(other:Native)=view===other.view && token===other.token && rect==other.rect &&
             windowId==other.windowId && gestures==other.gestures && popup==other.popup
@@ -113,22 +180,29 @@ class NativeNormalShadowJourneyTest {
     // Same native Activity, exact prepared DB/VM scope and real dual absence
     // of IME before all inputs. A known app popup may own focus instead of
     // the Activity; no generic foreign-root or cached provider fallback.
-    private fun native(screen:String,expected:RestState?,popup:Boolean=false,draftExpected:JsonObject=prepared):Native?=onMain{a,v->
+    private fun native(screen:String,expected:RestState?,popup:Boolean=false,draftExpected:JsonObject=prepared,
+        trace:StartReadiness?=null):Native?=onMain{a,v->
         val decor=a.window.decorView
-        if(a!==ownerActivity || decor!==ownerDecor || decor.windowToken!==ownerToken ||
-            a.lifecycle.currentState!=Lifecycle.State.RESUMED || decor.rootView!==decor ||
-            !decor.isAttachedToWindow || !decor.isShown || !exactOwner(v) ||
-            v.editors.screen.value!=screen || v.state.busy || v.state.syncing ||
-            app.database.draft(uid)!=draftExpected || v.state.draft!=draftExpected ||
-            app.database.setting(uid,"rest.default.duration")!="12" || v.state.restDefaultDuration!=12L ||
-            Settings.Global.getInt(app.contentResolver,Settings.Global.AIRPLANE_MODE_ON,0)!=1 ||
-            app.getSystemService(ConnectivityManager::class.java).activeNetwork!=null)return@onMain null
+        if(!observed(trace,"sameActivity",a===ownerActivity) || !observed(trace,"sameDecor",decor===ownerDecor) ||
+            !observed(trace,"sameDecorToken",decor.windowToken===ownerToken) ||
+            !observed(trace,"resumed",a.lifecycle.currentState==Lifecycle.State.RESUMED) ||
+            !observed(trace,"sameDecorRoot",decor.rootView===decor) || !observed(trace,"decorAttached",decor.isAttachedToWindow) ||
+            !observed(trace,"decorShown",decor.isShown) || !exactOwner(v,trace) ||
+            !observed(trace,"sessionScreen",v.editors.screen.value==screen) || !observed(trace,"notBusy",!v.state.busy) ||
+            !observed(trace,"notSyncing",!v.state.syncing) ||
+            !draftMatches(app.database.draft(uid),draftExpected,trace,"rawDraftExact") ||
+            !draftMatches(v.state.draft,draftExpected,trace,"vmDraftExact") ||
+            !observed(trace,"rawDefault",app.database.setting(uid,"rest.default.duration")=="12") ||
+            !observed(trace,"vmDefault",v.state.restDefaultDuration==12L) ||
+            !observed(trace,"airplaneOn",Settings.Global.getInt(app.contentResolver,Settings.Global.AIRPLANE_MODE_ON,0)==1) ||
+            !observed(trace,"noNetwork",app.getSystemService(ConnectivityManager::class.java).activeNetwork==null))return@onMain null
         val raw=app.timer.state()
         if(expected==null){
             if(raw!=null || app.database.local("rest.active")!=null || v.state.rest!=null)return@onMain null
-        }else if(raw!=expected || persistedTimer()!=expected || v.state.rest!=expected || !stillRunning(expected))return@onMain null
+        }else if(!observed(trace,"nativeRawSame",raw==expected) || !observed(trace,"persistedSame",persistedTimer()==expected) ||
+            !observed(trace,"vmTimerSame",v.state.rest==expected) || !stillRunning(expected,trace,"inner"))return@onMain null
         val roots=WindowInspector.getGlobalWindowViews()
-        if(roots.count{it===decor}!=1)return@onMain null
+        if(!observed(trace,"uniqueDecor",roots.count{it===decor}==1))return@onMain null
         val others=roots.filter{it!==decor && it.context.packageName==app.packageName && it.isAttachedToWindow && it.isShown}
         val view=if(popup){
             val p=others.singleOrNull()?:return@onMain null
@@ -138,15 +212,16 @@ class NativeNormalShadowJourneyTest {
                 decor.applicationWindowToken==null || params.token!==decor.applicationWindowToken)return@onMain null
             p
         }else{
-            if(others.isNotEmpty() || !a.hasWindowFocus() || !decor.hasWindowFocus())return@onMain null
+            if(!observed(trace,"noOtherOwnShown",others.isEmpty()) || !observed(trace,"activityFocused",a.hasWindowFocus()) ||
+                !observed(trace,"decorFocused",decor.hasWindowFocus()))return@onMain null
             decor
         }
-        val insets=ViewCompat.getRootWindowInsets(decor)?:return@onMain null
-        if(insets.isVisible(WindowInsetsCompat.Type.ime()))return@onMain null
-        val token=view.windowToken?:return@onMain null
-        val provider=view.createAccessibilityNodeInfo()?:return@onMain null
-        val id=try{if(provider.packageName?.toString()!=app.packageName)return@onMain null else provider.windowId}finally{provider.recycle()}
-        Native(view,token,viewBounds(view),id,insets.getInsets(WindowInsetsCompat.Type.systemGestures()),popup)
+        val insets=ViewCompat.getRootWindowInsets(decor).also{observed(trace,"insetsPresent",it!=null)}?:return@onMain null
+        if(!observed(trace,"imeClear",!insets.isVisible(WindowInsetsCompat.Type.ime())))return@onMain null
+        val token=view.windowToken.also{observed(trace,"nativeTokenPresent",it!=null)}?:return@onMain null
+        val provider=view.createAccessibilityNodeInfo().also{observed(trace,"providerPresent",it!=null)}?:return@onMain null
+        val id=try{if(!observed(trace,"providerOwned",provider.packageName?.toString()==app.packageName))return@onMain null else provider.windowId}finally{provider.recycle()}
+        Native(view,token,viewBounds(view,trace),id,insets.getInsets(WindowInsetsCompat.Type.systemGestures()),popup)
     }
     private data class Node(val source:AccessibilityNodeInfo,val path:List<Int>,val rect:Rect,val text:String?,val desc:String?,
         val visible:Boolean,val enabled:Boolean,val clickable:Boolean,val actionClick:Boolean,val editable:Boolean,val scrollable:Boolean,val dismissable:Boolean,
@@ -556,8 +631,9 @@ class NativeNormalShadowJourneyTest {
         val layoutFile=File(app.filesDir,"native-live-qa-timer-multi.json");val layoutBytes=layoutFile.readBytes()
         val reportFile=File(app.filesDir,"native-live-qa-timer-normal-probe.json")
         val shadowFile=File(app.filesDir,"native-local-normal-shadow.json")
+        val readinessFile=File(app.filesDir,"native-local-normal-shadow-start-failure.json")
         val running=File(app.filesDir,"native-live-qa-timer-normal-probe-running.png")
-        check(!reportFile.exists()&&!shadowFile.exists()&&!running.exists())
+        check(!reportFile.exists()&&!shadowFile.exists()&&!running.exists()&&!readinessFile.exists())
         var report=json.parseToJsonElement(layoutFile.readText()).jsonObject
         check(report["stage"]==str("layout-verified")&&report["longActiveRowTextFit"]==JsonPrimitive(true)&&
             report["activeRowCounterWidthStable"]==JsonPrimitive(true)&&report["preparatoryTimerCancelled"]==JsonPrimitive(true)&&
@@ -612,6 +688,8 @@ class NativeNormalShadowJourneyTest {
         var one:RestState?=null;var startSwipeCount:Int?=null
         var cancelProof:JsonObject?=null;var anchorProof:JsonObject?=null
         var frameProof:JsonObject?=null
+        var startTrace:StartReadiness?=null
+        val startReset=Capture.editSet(prepared,0,0,"rest","00:00")
         val samples=mutableListOf<JsonElement>()
         fun verifyRestored(){
             waitReal{onMain{_,v->exactOwner(v)&&!v.state.busy&&!v.state.syncing&&v.state.rest==null&&
@@ -663,9 +741,13 @@ class NativeNormalShadowJourneyTest {
             waitReal{native("session",null)!=null}
             record("shadow-home-resumed","homeResumePhysicalTap" to JsonPrimitive(true))
             val firstTap=tap(Button.ROW,null){_->sink.beginRestAnchorTrace();traceArmed=true;startSwipeCount=swipes}
-            waitReal{
+            val readiness=StartReadiness(startReset,startReset!=prepared,firstTap.high-firstTap.low)
+            startTrace=readiness
+            waitReal(startTrace=readiness){
                 val raw=app.timer.state()
-                if(raw==null||!stillRunning(raw)||raw.startElapsed<firstTap.low||native("session",raw)==null)false
+                readiness.mark("rawPresent",raw!=null)
+                if(raw==null||!stillRunning(raw,readiness)||!observed(readiness,"rawStartAfterTap",raw.startElapsed>=firstTap.low)||
+                    native("session",raw,trace=readiness)==null)false
                 else{one=raw;true}
             }
             val timer=checkNotNull(one);val confirmedAt=SystemClock.elapsedRealtime()
@@ -781,7 +863,15 @@ class NativeNormalShadowJourneyTest {
             fun attempt(action:()->Unit){
                 try{action()}catch(e:Throwable){if(cleanupError==null)cleanupError=e else cleanupError!!.addSuppressed(e)}
             }
-            if(traceArmed)attempt{sink.endRestAnchorTrace();traceArmed=false}
+            if(traceArmed)attempt{
+                val trace=sink.endRestAnchorTrace();traceArmed=false
+                val readiness=startTrace
+                if(failure!=null&&readiness?.timedOut==true){
+                    readinessFile.writeText(readiness.receipt(anchorTraceJson(trace),
+                        taps.map{it["kind"].contentOrNull()}==listOf("HOME","ROW"),
+                        swipes==startSwipeCount).toString())
+                }
+            }
             attempt{restore();restored=true}
             attempt{val info=automation.serviceInfo;info.flags=initialFlags;automation.serviceInfo=info
                 check(automation.serviceInfo.flags==initialFlags);flagsRestored=true}
