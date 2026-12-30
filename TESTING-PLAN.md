@@ -1994,3 +1994,23 @@ failed child-process boundary: one invocation, real nonzero status preserved,
 missing APKs not accepted, bounded heap alias/flag and no raw private marker
 or leftover raw trace. That control is not a real Gradle build or APK pass.
 The next natural hosted build must still complete every original gate.
+
+### Local Doze direct start opt-in interactive window retrieval
+
+Exact long #250 (head2a6a, artifact18210122062) passed local prep/guard/offline
+and teardown but failed in the dedicated test's first own-window gate, with
+prefix ending BEFORE_VENUE_CHECKED and RULE_EXIT; no accepted Activity bound,
+timer/host/Doze/delivery proof. The actual failed window clause is unknown.
+Android16 r1 UiAutomationConnection default flags omit interactive-window
+retrieval; AccessibilityServiceInfo and UiAutomation.getWindows explicitly
+require FLAG_RETRIEVE_INTERACTIVE_WINDOWS, otherwise an empty list. The old
+actual normal-device test already establishes/restores that opt-in. The new
+long-only direct start now saves the full original flags after its exact local
+venue/PID guard and before mutation, sets and verifies their exact OR with the
+required flag, and restores/verifies the complete original flags in outer
+finally on either test outcome. Original errors are preserved on restore
+failure; a previously green test becomes red if restoration fails.
+No relaxed active/focused/type/uniqueness gate, new input, timeout, product
+code or OS policy change. Bounded deduped fixed categorical flag/window facts
+are redacted diagnostic only; unknown/invalid/overflow do not imply success.
+This source correction has no actual runtime or delivery acceptance.

@@ -101,7 +101,66 @@ DOZE_FRAME_METHODS = frozenset({
     "startLocalDozeAlarm", "consentAndLanguage", "ownedBinding", "boundActivity",
     "runMain", "onMain", "tree", "sample", "ownedContext", "longTap", "safeLane",
     "chooseLane", "resolve", "ready", "listNode", "pinnedVisible", "waitReal",
+    "ownWindow", "enableInteractiveWindows", "restoreInteractiveWindows", "reportWindowFact",
 })
+
+# Source-fixed direct long-start service flag and same-snapshot window facts.
+# No raw IDs, package names, dimensions, flag integers, text or exception
+# messages. A missing side channel never proves a failure or a success.
+WINDOW_PREFIX = "GYM_LONG_DOZE_WINDOW="
+WINDOW_FLAGS = frozenset({
+    "FLAG_INITIAL_ON","FLAG_INITIAL_OFF","FLAG_VERIFIED_EXACT","FLAG_VERIFIED_MISMATCH",
+    "FLAG_AT_WINDOW_ON","FLAG_AT_WINDOW_OFF","FLAG_RESTORED_EXACT","FLAG_RESTORED_MISMATCH",
+})
+WINDOW_ROW = re.compile(r"^WINDOW\|(ZERO|ONE|MULTIPLE)\|(APPLICATION|OTHER|NA)\|(YES|NO|NA)\|(YES|NO|NA)\|(ZERO|ONE|MULTIPLE)\|(YES|NO|NA)$")
+
+
+def direct_window_diagnostic(raw: str, truncated: bool, available: bool) -> dict:
+    def result(state,flags=(),windows=()):
+        return {"state":state,"flags":list(flags),"windows":list(windows)}
+    if not available or truncated:
+        return result("unavailable")
+    facts,flags,windows=[],[],[]
+    overflow=False
+    for line in raw.splitlines():
+        if WINDOW_PREFIX not in line:
+            continue
+        if not line.startswith(WINDOW_PREFIX):
+            return result("invalid")
+        fact=line[len(WINDOW_PREFIX):]
+        if overflow:
+            return result("invalid")
+        if fact=="OVERFLOW":
+            if len(facts)!=16:
+                return result("invalid")
+            overflow=True
+            continue
+        if len(facts)>=16 or fact in facts:
+            return result("invalid")
+        if fact in WINDOW_FLAGS:
+            for pair in (("FLAG_INITIAL_ON","FLAG_INITIAL_OFF"),("FLAG_VERIFIED_EXACT","FLAG_VERIFIED_MISMATCH"),
+                         ("FLAG_RESTORED_EXACT","FLAG_RESTORED_MISMATCH")):
+                if fact in pair and any(v in pair for v in flags):
+                    return result("invalid")
+            flags.append(fact)
+        else:
+            row=WINDOW_ROW.fullmatch(fact)
+            if row is None:
+                return result("invalid")
+            matches,kind,active,focused,qualified,contained=row.groups()
+            if matches=="ONE":
+                if "NA" in (kind,active,focused,contained):
+                    return result("invalid")
+                if kind=="APPLICATION" and "YES" in (active,focused) and qualified=="ZERO":
+                    return result("invalid")
+            elif (kind,active,focused,contained)!=("NA","NA","NA","NA"):
+                return result("invalid")
+            windows.append({"matches":matches,"type":kind,"active":active,"focused":focused,
+                            "qualifiedApplicationWindows":qualified,"rootContained":contained})
+        facts.append(fact)
+    if overflow:
+        return result("overflow")
+    return result("observed",flags,windows) if facts else result("absent")
 
 
 def doze_start_diagnostic(raw: str, truncated: bool, available: bool) -> dict:
@@ -151,8 +210,13 @@ def doze_start_diagnostic(raw: str, truncated: bool, available: bool) -> dict:
             valid = (valid and "PRIVATE_ABSENCE_CHECKED" in prefix and "BODY_COMPLETE" not in prefix
                      and tail in (["CLEANUP_ENTER"],["CLEANUP_ENTER","CLEANUP_COMPLETE"]))
         state = "observed-prefix" if valid else "invalid"
-    return {"checkpointState":state,"checkpoints":stages if state=="observed-prefix" else [],
+    result={"checkpointState":state,"checkpoints":stages if state=="observed-prefix" else [],
             "frameworkFrames":frames,"frameworkFramesTruncated":overflow}
+    # Keep historical Compose/other-phase receipt shape frozen. Interpret
+    # direct window facts only after the actual closed direct prefix.
+    if state=="observed-prefix" and stages[:2]==list(DIRECT_DOZE_START_STAGES[:2]):
+        result["directWindowDiagnostic"]=direct_window_diagnostic(raw,truncated,available)
+    return result
 
 
 def receipt(raw: str, phase: str, instrument: int, adb_root: int, adb_wait: int,
@@ -278,6 +342,28 @@ java.lang.IllegalStateException: {secret} user@example.invalid
     direct_result=doze_start_diagnostic(direct,False,True)
     assert direct_result["checkpointState"]=="observed-prefix" and direct_result["checkpoints"]==list(DIRECT_DOZE_START_STAGES+("RULE_EXIT",))
     assert direct_result["frameworkFrames"]==[{"class":"es.codeoverdose.gym.LongLocalDozeJourneyTest","method":"longTap","line":254}]
+    # Closed direct flag and window observations, including legitimate
+    # absent window list and malformed/hostile negatives. Old routes frozen.
+    win=lambda *facts:"\n".join(WINDOW_PREFIX+fact for fact in facts)
+    facts=("FLAG_INITIAL_OFF","FLAG_VERIFIED_EXACT","FLAG_AT_WINDOW_ON",
+           "WINDOW|ZERO|NA|NA|NA|ZERO|NA","WINDOW|ONE|APPLICATION|YES|YES|ONE|YES","FLAG_RESTORED_EXACT")
+    observed=doze_start_diagnostic(direct+"\n"+win(*facts),False,True)["directWindowDiagnostic"]
+    assert observed=={"state":"observed","flags":[facts[i] for i in (0,1,2,5)],"windows":[
+        {"matches":"ZERO","type":"NA","active":"NA","focused":"NA","qualifiedApplicationWindows":"ZERO","rootContained":"NA"},
+        {"matches":"ONE","type":"APPLICATION","active":"YES","focused":"YES","qualifiedApplicationWindows":"ONE","rootContained":"YES"}]}
+    assert direct_result["directWindowDiagnostic"]=={"state":"absent","flags":[],"windows":[]}
+    assert "directWindowDiagnostic" not in doze_start_diagnostic(early+"\n"+win(*facts),False,True)
+    assert direct_window_diagnostic(win(*facts),True,True)["state"]=="unavailable"
+    for invalid in (win(secret),win("WINDOW|ONE|APPLICATION|YES|NO|ZERO|YES"),
+                    win("WINDOW|ONE|NA|NA|NA|ZERO|NA"),win("WINDOW|ZERO|APPLICATION|YES|YES|ONE|YES"),
+                    win("FLAG_INITIAL_ON","FLAG_INITIAL_OFF"),win("FLAG_INITIAL_OFF","FLAG_INITIAL_OFF"),
+                    win("OVERFLOW"),"prefix "+win("FLAG_INITIAL_ON"),win("FLAG_INITIAL_ON")+secret):
+        bad=direct_window_diagnostic(invalid,False,True)
+        assert bad=={"state":"invalid","flags":[],"windows":[]} and secret not in json.dumps(bad)
+    rows=tuple(f"WINDOW|ONE|OTHER|{a}|{b}|{n}|{c}" for a in ("YES","NO") for b in ("YES","NO")
+               for n in ("ZERO","ONE","MULTIPLE") for c in ("YES","NO"))
+    assert direct_window_diagnostic(win(*rows[:16],"OVERFLOW"),False,True)=={"state":"overflow","flags":[],"windows":[]}
+    assert direct_window_diagnostic(win(*rows[:17]),False,True)["state"]=="invalid"
     mixed=DOZE_START_STAGES[:2]+DIRECT_DOZE_START_STAGES[2:]
     assert doze_start_diagnostic(marker_rows(mixed),False,True)["checkpointState"]=="invalid"
     assert doze_start_diagnostic("",False,True)["checkpointState"]=="absent"

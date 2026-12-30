@@ -184,6 +184,25 @@ class Tests(unittest.TestCase):
             self.assertIn(token,actual)
         for token in ('longTap(Button.ROUTINES,','longTap(Button.TRAIN,','longTap(Button.REST,','device.click(','device.swipe(','device.pressHome()'):
             self.assertEqual(actual.count(token),1)
+        # UiAutomation's actual interactive-window list is opt-in. The long
+        # start must establish the exact OR flags before its first owned-window
+        # read, and restore all original flags on success or failure.
+        for token in ('AccessibilityServiceInfo.FLAG_RETRIEVE_INTERACTIVE_WINDOWS',
+                      'originalInteractiveWindowFlags=original // saved before any mutation',
+                      'val expected=original or interactiveWindowFlag',
+                      'val exact=automation.serviceInfo.flags==expected',
+                      'val exact=automation.serviceInfo.flags==original',
+                      'try{restoreInteractiveWindows()}',
+                      'failure!!.addSuppressed(restore)',
+                      'check(flagEnabled)',
+                      'val own=windows.single{it.id==windowId}'):
+            self.assertIn(token,actual)
+        self.assertEqual(actual.count('automation.serviceInfo=info'),2)
+        self.assertEqual(actual.count('enableInteractiveWindows()'),2)
+        before=actual.index('dozeStartStage(DozeStartStage.BEFORE_VENUE_CHECKED)')
+        self.assertLess(before,actual.index('enableInteractiveWindows()',before))
+        self.assertLess(actual.index('enableInteractiveWindows()',before),actual.index('waitReal(5000)',before))
+        self.assertLess(actual.index('check(flagEnabled)'),actual.index('automation.windows.map'))
         self.assertIn('swipes<3',actual)
         # Re-prove exact full target and live owner/VM before each real tap;
         # the source gate forbids reverting to center-only overlap or a

@@ -1,5 +1,6 @@
 package es.codeoverdose.gym
 
+import android.accessibilityservice.AccessibilityServiceInfo
 import android.app.NotificationManager
 import android.graphics.Rect
 import android.net.ConnectivityManager
@@ -57,6 +58,48 @@ class LongLocalDozeJourneyTest {
             // Missing/partial telemetry is unknown, never a new assertion.
         }
     }
+    // This long-only test actually consumes UiAutomation.windows. The
+    // interactive-window flag is opt-in (AOSP16 UiAutomation.java/getWindows).
+    // Save and restore every service flag, never change the device policy.
+    private val interactiveWindowFlag=AccessibilityServiceInfo.FLAG_RETRIEVE_INTERACTIVE_WINDOWS
+    private var originalInteractiveWindowFlags:Int?=null
+    private val windowFacts=linkedSetOf<String>()
+    private var windowFactsOverflow=false
+    private fun reportWindowFact(fact:String) {
+        if(!BuildConfig.LOCAL_TIMER_QA)return
+        try {
+            if(InstrumentationRegistry.getArguments().getString("gymLocalDozeScenario")!="long-alarm")return
+            if(fact in windowFacts || windowFactsOverflow)return
+            val value=if(windowFacts.size<16){windowFacts.add(fact);fact}else{windowFactsOverflow=true;"OVERFLOW"}
+            val result=android.os.Bundle()
+            result.putString(android.app.Instrumentation.REPORT_KEY_STREAMRESULT,"\nGYM_LONG_DOZE_WINDOW=$value\n")
+            instrumentation.sendStatus(7781,result)
+        }catch(_:RuntimeException) {
+            // Fixed diagnostic side channel only; never determine test success.
+        }
+    }
+    private fun enableInteractiveWindows() {
+        check(originalInteractiveWindowFlags==null)
+        val info=automation.serviceInfo
+        val original=info.flags
+        originalInteractiveWindowFlags=original // saved before any mutation
+        reportWindowFact(if(original and interactiveWindowFlag!=0)"FLAG_INITIAL_ON" else "FLAG_INITIAL_OFF")
+        val expected=original or interactiveWindowFlag
+        info.flags=expected
+        automation.serviceInfo=info
+        val exact=automation.serviceInfo.flags==expected
+        reportWindowFact(if(exact)"FLAG_VERIFIED_EXACT" else "FLAG_VERIFIED_MISMATCH")
+        check(exact)
+    }
+    private fun restoreInteractiveWindows() {
+        val original=originalInteractiveWindowFlags?:return
+        val info=automation.serviceInfo
+        info.flags=original
+        automation.serviceInfo=info
+        val exact=automation.serviceInfo.flags==original
+        reportWindowFact(if(exact)"FLAG_RESTORED_EXACT" else "FLAG_RESTORED_MISMATCH")
+        check(exact)
+    }
     init { dozeStartStage(DozeStartStage.CONSTRUCTOR_ENTER) }
     private val instrumentation get()=InstrumentationRegistry.getInstrumentation()
     private val automation get()=instrumentation.uiAutomation
@@ -74,7 +117,13 @@ class LongLocalDozeJourneyTest {
         else object:org.junit.runners.model.Statement() {
             override fun evaluate() {
                 dozeStartStage(DozeStartStage.RULE_ENTER)
-                try{base.evaluate()}finally{dozeStartStage(DozeStartStage.RULE_EXIT)}
+                var failure:Throwable?=null
+                try{base.evaluate()}catch(t:Throwable){failure=t;throw t}
+                finally{
+                    try{restoreInteractiveWindows()}
+                    catch(restore:Throwable){if(failure!=null)failure!!.addSuppressed(restore) else throw restore}
+                    finally{dozeStartStage(DozeStartStage.RULE_EXIT)}
+                }
             }
         }
     }
@@ -180,11 +229,24 @@ class LongLocalDozeJourneyTest {
             for(i in 0 until n.childCount)n.getChild(i)?.let{child->try{walk(child,path+i)}finally{child.recycle()}}
         }
         try{walk(root,emptyList())}finally{root.recycle()}
+        val flagEnabled=automation.serviceInfo.flags and interactiveWindowFlag!=0
+        reportWindowFact(if(flagEnabled)"FLAG_AT_WINDOW_ON" else "FLAG_AT_WINDOW_OFF")
+        check(flagEnabled)
         val windows=automation.windows.map{w->try{val r=Rect();w.getBoundsInScreen(r);Window(w.id,w.layer,w.type,w.isActive,w.isFocused,r)}finally{w.recycle()}}
         return Tree(windowId,rootRect,nodes,windows)
     }
     private fun contained(r:Rect,within:Rect)=r.width()>0 && r.height()>0 && within.contains(r)
     private fun Tree.ownWindow():Window {
+        // No raw IDs, bounds, packages or text in this fixed diagnostic.
+        // Report the actual sampled rows even when the exact gate below fails.
+        val matches=windows.filter{it.id==windowId}
+        val row=matches.singleOrNull()
+        fun count(n:Int)=when(n){0->"ZERO";1->"ONE";else->"MULTIPLE"}
+        fun bit(b:Boolean?)=when(b){true->"YES";false->"NO";null->"NA"}
+        val type=if(row==null)"NA" else if(row.type==AccessibilityWindowInfo.TYPE_APPLICATION)"APPLICATION" else "OTHER"
+        val qualified=windows.count{it.type==AccessibilityWindowInfo.TYPE_APPLICATION && (it.active || it.focused)}
+        reportWindowFact(listOf("WINDOW",count(matches.size),type,bit(row?.active),bit(row?.focused),
+            count(qualified),bit(row?.let{contained(rootBounds,it.rect)})).joinToString("|"))
         val own=windows.single{it.id==windowId}
         check(own.type==AccessibilityWindowInfo.TYPE_APPLICATION && own.active && own.focused &&
             windows.count{it.type==AccessibilityWindowInfo.TYPE_APPLICATION && (it.active || it.focused)}==1)
@@ -387,6 +449,7 @@ class LongLocalDozeJourneyTest {
             InstrumentationRegistry.getArguments().getString("gymLocalDozeScenario")=="long-alarm")
         assertExpectedPid()
         dozeStartStage(DozeStartStage.BEFORE_VENUE_CHECKED)
+        enableInteractiveWindows()
         waitReal(5000){
             val a=runMain{ownedBinding()}?:return@waitReal false
             val t=try{tree(a)}catch(_:RootUnavailable){return@waitReal false}

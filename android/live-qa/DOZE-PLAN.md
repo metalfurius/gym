@@ -189,6 +189,14 @@ replace a recomposer, start/finish an Activity, or use a virtual clock. Bind the
 already normally launched same-PID MainActivity using the public
 WindowInspector global decor and ViewTreeLifecycleOwner installed by
 ComponentActivity1.10.1 (lifecycle-runtime2.9.0 findViewTreeLifecycleOwner).
+Android 16's UiAutomation default flags do not include interactive-window
+retrieval; the dedicated long-only test saves all prior flags after its local
+venue/PID guard, sets and verifies the exact prior OR
+FLAG_RETRIEVE_INTERACTIVE_WINDOWS, and restores/verifies the exact full prior
+flags in its enclosing finally even on failure. The original strict unique
+owned active-and-focused application window/5s readiness and full geometry
+are unchanged. Fixed bounded diagnostic-only flag states and same-snapshot
+categorical window facts reveal no raw window IDs, packages, bounds or flags.
 Reprove the same window/decor/token/owner/application/resumed/focused geometry
 and exact native AccessibilityNodeInfo source/window equality to the actual
 platform root. The source-defined unique literal Rutinas, Entrenar and row0

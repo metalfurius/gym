@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "id": "2026-12-30-doze-interactive-window-opt-in",
+  "date": "2026-12-30",
+  "impact": "update",
+  "summary": "Establish and exactly restore the direct long-start UiAutomation interactive-window opt-in after observed first window gate failure; strict existing gate and bounded redacted diagnostics.",
+  "documents": [
+    "TESTING-PLAN.md"
+  ],
+  "evidence": [
+    "android/app/src/androidTest/java/es/codeoverdose/gym/LongLocalDozeJourneyTest.kt",
+    "android/live-qa/pre-fixture-diagnostic.py",
+    "android/live-qa/test-doze-alarm.py",
+    "android/live-qa/DOZE-PLAN.md"
+  ]
+}
