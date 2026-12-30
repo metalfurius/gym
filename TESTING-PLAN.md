@@ -1629,3 +1629,65 @@ raw/VM/queue/timeline scope and the unchanged complete ordinary IME proof.
 Both focus-ready and actual armed dual-shown geometry and elapsed stamps use
 the same original five-second input clock, with actual armed passive-label
 action proof when applicable. A late keyboard cannot consume a second wait.
+
+### Local Doze policy preflight is not installed alarm acceptance
+
+`python3 -B android/live-qa/test-doze-policy-preflight.py` verifies only the pinned
+Android16 policy parser and fail-closed read-only collector. The runnable
+`doze-policy-preflight.py --collect emulator-N` checks API36 disposable identity,
+reads effective idle/alarm policy, and proposes a real-time test duration within
+a bounded job budget. It does not touch any app, account or device settings and
+always labels actual Doze/delivery proof false. Synthetic fixtures are not a
+captured emulator transcript. See [the staged Doze protocol](android/live-qa/DOZE-PLAN.md).
+`setAlarmClock` normally prevents/exits deep idle near the alarm: force-idle
+INACTIVE is not a Doze pass, even when a cold notification arrives correctly.
+An eventual same-generation actual IDLE-to-natural-prewake-to-delivery test must
+first observe effective policy, exact pending alarm and actual independent idle
+state, then wait real time without clock/policy changes or rescheduling. It
+requires separately reviewed local-only fixture/instrumentation, may take >30
+minutes, and is not implemented or dispatched by this preflight cut. Existing
+physical/keyboard/live/release gates remain unchanged.
+
+The explicit Browser Gates `local_doze_venue=true` manual-only flag runs the
+separate no-APK/no-account venue workflow. It verifies one genuine force-idle
+attempt with actual DeviceIdleController and PowerManager state agreement over
+>=500ms, rejects foreign wake alarms, and verifies restoration. Fixed venue
+receipts cannot certify app alarm delivery. The host-only tests
+`python3 -B android/live-qa/test-doze-venue.py` cover false acknowledgement,
+INACTIVE/false state, uncertain mutation cleanup and restoration failure.
+
+A separate `long-doze` local demo scenario and reusable manual-only
+[workflow](.github/workflows/android-local-doze-alarm.yml) provide the actual
+long AlarmClock harness source. Browser Gates now has an exclusive explicit
+`local_doze_alarm=true` selector; source admission is not a runtime pass.
+Physical normal-device start is via existing actual-touch guard (Compose rule
+only for start, not real elapsed proof), then cold process/IDLE/event-log/
+notification host observation and headless same-generation persisted readback.
+Synthetic fixture IDs/credentials and raw shell logs stay private, fixed receipts
+only; fail closed at unknown format, no alternate idle clock or policy overrides.
+`python3 -B android/live-qa/test-doze-alarm.py` tests the source-defined parser
+contracts. Kotlin compile, actual device/notification and clean emulator
+restoration still require exact reviewed execution.
+
+### Exclusive local Doze dispatcher
+
+Use the already registered Browser Gates workflow on exact branch
+`codex/android-native-rest-flow` in `metalfurius/gym`. Select exactly one
+of `local_physical_timer_qa`, `local_doze_venue`, or `local_doze_alarm`;
+set the two other local flags and all three existing live flags explicitly
+false. A malformed or combined local request fails a lightweight reject
+job and cannot open any live gate. Only a valid local selection skips the
+ordinary browser matrix; with local flags false/omitted, the original
+manual/live and PR/push behavior is unchanged. The actual workflow_dispatch
+typed Boolean / raw true-false string contexts are platform-normalized;
+the source matrix models Actions coercion and forbids missing/inconsistent
+selected or required raw strings. Each local reusable callee is selected
+from the same commit, independently checks exact caller/ref/raw opt-in,
+and does not inherit secrets. Venue remains no-account/no-app; the long
+alarm route is a separate manually triggered local-only standard public
+runner at most 60 minutes, not an ordinary CI or release gate. New source
+contracts reconstruct the exact previously reviewed physical workflow
+blob before checking the earlier immutable legacy hashes, and exercise
+caller/callee routes and negative selections. Source checks are not proof
+of a real dispatch, Kotlin compile, AndroidX no-restart compatibility,
+Doze, alarm delivery or release.

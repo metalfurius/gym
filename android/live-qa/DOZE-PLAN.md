@@ -1,0 +1,224 @@
+# Local-only Doze proof: policy preflight and staged execution plan
+
+Status: **policy parser, venue-only runtime and local app-alarm source harness
+implemented; actual emulator/compiler and delivery have not been run/verified.** This does not repair or waive the compact
+physical keyboard gate, installed live gate, or shipped-device acceptance.
+
+## Why the short cold-alarm result is not Doze acceptance
+
+The production timer uses `setAlarmClock`. Android 16 deliberately avoids or
+exits deep idle near a wake-from-idle alarm. DeviceIdleController compares the
+next wake alarm against the **effective** `min_time_to_alarm`; the source default
+is 30 minutes, but resource/runtime configuration may differ. AlarmManager also
+may pull its idle-until alarm earlier using effective min/max device-idle fuzz.
+A real notification after normal process death is still useful evidence, but an
+attempted `force-idle` which reports INACTIVE is **not** deep-idle evidence.
+Neither an attempted command nor a single screenshot establishes that property.
+
+Primary sources, pinned Android tag `android-16.0.0_r1`:
+
+- [DeviceIdleController](https://github.com/aosp-mirror/platform_frameworks_base/blob/android-16.0.0_r1/apex/jobscheduler/service/java/com/android/server/DeviceIdleController.java):
+  default/config/dump of MIN_TIME_TO_ALARM, `isUpcomingAlarmClock`,
+  `stepIdleStateLocked`, shell `force-idle`, and actual current-state dump.
+  Source blob `41fd4a29cfd1af59c127ad918cf3a7a5b7bd918b`.
+- [AlarmManagerService](https://github.com/aosp-mirror/platform_frameworks_base/blob/android-16.0.0_r1/apex/jobscheduler/service/java/com/android/server/alarm/AlarmManagerService.java):
+  `adjustIdleUntilTime`, AlarmClock wake flags, effective fuzz constants/dump,
+  `Idling until` and `Next wake from idle` records.
+  Source blob `44e4999ccf44dd1e7a4bcaf72cf43ca44134a29e`.
+- [TimeUtils](https://github.com/aosp-mirror/platform_frameworks_base/blob/android-16.0.0_r1/core/java/android/util/TimeUtils.java):
+  exact non-padded positive duration spelling used by those policy dumps.
+  Source blob `bff8db13ad142afaaf3c1debc2b34ca16fac96b1`.
+- [Official Doze testing](https://developer.android.com/training/monitoring-device-state/doze-standby):
+  actual state and user-alarm behavior, not a replacement for raw proof.
+
+These are source-defined supported formats, **not an observed emulator
+transcript**. This checkout has no adb, Android SDK, or emulator. Synthetic
+fixtures below prove only parsing/rejection behavior. A real device format that
+differs must be investigated from private raw evidence, never normalized by
+relaxing the parser until it returns a green result.
+
+## Stage A: runnable read-only preflight (this cut)
+
+```sh
+python3 -B android/live-qa/test-doze-policy-preflight.py
+python3 -B android/live-qa/doze-policy-preflight.py \
+  --collect emulator-5554 --budget-seconds 3600 > "$PRIVATE/doze-policy-plan.json"
+```
+
+The second command requires **exactly one** connected device, whose serial must
+be an emulator, `ro.kernel.qemu=1`, and API 36; identity/SDK/qemu are checked again
+after the snapshots. It only uses `adb devices`, `get-serialno`, `getprop` and
+`dumpsys deviceidle/alarm`. No app/fixture/Auth access, credentials, Android
+setting writes, `root`, alarm scheduling, input, force-idle, network changes or
+clock changes. It fails on command errors/stderr, missing/duplicate/unknown
+policy formats, disabled deep idle, invalid durations/fuzz order or a budget
+that cannot fit. Only a fixed redacted JSON plan is printed: effective numbers,
+idle flags, source/normalized-text hashes, proposed duration and explicit **false** Doze and
+alarm-delivery proof fields. Raw dumpsys may include unrelated packages/IDs:
+never put raw output in the public evidence artifact or echo command failures.
+
+For **private** previously captured inputs:
+
+```sh
+python3 -B android/live-qa/doze-policy-preflight.py \
+  --policy-files "$PRIVATE/deviceidle.txt" "$PRIVATE/alarm.txt" \
+  --budget-seconds 3600
+```
+
+Offline output is labelled `offline-unattested-input`; it does not assert device
+identity/API/emulator status. It cannot consume credentials and does not infer a
+pending alarm or app generation. Even if the input says IDLE, output keeps
+`actualDozeProven=false`: no independent PowerManager agreement, observation
+interval, receiver, notification or cleanup has been checked.
+
+Proposed rest is `ceil((max(H, Fmax) + 180000)/1000)` seconds, where H is the
+actual idle horizon and Fmax the actual maximum fuzz. The 3-minute margin is a
+planning allowance, **not an admission waiver**; setup must later verify enough
+futurity at force time. A 10-minute setup/cleanup reserve must fit within a
+manual-only job budget of at most 60 minutes. Oversized effective policy fails
+closed: do not lower system constants to make it fit. H=30 minutes normally
+proposes a 33-minute rest, roughly 43 minutes with that reserve.
+
+The separate Stage B manual opt-in workflow job calls Stage A preflight before
+any mutation. Neither adds an automatic per-PR job nor permits release signing.
+
+## Stage B: disposable venue proof (runtime implemented, not yet executed)
+
+Run Browser Gates on the exact candidate branch with only
+`local_doze_venue=true` and every other local/live QA flag explicitly false.
+The same-commit venue callee installs no APK and uses no Firebase or account.
+The disposable emulator script is also independently runnable as
+`GYM_LOCAL_DOZE_VENUE=disposable-api36-only python3 -B android/live-qa/run-doze-venue.py --serial emulator-5554`
+after exact source review. It rejects foreign pending wake-from-idle alarms,
+requires initial charging/screen-on/unforced state, checks actual independent
+DeviceIdle and PowerManager state over two samples >=500ms apart, and restores
+tracked battery, screen and idle state even after an uncertain command. A
+fixed JSON report includes both restore result and alarmDeliveryProven=false.
+`python3 -B android/live-qa/test-doze-venue.py` tests deterministic reject and
+restore behavior.
+
+A small separate venue check, using no app or account, can establish that this
+API36 emulator supports deep idle at all. First collect actual policy and current
+state, ensure no upcoming wake-from-idle alarm will prevent admission, and
+snapshot battery/screen/force/whitelist settings. On the disposable emulator only,
+turn screen off, unplug synthetic battery power, attempt deep idle once, and
+require all of:
+
+1. force-idle command exits 0;
+2. `cmd deviceidle get deep` reports IDLE;
+3. DeviceIdleController dump independently reports actual IDLE;
+4. PowerManager reports actual device-idle true.
+
+Record bracketed monotonic times and original command result. Unknown/error or
+INACTIVE is a failure, not a reason to loop or use another path. A fixture-free
+venue pass proves only venue support, not receiver behavior. Restore the exact
+prior synthetic device settings even after failure and record restoration.
+Do not whitelist the app, change idle/fuzz constants, use `step`, or present a
+forced transition as the natural prewake later required below.
+
+## Stage C: same-generation actual persisted alarm (source harness, not yet executed)
+
+Run separately from compact keyboard QA, on a fresh isolated local variant
+`.timerqa` and demo Auth/Firestore transport, with cloud credentials unset and
+strict local routes. Standard public GitHub-hosted runner only (no paid runner,
+new billing or real cloud signup). A manually opted-in 60-minute job is a
+candidate; exact free runner/quota and review are prerequisites. Do not copy the
+existing live short-alarm run and rename it Doze, and do not reschedule an alarm
+after entering IDLE to create a shorter artificial test.
+
+The supplied source harness adds a separate standard-runner reusable workflow
+`android-local-doze-alarm.yml` (workflow_call explicit true, 60min, no scheduled
+or PR trigger). The existing main-dispatchable Browser Gates now wires the
+exclusive `local_doze_alarm=true` selector; all other local/live flags must be
+explicitly false. The shell scenario
+`long-doze` uses existing strict local demo setup. The seeded duration is a
+synthetic-only fixture default; the actual rendered normal-device routine and
+rest control receive a physical Compose touch via the existing root/geometry
+check. The Compose rule is **only start/geometry**, not a clock/Doze claim.
+`run-doze-alarm.py` observes cold real time outside instrumentation; the final
+headless inspection and separate owned cleanup attach only to the already
+receiver-created process. Android 16 AOSP standard am instrument force-stops
+the target at both boundaries. This cut instead launches normal MainActivity
+before any timer exists, uses explicit --no-restart, brackets each phase with
+the actual same PID, and rejects any mismatch or unsupported runner behavior.
+The registration dump is retained privately immediately after UI START,
+before HOME/instrumentation exit; host must match both Alarm summary identity
+and exact PendingIntent and binder-record identities at every pre-due read.
+No Activity launch or app restore is accepted after registration. Existing body/physical/compact gates remain separate.
+Source-shaped fixture parser tests: `python3 -B android/live-qa/test-doze-alarm.py`.
+Before remote execution, both independent reviewers must validate exact source,
+fixed evidence, negativity and actual command shapes. The Android SDK is absent
+locally, so Kotlin compilation and actual device results are **unverified**.
+
+1. Verify local-only app/build/transport isolation and no prior synthetic
+   package. Freeze the fixture owner/capture/generation and settings. Record
+   actual `canScheduleExactAlarms` and notification permission; fail if unavailable,
+   do not silently test the fallback API as the AlarmClock path.
+2. Read H/fuzz/deep-enabled and choose the proposed real duration. Start one real
+   rest through normal UI, capture exact elapsed/epoch due, boot, generation,
+   duration/running state, and actual pending AlarmClock record with the owned
+   component/UID and exact due. Bind an actual PendingIntent identity to that
+   generation, not merely a matching package name. Parse AlarmManager's own
+   `nowELAPSED` and record time brackets so delta formatting cannot drift into
+   another timeline.
+3. Immediately before forcing idle, re-read policy and the exact still-pending
+   alarm. Require its next-wake-from-idle due to be the owned alarm and later
+   than now+H by the bounded setup margin. No earlier unknown/foreign wake alarm,
+   policy mutation, clock/boot change, or generation replacement may count.
+4. Home/screen off, offline readiness by existing unchanged strict observations,
+   synthetic battery unplug, then **normal** `am kill` and proof of process
+   absence. Do not force-stop (which can cancel the alarm). Require actual IDLE
+   with the Stage-B state agreement, one force attempt and matching
+   AlarmManager `Idling until` record. Record actual idle-until target and
+   effective fuzz, not a command-success boolean alone.
+5. Keep screen off; low-frequency read-only monotonic observation. Stream
+   filtered Android events continuously from before normal kill, with a known
+   prior exact MainActivity process-start marker using only the source-defined
+   activity/top-activity/next-activity/next-top-activity hosting labels,
+   bounded private output and no assumed
+   33-minute ring retention. All owned events must match the pinned API36
+   fields. Preserve
+   evidence of actual IDLE followed by **natural alarm-related prewake** before
+   the same due. A final non-IDLE snapshot alone cannot distinguish maintenance,
+   motion or earlier alarms. Actual source-defined transition reason and owned
+   AlarmManager records must agree. Maintenance or an unknown transition does
+   not prove prewake: preserve evidence and fail/label inconclusive unless a
+   later exact alarm-driven transition is positively proved. Do not call
+   `unforce`, `step`, wake screen, change time or reschedule during this interval.
+6. Require same-generation exact receiver/notification42 once, actual post-time
+   no earlier than due and at most 5 seconds late, process absent until the
+   allowed delivery window and observed after alarm. API36 am_proc_start must
+   be exactly one user-0 broadcast for the full RestAlarmReceiver component,
+   with the new observed PID and owned UID; notification_enqueue must be the
+   same UID/PID, new app-provided id42 with null tag and user 0, after the exact
+   owned wake. The host then brackets a no-restart read-only inspection before
+   the separate scoped discard; no alert loss or duplicate qualifies. Persisted owner/capture/
+   generation/boot/duration unchanged, and no repeated alert. Pair wall-time
+   delivery with monotonic brackets and detect clock changes.
+7. Clean only the owned local synthetic fixture, restore network/display/battery/
+   idle flags and local reverse ports and remove only those disposable APKs.
+   Verify cleanup even when a phase fails. Private raw records stay private;
+   publish only accepted fixed-schema redacted receipts plus source/artifact
+   provenance. Stage B records fixed before/idle/restored DIC, command, power
+   and battery snapshots, with replayed stable interval. Stage C records
+   the effective H/fuzz, relative monotonic/RTC timeline, last observed idle
+   target, natural alarm-reason event and relative wake, receiver and enqueue
+   deltas. Replay rejects changed policy/boot/clock, foreign/replaced alarm,
+   early process, missing/duplicate event, wrong cause, IDLE reentry after the
+   proved natural prewake or failed restoration. Exact API36 cmd notification
+   list validates absence after discard even when the OS has zero active
+   records; a dump without its conditional list header is not mistaken for
+   an empty/failed command.
+   Absolute timestamps, UID, PID, generation, private hashes and dump text
+   remain private. Actual app activeNetwork=null is bracketed at start and
+   final inspection; shell airplane/WiFi setting checks between are not a
+   claim of uninterrupted physical radio isolation. Job-start budget is
+   checked against actual remaining allowance before starting a long alarm. Report unsupported formats separately; never dump raw data to
+   public logs as a fallback.
+
+With H>=30 minutes there is **no shorter equivalent** proof of that same alarm's
+actual IDLE-to-prewake-to-delivery without changing the environment or schedule.
+Run it once alongside other work if needed. No test clock, system policy edit,
+forced early transition, synthetic pass booleans or current short-alarm result
+can substitute. If the long test cannot be run, retain the legitimate cold
+notification pass and explicitly mark Doze unproven; do not infer an app defect.

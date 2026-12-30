@@ -8,8 +8,9 @@ private="$RUNNER_TEMP/gym-local-timer-private"
 evidence="$GYM_LOCAL_TIMER_EVIDENCE"
 navigation_mode=${GYM_LOCAL_TIMER_NAVIGATION:-physical}
 scenario=${GYM_LOCAL_TIMER_SCENARIO:-integrated}
-[[ "$scenario" == integrated || "$scenario" == default-focused ]]
+[[ "$scenario" == integrated || "$scenario" == default-focused || "$scenario" == long-doze ]]
 if [ "$scenario" = default-focused ]; then [[ "$navigation_mode" == accessibility-page ]]; fi
+if [ "$scenario" = long-doze ]; then [[ "$navigation_mode" == physical && "$GYM_LOCAL_DOZE_ALARM" == disposable-api36-demo-only ]]; fi
 [[ "$navigation_mode" == physical || "$navigation_mode" == accessibility-page ]]
 mkdir -p "$private" "$evidence"
 python3 - "$evidence/local-navigation-mode.json" "$navigation_mode" <<'PYNAV'
@@ -129,16 +130,35 @@ pull_file() {
 pull_if_present() {
     if adb shell run-as "$pkg" test -f "files/$1"; then pull_file "$1" "$2"; fi
 }
+single_owned_pid() {
+    local value
+    value=$(adb shell pidof "$pkg" | tr -d '\r')
+    [[ "$value" =~ ^[1-9][0-9]*$ ]]
+    printf '%s\n' "$value"
+}
 phase() {
     local method="$1" test_class="$2" raw="$private/$1.raw" status=0
-    local -a navigation_args=()
+    local -a navigation_args=() instrument_args=()
     if { [ "$method" = verifyTimerRealClock ] || [ "$method" = verifyTimerDefaultFocused ]; } && [ "$navigation_mode" = accessibility-page ]; then
         navigation_args=(-e gymLocalNavigationMode accessibility-page)
     fi
     if [[ "$method" == verifyTimerDefaultFocused || "$method" == verifyTimerDefaultFocusedPersistence ]]; then
         navigation_args+=(-e gymLocalTimerScenario default-focused)
     fi
-    adb shell am instrument -w -e gymLocalTimerQa demo-gym-sync-local-only "${navigation_args[@]}" -e class "es.codeoverdose.gym.$test_class#$method" "$instrumentation" > "$raw" 2>&1 || status=$?
+    if [[ "$method" == startLocalDozeAlarm || "$method" == verifyLocalDozeDelivery || "$method" == discardLocalDozeFixture ]]; then
+        [[ "$scenario" == long-doze && "$doze_duration" =~ ^[0-9]+$ ]]
+        # Android 16's default instrumentation lifecycle force-stops the target
+        # on start AND finish, cancelling the observed alarm/notification.
+        # Attach only to the independently observed already-running PID.
+        [[ "$expected_doze_pid" =~ ^[1-9][0-9]*$ && "$(single_owned_pid)" == "$expected_doze_pid" ]]
+        navigation_args+=(-e gymLocalDozeScenario long-alarm -e gymLocalDozeDuration "$doze_duration" -e gymLocalDozeExpectedPid "$expected_doze_pid")
+        instrument_args+=(--no-restart)
+    fi
+    adb shell am instrument "${instrument_args[@]}" -w -e gymLocalTimerQa demo-gym-sync-local-only "${navigation_args[@]}" -e class "es.codeoverdose.gym.$test_class#$method" "$instrumentation" > "$raw" 2>&1 || status=$?
+    if [ "${#instrument_args[@]}" -ne 0 ]; then
+        # Do not let a runner silently replace the process, even on failure.
+        if [ "$(single_owned_pid)" != "$expected_doze_pid" ]; then status=1; fi
+    fi
     # Never copy raw instrument text or the credential file into evidence,
     # including when auth/signup/setup fails before a fixture is readable.
     python3 android/live-qa/pre-fixture-diagnostic.py "$raw" "$evidence/$method-status.json" "$method" "$status" 0 0 -1 -1 -1
@@ -180,6 +200,9 @@ PYOBS
             for name in native-live-qa-timer-normal-probe.json native-live-qa-timer-normal-probe-running.png native-live-qa-timer-normal-probe-failure.png; do
                 pull_if_present "$name" "$evidence/$name"
             done ;;
+        startLocalDozeAlarm|verifyLocalDozeDelivery|discardLocalDozeFixture)
+            # Never publish the private rest generation, owner or fixture.
+            ;;
         *) return 1 ;;
     esac
     python3 - "$evidence/$method-status.json" <<'PY'
@@ -212,6 +235,72 @@ import json,sys
 a,b=[json.load(open(p)) for p in sys.argv[1:]]
 assert b['actualLocalAuth'] is True and a['fieldsHash']==b['fieldsHash']
 PY
+# Separate manual long alarm path, no normal/compact keyboard substitute.
+if [ "$scenario" = long-doze ]; then
+    python3 -B android/live-qa/test-doze-policy-preflight.py
+    python3 -B android/live-qa/test-doze-venue.py
+    python3 -B android/live-qa/test-doze-alarm.py
+    # Bound the actual remaining 60-minute job allowance, including build.
+    # No policy shortening or deadline override if the venue cannot fit.
+    [[ "${GYM_DOZE_JOB_STARTED_EPOCH:-}" =~ ^[0-9]+$ ]]
+    doze_budget=$((3600 - ($(date +%s) - GYM_DOZE_JOB_STARTED_EPOCH) - 60))
+    (( doze_budget >= 900 && doze_budget <= 3600 ))
+    python3 -B android/live-qa/doze-policy-preflight.py --collect "$serial" --budget-seconds "$doze_budget" > "$private/doze-plan.json"
+    doze_duration=$(python3 - "$private/doze-plan.json" <<'PYDURATION'
+import json,sys
+x=json.load(open(sys.argv[1]));d=x['proposedRestSeconds'];assert type(d) is int and 180<=d<=86400
+print(d)
+PYDURATION
+)
+    # Earlier prep uses ordinary instrumentation, which finishes by stopping
+    # the app. Launch the normal Activity exactly once BEFORE any rest exists.
+    adb shell "if pidof $pkg >/dev/null; then exit 42; else code=\$?; test \"\$code\" -eq 1; fi"
+    adb shell am start -W -n "$pkg/es.codeoverdose.gym.MainActivity" > "$private/doze-activity-start.raw"
+    grep -Fxq 'Status: ok' "$private/doze-activity-start.raw"
+    expected_doze_pid=$(single_owned_pid)
+    phase startLocalDozeAlarm NativeLiveJourneyTest
+    pull_file native-local-doze-private.json "$private/doze-alarm.json"
+    pull_file native-local-doze-registration.txt "$private/doze-registration.txt"
+    python3 - "$private/doze-alarm.json" "$expected_doze_pid" <<'PYDOZEPID'
+import json,sys
+assert json.load(open(sys.argv[1]))['startProcess']==int(sys.argv[2])
+PYDOZEPID
+    # Only this host phase normally kills the old process and observes
+    # actual idle/prewake/delivery; no Activity launch after registration.
+    python3 -B android/live-qa/run-doze-alarm.py --serial "$serial" \
+      --private-plan "$private/doze-plan.json" --private-fixture "$private/doze-alarm.json" \
+      --private-delivery "$private/doze-host-delivery.json" --private-registration "$private/doze-registration.txt" > "$evidence/local-doze-host.json"
+    expected_doze_pid=$(python3 - "$private/doze-host-delivery.json" <<'PYPOSTPID'
+import json,sys
+p=json.load(open(sys.argv[1]))['receiverPid'];assert type(p) is int and p>0
+print(p)
+PYPOSTPID
+)
+    # Inspect the already-delivered notification without launching Activity,
+    # restarting the receiver process or discarding before the post bracket.
+    phase verifyLocalDozeDelivery LocalTimerFixtureTest
+    pull_file native-local-doze-delivery.json "$private/doze-delivery.json"
+    python3 -B android/live-qa/run-doze-alarm.py --serial "$serial" \
+      --private-plan "$private/doze-plan.json" --private-fixture "$private/doze-alarm.json" \
+      --private-delivery "$private/doze-host-delivery.json" --post-inspection \
+      --private-app-proof "$private/doze-delivery.json" > "$evidence/local-doze-inspection.json"
+    # Scoped cleanup only after inspection proves the same live receiver PID,
+    # exact unchanged active notification and persisted state.
+    phase discardLocalDozeFixture LocalTimerFixtureTest
+    pull_file native-local-doze-cleanup.json "$private/doze-cleanup.json"
+    python3 -B android/live-qa/run-doze-alarm.py --serial "$serial" \
+      --private-plan "$private/doze-plan.json" --private-fixture "$private/doze-alarm.json" \
+      --private-delivery "$private/doze-host-delivery.json" --post-cleanup \
+      --private-app-proof "$private/doze-cleanup.json" > "$evidence/local-doze-cleanup.json"
+    NODE_USE_ENV_PROXY=0 NO_PROXY=127.0.0.1 node android/live-qa/timer-local-peer.mjs "$private/account.json" read "$original_id" > "$evidence/local-original-after.json"
+    python3 - "$evidence" <<'PYORIGINAL'
+import json,pathlib,sys
+root=pathlib.Path(sys.argv[1])
+assert json.loads((root/'local-original-after.json').read_text())==json.loads((root/'local-original-read.json').read_text())
+PYORIGINAL
+    printf '%s\n' 'Local synthetic actual long-alarm journey completed; inspect exact raw receipts and teardown, not live/release acceptance.'
+    exit 0
+fi
 # Same existing strict layout preparation, same actual normal and compact
 # clock test methods. No baseline/historical or remote-service claim.
 adb shell wm density 160

@@ -1,0 +1,195 @@
+#!/usr/bin/env python3
+"""Synthetic pinned-format contract tests; never a transcript or device proof."""
+import importlib.util
+import json
+import subprocess
+from unittest.mock import patch
+import sys
+import unittest
+from pathlib import Path
+
+path = Path(__file__).with_name('doze-policy-preflight.py')
+spec = importlib.util.spec_from_file_location('doze_policy_preflight', path)
+module = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(module)
+
+IDLE = '''  Settings:
+    flex_time_short=+1m0s0ms
+    min_time_to_alarm=+30m0s0ms
+
+  Idling history:
+  mLightEnabled=true  mDeepEnabled=true
+  mForceIdle=false
+  mScreenOn=true
+  mCharging=true
+  mState=ACTIVE mLightState=ACTIVE
+'''
+ALARM = '''Current Alarm Manager state:
+  Settings:
+    version=1
+    min_device_idle_fuzz=+2m0s0ms
+    max_device_idle_fuzz=+15m0s0ms
+
+  Feature Flags:
+    other_flag=true
+'''
+
+
+class Contract(unittest.TestCase):
+    def reject(self, call):
+        with self.assertRaises(module.Rejected):
+            call()
+
+    def test_pinned_duration_spelling(self):
+        for raw, expected in [('0', 0), ('+1ms', 1), ('+999ms', 999),
+                              ('+1s0ms', 1000), ('+1s1ms', 1001),
+                              ('+30m0s0ms', 1800000), ('+1h0m0s0ms', 3600000),
+                              ('+1d0h0m0s0ms', 86400000)]:
+            with self.subTest(raw=raw):
+                self.assertEqual(module.duration(raw), expected)
+        for raw in ['', None, 1, True, 1.0, '1800000', '30m', '+30m', '-1ms',
+                    '+0ms', '+1000ms', '+60s0ms', '+24h0m0s0ms', '+1m60s0ms',
+                    '+1m0ms', '+01ms', '+0h1m0s0ms', '+1s+1ms', '+1ms1s',
+                    '+1d1ms', ' +1ms', '+1ms ', '+2d0h0m0s0ms', '+1e6ms',
+                    '+30m0s0ms\n', '+1s0s0ms', '+１ms', '+' + '9' * 5000 + 'ms']:
+            with self.subTest(raw=raw):
+                self.reject(lambda: module.duration(raw))
+
+    def test_plan_is_proposal_never_pass(self):
+        p = module.plan(IDLE, ALARM)
+        self.assertEqual(p['proposedRestSeconds'], 1980)
+        self.assertEqual(p['policy'], {'horizonMs': 1800000, 'minimumFuzzMs': 120000,
+                                       'maximumFuzzMs': 900000})
+        self.assertEqual(p['provenance'], 'offline-unattested-input')
+        self.assertIsNone(p['api'])
+        for field in ('actualDozeProven', 'alarmDeliveryProven', 'appOrFixtureAccessed',
+                      'deviceMutated', 'emulatorVerified'):
+            self.assertIs(p[field], False)
+        actual_idle = IDLE.replace('mScreenOn=true', 'mScreenOn=false').replace('mCharging=true', 'mCharging=false').replace('mState=ACTIVE mLightState=ACTIVE', 'mState=IDLE mLightState=OVERRIDE')
+        self.assertIs(module.plan(actual_idle, ALARM)['actualDozeProven'], False)
+
+    def test_policy_not_hardcoded_to_default(self):
+        p = module.plan(IDLE.replace('+30m0s0ms', '+6m0s0ms'), ALARM)
+        self.assertEqual(p['proposedRestSeconds'], 1080)  # max fuzz15m + margin3m
+        p = module.plan(IDLE.replace('+30m0s0ms', '0'), ALARM.replace('+15m0s0ms', '+2m0s0ms'))
+        self.assertEqual(p['proposedRestSeconds'], 300)
+
+    def test_reject_ambiguous_malformed_dump(self):
+        changes = [
+            IDLE.replace('  Settings:', ' Settings:'),
+            IDLE + '\n  Settings:\n    min_time_to_alarm=+30m0s0ms\n',
+            IDLE.replace('min_time_to_alarm', 'unknown'),
+            IDLE.replace('min_time_to_alarm=', 'min_time_to_alarm ='),
+            IDLE.replace('    min_time_to_alarm=', '  min_time_to_alarm='),
+            IDLE.replace('    min_time_to_alarm=', '\tmin_time_to_alarm='),
+            IDLE.replace('min_time_to_alarm=+30m0s0ms', 'min_time_to_alarm=1800000'),
+            IDLE + '\n    min_time_to_alarm=+30m0s0ms\n',
+            IDLE.replace('mDeepEnabled=true', 'mDeepEnabled=false'),
+            IDLE.replace('mDeepEnabled=true', 'mDeepEnabled=1'),
+            IDLE.replace('mForceIdle=false', 'mForceIdle=unknown'),
+            IDLE.replace('mState=ACTIVE', 'mState=UNKNOWN'),
+            IDLE.replace('mLightState=ACTIVE', 'mLightState=DOZE'),
+            IDLE.replace('mCharging=true', 'mCharging=null'),
+            IDLE + '\n  mForceIdle=false\n',
+            IDLE + '\n  mForceIdle = false\n',
+            IDLE + '\n  mState = UNKNOWN\n',
+            IDLE + '\x00',
+            'Permission denied',
+            '<html>Settings: min_time_to_alarm=1800000</html>',
+            'x' * (module.MAX_BYTES + 1),
+        ]
+        for raw in changes:
+            with self.subTest(raw=raw[:90]):
+                self.reject(lambda: module.plan(raw, ALARM))
+        for raw in [ALARM.replace('Current Alarm Manager state:', 'Alarm Manager:'),
+                    ALARM.replace('max_device_idle_fuzz', 'unknown'),
+                    ALARM + '\n    min_device_idle_fuzz=+2m0s0ms\n',
+                    ALARM.replace('max_device_idle_fuzz=+15m0s0ms', 'max_device_idle_fuzz=+1m0s0ms'),
+                    ALARM.replace('    min_device_idle_fuzz=', '  min_device_idle_fuzz='),
+                    ALARM + '\n  Settings:\n    max_device_idle_fuzz=+15m0s0ms\n']:
+            with self.subTest(raw=raw[:90]):
+                self.reject(lambda: module.plan(IDLE, raw))
+        self.assertEqual(module.plan(IDLE.replace('\n', '\r\n'), ALARM)['policy'], module.plan(IDLE, ALARM)['policy'])
+
+    def test_budget_and_types(self):
+        for budget in (True, 899, 3601, 900.0, '3600', None):
+            self.reject(lambda: module.plan(IDLE, ALARM, budget))
+        self.reject(lambda: module.plan(IDLE, ALARM, 1800))
+        self.reject(lambda: module.plan(IDLE.replace('+30m0s0ms', '+50m0s0ms'), ALARM))
+        self.assertEqual(module.plan(IDLE.replace('+30m0s0ms', '+47m0s0ms'), ALARM)['proposedRestSeconds'], 3000)
+        for device in ({'emulator': False, 'api': 36}, {'emulator': True, 'api': 35},
+                       {'emulator': True, 'api': 36, 'extra': True}, {'emulator': 1, 'api': 36}):
+            # Dict equality equates True/1; schema must not accept the latter.
+            self.reject(lambda: module.plan(IDLE, ALARM, device=device))
+
+    def reader(self, mutate=None):
+        calls = []
+        prefix = ['adb', '-s', 'emulator-5554']
+        allowed = {
+            ('adb', 'devices'): 'List of devices attached\nemulator-5554\tdevice\n',
+            tuple(prefix + ['get-serialno']): 'emulator-5554\n',
+            tuple(prefix + ['shell', 'getprop', 'ro.kernel.qemu']): '1\n',
+            tuple(prefix + ['shell', 'getprop', 'ro.build.version.sdk']): '36\n',
+            tuple(prefix + ['shell', 'dumpsys', 'deviceidle']): IDLE,
+            tuple(prefix + ['shell', 'dumpsys', 'alarm']): ALARM,
+        }
+        def read(argv):
+            calls.append(argv)
+            if mutate is not None:
+                value = mutate(argv, len(calls))
+                if value is not None:
+                    return value
+            self.assertIn(tuple(argv), allowed, 'Unexpected/mutating ADB command')
+            return allowed[tuple(argv)]
+        return read, calls
+
+    def test_command_error_output_never_becomes_a_snapshot(self):
+        rows = [subprocess.CompletedProcess([], 1, b'Permission denied secret', b''),
+                subprocess.CompletedProcess([], 0, b'valid', b'warning secret'),
+                subprocess.CompletedProcess([], 0, b'\xff', b''),
+                subprocess.CompletedProcess([], 0, b'x' * (module.MAX_BYTES + 1), b'')]
+        for row in rows:
+            with patch.object(module.subprocess, 'run', return_value=row):
+                self.reject(lambda: module.run_readonly(['adb', 'devices']))
+        for err in (OSError('secret'), subprocess.TimeoutExpired(['adb'], 20)):
+            with patch.object(module.subprocess, 'run', side_effect=err):
+                self.reject(lambda: module.run_readonly(['adb', 'devices']))
+        with patch.object(module.subprocess, 'run', return_value=subprocess.CompletedProcess([], 0, b'1\n', b'')) as mock:
+            self.assertEqual(module.run_readonly(['adb', 'devices']), '1\n')
+            self.assertEqual(mock.call_args.kwargs['timeout'], 20)
+            self.assertNotIn('shell', mock.call_args.kwargs)
+
+    def test_collector_fixed_readonly_trace(self):
+        read, calls = self.reader()
+        p = module.collect('emulator-5554', 3600, read)
+        self.assertEqual(len(calls), 9)
+        self.assertIs(p['emulatorVerified'], True)
+        self.assertIs(p['deviceMutated'], False)
+        self.assertEqual(p['api'], 36)
+        self.assertFalse(any('force-idle' in x or 'put' in x or 'instrument' in x for call in calls for x in call))
+        self.assertNotIn('emulator-5554', json.dumps(p))
+
+    def test_collector_rejects_bad_device_or_changed_selection(self):
+        for serial in ('phone-123', 'emulator-5554; echo x', '', None, 5554):
+            read, calls = self.reader()
+            self.reject(lambda: module.collect(serial, 3600, read))
+            self.assertEqual(calls, [])
+        mutations = [
+            lambda argv, n: 'List of devices attached\n' if n == 1 else None,
+            lambda argv, n: 'List of devices attached\nemulator-5554\toffline\n' if n == 1 else None,
+            lambda argv, n: 'List of devices attached\nemulator-5554\tdevice\nemulator-5556\tdevice\n' if n == 1 else None,
+            lambda argv, n: 'List of devices attached\nphone\tdevice\n' if n == 1 else None,
+            lambda argv, n: '1\n' if n == 2 else None,
+            lambda argv, n: '0\n' if n == 3 else None,
+            lambda argv, n: '35\n' if n == 4 else None,
+            lambda argv, n: 'emulator-5556\n' if n == 7 else None,
+            lambda argv, n: '0\n' if n == 8 else None,
+            lambda argv, n: '35\n' if n == 9 else None,
+        ]
+        for mutation in mutations:
+            read, _ = self.reader(mutation)
+            self.reject(lambda: module.collect('emulator-5554', 3600, read))
+
+
+if __name__ == '__main__':
+    unittest.main()

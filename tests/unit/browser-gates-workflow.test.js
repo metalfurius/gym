@@ -7,8 +7,10 @@ import {
     actualBrowserExpressions, projectLegacyBrowserWorkflow, reviewedExpressions, reviewedGuardBlocks,
     legacyBrowserGuard, restRef, repository, callerRef, liveFlags, liveJobs, liveRefs, localFlag,
 } from '../utils/browser-gates-contract.js';
+import { projectPreDozeBrowserWorkflow } from '../utils/doze-gates-contract.js';
 
-const workflow = fs.readFileSync(new URL('../../.github/workflows/browser-gates.yml', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
+const actualWorkflow = fs.readFileSync(new URL('../../.github/workflows/browser-gates.yml', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
+const workflow = projectPreDozeBrowserWorkflow(actualWorkflow);
 const actual = actualBrowserExpressions(workflow);
 const legacy = projectLegacyBrowserWorkflow(workflow);
 const browserStart = legacy.indexOf('    browser:\n');

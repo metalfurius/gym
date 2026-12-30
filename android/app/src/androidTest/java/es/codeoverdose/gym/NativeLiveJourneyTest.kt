@@ -246,9 +246,115 @@ class NativeLiveJourneyTest {
     }
     @Before fun consentAndLanguage(){
         val local=checkNativeTimerQaVenue(app)
-        if(local)check(currentCase.methodName in setOf("verifyTimerMultiSet","verifyTimerSessionCleanup"))
+        if(local)check(currentCase.methodName in setOf("verifyTimerMultiSet","verifyTimerSessionCleanup","startLocalDozeAlarm"))
         compose.runOnIdle{model().language("es")}
     }
+
+    /** Seed only synthetic default via the isolated fixture, then use the
+     * actual rendered normal-device routine and rest controls. The Compose
+     * rule is used for reliable physical touch/geometry only: no elapsed
+     * countdown / idle / notification acceptance until the host cold phase. */
+    @Test fun startLocalDozeAlarm() {
+        check(checkNativeTimerQaVenue(app) && BuildConfig.LOCAL_TIMER_QA &&
+            InstrumentationRegistry.getArguments().getString("gymLocalDozeScenario")=="long-alarm")
+        check(InstrumentationRegistry.getArguments().getString("gymLocalDozeExpectedPid")?.toIntOrNull()==android.os.Process.myPid())
+        check(installedVersionCode()==5L && compose.activity.resources.configuration.screenWidthDp>=360 &&
+            kotlin.math.abs(compose.density.fontScale-1f)<.001f)
+        val duration=checkNotNull(InstrumentationRegistry.getArguments().getString("gymLocalDozeDuration")?.toLongOrNull())
+        check(duration in 180L..86400L && app.timer.exactAllowed() && app.timer.notificationsAllowed())
+        val f=fixture();val uid=f.getValue("uid").jsonPrimitive.content
+        val original=f.getValue("capture").jsonPrimitive.content;val routine=f.getValue("routine").jsonPrimitive.content
+        val scope=app.auth.scope()
+        check(scope.uid==uid && app.auth.account?.email==f["email"].contentOrNull() &&
+            f["email"].contentOrNull()?.matches(Regex("gym-android-pilot-[a-f0-9]{32}@example\\.invalid"))==true)
+        val originalFile=File(app.filesDir,"native-live-qa-expected.json")
+        val originalHash=json.parseToJsonElement(originalFile.readText()).jsonObject["fieldsHash"].contentOrNull()!!
+        fun confirmed()=app.repository.sessions(uid,false).associate{it.id to hash(encodeFields(it.fields))}
+        val priorDefault=app.database.setting(uid,"rest.default.duration")
+        val priorLast=app.database.setting(uid,"rest.duration")
+        check(priorDefault=="60" && priorLast=="60" && confirmed()==mapOf(original to originalHash) &&
+            app.repository.routines(uid,false).single().id==routine && app.database.pending(uid).isEmpty() &&
+            app.database.draft(uid)==null && app.timer.state()==null)
+        val privateFile=File(app.filesDir,"native-local-doze-private.json")
+        check(!privateFile.exists())
+        var capture:String?=null
+        var succeeded=false
+        try {
+            // Synthetic setup only; the user-facing actual rest click below
+            // issues the real fenced START and registers the production alarm.
+            app.database.setting(uid,"rest.default.duration",duration.toString(),true)
+            compose.waitUntil(5000){compose.runOnUiThread{model().state.restDefaultDuration==duration}}
+            offline(true)
+            compose.waitUntil(5000){compose.onAllNodes(SemanticsMatcher.keyIsDefined(SemanticsActions.Dismiss)).fetchSemanticsNodes().isEmpty()}
+            actualTouch(compose.onNodeWithText("Rutinas"),viewport=false)
+            scrollTo("Entrenar");actualTouch(compose.onNodeWithText("Entrenar"))
+            val draft=checkNotNull(app.database.draft(uid));val newCapture=draft.getValue("captureId").jsonPrimitive.content
+            capture=newCapture
+            check(newCapture!=original && draft["userId"]==str(uid) && draft["routineId"]==str(routine) &&
+                draft["submitted"]==JsonPrimitive(false) && app.database.pending(uid).isEmpty())
+            compose.waitUntil(5000){sameWorkout(uid,newCapture)}
+            val manager=app.getSystemService(NotificationManager::class.java)
+            check(manager.activeNotifications.none{it.id==41 || it.id==42})
+            val before=SystemClock.elapsedRealtime()
+            actualTouch(compose.onNode(hasClickAction() and hasContentDescription("Ejercicio 1, Serie 1, Control descanso")))
+            compose.waitUntil(5000){
+                val r=app.timer.state()
+                r!=null && r.owner==uid && r.capture==newCapture && r.exercise==0 && r.set==0 &&
+                    r.duration==duration && r.running && r.scheduled && !r.notified && r.accumulated==0L &&
+                    compose.runOnUiThread{model().state.rest==r && model().state.ownerGeneration==scope.generation}
+            }
+            val r=checkNotNull(app.timer.state()); val after=SystemClock.elapsedRealtime()
+            check(r.startElapsed in before..after && r.boot==app.timer.boot() && app.auth.isCurrent(uid,scope.generation))
+            compose.onNodeWithTag("rest-pinned-counter").assertIsDisplayed()
+            // Verify an EXISTING exact immutable broadcast PendingIntent only;
+            // FLAG_NO_CREATE forbids inventing an absent registration.
+            val alarm=app.getSystemService(android.app.AlarmManager::class.java)
+            val operation=checkNotNull(android.app.PendingIntent.getBroadcast(app,41,
+                android.content.Intent(app,es.codeoverdose.gym.timer.RestAlarmReceiver::class.java)
+                    .setAction("es.codeoverdose.gym.REST."+r.generation).putExtra("generation",r.generation),
+                android.app.PendingIntent.FLAG_NO_CREATE or android.app.PendingIntent.FLAG_IMMUTABLE))
+            val clock=checkNotNull(alarm.nextAlarmClock)
+            val due=r.startEpoch+duration*1000
+            check(operation.creatorPackage==app.packageName && operation.creatorUid==app.applicationInfo.uid &&
+                clock.showIntent.creatorPackage==app.packageName && clock.showIntent.creatorUid==app.applicationInfo.uid &&
+                kotlin.math.abs(clock.triggerTime-due)<=100L && app.timer.exactAllowed() && app.timer.notificationsAllowed())
+            check(manager.activeNotifications.count{it.id==41}==1 && manager.activeNotifications.none{it.id==42} &&
+                app.getSystemService(ConnectivityManager::class.java).activeNetwork==null &&
+                Settings.Global.getInt(app.contentResolver,Settings.Global.AIRPLANE_MODE_ON,0)==1 &&
+                app.database.pending(uid).isEmpty() && confirmed()==mapOf(original to originalHash))
+            // Private only; never upload state/uid/generation or fixture data.
+            privateFile.writeText(obj("rest" to r.raw(),"dueEpoch" to JsonPrimitive(clock.triggerTime),
+                "appUid" to JsonPrimitive(app.applicationInfo.uid),"originalCapture" to str(original),
+                "originalHash" to str(originalHash),"routine" to str(routine),
+                "restoreDefault" to str(priorDefault),"restoreLast" to str(priorLast),
+                "startProcess" to JsonPrimitive(android.os.Process.myPid())).toString())
+            val registration=File(app.filesDir,"native-local-doze-registration.txt")
+            check(!registration.exists())
+            val dump=shell("dumpsys alarm")
+            check(dump.startsWith("Current Alarm Manager state:") && dump.length in 1..4*1024*1024)
+            registration.writeText(dump) // private only; never publish raw system dump
+            // Stay offline. Host independently proves normal background kill,
+            // actual deep idle and natural prewake on the same pending alarm.
+            check(device.pressHome())
+            succeeded=true
+        } finally {
+            if(!succeeded){
+                try {
+                    check(app.auth.account?.uid==uid)
+                    capture?.let{own->
+                        check(own!=original)
+                        val d=app.database.draft(uid)
+                        check(d==null || d["captureId"]==str(own) && d["submitted"]==JsonPrimitive(false))
+                        app.timer.state()?.let{check(it.owner==uid && it.capture==own)}
+                        if(d!=null)check(app.timer.discard(scope,own))
+                    }
+                    app.database.setting(uid,"rest.default.duration",priorDefault,true)
+                    app.database.setting(uid,"rest.duration",priorLast,true)
+                } finally {offline(false)}
+            }
+        }
+    }
+
     @Test fun verifyCompactChrome()=verifyChrome(compact=true)
     private fun verifyChrome(compact:Boolean) {
         check(installedVersionCode()==5L)

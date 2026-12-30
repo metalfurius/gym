@@ -238,4 +238,98 @@ class LocalTimerFixtureTest {
             "localTransportModelNotLiveRadioProof" to JsonPrimitive(true)).toString())
         Unit
     }
+
+    // Attach to the independently observed receiver process only; no Activity
+    // rule, no app restore, no timer operation before inspection completes.
+    private fun checkDozeAttach() {
+        check(checkNativeTimerQaVenue(app) &&
+            InstrumentationRegistry.getArguments().getString("gymLocalDozeScenario")=="long-alarm" &&
+            InstrumentationRegistry.getArguments().getString("gymLocalDozeExpectedPid")?.toIntOrNull()==android.os.Process.myPid())
+    }
+
+    /** Read-only persisted-state/notification observation. Host independently
+     * brackets this call on both sides, before a separate scoped discard. */
+    @Test fun verifyLocalDozeDelivery() {
+        checkDozeAttach()
+        val expected=json.parseToJsonElement(File(app.filesDir,"native-local-doze-private.json").readText()).jsonObject
+        val prior=es.codeoverdose.gym.timer.RestState.parse(expected.getValue("rest").jsonObject)
+        val fixture=json.parseToJsonElement(File(app.filesDir,"native-live-qa-fixture.json").readText()).jsonObject
+        val uid=fixture.getValue("uid").jsonPrimitive.content;val scope=app.auth.scope()
+        val original=fixture.getValue("capture").jsonPrimitive.content
+        val routine=fixture.getValue("routine").jsonPrimitive.content
+        val originalHash=expected.getValue("originalHash").jsonPrimitive.content
+        check(prior.owner==uid && scope.uid==uid && prior.capture!=original &&
+            expected["originalCapture"]==str(original) && expected["routine"]==str(routine) &&
+            app.auth.account?.email==fixture["email"].contentOrNull() &&
+            fixture["email"].contentOrNull()?.matches(Regex("gym-android-pilot-[a-f0-9]{32}@example\\.invalid"))==true)
+        val report=File(app.filesDir,"native-local-doze-delivery.json")
+        check(!report.exists())
+        val after=checkNotNull(app.timer.state())
+        check(after==prior.copy(notified=true,scheduled=false) && prior.boot==app.timer.boot() &&
+            app.timer.sample(after).expired && app.database.pending(uid).isEmpty() &&
+            app.repository.sessions(uid,false).associate{it.id to hash(encodeFields(it.fields))}==mapOf(original to originalHash) &&
+            app.repository.routines(uid,false).single().id==routine)
+        val draft=checkNotNull(app.database.draft(uid))
+        check(draft["captureId"]==str(prior.capture) && draft["userId"]==str(uid) &&
+            draft["routineId"]==str(routine) && draft["submitted"]==JsonPrimitive(false))
+        val row=draft.getValue("exercises").jsonArray[prior.exercise].jsonObject
+            .getValue("sets").jsonArray[prior.set].jsonObject
+        val parts=row.getValue("rest").jsonPrimitive.content.split(":")
+        check(parts.size==2 && parts[0].matches(Regex("[0-9]{2,}")) && parts[1].matches(Regex("[0-9]{2}")))
+        val measurement=parts[0].toLong()*60+parts[1].toLong()
+        check(measurement in prior.duration-1..prior.duration+5 && parts[1].toInt()<60)
+        val manager=app.getSystemService(android.app.NotificationManager::class.java)
+        val alarms=manager.activeNotifications.filter{it.id==42}
+        val due=expected.getValue("dueEpoch").jsonPrimitive.long
+        check(alarms.size==1 && manager.activeNotifications.none{it.id==41} &&
+            alarms.single().postTime-due in 0L..5000L &&
+            app.getSystemService(ConnectivityManager::class.java).activeNetwork==null &&
+            Settings.Global.getInt(app.contentResolver,Settings.Global.AIRPLANE_MODE_ON,0)==1 &&
+            app.auth.isCurrent(uid,scope.generation))
+        report.writeText(obj("schemaVersion" to JsonPrimitive(1),"sameGenerationDelivered" to JsonPrimitive(true),
+            "receiverProcess" to JsonPrimitive(android.os.Process.myPid()),"notificationEpoch" to JsonPrimitive(alarms.single().postTime),
+            "measurementSeconds" to JsonPrimitive(measurement),"actualAndroidNetworkAbsent" to JsonPrimitive(true)).toString())
+    }
+
+    @Test fun discardLocalDozeFixture() {
+        checkDozeAttach()
+        val expected=json.parseToJsonElement(File(app.filesDir,"native-local-doze-private.json").readText()).jsonObject
+        val prior=es.codeoverdose.gym.timer.RestState.parse(expected.getValue("rest").jsonObject)
+        val fixture=json.parseToJsonElement(File(app.filesDir,"native-live-qa-fixture.json").readText()).jsonObject
+        val uid=fixture.getValue("uid").jsonPrimitive.content;val scope=app.auth.scope()
+        val original=fixture.getValue("capture").jsonPrimitive.content
+        val routine=fixture.getValue("routine").jsonPrimitive.content
+        val originalHash=expected.getValue("originalHash").jsonPrimitive.content
+        check(prior.owner==uid && scope.uid==uid && prior.capture!=original &&
+            expected["originalCapture"]==str(original) && expected["routine"]==str(routine) &&
+            app.auth.account?.email==fixture["email"].contentOrNull())
+        val proof=json.parseToJsonElement(File(app.filesDir,"native-local-doze-delivery.json").readText()).jsonObject
+        val report=File(app.filesDir,"native-local-doze-cleanup.json")
+        check(!report.exists() && proof["sameGenerationDelivered"]==JsonPrimitive(true) &&
+            proof["receiverProcess"]==JsonPrimitive(android.os.Process.myPid()) &&
+            app.timer.state()==prior.copy(notified=true,scheduled=false) && prior.boot==app.timer.boot())
+        val draft=checkNotNull(app.database.draft(uid))
+        check(draft["captureId"]==str(prior.capture) && draft["userId"]==str(uid) &&
+            draft["routineId"]==str(routine) && draft["submitted"]==JsonPrimitive(false))
+        check(app.auth.isCurrent(uid,scope.generation) && app.database.pending(uid).isEmpty() &&
+            app.repository.sessions(uid,false).associate{it.id to hash(encodeFields(it.fields))}==mapOf(original to originalHash))
+        check(app.timer.discard(scope,prior.capture))
+        val default=expected.getValue("restoreDefault").jsonPrimitive.content
+        val last=expected.getValue("restoreLast").jsonPrimitive.content
+        app.database.setting(uid,"rest.default.duration",default,true)
+        app.database.setting(uid,"rest.duration",last,true)
+        val manager=app.getSystemService(android.app.NotificationManager::class.java)
+        val deadline=SystemClock.elapsedRealtime()+2000
+        while(manager.activeNotifications.any{it.id==41 || it.id==42} && SystemClock.elapsedRealtime()<deadline)
+            SystemClock.sleep(50)
+        check(app.timer.state()==null && app.database.draft(uid)==null && app.database.pending(uid).isEmpty() &&
+            app.repository.sessions(uid,false).associate{it.id to hash(encodeFields(it.fields))}==mapOf(original to originalHash) &&
+            app.repository.routines(uid,false).single().id==routine &&
+            app.database.setting(uid,"rest.default.duration")==default && app.database.setting(uid,"rest.duration")==last &&
+            manager.activeNotifications.none{it.id==41 || it.id==42} && app.auth.isCurrent(uid,scope.generation))
+        report.writeText(obj("schemaVersion" to JsonPrimitive(1),"ownedDraftCleaned" to JsonPrimitive(true),
+            "settingsRestored" to JsonPrimitive(true),"notificationsRemoved" to JsonPrimitive(true),
+            "receiverProcess" to JsonPrimitive(android.os.Process.myPid())).toString())
+    }
+
 }

@@ -1,0 +1,65 @@
+# Explicit reusable workflow only: exact registered Browser Gates caller.
+name: Local Android Doze venue diagnostic
+on:
+    workflow_call:
+        inputs:
+            local_doze_venue:
+                type: boolean
+                required: true
+permissions:
+    contents: read
+jobs:
+    doze-venue-local:
+        if: >-
+            github.repository == 'metalfurius/gym' && github.event_name == 'workflow_dispatch' &&
+            github.ref == 'refs/heads/codex/android-native-rest-flow' &&
+            github.workflow_ref == 'metalfurius/gym/.github/workflows/browser-gates.yml@refs/heads/codex/android-native-rest-flow' &&
+            inputs.local_doze_venue == true && github.event.inputs.local_doze_venue == 'true' &&
+            github.event.inputs.local_doze_alarm == 'false' && github.event.inputs.local_physical_timer_qa == 'false' &&
+            github.event.inputs.android_native_qa == 'false' && github.event.inputs.real_firebase_qa == 'false' &&
+            github.event.inputs.real_editor_qa == 'false'
+        runs-on: ubuntu-24.04
+        timeout-minutes: 12
+        steps:
+            - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+              with:
+                  persist-credentials: false
+            - name: Verify fixed parser and venue negative controls
+              run: |
+                  python3 -B android/live-qa/check-local-physical-route.py
+                  python3 -B android/live-qa/test-doze-policy-preflight.py
+                  python3 -B android/live-qa/test-doze-venue.py
+            - uses: android-actions/setup-android@9fc6c4e9069bf8d3d10b2204b1fb8f6ef7065407 # v3
+              with:
+                  packages: 'platform-tools platforms;android-35 build-tools;35.0.0'
+                  log-accepted-android-sdk-licenses: false
+            - name: Enable KVM on disposable runner
+              run: |
+                  echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-gym-doze-local.rules
+                  sudo udevadm control --reload-rules
+                  sudo udevadm trigger --name-match=kvm
+            - name: Observe actual deep IDLE and restore (no APK or account)
+              uses: reactivecircus/android-emulator-runner@4c44018e59b437e86cdfc41da381398f93ed8808 # v2
+              env:
+                  GYM_LOCAL_DOZE_VENUE: disposable-api36-only
+              with:
+                  api-level: 36
+                  target: google_apis
+                  arch: x86_64
+                  profile: pixel_2
+                  ram-size: 2048M
+                  cores: 2
+                  disable-animations: true
+                  emulator-boot-timeout: 300
+                  emulator-options: -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -camera-back none
+                  script: >-
+                      bash -euc 'mkdir -p "$RUNNER_TEMP/gym-local-doze-venue";
+                      serial=$(adb get-serialno);
+                      python3 -B android/live-qa/run-doze-venue.py --serial "$serial" > "$RUNNER_TEMP/gym-local-doze-venue/result.json"'
+            - name: Upload fixed redacted venue observation only
+              if: always()
+              uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+              with:
+                  name: native-doze-venue-local-${{ github.sha }}-${{ github.run_attempt }}
+                  path: ${{ runner.temp }}/gym-local-doze-venue/result.json
+                  if-no-files-found: warn

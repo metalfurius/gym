@@ -2,7 +2,7 @@
 import { describe, expect, it } from '@jest/globals';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
-import { projectLegacyBrowserWorkflow, legacyBrowserGuard } from '../utils/browser-gates-contract.js';
+import { projectDozeLegacyWorkflow as projectLegacyBrowserWorkflow, legacyBrowserGuard } from '../utils/doze-gates-contract.js';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import {

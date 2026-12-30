@@ -1,0 +1,630 @@
+#!/usr/bin/env python3
+"""Long local app-alarm observer. No production service, clock/policy overrides,
+reschedule or forced exit during observation. Unknown AOSP output fails closed.
+Raw device/fixture text remains private. Not an ordinary per-commit gate."""
+import argparse
+import importlib.util
+import json
+import os
+import re
+import signal
+import subprocess
+import time
+from pathlib import Path
+
+def load_module(name, filename):
+    spec = importlib.util.spec_from_file_location(name, Path(__file__).with_name(filename))
+    module = importlib.util.module_from_spec(spec); spec.loader.exec_module(module)
+    return module
+
+venue = load_module('venue', 'run-doze-venue.py')
+policy = venue.policy
+Rejected = policy.Rejected
+require = policy.require
+PKG = 'es.codeoverdose.gym.timerqa'
+TAG_PREFIX = '*walarm*:es.codeoverdose.gym.REST.'
+SETUP_MARGIN_MS = 60_000
+NEAR_DUE_MS = 2_000
+LATE_MS = 5_000
+# Source-defined exact record header; OEM/system-image variation is not guessed.
+ALARM_SUMMARY = r'Alarm\{([0-9a-f]+) type ([0-3]) origWhen ([0-9]+) whenElapsed ([0-9]+) ([A-Za-z0-9_.]+)\}'
+EVENT = re.compile(r'^([0-9]+)\.([0-9]{3})\s+[0-9]+\s+[0-9]+\s+[A-Z]\s+([a-z_]+)\s*:\s*(.*)$')
+FIXTURE_KEYS = {'rest','dueEpoch','appUid','originalCapture','originalHash','routine',
+                'restoreDefault','restoreLast','startProcess'}
+REST_KEYS = {'owner','capture','exercise','set','generation','duration','startElapsed','startEpoch',
+             'accumulated','running','notified','boot','scheduled'}
+UUID = re.compile(r'[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}')
+
+
+def unique(pairs):
+    out = {}
+    for key, value in pairs:
+        require(key not in out, 'duplicate-fixture-key')
+        out[key] = value
+    return out
+
+
+def fixture(raw, planned):
+    try:
+        f = json.loads(raw, object_pairs_hook=unique)
+    except (ValueError, TypeError):
+        raise Rejected('invalid-private-fixture') from None
+    require(type(f) is dict and set(f) == FIXTURE_KEYS, 'invalid-fixture-keys')
+    r = f['rest']
+    require(type(r) is dict and set(r) == REST_KEYS, 'invalid-rest-keys')
+    for key in ('capture','generation'):
+        require(type(r[key]) is str and UUID.fullmatch(r[key]), 'invalid-owned-rest-id')
+    for key in ('originalCapture','routine'):
+        require(type(f[key]) is str and UUID.fullmatch(f[key]), 'invalid-fixture-id')
+    require(type(r['owner']) is str and re.fullmatch(r'[A-Za-z0-9_-]{20,128}',r['owner']) and
+            r['capture'] != f['originalCapture'], 'invalid-fixture-owner')
+    require(type(f['originalHash']) is str and re.fullmatch(r'[a-f0-9]{64}', f['originalHash']),
+            'invalid-original-hash')
+    for k in ('dueEpoch','appUid','startProcess'):
+        require(type(f[k]) is int and f[k]>0, 'invalid-fixture-number')
+    for k in ('exercise','set','duration','startElapsed','startEpoch','accumulated','boot'):
+        require(type(r[k]) is int and r[k]>=0, 'invalid-rest-number')
+    require(f['restoreDefault']==f['restoreLast']=='60' and r['exercise']==r['set']==r['accumulated']==0 and
+            r['duration']==planned and 180<=planned<=86400 and r['running'] is True and
+            r['notified'] is False and r['scheduled'] is True and
+            abs(f['dueEpoch']-(r['startEpoch']+r['duration']*1000))<=100,
+            'invalid-planned-rest')
+    require(f['appUid']>=10000 and f['appUid']<=19999, 'not-disposable-app-uid')
+    return f
+
+
+def clock(raw):
+    a,b = policy.one_matches(r'^  nowRTC=([0-9]+)=[^\n]+ nowELAPSED=([0-9]+)$',policy.text(raw),'ambiguous-clock')
+    return int(a),int(b)
+
+
+def alarm_section(raw, heading, optional=False):
+    data = policy.text(raw)
+    lines = data.splitlines()
+    matches = [i for i,line in enumerate(lines) if line.lstrip().startswith(heading+':')]
+    if optional and not matches: return None
+    require(len(matches)==1,'alarm-section-not-unique')
+    i=matches[0]
+    line=lines[i]
+    prefix=len(line)-len(line.lstrip())
+    m=re.fullmatch(re.escape(' '*prefix+heading+': ')+ALARM_SUMMARY,line)
+    require(m is not None, 'unsupported-alarm-summary')
+    # AOSP prints Idle mode state with increased indentation of the header
+    # and its dumped details at that same indent; next-wake details one deeper.
+    section=[]
+    for item in lines[i+1:]:
+        if not item.strip(): break
+        if len(item)-len(item.lstrip())<prefix: break
+        section.append(item)
+    require(bool(section),'alarm-details-missing')
+    result={'alarmIdentity':m[1],'type':int(m[2]),'origWhen':int(m[3]),'whenElapsed':int(m[4]),'package':m[5]}
+    body='\n'.join(section)
+    result['tag']=policy.one_matches(r'^[ ]+tag=(\S+)$',body,'alarm-tag-not-unique')
+    flags=policy.one_matches(r'^[ ]+type=\S+ origWhen=.* flags=0x([0-9a-f]+)$',body,'alarm-flags-not-unique')
+    result['flags']=int(flags,16)
+    result['details']=body
+    return result
+
+
+def pending_identity(body, field, kind):
+    # API36 PendingIntent.toString delegates to the local binder's
+    # PendingIntentRecord.toString; retain the exact object/record privately.
+    pattern=(r'^ +' + re.escape(field) + r'=PendingIntent\{([0-9a-f]+): PendingIntentRecord\{([0-9a-f]+) ' +
+             re.escape(PKG) + r' ' + kind + r'(?: \(allowlist: [^\r\n{}]+\))?\}\}$')
+    return policy.one_matches(pattern,body,'owned-pending-intent-identity-unsupported')
+
+
+def same_alarm(raw, f, optional=False, original=None):
+    a=alarm_section(raw,'Next wake from idle',optional)
+    if a is None:return None
+    r=f['rest'];tag=TAG_PREFIX+r['generation']
+    require(a['package']==PKG and a['type']==0 and a['origWhen']==f['dueEpoch'] and
+            a['tag']==tag and a['flags']&2 and
+            abs(a['whenElapsed']-(r['startElapsed']+r['duration']*1000))<=100 and
+            bool(re.search(r'^ +Alarm clock:$',a['details'],re.M)) and
+            bool(re.search(r'^ +operation=PendingIntent\{',a['details'],re.M)) and
+            bool(re.search(r'^ +type=RTC_WAKEUP .* window=0 .* repeatInterval=0 ',a['details'],re.M)),
+            'not-owned-exact-alarm-clock')
+    a['operationIdentity']=pending_identity(a['details'],'operation','broadcastIntent')
+    a['showIdentity']=pending_identity(a['details'],'showIntent','startActivity')
+    if original is not None:
+        require(all(a[key]==original[key] for key in ('alarmIdentity','operationIdentity','showIdentity','tag','package',
+                    'type','origWhen','whenElapsed','flags')),'owned-alarm-replaced')
+    return a
+
+
+def idle_target(raw, optional=False):
+    a=alarm_section(raw,'Idling until',optional)
+    if a is None:return None
+    require(a['package']=='android' and a['type']==2 and a['tag']=='*walarm*:DeviceIdleController.deep' and
+            a['flags']&16, 'not-system-idle-until')
+    return a['whenElapsed']
+
+
+RECEIVER='{'+PKG+'/es.codeoverdose.gym.timer.RestAlarmReceiver}'
+ACTIVITY='{'+PKG+'/es.codeoverdose.gym.MainActivity}'
+# API36 ActivityTaskSupervisor and TaskFragment have four exact activity
+# hosting labels (top/next variants depend on current task lifecycle).
+ACTIVITY_HOSTS={'activity','top-activity','next-activity','next-top-activity'}
+EVENT_TAGS=('device_idle:I','device_idle_wake_from_idle:I','notification_enqueue:I','am_proc_start:I')
+
+
+def unquote(text):
+    return text[1:-1] if text.startswith('"') and text.endswith('"') else text
+
+
+def events(raw, since_epoch, f):
+    result={'alarmActive':[],'wake':[],'enqueue':[],'processStarts':[]}
+    target=TAG_PREFIX+f['rest']['generation']
+    for line in policy.text(raw).splitlines():
+        if line.startswith('---------') or not line.strip():continue
+        parsed=EVENT.fullmatch(line)
+        require(parsed is not None,'unsupported-event-log-format')
+        stamp=int(parsed[1])*1000+int(parsed[2]);name=parsed[3];body=parsed[4]
+        if stamp<since_epoch:continue
+        if name=='device_idle':
+            if body in ('[0,alarm]','[0,"alarm"]'):result['alarmActive'].append(stamp)
+        elif name=='device_idle_wake_from_idle':
+            if target in body:
+                require(body in ('[0,'+target+']','[1,'+target+']','[0,"'+target+'"]','[1,"'+target+'"]'),
+                        'unknown-owned-wake-event')
+                result['wake'].append(stamp)
+        elif name=='notification_enqueue':
+            head=re.match(r'^\[([0-9]+),([0-9]+),([^,]+),([0-9]+),',body)
+            if PKG in body:require(head is not None,'malformed-owned-notification-event')
+            if head and unquote(head[3])==PKG and head[4]=='42':
+                # NMS API36: callingUid, callingPid, pkg, id, tag, userId,
+                # noteString, enqueueStatus (NEW=0), appProvided (1).
+                tail=re.fullmatch(r'([^,]+),([0-9]+),(.+),([0-9]+),([0-9]+)\]',body[head.end():])
+                require(tail is not None and int(head[1])==f['appUid'] and
+                        unquote(tail[1])=='NULL' and tail[2]=='0' and tail[4]=='0' and tail[5]=='1',
+                        'invalid-owned-notification-enqueue')
+                result['enqueue'].append((stamp,int(head[2])))
+        elif name=='am_proc_start':
+            match=re.fullmatch(r'\[([0-9]+),([0-9]+),([0-9]+),([^,]+),([^,]+),([^,]+)\]',body)
+            if PKG in body:require(match is not None,'malformed-owned-process-event')
+            if match and unquote(match[4])==PKG:
+                require(int(match[3])==f['appUid'] and match[1]=='0','foreign-process-uid')
+                result['processStarts'].append((stamp,int(match[2]),unquote(match[5]),unquote(match[6])))
+        else:
+            raise Rejected('unexpected-event-tag')
+    return result
+
+
+def activity_marker(rows,f):
+    matches=[row for row in rows if row[1]==f['startProcess']]
+    if not matches:return False # stream may still be catching up
+    require(len(matches)==1,'ambiguous-initial-activity-marker')
+    stamp,_,hosting,component=matches[0]
+    require(f['rest']['startEpoch']-120000<=stamp<=f['rest']['startEpoch'] and
+            hosting in ACTIVITY_HOSTS and component==ACTIVITY,'not-exact-initial-activity-marker')
+    return True
+
+
+def event_proof(ev,f,receiver_pid,delivered):
+    due=f['dueEpoch']
+    require(len(ev['wake'])==len(ev['enqueue'])==len(ev['processStarts'])==1,'event-count-not-exact')
+    wake=ev['wake'][0]
+    event_epoch,event_pid,hosting,component=ev['processStarts'][0]
+    enqueue_epoch,enqueue_pid=ev['enqueue'][0]
+    require(due<=wake<=event_epoch<=enqueue_epoch<=delivered+LATE_MS and
+            event_epoch-due<=LATE_MS and enqueue_epoch-due<=LATE_MS and 0<=delivered-due<=LATE_MS and
+            abs(enqueue_epoch-delivered)<=LATE_MS and receiver_pid!=f['startProcess'] and
+            receiver_pid==event_pid==enqueue_pid and hosting=='broadcast' and component==RECEIVER,
+            'cold-receiver-order-or-identity')
+    return {'wakeFromDueMs':wake-due,'receiverStartFromDueMs':event_epoch-due,
+            'enqueueFromDueMs':enqueue_epoch-due,'notificationFromDueMs':delivered-due,
+            'wakeCount':1,'receiverStartCount':1,'newAppProvidedEnqueueCount':1,'receiverUidAndPidBound':True}
+
+
+def notification(raw, notification_id=42):
+    # Existing installed cold-alarm proof shape; private raw never published.
+    raw=policy.text(raw)
+    matches=re.findall(r'^  Notification List:[ \t]*\n(.*?)(?=^  \S|\Z)',raw,re.M|re.S)
+    require(len(matches)==1,'notification-list-unsupported')
+    active=matches[0].split('NotificationRecord(')[1:]
+    result=[]
+    for block in active:
+        if not re.search(r'\bpkg='+re.escape(PKG)+r'(?:\s|,|\))',block[:500]) or not re.search(r'\bid='+str(notification_id)+r'\b',block[:500]):continue
+        found=re.findall(r'\bmUpdateTimeMs=([0-9]+)',block)
+        if not found:found=re.findall(r'\bpostTime=([0-9]+)',block)
+        require(len(found)==1,'notification-time-ambiguous')
+        result.append(int(found[0]))
+    require(len(result)<=1,'multiple-active-owned-alerts')
+    return result[0] if result else None
+
+
+def notification42(raw):return notification(raw)
+
+
+def owned_notification_ids(raw):
+    """API36 NotificationShellCmd 'list' prints active keys, zero records
+    is exactly empty output. StatusBarNotification key starts with
+    user|package|id|tag|uid, plus an optional override group. Only the exact
+    first three fields are needed for owned-ID absence. Unknown lines fail
+    closed; private foreign keys are never printed or retained in evidence."""
+    if raw=='':return set()
+    rows=policy.text(raw).splitlines()
+    require(bool(rows) and len(rows)==len(set(rows)),'notification-key-list-ambiguous')
+    ids=set()
+    for row in rows:
+        key=re.fullmatch(r'(-?[0-9]+)\|([A-Za-z0-9_.]+)\|(-?[0-9]+)\|(.*)\|([0-9]+)(?:\|.+)?',row)
+        require(key is not None,'notification-key-list-unsupported')
+        if key[2]==PKG:ids.add(int(key[3]))
+    return ids
+
+
+class EventStream:
+    """Continuous filtered private event capture. A historical app launch
+    marker observed before kill also establishes that streaming began before
+    our proof window. No ring-buffer-only evidence over the long interval."""
+    def __init__(self,device,path):
+        self.path=Path(path);self.error=Path(str(path)+'.stderr')
+        self.out=self.path.open('xb');self.err=self.error.open('xb')
+        try:
+            self.proc=subprocess.Popen(device.prefix+['logcat','-b','events','-v','epoch','-s',*EVENT_TAGS],
+                                       stdout=self.out,stderr=self.err)
+        except OSError:
+            self.out.close();self.err.close()
+            raise Rejected('event-stream-start-failed') from None
+    def read(self,since,f):
+        require(self.proc.poll() is None and self.error.stat().st_size==0 and
+                self.path.stat().st_size<=policy.MAX_BYTES,'event-stream-interrupted-or-overflow')
+        try:raw=self.path.read_bytes().decode('utf-8')
+        except (OSError,UnicodeError):raise Rejected('event-stream-unreadable') from None
+        # A writer may have a trailing incomplete line; it cannot be used as
+        # evidence and is re-read later. Complete unknown lines reject.
+        if not raw.endswith('\n'):raw=raw.rpartition('\n')[0]
+        if not raw:return {k:[] for k in ('alarmActive','wake','enqueue','processStarts')}
+        return events(raw,since,f)
+    def close(self):
+        try:
+            if self.proc.poll() is None:
+                self.proc.terminate()
+                try:self.proc.wait(timeout=5)
+                except subprocess.TimeoutExpired:self.proc.kill();self.proc.wait(timeout=5)
+        finally:self.out.close();self.err.close()
+
+
+class Device:
+    def __init__(self, serial):
+        self.adb=venue.Adb(serial)
+        self.serial=serial
+        self.prefix=['adb','-s',serial,'shell']
+    def cmd(self,*args, absent=False):
+        # Fixed commands at call sites; fixture values are not interpolated
+        # into commands. Never invoke a shell string containing untrusted text.
+        try:
+            r=subprocess.run(self.prefix+list(args),capture_output=True,timeout=20,check=False)
+        except (OSError,subprocess.SubprocessError):
+            raise Rejected('adb-command-failed') from None
+        require(not r.stderr.strip() and len(r.stdout)<=policy.MAX_BYTES,'adb-command-failed')
+        if absent and r.returncode==1 and not r.stdout.strip():return ''
+        require(r.returncode==0,'adb-command-failed')
+        try:return r.stdout.decode('utf-8')
+        except UnicodeError:raise Rejected('adb-nontext') from None
+    def alarm(self):return self.cmd('dumpsys','alarm')
+    def idle(self):return policy.idle_snapshot(self.cmd('dumpsys','deviceidle'))
+    def power(self):return venue.power(self.cmd('dumpsys','power'))
+    def pids(self):
+        value=self.cmd('pidof',PKG,absent=True).strip()
+        require(not value or re.fullmatch(r'[0-9]+(?: [0-9]+)*',value),'pid-unsupported')
+        return [int(x) for x in value.split()]
+    def pid(self):return bool(self.pids())
+    def offline(self):
+        rows=self.cmd('cmd','wifi','status').splitlines()
+        require(bool(rows) and rows[0].strip().lower()=='wifi is disabled' and
+                self.cmd('settings','get','global','airplane_mode_on').strip()=='1',
+                'offline-state-lost')
+    def note(self,notification_id=42):return notification(self.cmd('dumpsys','notification','--noredact'),notification_id)
+    def own_notification_ids(self):return owned_notification_ids(self.cmd('cmd','notification','list'))
+    def boot(self):
+        value=self.cmd('settings','get','global','boot_count').strip()
+        require(re.fullmatch(r'[0-9]+',value),'boot-count-unsupported')
+        return int(value)
+    def events(self,since,f):
+        raw=self.cmd('logcat','-b','events','-v','epoch','-d','-s',
+                     *EVENT_TAGS)
+        return events(raw,since,f)
+
+
+def replay(report):
+    """Independently replay fixed public values, never identities or raw dumps.
+    Source-derived booleans alone cannot pass this gate."""
+    keys={'schemaVersion','kind','effectivePolicy','plannedDurationMs','initialFuturityMs','forceFuturityMs',
+          'idleStableMs','normalKillAbsent','eventStreamCoveredKill','registrationIdentityPreserved','venueProof',
+          'alarmActiveFromDueMs','timeline','prewakeReason','prewakeEventCount','prewakeFromDueMs',
+          'prewakeTargetFromDueMs','events','restorationVerified','appPersistedProofRequired','failure'}
+    require(type(report) is dict and set(report)==keys and type(report['schemaVersion']) is int and
+            report['schemaVersion']==2 and report['kind']=='local-doze-alarm-host-only' and
+            report['appPersistedProofRequired'] is True and report['failure'] is None and
+            all(type(report[k]) is int for k in ('plannedDurationMs','initialFuturityMs','forceFuturityMs',
+                'idleStableMs','prewakeEventCount','prewakeFromDueMs','prewakeTargetFromDueMs')) and
+            type(report['venueProof']) is dict and set(report['venueProof'])=={'before','restored','forceAttempted',
+                'forceResult','restorationVerified','stableIdleMs','idleSamples'},'replay-top-level-schema')
+    p=report['effectivePolicy'];t=report['timeline'];e=report['events']
+    require(type(p) is dict and set(p)=={'horizonMs','minimumFuzzMs','maximumFuzzMs'} and
+            all(type(v) is int and v>=0 for v in p.values()) and p['minimumFuzzMs']<=p['maximumFuzzMs'],
+            'replay-policy')
+    require(type(t) is list and 3<=len(t)<=1000 and report['plannedDurationMs']>=max(p['horizonMs'],p['maximumFuzzMs'])+180000 and
+            report['idleStableMs']>=500 and report['restorationVerified'] is True and
+            p['horizonMs']+SETUP_MARGIN_MS<report['forceFuturityMs']<=report['initialFuturityMs']<=report['plannedDurationMs']+100 and
+            report['normalKillAbsent'] is True and report['eventStreamCoveredKill'] is True and
+            report['registrationIdentityPreserved'] is True and venue.replay(report['venueProof']),
+            'replay-admission')
+    require(type(e) is dict and set(e)=={'wakeFromDueMs','receiverStartFromDueMs','enqueueFromDueMs','notificationFromDueMs',
+                    'wakeCount','receiverStartCount','newAppProvidedEnqueueCount','receiverUidAndPidBound'} and
+            all(type(e[k]) is int and 0<=e[k]<=LATE_MS for k in ('wakeFromDueMs','receiverStartFromDueMs','enqueueFromDueMs','notificationFromDueMs')) and
+            e['wakeFromDueMs']<=e['receiverStartFromDueMs']<=e['enqueueFromDueMs']<=e['notificationFromDueMs']+LATE_MS and
+            all(type(e[k]) is int and e[k]==1 for k in ('wakeCount','receiverStartCount','newAppProvidedEnqueueCount')) and
+            e['receiverUidAndPidBound'] is True,'replay-delivery')
+    previous=None;last_idle=None
+    for sample in t:
+        require(type(sample) is dict and set(sample)=={'rtcFromDueMs','elapsedFromDueMs','hostBeforeMs','hostAfterMs','bootUnchanged',
+                             'policyUnchanged','alarmIdentitySame','deepState','cmdDeep','powerIdle','screenOff',
+                             'unpowered','processAbsent','idleTargetFromDueMs'} and
+                all(type(sample[k]) is int for k in ('rtcFromDueMs','elapsedFromDueMs','hostBeforeMs','hostAfterMs')) and
+                all(sample[k] is True for k in ('bootUnchanged','policyUnchanged','screenOff','unpowered')) and
+                type(sample['processAbsent']) is bool and type(sample['powerIdle']) is bool and
+                sample['deepState'] in policy.STATES and sample['cmdDeep']==sample['deepState'] and
+                0<=sample['hostBeforeMs']<=sample['hostAfterMs'] and
+                abs(sample['rtcFromDueMs']-sample['elapsedFromDueMs'])<=350 and
+                (sample['rtcFromDueMs']>=-NEAR_DUE_MS or sample['processAbsent']) and
+                (sample['alarmIdentitySame'] is True if sample['rtcFromDueMs']<0 else sample['alarmIdentitySame'] is None) and
+                (sample['deepState']=='IDLE')==sample['powerIdle'],'replay-sample')
+        if previous is not None:
+            delta=sample['elapsedFromDueMs']-previous['elapsedFromDueMs']
+            require(delta>=0 and sample['hostBeforeMs']>=previous['hostAfterMs'] and
+                    sample['hostBeforeMs']-previous['hostAfterMs']-500<=delta<=sample['hostAfterMs']-previous['hostBeforeMs']+500,
+                    'replay-monotonic-clock')
+        if sample['deepState']=='IDLE' and sample['powerIdle']:
+            require(sample['rtcFromDueMs']<report['prewakeFromDueMs'],'replay-idle-reentry-after-prewake')
+            require(type(sample['idleTargetFromDueMs']) is int and sample['elapsedFromDueMs']<sample['idleTargetFromDueMs']<=0,
+                    'replay-idle-target')
+            if sample['rtcFromDueMs']<report['prewakeFromDueMs']:last_idle=sample
+        else:require(sample['idleTargetFromDueMs'] is None,'replay-unowned-idle-target')
+        previous=sample
+    pre=report['prewakeFromDueMs'];expected=report['prewakeTargetFromDueMs']
+    evs=report['alarmActiveFromDueMs']
+    require(type(evs) is list and 1<=len(evs)<=1000 and all(type(x) is int for x in evs) and evs==sorted(evs) and
+            last_idle is not None and [x for x in evs if last_idle['rtcFromDueMs']<=x<0 and abs(x-expected)<=LATE_MS+350]==[pre],
+            'replay-prewake-event-identity')
+    require(type(pre) is int and -max(p['horizonMs'],p['maximumFuzzMs'])-LATE_MS<=pre<=-max(1,p['minimumFuzzMs']-LATE_MS) and
+            report['prewakeReason']=='alarm' and report['prewakeEventCount']==1 and last_idle is not None and
+            last_idle['idleTargetFromDueMs']==expected and abs(pre-expected)<=LATE_MS+350 and
+            any(x['rtcFromDueMs']>=pre and x['rtcFromDueMs']<0 and x['deepState'] in ('ACTIVE','INACTIVE') and not x['powerIdle'] for x in t) and
+            t[0]['deepState']=='IDLE' and t[0]['powerIdle'] and t[-1]['processAbsent'] is False,
+            'replay-natural-prewake')
+    return True
+
+
+def run(device,f,planned_policy,stream_path,registration):
+    """Host only. No instrumentation launches until receiver process/alert
+    already observed. Keep private exact identities out of the evidence."""
+    report={'schemaVersion':2,'kind':'local-doze-alarm-host-only','effectivePolicy':planned_policy,
+            'plannedDurationMs':f['rest']['duration']*1000,'initialFuturityMs':None,'forceFuturityMs':None,
+            'idleStableMs':None,'normalKillAbsent':False,'eventStreamCoveredKill':False,
+            'registrationIdentityPreserved':False,'venueProof':None,'alarmActiveFromDueMs':[],
+            'timeline':[],'prewakeReason':None,'prewakeEventCount':0,'prewakeFromDueMs':None,
+            'prewakeTargetFromDueMs':None,'events':None,'restorationVerified':False,
+            'appPersistedProofRequired':True,'failure':None}
+    mutations=[];before=None;stream=None;delivery=None
+    try:
+        before=device.adb.snapshot();i,p,b,state=before
+        report['venueProof']={'before':venue.fixed_snapshot(before),'restored':None,'forceAttempted':False,
+                              'forceResult':'not-attempted','restorationVerified':False,'stableIdleMs':None,'idleSamples':[]}
+        require(i['deepEnabled'] and not i['forceIdle'] and i['screenOn'] and i['charging'] and
+                i['deepState']==state=='ACTIVE' and p['wakefulness']=='Awake' and not p['idle'] and p['powered'] and
+                not b['updatesStopped'] and any(b[x] for x in ('AC','USB','Wireless','Dock')),
+                'not-clean-device-before-alarm')
+        registered=same_alarm(registration,f);reg_rtc,reg_elapsed=clock(registration)
+        require(f['rest']['startEpoch']<=reg_rtc<f['dueEpoch'] and
+                f['rest']['startElapsed']<=reg_elapsed<registered['whenElapsed'],'registration-dump-outside-start')
+        initial=device.alarm();owned=same_alarm(initial,f,original=registered);rtc,elapsed=clock(initial)
+        report['registrationIdentityPreserved']=True
+        report['initialFuturityMs']=owned['whenElapsed']-elapsed
+        require(report['initialFuturityMs']>planned_policy['horizonMs']+SETUP_MARGIN_MS and
+                device.boot()==f['rest']['boot'] and device.pids()==[f['startProcess']] and device.note() is None,
+                'initial-alarm-or-process-admission')
+        device.offline()
+        stream=EventStream(device,stream_path)
+        # Require the known normal Activity launch marker before allowing a
+        # normal kill; no log buffer continuity assumption after late read.
+        until=time.monotonic()+15
+        while time.monotonic()<until:
+            old=stream.read(f['rest']['startEpoch']-120000,f)['processStarts']
+            if activity_marker(old,f):break
+            time.sleep(.25)
+        else:raise Rejected('event-stream-launch-marker-missing')
+        mutations.append('screen');device.adb.act('input','keyevent','KEYCODE_SLEEP')
+        mutations.append('battery');device.adb.act('dumpsys','battery','unplug')
+        venue.await_stable(device.adb,lambda s: not s[0]['screenOn'] and not s[0]['charging'] and
+                           not s[1]['powered'] and s[1]['wakefulness'] in ('Asleep','Dozing') and s[2]['updatesStopped'])
+        require(device.pids()==[f['startProcess']],'process-not-observed-before-normal-kill')
+        kill_raw=device.alarm();kill_epoch,_=clock(kill_raw);same_alarm(kill_raw,f,original=owned)
+        deadline=time.monotonic()+30
+        while time.monotonic()<deadline:
+            device.cmd('am','kill',PKG);time.sleep(.4)
+            if not device.pid():break
+            time.sleep(.6)
+        else:raise Rejected('normal-process-kill-not-observed')
+        report['normalKillAbsent']=True
+        current=device.alarm();_,now_elapsed=clock(current);same_alarm(current,f,original=owned)
+        report['forceFuturityMs']=owned['whenElapsed']-now_elapsed
+        require(policy.plan(device.cmd('dumpsys','deviceidle'),current)['policy']==planned_policy and
+                report['forceFuturityMs']>planned_policy['horizonMs']+SETUP_MARGIN_MS and not device.pid(),
+                'force-admission-failed')
+        mutations.append('idle')
+        report['venueProof'].update(forceAttempted=True,forceResult='not-acknowledged')
+        require(device.adb.act('cmd','deviceidle','force-idle','deep')=='Now forced in to deep idle mode','force-idle-not-acknowledged')
+        report['venueProof']['forceResult']='acknowledged'
+        stable_samples=[]
+        first,last=venue.await_stable(device.adb,lambda s: venue.observed_idle(s[0],s[1],s[3]) and s[2]['updatesStopped'],samples=stable_samples)
+        report['idleStableMs']=round((last-first)*1000)
+        report['venueProof'].update(stableIdleMs=report['idleStableMs'],
+                                    idleSamples=[{'relativeMs':round((at-first)*1000),'snapshot':venue.fixed_snapshot(x)} for at,x in stable_samples])
+        origin=time.monotonic();due=f['dueEpoch'];due_elapsed=owned['whenElapsed']
+        deadline=origin+report['forceFuturityMs']/1000+20
+        last_idle=None;prewake=None;delivered=None;receiver_pid=None
+        while time.monotonic()<deadline:
+            host_before=round((time.monotonic()-origin)*1000)
+            raw=device.alarm();rtc,elapsed=clock(raw)
+            host_after=round((time.monotonic()-origin)*1000)
+            require(abs((rtc-due)-(elapsed-due_elapsed))<=350 and device.boot()==f['rest']['boot'],'clock-or-boot-changed')
+            raw_idle=device.cmd('dumpsys','deviceidle');i=policy.idle_snapshot(raw_idle);p=device.power()
+            deep=device.cmd('cmd','deviceidle','get','deep').strip()
+            require(deep==i['deepState'] and policy.plan(raw_idle,raw)['policy']==planned_policy,'policy-or-idle-readback-changed')
+            require(not i['screenOn'] and not i['charging'] and not p['powered'] and p['wakefulness'] in ('Asleep','Dozing'),'device-woke-externally')
+            device.offline()
+            pids=device.pids();require(len(pids)<=1 and (not pids or rtc>=due-NEAR_DUE_MS),'early-or-multiple-process')
+            if rtc<due:same_alarm(raw,f,original=owned)
+            target=None
+            require((i['deepState']=='IDLE')==p['idle'],'idle-power-disagreement')
+            require(prewake is None or i['deepState']!='IDLE','idle-reentry-after-prewake')
+            if i['deepState']=='IDLE' and p['idle']:
+                target=idle_target(raw)-due_elapsed
+                require(elapsed-due_elapsed<target<=0,'invalid-idle-target')
+            sample={'rtcFromDueMs':rtc-due,'elapsedFromDueMs':elapsed-due_elapsed,'hostBeforeMs':host_before,
+                    'hostAfterMs':host_after,'bootUnchanged':True,'policyUnchanged':True,
+                    'alarmIdentitySame':True if rtc<due else None,'deepState':i['deepState'],'cmdDeep':deep,
+                    'powerIdle':p['idle'],'screenOff':not i['screenOn'],'unpowered':not i['charging'] and not p['powered'],
+                    'processAbsent':not pids,'idleTargetFromDueMs':target}
+            report['timeline'].append(sample)
+            require(len(report['timeline'])<=1000,'observation-limit')
+            if target is not None:last_idle=sample
+            ev=stream.read(kill_epoch,f)
+            require(not any(x[0]<due-NEAR_DUE_MS for x in ev['processStarts']),'early-process-event')
+            if prewake is None and last_idle is not None and i['deepState'] in ('ACTIVE','INACTIVE') and not p['idle'] and rtc<due:
+                expected=last_idle['idleTargetFromDueMs']
+                candidates=[x for x in ev['alarmActive'] if due+last_idle['rtcFromDueMs']<=x<due and abs(x-due-expected)<=LATE_MS+350]
+                if len(candidates)==1:
+                    candidate=candidates[0];lead=due-candidate
+                    if max(1,planned_policy['minimumFuzzMs']-LATE_MS)<=lead<=max(planned_policy['horizonMs'],planned_policy['maximumFuzzMs'])+LATE_MS:
+                        prewake=candidate
+                        report.update(prewakeReason='alarm',prewakeEventCount=1,prewakeFromDueMs=candidate-due,
+                                      prewakeTargetFromDueMs=expected)
+            note=device.note()
+            if note is not None:
+                require(0<=note-due<=LATE_MS and len(pids)==1 and device.note(41) is None,'invalid-alert-or-cold-process')
+                delivered=note;receiver_pid=pids[0];break
+            near=max(0,due-rtc if prewake is not None or last_idle is None else min(due-rtc,last_idle['idleTargetFromDueMs']-(elapsed-due_elapsed)))
+            time.sleep(1 if near<=15000 else min(10,near/1000-5))
+        require(delivered is not None and prewake is not None,'missing-delivery-or-prewake')
+        time.sleep(5)
+        require(device.note()==delivered and device.pids()==[receiver_pid],'duplicate-or-changed-notification')
+        ev=stream.read(kill_epoch,f)
+        report['events']=event_proof(ev,f,receiver_pid,delivered)
+        require(prewake in ev['alarmActive'] and len(ev['alarmActive'])<=1000,'prewake-event-lost-or-overflow')
+        report['alarmActiveFromDueMs']=[x-due for x in ev['alarmActive']]
+        report['eventStreamCoveredKill']=True
+        delivery={'receiverPid':receiver_pid,'notificationEpoch':delivered,'killEpoch':kill_epoch,
+                  'wakeEpoch':ev['wake'][0],'processEpoch':ev['processStarts'][0][0],
+                  'enqueueEpoch':ev['enqueue'][0][0]}
+    except Rejected as e:report['failure']=str(e)
+    finally:
+        if mutations:
+            errors=False
+            for key,cmd in [('idle',('cmd','deviceidle','unforce')),('battery',('dumpsys','battery','reset')),
+                            ('screen',('input','keyevent','KEYCODE_WAKEUP'))]:
+                if key in mutations:
+                    try:device.adb.act(*cmd)
+                    except Rejected:errors=True
+            try:
+                restored_samples=[]
+                venue.await_stable(device.adb,lambda s: s==before,samples=restored_samples)
+                report['restorationVerified']=not errors
+                report['venueProof'].update(restored=venue.fixed_snapshot(restored_samples[-1][1]),restorationVerified=not errors)
+            except Rejected:pass
+            if not report['restorationVerified']:report['failure']='restoration-unverified'
+        if stream is not None:
+            try:
+                if delivery is not None and report['failure'] is None:
+                    ev=stream.read(delivery['killEpoch'],f)
+                    require(event_proof(ev,f,delivery['receiverPid'],delivery['notificationEpoch'])==report['events'] and
+                            device.pids()==[delivery['receiverPid']] and device.note()==delivery['notificationEpoch'] and
+                            device.note(41) is None and [x-f['dueEpoch'] for x in ev['alarmActive'] if x<=f['dueEpoch']]==
+                            [x for x in report['alarmActiveFromDueMs'] if x<=0],'receiver-not-preserved-after-restoration')
+            except Rejected as e:report['failure']=str(e)
+            finally:stream.close()
+    if report['failure'] is None:
+        try:replay(report)
+        except Rejected as e:report['failure']=str(e)
+    return report,delivery
+
+
+def post_check(device,f,delivery,app_proof,cleanup):
+    require(type(delivery) is dict and set(delivery)=={'receiverPid','notificationEpoch','killEpoch','wakeEpoch','processEpoch','enqueueEpoch'}
+            and all(type(v) is int and v>0 for v in delivery.values()),'private-host-proof-invalid')
+    pid=delivery['receiverPid'];due=f['dueEpoch']
+    require(device.pids()==[pid] and pid!=f['startProcess'] and device.boot()==f['rest']['boot'],'receiver-pid-not-preserved')
+    device.offline()
+    if cleanup:
+        require(set(app_proof)=={'schemaVersion','ownedDraftCleaned','settingsRestored','notificationsRemoved','receiverProcess'} and
+                app_proof['schemaVersion']==1 and app_proof['receiverProcess']==pid and
+                all(app_proof[k] is True for k in ('ownedDraftCleaned','settingsRestored','notificationsRemoved')) and
+                not (device.own_notification_ids() & {41,42}),'owned-cleanup-proof-invalid')
+        # Exact tag cannot remain in any actual alarm detail. Never dump raw.
+        raw=device.alarm()
+        require(not re.search(r'^ +tag='+re.escape(TAG_PREFIX+f['rest']['generation'])+r'$',raw,re.M),
+                'owned-generation-alarm-remains')
+        return {'schemaVersion':1,'kind':'local-doze-cleanup','ownedDraftCleaned':True,'settingsRestored':True,
+                'ownedAlarmAbsent':True,'notificationsRemoved':True,'receiverPidPreserved':True}
+    require(set(app_proof)=={'schemaVersion','sameGenerationDelivered','receiverProcess','notificationEpoch','measurementSeconds','actualAndroidNetworkAbsent'} and
+            app_proof['schemaVersion']==1 and app_proof['sameGenerationDelivered'] is True and
+            app_proof['actualAndroidNetworkAbsent'] is True and app_proof['receiverProcess']==pid and
+            type(app_proof['notificationEpoch']) is int and 0<=app_proof['notificationEpoch']-due<=LATE_MS and
+            type(app_proof['measurementSeconds']) is int and f['rest']['duration']-1<=app_proof['measurementSeconds']<=f['rest']['duration']+5 and
+            device.note()==delivery['notificationEpoch'] and device.note(41) is None,'persisted-inspection-proof-invalid')
+    ev=device.events(delivery['wakeEpoch'],f)
+    proof=event_proof(ev,f,pid,delivery['notificationEpoch'])
+    require(ev['wake'][0]==delivery['wakeEpoch'] and ev['processStarts'][0][0]==delivery['processEpoch'] and
+            ev['enqueue'][0][0]==delivery['enqueueEpoch'],'post-inspection-events-changed')
+    return {'schemaVersion':1,'kind':'local-doze-inspection','sameGenerationDelivered':True,'receiverPidPreserved':True,
+            'oneUnchangedNotification':True,'actualAndroidNetworkAbsent':True,
+            'measurementSeconds':app_proof['measurementSeconds'],'appNotificationFromDueMs':app_proof['notificationEpoch']-due,
+            'events':proof}
+
+
+def main():
+    parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--serial',required=True)
+    parser.add_argument('--private-fixture',required=True)
+    parser.add_argument('--private-plan',required=True)
+    parser.add_argument('--private-delivery',required=True)
+    parser.add_argument('--private-registration')
+    modes=parser.add_mutually_exclusive_group()
+    modes.add_argument('--post-inspection',action='store_true')
+    modes.add_argument('--post-cleanup',action='store_true')
+    parser.add_argument('--private-app-proof')
+    args=parser.parse_args()
+    def interrupted(*_):raise Rejected('interrupted')
+    signal.signal(signal.SIGTERM,interrupted);signal.signal(signal.SIGINT,interrupted)
+    try:
+        require(os.environ.get('GYM_LOCAL_DOZE_ALARM')=='disposable-api36-demo-only' and
+                os.environ.get('GCLOUD_PROJECT')=='demo-gym-sync' and
+                os.environ.get('FIREBASE_AUTH_EMULATOR_HOST')=='127.0.0.1:9099' and
+                os.environ.get('FIRESTORE_EMULATOR_HOST')=='127.0.0.1:8189','explicit-local-opt-in-required')
+        d=Device(args.serial)
+        plan=json.loads(policy.read_file(args.private_plan),object_pairs_hook=unique)
+        require(plan['kind']=='local-doze-policy-plan' and plan['provenance']=='read-only-emulator' and
+                plan['policy']==d.adb.plan['policy'] and plan['proposedRestSeconds']==d.adb.plan['proposedRestSeconds'],
+                'policy-changed-before-run')
+        f=fixture(policy.read_file(args.private_fixture),plan['proposedRestSeconds'])
+        if args.post_inspection or args.post_cleanup:
+            require(args.private_app_proof is not None and args.private_registration is None,'private-proof-missing')
+            report=post_check(d,f,json.loads(policy.read_file(args.private_delivery),object_pairs_hook=unique),
+                              json.loads(policy.read_file(args.private_app_proof),object_pairs_hook=unique),args.post_cleanup)
+        else:
+            require(args.private_app_proof is None and args.private_registration is not None and not Path(args.private_delivery).exists(),'private-delivery-or-registration-invalid')
+            report,delivery=run(d,f,plan['policy'],args.private_delivery+'.events.raw',policy.read_file(args.private_registration))
+            if report['failure'] is None:
+                require(delivery is not None,'private-delivery-missing')
+                with open(args.private_delivery,'x') as out:json.dump(delivery,out)
+    except (Rejected,ValueError,KeyError,TypeError,OSError):
+        report={'schemaVersion':2,'kind':'local-doze-alarm-host-only','failure':'preflight-or-input-rejected',
+                'appPersistedProofRequired':True}
+    print(json.dumps(report,indent=2,sort_keys=True))
+    if report.get('failure'):raise SystemExit(1)
+
+
+if __name__=='__main__':main()

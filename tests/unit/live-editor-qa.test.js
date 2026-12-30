@@ -1,7 +1,7 @@
 /** @jest-environment node */
 import { describe, expect, it, jest } from '@jest/globals';
 import fs from 'node:fs';
-import { projectLegacyBrowserWorkflow, legacyBrowserGuard } from '../utils/browser-gates-contract.js';
+import { projectDozeLegacyWorkflow as projectLegacyBrowserWorkflow, legacyBrowserGuard } from '../utils/doze-gates-contract.js';
 import os from 'node:os';
 import path from 'node:path';
 import crypto, { webcrypto } from 'node:crypto';

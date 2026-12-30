@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "id": "2026-12-29-doze-alarm-runtime",
+  "date": "2026-12-29",
+  "impact": "update",
+  "summary": "Add isolated local-only source harness for actual long same-generation AlarmClock, deep-idle/prewake and persisted notification; no claims before device execution.",
+  "documents": [
+    "TESTING-PLAN.md"
+  ],
+  "evidence": [
+    "android/live-qa/run-doze-alarm.py",
+    "android/live-qa/test-doze-alarm.py",
+    ".github/workflows/android-local-doze-alarm.yml",
+    "android/live-qa/run-timer-local-qa.sh"
+  ]
+}
