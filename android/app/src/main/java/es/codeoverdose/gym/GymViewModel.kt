@@ -146,12 +146,8 @@ class GymViewModel(application: Application) : AndroidViewModel(application) {
         val prior=state.confirmed.firstNotNullOfOrNull { session -> session.fields["ejercicios"].values().map { it.fields() }.firstOrNull {
             it.string("nombreEjercicio")==name && it.string("modoEjecucion","two_hand")==mode && loadType(it)==load
         } } ?: return message(copy("No hay una sesión anterior para esta variante","No previous session for this variant"))
-        draftChange { Capture.editExercise(it,exercise) { target ->
-            val rows=target.getValue("sets").jsonArray.mapIndexed { index,row ->
-                prior["sets"].values().getOrNull(index)?.fields()?.let { saved -> row.jsonObject.with("weight" to str(saved["peso"].scalar() ?: saved["weight"].scalar().orEmpty()),
-                    "reps" to str(saved["reps"].scalar() ?: saved["repeticiones"].scalar().orEmpty())) } ?: row
-            };target.with("sets" to JsonArray(rows))
-        } }
+        if(Capture.fillEmpty(draft,exercise,prior)==draft)return message(copy("No quedan campos vacíos por rellenar","No empty fields left to fill"))
+        draftChange { Capture.fillEmpty(it,exercise,prior) }
     }
     fun discardDraft():Boolean {
         if(state.busy)return false

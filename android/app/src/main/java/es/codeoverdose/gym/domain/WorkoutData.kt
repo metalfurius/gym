@@ -111,6 +111,18 @@ object Capture {
         val sets = ex.getValue("sets").jsonArray.toMutableList(); require(index in sets.indices)
         sets[index] = sets[index].jsonObject.with(field to str(value)); ex.with("sets" to JsonArray(sets))
     }
+    /** Explicit previous-value action: fills only fields the user left empty,
+     * by set position. A typed load or repetition count is never replaced. */
+    fun fillEmpty(draft: JsonObject, exercise: Int, prior: JsonObject): JsonObject = editExercise(draft, exercise) { ex ->
+        val saved = prior["sets"].values().map { it.fields() }
+        val rows = ex.getValue("sets").jsonArray.mapIndexed { index, row ->
+            val set = row.jsonObject; val source = saved.getOrNull(index)
+            if (source == null) set else set.with(
+                "weight" to str(set["weight"].contentOrNull().orEmpty().ifEmpty { source["peso"].scalar() ?: source["weight"].scalar().orEmpty() }),
+                "reps" to str(set["reps"].contentOrNull().orEmpty().ifEmpty { source["reps"].scalar() ?: source["repeticiones"].scalar().orEmpty() }))
+        }
+        ex.with("sets" to JsonArray(rows))
+    }
     fun session(draft: JsonObject, instant: Instant = Instant.now(), fallbackBodyweight: Double? = null): JsonObject {
         val uid = requireNotNull(draft["userId"].contentOrNull()); val id = requireNotNull(draft["captureId"].contentOrNull())
         val rawBody = draft["bodyweight"].contentOrNull().orEmpty()

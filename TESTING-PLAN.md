@@ -2468,3 +2468,7 @@ All twelve new and original native/installed/live/physical gates remain.
 Focused filters: `--tests 'es.codeoverdose.gym.CronoCut1*Test'` and
 `--tests 'es.codeoverdose.gym.CronoHome*Test'`; neither substitutes the full
 ordinary native gate. The correction is unexecuted, local-only, no publication.
+
+### Native previous values fill only empty fields
+- `CaptureFillEmptyTest`: typed load, repetitions, zero and measured rest survive; only empty fields are filled by set position; other exercises and capture fields are unchanged; legacy field names are read; a submitted capture is refused.
+- The web action still replaces values and is unchanged here. The full previous-session feature (PR 134) remains separate. Not executed on Android yet: ordinary native gate and installed journeys are still required.

@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "id": "2026-12-30-previous-values-fill-empty",
+  "date": "2026-12-30",
+  "impact": "update",
+  "summary": "Native previous-value action fills only empty load and repetition fields and never replaces typed values; web behaviour, schema and saving unchanged.",
+  "documents": ["TESTING-PLAN.md"],
+  "evidence": [
+    "android/app/src/main/java/es/codeoverdose/gym/domain/WorkoutData.kt",
+    "android/app/src/main/java/es/codeoverdose/gym/GymViewModel.kt",
+    "android/app/src/test/java/es/codeoverdose/gym/domain/CaptureFillEmptyTest.kt"
+  ]
+}
