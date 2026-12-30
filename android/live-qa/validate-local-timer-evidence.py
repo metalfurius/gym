@@ -1096,6 +1096,53 @@ def verify_ordinary_typed_ime(ime):
         assert ime['mode']=='already-clear' and ime['keyInjected'] is None and m['afterFocusOnActedField'] is False
         assert m['beforeImeWindowCount']==0 and m['beforeImeIdPresent'] is False
 
+PHYSICAL_FIRST_INPUT_FLAGS=frozenset({'physicalTap','sameFreshPreTap','sameFocusedPreTapParent','sameFreshFocusAndLabel',
+    'actualSetText','exactVisibleValue','preActionWholeRawVmOriginAndSource','exactDraftValue'})
+PHYSICAL_FIRST_BINDING_FLAGS=frozenset({'actualSameRetainedRootListEditable','exactWholePreTapRawVmAndAuth','secondRestTwelveAndDefaultTwelve',
+    'threeRowsQueueEmpty','actualDualImeClearBeforeTap','actualDualImeShownBeforeAndReadback','exactVisible14AndWholeRawVmEditReadback',
+    'noAdditionalNavigationOrInput','actualReciprocalLabelAndFocus'})
+PHYSICAL_FIRST_BACK_FLAGS=frozenset({'samePreTapActualRootListEditableAndAuth','noAdditionalNavigationOrInput','exactWholeRawVmEdit'})
+
+def verify_physical_first_load(input_receipt,back_receipt):
+    assert type(input_receipt) is dict and set(input_receipt)==PHYSICAL_FIRST_INPUT_FLAGS|{'field','mode','parentRect','labelRect','physicalFirstLoadBinding'}
+    assert input_receipt['field']=='THIRD_LOAD' and all(input_receipt[k] is True for k in PHYSICAL_FIRST_INPUT_FLAGS)
+    assert input_receipt['mode'] in ('same-node','immediate-passive-child')
+    m=input_receipt['physicalFirstLoadBinding']
+    fields={'mode','physicalTapElapsedMs','density','preTapRootBounds','preTapListBounds','preTapFieldBounds','readbackFieldBounds',
+        'readbackLabelBounds','readbackMode','readbackPassiveActions','readbackElapsedMs','readbackGeometry',
+        'focusReadyGeometry','armedGeometry','armedLabelMode','armedPassiveActions'}
+    assert type(m) is dict and set(m)==PHYSICAL_FIRST_BINDING_FLAGS|fields and all(m[k] is True for k in PHYSICAL_FIRST_BINDING_FLAGS)
+    assert m['mode']=='PHYSICAL_FIRST_LOAD14' and type(m['physicalTapElapsedMs']) is int and 0<=m['physicalTapElapsedMs']<=5000
+    assert type(m['density']) in (int,float) and 0<m['density']<=10
+    def positive(r):return type(r) is list and len(r)==4 and all(type(x) is int for x in r) and r[0]<r[2] and r[1]<r[3]
+    def contains(outer,inner):return positive(outer) and positive(inner) and outer[0]<=inner[0]<inner[2]<=outer[2] and outer[1]<=inner[1]<inner[3]<=outer[3]
+    r=m['preTapFieldBounds']
+    assert contains(m['preTapRootBounds'],m['preTapListBounds']) and contains(m['preTapListBounds'],r)
+    assert (r[2]-r[0])/m['density']>=48 and (r[3]-r[1])/m['density']>=48
+    assert input_receipt['parentRect']==input_receipt['labelRect']==r==m['readbackFieldBounds']==m['readbackLabelBounds']
+    geometry_flags={'bothImeShown','sameBoundNative','uniqueOwnedImeAndWindow','higherClear'}
+    geometry_fields={'rootBounds','nativeBounds','ownBounds','listBounds','fieldBounds','labelBounds','imeBounds','elapsedMs'}
+    for phase in ('focusReadyGeometry','armedGeometry'):
+        g=m[phase];assert type(g) is dict and set(g)==geometry_fields|geometry_flags and all(g[x] is True for x in geometry_flags)
+        assert contains(g['nativeBounds'],g['rootBounds']) and contains(g['ownBounds'],g['rootBounds'])
+        assert contains(g['rootBounds'],g['listBounds']) and contains(g['listBounds'],r) and g['fieldBounds']==g['labelBounds']==r
+        k=g['imeBounds'];assert positive(k) and (r[2]<=k[0] or k[2]<=r[0] or r[3]<=k[1] or k[3]<=r[1])
+        assert type(g['elapsedMs']) is int and 0<=g['elapsedMs']<5000
+    assert m['focusReadyGeometry']['elapsedMs']<=m['armedGeometry']['elapsedMs']
+    assert m['armedLabelMode']==input_receipt['mode']
+    if m['armedLabelMode']=='immediate-passive-child':verify_passive_description_actions(m['armedPassiveActions'])
+    else:assert m['armedPassiveActions'] is None
+    assert type(m['readbackElapsedMs']) is int and 0<=m['readbackElapsedMs']<=5000
+    g=m['readbackGeometry'];assert type(g) is dict and set(g)=={'rootBounds','listBounds','imeBounds'}
+    assert contains(g['rootBounds'],g['listBounds']) and contains(g['listBounds'],r) and positive(g['imeBounds'])
+    k=g['imeBounds'];assert r[2]<=k[0] or k[2]<=r[0] or r[3]<=k[1] or k[3]<=r[1]
+    assert m['readbackMode'] in ('same-node','immediate-passive-child')
+    if m['readbackMode']=='immediate-passive-child':verify_passive_description_actions(m['readbackPassiveActions'])
+    else:assert m['readbackPassiveActions'] is None
+    assert type(back_receipt) is dict and set(back_receipt)==PHYSICAL_FIRST_BACK_FLAGS|{'mode','imeDismissal'}
+    assert back_receipt['mode']=='PHYSICAL_FIRST_LOAD14' and all(back_receipt[k] is True for k in PHYSICAL_FIRST_BACK_FLAGS)
+    verify_ordinary_typed_ime(back_receipt['imeDismissal'])
+
 def verify_post_return_ime(m):
     flags={'boundCurrentActivityRoot','sameSemanticRepsField','freshPreActionScopeAndIme','sameOwnedTimeline','defaultTenUnchanged',
         'exactLoadAndRepsPreserved','sameBoundRootAndToken','priorActualThirdInputs','phaseAwareClippedReadOnlyFields','bothImeAbsent'}
@@ -2011,6 +2058,49 @@ if mode=='keyboard-self-test':
         try:verify_ordinary_typed_ime(bad)
         except (AssertionError,KeyError,TypeError):tests+=1
         else:raise AssertionError('Ordinary typed IME action mismatch accepted')
+    shown_geometry={**dict.fromkeys(('bothImeShown','sameBoundNative','uniqueOwnedImeAndWindow','higherClear'),True),
+        'rootBounds':root,'nativeBounds':root,'ownBounds':root,'listBounds':vp,'fieldBounds':new,'labelBounds':new,
+        'imeBounds':[0,new[3],root[2],root[3]],'elapsedMs':400}
+    physical_input={**dict.fromkeys(PHYSICAL_FIRST_INPUT_FLAGS,True),'field':'THIRD_LOAD','mode':'immediate-passive-child',
+        'parentRect':new,'labelRect':new,'physicalFirstLoadBinding':{**dict.fromkeys(PHYSICAL_FIRST_BINDING_FLAGS,True),
+            'mode':'PHYSICAL_FIRST_LOAD14','physicalTapElapsedMs':400,'density':1,'preTapRootBounds':root,'preTapListBounds':vp,
+            'preTapFieldBounds':new,'readbackFieldBounds':new,'readbackLabelBounds':new,'readbackMode':'immediate-passive-child',
+            'focusReadyGeometry':shown_geometry,'armedGeometry':{**shown_geometry,'elapsedMs':900},
+            'armedLabelMode':'immediate-passive-child','armedPassiveActions':selection_proof,
+            'readbackElapsedMs':400,'readbackGeometry':{'rootBounds':root,'listBounds':vp,'imeBounds':[0,new[3],root[2],root[3]]},
+            'readbackPassiveActions':selection_proof}}
+    physical_back={**dict.fromkeys(PHYSICAL_FIRST_BACK_FLAGS,True),'mode':'PHYSICAL_FIRST_LOAD14','imeDismissal':typed_ime}
+    verify_physical_first_load(physical_input,physical_back);tests+=1
+    direct_physical=deepcopy(physical_input);direct_physical['mode']='same-node';direct_physical['physicalFirstLoadBinding'].update(
+        readbackMode='same-node',readbackPassiveActions=None,armedLabelMode='same-node',armedPassiveActions=None)
+    verify_physical_first_load(direct_physical,physical_back);tests+=1
+    physical_bads=[]
+    for key in PHYSICAL_FIRST_INPUT_FLAGS:
+        bad=deepcopy(physical_input);bad[key]=False;physical_bads.append((bad,physical_back))
+    for key in PHYSICAL_FIRST_BINDING_FLAGS:
+        bad=deepcopy(physical_input);bad['physicalFirstLoadBinding'][key]=False;physical_bads.append((bad,physical_back))
+    for key,value in [('mode','CORRECTION_501_TO_14'),('physicalTapElapsedMs',5001),('density',0),('preTapListBounds',[0,0,1,1]),
+        ('readbackLabelBounds',[new[0]+1,new[1],new[2],new[3]]),('readbackMode','unknown'),('readbackPassiveActions',None),
+        ('readbackElapsedMs',5001),('readbackGeometry',{'rootBounds':root,'listBounds':vp,'imeBounds':new}),
+        ('focusReadyGeometry',None),('armedGeometry',None),('armedLabelMode','same-node'),('armedPassiveActions',None),('unexpected',True)]:
+        bad=deepcopy(physical_input);bad['physicalFirstLoadBinding'][key]=value;physical_bads.append((bad,physical_back))
+    for phase in ('focusReadyGeometry','armedGeometry'):
+        for key,value in [('bothImeShown',False),('sameBoundNative',False),('uniqueOwnedImeAndWindow',False),('higherClear',False),
+            ('nativeBounds',[0,0,1,1]),('ownBounds',[0,0,1,1]),('listBounds',[0,0,1,1]),('imeBounds',new),
+            ('fieldBounds',[new[0]+1,new[1],new[2],new[3]]),('labelBounds',[new[0],new[1],new[2]-1,new[3]]),
+            ('elapsedMs',5000),('elapsedMs',True),('unexpected',True)]:
+            bad=deepcopy(physical_input);bad['physicalFirstLoadBinding'][phase][key]=value;physical_bads.append((bad,physical_back))
+    late_ready=deepcopy(physical_input);late_ready['physicalFirstLoadBinding']['focusReadyGeometry']['elapsedMs']=901;physical_bads.append((late_ready,physical_back))
+    for key in PHYSICAL_FIRST_BACK_FLAGS:
+        bad=deepcopy(physical_back);bad[key]=False;physical_bads.append((physical_input,bad))
+    for key,value in [('mode','INITIAL_INVALID_501'),('imeDismissal',None),('unknown',True)]:
+        bad=deepcopy(physical_back);bad[key]=value;physical_bads.append((physical_input,bad))
+    bad=deepcopy(physical_input);bad['field']='THIRD_REPS';physical_bads.append((bad,physical_back))
+    bad=deepcopy(physical_input);del bad['physicalFirstLoadBinding'];physical_bads.append((bad,physical_back))
+    for bad_input,bad_back in physical_bads:
+        try:verify_physical_first_load(bad_input,bad_back)
+        except (AssertionError,KeyError,TypeError):tests+=1
+        else:raise AssertionError('Physical first14 accepted without exact bound input/readback/Back scope')
     # The scoped Back consumes the same retained 501 source. No extra
     # key in already-clear mode; no handle exception in the clear phase.
     back_flags={'sameRetainedSourceBeforeAndAfter','currentReciprocalOwnedPaths','exact501AndWholeRawVmDraftQueue',
@@ -2547,8 +2637,10 @@ elif mode in ('compact','compact-accessibility'):
         assert not any(k in a for k in ('integratedDefaultModal','integratedDefaultInput','integratedDefaultImeHandoff',
             'integratedOverrideInput','integratedOverrideImeHandoff','integratedDefaultExpiryDraftTransition','integratedOverrideExpiryDraftTransition',
             'integratedDefaultExpiryDraftDiagnostic','integratedOverrideExpiryDraftDiagnostic'))
-        assert not any(k in a for k in ('localInvalidRefusal','localLoadCorrectionPhysical','localLoadCorrectionInput','localLoadCorrectionBack'))
+        assert not any(k in a for k in ('localInvalidRefusal','localLoadCorrectionPhysical','localLoadCorrectionInput','localLoadCorrectionBack','localWorkoutFieldProofs'))
+        verify_physical_first_load(a['physicalFirstLoadInput'],a['physicalFirstLoadBack'])
     else:
+        assert not any(k in a for k in ('physicalFirstLoadInput','physicalFirstLoadBack','pendingPhysicalFirstLoadInput'))
         assert json.loads((root/'local-navigation-mode.json').read_text())=={'mode':'accessibility-page','alternateLocalOnly':True}
         assert a['localNavigationVenue']=='platform-accessibility-page'
         verify_local_invalid_load_reveal(a['localInvalidLoadReveal'],a['localPhysicalRevealCount'])

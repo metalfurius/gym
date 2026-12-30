@@ -1589,3 +1589,43 @@ observations. Root/native/app-window/field/intersection/IME rectangles and the
 two root containment clauses separate the actual required root gate from the
 old diagnostic-only IME/intersection relation. No extra UI read or readiness
 predicate is added; successful receipts and prior state sampling stay unchanged.
+
+### Exact local physical first third-set weight input
+
+After the two real 12-second starts and real third-row re-addition, the explicit
+local physical first `14` load entry can expose the same exact label on a passive
+immediate child of its focused editable. The first and final existing click
+snapshots continue to require the original direct editable before the sole tap.
+The final snapshot retains actual reciprocal root/list/editable identities,
+physical owner generation, the whole raw/VM draft, three rows, empty queue,
+actual second 12-second timeline, default 12, native root/token and both real IME
+signals clear. No extra tap, navigation, label action or fallback is admitted.
+
+Only this exact local mode uses the existing focused workout field resolver on
+the original post-tap observation. An early focused field cannot stop the
+original five-second wait until both actual IME signals are shown and match the
+unique nonintersecting keyboard in the same owned tree/native sample. The
+original same-node generic predicate is still independently recorded in its
+passive diagnostic and may legitimately be false when the strict actual
+immediate-child proof succeeds; its separate strict stage is truthful. Before the single
+existing SET_TEXT, independently refresh the actual root/list/editable, its
+reciprocal ancestry and actual focus/label, whole unchanged scope, actual dual
+shown IME, and same current owned windows/geometry within the original five
+seconds. The original five-second readback must prove exact visible 14 and whole
+expected Capture.editSet raw/VM, actual same retained root/list/editable, full
+same tapped geometry, actual unique focus, reciprocal label, dual shown IME and
+fresh current window metadata. The existing ordinary bound keyboard dismissal
+then proves the same actual source/list and exact whole edited scope through at
+most one physical Back or a positively clear/no-focus state, using the existing
+500ms clear stability and original five seconds. All previous alternate
+accessibility and generic physical/nonlocal paths retain their existing gates.
+
+Only the local compact physical validator requires the separate
+`physicalFirstLoadInput` and `physicalFirstLoadBack`; neither can fill the
+alternate `localWorkoutFieldProofs`, and the old original predicate diagnostic
+is not an acceptance receipt. A receipt must bind mode, field, exact pre-tap and
+readback geometry, readback label role, actual same owned identities,
+raw/VM/queue/timeline scope and the unchanged complete ordinary IME proof.
+Both focus-ready and actual armed dual-shown geometry and elapsed stamps use
+the same original five-second input clock, with actual armed passive-label
+action proof when applicable. A late keyboard cannot consume a second wait.

@@ -2,7 +2,9 @@
 """Validate only the closed read-only focus diagnostic, never timer acceptance.
 
 Synthetic self-tests establish schema/privacy/source placement only. The real
-physical journey and its original generic editable predicate stay mandatory.
+physical journey stays mandatory. The exact local physical first-load route
+keeps the original predicate as diagnostic only and requires separate strict
+focused-field and actual shown-IME admission. Other generic paths are unchanged.
 """
 from copy import deepcopy
 import json
@@ -123,11 +125,15 @@ def source_contract():
     source=Path(__file__).parents[1]/'app/src/androidTest/java/es/codeoverdose/gym/NativeRealTimerJourneyTest.kt'
     s=source.read_text()
     assert s.count('tracePhysicalThirdLoad=!accessibilityNavigation')==1
-    assert 'typed(2,true,"14",traceThirdLoad=accessibilityNavigation,tracePhysicalThirdLoad=!accessibilityNavigation);typed(2,false,"10")' in s
+    assert 'typed(2,true,"14",traceThirdLoad=accessibilityNavigation,tracePhysicalThirdLoad=!accessibilityNavigation,' in s
+    assert 'physicalFirstExpected=if(BuildConfig.LOCAL_TIMER_QA && !accessibilityNavigation)two else null);typed(2,false,"10")' in s
     block=s.split('            if(tracePhysicalThirdLoad){',1)[1].split('            }else if(!traceThirdLoad)',1)[0]
-    wait=block.split('                    waitReal{',1)[1].split('                    passed=true',1)[0]
+    wait=block.split('                    waitReal{',1)[1].split('                }finally{',1)[0]
     assert wait.count('tree(true,originalWindow)')==1 and 'ready(snapshot)' in wait
-    assert '                        actualReady\n' in wait and 'waitReal(' not in wait
+    assert 'physicalFocusAdmission=coherent;strictOriginalPredicate=actualReady;physicalFocusDeadline=started+5000L' in wait
+    assert 'if(physicalFirst){strictPassed=true;passed=strictOriginalPredicate}else passed=true' in wait and '}else actualReady' in wait and 'waitReal(' not in wait
+    assert 'val snapshot=checkNotNull(observed)' in wait and 'snapshot.focusedWorkoutField(LocalWorkoutField.THIRD_LOAD,checkNotNull(tap))' in wait
+    assert 'native.ime==true && ime.shown==true && ime.count==1' in wait and 'physical-third-load-strict-focus-ready' in block
     assert 'states.size<7' in wait and 'physicalThirdLoadFocusShape(observed,originalWindow,tap,category,actualReady)' in wait
     assert not any(x in wait for x in ('record(', 'writeText(', 'setFocusedText(', 'performAction(', 'click(', 'SystemClock.sleep('))
     assert 'observeFieldRoot=priorObserve;fieldRootReceipt=priorRootReceipt' in block

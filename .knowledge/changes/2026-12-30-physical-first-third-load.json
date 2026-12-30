@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "id": "2026-12-30-physical-first-third-load",
+  "date": "2026-12-30",
+  "impact": "update",
+  "summary": "Reuse the exact third-load focused editable/reciprocal passive-label proof only for the local physical first 14 input, with actual pre-tap retained root/list/load and explicit auth, strict raw/VM readback and original bound IME dismissal. Preserve the old same-node diagnostic as nonacceptance.",
+  "documents": ["TESTING-PLAN.md"],
+  "evidence": [
+    "android/app/src/androidTest/java/es/codeoverdose/gym/NativeRealTimerJourneyTest.kt",
+    "android/live-qa/check-focus-dismissal-source.py",
+    "android/live-qa/check-physical-focus-diagnostic.py",
+    "android/live-qa/validate-local-timer-evidence.py"
+  ]
+}

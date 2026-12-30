@@ -1071,10 +1071,12 @@ class NativeRealTimerJourneyTest {
     // Retain the exact root/editable that the original actual SET_TEXT
     // used. Only the three ordinary local third-set fields carry this
     // private source receipt into their existing keyboard-dismissal clock.
+    private data class PhysicalFirstTypedBinding(val auth:OwnerScope,val listSource:AccessibilityNodeInfo,
+        val navigationBefore:Int,val physicalBefore:Int)
     private data class LocalOrdinaryTypedOrigin(val native:LocalActivityImeRoot,val window:AndroidWindow,
         val rootSource:AccessibilityNodeInfo,val fieldSource:AccessibilityNodeInfo,val before:JsonObject,
-        val edited:JsonObject,val expected:RestState,val defaultDuration:Long){
-        fun recycle(){fieldSource.recycle();rootSource.recycle()}
+        val edited:JsonObject,val expected:RestState,val defaultDuration:Long,val physicalFirst:PhysicalFirstTypedBinding?=null){
+        fun recycle(){physicalFirst?.listSource?.recycle();fieldSource.recycle();rootSource.recycle()}
     }
     private enum class LocalLoadEdit(val before:String,val after:String,val inputReceipt:String,val backReceipt:String,val stage:String){
         INVALID("14","501","localInvalidLoadInput","localInvalidLoadBack","local-invalid-load"),
@@ -1881,6 +1883,64 @@ class NativeRealTimerJourneyTest {
         val confirm:StableButton,val cancel:StableButton,val titlePath:List<Int>,val titleRect:Rect,
         val fieldPath:List<Int>,val fieldRect:Rect)
     private data class LocalModalSnapshot(val tree:Tree,val control:ResolvedButton,val geometry:JsonObject,val key:LocalModalKey)
+    private fun physicalFirstEditableRole(n:Node):Boolean{
+        val role=n.postDragRole?:return false
+        return n.visible && n.enabled && n.editable && n.clickable && n.actionClick && !n.scrollable && !n.dismissable &&
+            role.actions.contains(AccessibilityNodeInfo.ACTION_SET_TEXT) && role.actions.none{it in setOf(
+                AccessibilityNodeInfo.ACTION_SCROLL_FORWARD,AccessibilityNodeInfo.ACTION_SCROLL_BACKWARD,
+                android.R.id.accessibilityActionScrollUp,android.R.id.accessibilityActionScrollDown,
+                android.R.id.accessibilityActionScrollLeft,android.R.id.accessibilityActionScrollRight,AccessibilityNodeInfo.ACTION_DISMISS)}
+    }
+    private data class OrdinaryActualField(val sameSource:Boolean,val exactRoleAndLabel:Boolean,val sameFocus:Boolean,val noFocus:Boolean)
+    private fun actualOrdinaryTypedField(t:Tree,field:FocusedWorkoutField,origin:LocalOrdinaryTypedOrigin,
+        pre:FieldTapTarget,key:LocalWorkoutField,value:String,deadline:Long):OrdinaryActualField{
+        val workoutWindow=pre.windowId
+        val root=appRoot(true,workoutWindow);val chain=mutableListOf(root)
+        try{
+            refreshedDragNode(root,workoutWindow,deadline)
+            val rootRect=Rect();root.getBoundsInScreen(rootRect)
+            check(root==origin.rootSource && rootRect==t.rootBounds)
+            for(i in field.parent.path){
+                val parent=chain.last()
+                check(i in 0 until parent.childCount)
+                val child=checkNotNull(parent.getChild(i));chain+=child
+                refreshedDragNode(child,workoutWindow,deadline)
+                val back=checkNotNull(child.parent)
+                try{check(back==parent && ownedDragNode(back,workoutWindow))}finally{back.recycle()}
+            }
+            val node=chain.last()
+            val current=dragNode(node,field.parent.path)
+            val physical=origin.physicalFirst
+            val exactList=if(physical==null)true else {
+                val list=t.listNode();val actual=chain.getOrNull(list.path.size)
+                actual!=null && actual==physical.listSource && field.parent.path.take(list.path.size)==list.path && dragNode(actual,list.path)==list
+            }
+            val source=node==origin.fieldSource && current.path==pre.path && current.rect==pre.rect && exactList
+            val role=dragExact(current,field.parent) && current.rect==field.parent.rect && current.text==value &&
+                current.editable && current.enabled && current.visible && current.clickable && current.actionClick &&
+                (physical==null || physicalFirstEditableRole(current))
+            val exactLabel=if(field.direct)current.desc==key.literal else {
+                val label=checkNotNull(node.getChild(field.label.path.last()))
+                try{
+                    refreshedDragNode(label,workoutWindow,deadline)
+                    val parent=checkNotNull(label.parent)
+                    try{check(parent==node && ownedDragNode(parent,workoutWindow))}finally{parent.recycle()}
+                    val actual=dragNode(label,field.label.path)
+                    dragExact(actual,field.label) && actual.rect==current.rect &&
+                        passiveDragLabel(actual,key.literal)
+                }finally{label.recycle()}
+            }
+            val focus=root.findFocus(AccessibilityNodeInfo.FOCUS_INPUT)
+            try{
+                if(focus==null)return OrdinaryActualField(source,role && exactLabel,false,!current.focused)
+                refreshedDragNode(focus,workoutWindow,deadline)
+                val same=focus==node && focus==origin.fieldSource && current.focused && focus.isFocused &&
+                    focus.isEditable && focus.isEnabled && focus.isVisibleToUser && focus.text?.toString()==value &&
+                    focus.actionList.any{it.id==AccessibilityNodeInfo.ACTION_SET_TEXT}
+                return OrdinaryActualField(source,role && exactLabel,same,false)
+            }finally{focus?.recycle()}
+        }finally{chain.asReversed().forEach{it.recycle()}}
+    }
     private fun setFocusedText(target:Node,value:String,windowId:Int,workout:FocusedWorkoutField?=null,
         beforeWorkoutAction:((AccessibilityNodeInfo,AccessibilityNodeInfo)->Unit)?=null,
         onWorkoutAction:((AccessibilityNodeInfo,AccessibilityNodeInfo)->Unit)?=null,finalOwned:(()->Boolean)?=null){
@@ -2144,7 +2204,9 @@ class NativeRealTimerJourneyTest {
         fun click(predicate:(Node)->Boolean,screen:String="session",modal:Boolean=false,minSize:Boolean=true,listTarget:Boolean=false,guard:(()->Boolean)?=null,homeDiagnostic:Boolean=false,firstRowDuration:Long?=null,
             fieldTapTrace:((Tree,Node)->Unit)?=null,workoutField:LocalWorkoutField?=null,postPhysicalTap:(()->Unit)?=null,
             requiredPrePhysicalTap:((Tree,Node)->Unit)?=null,requiredFinalPhysicalTap:((Tree,Node)->Unit)?=null,
-            scopedPhysicalArm:((Long)->Unit)?=null){
+            scopedPhysicalArm:((Long)->Unit)?=null,physicalFirstLoad:Boolean=false){
+            if(physicalFirstLoad)check(BuildConfig.LOCAL_TIMER_QA && !accessibilityNavigation && !focusedDefault && !normalProbe &&
+                fieldTapTrace!=null && workoutField==null && !modal && !homeDiagnostic && listTarget && minSize)
             val correctionSelector=predicate as? ExactCorrectionLoad
             if(correctionSelector!=null)check(BuildConfig.LOCAL_TIMER_QA && accessibilityNavigation && !focusedDefault && !normalProbe &&
                 workoutField==LocalWorkoutField.THIRD_LOAD && fieldTapTrace!=null && !modal && !homeDiagnostic && listTarget && minSize &&
@@ -2250,7 +2312,7 @@ class NativeRealTimerJourneyTest {
                     TapBinding(w,original,observer)
                 }
             }
-            val first=(if(correctionSelector!=null)tree(postDragRoles=true)else tree()).also{lastTapTree=it}
+            val first=(if(correctionSelector!=null || physicalFirstLoad)tree(postDragRoles=true)else tree()).also{lastTapTree=it}
             val firstCorrection=correctionSelector?.let{checkNotNull(first.correctionLoadControl())}
             val firstResolved=when {
                 homeDiagnostic->checkNotNull(first.homeResumeControl())
@@ -2262,7 +2324,7 @@ class NativeRealTimerJourneyTest {
             checkRowInterior(first,target,predicate)
             check(gapButtonInterior(first,predicate,target)){"Compact list control not fully interior"}
             check(guard?.invoke()?:owned(screen,focus=!modal))
-            val last=(if(correctionSelector!=null)tree(postDragRoles=true)else tree()).also{lastTapTree=it}
+            val last=(if(correctionSelector!=null || physicalFirstLoad)tree(postDragRoles=true)else tree()).also{lastTapTree=it}
             val lastCorrection=correctionSelector?.let{checkNotNull(last.correctionLoadControl())}
             val lastResolved=when {
                 homeDiagnostic->checkNotNull(last.homeResumeControl())
@@ -2284,6 +2346,8 @@ class NativeRealTimerJourneyTest {
                 }else check(target.path==n.path && first.exactPreWorkoutField(workoutField,target) &&
                     last.exactPreWorkoutField(workoutField,n)){"Exact workout field changed before single tap"}
             }
+            if(physicalFirstLoad)check(target.path==n.path && first.exactPreWorkoutField(LocalWorkoutField.THIRD_LOAD,target) &&
+                last.exactPreWorkoutField(LocalWorkoutField.THIRD_LOAD,n))
             if(homeDiagnostic || predicate is ExactButton){
                 check(firstResolved!=null && lastResolved!=null && firstResolved.label.path==lastResolved.label.path &&
                     firstResolved.label.rect==lastResolved.label.rect && firstResolved.action.path==lastResolved.action.path &&
@@ -2311,7 +2375,7 @@ class NativeRealTimerJourneyTest {
                 tapArm=TapArm(Rect(n.rect),SystemClock.elapsedRealtime(),SystemClock.uptimeMillis())
                 b.observer.arm=tapArm
             }
-            if(workoutField!=null)checkNotNull(fieldTapTrace).invoke(last,n)
+            if(workoutField!=null || physicalFirstLoad)checkNotNull(fieldTapTrace).invoke(last,n)
             else if(fieldTapTrace!=null)runCatching{fieldTapTrace(last,n)}
             if(requiredPrePhysicalTap!=null){
                 check(focusedDefault && accessibilityNavigation && stableMenu && predicate is ExactButton &&
@@ -4558,7 +4622,12 @@ class NativeRealTimerJourneyTest {
             }finally{priorInventory?.recycle();finalViewportLock?.inventory?.recycle();labelCopies.forEach{it.recycle()};focusDismissalAbsentSources.forEach{it.recycle()}}
         }
         fun fieldValue(predicate:(Node)->Boolean,value:String,modal:Boolean=false,traceThirdLoad:Boolean=false,tracePhysicalThirdLoad:Boolean=false,
-            workoutField:LocalWorkoutField?=null,invalidHandoff:LocalInvalidLoadHandoff?=null,correction:LocalCorrectionOrigin?=null):VerifiedWorkoutInput? {
+            workoutField:LocalWorkoutField?=null,invalidHandoff:LocalInvalidLoadHandoff?=null,correction:LocalCorrectionOrigin?=null,
+            physicalFirstExpected:RestState?=null):VerifiedWorkoutInput? {
+            val physicalFirst=physicalFirstExpected!=null
+            check(!physicalFirst || BuildConfig.LOCAL_TIMER_QA && tracePhysicalThirdLoad && !accessibilityNavigation && !normalProbe && !focusedDefault &&
+                app.packageName=="es.codeoverdose.gym.timerqa" && InstrumentationRegistry.getArguments().getString("gymLocalTimerQa")=="demo-gym-sync-local-only" &&
+                physicalFirstExpected?.let{it.owner==uid && it.capture==capture && it.exercise==0 && it.set==1 && it.duration==12L && it.running}==true)
             check(workoutField==null || accessibilityNavigation && !modal)
             check(!tracePhysicalThirdLoad || !accessibilityNavigation && !normalProbe && !focusedDefault &&
                 !modal && !traceThirdLoad && workoutField==null && invalidHandoff==null && correction==null && value=="14")
@@ -4571,8 +4640,8 @@ class NativeRealTimerJourneyTest {
                 report["localInvalidRefusal"]?.jsonObject?.get("actualRefusalAndErrorDismissed")==JsonPrimitive(true))
             if(predicate is ExactCorrectionLoad)check(predicate.origin===correction)
             val scopedLoad=invalidHandoff!=null || correction!=null
-            val physicalStarted=if(scopedLoad)SystemClock.elapsedRealtime() else 0L
-            val physicalDeadline=if(scopedLoad)physicalStarted+5000L else 0L
+            val physicalStarted=if(scopedLoad || physicalFirst)SystemClock.elapsedRealtime() else 0L
+            val physicalDeadline=if(scopedLoad || physicalFirst)physicalStarted+5000L else 0L
             var correctionHand:LocalInvalidLoadHandoff?=null
             var physicalTapElapsedMs:Long?=null
             val originalWindow=tree().windowId
@@ -4623,11 +4692,30 @@ class NativeRealTimerJourneyTest {
                 }
             }.getOrNull()
             val physicalScopeBefore=if(tracePhysicalThirdLoad)physicalFocusScope()else null
+            data class PhysicalFirstPreTap(val auth:OwnerScope,val draft:JsonObject,val expected:RestState,val native:LocalActivityImeRoot,
+                val window:AndroidWindow,val sources:Map<String,RetainedDragSource>,val navigationBefore:Int,val physicalBefore:Int){
+                fun recycle(){sources.values.forEach{it.source.recycle()}}
+            }
+            data class PhysicalFirstFocusAdmission(val field:FocusedWorkoutField,val ime:LocalImeWindow,val geometry:JsonObject)
+            var physicalHand:PhysicalFirstPreTap?=null
+            var physicalFocusDeadline:Long?=null
+            var physicalFocusAdmission:PhysicalFirstFocusAdmission?=null
+            var physicalArmedGeometry:JsonObject?=null
+            var physicalArmedLabelMode:String?=null
+            var physicalArmedPassiveActions:JsonObject?=null
+            // Values from an already admitted same-tree/native/IME sample;
+            // this helper performs no provider read or action.
+            fun physicalShownGeometry(t:Tree,native:LocalActivityImeRoot,own:Window,keyboard:Window,field:FocusedWorkoutField,elapsed:Long)=obj(
+                "rootBounds" to bounds(t.rootBounds),"nativeBounds" to bounds(native.bounds),"ownBounds" to bounds(own.rect),
+                "listBounds" to bounds(t.listViewport()),"fieldBounds" to bounds(field.parent.rect),"labelBounds" to bounds(field.label.rect),
+                "imeBounds" to bounds(keyboard.rect),"elapsedMs" to JsonPrimitive(elapsed),"bothImeShown" to JsonPrimitive(true),
+                "sameBoundNative" to JsonPrimitive(true),"uniqueOwnedImeAndWindow" to JsonPrimitive(true),"higherClear" to JsonPrimitive(true))
             var tap:FieldTapTarget?=null
             var admitted:FocusedWorkoutField?=null
             try{
-            click(predicate,modal=modal,listTarget=!modal,workoutField=workoutField,
-                postPhysicalTap=if(scopedLoad) ({
+            try{
+            click(predicate,modal=modal,listTarget=!modal,workoutField=workoutField,physicalFirstLoad=physicalFirst,
+                postPhysicalTap=if(scopedLoad || physicalFirst) ({
                     // Immediately after the sole actual click returns; a
                     // late return cannot enter the semantic input phase.
                     val returned=SystemClock.elapsedRealtime()
@@ -4639,6 +4727,45 @@ class NativeRealTimerJourneyTest {
                     check(tree.windowId==originalWindow)
                     tap=FieldTapTarget(tree.windowId,node.path.toList(),Rect(node.rect),
                         if(traceThirdLoad || tracePhysicalThirdLoad)thirdLoadNodeShape(node,null) else obj("rect" to bounds(node.rect)))
+                    if(physicalFirst){
+                        check(physicalHand==null && tree.exactPreWorkoutField(LocalWorkoutField.THIRD_LOAD,node) && physicalFirstEditableRole(node))
+                        val expected=checkNotNull(physicalFirstExpected)
+                        val auth=app.auth.scope();val before=draft();val native=checkNotNull(localActivityImeRoot(originalWindow))
+                        val nativeWindow=onMain{a,_->check(a.window.decorView===native.decor && native.decor.windowToken===native.token);a.window}
+                        val list=tree.listNode();val own=tree.windows.single{it.id==originalWindow}
+                        fun exactPreScope():Boolean{
+                            val rows=before["exercises"]?.jsonArray?.singleOrNull()?.jsonObject?.get("sets")?.jsonArray
+                            return app.auth.scope()==auth && auth.uid==uid && app.database.draft(uid)==before && rows?.size==3 &&
+                                before["userId"]==str(uid) && before["captureId"]==str(capture) && before["routineId"]==str(routine) &&
+                                before["submitted"]==JsonPrimitive(false) && app.database.pending(uid).isEmpty() &&
+                                app.database.setting(uid,"rest.default.duration")=="12" && app.timer.state()?.let{focusedTimeline(it,expected)}==true &&
+                                onMain{a,vm->a.lifecycle.currentState==Lifecycle.State.RESUMED && a.hasWindowFocus() && a.window===nativeWindow &&
+                                    a.window.decorView===native.decor && native.decor.windowToken===native.token && vm.editors.screen.value=="session" &&
+                                    vm.state.account?.uid==uid && vm.state.ownerGeneration==auth.generation && vm.state.draft==before &&
+                                    !vm.state.busy && vm.state.restDefaultDuration==12L && vm.state.rest?.let{focusedTimeline(it,expected)}==true}
+                        }
+                        check(exactPreScope() && native.ime==false && localImeWindow().let{it.shown==false && it.count==0 && it.windowId==null} &&
+                            own.type==AccessibilityWindowInfo.TYPE_APPLICATION && own.active && own.focused &&
+                            tree.windows.count{it.type==AccessibilityWindowInfo.TYPE_APPLICATION && it.active && it.focused}==1 &&
+                            contained(tree.rootBounds,native.bounds) && contained(tree.rootBounds,own.rect) && contained(list.rect,tree.rootBounds) &&
+                            contained(node.rect,list.rect) && tree.windows.none{it.id!=own.id && it.layer>own.layer && Rect.intersects(it.rect,node.rect)} &&
+                            tree.nodes.none{it.visible && it.dismissable && node.path.take(it.path.size)!=it.path && Rect.intersects(it.rect,node.rect)})
+                        checkTarget(tree,node,minSize=true,listTarget=true)
+                        val nav=accessibilityActionCount;val reveals=physicalRevealCount
+                        val sources=retainDragSources(tree,linkedMapOf("root" to tree.nodes.single{it.path.isEmpty()},"list" to list,"load" to node),physicalDeadline)
+                        try{
+                            check(exactPreScope() && nav==accessibilityActionCount && reveals==physicalRevealCount &&
+                                ordinaryDragSourceAgrees(tree,node,sources,physicalDeadline))
+                            val lastWindows=automation.windows.map{w->try{val r=Rect();w.getBoundsInScreen(r)
+                                Window(w.id,w.layer,w.type,w.isActive,w.isFocused,r)}finally{w.recycle()}}
+                            check(lastWindows.singleOrNull{it.id==own.id}==own && lastWindows.count{it.type==AccessibilityWindowInfo.TYPE_APPLICATION && it.active && it.focused}==1 &&
+                                lastWindows.none{it.id!=own.id && it.layer>own.layer && Rect.intersects(it.rect,node.rect)} &&
+                                localActivityImeRoot(originalWindow)?.let{it.ime==false && it.bounds==native.bounds &&
+                                    LocalModalAdmission.sameNative(native.decor,native.token,it.decor,it.token)}==true &&
+                                localImeWindow().let{it.shown==false && it.count==0 && it.windowId==null} && SystemClock.elapsedRealtime()<physicalDeadline)
+                            physicalHand=PhysicalFirstPreTap(auth,before,expected,native,nativeWindow,sources,nav,reveals)
+                        }catch(e:Throwable){sources.values.forEach{it.source.recycle()};throw e}
+                    }
                     if(correction!=null){
                         check(correctionHand==null)
                         // The refusal may recreate the Activity semantics.
@@ -4794,12 +4921,15 @@ class NativeRealTimerJourneyTest {
                 val started=SystemClock.elapsedRealtime()
                 val states=mutableListOf<JsonObject>();var last:JsonObject?=null;var lastShape:JsonObject?=null
                 var polls=0;var diagnosticErrors=0;var passed=false
+                var strictPassed=false;var strictOriginalPredicate=false
                 val priorObserve=observeFieldRoot;val priorRootReceipt=fieldRootReceipt
                 observeFieldRoot=true
                 try{
-                    // Same one snapshot and exact original generic predicate
-                    // in the original five-second wait. No extra poll/tree,
-                    // input, fallback or disk write inside this clock.
+                    // Keep the exact original generic predicate diagnostic
+                    // on this one snapshot. The explicitly scoped physical
+                    // first input additionally needs its actual shown IME
+                    // and bound native context in the SAME old five-second
+                    // wait, with no second tree/poll/input/fallback.
                     waitReal{
                         polls++;fieldRootReceipt=null
                         var observed:Tree?=null;var category="exact-focus-not-ready"
@@ -4822,9 +4952,37 @@ class NativeRealTimerJourneyTest {
                             if(shape!=lastShape && states.size<7)states+=checkNotNull(last)
                             lastShape=shape
                         }.onFailure{diagnosticErrors++}
-                        actualReady
+                        if(physicalFirst){
+                            // A settled editable/label can precede the real
+                            // keyboard. Do not exit this existing wait until
+                            // both actual IME signals and this same tree agree.
+                            val coherent=runCatching{
+                                val snapshot=checkNotNull(observed);val hand=checkNotNull(physicalHand)
+                                val field=checkNotNull(snapshot.focusedWorkoutField(LocalWorkoutField.THIRD_LOAD,checkNotNull(tap)))
+                                val native=checkNotNull(localActivityImeRoot(originalWindow));val ime=localImeWindow()
+                                val own=snapshot.windows.single{it.id==originalWindow}
+                                val keyboard=snapshot.windows.single{it.id==ime.windowId && it.type==AccessibilityWindowInfo.TYPE_INPUT_METHOD}
+                                val list=snapshot.listNode()
+                                check(native.ime==true && ime.shown==true && ime.count==1 && ime.windowId!=null && !keyboard.rect.isEmpty &&
+                                    snapshot.windows.count{it.type==AccessibilityWindowInfo.TYPE_INPUT_METHOD}==1 &&
+                                    own.type==AccessibilityWindowInfo.TYPE_APPLICATION && own.active && own.focused &&
+                                    snapshot.windows.count{it.type==AccessibilityWindowInfo.TYPE_APPLICATION && it.active && it.focused}==1 &&
+                                    LocalModalAdmission.sameNative(hand.native.decor,hand.native.token,native.decor,native.token) && native.windowId==originalWindow &&
+                                    onMain{a,_->a.window===hand.window && a.window.decorView===native.decor && native.decor.windowToken===native.token} &&
+                                    contained(snapshot.rootBounds,native.bounds) && contained(snapshot.rootBounds,own.rect) && contained(list.rect,snapshot.rootBounds) &&
+                                    contained(field.parent.rect,list.rect) && !Rect.intersects(keyboard.rect,field.parent.rect) &&
+                                    snapshot.windows.none{it.id!=own.id && it.layer>own.layer && Rect.intersects(it.rect,field.parent.rect)})
+                                val elapsed=SystemClock.elapsedRealtime()-started;check(elapsed in 0L until 5000L)
+                                PhysicalFirstFocusAdmission(field,ime,physicalShownGeometry(snapshot,native,own,keyboard,field,elapsed))
+                            }.getOrNull()
+                            admitted=coherent?.field
+                            if(coherent!=null){
+                                physicalFocusAdmission=coherent;strictOriginalPredicate=actualReady;physicalFocusDeadline=started+5000L
+                            }
+                            coherent!=null
+                        }else actualReady
                     }
-                    passed=true
+                    if(physicalFirst){strictPassed=true;passed=strictOriginalPredicate}else passed=true
                 }finally{
                     observeFieldRoot=priorObserve;fieldRootReceipt=priorRootReceipt
                     // One redacted buffer flush after success or the original
@@ -4840,7 +4998,8 @@ class NativeRealTimerJourneyTest {
                             "elapsedMs" to JsonPrimitive(SystemClock.elapsedRealtime()-started),
                             "scopeBeforeTap" to (physicalScopeBefore?:JsonNull),
                             "scopeAfterWait" to (physicalFocusScope()?:JsonNull),"states" to JsonArray(trace))
-                        record(if(passed)"physical-third-load-focus-ready" else "physical-third-load-focus-failed",
+                        record(if(physicalFirst){if(strictPassed)"physical-third-load-strict-focus-ready"else "physical-third-load-strict-focus-failed"}
+                            else if(passed)"physical-third-load-focus-ready" else "physical-third-load-focus-failed",
                             "physicalThirdLoadFocusReadiness" to receipt)
                     }
                 }
@@ -4890,7 +5049,8 @@ class NativeRealTimerJourneyTest {
                 }finally{observeFieldRoot=false;fieldRootReceipt=null}
             }
             val t=tree(true,originalWindow)
-            if(workoutField==null){
+            val effectiveField=if(physicalFirst)LocalWorkoutField.THIRD_LOAD else workoutField
+            if(effectiveField==null){
                 val focused=t.nodes.single{it.visible && it.editable && it.focused && predicate(it)}
                 check(owned(focus=!modal && !imeVisible()))
                 setFocusedText(focused,value,t.windowId)
@@ -4898,37 +5058,45 @@ class NativeRealTimerJourneyTest {
                 return null
             }
             val pre=checkNotNull(tap)
-            val focused=checkNotNull(t.focusedWorkoutField(workoutField,pre))
+            val focused=checkNotNull(t.focusedWorkoutField(effectiveField,pre))
             check(checkNotNull(admitted).identity()==focused.identity()){"Exact focused workout field changed before text input"}
             check(owned(focus=!modal && !imeVisible()))
-            check(BuildConfig.LOCAL_TIMER_QA && accessibilityNavigation && !focusedDefault && !normalProbe &&
-                ((workoutField==LocalWorkoutField.THIRD_LOAD && value=="14") ||
-                    (workoutField==LocalWorkoutField.THIRD_REPS && value=="10")))
+            check(BuildConfig.LOCAL_TIMER_QA && (accessibilityNavigation || physicalFirst && !accessibilityNavigation) && !focusedDefault && !normalProbe &&
+                ((effectiveField==LocalWorkoutField.THIRD_LOAD && value=="14") ||
+                    (!physicalFirst && effectiveField==LocalWorkoutField.THIRD_REPS && value=="10")))
+            val physical=if(physicalFirst)checkNotNull(physicalHand)else null
             val native=checkNotNull(localActivityImeRoot(originalWindow))
             val nativeWindow=onMain{a,_->check(a.window.decorView===native.decor && native.decor.windowToken===native.token);a.window}
-            val original=draft()
+            val original=physical?.draft?:draft()
             val edited=es.codeoverdose.gym.domain.Capture.editSet(original,0,2,
-                if(workoutField==LocalWorkoutField.THIRD_LOAD)"weight" else "reps",value)
-            val timeline=checkNotNull(app.timer.state())
-            val defaultDuration=checkNotNull(app.database.setting(uid,"rest.default.duration")).toLong()
+                if(effectiveField==LocalWorkoutField.THIRD_LOAD)"weight" else "reps",value)
+            val timeline=physical?.expected?:checkNotNull(app.timer.state())
+            val defaultDuration=if(physicalFirst)12L else checkNotNull(app.database.setting(uid,"rest.default.duration")).toLong()
+            if(physical!=null)check(edited!=original && nativeWindow===physical.window &&
+                LocalModalAdmission.sameNative(physical.native.decor,physical.native.token,native.decor,native.token) &&
+                timeline.set==1 && timeline.duration==12L && timeline.exercise==0 && checkNotNull(physicalTapElapsedMs)<=5000L)
             check(timeline.owner==uid && timeline.capture==capture && timeline.running && defaultDuration in setOf(10L,12L) &&
                 original["captureId"]==str(capture) && original["userId"]==str(uid) && original["routineId"]==str(routine) &&
                 original["submitted"]==JsonPrimitive(false))
             var origin:LocalOrdinaryTypedOrigin?=null
             var exactBeforeAction=false
-            fun originalTypedScope():Boolean{
+            fun originalTypedScope(readback:Boolean=false):Boolean{
+                check(!readback || physicalFirst)
                 val auth=app.auth.scope()
-                val rawOwner=auth==accessibilityScope && auth.uid==uid
-                val rawDraft=app.database.draft(uid)==original
+                val rawOwner=(if(physical!=null)auth==physical.auth else auth==accessibilityScope) && auth.uid==uid
+                val expectedDraft=if(readback)edited else original
+                val rawDraft=app.database.draft(uid)==expectedDraft
                 val queue=app.database.pending(uid).isEmpty()
                 val rawDefault=app.database.setting(uid,"rest.default.duration")==defaultDuration.toString()
                 val rawTimeline=app.timer.state()?.let{focusedTimeline(it,timeline)}==true
                 val vm=onMain{a,v->listOf(a.lifecycle.currentState==Lifecycle.State.RESUMED && a.window===nativeWindow &&
                     a.window.decorView===native.decor && native.decor.windowToken===native.token &&
                     v.editors.screen.value=="session",v.state.account?.uid==uid && v.state.ownerGeneration==auth.generation,
-                    v.state.draft==original,v.state.restDefaultDuration==defaultDuration,v.state.rest?.let{focusedTimeline(it,timeline)}==true)}
+                    v.state.draft==expectedDraft,v.state.restDefaultDuration==defaultDuration,v.state.rest?.let{focusedTimeline(it,timeline)}==true,
+                    physical==null || !v.state.busy)}
                 return LocalKeyboardAdmission.ordinaryTypedPreScope(rawOwner,rawDraft,queue,rawDefault,rawTimeline,
-                    vm[0],vm[1],vm[2],vm[3],vm[4])
+                    vm[0],vm[1],vm[2],vm[3],vm[4]) && vm[5] && (physical==null ||
+                    physical.navigationBefore==accessibilityActionCount && physical.physicalBefore==physicalRevealCount)
             }
             fun sameOriginalTypedNative(root:LocalActivityImeRoot):Boolean=
                 LocalModalAdmission.sameNative(native.decor,native.token,root.decor,root.token) && root.windowId==originalWindow &&
@@ -4943,30 +5111,43 @@ class NativeRealTimerJourneyTest {
                 // fresh actual read; no new wait, retry, clock or action.
                 check(originalTypedScope())
                 val snapshot=tree(true,originalWindow,postDragRoles=true)
-                val current=checkNotNull(snapshot.focusedWorkoutField(workoutField,pre))
+                val current=checkNotNull(snapshot.focusedWorkoutField(effectiveField,pre))
                 check(current.identity()==focused.identity() && current.parent.copy(postDragRole=null)==focused.parent &&
                     current.label.copy(postDragRole=null)==focused.label)
                 val nativeNow=checkNotNull(localActivityImeRoot(originalWindow))
                 val own=snapshot.windows.single{it.id==originalWindow}
+                val physicalIme=if(physical!=null)localImeWindow()else null
+                val physicalKeyboard=if(physical!=null)snapshot.windows.singleOrNull{it.id==physicalIme?.windowId && it.type==AccessibilityWindowInfo.TYPE_INPUT_METHOD}else null
+                if(physical!=null)check(nativeNow.ime==true && physicalIme!=null && physicalIme.shown==true && physicalIme.count==1 &&
+                    physicalIme==checkNotNull(physicalFocusAdmission).ime && physicalKeyboard!=null && !physicalKeyboard.rect.isEmpty &&
+                    snapshot.windows.count{it.type==AccessibilityWindowInfo.TYPE_INPUT_METHOD}==1 &&
+                    contained(snapshot.listViewport(),snapshot.rootBounds) && !Rect.intersects(physicalKeyboard.rect,current.parent.rect))
                 check(contained(snapshot.rootBounds,nativeNow.bounds) && contained(snapshot.rootBounds,own.rect) &&
                     sameOriginalTypedNative(nativeNow) && snapshot.windows.count{it.type==AccessibilityWindowInfo.TYPE_APPLICATION && it.active && it.focused}==1 &&
                     own.type==AccessibilityWindowInfo.TYPE_APPLICATION && own.active && own.focused)
                 val actualRoot=appRoot(true,originalWindow)
                 val chain=mutableListOf(actualRoot)
+                fun exactPhysicalPreTapChain():Boolean{
+                    if(physical==null)return true
+                    val list=snapshot.listNode();val actualList=chain.getOrNull(list.path.size)
+                    return actualRoot==checkNotNull(physical.sources["root"]).source && node==checkNotNull(physical.sources["load"]).source &&
+                        actualList!=null && actualList==checkNotNull(physical.sources["list"]).source && current.parent.path.take(list.path.size)==list.path &&
+                        dragNode(actualList,list.path)==list
+                }
                 fun exactCurrentRoleAndLabel(actual:AccessibilityNodeInfo):Boolean{
                     refreshExactActionNode(actual)
                     val field=dragNode(actual,current.parent.path)
                     if(actual!=node || !dragExact(field,current.parent) || field.rect!=current.parent.rect ||
                         !field.visible || !field.enabled || !field.editable || !field.focused ||
-                        !field.clickable || !field.actionClick || field.scrollable)return false
-                    if(current.direct)return field.desc==workoutField.literal
+                        !field.clickable || !field.actionClick || field.scrollable || physical!=null && !physicalFirstEditableRole(field))return false
+                    if(current.direct)return field.desc==effectiveField.literal
                     val child=checkNotNull(actual.getChild(current.label.path.last()))
                     try{
                         refreshExactActionNode(child)
                         val parent=checkNotNull(child.parent)
                         try{check(parent==actual && ownedDragNode(parent,originalWindow))}finally{parent.recycle()}
                         val label=dragNode(child,current.label.path)
-                        return dragExact(label,current.label) && label.rect==field.rect && passiveDragLabel(label,workoutField.literal)
+                        return dragExact(label,current.label) && label.rect==field.rect && passiveDragLabel(label,effectiveField.literal)
                     }finally{child.recycle()}
                 }
                 fun exactCurrentInputFocus(actualRoot:AccessibilityNodeInfo):Boolean{
@@ -4990,6 +5171,7 @@ class NativeRealTimerJourneyTest {
                     }
                     val actual=chain.last()
                     val sameField=actual==node
+                    if(physical!=null)check(exactPhysicalPreTapChain())
                     val exactRole=exactCurrentRoleAndLabel(actual)
                     val exactFocus=exactCurrentInputFocus(actualRoot)
                     val lastNative=checkNotNull(localActivityImeRoot(originalWindow))
@@ -5001,6 +5183,8 @@ class NativeRealTimerJourneyTest {
                         windows.none{it.id!=own.id && it.layer>own.layer && Rect.intersects(it.rect,current.parent.rect)}
                     check(LocalKeyboardAdmission.ordinaryTypedPreSource(sameRoot,sameField,exactRole,exactFocus,
                         sameOriginalTypedNative(lastNative) && lastNative.bounds==nativeNow.bounds,geometry))
+                    if(physical!=null)check(lastNative.ime==true && localImeWindow()==physicalIme &&
+                        windows.singleOrNull{it.id==physicalIme?.windowId}==physicalKeyboard)
                     // Last full scope reproof after native/actual source
                     // and focus checks, then refresh the SAME object that
                     // the unchanged following actual SET_TEXT will use.
@@ -5021,8 +5205,23 @@ class NativeRealTimerJourneyTest {
                         }finally{child.recycle()}
                     }
                     check(chain.last()==node && exactCurrentRoleAndLabel(node) && exactCurrentInputFocus(actualRoot))
+                    if(physical!=null){
+                        val finalWindows=automation.windows.map{w->try{val r=Rect();w.getBoundsInScreen(r)
+                            Window(w.id,w.layer,w.type,w.isActive,w.isFocused,r)}finally{w.recycle()}}
+                        check(exactPhysicalPreTapChain() && finalWindows.toSet()==windows.toSet() && finalWindows.size==windows.size &&
+                            localActivityImeRoot(originalWindow)?.let{sameOriginalTypedNative(it) && it.ime==true && it.bounds==lastNative.bounds}==true &&
+                            localImeWindow()==physicalIme && SystemClock.elapsedRealtime()<checkNotNull(physicalFocusDeadline))
+                    }
                     refreshExactActionNode(node)
                     check(dragNode(node,current.parent.path)==current.parent)
+                    if(physical!=null){
+                        val deadline=checkNotNull(physicalFocusDeadline)
+                        val elapsed=SystemClock.elapsedRealtime()-(deadline-5000L);check(elapsed in 0L until 5000L)
+                        physicalArmedGeometry=physicalShownGeometry(snapshot,nativeNow,own,checkNotNull(physicalKeyboard),current,elapsed)
+                        physicalArmedLabelMode=if(current.direct)"same-node"else "immediate-passive-child"
+                        if(!current.direct)physicalArmedPassiveActions=passiveDragActionProof(current.label,effectiveField.literal)
+                        check(SystemClock.elapsedRealtime()<deadline)
+                    }
                     exactBeforeAction=true
                 }finally{chain.asReversed().forEach{it.recycle()}}
             }
@@ -5031,22 +5230,82 @@ class NativeRealTimerJourneyTest {
                     beforeWorkoutAction=::exactOrdinaryPreAction,onWorkoutAction={root,node->
                     check(exactBeforeAction && origin==null && ownedDragNode(root,originalWindow) && ownedDragNode(node,originalWindow))
                     val heldRoot=AccessibilityNodeInfo.obtain(root)
-                    try{origin=LocalOrdinaryTypedOrigin(native,nativeWindow,heldRoot,AccessibilityNodeInfo.obtain(node),
-                        original,edited,timeline,defaultDuration)}
-                    catch(e:Throwable){heldRoot.recycle();throw e}
+                    var physicalBinding:PhysicalFirstTypedBinding?=null
+                    try{
+                        if(physical!=null)physicalBinding=PhysicalFirstTypedBinding(physical.auth,
+                            AccessibilityNodeInfo.obtain(checkNotNull(physical.sources["list"]).source),physical.navigationBefore,physical.physicalBefore)
+                        origin=LocalOrdinaryTypedOrigin(native,nativeWindow,heldRoot,AccessibilityNodeInfo.obtain(node),
+                            original,edited,timeline,defaultDuration,physicalBinding)
+                    }catch(e:Throwable){physicalBinding?.listSource?.recycle();heldRoot.recycle();throw e}
                 }){
                     owned(focus=!imeVisible()) && runCatching{
-                        tree(true,originalWindow).focusedWorkoutField(workoutField,pre)?.identity()==focused.identity()
+                        tree(true,originalWindow).focusedWorkoutField(effectiveField,pre)?.identity()==focused.identity()
                     }.getOrDefault(false)
                 }
-                waitReal{runCatching{tree(true,originalWindow).focusedWorkoutField(workoutField,pre)?.parent?.text==value}.getOrDefault(false)}
-                return VerifiedWorkoutInput(workoutField,pre,obj("field" to str(workoutField.name),"mode" to str(if(focused.direct)"same-node" else "immediate-passive-child"),
+                var physicalReadback:FocusedWorkoutField?=null
+                var physicalReadbackGeometry:JsonObject?=null
+                var physicalReadbackElapsed:Long?=null
+                if(physical!=null){
+                    val rbStarted=SystemClock.elapsedRealtime();val rbDeadline=rbStarted+5000L
+                    waitReal{runCatching{
+                        val snapshot=tree(true,originalWindow,postDragRoles=true)
+                        val field=checkNotNull(snapshot.focusedWorkoutField(effectiveField,pre))
+                        val currentNative=checkNotNull(localActivityImeRoot(originalWindow));val keyboard=localImeWindow()
+                        val own=snapshot.windows.single{it.id==originalWindow}
+                        val ime=snapshot.windows.singleOrNull{it.id==keyboard.windowId && it.type==AccessibilityWindowInfo.TYPE_INPUT_METHOD}
+                        val actual=actualOrdinaryTypedField(snapshot,field,checkNotNull(origin),pre,effectiveField,value,rbDeadline)
+                        val editedScope=originalTypedScope(true)
+                        val latestWindows=automation.windows.map{w->try{val r=Rect();w.getBoundsInScreen(r)
+                            Window(w.id,w.layer,w.type,w.isActive,w.isFocused,r)}finally{w.recycle()}}
+                        val list=snapshot.listNode()
+                        val ready=field.parent.text==value && actual.sameSource && actual.exactRoleAndLabel && actual.sameFocus && !actual.noFocus &&
+                            sameOriginalTypedNative(currentNative) && currentNative.ime==true && keyboard.shown==true && keyboard.count==1 && ime!=null &&
+                            own.type==AccessibilityWindowInfo.TYPE_APPLICATION && own.active && own.focused &&
+                            snapshot.windows.count{it.type==AccessibilityWindowInfo.TYPE_APPLICATION && it.active && it.focused}==1 &&
+                            contained(snapshot.rootBounds,currentNative.bounds) && contained(snapshot.rootBounds,own.rect) &&
+                            contained(list.rect,snapshot.rootBounds) && contained(field.parent.rect,list.rect) &&
+                            !Rect.intersects(ime.rect,field.parent.rect) && editedScope && latestWindows.size<=64 &&
+                            latestWindows.map{it.id}.distinct().size==latestWindows.size && latestWindows.singleOrNull{it.id==own.id}==own &&
+                            latestWindows.singleOrNull{it.id==ime.id}==ime && latestWindows.count{it.type==AccessibilityWindowInfo.TYPE_APPLICATION && it.active && it.focused}==1 &&
+                            latestWindows.none{it.id!=own.id && it.layer>own.layer && Rect.intersects(it.rect,field.parent.rect)} &&
+                            localActivityImeRoot(originalWindow)?.let{sameOriginalTypedNative(it) && it.ime==true && it.bounds==currentNative.bounds}==true &&
+                            localImeWindow()==keyboard && SystemClock.elapsedRealtime()<rbDeadline
+                        if(ready){
+                            physicalReadback=field
+                            physicalReadbackGeometry=obj("rootBounds" to bounds(snapshot.rootBounds),"listBounds" to bounds(list.rect),
+                                "imeBounds" to bounds(checkNotNull(ime).rect))
+                        }
+                        ready
+                    }.getOrDefault(false)}
+                    physicalReadbackElapsed=SystemClock.elapsedRealtime()-rbStarted
+                    check(checkNotNull(physicalReadbackElapsed)<=5000L)
+                }else waitReal{runCatching{tree(true,originalWindow).focusedWorkoutField(effectiveField,pre)?.parent?.text==value}.getOrDefault(false)}
+                val proof=obj("field" to str(effectiveField.name),"mode" to str(if(focused.direct)"same-node" else "immediate-passive-child"),
                     "physicalTap" to JsonPrimitive(true),"sameFreshPreTap" to JsonPrimitive(true),
                     "sameFocusedPreTapParent" to JsonPrimitive(true),"sameFreshFocusAndLabel" to JsonPrimitive(true),
                     "actualSetText" to JsonPrimitive(true),"exactVisibleValue" to JsonPrimitive(true),
                     "preActionWholeRawVmOriginAndSource" to JsonPrimitive(exactBeforeAction),
-                    "parentRect" to bounds(focused.parent.rect),"labelRect" to bounds(focused.label.rect)),typedOrigin=checkNotNull(origin))
+                    "parentRect" to bounds(focused.parent.rect),"labelRect" to bounds(focused.label.rect))
+                val physicalProof=if(physical!=null){
+                    val read=checkNotNull(physicalReadback)
+                    proof.with("physicalFirstLoadBinding" to obj("mode" to str("PHYSICAL_FIRST_LOAD14"),
+                        "actualSameRetainedRootListEditable" to JsonPrimitive(true),"exactWholePreTapRawVmAndAuth" to JsonPrimitive(true),
+                        "secondRestTwelveAndDefaultTwelve" to JsonPrimitive(true),"threeRowsQueueEmpty" to JsonPrimitive(true),
+                        "actualDualImeClearBeforeTap" to JsonPrimitive(true),"actualDualImeShownBeforeAndReadback" to JsonPrimitive(true),
+                        "exactVisible14AndWholeRawVmEditReadback" to JsonPrimitive(true),"noAdditionalNavigationOrInput" to JsonPrimitive(true),
+                        "actualReciprocalLabelAndFocus" to JsonPrimitive(true),"physicalTapElapsedMs" to JsonPrimitive(checkNotNull(physicalTapElapsedMs)),
+                        "density" to JsonPrimitive(density),"preTapRootBounds" to bounds(checkNotNull(physical.sources["root"]).original.rect),
+                        "preTapListBounds" to bounds(checkNotNull(physical.sources["list"]).original.rect),"preTapFieldBounds" to bounds(pre.rect),
+                        "focusReadyGeometry" to checkNotNull(physicalFocusAdmission).geometry,"armedGeometry" to checkNotNull(physicalArmedGeometry),
+                        "armedLabelMode" to str(checkNotNull(physicalArmedLabelMode)),"armedPassiveActions" to (physicalArmedPassiveActions?:JsonNull),
+                        "readbackElapsedMs" to JsonPrimitive(checkNotNull(physicalReadbackElapsed)),"readbackGeometry" to checkNotNull(physicalReadbackGeometry),
+                        "readbackFieldBounds" to bounds(read.parent.rect),"readbackLabelBounds" to bounds(read.label.rect),
+                        "readbackMode" to str(if(read.direct)"same-node"else "immediate-passive-child"),
+                        "readbackPassiveActions" to (if(read.direct)JsonNull else passiveDragActionProof(read.label,effectiveField.literal))))
+                }else proof
+                return VerifiedWorkoutInput(effectiveField,pre,physicalProof,typedOrigin=checkNotNull(origin))
             }catch(e:Throwable){origin?.recycle();throw e}
+            }finally{physicalHand?.recycle()}
         }
         fun hideIme(workout:Boolean=true){
             val deadline=SystemClock.elapsedRealtime()+5000L
@@ -5363,16 +5622,20 @@ class NativeRealTimerJourneyTest {
                 check(set==2 && load && value==input.invalidAfter.hand.edit.after && workoutWindow==input.pre.windowId)
                 return hideLocalInvalidLoadIme(input,input.invalidAfter)
             }
-            check(BuildConfig.LOCAL_TIMER_QA && accessibilityNavigation && !focusedDefault && !normalProbe &&
-                input.proof["preActionWholeRawVmOriginAndSource"]==JsonPrimitive(true) &&
+            val origin=checkNotNull(input.typedOrigin)
+            val physical=origin.physicalFirst
+            check(BuildConfig.LOCAL_TIMER_QA && (accessibilityNavigation && physical==null || !accessibilityNavigation && physical!=null &&
+                set==2 && load && value=="14" && input.proof["physicalFirstLoadBinding"]?.jsonObject?.get("mode")==str("PHYSICAL_FIRST_LOAD14")) &&
+                !focusedDefault && !normalProbe && input.proof["preActionWholeRawVmOriginAndSource"]==JsonPrimitive(true) &&
                 set==2 && input.pre.windowId==workoutWindow &&
                 input.key==(if(load)LocalWorkoutField.THIRD_LOAD else LocalWorkoutField.THIRD_REPS) &&
                 value==(if(load)"14" else "10"))
-            val origin=checkNotNull(input.typedOrigin)
             val started=SystemClock.elapsedRealtime();val quiet=LocalKeyboardAdmission.TypedClearStability(started)
             val deadline=quiet.deadline
             check(origin.native.windowId==workoutWindow && origin.expected.owner==uid && origin.expected.capture==capture &&
                 origin.expected.running && origin.defaultDuration in setOf(10L,12L))
+            if(physical!=null)check(origin.expected.exercise==0 && origin.expected.set==1 && origin.expected.duration==12L &&
+                origin.defaultDuration==12L && physical.navigationBefore==accessibilityActionCount && physical.physicalBefore==physicalRevealCount)
             val navBefore=accessibilityActionCount;val physicalBefore=physicalRevealCount
             fun remaining()=deadline-SystemClock.elapsedRealtime()
             var stage="pre-ime-readiness";var keyAttempted=false;var keyInjected:Boolean?=null
@@ -5380,7 +5643,6 @@ class NativeRealTimerJourneyTest {
             var endFocus:Boolean?=null;var stableMs=0L;var stableObservations=0;var observationCount=0
             var scopeClauses:JsonObject?=null;var last:JsonObject?=null
             val observations=mutableListOf<JsonObject>()
-            data class ActualField(val sameSource:Boolean,val exactRoleAndLabel:Boolean,val sameFocus:Boolean,val noFocus:Boolean)
             data class QuietKey(val root:Rect,val nativeBounds:Rect,val list:Rect,val own:Window,
                 val field:FocusedWorkoutField,val imeId:Int?,val sameFocus:Boolean,val noFocus:Boolean)
             data class Snap(val key:QuietKey,val decision:Int,val ime:LocalImeWindow,val imeInsets:Boolean)
@@ -5388,7 +5650,7 @@ class NativeRealTimerJourneyTest {
             fun hardScope():Boolean{
                 val auth=app.auth.scope()
                 val rawDraft=app.database.draft(uid);val rawDraftAllowed=rawDraft==origin.before || rawDraft==origin.edited
-                val owner=auth==accessibilityScope && auth.uid==uid
+                val owner=(if(physical!=null)auth==physical.auth else auth==accessibilityScope) && auth.uid==uid
                 val queue=app.database.pending(uid).isEmpty()
                 val default=app.database.setting(uid,"rest.default.duration")==origin.defaultDuration.toString()
                 val timer=app.timer.state()?.let{focusedTimeline(it,origin.expected)}==true
@@ -5396,60 +5658,22 @@ class NativeRealTimerJourneyTest {
                     a.window.decorView===origin.native.decor && a.window.decorView.windowToken===origin.native.token &&
                     v.editors.screen.value=="session",v.state.account?.uid==uid && v.state.ownerGeneration==auth.generation,
                     v.state.draft==origin.before || v.state.draft==origin.edited,v.state.draft==origin.edited,
-                    v.state.restDefaultDuration==origin.defaultDuration,v.state.rest?.let{focusedTimeline(it,origin.expected)}==true)}
-                val nav=navBefore==accessibilityActionCount && physicalBefore==physicalRevealCount
+                    v.state.restDefaultDuration==origin.defaultDuration,v.state.rest?.let{focusedTimeline(it,origin.expected)}==true,
+                    physical==null || !v.state.busy)}
+                val nav=navBefore==accessibilityActionCount && physicalBefore==physicalRevealCount &&
+                    (physical==null || physical.navigationBefore==accessibilityActionCount && physical.physicalBefore==physicalRevealCount)
                 scopeClauses=obj("rawOwnerGeneration" to JsonPrimitive(owner),"rawDraftAllowed" to JsonPrimitive(rawDraftAllowed),
                     "rawDefaultUnchanged" to JsonPrimitive(default),"rawTimeline" to JsonPrimitive(timer),"wholeQueueEmpty" to JsonPrimitive(queue),
                     "vmOwnedResumedSessionWindow" to JsonPrimitive(vm[0]),"vmOwnerGeneration" to JsonPrimitive(vm[1]),
                     "vmDraftAllowed" to JsonPrimitive(vm[2]),"vmDefaultUnchanged" to JsonPrimitive(vm[4]),"vmTimeline" to JsonPrimitive(vm[5]),
                     "rawVmExactExpectedEditOnly" to JsonPrimitive(rawDraft==origin.edited && vm[3]),"navigationUnchanged" to JsonPrimitive(nav))
-                check(owner && rawDraftAllowed && default && timer && queue && vm[0] && vm[1] && vm[2] && vm[4] && vm[5] && nav)
+                check(owner && rawDraftAllowed && default && timer && queue && vm[0] && vm[1] && vm[2] && vm[4] && vm[5] && vm[6] && nav)
                 return rawDraft==origin.edited && vm[3]
             }
             fun sameNative(root:LocalActivityImeRoot)=LocalModalAdmission.sameNative(origin.native.decor,origin.native.token,root.decor,root.token) &&
                 root.windowId==workoutWindow && onMain{a,_->a.window===origin.window && a.window.decorView===root.decor &&
                     root.decor.windowToken===root.token}
-            fun actualField(t:Tree,field:FocusedWorkoutField):ActualField{
-                val root=appRoot(true,workoutWindow);val chain=mutableListOf(root)
-                try{
-                    refreshedDragNode(root,workoutWindow,deadline)
-                    val rootRect=Rect();root.getBoundsInScreen(rootRect)
-                    check(root==origin.rootSource && rootRect==t.rootBounds)
-                    for(i in field.parent.path){
-                        val parent=chain.last()
-                        check(i in 0 until parent.childCount)
-                        val child=checkNotNull(parent.getChild(i));chain+=child
-                        refreshedDragNode(child,workoutWindow,deadline)
-                        val back=checkNotNull(child.parent)
-                        try{check(back==parent && ownedDragNode(back,workoutWindow))}finally{back.recycle()}
-                    }
-                    val node=chain.last()
-                    val current=dragNode(node,field.parent.path)
-                    val source=node==origin.fieldSource && current.path==input.pre.path && current.rect==input.pre.rect
-                    val role=dragExact(current,field.parent) && current.rect==field.parent.rect && current.text==value &&
-                        current.editable && current.enabled && current.visible && current.clickable && current.actionClick
-                    val exactLabel=if(field.direct)current.desc==input.key.literal else {
-                        val label=checkNotNull(node.getChild(field.label.path.last()))
-                        try{
-                            refreshedDragNode(label,workoutWindow,deadline)
-                            val parent=checkNotNull(label.parent)
-                            try{check(parent==node && ownedDragNode(parent,workoutWindow))}finally{parent.recycle()}
-                            val actual=dragNode(label,field.label.path)
-                            dragExact(actual,field.label) && actual.rect==current.rect &&
-                                passiveDragLabel(actual,input.key.literal)
-                        }finally{label.recycle()}
-                    }
-                    val focus=root.findFocus(AccessibilityNodeInfo.FOCUS_INPUT)
-                    try{
-                        if(focus==null)return ActualField(source,role && exactLabel,false,!current.focused)
-                        refreshedDragNode(focus,workoutWindow,deadline)
-                        val same=focus==node && focus==origin.fieldSource && current.focused && focus.isFocused &&
-                            focus.isEditable && focus.isEnabled && focus.isVisibleToUser && focus.text?.toString()==value &&
-                            focus.actionList.any{it.id==AccessibilityNodeInfo.ACTION_SET_TEXT}
-                        return ActualField(source,role && exactLabel,same,false)
-                    }finally{focus?.recycle()}
-                }finally{chain.asReversed().forEach{it.recycle()}}
-            }
+            fun actualField(t:Tree,field:FocusedWorkoutField)=actualOrdinaryTypedField(t,field,origin,input.pre,input.key,value,deadline)
             fun note(clauses:JsonObject):Snap?{
                 observationCount++
                 last=clauses.with("elapsedMs" to JsonPrimitive(SystemClock.elapsedRealtime()-started),"scope" to (scopeClauses?:JsonNull))
@@ -7528,7 +7752,9 @@ class NativeRealTimerJourneyTest {
             }
         }
         fun typed(set:Int,load:Boolean,value:String,proveIme:Boolean=false,traceThirdLoad:Boolean=false,tracePhysicalThirdLoad:Boolean=false,localInvalid:LocalPostReturnReveal?=null,
-            correction:LocalCorrectionOrigin?=null){
+            correction:LocalCorrectionOrigin?=null,physicalFirstExpected:RestState?=null){
+            check(physicalFirstExpected==null || BuildConfig.LOCAL_TIMER_QA && tracePhysicalThirdLoad && !accessibilityNavigation &&
+                set==2 && load && value=="14" && !proveIme && localInvalid==null && correction==null)
             check(!traceThirdLoad || accessibilityNavigation && set==2 && load && !proveIme)
             check(!tracePhysicalThirdLoad || !accessibilityNavigation && !focusedDefault && !normalProbe && set==2 && load && value=="14" && !proveIme && !traceThirdLoad)
             check((localInvalid!=null)==(accessibilityNavigation && !focusedDefault && !normalProbe && set==2 && load && value=="501" && proveIme && !traceThirdLoad))
@@ -7561,10 +7787,10 @@ class NativeRealTimerJourneyTest {
                 if(load)LocalWorkoutField.THIRD_LOAD else LocalWorkoutField.THIRD_REPS
             }else null
             val fieldProof=fieldValue(field,value,traceThirdLoad=traceThirdLoad,tracePhysicalThirdLoad=tracePhysicalThirdLoad,
-                workoutField=localField,invalidHandoff=invalidHandoff,correction=correction)
+                workoutField=localField,invalidHandoff=invalidHandoff,correction=correction,physicalFirstExpected=physicalFirstExpected)
             invalidAfter=fieldProof?.invalidAfter
             ordinaryOrigin=fieldProof?.typedOrigin
-            if(fieldProof!=null)report=report.with("pendingLocalWorkoutField" to fieldProof.proof)
+            if(fieldProof!=null)report=report.with((if(physicalFirstExpected!=null)"pendingPhysicalFirstLoadInput"else "pendingLocalWorkoutField") to fieldProof.proof)
             if(proveIme){
                 waitReal{imeVisible() && imeInsets()}
                 val observed=readTimer(tree(true,workoutWindow),set,requireRow=false)
@@ -7577,7 +7803,13 @@ class NativeRealTimerJourneyTest {
             }
             waitReal{row(set)[if(load)"weight" else "reps"]==str(value)}
             check(owned())
-            if(fieldProof!=null){
+            if(fieldProof!=null && physicalFirstExpected!=null){
+                check(!accessibilityNavigation && fieldProof.typedOrigin?.physicalFirst!=null && "physicalFirstLoadInput" !in report)
+                report=report.with("physicalFirstLoadInput" to fieldProof.proof.with("exactDraftValue" to JsonPrimitive(true)),
+                    "physicalFirstLoadBack" to obj("mode" to str("PHYSICAL_FIRST_LOAD14"),
+                        "samePreTapActualRootListEditableAndAuth" to JsonPrimitive(true),"noAdditionalNavigationOrInput" to JsonPrimitive(true),
+                        "exactWholeRawVmEdit" to JsonPrimitive(true),"imeDismissal" to checkNotNull(imeProof))).without("pendingPhysicalFirstLoadInput")
+            }else if(fieldProof!=null){
                 check(workoutFieldProofs.size<4)
                 workoutFieldProofs+=fieldProof.proof.with("exactDraftValue" to JsonPrimitive(true),"imeDismissal" to checkNotNull(imeProof))
                 localPriorInputs[fieldProof.key]=fieldProof.copy(invalidAfter=null,typedOrigin=null) to value
@@ -8313,7 +8545,8 @@ class NativeRealTimerJourneyTest {
             check(app.timer.state()?.let{it.generation==two.generation && it.set==1 && it.duration==12L && it.running}==true)
             reveal(button("+ Serie"),postRemovalAddGeneration=if(accessibilityNavigation)two.generation else null)
             click(button("+ Serie"),listTarget=true);waitReal{draft().getValue("exercises").jsonArray[0].jsonObject.getValue("sets").jsonArray.size==3}
-            typed(2,true,"14",traceThirdLoad=accessibilityNavigation,tracePhysicalThirdLoad=!accessibilityNavigation);typed(2,false,"10")
+            typed(2,true,"14",traceThirdLoad=accessibilityNavigation,tracePhysicalThirdLoad=!accessibilityNavigation,
+                physicalFirstExpected=if(BuildConfig.LOCAL_TIMER_QA && !accessibilityNavigation)two else null);typed(2,false,"10")
             menu("Cambiar predeterminado");restDialog(10,"Guardar predeterminado")
             waitReal{app.database.setting(uid,"rest.default.duration")=="10"}
             check(app.timer.state()?.let{it.generation==two.generation && it.duration==12L && it.set==1}==true)
