@@ -447,6 +447,15 @@ final class LocalKeyboardAdmission {
             priorCount>=1 && priorCount<=256 && priorCount==directCount && priorCount==priorTraversed &&
             currentCount>=1 && currentCount<=256 && currentCount==currentTraversed;
     }
+    // Only the correction selector can use a passive immediate child
+    // to prove its actual editable parent. No action on the label.
+    static boolean correctionPassiveParent(int exactVisibleLabels,boolean visibleEnabledLabel,boolean exactPassiveRole,
+        boolean immediateSameRect,boolean exactEditable501Parent,boolean noNestedOrForbiddenRole,boolean noOtherFocus,
+        boolean exactOwnedListWindow,boolean fullOrOriginalPartialGeometry,boolean noHigherOrDismissible) {
+        return exactVisibleLabels==1 && visibleEnabledLabel && exactPassiveRole && immediateSameRect &&
+            exactEditable501Parent && noNestedOrForbiddenRole && noOtherFocus && exactOwnedListWindow &&
+            fullOrOriginalPartialGeometry && noHigherOrDismissible;
+    }
     static boolean finalViewportStagePair(String discardAt,String priorReadyStage) {
         return "FINAL".equals(discardAt) && "FOCUS".equals(priorReadyStage) ||
             "ARMED".equals(discardAt) && "FINAL".equals(priorReadyStage);

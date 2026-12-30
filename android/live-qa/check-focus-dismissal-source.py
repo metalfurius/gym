@@ -13,6 +13,272 @@ def check(ok):
     assert ok
     controls+=1
 
+# Closed exact inverse of the narrowly scoped correction selector and
+# actual pre-tap/continuity receipts. Entire c72 Kotlin and validator
+# must reconstruct byte-for-byte before any previous golden checks.
+CORRECTION_PASSIVE_SOURCE_PROJECTION = [
+  [
+    "    private data class LocalCorrectionOrigin(val expected:RestState,val draft:JsonObject,val physicalReveals:Int,val navigationBefore:Int)",
+    "    private data class LocalCorrectionOrigin(val expected:RestState,val draft:JsonObject,val physicalReveals:Int,val navigationBefore:Int)\n    private data class ExactCorrectionLoad(val origin:LocalCorrectionOrigin):(Node)->Boolean{\n        override fun invoke(n:Node)=LocalWorkoutField.THIRD_LOAD.exact(n)\n    }",
+    1
+  ],
+  [
+    "        val expected:RestState,val draft:JsonObject,val sources:Map<String,RetainedDragSource>,val edit:LocalLoadEdit=LocalLoadEdit.INVALID) {\n        fun recycle(){sources.values.forEach{it.source.recycle()}}\n    }",
+    "        val expected:RestState,val draft:JsonObject,val sources:Map<String,RetainedDragSource>,val edit:LocalLoadEdit=LocalLoadEdit.INVALID,\n        val correctionPreLabel:RetainedDragSource?=null) {\n        fun recycle(){sources.values.forEach{it.source.recycle()};correctionPreLabel?.source?.recycle()}\n    }",
+    1
+  ],
+  [
+    "    private fun Tree.focusedWorkoutField(key:LocalWorkoutField,tap:FieldTapTarget,requireFocus:Boolean=true):FocusedWorkoutField? {",
+    "    // Correction-only, on the same observed role-aware tree. Preserve\n    // generic direct action; only a proven same-rect passive literal may\n    // nominate the actual immediate parent, never the description action.\n    private fun Tree.correctionLoadControl():FocusedWorkoutField? {\n        val key=LocalWorkoutField.THIRD_LOAD\n        val labels=nodes.filter{it.visible && key.exact(it)}\n        val label=labels.singleOrNull()?:return null\n        val direct=action{key.exact(it)}\n        if(direct!=null)return if(direct==label)FocusedWorkoutField(key,windowId,direct,label)else null\n        val parent=nodes.singleOrNull{label.path.isNotEmpty() && it.path==label.path.dropLast(1)}?:return null\n        val list=listNode();val own=windows.singleOrNull{it.id==windowId}?:return null\n        val root=nodes.singleOrNull{it.path.isEmpty()}?:return null\n        val passiveProof=passiveDragActionProof(label,key.literal)\n        val role=parent.postDragRole\n        val exactPassive=passiveProof[\"admitted\"]==JsonPrimitive(true) &&\n            listOf(\"basePassiveRole\",\"exactDescriptionOnly\",\"fakeDescriptionClass\",\"leaf\",\"uniqueActionIds\")\n                .all{passiveProof[it]==JsonPrimitive(true)} &&\n            passiveProof[\"unexpectedActionCount\"]==JsonPrimitive(0) && passiveProof[\"inputFocusable\"]==JsonPrimitive(false) &&\n            passiveProof[\"inputFocusActionAdvertised\"]==JsonPrimitive(false)\n        val r=parent.rect\n        val full=contained(r,list.rect)\n        val partial=contained(r,rootBounds) && r.left>=list.rect.left && r.right<=list.rect.right &&\n            Rect.intersects(r,list.rect) && (r.top<list.rect.top)!=(r.bottom>list.rect.bottom)\n        val nested=nodes.any{it.path.size>parent.path.size && it.path.take(parent.path.size)==parent.path &&\n            (it.editable || it.clickable || it.actionClick || it.scrollable || it.dismissable)}\n        val focused=nodes.filter{it.focused}\n        val exactOwner=own.type==AccessibilityWindowInfo.TYPE_APPLICATION && own.active && own.focused &&\n            windows.count{it.type==AccessibilityWindowInfo.TYPE_APPLICATION && it.active && it.focused}==1 &&\n            windows.none{it.type==AccessibilityWindowInfo.TYPE_INPUT_METHOD} &&\n            root.rect==rootBounds && contained(rootBounds,own.rect) && contained(list.rect,rootBounds) &&\n            list.enabled && parent.path.size>list.path.size && parent.path.take(list.path.size)==list.path\n        val clear=windows.none{it.id!=own.id && it.layer>own.layer && Rect.intersects(it.rect,r)} &&\n            nodes.none{it.visible && it.dismissable && parent.path.take(it.path.size)!=it.path && Rect.intersects(it.rect,r)}\n        val admitted=LocalKeyboardAdmission.correctionPassiveParent(labels.size,label.visible && label.enabled,\n            exactPassive,label.path==parent.path+label.path.last() && label.rect==r,\n            parent.visible && parent.enabled && parent.editable && parent.clickable && parent.actionClick &&\n                parent.text==\"501\" && role?.actions?.contains(AccessibilityNodeInfo.ACTION_SET_TEXT)==true,\n            !parent.scrollable && !parent.dismissable && !nested,focused.isEmpty() || focused.singleOrNull()==parent,\n            exactOwner,contained(r,rootBounds) && (full || partial) && r.width()/density>=48f && r.height()/density>=48f,clear)\n        return if(admitted)FocusedWorkoutField(key,windowId,parent,label)else null\n    }\n    private fun Tree.correctionPreField(target:Node):FocusedWorkoutField?{\n        val resolved=correctionLoadControl()?:return null\n        if(resolved.parent!=target)return null\n        if(resolved.direct)return resolved.takeIf{exactPreWorkoutField(LocalWorkoutField.THIRD_LOAD,target)}\n        return resolved.takeIf{contained(target.rect,listViewport())}\n    }\n    private fun Tree.focusedWorkoutField(key:LocalWorkoutField,tap:FieldTapTarget,requireFocus:Boolean=true):FocusedWorkoutField? {",
+    1
+  ],
+  [
+    "    private fun retainedActualFocus(root:AccessibilityNodeInfo,reps:AccessibilityNodeInfo,\n        window:Int,deadline:Long,expected:Boolean):Boolean {",
+    "    private fun retainedActualFocus(root:AccessibilityNodeInfo,reps:AccessibilityNodeInfo,\n        window:Int,deadline:Long,expected:Boolean,expectedValue:String=\"10\"):Boolean {\n        check(expectedValue==\"10\" || expectedValue==\"501\")",
+    1
+  ],
+  [
+    "                    focus.text?.toString()==\"10\"\n            }finally{focus?.recycle()}",
+    "                    focus.text?.toString()==expectedValue\n            }finally{focus?.recycle()}",
+    1
+  ],
+  [
+    "            fun correctionScope(c:LocalCorrectionOrigin,native:LocalActivityImeRoot,window:AndroidWindow):Boolean{\n                val auth=app.auth.scope()\n                return auth==accessibilityScope && auth.uid==uid && app.database.draft(uid)==c.draft &&\n                    c.expected.owner==uid && c.expected.capture==capture && c.expected.exercise==0 && c.expected.set==2 &&\n                    c.expected.duration==45L && c.expected.running && c.draft[\"submitted\"]==JsonPrimitive(false) &&\n                    c.draft[\"userId\"]==str(uid) && c.draft[\"captureId\"]==str(capture) && c.draft[\"routineId\"]==str(routine) &&\n                    app.database.pending(uid).isEmpty() && app.database.setting(uid,\"rest.default.duration\")==\"10\" &&\n                    physicalRevealCount==c.physicalReveals && accessibilityActionCount>=c.navigationBefore &&\n                    app.timer.state()?.let{focusedTimeline(it,c.expected)}==true && owned() &&\n                    onMain{a,vm->a.lifecycle.currentState==Lifecycle.State.RESUMED && a.window===window &&\n                        a.window.decorView===native.decor && native.decor.windowToken===native.token &&\n                        vm.state.account?.uid==uid && vm.state.ownerGeneration==auth.generation &&\n                        vm.editors.screen.value==\"session\" && !vm.state.busy && vm.state.draft==c.draft &&\n                        vm.state.restDefaultDuration==10L && vm.state.rest?.let{focusedTimeline(it,c.expected)}==true}\n            }\n            var physicalTapElapsedMs:Long?=null",
+    "            var physicalTapElapsedMs:Long?=null",
+    1
+  ],
+  [
+    "        fun click(predicate:(Node)->Boolean",
+    "        fun correctionRawScope(c:LocalCorrectionOrigin,auth:OwnerScope):Boolean=\n            auth==accessibilityScope && auth.uid==uid && app.database.draft(uid)==c.draft &&\n                c.expected.owner==uid && c.expected.capture==capture && c.expected.exercise==0 && c.expected.set==2 &&\n                c.expected.duration==45L && c.expected.running && c.draft[\"submitted\"]==JsonPrimitive(false) &&\n                c.draft[\"userId\"]==str(uid) && c.draft[\"captureId\"]==str(capture) && c.draft[\"routineId\"]==str(routine) &&\n                app.database.pending(uid).isEmpty() && app.database.setting(uid,\"rest.default.duration\")==\"10\" &&\n                physicalRevealCount==c.physicalReveals && accessibilityActionCount>=c.navigationBefore &&\n                app.timer.state()?.let{focusedTimeline(it,c.expected)}==true\n        fun correctionVmScope(c:LocalCorrectionOrigin,auth:OwnerScope,vm:GymViewModel):Boolean=\n            vm.state.account?.uid==uid && vm.state.ownerGeneration==auth.generation &&\n                vm.editors.screen.value==\"session\" && !vm.state.busy && vm.state.draft==c.draft &&\n                vm.state.restDefaultDuration==10L && vm.state.rest?.let{focusedTimeline(it,c.expected)}==true\n        fun correctionScope(c:LocalCorrectionOrigin,native:LocalActivityImeRoot,window:AndroidWindow):Boolean{\n            val auth=app.auth.scope()\n            return correctionRawScope(c,auth) && owned() &&\n                onMain{a,vm->a.lifecycle.currentState==Lifecycle.State.RESUMED && a.window===window &&\n                    a.window.decorView===native.decor && native.decor.windowToken===native.token && correctionVmScope(c,auth,vm)}\n        }\n        // Already inside the single existing reveal context sample.\n        fun correctionRevealScope(c:LocalCorrectionOrigin,vm:GymViewModel):Boolean{\n            val auth=app.auth.scope()\n            return correctionRawScope(c,auth) && correctionVmScope(c,auth,vm)\n        }\n        fun click(predicate:(Node)->Boolean",
+    1
+  ],
+  [
+    "            val traceStart=SystemClock.elapsedRealtime()\n            var stableCandidate",
+    "            val correctionSelector=predicate as? ExactCorrectionLoad\n            if(correctionSelector!=null)check(BuildConfig.LOCAL_TIMER_QA && accessibilityNavigation && !focusedDefault && !normalProbe &&\n                workoutField==LocalWorkoutField.THIRD_LOAD && fieldTapTrace!=null && !modal && !homeDiagnostic && listTarget && minSize &&\n                report[\"localInvalidRefusal\"]?.jsonObject?.get(\"actualRefusalAndErrorDismissed\")==JsonPrimitive(true))\n            val traceStart=SystemClock.elapsedRealtime()\n            var stableCandidate",
+    1
+  ],
+  [
+    "                    val t=tree().also{observed=it}\n                    if(!needsStable)t.action(predicate)?.let{gapButtonInterior(t,predicate,it)}==true else {",
+    "                    val t=(if(correctionSelector!=null)tree(postDragRoles=true)else tree()).also{observed=it}\n                    if(!needsStable)(if(correctionSelector!=null)t.correctionLoadControl()?.parent else t.action(predicate))?.let{gapButtonInterior(t,predicate,it)}==true else {",
+    1
+  ],
+  [
+    "            val first=tree().also{lastTapTree=it}\n            val firstResolved",
+    "            val first=(if(correctionSelector!=null)tree(postDragRoles=true)else tree()).also{lastTapTree=it}\n            val firstCorrection=correctionSelector?.let{checkNotNull(first.correctionLoadControl())}\n            val firstResolved",
+    1
+  ],
+  [
+    "val target=firstResolved?.action ?: checkNotNull(first.action(predicate))",
+    "val target=firstResolved?.action ?: firstCorrection?.parent ?: checkNotNull(first.action(predicate))",
+    1
+  ],
+  [
+    "            val last=tree().also{lastTapTree=it}\n            val lastResolved",
+    "            val last=(if(correctionSelector!=null)tree(postDragRoles=true)else tree()).also{lastTapTree=it}\n            val lastCorrection=correctionSelector?.let{checkNotNull(last.correctionLoadControl())}\n            val lastResolved",
+    1
+  ],
+  [
+    "val n=lastResolved?.action ?: checkNotNull(last.action(predicate))",
+    "val n=lastResolved?.action ?: lastCorrection?.parent ?: checkNotNull(last.action(predicate))",
+    1
+  ],
+  [
+    "                check(target.path==n.path && first.exactPreWorkoutField(workoutField,target) &&\n                    last.exactPreWorkoutField(workoutField,n)){\"Exact workout field changed before single tap\"}",
+    "                if(correctionSelector!=null && (firstCorrection?.direct==false || lastCorrection?.direct==false)){\n                    val before=checkNotNull(firstCorrection);val after=checkNotNull(lastCorrection)\n                    check(!before.direct && !after.direct && before==after &&\n                        first.correctionPreField(target)==before && last.correctionPreField(n)==after){\n                        \"Exact correction passive label/parent changed before single tap\"}\n                }else check(target.path==n.path && first.exactPreWorkoutField(workoutField,target) &&\n                    last.exactPreWorkoutField(workoutField,n)){\"Exact workout field changed before single tap\"}",
+    1
+  ],
+  [
+    "            check(postRemovalAddGeneration==null || accessibilityNavigation",
+    "            val correctionSelector=predicate as? ExactCorrectionLoad\n            if(correctionSelector!=null)check(BuildConfig.LOCAL_TIMER_QA && accessibilityNavigation && !focusedDefault && !normalProbe &&\n                expectedRow==null && postRemovalAddGeneration==null &&\n                report[\"localInvalidRefusal\"]?.jsonObject?.get(\"actualRefusalAndErrorDismissed\")==JsonPrimitive(true))\n            check(postRemovalAddGeneration==null || accessibilityNavigation",
+    1
+  ],
+  [
+    "                RevealContext(vm.state.account?.uid==uid",
+    "                val correctionReady=if(correctionSelector!=null)correctionRevealScope(correctionSelector.origin,vm)else true\n                RevealContext(vm.state.account?.uid==uid",
+    1
+  ],
+  [
+    "                    if(hardenedPhysicalGap)runCatching{physicalGapWindow(a,vm,rect)}.getOrNull()else null)\n            }",
+    "                    if(hardenedPhysicalGap)runCatching{physicalGapWindow(a,vm,rect)}.getOrNull()else null,correctionReady)\n            }",
+    1
+  ],
+  [
+    "val t=try{tree()}catch(e:ActiveRootUnavailable){",
+    "val t=try{if(correctionSelector!=null)tree(postDragRoles=true)else tree()}catch(e:ActiveRootUnavailable){",
+    1
+  ],
+  [
+    "val found=if(gapSelector!=null)gapBefore?.action else t.action(predicate)",
+    "val found=if(gapSelector!=null)gapBefore?.action else if(correctionSelector!=null)t.correctionLoadControl()?.parent else t.action(predicate)",
+    1
+  ],
+  [
+    "val next=try{tree()}catch(e:ActiveRootUnavailable){",
+    "val next=try{if(correctionSelector!=null)tree(postDragRoles=true)else tree()}catch(e:ActiveRootUnavailable){",
+    1
+  ],
+  [
+    "val nextFound=if(gapSelector!=null)nextGap?.action else next.action(predicate)",
+    "val nextFound=if(gapSelector!=null)nextGap?.action else if(correctionSelector!=null)next.correctionLoadControl()?.parent else next.action(predicate)",
+    1
+  ],
+  [
+    "val after=try{tree()}catch(e:ActiveRootUnavailable){",
+    "val after=try{if(correctionSelector!=null)tree(postDragRoles=true)else tree()}catch(e:ActiveRootUnavailable){",
+    1
+  ],
+  [
+    "val afterFound=if(gapSelector!=null)afterGap?.action else after.action(predicate)",
+    "val afterFound=if(gapSelector!=null)afterGap?.action else if(correctionSelector!=null)after.correctionLoadControl()?.parent else after.action(predicate)",
+    1
+  ],
+  [
+    "val sameGeneration:Boolean=true,val imeClear:Boolean=true,val physicalGapWindow:PhysicalGapWindow?=null) {",
+    "val sameGeneration:Boolean=true,val imeClear:Boolean=true,val physicalGapWindow:PhysicalGapWindow?=null,val correctionReady:Boolean=true) {",
+    1
+  ],
+  [
+    "val scoped get()=sameOwner && sameCapture && session && sameGeneration",
+    "val scoped get()=sameOwner && sameCapture && session && sameGeneration && correctionReady",
+    1
+  ],
+  [
+    "            val field=label(\"Ejercicio 1, Serie \"+(set+1)+\", \"+if(load)\"Carga kg\" else \"Repeticiones\")",
+    "            val field=if(correction!=null){\n                check(BuildConfig.LOCAL_TIMER_QA && report[\"localInvalidRefusal\"]?.jsonObject?.get(\"actualRefusalAndErrorDismissed\")==JsonPrimitive(true))\n                ExactCorrectionLoad(correction)\n            }else label(\"Ejercicio 1, Serie \"+(set+1)+\", \"+if(load)\"Carga kg\" else \"Repeticiones\")",
+    1
+  ],
+  [
+    "val current=runCatching{tree().action(field)}.getOrNull()",
+    "val current=runCatching{if(correction!=null)tree(postDragRoles=true).correctionLoadControl()?.parent else tree().action(field)}.getOrNull()",
+    1
+  ],
+  [
+    "    private fun ordinaryDragSourceAgrees(t:Tree,target:Node,kept:Map<String,RetainedDragSource>,deadline:Long):Boolean{",
+    "    // A pre-tap passive label is held apart from the root/list/editable.\n    // The later genuine focus representation is not required to keep\n    // this child in the retained-source map.\n    private fun correctionPassiveAgrees(t:Tree,field:FocusedWorkoutField,hand:LocalInvalidLoadHandoff,deadline:Long):Boolean{\n        val held=hand.correctionPreLabel?:return field.direct\n        if(hand.edit!=LocalLoadEdit.CORRECTION || field.direct || field.label!=held.original || field.key!=LocalWorkoutField.THIRD_LOAD)return false\n        val root=checkNotNull(hand.sources[\"root\"]);val load=checkNotNull(hand.sources[\"load\"])\n        if(!currentPassiveRepsLabel(load.source,held.source,field.label,t.windowId,deadline,t.listViewport(),true,LocalWorkoutField.THIRD_LOAD) ||\n            !retainedActualFocus(root.source,load.source,t.windowId,deadline,field.parent.focused,\"501\"))return false\n        val current=AccessibilityNodeInfo.obtain(load.source)\n        try{\n            refreshedDragNode(current,t.windowId,deadline)\n            return current==load.source && dragNode(current,field.parent.path)==field.parent\n        }finally{current.recycle()}\n    }\n    private fun ordinaryDragSourceAgrees(t:Tree,target:Node,kept:Map<String,RetainedDragSource>,deadline:Long):Boolean{",
+    1
+  ],
+  [
+    "            if(correction!=null)check(invalidHandoff==null && workoutField==LocalWorkoutField.THIRD_LOAD && value==\"14\" &&\n                !traceThirdLoad && !modal && accessibilityNavigation && !focusedDefault && !normalProbe && BuildConfig.LOCAL_TIMER_QA &&\n                report[\"localInvalidRefusal\"]?.jsonObject?.get(\"actualRefusalAndErrorDismissed\")==JsonPrimitive(true))",
+    "            if(correction!=null)check(invalidHandoff==null && workoutField==LocalWorkoutField.THIRD_LOAD && value==\"14\" &&\n                !traceThirdLoad && !modal && accessibilityNavigation && !focusedDefault && !normalProbe && BuildConfig.LOCAL_TIMER_QA &&\n                predicate is ExactCorrectionLoad && predicate.origin===correction &&\n                report[\"localInvalidRefusal\"]?.jsonObject?.get(\"actualRefusalAndErrorDismissed\")==JsonPrimitive(true))\n            if(predicate is ExactCorrectionLoad)check(predicate.origin===correction)",
+    1
+  ],
+  [
+    "                        val key=LocalWorkoutField.THIRD_LOAD\n                        val exact=fresh.nodes.single{it.visible && key.exact(it)}\n                        val native=checkNotNull(localActivityImeRoot(originalWindow))",
+    "                        val key=LocalWorkoutField.THIRD_LOAD\n                        val previous=checkNotNull(tree.correctionLoadControl())\n                        val resolved=checkNotNull(fresh.correctionLoadControl())\n                        val exact=if(resolved.direct)fresh.nodes.single{it.visible && key.exact(it)}else resolved.parent\n                        val exactPre=if(resolved.direct)previous.direct && fresh.exactPreWorkoutField(key,exact)\n                            else previous==resolved && fresh.correctionPreField(exact)==resolved\n                        val native=checkNotNull(localActivityImeRoot(originalWindow))",
+    1
+  ],
+  [
+    "                        check(fresh.exactPreWorkoutField(key,exact) && exact.path==node.path && exact.rect==node.rect &&",
+    "                        check(exactPre && exact.path==node.path && exact.rect==node.rect &&",
+    1
+  ],
+  [
+    "                        val sources=retainDragSources(fresh,linkedMapOf(\"root\" to fresh.nodes.single{it.path.isEmpty()},\"list\" to list,\"load\" to exact),physicalDeadline)\n                        correctionHand=LocalInvalidLoadHandoff(native,nativeWindow,correction.expected,correction.draft,sources,LocalLoadEdit.CORRECTION)",
+    "                        val targets=linkedMapOf(\"root\" to fresh.nodes.single{it.path.isEmpty()},\"list\" to list,\"load\" to exact)\n                        if(!resolved.direct)targets[\"correctionLabel\"]=resolved.label\n                        val sources=retainDragSources(fresh,targets,physicalDeadline)\n                        val candidate=LocalInvalidLoadHandoff(native,nativeWindow,correction.expected,correction.draft,\n                            sources.filterKeys{it!=\"correctionLabel\"},LocalLoadEdit.CORRECTION,sources[\"correctionLabel\"])\n                        try{\n                            check(correctionPassiveAgrees(fresh,resolved,candidate,physicalDeadline))\n                            correctionHand=candidate\n                        }catch(e:Throwable){candidate.recycle();throw e}",
+    1
+  ],
+  [
+    "                        val fresh=tree(false,originalWindow,postDragRoles=true)\n                        val exact=fresh.nodes.single{LocalWorkoutField.THIRD_LOAD.exact(it)}\n                        check(fresh.exactPreWorkoutField(LocalWorkoutField.THIRD_LOAD,exact) && exact.path==node.path && exact.rect==node.rect &&\n                            exact.text==hand.edit.before && ordinaryDragSourceAgrees(fresh,exact,hand.sources,physicalDeadline))",
+    "                        val fresh=tree(false,originalWindow,postDragRoles=true)\n                        val resolved=if(correction!=null)checkNotNull(fresh.correctionLoadControl())else null\n                        val exact=if(resolved?.direct==false)resolved.parent else fresh.nodes.single{LocalWorkoutField.THIRD_LOAD.exact(it)}\n                        val exactPre=if(resolved?.direct==false)fresh.correctionPreField(exact)==resolved\n                            else fresh.exactPreWorkoutField(LocalWorkoutField.THIRD_LOAD,exact)\n                        check(exactPre && exact.path==node.path && exact.rect==node.rect &&\n                            exact.text==hand.edit.before && ordinaryDragSourceAgrees(fresh,exact,hand.sources,physicalDeadline) &&\n                            (resolved==null || correctionPassiveAgrees(fresh,resolved,hand,physicalDeadline)))",
+    1
+  ],
+  [
+    "                        val armedPhysical=tree(false,originalWindow,postDragRoles=true)\n                        val actual=armedPhysical.nodes.single{LocalWorkoutField.THIRD_LOAD.exact(it)}\n                        val actualWindow=armedPhysical.windows.single{it.id==originalWindow}\n                        check(armedPhysical.exactPreWorkoutField(LocalWorkoutField.THIRD_LOAD,actual) &&\n                            actual.path==node.path && actual.rect==node.rect && actual.text==hand.edit.before &&\n                            ordinaryDragSourceAgrees(armedPhysical,actual,hand.sources,physicalDeadline) &&",
+    "                        val armedPhysical=tree(false,originalWindow,postDragRoles=true)\n                        val armedResolved=if(correction!=null)checkNotNull(armedPhysical.correctionLoadControl())else null\n                        val actual=if(armedResolved?.direct==false)armedResolved.parent else armedPhysical.nodes.single{LocalWorkoutField.THIRD_LOAD.exact(it)}\n                        val armedExactPre=if(armedResolved?.direct==false)armedPhysical.correctionPreField(actual)==armedResolved\n                            else armedPhysical.exactPreWorkoutField(LocalWorkoutField.THIRD_LOAD,actual)\n                        val actualWindow=armedPhysical.windows.single{it.id==originalWindow}\n                        check(armedExactPre &&\n                            actual.path==node.path && actual.rect==node.rect && actual.text==hand.edit.before &&\n                            ordinaryDragSourceAgrees(armedPhysical,actual,hand.sources,physicalDeadline) &&\n                            (armedResolved==null || correctionPassiveAgrees(armedPhysical,armedResolved,hand,physicalDeadline)) &&",
+    1
+  ],
+  [
+    "                                    checkNotNull(finalSources[\"load\"]).node==actual)\n                            }finally{finalSources.values.forEach{it.source.recycle()}}",
+    "                                    checkNotNull(finalSources[\"load\"]).node==actual &&\n                                    correctionPassiveAgrees(armedPhysical,checkNotNull(armedResolved),hand,physicalDeadline))\n                            }finally{finalSources.values.forEach{it.source.recycle()}}",
+    1
+  ],
+  [
+    "                    report=report.with(\"localLoadCorrectionPhysical\" to obj(\n                        \"onePhysicalTap\"",
+    "                    val correctionPhysical=obj(\n                        \"onePhysicalTap\"",
+    1
+  ],
+  [
+    "                        \"listBounds\" to bounds(checkNotNull(hand.sources[\"list\"]).original.rect),\"fieldBounds\" to bounds(actualTap.rect)))\n                }\n                val result=typeLocalInvalidLoad",
+    "                        \"listBounds\" to bounds(checkNotNull(hand.sources[\"list\"]).original.rect),\"fieldBounds\" to bounds(actualTap.rect))\n                    val passive=hand.correctionPreLabel\n                    report=report.with(\"localLoadCorrectionPhysical\" to if(passive!=null)correctionPhysical.with(\n                        \"passiveCorrectionPreTap\" to obj(\"mode\" to str(\"CORRECTION_501_TO_14\"),\"exactUniqueImmediatePassiveLabel\" to JsonPrimitive(true),\n                            \"wholeSameRectParent501\" to JsonPrimitive(true),\"actualRetainedParentAndLabelAcrossPreTap\" to JsonPrimitive(true),\n                            \"actualNoOtherFocus\" to JsonPrimitive(true),\"actualReciprocalLabelAfterFinalScope\" to JsonPrimitive(true),\n                            \"onePhysicalParentTap\" to JsonPrimitive(true),\"noLabelAction\" to JsonPrimitive(true),\n                            \"labelBounds\" to bounds(passive.original.rect),\"parentBounds\" to bounds(actualTap.rect),\n                            \"passiveActions\" to passiveDragActionProof(passive.original,LocalWorkoutField.THIRD_LOAD.literal)))else correctionPhysical)\n                }\n                val result=typeLocalInvalidLoad",
+    1
+  ],
+  [
+    "            val labelCopies=mutableListOf<AccessibilityNodeInfo>()\n            var boundLabel:AccessibilityNodeInfo?=null;var boundPassive:Boolean?=null",
+    "            val labelCopies=mutableListOf<AccessibilityNodeInfo>()\n            val correctionSeed=hand.correctionPreLabel\n            check(correctionSeed==null || edit==LocalLoadEdit.CORRECTION)\n            var boundLabel:AccessibilityNodeInfo?=correctionSeed?.let{AccessibilityNodeInfo.obtain(it.source).also{copy->labelCopies+=copy}}\n            var boundPassive:Boolean?=if(correctionSeed!=null)true else null\n            var correctionSeedFirstMode:String?=null",
+    1
+  ],
+  [
+    "                    lastTree=t;lastOwn=own;lastKeyboard=keyboard;lastClip=clip\n                    val readyKey=LocalInvalidInputKey",
+    "                    if(correctionSeed!=null && correctionSeedFirstMode==null)\n                        correctionSeedFirstMode=if(passive)\"passive\"else \"direct\"\n                    lastTree=t;lastOwn=own;lastKeyboard=keyboard;lastClip=clip\n                    val readyKey=LocalInvalidInputKey",
+    1
+  ],
+  [
+    "                record(edit.stage+\"-input-verified\",edit.inputReceipt to if(checkedFinalReceipt!=null)dismissalReceipt.with(\n                    \"finalViewportDiscardCount\" to JsonPrimitive(1),\"finalViewportDiscard\" to checkedFinalReceipt)else dismissalReceipt)",
+    "                val viewportReceipt=if(checkedFinalReceipt!=null)dismissalReceipt.with(\n                    \"finalViewportDiscardCount\" to JsonPrimitive(1),\"finalViewportDiscard\" to checkedFinalReceipt)else dismissalReceipt\n                val correctionReceipt=if(correctionSeed!=null)viewportReceipt.with(\"correctionPassiveLabelContinuity\" to obj(\n                    \"mode\" to str(\"CORRECTION_501_TO_14\"),\"seededFromExactRetainedPreTapPassiveLabel\" to JsonPrimitive(true),\n                    \"existingActualSameParentLabelContinuity\" to JsonPrimitive(true),\"sameModeSourceRequired\" to JsonPrimitive(true),\n                    \"firstObservedLabelMode\" to str(checkNotNull(correctionSeedFirstMode)),\n                    \"armedLabelMode\" to str(if(checkNotNull(accepted).label.path==checkNotNull(accepted).field.path)\"direct\"else \"passive\"),\n                    \"readbackLabelMode\" to str(if(read.label.path==read.field.path)\"direct\"else \"passive\")))else viewportReceipt\n                record(edit.stage+\"-input-verified\",edit.inputReceipt to correctionReceipt)",
+    1
+  ],
+  [
+    "        val admitted=LocalKeyboardAdmission.correctionPassiveParent(labels.size,label.visible && label.enabled,\n            exactPassive,label.path==parent.path+label.path.last() && label.rect==r,\n            parent.visible && parent.enabled && parent.editable && parent.clickable && parent.actionClick &&\n                parent.text==\"501\" && role?.actions?.contains(AccessibilityNodeInfo.ACTION_SET_TEXT)==true,\n            !parent.scrollable && !parent.dismissable && !nested,focused.isEmpty() || focused.singleOrNull()==parent,",
+    "        val clearParentRole=role!=null && !parent.scrollable && !parent.dismissable && role.actions.none{it in setOf(\n            AccessibilityNodeInfo.ACTION_SCROLL_FORWARD,AccessibilityNodeInfo.ACTION_SCROLL_BACKWARD,\n            android.R.id.accessibilityActionScrollUp,android.R.id.accessibilityActionScrollDown,\n            android.R.id.accessibilityActionScrollLeft,android.R.id.accessibilityActionScrollRight,AccessibilityNodeInfo.ACTION_DISMISS)}\n        val admitted=LocalKeyboardAdmission.correctionPassiveParent(labels.size,label.visible && label.enabled,\n            exactPassive,label.path==parent.path+label.path.last() && label.rect==r,\n            parent.visible && parent.enabled && parent.editable && parent.clickable && parent.actionClick &&\n                parent.text==\"501\" && role?.actions?.contains(AccessibilityNodeInfo.ACTION_SET_TEXT)==true,\n            clearParentRole && !nested,focused.isEmpty() || focused.singleOrNull()==parent,",
+    1
+  ]
+]
+CORRECTION_PASSIVE_VALIDATOR_PROJECTION = [
+  [
+    "def verify_local_invalid_load_input(m,reveal,correction=False):",
+    "PASSIVE_CORRECTION_PHYSICAL_FLAGS=frozenset({'exactUniqueImmediatePassiveLabel','wholeSameRectParent501',\n    'actualRetainedParentAndLabelAcrossPreTap','actualNoOtherFocus','actualReciprocalLabelAfterFinalScope',\n    'onePhysicalParentTap','noLabelAction'})\nPASSIVE_CORRECTION_INPUT_FLAGS=frozenset({'seededFromExactRetainedPreTapPassiveLabel','existingActualSameParentLabelContinuity',\n    'sameModeSourceRequired'})\n\n\ndef verify_correction_passive_physical(m,target):\n    assert type(m) is dict and set(m)==PASSIVE_CORRECTION_PHYSICAL_FLAGS|{'mode','labelBounds','parentBounds','passiveActions'}\n    assert m['mode']=='CORRECTION_501_TO_14' and all(m[k] is True for k in PASSIVE_CORRECTION_PHYSICAL_FLAGS)\n    assert m['labelBounds']==m['parentBounds']==target\n    actions=m['passiveActions']\n    verify_passive_description_actions(actions)\n    assert all(actions[k] is True for k in ('basePassiveRole','exactDescriptionOnly','fakeDescriptionClass','leaf','uniqueActionIds'))\n    assert type(actions['unexpectedActionCount']) is int and actions['unexpectedActionCount']==0\n    assert actions['inputFocusable'] is False and actions['inputFocusActionAdvertised'] is False\n\n\ndef verify_correction_passive_continuity(m,input_receipt):\n    assert type(m) is dict and set(m)==PASSIVE_CORRECTION_INPUT_FLAGS|{'mode','firstObservedLabelMode','armedLabelMode','readbackLabelMode'}\n    assert m['mode']=='CORRECTION_501_TO_14' and all(m[k] is True for k in PASSIVE_CORRECTION_INPUT_FLAGS)\n    assert m['firstObservedLabelMode'] in ('direct','passive')\n    assert m['armedLabelMode']==input_receipt['armedLabelMode'] and m['readbackLabelMode']==input_receipt['readbackLabelMode']\n\n\ndef verify_local_invalid_load_input(m,reveal,correction=False):",
+    1
+  ],
+  [
+    "    if final_viewport_used:fields|=final_viewport_fields\n    assert type(m) is dict",
+    "    if final_viewport_used:fields|=final_viewport_fields\n    passive_correction_used=correction and 'correctionPassiveLabelContinuity' in m\n    if passive_correction_used:fields.add('correctionPassiveLabelContinuity')\n    assert type(m) is dict",
+    1
+  ],
+  [
+    "    assert m['currentRectChangedFromPhysicalTap']==(m['readbackBounds']!=m['physicalTapBounds'])\n    verify_higher_region",
+    "    assert m['currentRectChangedFromPhysicalTap']==(m['readbackBounds']!=m['physicalTapBounds'])\n    if passive_correction_used:verify_correction_passive_continuity(m['correctionPassiveLabelContinuity'],m)\n    verify_higher_region",
+    1
+  ],
+  [
+    "    assert type(physical) is dict and set(physical)==flags|fields and all(physical[k] is True for k in flags)\n    assert type(physical['elapsedMs'])",
+    "    passive_used='passiveCorrectionPreTap' in physical\n    if passive_used:fields.add('passiveCorrectionPreTap')\n    assert type(physical) is dict and set(physical)==flags|fields and all(physical[k] is True for k in flags)\n    assert type(physical['elapsedMs'])",
+    1
+  ],
+  [
+    "    input_receipt=report['localLoadCorrectionInput']\n    anchor={'afterTarget':target,'density':density}\n    verify_local_invalid_load_input(input_receipt,anchor,correction=True)",
+    "    input_receipt=report['localLoadCorrectionInput']\n    anchor={'afterTarget':target,'density':density}\n    assert passive_used==('correctionPassiveLabelContinuity' in input_receipt)\n    if passive_used:verify_correction_passive_physical(physical['passiveCorrectionPreTap'],target)\n    verify_local_invalid_load_input(input_receipt,anchor,correction=True)",
+    1
+  ],
+  [
+    "    correction_clear=deepcopy(correction_report)",
+    "    passive_physical={**dict.fromkeys(PASSIVE_CORRECTION_PHYSICAL_FLAGS,True),'mode':'CORRECTION_501_TO_14',\n        'labelBounds':new,'parentBounds':new,'passiveActions':deepcopy(selection_proof)}\n    continuity={**dict.fromkeys(PASSIVE_CORRECTION_INPUT_FLAGS,True),'mode':'CORRECTION_501_TO_14',\n        'firstObservedLabelMode':'passive','armedLabelMode':correction['armedLabelMode'],'readbackLabelMode':correction['readbackLabelMode']}\n    passive_report=deepcopy(correction_report)\n    passive_report['localLoadCorrectionPhysical']['passiveCorrectionPreTap']=passive_physical\n    passive_report['localLoadCorrectionInput']['correctionPassiveLabelContinuity']=continuity\n    verify_local_load_correction(passive_report,correction_field);tests+=1\n    natural_transition=deepcopy(passive_report)\n    natural_transition['localLoadCorrectionInput']['correctionPassiveLabelContinuity']['firstObservedLabelMode']='direct'\n    verify_local_load_correction(natural_transition,correction_field);tests+=1\n    passive_bads=[]\n    for k in PASSIVE_CORRECTION_PHYSICAL_FLAGS:\n        bad=deepcopy(passive_report);bad['localLoadCorrectionPhysical']['passiveCorrectionPreTap'][k]=False;passive_bads.append(bad)\n    for k in PASSIVE_CORRECTION_INPUT_FLAGS:\n        bad=deepcopy(passive_report);bad['localLoadCorrectionInput']['correctionPassiveLabelContinuity'][k]=False;passive_bads.append(bad)\n    for k,val in [('mode','INVALID'),('labelBounds',[new[0]+1,new[1],new[2],new[3]]),('parentBounds',[new[0],new[1],new[2]-1,new[3]]),\n        ('passiveActions',None),('unexpected',True)]:\n        bad=deepcopy(passive_report);bad['localLoadCorrectionPhysical']['passiveCorrectionPreTap'][k]=val;passive_bads.append(bad)\n    for k,val in [('mode','INVALID'),('firstObservedLabelMode','unknown'),('armedLabelMode','direct' if continuity['armedLabelMode']=='passive' else 'passive'),\n        ('readbackLabelMode','direct' if continuity['readbackLabelMode']=='passive' else 'passive'),('unexpected',True)]:\n        bad=deepcopy(passive_report);bad['localLoadCorrectionInput']['correctionPassiveLabelContinuity'][k]=val;passive_bads.append(bad)\n    for k,val in [('exactDescriptionOnly',False),('fakeDescriptionClass',False),('leaf',False),('inputFocusable',True),\n        ('inputFocusActionAdvertised',True),('unexpectedActionCount',1),('forbiddenSetText',True),('forbiddenClickOrLongClick',True),\n        ('forbiddenClipboard',True),('forbiddenDismiss',True),('forbiddenScroll',True),('uniqueActionIds',False)]:\n        bad=deepcopy(passive_report);bad['localLoadCorrectionPhysical']['passiveCorrectionPreTap']['passiveActions'][k]=val;passive_bads.append(bad)\n    for receipt,key in [('localLoadCorrectionPhysical','passiveCorrectionPreTap'),('localLoadCorrectionInput','correctionPassiveLabelContinuity')]:\n        bad=deepcopy(passive_report);del bad[receipt][key];passive_bads.append(bad)\n        bad=deepcopy(passive_report);bad[receipt][key]=None;passive_bads.append(bad)\n    for bad in passive_bads:\n        try:verify_local_load_correction(bad,correction_field)\n        except (AssertionError,KeyError,TypeError):tests+=1\n        else:raise AssertionError('Incomplete/cross-mode passive correction identity or continuity accepted')\n    wrong_mode=deepcopy(invalid);wrong_mode['correctionPassiveLabelContinuity']=continuity\n    try:verify_local_invalid_load_input(wrong_mode,drag)\n    except (AssertionError,KeyError,TypeError):tests+=1\n    else:raise AssertionError('Initial INVALID input accepted correction-only passive proof')\n    correction_clear=deepcopy(correction_report)",
+    1
+  ]
+]
+correction_actual_s=s
+correction_actual_v=v
+# Kotlin function-body statement scopes bind local names in declaration
+# order. Lift only the exact existing timeline helper before the first
+# correction caller; restore its original location for the full inverse.
+actual_timeline_start=s.index('        fun focusedTimeline(')
+actual_timeline_end=s.index('        fun correctionRawScope(',actual_timeline_start)
+exact_timeline=s[actual_timeline_start:actual_timeline_end]
+check(s.count('        fun focusedTimeline(')==1)
+check(sha256(exact_timeline.encode()).hexdigest()=="6e42e074426416ab707312c454d092ff22762fc7f952e66f057f0aeb9cd2a9ac")
+check(actual_timeline_start<actual_timeline_end<s.index('        fun correctionVmScope('))
+check(s.count('        // The only local input phase that follows a verified 501 reveal.\n')==1)
+s=s[:actual_timeline_start]+s[actual_timeline_end:]
+s=s.replace('        // The only local input phase that follows a verified 501 reveal.\n',
+    exact_timeline+'        // The only local input phase that follows a verified 501 reveal.\n')
+for old,new,count in reversed(CORRECTION_PASSIVE_SOURCE_PROJECTION):
+    check(s.count(new)==count)
+    s=s.replace(new,old)
+check(sha256(s.encode()).hexdigest()=="5d8196e57a35b4310db8754d7387a3ac7694a1243fc94c44b2732de93f210279")
+for old,new,count in reversed(CORRECTION_PASSIVE_VALIDATOR_PROJECTION):
+    check(v.count(new)==count)
+    v=v.replace(new,old)
+check(sha256(v.encode()).hexdigest()=="147ae241b40385c739366db914d7e7f7907469bf41f5ec0c2836ed7b9e9db46b")
+
 # Only the explicit paired checkpoint cut, with exact inverse projection
 # to 5b0. All prior FINAL proof and immutable historical controls follow.
 PAIRED_VIEWPORT_PROJECTION = [
@@ -429,4 +695,152 @@ for ok in (
     check(ok)
 for action in ('performAction(AccessibilityNodeInfo.ACTION_SET_TEXT','device.click(','device.swipe(','SystemClock.sleep(','waitReal{','freshDragTree(','stable.observe(SystemClock.elapsedRealtime(),null,false)'):
     check(paired.count(action)==actual_s[actual_s.index('        fun typeLocalInvalidLoad('):actual_s.index('        fun fieldValue(')].count(action))
+# Actual new correction source, independently checked after the full
+# inverse to c72 retained every previous gate. No generic Tree.action
+# change, no extra tree snapshot or navigation/input action.
+raw=correction_actual_s
+resolver=raw[raw.index('    private fun Tree.correctionLoadControl('):raw.index('    private fun Tree.focusedWorkoutField(')]
+actual_source=raw[raw.index('    private fun correctionPassiveAgrees('):raw.index('    private fun ordinaryDragSourceAgrees(')]
+click=raw[raw.index('        fun click('):raw.index('        fun reveal(')]
+reveal=raw[raw.index('        fun reveal('):raw.index('        // The only local input phase that follows a verified 501 reveal.')]
+field=raw[raw.index('        fun fieldValue('):raw.index('            fun ready(snapshot:Tree)',raw.index('        fun fieldValue('))]
+typed=raw[raw.index('        fun typed('):raw.index('        val committedRealFrames')]
+scoped=raw[raw.index('        fun typeLocalInvalidLoad('):raw.index('        fun fieldValue(')]
+java_actual=(ROOT/'android/app/src/androidTest/java/es/codeoverdose/gym/LocalKeyboardAdmission.java').read_text()
+for ok in (
+    'private data class ExactCorrectionLoad(val origin:LocalCorrectionOrigin):(Node)->Boolean' in raw,
+    'override fun invoke(n:Node)=LocalWorkoutField.THIRD_LOAD.exact(n)' in raw,
+    raw[raw.index('    private fun Tree.action('):raw.index('    private data class ResolvedButton')]==s[s.index('    private fun Tree.action('):s.index('    private data class ResolvedButton')],
+    'val labels=nodes.filter{it.visible && key.exact(it)}' in resolver,
+    'val label=labels.singleOrNull()?:return null' in resolver,
+    'val direct=action{key.exact(it)}' in resolver,
+    'if(direct!=null)return if(direct==label)FocusedWorkoutField(key,windowId,direct,label)else null' in resolver,
+    'nodes.singleOrNull{label.path.isNotEmpty() && it.path==label.path.dropLast(1)}' in resolver,
+    'passiveDragActionProof(label,key.literal)' in resolver,
+    '"basePassiveRole","exactDescriptionOnly","fakeDescriptionClass","leaf","uniqueActionIds"' in resolver,
+    'passiveProof["unexpectedActionCount"]==JsonPrimitive(0)' in resolver,
+    'passiveProof["inputFocusable"]==JsonPrimitive(false)' in resolver,
+    'passiveProof["inputFocusActionAdvertised"]==JsonPrimitive(false)' in resolver,
+    'label.path==parent.path+label.path.last() && label.rect==r' in resolver,
+    'parent.visible && parent.enabled && parent.editable && parent.clickable && parent.actionClick' in resolver,
+    'parent.text=="501" && role?.actions?.contains(AccessibilityNodeInfo.ACTION_SET_TEXT)==true' in resolver,
+    'val clearParentRole=role!=null && !parent.scrollable && !parent.dismissable && role.actions.none' in resolver,
+    'clearParentRole && !nested,focused.isEmpty() || focused.singleOrNull()==parent' in resolver,
+    'windows.none{it.type==AccessibilityWindowInfo.TYPE_INPUT_METHOD}' in resolver,
+    'root.rect==rootBounds && contained(rootBounds,own.rect) && contained(list.rect,rootBounds)' in resolver,
+    'parent.path.take(list.path.size)==list.path' in resolver,
+    'r.left>=list.rect.left && r.right<=list.rect.right' in resolver,
+    'Rect.intersects(r,list.rect) && (r.top<list.rect.top)!=(r.bottom>list.rect.bottom)' in resolver,
+    'contained(r,rootBounds) && (full || partial) && r.width()/density>=48f && r.height()/density>=48f' in resolver,
+    'Rect.intersects(it.rect,r)' in resolver,
+    'if(resolved.direct)return resolved.takeIf{exactPreWorkoutField(LocalWorkoutField.THIRD_LOAD,target)}' in resolver,
+    'return resolved.takeIf{contained(target.rect,listViewport())}' in resolver,
+    'val correctionSelector=predicate as? ExactCorrectionLoad' in click and 'val correctionSelector=predicate as? ExactCorrectionLoad' in reveal,
+    'if(correctionSelector!=null)t.correctionLoadControl()?.parent else t.action(predicate)' in click,
+    reveal.count('correctionLoadControl()?.parent')==3,
+    reveal.count('if(correctionSelector!=null)tree(postDragRoles=true)else tree()')==3,
+    'val correctionReady=if(correctionSelector!=null)correctionRevealScope(correctionSelector.origin,vm)else true' in reveal,
+    'val scoped get()=sameOwner && sameCapture && session && sameGeneration && correctionReady' in raw,
+    'correctionRawScope(c,auth) && correctionVmScope(c,auth,vm)' in raw,
+    'correctionRawScope(c,auth) && owned()' in raw,
+    'correctionVmScope(c,auth,vm)' in raw,
+    'app.database.draft(uid)==c.draft' in raw and 'vm.state.draft==c.draft' in raw,
+    'app.database.pending(uid).isEmpty() && app.database.setting(uid,"rest.default.duration")=="10"' in raw,
+    'c.expected.duration==45L && c.expected.running' in raw,
+    'val firstCorrection=correctionSelector?.let{checkNotNull(first.correctionLoadControl())}' in click,
+    'val lastCorrection=correctionSelector?.let{checkNotNull(last.correctionLoadControl())}' in click,
+    'check(!before.direct && !after.direct && before==after' in click,
+    'first.correctionPreField(target)==before && last.correctionPreField(n)==after' in click,
+    'first.exactPreWorkoutField(workoutField,target) &&' in click and 'last.exactPreWorkoutField(workoutField,n)' in click,
+    'device.click(n.rect.centerX(),n.rect.centerY())' in click and click.count('device.click(')==1,
+    'ExactCorrectionLoad(correction)' in typed,
+    'if(correction!=null)tree(postDragRoles=true).correctionLoadControl()?.parent else tree().action(field)' in typed,
+    'predicate is ExactCorrectionLoad && predicate.origin===correction' in field,
+    'if(predicate is ExactCorrectionLoad)check(predicate.origin===correction)' in field,
+    'val previous=checkNotNull(tree.correctionLoadControl())' in field,
+    'val exact=if(resolved.direct)fresh.nodes.single{it.visible && key.exact(it)}else resolved.parent' in field,
+    'previous.direct && fresh.exactPreWorkoutField(key,exact)' in field,
+    'else previous==resolved && fresh.correctionPreField(exact)==resolved' in field,
+    'if(!resolved.direct)targets["correctionLabel"]=resolved.label' in field,
+    'retainDragSources(fresh,targets,physicalDeadline)' in field,
+    'sources.filterKeys{it!="correctionLabel"},LocalLoadEdit.CORRECTION,sources["correctionLabel"]' in field,
+    'check(correctionPassiveAgrees(fresh,resolved,candidate,physicalDeadline))' in field,
+    '(resolved==null || correctionPassiveAgrees(fresh,resolved,hand,physicalDeadline))' in field,
+    '(armedResolved==null || correctionPassiveAgrees(armedPhysical,armedResolved,hand,physicalDeadline))' in field,
+    'correctionPassiveAgrees(armedPhysical,checkNotNull(armedResolved),hand,physicalDeadline)' in field,
+    'val held=hand.correctionPreLabel?:return field.direct' in actual_source,
+    'hand.edit!=LocalLoadEdit.CORRECTION || field.direct || field.label!=held.original' in actual_source,
+    'currentPassiveRepsLabel(load.source,held.source,field.label,t.windowId,deadline,t.listViewport(),true,LocalWorkoutField.THIRD_LOAD)' in actual_source,
+    'retainedActualFocus(root.source,load.source,t.windowId,deadline,field.parent.focused,"501")' in actual_source,
+    'current==load.source && dragNode(current,field.parent.path)==field.parent' in actual_source,
+    'correctionPreLabel?.source?.recycle()' in raw,
+    'val correctionSeed=hand.correctionPreLabel' in scoped,
+    'check(correctionSeed==null || edit==LocalLoadEdit.CORRECTION)' in scoped,
+    'AccessibilityNodeInfo.obtain(it.source).also{copy->labelCopies+=copy}' in scoped,
+    'var boundPassive:Boolean?=if(correctionSeed!=null)true else null' in scoped,
+    'currentLabelTransition(prior,current,checkNotNull(boundPassive),passive,true,true)' in scoped,
+    'correctionSeedFirstMode=if(passive)"passive"else "direct"' in scoped,
+    '"correctionPassiveLabelContinuity" to obj(' in scoped,
+    '"passiveCorrectionPreTap" to obj(' in field,
+    '"onePhysicalParentTap" to JsonPrimitive(true),"noLabelAction" to JsonPrimitive(true)' in field,
+    'exactVisibleLabels==1 && visibleEnabledLabel && exactPassiveRole && immediateSameRect' in java_actual,
+    "passive_used==('correctionPassiveLabelContinuity' in input_receipt)" in correction_actual_v,
+    "passive_correction_used=correction and 'correctionPassiveLabelContinuity' in m" in correction_actual_v,
+    "verify_correction_passive_physical(physical['passiveCorrectionPreTap'],target)" in correction_actual_v,
+):
+    check(ok)
+# No added tree/tap/page in the new pure resolution/actual retained source
+# proof; only already scoped actual provider identity reads, no action.
+for branch in (resolver,actual_source):
+    check(not any(x in branch for x in ('performAction(','device.','sleep(','waitReal(','freshDragTree(','tree(')))
+for fun_name,end,body in (('        fun click(','        fun reveal(',click),('        fun reveal(','        fun focusedTimeline(',reveal),
+    ('        fun typeLocalInvalidLoad(','        fun fieldValue(',scoped)):
+    old=s[s.index(fun_name):s.index(end,s.index(fun_name))]
+    for action in ('performAction(','device.click(','device.swipe(','SystemClock.sleep(','waitReal{','repeat(7){slot->'):
+        check(body.count(action)==old.count(action))
+# Supplementary exact-label/parent geometry model: not installed evidence
+# and not a substitute for reciprocal source/actual focus proof. The actual
+# Kotlin guard above requires every corresponding clause and the original
+# direct predicate when the literal is on the editable itself.
+from copy import deepcopy
+parent={'path':[0,2],'rect':[34,290,155,360],'text':'501','desc':None,'visible':True,
+    'enabled':True,'editable':True,'clickable':True,'clickAction':True,'setText':True,'scroll':False,'dismiss':False,'focus':False}
+child={'path':[0,2,0],'rect':[34,290,155,360],'text':None,'desc':'THIRD_LOAD','visible':True,
+    'enabled':True,'editable':False,'clickable':False,'clickAction':False,'setText':False,'scroll':False,'dismiss':False,'focus':False,'passive':True}
+def model(nodes,root=(0,0,320,640),viewport=(0,208,320,616),owner=True,ime_clear=True,higher_clear=True,scope=True):
+    matches=[n for n in nodes if n['visible'] and n['desc']=='THIRD_LOAD']
+    if len(matches)!=1:return None
+    label=matches[0]
+    if label['enabled'] and (label['clickable'] or label['editable']):return 'direct'
+    parents=[n for n in nodes if n['path']==label['path'][:-1]]
+    if len(parents)!=1:return None
+    p=parents[0];r=p['rect']
+    def contains(outer,inner):return outer[0]<=inner[0]<inner[2]<=outer[2] and outer[1]<=inner[1]<inner[3]<=outer[3]
+    partial=viewport[0]<=r[0]<r[2]<=viewport[2] and r[1]<viewport[3] and r[3]>viewport[1] and ((r[1]<viewport[1])!=(r[3]>viewport[3]))
+    nested=any(n['path'][:len(p['path'])]==p['path'] and len(n['path'])>len(p['path']) and
+        any(n[k] for k in ('editable','clickable','clickAction','scroll','dismiss')) for n in nodes)
+    focused=[n for n in nodes if n['focus']]
+    return 'passive' if (label['enabled'] and label.get('passive') and not label['editable'] and not label['clickable'] and not label['clickAction'] and
+        label['rect']==r and p['visible'] and p['enabled'] and p['editable'] and p['clickable'] and p['clickAction'] and p['setText'] and p['text']=='501' and
+        not p['scroll'] and not p['dismiss'] and not nested and (not focused or focused==[p]) and contains(root,r) and
+        (contains(viewport,r) or partial) and r[2]-r[0]>=48 and r[3]-r[1]>=48 and owner and ime_clear and higher_clear and scope) else None
+check(model([parent,child])=='passive')
+direct=deepcopy(parent);direct['desc']='THIRD_LOAD';check(model([direct])=='direct')
+partial=deepcopy([parent,child]);partial[0]['rect']=[34,185,155,255];partial[1]['rect']=partial[0]['rect'];check(model(partial)=='passive')
+for k,val in [('text','14'),('visible',False),('enabled',False),('editable',False),('clickable',False),('clickAction',False),
+    ('setText',False),('scroll',True),('dismiss',True),('path',[0,3]),('rect',[35,290,155,360])]:
+    bad=deepcopy([parent,child]);bad[0][k]=val;check(model(bad) is None)
+for k,val in [('visible',False),('enabled',False),('passive',False),('path',[0,2,2,0]),('desc','OTHER_FIELD'),
+    ('rect',[34,291,155,360]),('focus',True)]:
+    bad=deepcopy([parent,child]);bad[1][k]=val;check(model(bad) is None)
+for bounds_bad in ([34,10,155,70],[34,290,50,360],[34,290,155,310],[0,200,321,270],[34,100,155,650]):
+    bad=deepcopy([parent,child]);bad[0]['rect']=bounds_bad;bad[1]['rect']=bounds_bad;check(model(bad) is None)
+duplicate=deepcopy(child);duplicate['path']=[0,2,1];check(model([parent,child,duplicate]) is None)
+check(model([direct,child]) is None);check(model([child]) is None)
+nested=deepcopy(child);nested['path']=[0,2,1];nested['desc']=None;nested['clickable']=True
+check(model([parent,child,nested]) is None)
+other_focus=deepcopy(parent);other_focus.update(path=[0,3],focus=True,text='10')
+check(model([parent,child,other_focus]) is None)
+for flag in ('owner','ime_clear','higher_clear','scope'):
+    check(model([parent,child],**{flag:False}) is None)
 print(f'Local initial FOCUS dismissible absence source: {controls} checks passed')

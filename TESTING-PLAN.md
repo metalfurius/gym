@@ -468,6 +468,63 @@ by only exact reviewed substitutions and retain all previous SHA
 goldens; default/focused/hybrid and nonlocal/physical behavior and
 receipts stay unchanged.
 
+Exact c72bd514 integrated artifact 18194805274 (339017 bytes)
+verified the real initial INVALID501 SetText/Back and actual invalid-save
+refusal, then stopped at the distinct 501-to-14 correction discovery
+before its tap. After one real accepted BACKWARD accessibility page the
+target's unique exact displayed description appeared as an immediate
+passive child, with an editable clickable parent at the same rect
+[34,290,155,360] and list [0,208,320,616]. The old generic action selector
+could not resolve that attached literal. The artifact does not expose
+the current role/action proof or establish correction acceptance.
+
+Only the isolated local integrated CORRECTION of this exact third LOAD
+501-to-14 after actual refusal may use the explicit correction selector.
+Generic Tree.action and the ordinary direct exact field pre-predicate
+remain unchanged. Use the same role-aware observed snapshots through
+typed discovery, original reveal (including partial/actual post-page
+observations), click readiness and first/last, and the original fresh,
+armed and final physical scope proofs. A unique visible exact literal
+can still identify its old direct action. Alternatively, only its actual
+immediate same-rect visible/enabled passive description child with the
+existing source-audited passive action proof (exact description-only,
+fake leaf class, unique bounded allowed actions, no input focus/action)
+can nominate its real visible/enabled editable clickable parent with
+text501 and ACTION_CLICK/SET_TEXT. No scroll/dismiss, nested action or
+other input focus, foreign/ambiguous window, covering higher window,
+IME, unresolved parent or bad full/partial list/root/48dp geometry may
+be accepted. The original shared seven slots, settled actual directional
+page movement, owner/native scope, real raw/VM draft/timer/default/queue
+fence and five-second physical deadline apply; no additional page,
+tree/poll, tap, action or timeout is added.
+
+At the actual physical correction checkpoint retain freshly proved root,
+list and editable parent and, only in the passive representation, the
+separate actual immediate description source. Do not retain that child
+in the required root/list/editable handoff map (it may naturally merge
+when the real tap focuses the field). The existing current passive
+reciprocal-child, actual root/input-focus and retained actual parent
+role/payload/geometry checks must identify the exact same pre-tap label
+and parent through the existing fresh/armed/final scoped source reads.
+One real parent-center tap only; never invoke the description's actions.
+Seed the existing post-tap bound label/passive continuity from a private
+copy of that actual source, so a same-mode replacement fails and only
+the existing actual same-parent representation transition can be admitted.
+Always recycle private retained/copied sources. The old one SetText,
+readback, Back and scope proof remain unchanged, including direct mode.
+
+Optional paired passiveCorrectionPreTap and correctionPassiveLabelContinuity
+receipts are required together when the physical correction used the
+passive representation. They identify only the exact 501-to-14 mode,
+same parent/label full rect, existing actual passive description action
+proof, true pre-tap/after-scope identity and no other focus, one parent
+tap/no label action and the existing actual post-tap label continuity.
+No new receipt shape when that proof was not used. All original action
+validators, initial INVALID, other fields, normal/general/physical and
+direct correction checks remain. Closed exact whole c72 source/validator
+inverse and strict source, role/rect/count/identity, cross-mode and
+continuity controls are not installed evidence.
+
 Exact 439ef098 integrated artifact 18189494756 (335624 bytes) proved
 the strict DEFAULT_SAVE and OVERRIDE input/IME/confirm flows, then failed
 the initial INVALID 501 input at the original FINAL pre-SET_TEXT stage.

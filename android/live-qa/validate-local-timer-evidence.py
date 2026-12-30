@@ -896,6 +896,31 @@ def verify_final_viewport_diagnostic(x):
         assert (r is None and k=='priorViewport') or type(r) is list and len(r)==4 and all(type(v) is int for v in r)
 
 
+PASSIVE_CORRECTION_PHYSICAL_FLAGS=frozenset({'exactUniqueImmediatePassiveLabel','wholeSameRectParent501',
+    'actualRetainedParentAndLabelAcrossPreTap','actualNoOtherFocus','actualReciprocalLabelAfterFinalScope',
+    'onePhysicalParentTap','noLabelAction'})
+PASSIVE_CORRECTION_INPUT_FLAGS=frozenset({'seededFromExactRetainedPreTapPassiveLabel','existingActualSameParentLabelContinuity',
+    'sameModeSourceRequired'})
+
+
+def verify_correction_passive_physical(m,target):
+    assert type(m) is dict and set(m)==PASSIVE_CORRECTION_PHYSICAL_FLAGS|{'mode','labelBounds','parentBounds','passiveActions'}
+    assert m['mode']=='CORRECTION_501_TO_14' and all(m[k] is True for k in PASSIVE_CORRECTION_PHYSICAL_FLAGS)
+    assert m['labelBounds']==m['parentBounds']==target
+    actions=m['passiveActions']
+    verify_passive_description_actions(actions)
+    assert all(actions[k] is True for k in ('basePassiveRole','exactDescriptionOnly','fakeDescriptionClass','leaf','uniqueActionIds'))
+    assert type(actions['unexpectedActionCount']) is int and actions['unexpectedActionCount']==0
+    assert actions['inputFocusable'] is False and actions['inputFocusActionAdvertised'] is False
+
+
+def verify_correction_passive_continuity(m,input_receipt):
+    assert type(m) is dict and set(m)==PASSIVE_CORRECTION_INPUT_FLAGS|{'mode','firstObservedLabelMode','armedLabelMode','readbackLabelMode'}
+    assert m['mode']=='CORRECTION_501_TO_14' and all(m[k] is True for k in PASSIVE_CORRECTION_INPUT_FLAGS)
+    assert m['firstObservedLabelMode'] in ('direct','passive')
+    assert m['armedLabelMode']==input_receipt['armedLabelMode'] and m['readbackLabelMode']==input_receipt['readbackLabelMode']
+
+
 def verify_local_invalid_load_input(m,reveal,correction=False):
     # Separate direct semantic proof of the one already physically
     # tapped invalid value, not a shortcut for any other field.
@@ -917,6 +942,8 @@ def verify_local_invalid_load_input(m,reveal,correction=False):
     final_viewport_fields={'finalViewportDiscardCount','finalViewportDiscard'}
     final_viewport_used=not correction and bool(final_viewport_fields & set(m))
     if final_viewport_used:fields|=final_viewport_fields
+    passive_correction_used=correction and 'correctionPassiveLabelContinuity' in m
+    if passive_correction_used:fields.add('correctionPassiveLabelContinuity')
     assert type(m) is dict and set(m)==flags|fields and all(m[k] is True for k in flags)
     assert type(m['currentPathChangedFromPhysicalTap']) is bool and type(m['currentRectChangedFromPhysicalTap']) is bool
     assert all(type(m[k]) is int for k in ('stableMs','elapsedMs','readbackElapsedMs'))
@@ -935,6 +962,7 @@ def verify_local_invalid_load_input(m,reveal,correction=False):
         if mode=='passive':verify_passive_description_actions(proof)
         else:assert proof is None
     assert m['currentRectChangedFromPhysicalTap']==(m['readbackBounds']!=m['physicalTapBounds'])
+    if passive_correction_used:verify_correction_passive_continuity(m['correctionPassiveLabelContinuity'],m)
     verify_higher_region(m['higherBeforeSetText']);verify_higher_region(m['higherReadback'])
     before=sum(c['admission']=='owned-selection-handle' for c in m['higherBeforeSetText']['candidates'])
     after=sum(c['admission']=='owned-selection-handle' for c in m['higherReadback']['candidates'])
@@ -998,6 +1026,8 @@ def verify_local_load_correction(report,field):
         'actualBothImeClear','strictFullHigherClear','physicalDeadlineMet','noExtraPhysicalReveal'}
     fields={'elapsedMs','density','rootBounds','listBounds','fieldBounds','physicalRevealCountBefore','physicalRevealCountAtTap',
         'accessibilityCountBeforeOrdinaryReveal','accessibilityCountAtTap'}
+    passive_used='passiveCorrectionPreTap' in physical
+    if passive_used:fields.add('passiveCorrectionPreTap')
     assert type(physical) is dict and set(physical)==flags|fields and all(physical[k] is True for k in flags)
     assert type(physical['elapsedMs']) is int and 0<=physical['elapsedMs']<=5000
     density=physical['density']
@@ -1016,6 +1046,8 @@ def verify_local_load_correction(report,field):
     assert prior_back['strictClearAfterNoHigherException'] is True
     input_receipt=report['localLoadCorrectionInput']
     anchor={'afterTarget':target,'density':density}
+    assert passive_used==('correctionPassiveLabelContinuity' in input_receipt)
+    if passive_used:verify_correction_passive_physical(physical['passiveCorrectionPreTap'],target)
     verify_local_invalid_load_input(input_receipt,anchor,correction=True)
     assert input_receipt['physicalTapElapsedMs']==physical['elapsedMs']
     assert field['parentRect']==input_receipt['readbackBounds']
@@ -1993,6 +2025,43 @@ if mode=='keyboard-self-test':
         'localLoadCorrectionBack':correction_back}
     correction_field={'parentRect':new,'imeDismissal':ime_back}
     verify_local_load_correction(correction_report,correction_field);tests+=1
+    passive_physical={**dict.fromkeys(PASSIVE_CORRECTION_PHYSICAL_FLAGS,True),'mode':'CORRECTION_501_TO_14',
+        'labelBounds':new,'parentBounds':new,'passiveActions':deepcopy(selection_proof)}
+    continuity={**dict.fromkeys(PASSIVE_CORRECTION_INPUT_FLAGS,True),'mode':'CORRECTION_501_TO_14',
+        'firstObservedLabelMode':'passive','armedLabelMode':correction['armedLabelMode'],'readbackLabelMode':correction['readbackLabelMode']}
+    passive_report=deepcopy(correction_report)
+    passive_report['localLoadCorrectionPhysical']['passiveCorrectionPreTap']=passive_physical
+    passive_report['localLoadCorrectionInput']['correctionPassiveLabelContinuity']=continuity
+    verify_local_load_correction(passive_report,correction_field);tests+=1
+    natural_transition=deepcopy(passive_report)
+    natural_transition['localLoadCorrectionInput']['correctionPassiveLabelContinuity']['firstObservedLabelMode']='direct'
+    verify_local_load_correction(natural_transition,correction_field);tests+=1
+    passive_bads=[]
+    for k in PASSIVE_CORRECTION_PHYSICAL_FLAGS:
+        bad=deepcopy(passive_report);bad['localLoadCorrectionPhysical']['passiveCorrectionPreTap'][k]=False;passive_bads.append(bad)
+    for k in PASSIVE_CORRECTION_INPUT_FLAGS:
+        bad=deepcopy(passive_report);bad['localLoadCorrectionInput']['correctionPassiveLabelContinuity'][k]=False;passive_bads.append(bad)
+    for k,val in [('mode','INVALID'),('labelBounds',[new[0]+1,new[1],new[2],new[3]]),('parentBounds',[new[0],new[1],new[2]-1,new[3]]),
+        ('passiveActions',None),('unexpected',True)]:
+        bad=deepcopy(passive_report);bad['localLoadCorrectionPhysical']['passiveCorrectionPreTap'][k]=val;passive_bads.append(bad)
+    for k,val in [('mode','INVALID'),('firstObservedLabelMode','unknown'),('armedLabelMode','direct' if continuity['armedLabelMode']=='passive' else 'passive'),
+        ('readbackLabelMode','direct' if continuity['readbackLabelMode']=='passive' else 'passive'),('unexpected',True)]:
+        bad=deepcopy(passive_report);bad['localLoadCorrectionInput']['correctionPassiveLabelContinuity'][k]=val;passive_bads.append(bad)
+    for k,val in [('exactDescriptionOnly',False),('fakeDescriptionClass',False),('leaf',False),('inputFocusable',True),
+        ('inputFocusActionAdvertised',True),('unexpectedActionCount',1),('forbiddenSetText',True),('forbiddenClickOrLongClick',True),
+        ('forbiddenClipboard',True),('forbiddenDismiss',True),('forbiddenScroll',True),('uniqueActionIds',False)]:
+        bad=deepcopy(passive_report);bad['localLoadCorrectionPhysical']['passiveCorrectionPreTap']['passiveActions'][k]=val;passive_bads.append(bad)
+    for receipt,key in [('localLoadCorrectionPhysical','passiveCorrectionPreTap'),('localLoadCorrectionInput','correctionPassiveLabelContinuity')]:
+        bad=deepcopy(passive_report);del bad[receipt][key];passive_bads.append(bad)
+        bad=deepcopy(passive_report);bad[receipt][key]=None;passive_bads.append(bad)
+    for bad in passive_bads:
+        try:verify_local_load_correction(bad,correction_field)
+        except (AssertionError,KeyError,TypeError):tests+=1
+        else:raise AssertionError('Incomplete/cross-mode passive correction identity or continuity accepted')
+    wrong_mode=deepcopy(invalid);wrong_mode['correctionPassiveLabelContinuity']=continuity
+    try:verify_local_invalid_load_input(wrong_mode,drag)
+    except (AssertionError,KeyError,TypeError):tests+=1
+    else:raise AssertionError('Initial INVALID input accepted correction-only passive proof')
     correction_clear=deepcopy(correction_report);correction_clear['localLoadCorrectionBack'].update(
         beforeImeShown=False,beforeFocusPresent=False,afterFocusPresent=False,keyAttempted=False,keyInjected=None,higherBeforeBack=None)
     verify_local_load_correction(correction_clear,{**correction_field,'imeDismissal':ime_clear});tests+=1

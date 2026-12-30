@@ -538,6 +538,21 @@ final class LocalKeyboardAdmissionSelfTest {
         }
         // A coherent predecessor is required at exactly one of the
         // paired initial pre-action checkpoints; no generic stage list.
+        boolean[] correctionPassive=new boolean[9];Arrays.fill(correctionPassive,true);
+        ok(correctionPassiveParent(1,correctionPassive));
+        for(int count:new int[]{-1,0,2,3})ok(!correctionPassiveParent(count,correctionPassive));
+        for(int i=0;i<correctionPassive.length;i++){
+            correctionPassive[i]=false;ok(!correctionPassiveParent(1,correctionPassive));correctionPassive[i]=true;
+        }
+        // The pre-tap passive identity participates in the existing actual
+        // parent continuity gate: exact same passive, or legitimate direct
+        // representation, never a new same-mode child or wrong parent.
+        Object correctionLabel=new Object(),correctionOtherLabel=new Object(),correctionParent=new Object();
+        ok(LocalKeyboardAdmission.currentLabelTransition(correctionLabel,correctionLabel,true,true,true,true)==LocalKeyboardAdmission.COHERENT);
+        ok(LocalKeyboardAdmission.currentLabelTransition(correctionLabel,correctionOtherLabel,true,true,true,true)==LocalKeyboardAdmission.REJECTED);
+        ok(LocalKeyboardAdmission.currentLabelTransition(correctionLabel,correctionParent,true,false,true,true)==LocalKeyboardAdmission.LABEL_CHANGED);
+        ok(LocalKeyboardAdmission.currentLabelTransition(correctionLabel,correctionParent,true,false,true,false)==LocalKeyboardAdmission.REJECTED);
+        ok(LocalKeyboardAdmission.currentLabelTransition(correctionLabel,correctionParent,true,false,false,true)==LocalKeyboardAdmission.REJECTED);
         String[] viewportStages={null,"FOCUS","FINAL","ARMED","FINAL_COMPOUND","FINAL_CONTEXT","READBACK","FRESH_READBACK","REARM_POSITIVE_CURRENT","unknown","armed"};
         for(String discardStage:viewportStages)for(String priorStage:viewportStages){
             boolean pair="FINAL".equals(discardStage) && "FOCUS".equals(priorStage) ||
@@ -615,6 +630,9 @@ final class LocalKeyboardAdmissionSelfTest {
     }
     static boolean focusedCancel(boolean[] f){
         return LocalKeyboardAdmission.focusedCancelHard(f[0],f[1],f[2],f[3],f[4],f[5],f[6],f[7],f[8],f[9],f[10],f[11],f[12],f[13],f[14]);
+    }
+    static boolean correctionPassiveParent(int count,boolean[] f){
+        return LocalKeyboardAdmission.correctionPassiveParent(count,f[0],f[1],f[2],f[3],f[4],f[5],f[6],f[7],f[8]);
     }
     static boolean finalViewportAdmission(boolean[] f){
         return LocalKeyboardAdmission.finalViewportDiscard(f[0],f[1],f[2],f[3],f[4],f[5],f[6],f[7],f[8],f[9]);
