@@ -97,6 +97,19 @@ class Adb:
                 self.read('cmd', 'deviceidle', 'get', 'deep').strip())
 
 
+class VenueAdb(Adb):
+    """Fixture-free venue uses observation, never alarm duration admission.
+
+    The alarm Device continues to use Adb with its original strict plan.
+    Inherit only the same fixed command allowlists and state reads here.
+    """
+    def __init__(self, serial, reader=policy.run_readonly):
+        self.serial = serial
+        self.reader = reader
+        self.inspection = policy.collect_inspection(serial, reader)
+        self.prefix = ['adb', '-s', serial, 'shell']
+
+
 def await_stable(adb, predicate, budget=20, sleeper=time.sleep, clock=time.monotonic, samples=None):
     end = clock() + budget
     first = None
@@ -151,16 +164,40 @@ def replay(receipt):
     return True
 
 
-def run(adb, sleeper=time.sleep, clock=time.monotonic):
+def empty_receipt():
     # Receipt has no arbitrary strings, packages, serial, fixture IDs or dumps.
-    receipt = {'schemaVersion': 1, 'kind': 'local-doze-venue-only', 'preflightPassed': False,
-               'forceAttempted': False, 'forceAcknowledged': False, 'deepIdleObserved': False,
-               'stableIdleMs': None, 'restorationVerified': False, 'alarmDeliveryProven': False,
-               'appOrFixtureAccessed': False, 'failure': None, 'before':None,'restored':None,
-               'idleSamples':[],'forceResult':'not-attempted'}
+    return {'schemaVersion': 2, 'kind': 'local-doze-venue-only', 'preflightPassed': False,
+            'forceAttempted': False, 'forceAcknowledged': False, 'deepIdleObserved': False,
+            'stableIdleMs': None, 'restorationVerified': False, 'alarmDeliveryProven': False,
+            'appOrFixtureAccessed': False, 'failure': None, 'before':None,'restored':None,
+            'idleSamples':[],'forceResult':'not-attempted','policyInspection':None}
+
+
+def replay_venue_report(receipt):
+    """Standalone venue receipt; the alarm's nested state replay is unchanged."""
+    require(type(receipt) is dict and set(receipt)==set(empty_receipt()) and
+            type(receipt['schemaVersion']) is int and receipt['schemaVersion']==2 and
+            receipt['kind']=='local-doze-venue-only' and receipt['failure'] is None and
+            all(receipt[k] is True for k in ('preflightPassed','forceAttempted',
+                'forceAcknowledged','deepIdleObserved','restorationVerified')) and
+            all(receipt[k] is False for k in ('alarmDeliveryProven','appOrFixtureAccessed')) and
+            type(receipt['stableIdleMs']) is int, 'venue-report-schema')
+    policy.replay_inspection(receipt['policyInspection'])
+    try:
+        return replay(receipt)
+    except (KeyError, TypeError, AttributeError):
+        raise Rejected('venue-report-state-schema') from None
+
+
+def run(adb, sleeper=time.sleep, clock=time.monotonic):
+    receipt = empty_receipt()
     mutations = []
     before = None
     try:
+        inspection = getattr(adb, 'inspection', None)
+        policy.replay_inspection(inspection)
+        # Keep valid numeric policy evidence even if later venue admission fails.
+        receipt['policyInspection'] = inspection
         before = adb.snapshot()
         receipt['before']=fixed_snapshot(before)
         idle, pwr, bat, state = before
@@ -220,7 +257,7 @@ def run(adb, sleeper=time.sleep, clock=time.monotonic):
         if mutations and not receipt['restorationVerified']:
             receipt['failure'] = 'restoration-unverified'
     if receipt['failure'] is None:
-        try:replay(receipt)
+        try:replay_venue_report(receipt)
         except Rejected as e:receipt['failure']=str(e)
     return receipt
 
@@ -236,13 +273,11 @@ def main():
     try:
         require(os.environ.get('GYM_LOCAL_DOZE_VENUE') == 'disposable-api36-only',
                 'explicit-disposable-venue-opt-in-required')
-        adb = Adb(args.serial)
+        adb = VenueAdb(args.serial)
         report = run(adb)
     except Rejected as e:
-        report = {'schemaVersion': 1, 'kind': 'local-doze-venue-only', 'preflightPassed': False,
-                  'forceAttempted': False, 'forceAcknowledged': False, 'deepIdleObserved': False,
-                  'stableIdleMs': None, 'restorationVerified': False, 'alarmDeliveryProven': False,
-                  'appOrFixtureAccessed': False, 'failure': str(e)}
+        report = empty_receipt()
+        report['failure'] = str(e)
     print(json.dumps(report, sort_keys=True, indent=2))
     if report['failure'] or not (report['deepIdleObserved'] and report['restorationVerified']):
         raise SystemExit(1)

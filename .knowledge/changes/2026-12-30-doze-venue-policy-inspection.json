@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "id": "2026-12-30-doze-venue-policy-inspection",
+  "date": "2026-12-30",
+  "impact": "update",
+  "summary": "Separate fixture-free actual venue read-only policy inspection from unchanged strict long-alarm budget admission after observed pre-mutation rejection.",
+  "documents": [
+    "TESTING-PLAN.md"
+  ],
+  "evidence": [
+    "android/live-qa/doze-policy-preflight.py",
+    "android/live-qa/run-doze-venue.py",
+    "android/live-qa/test-doze-policy-preflight.py",
+    "android/live-qa/test-doze-venue.py",
+    "android/live-qa/DOZE-PLAN.md"
+  ]
+}

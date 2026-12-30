@@ -1732,3 +1732,18 @@ chains, and the original final exact edited raw/VM scope still holds.
 The optional separate receipt requires both successful current source proofs,
 exact provider category, chronology and final scope, never diagnostic-only
 or incomplete evidence. No extra tap, SET_TEXT, rearm, wait or deadline.
+
+### Local Doze venue observation does not admit an alarm budget
+
+The first Stage B attempt on exact 3406ad57 (manual run 52663370720) failed
+`policy-exceeds-job-budget` before any mutation, with no numerical policy receipt.
+A fixture-free venue now uses the same canonical read-only policy parser and
+single API36 emulator identity checks without planning a timer. Its closed
+schema-v2 receipt retains actual H/Fmin/Fmax and source/dump hashes even if a
+later state check fails, with explicit false alarm-budget evaluation/admission, delivery
+and app/fixture flags. Venue-only success still requires the original no pending
+foreign wake checks, one actual force-idle, independent stable DIC/cmd/power and
+battery observations, exact restoration, and closed replay. Stage C's separate
+alarm planner, budget cap, duration/reserve and remaining-job checks are unchanged.
+Read the real numeric policy before proposing an independently reviewed longer
+manual standard-runner alarm job; never change Android constants to fit.

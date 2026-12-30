@@ -129,9 +129,8 @@ def idle_snapshot(raw):
             'charging': charging == 'true', 'deepState': state, 'lightState': light_state}
 
 
-def plan(deviceidle, alarm, budget_seconds=3600, device=None):
-    require(type(budget_seconds) is int and 900 <= budget_seconds <= 3600,
-            'unsupported-budget')
+def policy_facts(deviceidle, alarm):
+    """Same strict canonical read-only parsing for venue inspection and planning."""
     idle_hash = hashlib.sha256(text(deviceidle).encode()).hexdigest()
     alarm_hash = hashlib.sha256(text(alarm).encode()).hexdigest()
     deviceidle, alarm = text(deviceidle), text(alarm)
@@ -142,32 +141,80 @@ def plan(deviceidle, alarm, budget_seconds=3600, device=None):
     fuzz_min = policy_value(alarm, 'min_device_idle_fuzz')
     fuzz_max = policy_value(alarm, 'max_device_idle_fuzz')
     require(fuzz_min <= fuzz_max, 'invalid-fuzz-order')
-    # A proposal only: actual pending alarm and no earlier foreign wake alarm
-    # must be observed immediately before any later force-idle admission.
-    duration_seconds = (max(horizon, fuzz_max) + MARGIN_MS + 999) // 1000
-    require(1 <= duration_seconds <= 86400, 'unsupported-rest-duration')
-    require(duration_seconds * 1000 + SETUP_RESERVE_MS <= budget_seconds * 1000,
-            'policy-exceeds-job-budget')
+    return {'policy': {'horizonMs': horizon, 'minimumFuzzMs': fuzz_min, 'maximumFuzzMs': fuzz_max},
+            'observedIdle': observed, 'normalizedDeviceIdleDumpSha256': idle_hash,
+            'normalizedAlarmDumpSha256': alarm_hash}
+
+
+def observation_fields(facts, device):
     if device is not None:
         require(type(device) is dict and set(device) == {'emulator', 'api'}
                 and type(device['emulator']) is bool and device['emulator'] is True
                 and type(device['api']) is int and device['api'] == 36,
                 'unsupported-device')
     return {
-        'schemaVersion': 1, 'kind': 'local-doze-policy-plan',
+        'schemaVersion': 1,
         'provenance': 'read-only-emulator' if device is not None else 'offline-unattested-input',
         'source': SOURCE.copy(),
         'emulatorVerified': device is not None, 'api': 36 if device is not None else None,
-        'policy': {'horizonMs': horizon, 'minimumFuzzMs': fuzz_min, 'maximumFuzzMs': fuzz_max},
-        'proposedRestSeconds': duration_seconds, 'setupReserveMs': SETUP_RESERVE_MS,
-        'jobBudgetSeconds': budget_seconds, 'observedIdle': observed,
-        'normalizedDeviceIdleDumpSha256': idle_hash,
-        'normalizedAlarmDumpSha256': alarm_hash,
+        **facts,
         # Even an input that says IDLE does not establish PowerManager agreement,
         # duration, generation, same pending alarm, prewake, delivery or cleanup.
         'actualDozeProven': False, 'alarmDeliveryProven': False,
         'appOrFixtureAccessed': False, 'deviceMutated': False,
     }
+
+
+def inspect_policy(deviceidle, alarm, device=None):
+    """Policy observation only: not a proposed duration or alarm admission."""
+    return dict(observation_fields(policy_facts(deviceidle, alarm), device),
+                kind='local-doze-policy-inspection', alarmBudgetEvaluated=False, alarmBudgetAdmitted=False)
+
+
+def replay_inspection(receipt):
+    """Independently validate a closed redacted, actual-emulator observation."""
+    keys = {'schemaVersion','kind','provenance','source','emulatorVerified','api',
+            'policy','observedIdle','normalizedDeviceIdleDumpSha256','normalizedAlarmDumpSha256',
+            'actualDozeProven','alarmDeliveryProven','appOrFixtureAccessed','deviceMutated',
+            'alarmBudgetEvaluated','alarmBudgetAdmitted'}
+    require(type(receipt) is dict and set(receipt)==keys and
+            type(receipt['schemaVersion']) is int and receipt['schemaVersion']==1 and
+            receipt['kind']=='local-doze-policy-inspection' and receipt['provenance']=='read-only-emulator' and
+            receipt['source']==SOURCE and receipt['emulatorVerified'] is True and
+            type(receipt['api']) is int and receipt['api']==36 and
+            all(receipt[k] is False for k in ('actualDozeProven','alarmDeliveryProven',
+                'appOrFixtureAccessed','deviceMutated','alarmBudgetEvaluated','alarmBudgetAdmitted')),
+            'venue-policy-inspection-schema')
+    numbers = receipt['policy']
+    require(type(numbers) is dict and set(numbers)=={'horizonMs','minimumFuzzMs','maximumFuzzMs'} and
+            all(type(v) is int and 0<=v<=MAX_POLICY_MS for v in numbers.values()) and
+            numbers['minimumFuzzMs']<=numbers['maximumFuzzMs'],'venue-policy-inspection-values')
+    idle = receipt['observedIdle']
+    require(type(idle) is dict and set(idle)=={'lightEnabled','deepEnabled','forceIdle','screenOn',
+            'charging','deepState','lightState'} and idle['deepEnabled'] is True and
+            all(type(idle[k]) is bool for k in ('lightEnabled','forceIdle','screenOn','charging')) and
+            type(idle['deepState']) is str and idle['deepState'] in STATES and
+            type(idle['lightState']) is str and idle['lightState'] in LIGHT_STATES,
+            'venue-policy-inspection-idle')
+    require(all(type(receipt[k]) is str and re.fullmatch(r'[0-9a-f]{64}',receipt[k]) is not None
+                for k in ('normalizedDeviceIdleDumpSha256','normalizedAlarmDumpSha256')),
+            'venue-policy-inspection-hashes')
+    return True
+
+
+def plan(deviceidle, alarm, budget_seconds=3600, device=None):
+    require(type(budget_seconds) is int and 900 <= budget_seconds <= 3600,
+            'unsupported-budget')
+    facts = policy_facts(deviceidle, alarm)
+    numbers = facts['policy']
+    # Unchanged alarm admission. Venue inspection cannot substitute for a plan.
+    duration_seconds = (max(numbers['horizonMs'], numbers['maximumFuzzMs']) + MARGIN_MS + 999) // 1000
+    require(1 <= duration_seconds <= 86400, 'unsupported-rest-duration')
+    require(duration_seconds * 1000 + SETUP_RESERVE_MS <= budget_seconds * 1000,
+            'policy-exceeds-job-budget')
+    return dict(observation_fields(facts, device), kind='local-doze-policy-plan',
+                proposedRestSeconds=duration_seconds, setupReserveMs=SETUP_RESERVE_MS,
+                jobBudgetSeconds=budget_seconds)
 
 
 def read_file(path):
@@ -194,7 +241,7 @@ def run_readonly(argv):
         raise Rejected('adb-read-not-text') from None
 
 
-def collect(serial, budget_seconds, reader=run_readonly):
+def collect_snapshots(serial, reader):
     require(type(serial) is str and re.fullmatch(r'emulator-[0-9]+', serial) is not None,
             'not-disposable-emulator')
     # A successful adb lookup, not empty output/error as absence.
@@ -218,7 +265,17 @@ def collect(serial, budget_seconds, reader=run_readonly):
             'not-disposable-emulator')
     require(reader(base + ['shell', 'getprop', 'ro.build.version.sdk']).strip() == '36',
             'unsupported-device')
+    return idle, alarm
+
+
+def collect(serial, budget_seconds, reader=run_readonly):
+    idle, alarm = collect_snapshots(serial, reader)
     return plan(idle, alarm, budget_seconds, {'emulator': True, 'api': 36})
+
+
+def collect_inspection(serial, reader=run_readonly):
+    idle, alarm = collect_snapshots(serial, reader)
+    return inspect_policy(idle, alarm, {'emulator': True, 'api': 36})
 
 
 def main():

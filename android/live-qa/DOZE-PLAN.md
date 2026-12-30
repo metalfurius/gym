@@ -1,8 +1,12 @@
 # Local-only Doze proof: policy preflight and staged execution plan
 
 Status: **policy parser, venue-only runtime and local app-alarm source harness
-implemented; actual emulator/compiler and delivery have not been run/verified.** This does not repair or waive the compact
-physical keyboard gate, installed live gate, or shipped-device acceptance.
+implemented.** The first actual venue run on exact 3406ad57 reached the read-only
+policy parser but rejected on `policy-exceeds-job-budget` before any mutation.
+The numeric effective policy was not recorded. The venue-only read-only inspection
+is now separate from alarm-duration admission. Actual deep IDLE, alarm compilation
+and delivery remain unverified. This does not repair or waive the compact physical
+keyboard gate, installed live gate, or shipped-device acceptance.
 
 ## Why the short cold-alarm result is not Doze acceptance
 
@@ -79,10 +83,13 @@ manual-only job budget of at most 60 minutes. Oversized effective policy fails
 closed: do not lower system constants to make it fit. H=30 minutes normally
 proposes a 33-minute rest, roughly 43 minutes with that reserve.
 
-The separate Stage B manual opt-in workflow job calls Stage A preflight before
-any mutation. Neither adds an automatic per-PR job nor permits release signing.
+The separate Stage B manual opt-in workflow job uses the exact same strict
+read-only inspection and emulator identity checks before any mutation, but it
+does not propose an alarm duration or admit an alarm budget. Stage C still
+requires the unchanged strict Stage A planner. Neither adds an automatic per-PR
+job nor permits release signing.
 
-## Stage B: disposable venue proof (runtime implemented, not yet executed)
+## Stage B: disposable venue proof (first run rejected before mutation)
 
 Run Browser Gates on the exact candidate branch with only
 `local_doze_venue=true` and every other local/live QA flag explicitly false.
@@ -93,7 +100,16 @@ after exact source review. It rejects foreign pending wake-from-idle alarms,
 requires initial charging/screen-on/unforced state, checks actual independent
 DeviceIdle and PowerManager state over two samples >=500ms apart, and restores
 tracked battery, screen and idle state even after an uncertain command. A
-fixed JSON report includes both restore result and alarmDeliveryProven=false.
+fixed schema-v2 JSON report includes the actual observed numeric policy
+(H, Fmin, Fmax), source/text hashes, read-only emulator/API36 attestation,
+`alarmBudgetEvaluated=false`, `alarmBudgetAdmitted=false`, independent state samples and restore result.
+Inspection is not an alarm plan, does not propose a timer duration and proves
+neither actual deep IDLE nor delivery by itself. Retain the validated inspection
+even when later venue admission or restoration fails. A standalone replay
+requires this exact closed inspection and the original deep-idle state proof;
+the Stage C nested state replay is unchanged. The prior 60-minute budget rejection
+implies max(H,Fmax)>47 minutes, not an actual measured H or Fmax. Do not extend
+the alarm job until a real H/F receipt is available.
 `python3 -B android/live-qa/test-doze-venue.py` tests deterministic reject and
 restore behavior.
 

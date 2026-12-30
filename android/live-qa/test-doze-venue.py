@@ -8,6 +8,24 @@ spec = importlib.util.spec_from_file_location('venue', Path(__file__).with_name(
 venue = importlib.util.module_from_spec(spec); spec.loader.exec_module(venue)
 
 
+# Synthetic canonical inputs only; no actual emulator claim.
+IDLE = '''  Settings:
+    min_time_to_alarm=+1h0m0s0ms
+
+  Idling history:
+  mLightEnabled=true  mDeepEnabled=true
+  mForceIdle=false
+  mScreenOn=true
+  mCharging=true
+  mState=ACTIVE mLightState=ACTIVE
+'''
+ALARM = '''Current Alarm Manager state:
+  Settings:
+    min_device_idle_fuzz=+2m0s0ms
+    max_device_idle_fuzz=+15m0s0ms
+'''
+
+
 def state(screen=True, plugged=True, idle=False, force=False):
     return ({'deepEnabled': True, 'lightEnabled': True, 'forceIdle': force,
              'screenOn': screen, 'charging': plugged, 'deepState': 'IDLE' if idle else ('ACTIVE' if screen else 'INACTIVE'),
@@ -24,6 +42,7 @@ class Fake:
         self.log = []
         self.fail = fail
         self.time = 0
+        self.inspection = venue.policy.inspect_policy(IDLE,ALARM,{'emulator':True,'api':36})
 
     def read(self, *args):
         self.log.append(args)
@@ -83,12 +102,63 @@ class Test(unittest.TestCase):
         for raw in ('',b.replace('Dock','Unknown'),b+'  USB powered: false\n',b+'UPDATES STOPPED\nUPDATES STOPPED\n'):
             with self.assertRaises(venue.Rejected): venue.battery(raw)
 
+    def test_venue_constructor_does_not_weaken_alarm_admission(self):
+        calls=[]
+        serial='emulator-5554'
+        prefix=('adb','-s',serial)
+        approved={('adb','devices'):'List of devices attached\nemulator-5554\tdevice\n',
+                  prefix+('get-serialno',):serial+'\n',
+                  prefix+('shell','getprop','ro.kernel.qemu'):'1\n',
+                  prefix+('shell','getprop','ro.build.version.sdk'):'36\n',
+                  prefix+('shell','dumpsys','deviceidle'):IDLE,
+                  prefix+('shell','dumpsys','alarm'):ALARM}
+        def reader(argv):
+            calls.append(tuple(argv))
+            self.assertIn(tuple(argv),approved)
+            return approved[tuple(argv)]
+        d=venue.VenueAdb(serial,reader)
+        self.assertTrue(venue.policy.replay_inspection(d.inspection))
+        self.assertEqual(d.inspection['policy']['horizonMs'],3600000)
+        self.assertFalse(hasattr(d,'plan'))
+        self.assertEqual(d.MUTATIONS,venue.Adb.MUTATIONS)
+        self.assertEqual(d.READS,venue.Adb.READS)
+        observed_calls=calls[:]
+        calls.clear()
+        with self.assertRaisesRegex(venue.Rejected,'^policy-exceeds-job-budget$'):
+            venue.Adb(serial,reader)
+        self.assertEqual(calls,observed_calls)
+        self.assertEqual(len(calls),9)
+
+    def test_invalid_or_plan_shaped_inspection_never_mutates(self):
+        valid=Fake().inspection
+        for invalid in (None, {}, dict(valid,alarmBudgetAdmitted=True),dict(valid,alarmBudgetEvaluated=True),
+                        dict(valid,api=35), dict(valid,proposedRestSeconds=3600)):
+            with self.subTest(invalid=invalid):
+                f=Fake();f.inspection=invalid
+                r=venue.run(f,f.sleep,f.clock)
+                self.assertIsNotNone(r['failure'])
+                self.assertIsNone(r['policyInspection'])
+                self.assertFalse(r['preflightPassed'] or r['forceAttempted'])
+                self.assertEqual(f.log,[])
+                self.assertTrue(f.screen and f.plugged and not f.idle and not f.force)
+
     def test_positive_state_not_alarm(self):
         f=Fake();r=venue.run(f,f.sleep,f.clock)
         self.assertTrue(r['deepIdleObserved'] and r['restorationVerified'])
         self.assertGreaterEqual(r['stableIdleMs'],500)
         self.assertFalse(r['alarmDeliveryProven'] or r['appOrFixtureAccessed'])
-        self.assertTrue(venue.replay(r))
+        self.assertTrue(venue.replay(r))  # shared nested Stage C state replay
+        self.assertTrue(venue.replay_venue_report(r))
+        self.assertEqual(r['policyInspection']['policy']['horizonMs'],3600000)
+        self.assertIs(r['policyInspection']['alarmBudgetAdmitted'],False)
+        self.assertIs(r['policyInspection']['alarmBudgetEvaluated'],False)
+        for key,value in [('extra',True),('schemaVersion',1),('failure','forced'),
+                          ('preflightPassed',False),('forceAcknowledged',False),('deepIdleObserved',False),
+                          ('alarmDeliveryProven',True),('appOrFixtureAccessed',True),('policyInspection',None)]:
+            bad=copy.deepcopy(r);bad[key]=value
+            with self.assertRaises(venue.Rejected):venue.replay_venue_report(bad)
+        bad=copy.deepcopy(r);bad['policyInspection']['policy']['horizonMs']=True
+        with self.assertRaises(venue.Rejected):venue.replay_venue_report(bad)
         for key,value in [('restored',r['idleSamples'][0]['snapshot']),('forceResult','not-acknowledged'),('idleSamples',r['idleSamples'][:1])]:
             bad=copy.deepcopy(r);bad[key]=value
             with self.assertRaises(venue.Rejected):venue.replay(bad)
@@ -102,6 +172,7 @@ class Test(unittest.TestCase):
             with self.subTest(bad=bad):
                 f=Fake(bad);r=venue.run(f,f.sleep,f.clock)
                 self.assertIsNotNone(r['failure'])
+                self.assertEqual(r['policyInspection'], f.inspection)
                 self.assertFalse(r['alarmDeliveryProven'] or r['appOrFixtureAccessed'])
                 self.assertLessEqual(f.log.count(('cmd','deviceidle','force-idle','deep')),1)
                 if bad == 'restore-error': self.assertFalse(r['restorationVerified'])

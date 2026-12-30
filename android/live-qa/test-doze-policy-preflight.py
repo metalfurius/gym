@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Synthetic pinned-format contract tests; never a transcript or device proof."""
+import copy
 import importlib.util
 import json
 import subprocess
@@ -68,6 +69,51 @@ class Contract(unittest.TestCase):
         actual_idle = IDLE.replace('mScreenOn=true', 'mScreenOn=false').replace('mCharging=true', 'mCharging=false').replace('mState=ACTIVE mLightState=ACTIVE', 'mState=IDLE mLightState=OVERRIDE')
         self.assertIs(module.plan(actual_idle, ALARM)['actualDozeProven'], False)
 
+    def test_inspection_is_not_alarm_admission(self):
+        for idle, alarm, expected in (
+                (IDLE.replace('+30m0s0ms', '+1h0m0s0ms'), ALARM, 3600000),
+                (IDLE, ALARM.replace('+15m0s0ms', '+50m0s0ms'), 3000000),
+                (IDLE.replace('+30m0s0ms', '+1d0h0m0s0ms'), ALARM, 86400000)):
+            with self.subTest(expected=expected):
+                receipt=module.inspect_policy(idle, alarm, {'emulator':True,'api':36})
+                self.assertTrue(module.replay_inspection(receipt))
+                self.assertEqual(max(receipt['policy']['horizonMs'],receipt['policy']['maximumFuzzMs']),expected)
+                self.assertIs(receipt['alarmBudgetAdmitted'],False)
+                self.assertIs(receipt['alarmBudgetEvaluated'],False)
+                self.assertFalse({'proposedRestSeconds','setupReserveMs','jobBudgetSeconds'} & set(receipt))
+                self.reject(lambda:module.plan(idle,alarm))
+        planned=module.plan(IDLE,ALARM,device={'emulator':True,'api':36})
+        receipt=module.inspect_policy(IDLE,ALARM,{'emulator':True,'api':36})
+        self.assertEqual({k:v for k,v in receipt.items() if k not in ('kind','alarmBudgetEvaluated','alarmBudgetAdmitted')},
+                         {k:v for k,v in planned.items() if k not in
+                          ('kind','proposedRestSeconds','jobBudgetSeconds','setupReserveMs')})
+        self.assertEqual(planned['proposedRestSeconds'],1980)
+        self.assertEqual(planned['jobBudgetSeconds'],3600)
+        self.assertEqual(planned['setupReserveMs'],600000)
+        self.assertNotIn('alarmBudgetAdmitted',planned)
+        self.reject(lambda:module.replay_inspection(planned))
+        self.reject(lambda:module.replay_inspection(module.inspect_policy(IDLE,ALARM)))
+
+    def test_inspection_replay_rejects_noncanonical_evidence(self):
+        good=module.inspect_policy(IDLE,ALARM,{'emulator':True,'api':36})
+        for key,value in (
+                ('alarmBudgetEvaluated',True),('alarmBudgetAdmitted',True),('actualDozeProven',True),('alarmDeliveryProven',True),
+                ('appOrFixtureAccessed',True),('deviceMutated',True),('emulatorVerified',1),
+                ('api','36'),('schemaVersion',True),('source',{}),('provenance','offline-unattested-input'),
+                ('normalizedAlarmDumpSha256','x'*64),('normalizedDeviceIdleDumpSha256','0'*63),
+                ('policy',{'horizonMs':True,'minimumFuzzMs':1,'maximumFuzzMs':2}),
+                ('policy',{'horizonMs':86400001,'minimumFuzzMs':1,'maximumFuzzMs':2}),
+                ('policy',{'horizonMs':1,'minimumFuzzMs':3,'maximumFuzzMs':2}),
+                ('observedIdle',dict(good['observedIdle'],deepEnabled=False)),
+                ('observedIdle',dict(good['observedIdle'],deepState=[])),
+                ('proposedRestSeconds',42)):
+            with self.subTest(key=key):
+                bad=copy.deepcopy(good);bad[key]=value
+                self.reject(lambda:module.replay_inspection(bad))
+        for key in good:
+            bad=copy.deepcopy(good);del bad[key]
+            self.reject(lambda:module.replay_inspection(bad))
+
     def test_policy_not_hardcoded_to_default(self):
         p = module.plan(IDLE.replace('+30m0s0ms', '+6m0s0ms'), ALARM)
         self.assertEqual(p['proposedRestSeconds'], 1080)  # max fuzz15m + margin3m
@@ -101,6 +147,7 @@ class Contract(unittest.TestCase):
         for raw in changes:
             with self.subTest(raw=raw[:90]):
                 self.reject(lambda: module.plan(raw, ALARM))
+                self.reject(lambda: module.inspect_policy(raw, ALARM))
         for raw in [ALARM.replace('Current Alarm Manager state:', 'Alarm Manager:'),
                     ALARM.replace('max_device_idle_fuzz', 'unknown'),
                     ALARM + '\n    min_device_idle_fuzz=+2m0s0ms\n',
@@ -109,6 +156,7 @@ class Contract(unittest.TestCase):
                     ALARM + '\n  Settings:\n    max_device_idle_fuzz=+15m0s0ms\n']:
             with self.subTest(raw=raw[:90]):
                 self.reject(lambda: module.plan(IDLE, raw))
+                self.reject(lambda: module.inspect_policy(IDLE, raw))
         self.assertEqual(module.plan(IDLE.replace('\n', '\r\n'), ALARM)['policy'], module.plan(IDLE, ALARM)['policy'])
 
     def test_budget_and_types(self):
@@ -121,6 +169,7 @@ class Contract(unittest.TestCase):
                        {'emulator': True, 'api': 36, 'extra': True}, {'emulator': 1, 'api': 36}):
             # Dict equality equates True/1; schema must not accept the latter.
             self.reject(lambda: module.plan(IDLE, ALARM, device=device))
+            self.reject(lambda: module.inspect_policy(IDLE, ALARM, device))
 
     def reader(self, mutate=None):
         calls = []
@@ -169,10 +218,27 @@ class Contract(unittest.TestCase):
         self.assertFalse(any('force-idle' in x or 'put' in x or 'instrument' in x for call in calls for x in call))
         self.assertNotIn('emulator-5554', json.dumps(p))
 
+    def test_inspection_exact_same_readonly_trace_at_oversized_horizon(self):
+        def oversized(argv, n):
+            if argv[-2:]==['dumpsys','deviceidle']:
+                return IDLE.replace('+30m0s0ms', '+1h0m0s0ms')
+        read, calls = self.reader(oversized)
+        observed = module.collect_inspection('emulator-5554', read)
+        self.assertTrue(module.replay_inspection(observed))
+        self.assertEqual(observed['policy']['horizonMs'],3600000)
+        self.assertNotIn('emulator-5554', json.dumps(observed))
+        plan_read, plan_calls = self.reader(oversized)
+        with self.assertRaisesRegex(module.Rejected,'^policy-exceeds-job-budget$'):
+            module.collect('emulator-5554',3600,plan_read)
+        self.assertEqual(calls,plan_calls)
+        self.assertEqual(len(calls),9)
+
     def test_collector_rejects_bad_device_or_changed_selection(self):
         for serial in ('phone-123', 'emulator-5554; echo x', '', None, 5554):
             read, calls = self.reader()
             self.reject(lambda: module.collect(serial, 3600, read))
+            self.assertEqual(calls, [])
+            self.reject(lambda: module.collect_inspection(serial, read))
             self.assertEqual(calls, [])
         mutations = [
             lambda argv, n: 'List of devices attached\n' if n == 1 else None,
@@ -189,6 +255,8 @@ class Contract(unittest.TestCase):
         for mutation in mutations:
             read, _ = self.reader(mutation)
             self.reject(lambda: module.collect('emulator-5554', 3600, read))
+            read, _ = self.reader(mutation)
+            self.reject(lambda: module.collect_inspection('emulator-5554', read))
 
 
 if __name__ == '__main__':
