@@ -2,6 +2,7 @@
 // workflow at 46d186d, then its unchanged legacy projection; never strip
 // arbitrary YAML, accept a malformed guard, or bless a new body hash.
 import crypto from 'node:crypto';
+import { hasFixtureRoute, projectPreFixtureBrowserWorkflow } from './fixture-gates-contract.js';
 import { projectLegacyBrowserWorkflow, reviewedGuardBlocks as priorGuards,
     restRef, repository, callerRef, liveFlags, liveJobs, legacyLive, localFlag } from './browser-gates-contract.js';
 export { legacyBrowserGuard } from './browser-gates-contract.js';
@@ -89,7 +90,7 @@ const deltas = [
     delta(priorGuards.browser, reviewedDozeGuardBlocks.browser, 'browser guard'),
 ];
 export function projectPreDozeBrowserWorkflow(source) {
-    let projected = source;
+    let projected = hasFixtureRoute(source) ? projectPreFixtureBrowserWorkflow(source) : source;
     for (const { before, after, label } of [...deltas].reverse()) {
         if (projected.split(after).length !== 2) throw new Error('Unreviewed Doze workflow change: ' + label);
         projected = projected.replace(after, before);
@@ -102,6 +103,7 @@ export function projectDozeLegacyWorkflow(source) {
     return projectLegacyBrowserWorkflow(projectPreDozeBrowserWorkflow(source));
 }
 export function actualDozeExpressions(source) {
+    source = hasFixtureRoute(source) ? projectPreFixtureBrowserWorkflow(source) : source;
     projectPreDozeBrowserWorkflow(source);
     const result = {};
     for (const [job, expected] of Object.entries(reviewedDozeGuardBlocks)) {

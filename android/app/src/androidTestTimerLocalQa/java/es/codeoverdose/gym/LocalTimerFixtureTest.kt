@@ -69,43 +69,75 @@ class LocalTimerFixtureTest {
             "redirectsAndProxyDisabled" to JsonPrimitive(true),"loopbackOnlyCleartext" to JsonPrimitive(true),"defaultTransportDeniedBeforeOpen" to JsonPrimitive(true),"localVenue" to JsonPrimitive(true)).toString())
     }
     @Test fun prepareLocalTimerFixture()=runBlocking {
-        check(checkNativeTimerQaVenue(app) && app.auth.account==null)
-        val fixture=File(app.filesDir,"native-live-qa-fixture.json")
-        check(!fixture.exists())
-        val email="gym-android-pilot-${UUID.randomUUID().toString().replace("-","")}@example.invalid"
-        val password=UUID.randomUUID().toString()+UUID.randomUUID().toString()
-        val created=Instant.now().toString()
-        // No fake account or selected UID: actual local Auth service mints it.
-        fixture.writeText(obj("email" to str(email),"password" to str(password),"createdAt" to str(created)).toString())
-        app.auth.signIn(email,password,signup=true)
-        val account=checkNotNull(app.auth.account);val scope=app.auth.scope();val uid=scope.uid
-        val jwt=account.idToken.split('.')
-        check(jwt.size==3 && jwt.last().isEmpty())
-        val claims=json.parseToJsonElement(String(Base64.decode(jwt[1],Base64.URL_SAFE or Base64.NO_WRAP or Base64.NO_PADDING),Charsets.UTF_8)).jsonObject
-        check(claims["aud"].contentOrNull()==LocalTimerRoute.project && claims["sub"].contentOrNull()==uid &&
-            claims["iss"].contentOrNull()=="https://securetoken.google.com/${LocalTimerRoute.project}" && account.email==email)
-        app.repository.refresh(scope)
-        check(app.repository.sessions(uid,false).isEmpty() && app.repository.routines(uid,false).isEmpty() && app.database.pending(uid).isEmpty())
-        val routine=newId();val now=timestamp(Instant.now().truncatedTo(ChronoUnit.MICROS))
-        val routineFields=obj("name" to text("APK device QA"),"exercises" to arrayValue(listOf(mapValue(obj(
-            "name" to text("APK strength QA"),"type" to text("strength"),"notes" to text(""),"sets" to int(1),"reps" to text(""),
-            "duration" to text(""),"executionMode" to text("two_hand"),"loadType" to text("external"))))),"createdAt" to now,"updatedAt" to now)
-        app.repository.saveRoutine(scope,routine,routineFields,null);app.repository.sync(scope);app.repository.refresh(scope)
-        val savedRoutine=app.repository.routines(uid,false).single();check(savedRoutine.id==routine)
-        val initial=Capture.start(uid,savedRoutine).with("bodyweight" to str("70"))
-        val capture=initial["captureId"].contentOrNull()!!
-        val draft=Capture.editSet(Capture.editSet(initial,0,0,"weight","12,5"),0,0,"reps","8")
-        val fields=Capture.session(draft,Instant.now().truncatedTo(ChronoUnit.MICROS))
-        app.repository.queueSession(scope,capture,fields);app.repository.sync(scope);app.repository.refresh(scope)
-        val confirmed=app.repository.sessions(uid,false).single();val h=hash(encodeFields(confirmed.fields))
-        check(confirmed.id==capture && h==hash(encodeFields(fields)) && app.database.pending(uid).isEmpty() && app.database.draft(uid)==null && app.timer.state()==null)
-        app.database.setting(uid,"bodyweight","70",true);app.database.setting(uid,"rest.duration","60",true);app.database.setting(uid,"rest.default.duration","60",true)
-        app.database.local("language","es");app.database.local("theme","dark")
-        fixture.writeText(obj("email" to str(email),"password" to str(password),"createdAt" to str(created),"uid" to str(uid),
-            "routine" to str(routine),"capture" to str(capture)).toString())
-        File(app.filesDir,"native-live-qa-expected.json").writeText(obj("fieldsHash" to str(h),"captureId" to str(capture),"fields" to encodeFields(fields)).toString())
-        File(app.filesDir,"local-timer-fixture.json").writeText(obj("actualLocalAuth" to JsonPrimitive(true),"demoTokenScope" to JsonPrimitive(true),
-            "originalSessionConfirmed" to JsonPrimitive(true),"originalHashVerified" to JsonPrimitive(true),"queueEmpty" to JsonPrimitive(true),"localVenue" to JsonPrimitive(true)).toString())
+        val stages=mutableListOf<String>()
+        fun stage(name:String){stages.add(name)}
+        var signup:JsonObject?=null
+        var venueConfirmed=false
+        var failure:Throwable?=null
+        try{
+            stage("VENUE")
+            check(checkNativeTimerQaVenue(app) && app.auth.account==null)
+            venueConfirmed=true
+            stage("PRIVATE_FIXTURE_ABSENCE")
+            val fixture=File(app.filesDir,"native-live-qa-fixture.json")
+            check(!fixture.exists())
+            val email="gym-android-pilot-${UUID.randomUUID().toString().replace("-","")}@example.invalid"
+            val password=UUID.randomUUID().toString()+UUID.randomUUID().toString()
+            val created=Instant.now().toString()
+            // No fake account or selected UID: actual local Auth service mints it.
+            stage("PRIVATE_FIXTURE_SEED")
+            fixture.writeText(obj("email" to str(email),"password" to str(password),"createdAt" to str(created)).toString())
+            stage("AUTH_SIGNUP")
+            check(app.auth.account==null)
+            LocalFixtureSignupTrace.begin()
+            try{app.auth.signIn(email,password,signup=true)}finally{signup=LocalFixtureSignupTrace.end()}
+            stage("DEMO_TOKEN")
+            val account=checkNotNull(app.auth.account);val scope=app.auth.scope();val uid=scope.uid
+            val jwt=account.idToken.split('.')
+            check(jwt.size==3 && jwt.last().isEmpty())
+            val claims=json.parseToJsonElement(String(Base64.decode(jwt[1],Base64.URL_SAFE or Base64.NO_WRAP or Base64.NO_PADDING),Charsets.UTF_8)).jsonObject
+            check(claims["aud"].contentOrNull()==LocalTimerRoute.project && claims["sub"].contentOrNull()==uid &&
+                claims["iss"].contentOrNull()=="https://securetoken.google.com/${LocalTimerRoute.project}" && account.email==email)
+            stage("EMPTY_REPOSITORY")
+            app.repository.refresh(scope)
+            check(app.repository.sessions(uid,false).isEmpty() && app.repository.routines(uid,false).isEmpty() && app.database.pending(uid).isEmpty())
+            stage("ROUTINE_SYNC")
+            val routine=newId();val now=timestamp(Instant.now().truncatedTo(ChronoUnit.MICROS))
+            val routineFields=obj("name" to text("APK device QA"),"exercises" to arrayValue(listOf(mapValue(obj(
+                "name" to text("APK strength QA"),"type" to text("strength"),"notes" to text(""),"sets" to int(1),"reps" to text(""),
+                "duration" to text(""),"executionMode" to text("two_hand"),"loadType" to text("external"))))),"createdAt" to now,"updatedAt" to now)
+            app.repository.saveRoutine(scope,routine,routineFields,null);app.repository.sync(scope);app.repository.refresh(scope)
+            val savedRoutine=app.repository.routines(uid,false).single();check(savedRoutine.id==routine)
+            stage("SESSION_SYNC")
+            val initial=Capture.start(uid,savedRoutine).with("bodyweight" to str("70"))
+            val capture=initial["captureId"].contentOrNull()!!
+            val draft=Capture.editSet(Capture.editSet(initial,0,0,"weight","12,5"),0,0,"reps","8")
+            val fields=Capture.session(draft,Instant.now().truncatedTo(ChronoUnit.MICROS))
+            app.repository.queueSession(scope,capture,fields);app.repository.sync(scope);app.repository.refresh(scope)
+            val confirmed=app.repository.sessions(uid,false).single();val h=hash(encodeFields(confirmed.fields))
+            check(confirmed.id==capture && h==hash(encodeFields(fields)) && app.database.pending(uid).isEmpty() && app.database.draft(uid)==null && app.timer.state()==null)
+            stage("LOCAL_SETTINGS")
+            app.database.setting(uid,"bodyweight","70",true);app.database.setting(uid,"rest.duration","60",true);app.database.setting(uid,"rest.default.duration","60",true)
+            app.database.local("language","es");app.database.local("theme","dark")
+            stage("PRIVATE_OUTPUT")
+            fixture.writeText(obj("email" to str(email),"password" to str(password),"createdAt" to str(created),"uid" to str(uid),
+                "routine" to str(routine),"capture" to str(capture)).toString())
+            File(app.filesDir,"native-live-qa-expected.json").writeText(obj("fieldsHash" to str(h),"captureId" to str(capture),"fields" to encodeFields(fields)).toString())
+            File(app.filesDir,"local-timer-fixture.json").writeText(obj("actualLocalAuth" to JsonPrimitive(true),"demoTokenScope" to JsonPrimitive(true),
+                "originalSessionConfirmed" to JsonPrimitive(true),"originalHashVerified" to JsonPrimitive(true),"queueEmpty" to JsonPrimitive(true),"localVenue" to JsonPrimitive(true)).toString())
+            stage("COMPLETE")
+        }catch(e:Throwable){failure=e;throw e}
+        finally{
+            // The original failure remains authoritative; a missing receipt
+            // on a passing isolated run is rejected by the host validator.
+            if(venueConfirmed)runCatching{
+                File(app.filesDir,"local-timer-fixture-observation.json").writeText(obj(
+                    "schemaVersion" to JsonPrimitive(1),
+                    "stages" to JsonArray(stages.map(::str)),
+                    "outcome" to LocalFixtureSignupTrace.outcome(failure),
+                    "signup" to (signup?:JsonNull)).toString())
+            }
+        }
         Unit
     }
     @Test fun verifyLocalOfflineTransport()=runBlocking {

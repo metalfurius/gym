@@ -58,7 +58,7 @@ if sys.argv[1:]==['--self-test']:
     self_test()
     raise SystemExit(0)
 aapt, apksigner, debug, release, local, test, evidence=sys.argv[1:]
-markers=(b'LocalTimerApplication',b'LocalTimerRoute',b'LocalTimerWire',b'gym-local-timer-qa',b'timer_local_network')
+markers=(b'LocalTimerApplication',b'LocalTimerRoute',b'LocalTimerWire',b'LocalFixtureSignupTrace',b'gym-local-timer-qa',b'timer_local_network')
 for pathname,is_local in ((debug,False),(release,False),(local,True)):
     with zipfile.ZipFile(pathname) as z:
         assert z.testzip() is None
@@ -67,7 +67,7 @@ for pathname,is_local in ((debug,False),(release,False),(local,True)):
         found=[marker in payload or any(marker.decode() in n for n in z.namelist()) for marker in markers]
         if is_local:
             # Network security resource may live only in resources table.
-            assert all(found[:4])
+            assert all(found[:5])
         else:
             assert not any(found), 'Local QA source leaked into an ordinary APK'
     badging=subprocess.check_output([aapt,'dump','badging',pathname],text=True)

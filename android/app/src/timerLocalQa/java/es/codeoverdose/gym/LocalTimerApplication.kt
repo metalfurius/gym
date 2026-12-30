@@ -69,24 +69,39 @@ internal object LocalTimerRoute {
 }
 
 private class LocalTimerWire(private val context:Context):AuthTransport {
-    private fun open(method:String,value:String):HttpURLConnection {
+    private fun open(method:String,value:String,observedSignup:Boolean=false):HttpURLConnection {
         LocalTimerRoute.checked(method,value)
+        if(observedSignup)LocalFixtureSignupTrace.openRouteChecked()
         // ADB reverse can remain reachable during real airplane mode. Enforce
         // only this local transport's actual Android connectivity condition;
         // do not claim live radio isolation or modify the clock/production app.
-        if(context.getSystemService(ConnectivityManager::class.java).activeNetwork==null)
+        val activeNetwork=context.getSystemService(ConnectivityManager::class.java).activeNetwork
+        if(observedSignup)LocalFixtureSignupTrace.network(activeNetwork!=null)
+        if(activeNetwork==null)
             throw ApiFailure(0,"UNAVAILABLE","Sin conexión. Tus cambios se conservan en este dispositivo.")
-        return LocalTimerRoute.connection(method,value)
+        val before=if(observedSignup)LocalTimerRoute.openCount() else null
+        if(observedSignup)LocalFixtureSignupTrace.connectionCallEntered()
+        try{return LocalTimerRoute.connection(method,value).also{if(observedSignup)LocalFixtureSignupTrace.connectionReturned()}}
+        finally{if(before!=null)LocalFixtureSignupTrace.connectionCallFinished(LocalTimerRoute.openCount()-before)}
     }
     override fun json(url:String,body:JsonObject):JsonObject {
-        val route=LocalTimerRoute.authRoute(url)
-        return Http.sendUsingConnection("POST",route,body,null){open("POST",it)} as JsonObject
+        val observing=LocalFixtureSignupTrace.request(LocalFixtureSignupTrace.WireKind.AUTH_JSON)
+        var failure:Throwable?=null
+        try{
+            val route=LocalTimerRoute.authRoute(url)
+            if(observing)LocalFixtureSignupTrace.routeChecked(
+                route=="http://127.0.0.1:9099/identitytoolkit.googleapis.com/v1/accounts:signUp?key=${LocalTimerRoute.key}")
+            return Http.sendUsingConnection("POST",route,body,null){open("POST",it,observing)} as JsonObject
+        }catch(e:Throwable){failure=e;throw e}
+        finally{if(observing)LocalFixtureSignupTrace.wireFinished(failure)}
     }
     override fun refresh(url:String,token:String):JsonObject {
+        LocalFixtureSignupTrace.request(LocalFixtureSignupTrace.WireKind.REFRESH)
         val route=LocalTimerRoute.authRoute(url,refresh=true)
         return Http.sendFormUsingConnection(route,"grant_type=refresh_token&refresh_token="+URLEncoder.encode(token,"UTF-8")){open("POST",it)} as JsonObject
     }
     fun firestore(method:String,url:String,body:JsonElement?,token:String?):JsonElement {
+        LocalFixtureSignupTrace.request(LocalFixtureSignupTrace.WireKind.FIRESTORE)
         check(token!=null && url.startsWith(LocalTimerRoute.firestore+"/"))
         LocalTimerRoute.checked(method,url)
         return Http.sendUsingConnection(method,url,body,token){open(method,it)}

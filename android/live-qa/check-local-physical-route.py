@@ -18,6 +18,7 @@ REPO = 'metalfurius/gym'
 BROWSER = '.github/workflows/browser-gates.yml'
 CALLEE = '.github/workflows/android-local-timer-qa.yml'
 LOCAL = 'local_physical_timer_qa'
+FIXTURE = 'local_fixture_qa'
 LIVE = ('android_native_qa', 'real_firebase_qa', 'real_editor_qa')
 JOBS = ('android-native-live', 'real-sync-qa', 'real-editor-qa')
 LIVE_REFS = (REF, 'refs/heads/codex/roadmap-02-history-sync', 'refs/heads/codex/roadmap-06-current')
@@ -147,15 +148,15 @@ def context(event='workflow_dispatch', ref=REF, repo=REPO, workflow=BROWSER, typ
 
 caller_text = (ROOT/BROWSER).read_text()
 callee_text = (ROOT/CALLEE).read_text()
-LOCAL_FLAGS=(LOCAL,'local_doze_venue','local_doze_alarm','local_doze_start_probe')
-LOCAL_JOBS=('android-local-physical','android-local-doze-venue','android-local-doze-alarm','android-local-doze-start-probe')
-REJECT_JOBS=('reject-invalid-local-physical','reject-invalid-local-doze')
+LOCAL_FLAGS=(LOCAL,'local_doze_venue','local_doze_alarm','local_doze_start_probe',FIXTURE)
+LOCAL_JOBS=('android-local-physical','android-local-doze-venue','android-local-doze-alarm','android-local-doze-start-probe','android-local-fixture')
+REJECT_JOBS=('reject-invalid-local-physical','reject-invalid-local-doze','reject-invalid-local-fixture')
 ALL_FLAGS=LIVE+LOCAL_FLAGS
 DOZE_FILES=('.github/workflows/android-local-doze-venue.yml','.github/workflows/android-local-doze-alarm.yml','.github/workflows/android-local-doze-alarm.yml')
-CALLEE_FILES=(CALLEE,)+DOZE_FILES
-CALLEE_JOBS=('timer-local','doze-venue-local','long-doze-local','long-doze-local')
-CALL_INPUTS=('physical_timer_qa','local_doze_venue','local_doze_alarm','local_doze_start_probe')
-callee_texts=(callee_text,)+tuple((ROOT/p).read_text() for p in DOZE_FILES)
+CALLEE_FILES=(CALLEE,)+DOZE_FILES+(CALLEE,)
+CALLEE_JOBS=('timer-local','doze-venue-local','long-doze-local','long-doze-local','timer-local')
+CALL_INPUTS=('physical_timer_qa','local_doze_venue','local_doze_alarm','local_doze_start_probe','fixture_only_qa')
+callee_texts=(callee_text,)+tuple((ROOT/p).read_text() for p in DOZE_FILES)+(callee_text,)
 expr = {name: job_if(caller_text, name) for name in (*LOCAL_JOBS,*REJECT_JOBS,'browser',*JOBS)}
 callees=tuple(job_if(text,job) for text,job in zip(callee_texts,CALLEE_JOBS))
 callee=callees[0]
@@ -167,8 +168,12 @@ def decision(ctx):
 
 def local_call(ctx, index=0, opt=True):
     # Reusable workflows read their call inputs, not the caller's typed inputs.
-    inputs={CALL_INPUTS[index]:opt} if index<2 else {
-        'local_doze_alarm':index==2 and opt,'local_doze_start_probe':index==3 and opt}
+    if index in (0,4):
+        inputs={'physical_timer_qa':index==0 and opt,'fixture_only_qa':index==4 and opt}
+    elif index==1:
+        inputs={CALL_INPUTS[index]:opt}
+    else:
+        inputs={'local_doze_alarm':index==2 and opt,'local_doze_start_probe':index==3 and opt}
     return condition(callees[index], {'github':ctx['github'],'inputs':inputs})
 
 
@@ -191,9 +196,10 @@ def expected(ctx):
     no_local=not requested
     native_only=manual and no_local and g['ref']==REF and typed.get(LIVE[0]) is True and not any(typed.get(k) is True for k in LIVE[1:])
     d={job:valid==flag for job,flag in zip(LOCAL_JOBS,LOCAL_FLAGS)}
-    d.update({REJECT_JOBS[0]:manual and LOCAL in requested and valid!=LOCAL,
-              REJECT_JOBS[1]:manual and LOCAL not in requested and any(x in LOCAL_FLAGS[1:] for x in requested) and valid is None,
-              'browser':valid is None and not native_only})
+    d.update({REJECT_JOBS[0]:manual and FIXTURE not in requested and LOCAL in requested and valid!=LOCAL,
+              REJECT_JOBS[1]:manual and FIXTURE not in requested and LOCAL not in requested and any(x in LOCAL_FLAGS[1:-1] for x in requested) and valid is None,
+              REJECT_JOBS[2]:manual and FIXTURE in requested and valid!=FIXTURE,
+              'browser':valid is None and not native_only and not (manual and FIXTURE in requested)})
     d.update({job:manual and no_local and g['ref']==ref and typed.get(flag) is True for job,ref,flag in zip(JOBS,LIVE_REFS,LIVE)})
     return d
 
@@ -215,13 +221,20 @@ def verify(ctx,check_callee=True):
 for index,(flag,job,path,call_input,text) in enumerate(zip(LOCAL_FLAGS,LOCAL_JOBS,CALLEE_FILES,CALL_INPUTS,callee_texts)):
     assert re.search(r'^ {12}'+flag+r':\n {16}description: [^\n]+\n {16}type: boolean\n {16}required: false\n {16}default: false\n',caller_text,re.M)
     call_block=job_block(caller_text,job)
-    call_values=(f'            {call_input}: true\n' if index<2 else
-                 '            local_doze_alarm: '+('true' if index==2 else 'false')+'\n'
-                 '            local_doze_start_probe: '+('true' if index==3 else 'false')+'\n')
+    if index in (0,4):
+        call_values=('            physical_timer_qa: '+('true' if index==0 else 'false')+'\n'
+                     '            fixture_only_qa: '+('true' if index==4 else 'false')+'\n')
+    elif index==1:
+        call_values=f'            {call_input}: true\n'
+    else:
+        call_values=('            local_doze_alarm: '+('true' if index==2 else 'false')+'\n'
+                     '            local_doze_start_probe: '+('true' if index==3 else 'false')+'\n')
     assert re.search(r'^        uses: \./'+re.escape(path)+r'\n        with:\n'+re.escape(call_values)+r'        permissions:\n            contents: read\n$',call_block,re.M)
     assert 'secrets:' not in call_block and 'secrets.' not in call_block and 'secrets.' not in text
     assert 'persist-credentials: false' in text
-    if index<2:
+    if index in (0,4):
+        assert re.search(r'^ {4}workflow_call:\n {8}inputs:\n {12}physical_timer_qa:\n {16}description: [^\n]+\n {16}type: boolean\n {16}required: true\n {12}fixture_only_qa:\n {16}description: [^\n]+\n {16}type: boolean\n {16}required: true\npermissions:\n {4}contents: read\njobs:',text,re.M)
+    elif index==1:
         assert re.search(r'^ {4}workflow_call:\n {8}inputs:\n {12}'+call_input+r':\n(?: {16}description: [^\n]+\n)? {16}type: boolean\n {16}required: true\npermissions:\n {4}contents: read\njobs:',text,re.M)
     else:
         assert re.search(r'^ {4}workflow_call:\n {8}inputs:\n {12}local_doze_alarm:\n {16}type: boolean\n {16}required: true\n {12}local_doze_start_probe:\n {16}type: boolean\n {16}required: true\npermissions:\n {4}contents: read\njobs:',text,re.M)
@@ -232,6 +245,8 @@ for text in (callee_text,callee_texts[2]):
     assert '--only auth,firestore' in text and '--project demo-gym-sync --config firebase.timer-local.json' in text
     assert 'FIREBASE_AUTH_EMULATOR_HOST=127.0.0.1:9099 FIRESTORE_EMULATOR_HOST=127.0.0.1:8189 GCLOUD_PROJECT=demo-gym-sync ./android/live-qa/run-timer-local-qa.sh' in text
 assert callee_text.count("github.event_name == 'pull_request' && 'accessibility-page' || 'physical'")==2
+assert "GYM_LOCAL_TIMER_SCENARIO: "+'$'+"{{ inputs.fixture_only_qa == true && 'fixture-only' || 'integrated' }}" in callee_text
+assert "GYM_LOCAL_FIXTURE_ONLY: "+'$'+"{{ inputs.fixture_only_qa == true && 'disposable-api36-fixture-only' || '' }}" in callee_text
 assert not any(x in callee_texts[1] for x in ('firebase emulators:exec','adb install','gradlew','npm ci','workflow_dispatch:\n'))
 assert 'GYM_LOCAL_DOZE_VENUE: disposable-api36-only' in callee_texts[1]
 assert 'timeout-minutes: 100' in callee_texts[2] and "GYM_LOCAL_TIMER_SCENARIO: "+'$'+"{{ inputs.local_doze_start_probe && 'long-doze-start-probe' || 'long-doze' }}" in callee_texts[2]
@@ -241,6 +256,11 @@ assert 'workflow_dispatch:\n' not in callee_texts[2]
 shell=(ROOT/'android/live-qa/run-timer-local-qa.sh').read_text()
 assert shell.count('phase startLocalDozeAlarm LongLocalDozeJourneyTest')==1
 assert 'phase startLocalDozeAlarm NativeLiveJourneyTest' not in shell
+fixture_branch='if [ "$scenario" = fixture-only ]; then\n    fixture_only_proved=1\n    exit 0\nfi'
+assert shell.count(fixture_branch)==1
+assert shell.index("phase guardLocalTransport LocalTimerFixtureTest") < shell.index("phase prepareLocalTimerFixture LocalTimerFixtureTest") < shell.index("phase verifyLocalOfflineTransport LocalTimerFixtureTest") < shell.index("assert b['actualLocalAuth'] is True and a['fieldsHash']==b['fieldsHash']") < shell.index(fixture_branch) < shell.index("phase startLocalDozeAlarm LongLocalDozeJourneyTest")
+assert shell.index(fixture_branch)<shell.index("phase verifyTimerMultiSet NativeLiveJourneyTest")
+assert 'python3 android/live-qa/validate-fixture-observation.py "$private/local-timer-fixture-observation.json" "$fixture_status"' in shell
 
 count=0
 # Keep all original legacy truth cases with the newly introduced selectors
@@ -297,7 +317,7 @@ for ref,selected,raw_local,typed_local in product(LIVE_REFS,LOCAL_FLAGS,('true',
 
 # The shared long workflow has two independently required call inputs.
 # A caller cannot silently choose the other mode, both, or neither.
-for selected in LOCAL_FLAGS[2:]:
+for selected in LOCAL_FLAGS[2:-1]:
     typed={key:key==selected for key in ALL_FLAGS};raw=raw_flags(typed);ctx=context(typed=typed,raw=raw)
     for alarm_opt,probe_opt in product((False,True),repeat=2):
         # Required typed inputs are schema-checked above; test every
@@ -315,7 +335,18 @@ for event,repo,workflow,pr_num,head_repo,head,base,ref,opt in product(('pull_req
     expected_auto=event=='pull_request' and repo==REPO and workflow==CALLEE and pr_num==135 and head_repo==REPO and head=='codex/android-native-rest-flow' and base=='main'
     expected_manual=event=='workflow_dispatch' and repo==REPO and workflow==CALLEE and ref==REF and opt
     assert condition(callee,ctx)==(expected_auto or expected_manual)
-    assert all(not condition(c,ctx) for c in callees[1:])
+    assert all(not condition(c,ctx) for c in callees[1:-1])
+    assert condition(callees[-1],ctx)==(expected_auto or expected_manual)
     count+=1
 
-print(f'Exclusive local physical/Doze dispatch source guard matrix: {count} cases passed (not runtime or release acceptance)')
+# Both required reusable-call Booleans must agree with the exact canonical
+# outer selector. The workflow_call schema rejects omitted inputs.
+for selected in (LOCAL,FIXTURE):
+    raw=raw_flags({key:key==selected for key in ALL_FLAGS})
+    ctx=context(raw=raw)
+    for physical,fixture in product((False,True),repeat=2):
+        inputs={'physical_timer_qa':physical,'fixture_only_qa':fixture}
+        allowed=(selected==LOCAL and physical is True and fixture is False) or (selected==FIXTURE and physical is False and fixture is True)
+        assert condition(callee,{'github':ctx['github'],'inputs':inputs})==allowed
+        count+=1
+print(f'Exclusive local physical/Doze/fixture dispatch source guard matrix: {count} cases passed (not runtime or release acceptance)')

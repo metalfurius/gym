@@ -2171,3 +2171,44 @@ attempt only this independently guarded cancellation when START accepted;
 original failure remains red, EXIT disposable uninstall does not prove scoped
 cancellation. Long delivered cleanup unchanged. Short mode never claims Doze
 or delivery, and no new full long run until actual short B and two judges.
+
+### Isolated local fixture-only admission before shadow UI migration
+
+Freeze product APK (no production source, no new real account or service).
+The last integrated preparation failed at AuthStore.signIn transport (line97)
+before any timer/body; historical exception subtype and causal transport
+layer unknown. Do not retry-to-green or characterize this as a product defect.
+Arm one synchronized, bounded local-only wire observer exclusively around
+the existing fresh guarded account-null signup, before fixture repository
+work or any Activity. Exact already-checked signup route, existing decisive
+activeNetwork sample (no additional connectivity query), scoped actual
+connection-call and signup-wide attempt-count equality, returned connection
+object, closed exception family/status/allowlisted RPC. The counter increments
+before URL.openConnection; neither count nor returned object proves a TCP
+handshake. Http maps underlying IO to ApiFailure(0,UNAVAILABLE); no invented
+socket subtype. Wrong/duplicate/overlapping request invalid, no action,
+transport, retry, owner or time change. Later fixture stages report only a
+fixed ordered prefix and closed top-level outcome (WorkManager may perform
+background work after queueing; no per-request attribution). Never export
+URLs, account/UID, credentials, bodies, exception messages or raw classes.
+Private bounded observation must pass closed host schema before artifact;
+missing/invalid passing receipt fails closed; old actual fixture assertions
+and original failure remain authoritative. New observer symbol is required
+in the isolated variant and prohibited in ordinary APK payloads.
+
+New explicit mutually exclusive local_fixture_qa selector defaults false;
+exact Browser Gates repository/ref/caller, all seven other typed and raw
+QA flags explicitly false, explicit opposite reusable physical/fixture
+call booleans. Any invalid/combined fixture request runs only its rejecting
+job, never another live/local/browser route. Original PR/manual selectors
+and legacy body contracts unchanged through exact inverse projections. Same
+local build, actual installed API36, demo-only Auth/Firestore and existing
+guard/prepare/offline/restoration/peer exact original hash checks; fixture-only
+stops before any normal/compact/timer/UI journey. A distinct completion
+receipt is emitted only after these actual checks and successful existing
+disposable display/network/reverse/package teardown. No release, live,
+timer, UI or Doze credit. After a successful autonomous fixture check, first
+shadow normal installed 411dp/100, then isolate compact physical numeric
+IME with active pinned timer and exact save/peer/cleanup; legacy required
+journeys retained until independent equivalent actual evidence. No product
+or runtime success claimed by this source cut.

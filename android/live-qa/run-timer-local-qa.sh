@@ -8,7 +8,13 @@ private="$RUNNER_TEMP/gym-local-timer-private"
 evidence="$GYM_LOCAL_TIMER_EVIDENCE"
 navigation_mode=${GYM_LOCAL_TIMER_NAVIGATION:-physical}
 scenario=${GYM_LOCAL_TIMER_SCENARIO:-integrated}
-[[ "$scenario" == integrated || "$scenario" == default-focused || "$scenario" == long-doze || "$scenario" == long-doze-start-probe ]]
+[[ "$scenario" == integrated || "$scenario" == default-focused || "$scenario" == long-doze || "$scenario" == long-doze-start-probe || "$scenario" == fixture-only ]]
+fixture_only_proved=0
+if [ "$scenario" = fixture-only ]; then
+    [[ "$navigation_mode" == physical && "${GYM_LOCAL_FIXTURE_ONLY:-}" == disposable-api36-fixture-only ]]
+else
+    [[ -z "${GYM_LOCAL_FIXTURE_ONLY:-}" ]]
+fi
 if [ "$scenario" = default-focused ]; then [[ "$navigation_mode" == accessibility-page ]]; fi
 if [[ "$scenario" == long-doze || "$scenario" == long-doze-start-probe ]]; then
     [[ "$navigation_mode" == physical && "$GYM_LOCAL_DOZE_ALARM" == disposable-api36-demo-only ]]
@@ -20,12 +26,14 @@ else
 fi
 [[ "$navigation_mode" == physical || "$navigation_mode" == accessibility-page ]]
 mkdir -p "$private" "$evidence"
+if [ "$scenario" != fixture-only ]; then
 python3 - "$evidence/local-navigation-mode.json" "$navigation_mode" <<'PYNAV'
 import json,sys
 mode=sys.argv[2]
 assert mode in ('physical','accessibility-page')
 json.dump({'mode':mode,'alternateLocalOnly':mode=='accessibility-page'},open(sys.argv[1],'w'))
 PYNAV
+fi
 pkg=es.codeoverdose.gym.timerqa
 instrumentation="$pkg.test/androidx.test.runner.AndroidJUnitRunner"
 base=android/app/build/outputs/apk
@@ -40,6 +48,7 @@ bash android/live-qa/verify-physical-gap-admission.sh
 python3 android/live-qa/check-physical-focus-diagnostic.py --self-test
 python3 android/live-qa/validate-local-timer-evidence.py modal-self-test
 python3 android/live-qa/validate-local-timer-evidence.py keyboard-self-test
+python3 android/live-qa/validate-fixture-observation.py --self-test
 # Fail before ANY Android mutation unless exactly one actual emulator is
 # present. Pin every subsequent adb invocation and Python child to it.
 device_list=$(adb devices)
@@ -112,6 +121,18 @@ import json,sys
 json.dump({'primaryExit':int(sys.argv[2]),'displayRestored':sys.argv[3]=='0','networkSettingsRestored':sys.argv[4]=='0',
     'onlyOwnReversePortsRemoved':sys.argv[5]=='0','onlyDisposableVariantUninstalled':sys.argv[6]=='0','localVenueOnly':True},open(sys.argv[1],'w'))
 PY
+    if [ "$scenario" = fixture-only ] && [ "$primary" = 0 ] && [ "$failed" = 0 ]; then
+        if [ "$fixture_only_proved" != 1 ]; then
+            failed=1
+        else
+            python3 - "$evidence/local-fixture-only.json" <<'PYFIXDONE' || failed=1
+import json,sys
+json.dump({'schemaVersion':1,'scenario':'fixture-only','guardPassed':True,'fixturePassed':True,
+    'offlinePassed':True,'originalPeerHashVerified':True,'deviceTeardownVerified':True,
+    'uiJourneyExecuted':False,'timerJourneyExecuted':False,'localVenueOnly':True},open(sys.argv[1],'w'))
+PYFIXDONE
+        fi
+    fi
     if [ "$primary" -ne 0 ]; then exit "$primary"; fi
     exit "$failed"
 }
@@ -203,7 +224,24 @@ p.write_text(json.dumps(a,sort_keys=True,indent=2)+'\n')
 PY
     case "$method" in
         guardLocalTransport) pull_if_present local-timer-guard.json "$evidence/local-timer-guard.json" ;;
-        prepareLocalTimerFixture) pull_if_present local-timer-fixture.json "$evidence/local-timer-fixture.json" ;;
+        prepareLocalTimerFixture)
+            pull_if_present local-timer-fixture.json "$evidence/local-timer-fixture.json"
+            # Never upload partial or unvalidated fixture observations.
+            test ! -e "$private/local-timer-fixture-observation.json"
+            test ! -e "$evidence/local-timer-fixture-observation.json"
+            pull_if_present local-timer-fixture-observation.json "$private/local-timer-fixture-observation.json"
+            fixture_status=$(python3 - "$evidence/$method-status.json" <<'PYFIXSTATUS'
+import json,sys
+value=json.load(open(sys.argv[1]))['oneTestPassed'];assert type(value) is bool
+print('pass' if value else 'fail')
+PYFIXSTATUS
+)
+            if [ -f "$private/local-timer-fixture-observation.json" ]; then
+                python3 android/live-qa/validate-fixture-observation.py "$private/local-timer-fixture-observation.json" "$fixture_status"
+                mv "$private/local-timer-fixture-observation.json" "$evidence/local-timer-fixture-observation.json"
+            else
+                [[ "$fixture_status" == fail ]]
+            fi ;;
         verifyLocalOfflineTransport)
             pull_if_present local-timer-offline-model.json "$evidence/local-timer-offline-model.json"
             # Stage untrusted/possibly partial bytes privately. The always-
@@ -267,6 +305,13 @@ import json,sys
 a,b=[json.load(open(p)) for p in sys.argv[1:]]
 assert b['actualLocalAuth'] is True and a['fieldsHash']==b['fieldsHash']
 PY
+# Fixture-only is a distinct local diagnostic. All preceding installed
+# guard, actual demo Auth/Firestore, offline/restoration and independent
+# peer original-hash checks are unchanged. EXIT verifies disposable cleanup.
+if [ "$scenario" = fixture-only ]; then
+    fixture_only_proved=1
+    exit 0
+fi
 # Separate manual long alarm or start-marker-only probe; no normal/compact substitute.
 if [[ "$scenario" == long-doze || "$scenario" == long-doze-start-probe ]]; then
     python3 -B android/live-qa/test-doze-policy-preflight.py

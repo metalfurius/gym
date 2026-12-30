@@ -8,7 +8,8 @@ import { actualDozeExpressions, projectPreDozeBrowserWorkflow, reviewedDozeExpre
     reviewedDozeGuardBlocks, localFlags, localJobs, rejectJobs, dozeFlags } from '../utils/doze-gates-contract.js';
 
 const read = path => fs.readFileSync(new URL('../../' + path, import.meta.url), 'utf8').replace(/\r\n/g, '\n');
-const workflow = read('.github/workflows/browser-gates.yml');
+import { projectPreFixtureBrowserWorkflow } from '../utils/fixture-gates-contract.js';
+const workflow = projectPreFixtureBrowserWorkflow(read('.github/workflows/browser-gates.yml'));
 const guards = actualDozeExpressions(workflow);
 const keys = [...liveFlags, ...localFlags];
 const flags = (mask = 0) => Object.fromEntries(keys.map((key, i) => [key, Boolean(mask & (1 << i))]));
