@@ -377,19 +377,18 @@ class LocalTimerFixtureTest {
             str(checkNotNull(app.database.setting(uid,"rest.duration")))==probe["lastNow"] &&
             app.auth.isCurrent(uid,scope.generation) && app.database.pending(uid).isEmpty() &&
             exactOriginal() && exactRoutine() && offlineNow() &&
-            notes.count{it.id==41}==1 && notes.none{it.id==42} &&
-            notes.single{it.id==41}.let{it.tag==null && it.notification.channelId=="rest-progress"})
+            notes.size==1 && notes.single().let{it.id==41 && it.tag==null && it.notification.channelId=="rest-progress"})
         check(app.timer.discard(scope,prior.capture))
         app.database.setting(uid,"rest.default.duration",default,true)
         app.database.setting(uid,"rest.duration",last,true)
         val deadline=SystemClock.elapsedRealtime()+2000
-        while(manager.activeNotifications.any{it.id==41 || it.id==42} && SystemClock.elapsedRealtime()<deadline)
+        while(manager.activeNotifications.isNotEmpty() && SystemClock.elapsedRealtime()<deadline)
             SystemClock.sleep(50)
         checkDozeAttach()
         check(app.timer.state()==null && app.database.draft(uid)==null && app.database.pending(uid).isEmpty() &&
             exactOriginal() && exactRoutine() && prior.boot==app.timer.boot() && offlineNow() &&
             app.database.setting(uid,"rest.default.duration")==default && app.database.setting(uid,"rest.duration")==last &&
-            manager.activeNotifications.none{it.id==41 || it.id==42} && app.auth.isCurrent(uid,scope.generation))
+            manager.activeNotifications.isEmpty() && app.auth.isCurrent(uid,scope.generation))
         report.writeText(obj("schemaVersion" to JsonPrimitive(1),"ownedDraftCleaned" to JsonPrimitive(true),
             "settingsRestored" to JsonPrimitive(true),"notificationsRemoved" to JsonPrimitive(true),
             "originalPreserved" to JsonPrimitive(true),"startingProcess" to JsonPrimitive(android.os.Process.myPid())).toString())

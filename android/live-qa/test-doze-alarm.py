@@ -147,7 +147,7 @@ class Tests(unittest.TestCase):
         proof={'schemaVersion':1,'ownedDraftCleaned':True,'settingsRestored':True,'notificationsRemoved':True,
                'originalPreserved':True,'startingProcess':123}
         d=Fake();self.assertFalse(alarm.post_start_probe_cleanup(d,FIXTURE,proof)['alarmDeliveryProven'])
-        for key,value in (('p',[124]),('b',2),('notes',{41}),('raw','Current Alarm Manager state:\n    tag='+TAG+'\n')):
+        for key,value in (('p',[124]),('b',2),('notes',{41}),('notes',{43}),('raw','Current Alarm Manager state:\n    tag='+TAG+'\n')):
             d=Fake();setattr(d,key,value);self.reject(lambda:alarm.post_start_probe_cleanup(d,FIXTURE,proof))
         for key,value in (('startingProcess',124),('originalPreserved',False),('notificationsRemoved',False)):
             bad=dict(proof);bad[key]=value;self.reject(lambda:alarm.post_start_probe_cleanup(Fake(),FIXTURE,bad))

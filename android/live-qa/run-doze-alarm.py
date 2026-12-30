@@ -761,7 +761,7 @@ def post_start_probe_cleanup(device,f,app_proof):
             app_proof['schemaVersion']==1 and type(app_proof['startingProcess']) is int and app_proof['startingProcess']==f['startProcess'] and
             all(app_proof[k] is True for k in ('ownedDraftCleaned','settingsRestored','notificationsRemoved','originalPreserved')) and
             device.pids()==[f['startProcess']] and device.boot()==f['rest']['boot'] and
-            not (device.own_notification_ids() & {41,42}),'probe-cleanup-proof-invalid')
+            not device.own_notification_ids(),'probe-cleanup-proof-invalid')
     device.offline()
     require(not re.search(r'^ +tag='+re.escape(TAG_PREFIX+f['rest']['generation'])+r'$',device.alarm(),re.M),
             'owned-generation-alarm-remains')
