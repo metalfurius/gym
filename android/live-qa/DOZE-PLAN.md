@@ -405,3 +405,36 @@ Run it once alongside other work if needed. No test clock, system policy edit,
 forced early transition, synthetic pass booleans or current short-alarm result
 can substitute. If the long test cannot be run, retain the legitimate cold
 notification pass and explicitly mark Doze unproven; do not infer an app defect.
+
+## Actual ordinary cold alarm baseline after long aggregate rejection
+
+Run #267 reached independently observed deep IDLE, natural prewake and same
+generation notification, but its original aggregate event-order/identity gate
+rejected before persisted postdelivery inspection. The exact failed clause was
+not present in that red receipt. Preserve that rejection, never infer a cause.
+
+AOSP Android 16 r1 `AlarmManagerService.java` blob
+`44e4999ccf44dd1e7a4bcaf72cf43ca44134a29e`, lines 2724–2731 sets
+`FLAG_WAKE_FROM_IDLE` for every actual AlarmClock; lines 4204–4206 emit the
+same owned wake event even when `mPendingIdleUntil` is null (bit 0).
+A separate explicit `local_cold_alarm_qa` route can therefore exercise the
+original canonical wake → receiver process → app enqueue → notification
+aggregate without spending 63 minutes. It uses a genuine 180-second synthetic
+default and the existing actual owned physical rest/regular Home flow,
+exact pending identity, continuous canonical events, one ordinary background
+kill and observed process absence, immutable boot/clock/policy, and sampled
+unchanged ACTIVE/plugged/awake venue. No screen, battery, idle, clock or
+stay-awake override; natural venue changes fail closed. Only exactly one
+owned wake with bit 0 is admissible. It then uses the original unchanged
+aggregate, actual same receiver PID/notification, persisted inspection
+without restart and scoped cleanup/original peer proof. The short route has
+separate fixed receipts and local-only mode; its observed ordinary cold
+delivery is never natural prewake/Doze/long delivery or release evidence.
+
+For a rejected aggregate, the same exact parsed snapshot now emits a fixed
+diagnostic: counts capped at two, offsets relative to due (finite range or
+explicit out-of-range category), every original clause flag, PID equivalences
+and closed hosting/component categories. No raw identifiers, tag, package,
+timestamps, arguments or event lines. A passing long receipt retains the old
+schema and exact original aggregate and admission. No short result can waive
+or certify the long gate. No dispatch of another full long run is implied.

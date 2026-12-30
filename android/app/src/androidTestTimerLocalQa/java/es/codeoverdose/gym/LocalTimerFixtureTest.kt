@@ -277,6 +277,10 @@ class LocalTimerFixtureTest {
         check(checkNativeTimerQaVenue(app) &&
             InstrumentationRegistry.getArguments().getString("gymLocalDozeScenario")=="long-alarm" &&
             InstrumentationRegistry.getArguments().getString("gymLocalDozeExpectedPid")?.toIntOrNull()==android.os.Process.myPid())
+        val cold=InstrumentationRegistry.getArguments().getString("gymLocalColdAlarm")
+        check(cold==null || cold=="true" &&
+            InstrumentationRegistry.getArguments().getString("gymLocalDozeDuration")=="180" &&
+            InstrumentationRegistry.getArguments().getString("gymLocalDozeStartProbe")==null)
     }
 
     /** Read-only persisted-state/notification observation. Host independently

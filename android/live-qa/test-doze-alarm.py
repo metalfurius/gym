@@ -229,7 +229,9 @@ class Tests(unittest.TestCase):
         self.assertIn("plan['jobBudgetSeconds']==job_window['initialBudgetSeconds']",source)
         self.assertIn('max(0,due_elapsed-elapsed)+post_reserve',source)
         shell=(scripts/'run-timer-local-qa.sh').read_text()
-        self.assertEqual(shell.count('--private-job-window "$private/doze-job-window.json"'),5)
+        self.assertEqual(shell.count('--private-job-window "$private/doze-job-window.json"'),8)
+        self.assertEqual(shell.count('--private-plan "$private/doze-plan.json" --private-job-window'),5)
+        self.assertEqual(shell.count('python3 -B android/live-qa/run-cold-alarm.py --serial "$serial"'),3)
         self.assertEqual(shell.count('--current-job-window > "$private/doze-job-window.json"'),1)
         self.assertIn('--remaining-job-window "$private/doze-job-window.json"',shell)
         self.assertIn('timeout --foreground --signal=TERM --kill-after=5',shell)
@@ -339,6 +341,82 @@ class Tests(unittest.TestCase):
         self.assertIn(f'timeout-minutes: {alarm.policy.MAX_JOB_SECONDS//60}',workflow)
         self.assertEqual(alarm.policy.DEFAULT_JOB_SECONDS,3600)
         self.assertEqual(alarm.policy.MAX_JOB_SECONDS,6000)
+
+
+    def test_cold_aggregate_failure_observation(self):
+        def event(w=DUE,p=DUE+1,e=DUE+2,pid=124,enqueue_pid=124,hosting='broadcast',component=alarm.RECEIVER):
+            return {'wake':[w],'processStarts':[(p,pid,hosting,component)],'enqueue':[(e,enqueue_pid)]}
+        accepted=event();report={}
+        self.assertEqual(alarm.prove_event_with_diagnostic(report,accepted,FIXTURE,124,DUE+3),
+                         alarm.event_proof(accepted,FIXTURE,124,DUE+3))
+        self.assertEqual(report,{})
+        samples=[
+            (event(w=DUE-1),124,DUE+3,'wakeAtOrAfterDue'),
+            (event(p=DUE-1),124,DUE+3,'receiverAtOrAfterWake'),
+            (event(p=DUE+3,e=DUE+2),124,DUE+3,'enqueueAtOrAfterReceiver'),
+            (event(e=DUE+5001),124,DUE,'enqueueByPostPlusLate'),
+            (event(p=DUE+5001,e=DUE+5002),124,DUE+3,'receiverByDuePlusLate'),
+            (event(e=DUE+5001),124,DUE+3,'enqueueByDuePlusLate'),
+            (event(),124,DUE-1,'postWithinDueWindow'),
+            (event(e=DUE+5001),124,DUE,'enqueuePostDeltaWithinLate'),
+            (event(pid=123,enqueue_pid=123),123,DUE+3,'receiverNewPid'),
+            (event(pid=125),124,DUE+3,'receiverMatchesEventPid'),
+            (event(enqueue_pid=125),124,DUE+3,'receiverMatchesEnqueuePid'),
+            (event(hosting='privateUnknownHosting'),124,DUE+3,'hostingBroadcast'),
+            (event(component='privateUnknownComponent'),124,DUE+3,'componentExact'),
+        ]
+        for ev,pid,post,clause in samples:
+            out={}
+            self.reject(lambda:alarm.prove_event_with_diagnostic(out,ev,FIXTURE,pid,post))
+            d=out['eventFailureDiagnostic'];self.assertIs(d['clauses'][clause],False)
+            self.assertNotIn('privateUnknown',str(d));self.assertNotIn(alarm.PKG,str(d))
+        ev=event();ev['wake']=[DUE]*3
+        out={};self.reject(lambda:alarm.prove_event_with_diagnostic(out,ev,FIXTURE,124,DUE+3))
+        self.assertEqual(out['eventFailureDiagnostic']['countsCappedAtTwo']['wake'],2)
+        self.assertIsNone(out['eventFailureDiagnostic']['clauses']['hostingBroadcast'])
+        extreme=alarm.event_failure_diagnostic(event(w=DUE-120001,p=DUE+120001),FIXTURE,124,DUE+3)
+        self.assertEqual(extreme['wakeFromDueMs'],'BELOW');self.assertEqual(extreme['receiverStartFromDueMs'],'ABOVE')
+        self.assertTrue(alarm.replay_event_failure_diagnostic(extreme,'cold-receiver-order-or-identity'))
+        actual=alarm.event_failure_diagnostic(event(w=DUE-1),FIXTURE,124,DUE+3)
+        self.assertTrue(alarm.replay_event_failure_diagnostic(actual,'cold-receiver-order-or-identity'))
+        self.reject(lambda:alarm.replay_event_failure_diagnostic(actual,'event-count-not-exact'))
+        for key,value in (('schemaVersion',True),('wakeFromDueMs','RAW'),('wakeFromDueMs',-120001),
+                          ('notificationFromDueMs',None),('hostingCategory','arbitrary'),('componentCategory',None)):
+            invalid=copy.deepcopy(actual);invalid[key]=value
+            self.reject(lambda:alarm.replay_event_failure_diagnostic(invalid,'cold-receiver-order-or-identity'))
+        for key,value in (('wakeAtOrAfterDue',True),('receiverAtOrAfterWake',False),
+                          ('hostingBroadcast',False),('componentExact',False),('eventMatchesEnqueuePid',False),
+                          ('receiverNewPid',None),('countsExact',False)):
+            invalid=copy.deepcopy(actual);invalid['clauses'][key]=value
+            self.reject(lambda:alarm.replay_event_failure_diagnostic(invalid,'cold-receiver-order-or-identity'))
+        accepted_diag=alarm.event_failure_diagnostic(event(),FIXTURE,124,DUE+3)
+        self.reject(lambda:alarm.replay_event_failure_diagnostic(accepted_diag,'cold-receiver-order-or-identity'))
+        ev=event();ev['wake']=[]
+        incomplete=alarm.event_failure_diagnostic(ev,FIXTURE,124,DUE+3)
+        self.assertTrue(alarm.replay_event_failure_diagnostic(incomplete,'event-count-not-exact'))
+        for key,value in (('wakeFromDueMs',0),('receiverStartFromDueMs',None),('countsCappedAtTwo',{'wake':3,'processStarts':1,'enqueue':1})):
+            invalid=copy.deepcopy(incomplete);invalid[key]=value
+            self.reject(lambda:alarm.replay_event_failure_diagnostic(invalid,'event-count-not-exact'))
+        invalid=copy.deepcopy(incomplete);invalid['clauses']['hostingBroadcast']=True
+        self.reject(lambda:alarm.replay_event_failure_diagnostic(invalid,'event-count-not-exact'))
+        # Same clipped direction is non-deterministic; preserve actual flags.
+        clipped=alarm.event_failure_diagnostic(event(w=DUE+120001,p=DUE+120002,e=DUE+120003),FIXTURE,124,DUE+3)
+        self.assertTrue(alarm.replay_event_failure_diagnostic(clipped,'cold-receiver-order-or-identity'))
+        contradictory=copy.deepcopy(clipped);contradictory['clauses']['receiverByDuePlusLate']=True
+        self.reject(lambda:alarm.replay_event_failure_diagnostic(contradictory,'cold-receiver-order-or-identity'))
+        extra=copy.deepcopy(actual);extra['unverifiedPayload']='privateUnknown'
+        self.reject(lambda:alarm.replay_event_failure_diagnostic(extra,'cold-receiver-order-or-identity'))
+        original_validator=alarm.replay_event_failure_diagnostic
+        try:
+            def reject_diagnostic(*_):raise alarm.Rejected('synthetic-diagnostic-rejection')
+            alarm.replay_event_failure_diagnostic=reject_diagnostic
+            out={}
+            with self.assertRaisesRegex(alarm.Rejected,'cold-receiver-order-or-identity'):
+                alarm.prove_event_with_diagnostic(out,event(w=DUE-1),FIXTURE,124,DUE+3)
+            self.assertEqual(out,{'eventFailureDiagnosticRejected':True})
+        finally:alarm.replay_event_failure_diagnostic=original_validator
+
+
 
     def test_exact_initial_activity_marker(self):
         stamp=FIXTURE['rest']['startEpoch']-20

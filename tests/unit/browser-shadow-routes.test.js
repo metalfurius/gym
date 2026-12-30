@@ -10,7 +10,8 @@ import { shadowFlag, shadowJob, shadowRejectJob, reviewedShadowGuardBlocks, actu
     projectPreShadowBrowserWorkflow, projectPreShadowLocalTimerWorkflow, priorShadowBrowserBlob, priorShadowCalleeBlob } from '../utils/shadow-gates-contract.js';
 
 const read = p => fs.readFileSync(new URL('../../'+p,import.meta.url),'utf8').replace(/\r\n/g,'\n');
-const workflow=read('.github/workflows/browser-gates.yml');
+import { projectPreColdBrowserWorkflow, projectPreColdLocalTimerWorkflow } from '../utils/cold-gates-contract.js';
+const workflow=projectPreColdBrowserWorkflow(read('.github/workflows/browser-gates.yml'));
 const guards=actualShadowExpressions(workflow);
 const scripts=Object.fromEntries(Object.entries(guards).map(([job,expression]) => [job,new vm.Script(expression)]));
 const locals=[...localFlags,fixtureFlag,shadowFlag], jobs=[...localJobs,fixtureJob,shadowJob], keys=[...liveFlags,...locals];
@@ -46,7 +47,7 @@ const blob=s => crypto.createHash('sha1').update('blob '+Buffer.byteLength(s)+'\
 describe('Independent local normal shadow admission',() => {
     it('reconstructs exact previous Browser and callee bytes before the existing fixture legacy chain',() => {
         const prior=projectPreShadowBrowserWorkflow(workflow);
-        const callee=read('.github/workflows/android-local-timer-qa.yml'),oldCallee=projectPreShadowLocalTimerWorkflow(callee);
+        const callee=projectPreColdLocalTimerWorkflow(read('.github/workflows/android-local-timer-qa.yml')),oldCallee=projectPreShadowLocalTimerWorkflow(callee);
         expect(blob(prior)).toBe(priorShadowBrowserBlob);
         expect(blob(oldCallee)).toBe(priorShadowCalleeBlob);
         expect(projectPreFixtureBrowserWorkflow(workflow)).toBe(projectPreFixtureBrowserWorkflow(prior));

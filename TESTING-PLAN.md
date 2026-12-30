@@ -2281,3 +2281,8 @@ alongside actual failed instrumentation and the old cleanup/layout checks
 before artifact publication. Old success receipts, mandatory gates and
 primary red remain unchanged. No product fault is inferred from #270 and
 no speculative gate relaxation is made.
+
+### Ordinary cold alarm diagnostic (independent of deep Doze)
+- After #267 actual deep/63-minute prewake+notification observation rejected its original aggregate gate, expose the exact same snapshot's fixed redacted per-clause failure facts; no successful-schema, predicate, long policy or acceptance change.
+- Explicit `local_cold_alarm_qa`, every other selector false, genuine 180-second installed local timer; actual original UI/owner/PNI/Home/registration, ordinary kill and process absent, unchanged sampled ACTIVE/plugged/awake, actual API36 WakeFromIdle bit0 per pinned AOSP16 AlarmClock source. No force/clock/battery/screen override or short-long policy admission.
+- Original exact wake/receiver/notification aggregate, same PID and one alert, real persisted inspection and scoped cleanup/peer proof; fixed separate ordinary-cold receipts. Any failure remains red; never substitute for actual deep Doze or release proof. Source controls and actual run required; no runtime claim yet.

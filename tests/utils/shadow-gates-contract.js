@@ -1,6 +1,7 @@
 // Exact independent shadow route projection to reviewed e473. The existing
 // fixture, Doze, physical and legacy source hashes remain authoritative.
 import crypto from 'node:crypto';
+import { hasColdBrowserRoute, hasColdLocalTimerRoute, projectPreColdBrowserWorkflow, projectPreColdLocalTimerWorkflow } from './cold-gates-contract.js';
 import { restRef,repository,callerRef,liveFlags,liveJobs,legacyLive,localFlag } from './browser-gates-contract.js';
 export const shadowFlag='local_shadow_normal';
 export const shadowJob='android-local-shadow-normal';
@@ -108,9 +109,10 @@ function project(source,deltas,priorBlob) {
 }
 export const hasShadowBrowserRoute=source => source.includes('            local_shadow_normal:\n');
 export const hasShadowCalleeRoute=source => source.includes('            shadow_normal_qa:\n');
-export const projectPreShadowBrowserWorkflow=source => project(source,browserDeltas,priorShadowBrowserBlob);
-export const projectPreShadowLocalTimerWorkflow=source => project(source,calleeDeltas,priorShadowCalleeBlob);
+export const projectPreShadowBrowserWorkflow=source => project(hasColdBrowserRoute(source) ? projectPreColdBrowserWorkflow(source) : source,browserDeltas,priorShadowBrowserBlob);
+export const projectPreShadowLocalTimerWorkflow=source => project(hasColdLocalTimerRoute(source) ? projectPreColdLocalTimerWorkflow(source) : source,calleeDeltas,priorShadowCalleeBlob);
 export function actualShadowExpressions(source) {
+    if(hasColdBrowserRoute(source))source=projectPreColdBrowserWorkflow(source);
     projectPreShadowBrowserWorkflow(source);
     return Object.fromEntries(Object.entries(reviewedShadowGuardBlocks).map(([job,expected]) => {
         const start=source.indexOf('    '+job+':\n');

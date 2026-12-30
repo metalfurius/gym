@@ -247,6 +247,128 @@ def event_proof(ev,f,receiver_pid,delivered):
             'wakeCount':1,'receiverStartCount':1,'newAppProvidedEnqueueCount':1,'receiverUidAndPidBound':True}
 
 
+def event_failure_diagnostic(ev,f,receiver_pid,delivered):
+    """Fixed redacted observation; never an alternative admission predicate."""
+    due=f['dueEpoch']
+    counts={k:min(len(ev[k]),2) for k in ('wake','processStarts','enqueue')}
+    exact=all(v==1 for v in counts.values())
+    def offset(value):
+        if value is None:return None
+        delta=value-due
+        return 'BELOW' if delta < -120000 else 'ABOVE' if delta > 120000 else delta
+    wake=process=enqueue=event_pid=enqueue_pid=hosting=component=None
+    if counts['wake']==1:wake=ev['wake'][0]
+    if counts['processStarts']==1:process,event_pid,hosting,component=ev['processStarts'][0]
+    if counts['enqueue']==1:enqueue,enqueue_pid=ev['enqueue'][0]
+    hosts={'broadcast':'BROADCAST','activity':'ACTIVITY','top-activity':'TOP_ACTIVITY',
+           'next-activity':'NEXT_ACTIVITY','next-top-activity':'NEXT_TOP_ACTIVITY',
+           'service':'SERVICE','content provider':'CONTENT_PROVIDER'}
+    expected=RECEIVER[1:-1]
+    short=PKG+'/.timer.RestAlarmReceiver'
+    categories={RECEIVER:'EXPECTED_BRACED_FULL',expected:'EXPECTED_FLAT_FULL',
+                '{'+short+'}':'PACKAGE_RELATIVE_BRACED',short:'PACKAGE_RELATIVE_FLAT',
+                'ComponentInfo'+RECEIVER:'EXPECTED_COMPONENT_INFO',
+                expected.split('/',1)[1]:'EXPECTED_CLASS_ONLY'}
+    clauses={'countsExact':exact,'wakeAtOrAfterDue':None,'receiverAtOrAfterWake':None,
+             'enqueueAtOrAfterReceiver':None,'enqueueByPostPlusLate':None,
+             'receiverByDuePlusLate':None,'enqueueByDuePlusLate':None,
+             'postWithinDueWindow':None,'enqueuePostDeltaWithinLate':None,
+             'receiverNewPid':None,'receiverMatchesEventPid':None,
+             'receiverMatchesEnqueuePid':None,'eventMatchesEnqueuePid':None,
+             'hostingBroadcast':None,'componentExact':None}
+    if exact:
+        clauses.update(wakeAtOrAfterDue=due<=wake,receiverAtOrAfterWake=wake<=process,
+            enqueueAtOrAfterReceiver=process<=enqueue,enqueueByPostPlusLate=enqueue<=delivered+LATE_MS,
+            receiverByDuePlusLate=process-due<=LATE_MS,enqueueByDuePlusLate=enqueue-due<=LATE_MS,
+            postWithinDueWindow=0<=delivered-due<=LATE_MS,enqueuePostDeltaWithinLate=abs(enqueue-delivered)<=LATE_MS,
+            receiverNewPid=receiver_pid!=f['startProcess'],receiverMatchesEventPid=receiver_pid==event_pid,
+            receiverMatchesEnqueuePid=receiver_pid==enqueue_pid,eventMatchesEnqueuePid=event_pid==enqueue_pid,
+            hostingBroadcast=hosting=='broadcast',componentExact=component==RECEIVER)
+    return {'schemaVersion':1,'kind':'cold-event-aggregate-observation','countsCappedAtTwo':counts,
+            'wakeFromDueMs':offset(wake),'receiverStartFromDueMs':offset(process),
+            'enqueueFromDueMs':offset(enqueue),'notificationFromDueMs':offset(delivered),
+            'hostingCategory':None if hosting is None else hosts.get(hosting,'OTHER'),
+            'componentCategory':None if component is None else categories.get(component,'OTHER'),
+            'clauses':clauses}
+
+
+def replay_event_failure_diagnostic(d,reason):
+    """Closed redacted failure replay, never an alternative positive gate."""
+    timing=('wakeAtOrAfterDue','receiverAtOrAfterWake','enqueueAtOrAfterReceiver','enqueueByPostPlusLate',
+            'receiverByDuePlusLate','enqueueByDuePlusLate','postWithinDueWindow','enqueuePostDeltaWithinLate')
+    identities=('receiverNewPid','receiverMatchesEventPid','receiverMatchesEnqueuePid','eventMatchesEnqueuePid',
+                'hostingBroadcast','componentExact')
+    require(type(d) is dict and set(d)=={'schemaVersion','kind','countsCappedAtTwo','wakeFromDueMs',
+            'receiverStartFromDueMs','enqueueFromDueMs','notificationFromDueMs','hostingCategory',
+            'componentCategory','clauses'} and type(d['schemaVersion']) is int and d['schemaVersion']==1 and
+            d['kind']=='cold-event-aggregate-observation','event-diagnostic-schema')
+    counts=d['countsCappedAtTwo'];clauses=d['clauses']
+    require(type(counts) is dict and set(counts)=={'wake','processStarts','enqueue'} and
+            all(type(v) is int and 0<=v<=2 for v in counts.values()) and
+            type(clauses) is dict and set(clauses)=={'countsExact',*timing,*identities},
+            'event-diagnostic-counts-or-clauses')
+    exact=all(v==1 for v in counts.values())
+    require(clauses['countsExact'] is exact and
+            reason==('cold-receiver-order-or-identity' if exact else 'event-count-not-exact'),
+            'event-diagnostic-cause')
+    def valid_offset(v):
+        return type(v) is int and -120000<=v<=120000 or type(v) is str and v in ('BELOW','ABOVE')
+    for count,key in (('wake','wakeFromDueMs'),('processStarts','receiverStartFromDueMs'),('enqueue','enqueueFromDueMs')):
+        require(valid_offset(d[key]) if counts[count]==1 else d[key] is None,'event-diagnostic-offset')
+    require(valid_offset(d['notificationFromDueMs']),'event-diagnostic-offset')
+    hosts={'BROADCAST','ACTIVITY','TOP_ACTIVITY','NEXT_ACTIVITY','NEXT_TOP_ACTIVITY','SERVICE','CONTENT_PROVIDER','OTHER'}
+    components={'EXPECTED_BRACED_FULL','EXPECTED_FLAT_FULL','PACKAGE_RELATIVE_BRACED','PACKAGE_RELATIVE_FLAT',
+                'EXPECTED_COMPONENT_INFO','EXPECTED_CLASS_ONLY','OTHER'}
+    require((type(d['hostingCategory']) is str and d['hostingCategory'] in hosts and
+             type(d['componentCategory']) is str and d['componentCategory'] in components)
+            if counts['processStarts']==1 else d['hostingCategory'] is None and d['componentCategory'] is None,
+            'event-diagnostic-category')
+    if not exact:
+        require(all(clauses[k] is None for k in (*timing,*identities)),'event-diagnostic-nullable')
+        return True
+    require(all(type(clauses[k]) is bool for k in (*timing,*identities)),'event-diagnostic-boolean')
+    # A finite offset is exact. A clipped category represents a closed
+    # one-sided integer interval. Derive only comparisons decided for every
+    # possible value in those intervals; do not guess an uncaptured magnitude.
+    def bounds(v):
+        if v=='BELOW':return float('-inf'),-120001
+        if v=='ABOVE':return 120001,float('inf')
+        return v,v
+    def le(a,b,shift=0):
+        alo,ahi=bounds(a);blo,bhi=bounds(b)
+        if ahi<=blo+shift:return True
+        if alo>bhi+shift:return False
+        return None
+    def both(a,b):
+        if a is False or b is False:return False
+        if a is True and b is True:return True
+        return None
+    w,p,e,n=(d[k] for k in ('wakeFromDueMs','receiverStartFromDueMs','enqueueFromDueMs','notificationFromDueMs'))
+    derived={'wakeAtOrAfterDue':le(0,w),'receiverAtOrAfterWake':le(w,p),
+             'enqueueAtOrAfterReceiver':le(p,e),'enqueueByPostPlusLate':le(e,n,LATE_MS),
+             'receiverByDuePlusLate':le(p,LATE_MS),'enqueueByDuePlusLate':le(e,LATE_MS),
+             'postWithinDueWindow':both(le(0,n),le(n,LATE_MS)),
+             'enqueuePostDeltaWithinLate':both(le(e,n,LATE_MS),le(n,e,LATE_MS))}
+    require(all(v is None or clauses[k] is v for k,v in derived.items()),'event-diagnostic-timing')
+    require(sum(clauses[k] for k in ('receiverMatchesEventPid','receiverMatchesEnqueuePid','eventMatchesEnqueuePid'))!=2 and
+            clauses['hostingBroadcast'] is (d['hostingCategory']=='BROADCAST') and
+            clauses['componentExact'] is (d['componentCategory']=='EXPECTED_BRACED_FULL'),
+            'event-diagnostic-identity')
+    require(any(clauses[k] is False for k in (*timing,'receiverNewPid','receiverMatchesEventPid',
+            'receiverMatchesEnqueuePid','hostingBroadcast','componentExact')),'event-diagnostic-no-original-failure')
+    return True
+
+
+def prove_event_with_diagnostic(report,ev,f,receiver_pid,delivered):
+    diagnostic=event_failure_diagnostic(ev,f,receiver_pid,delivered)
+    try:return event_proof(ev,f,receiver_pid,delivered)
+    except Rejected as failure:
+        try:replay_event_failure_diagnostic(diagnostic,str(failure))
+        except Rejected:report['eventFailureDiagnosticRejected']=True
+        else:report['eventFailureDiagnostic']=diagnostic
+        raise
+
+
 def notification(raw, notification_id=42):
     # Existing installed cold-alarm proof shape; private raw never published.
     raw=policy.text(raw)
@@ -578,7 +700,7 @@ def run(device,f,planned_policy,job_window,stream_path,registration):
         time.sleep(5)
         require(device.note()==delivered and device.pids()==[receiver_pid],'duplicate-or-changed-notification')
         ev=stream.read(kill_epoch,f)
-        report['events']=event_proof(ev,f,receiver_pid,delivered)
+        report['events']=prove_event_with_diagnostic(report,ev,f,receiver_pid,delivered)
         require(prewake in ev['alarmActive'] and len(ev['alarmActive'])<=1000,'prewake-event-lost-or-overflow')
         report['alarmActiveFromDueMs']=[x-due for x in ev['alarmActive']]
         report['eventStreamCoveredKill']=True
@@ -605,7 +727,7 @@ def run(device,f,planned_policy,job_window,stream_path,registration):
             try:
                 if delivery is not None and report['failure'] is None:
                     ev=stream.read(delivery['killEpoch'],f)
-                    require(event_proof(ev,f,delivery['receiverPid'],delivery['notificationEpoch'])==report['events'] and
+                    require(prove_event_with_diagnostic(report,ev,f,delivery['receiverPid'],delivery['notificationEpoch'])==report['events'] and
                             device.pids()==[delivery['receiverPid']] and device.note()==delivery['notificationEpoch'] and
                             device.note(41) is None and [x-f['dueEpoch'] for x in ev['alarmActive'] if x<=f['dueEpoch']]==
                             [x for x in report['alarmActiveFromDueMs'] if x<=0],'receiver-not-preserved-after-restoration')
@@ -826,6 +948,7 @@ def main():
                 os.environ.get('GCLOUD_PROJECT')=='demo-gym-sync' and
                 os.environ.get('FIREBASE_AUTH_EMULATOR_HOST')=='127.0.0.1:9099' and
                 os.environ.get('FIRESTORE_EMULATOR_HOST')=='127.0.0.1:8189','explicit-local-opt-in-required')
+        require(not os.environ.get('GYM_LOCAL_COLD_ALARM',''),'cold-mode-not-long-alarm')
         marker=os.environ.get('GYM_LOCAL_DOZE_START_PROBE','')
         require((os.environ.get('GYM_LOCAL_TIMER_SCENARIO')=='long-doze-start-probe')==is_probe and
                 marker==('disposable-api36-start-only' if is_probe else ''),

@@ -8,7 +8,7 @@ private="$RUNNER_TEMP/gym-local-timer-private"
 evidence="$GYM_LOCAL_TIMER_EVIDENCE"
 navigation_mode=${GYM_LOCAL_TIMER_NAVIGATION:-physical}
 scenario=${GYM_LOCAL_TIMER_SCENARIO:-integrated}
-[[ "$scenario" == integrated || "$scenario" == default-focused || "$scenario" == long-doze || "$scenario" == long-doze-start-probe || "$scenario" == fixture-only || "$scenario" == normal-shadow ]]
+[[ "$scenario" == integrated || "$scenario" == default-focused || "$scenario" == long-doze || "$scenario" == long-doze-start-probe || "$scenario" == fixture-only || "$scenario" == normal-shadow || "$scenario" == ordinary-cold-alarm ]]
 fixture_only_proved=0
 shadow_proved=0
 if [ "$scenario" = normal-shadow ]; then
@@ -24,6 +24,11 @@ fi
 if [ "$scenario" = default-focused ]; then [[ "$navigation_mode" == accessibility-page ]]; fi
 if [[ "$scenario" == long-doze || "$scenario" == long-doze-start-probe ]]; then
     [[ "$navigation_mode" == physical && "$GYM_LOCAL_DOZE_ALARM" == disposable-api36-demo-only ]]
+fi
+if [ "$scenario" = ordinary-cold-alarm ]; then
+    [[ "$navigation_mode" == physical && "$GYM_LOCAL_DOZE_ALARM" == disposable-api36-demo-only && "${GYM_LOCAL_COLD_ALARM:-}" == disposable-api36-cold-180-only ]]
+else
+    [[ -z "${GYM_LOCAL_COLD_ALARM:-}" ]]
 fi
 if [ "$scenario" = long-doze-start-probe ]; then
     [[ "${GYM_LOCAL_DOZE_START_PROBE:-}" == disposable-api36-start-only ]]
@@ -202,9 +207,9 @@ phase() {
         return 1
     fi
     if [[ "$method" == startLocalDozeAlarm || "$method" == verifyLocalDozeDelivery || "$method" == discardLocalDozeFixture || "$method" == cancelLocalDozeStartProbe ]]; then
-        [[ ( "$scenario" == long-doze || "$scenario" == long-doze-start-probe ) && "$doze_duration" =~ ^[0-9]+$ ]]
+        [[ ( "$scenario" == long-doze || "$scenario" == long-doze-start-probe || "$scenario" == ordinary-cold-alarm ) && "$doze_duration" =~ ^[0-9]+$ ]]
         case "$method" in
-            verifyLocalDozeDelivery|discardLocalDozeFixture) [[ "$scenario" == long-doze ]] ;;
+            verifyLocalDozeDelivery|discardLocalDozeFixture) [[ "$scenario" == long-doze || "$scenario" == ordinary-cold-alarm ]] ;;
             cancelLocalDozeStartProbe) [[ "$scenario" == long-doze-start-probe ]] ;;
         esac
         # Android 16's default instrumentation lifecycle force-stops the target
@@ -213,6 +218,10 @@ phase() {
         [[ "$expected_doze_pid" =~ ^[1-9][0-9]*$ && "$(single_owned_pid)" == "$expected_doze_pid" ]]
         navigation_args+=(-e gymLocalDozeScenario long-alarm -e gymLocalDozeDuration "$doze_duration" -e gymLocalDozeExpectedPid "$expected_doze_pid")
         if [ "$scenario" = long-doze-start-probe ]; then navigation_args+=(-e gymLocalDozeStartProbe true); fi
+        if [ "$scenario" = ordinary-cold-alarm ]; then
+            [[ "$doze_duration" == 180 ]]
+            navigation_args+=(-e gymLocalColdAlarm true)
+        fi
         instrument_args+=(--no-restart)
     fi
     if [ "${#instrument_args[@]}" -ne 0 ]; then
@@ -229,6 +238,7 @@ phase() {
         esac
         limit=$((remaining - reserve - 5))
         (( limit > 0 ))
+        if [ "$scenario" = ordinary-cold-alarm ] && (( limit > 120 )); then limit=120; fi
         timeout --foreground --signal=TERM --kill-after=5 "${limit}s" adb shell am instrument "${instrument_args[@]}" -w -e gymLocalTimerQa demo-gym-sync-local-only "${navigation_args[@]}" -e class "es.codeoverdose.gym.$test_class#$method" "$instrumentation" > "$raw" 2>&1 || status=$?
     else
         adb shell am instrument "${instrument_args[@]}" -w -e gymLocalTimerQa demo-gym-sync-local-only "${navigation_args[@]}" -e class "es.codeoverdose.gym.$test_class#$method" "$instrumentation" > "$raw" 2>&1 || status=$?
@@ -345,8 +355,8 @@ if [ "$scenario" = fixture-only ]; then
     fixture_only_proved=1
     exit 0
 fi
-# Separate manual long alarm or start-marker-only probe; no normal/compact substitute.
-if [[ "$scenario" == long-doze || "$scenario" == long-doze-start-probe ]]; then
+# Separate manual long alarm, start-marker-only or ordinary cold diagnostic; no normal/compact substitute.
+if [[ "$scenario" == long-doze || "$scenario" == long-doze-start-probe || "$scenario" == ordinary-cold-alarm ]]; then
     python3 -B android/live-qa/test-doze-policy-preflight.py
     python3 -B android/live-qa/test-doze-venue.py
     python3 -B android/live-qa/test-doze-alarm.py
@@ -361,6 +371,12 @@ assert type(b) is int and 900<=b<=6000 and type(r) is int and r==240
 print(b,r)
 PYWINDOW
 )
+    if [ "$scenario" = ordinary-cold-alarm ]; then
+        python3 -B android/live-qa/test-cold-alarm.py
+        doze_duration=180
+        # The short route never admits a long Doze plan for a short duration.
+        (( $(doze_remaining_seconds) > doze_duration + doze_post_reserve + 60 ))
+    else
     python3 -B android/live-qa/doze-policy-preflight.py --collect "$serial" --budget-seconds "$doze_budget" > "$private/doze-plan.json"
     doze_duration=$(python3 - "$private/doze-plan.json" <<'PYDURATION'
 import json,sys
@@ -368,6 +384,7 @@ x=json.load(open(sys.argv[1]));d=x['proposedRestSeconds'];assert type(d) is int 
 print(d)
 PYDURATION
 )
+    fi
     # Earlier prep uses ordinary instrumentation, which finishes by stopping
     # the app. Launch the normal Activity exactly once BEFORE any rest exists.
     adb shell "if pidof $pkg >/dev/null; then exit 42; else code=\$?; test \"\$code\" -eq 1; fi"
@@ -410,11 +427,17 @@ PYPROBEORIGINAL
         printf '%s\n' 'Local synthetic actual long-rest start marker and scoped cancellation completed; no Doze or alarm delivery proof.'
         exit 0
     fi
+    if [ "$scenario" = ordinary-cold-alarm ]; then
+        python3 -B android/live-qa/run-cold-alarm.py --serial "$serial" \
+          --private-job-window "$private/doze-job-window.json" --private-fixture "$private/doze-alarm.json" \
+          --private-delivery "$private/doze-host-delivery.json" --private-registration "$private/doze-registration.txt" > "$evidence/local-cold-alarm-host.json"
+    else
     # Only this host phase normally kills the old process and observes
     # actual idle/prewake/delivery; no Activity launch after registration.
     python3 -B android/live-qa/run-doze-alarm.py --serial "$serial" \
       --private-plan "$private/doze-plan.json" --private-job-window "$private/doze-job-window.json" --private-fixture "$private/doze-alarm.json" \
       --private-delivery "$private/doze-host-delivery.json" --private-registration "$private/doze-registration.txt" > "$evidence/local-doze-host.json"
+    fi
     expected_doze_pid=$(python3 - "$private/doze-host-delivery.json" <<'PYPOSTPID'
 import json,sys
 p=json.load(open(sys.argv[1]))['receiverPid'];assert type(p) is int and p>0
@@ -425,25 +448,43 @@ PYPOSTPID
     # restarting the receiver process or discarding before the post bracket.
     phase verifyLocalDozeDelivery LocalTimerFixtureTest
     pull_file native-local-doze-delivery.json "$private/doze-delivery.json"
+    if [ "$scenario" = ordinary-cold-alarm ]; then
+        python3 -B android/live-qa/run-cold-alarm.py --serial "$serial" \
+          --private-job-window "$private/doze-job-window.json" --private-fixture "$private/doze-alarm.json" \
+          --private-delivery "$private/doze-host-delivery.json" --post-inspection \
+          --private-app-proof "$private/doze-delivery.json" > "$evidence/local-cold-alarm-inspection.json"
+    else
     python3 -B android/live-qa/run-doze-alarm.py --serial "$serial" \
       --private-plan "$private/doze-plan.json" --private-job-window "$private/doze-job-window.json" --private-fixture "$private/doze-alarm.json" \
       --private-delivery "$private/doze-host-delivery.json" --post-inspection \
       --private-app-proof "$private/doze-delivery.json" > "$evidence/local-doze-inspection.json"
+    fi
     # Scoped cleanup only after inspection proves the same live receiver PID,
     # exact unchanged active notification and persisted state.
     phase discardLocalDozeFixture LocalTimerFixtureTest
     pull_file native-local-doze-cleanup.json "$private/doze-cleanup.json"
+    if [ "$scenario" = ordinary-cold-alarm ]; then
+        python3 -B android/live-qa/run-cold-alarm.py --serial "$serial" \
+          --private-job-window "$private/doze-job-window.json" --private-fixture "$private/doze-alarm.json" \
+          --private-delivery "$private/doze-host-delivery.json" --post-cleanup \
+          --private-app-proof "$private/doze-cleanup.json" > "$evidence/local-cold-alarm-cleanup.json"
+    else
     python3 -B android/live-qa/run-doze-alarm.py --serial "$serial" \
       --private-plan "$private/doze-plan.json" --private-job-window "$private/doze-job-window.json" --private-fixture "$private/doze-alarm.json" \
       --private-delivery "$private/doze-host-delivery.json" --post-cleanup \
       --private-app-proof "$private/doze-cleanup.json" > "$evidence/local-doze-cleanup.json"
+    fi
     NODE_USE_ENV_PROXY=0 NO_PROXY=127.0.0.1 node android/live-qa/timer-local-peer.mjs "$private/account.json" read "$original_id" > "$evidence/local-original-after.json"
     python3 - "$evidence" <<'PYORIGINAL'
 import json,pathlib,sys
 root=pathlib.Path(sys.argv[1])
 assert json.loads((root/'local-original-after.json').read_text())==json.loads((root/'local-original-read.json').read_text())
 PYORIGINAL
-    printf '%s\n' 'Local synthetic actual long-alarm journey completed; inspect exact raw receipts and teardown, not live/release acceptance.'
+    if [ "$scenario" = ordinary-cold-alarm ]; then
+        printf '%s\n' 'Local ordinary 180-second cold alarm journey completed; no Doze/prewake or release acceptance.'
+    else
+        printf '%s\n' 'Local synthetic actual long-alarm journey completed; inspect exact raw receipts and teardown, not live/release acceptance.'
+    fi
     exit 0
 fi
 # Same existing strict layout preparation, same actual normal and compact

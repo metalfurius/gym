@@ -563,6 +563,10 @@ class LongLocalDozeJourneyTest {
         val probeArg=InstrumentationRegistry.getArguments().getString("gymLocalDozeStartProbe")
         check(probeArg==null || probeArg=="true")
         val startProbe=probeArg=="true"
+        val coldArg=InstrumentationRegistry.getArguments().getString("gymLocalColdAlarm")
+        check(coldArg==null || coldArg=="true")
+        val coldAlarm=coldArg=="true"
+        check(!coldAlarm || !startProbe)
         dozeStartStage(DozeStartStage.VENUE_CHECKED)
         check(InstrumentationRegistry.getArguments().getString("gymLocalDozeExpectedPid")?.toIntOrNull()==android.os.Process.myPid())
         dozeStartStage(DozeStartStage.PID_CHECKED)
@@ -571,6 +575,7 @@ class LongLocalDozeJourneyTest {
         dozeStartStage(DozeStartStage.DISPLAY_CHECKED)
         val duration=checkNotNull(InstrumentationRegistry.getArguments().getString("gymLocalDozeDuration")?.toLongOrNull())
         check(duration in 180L..86400L && app.timer.exactAllowed() && app.timer.notificationsAllowed())
+        check(!coldAlarm || duration==180L)
         dozeStartStage(DozeStartStage.DURATION_PERMISSIONS_CHECKED)
         val f=fixture();val uid=f.getValue("uid").jsonPrimitive.content
         val original=f.getValue("capture").jsonPrimitive.content;val routine=f.getValue("routine").jsonPrimitive.content
