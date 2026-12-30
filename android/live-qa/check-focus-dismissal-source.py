@@ -13,6 +13,36 @@ def check(ok):
     assert ok
     controls+=1
 
+# Exact same-lane physical second-row cadence and pure margin-only shallow
+# mode inverse, preserving every prior source gate.
+ROW_CADENCE_PROJECTION=[
+  [
+    "            val rowMargin=rowVerticalMargin\n            // Evidence was for the compact training list's Quitar \u00faltima",
+    "            val rowMargin=rowVerticalMargin\n            val localSecondPhysical=BuildConfig.LOCAL_TIMER_QA && !accessibilityNavigation && !normalProbe && !focusedDefault &&\n                expectedRow==1 && app.packageName==\"es.codeoverdose.gym.timerqa\" &&\n                InstrumentationRegistry.getArguments().getString(\"gymLocalTimerQa\")==\"demo-gym-sync-local-only\"\n            // Evidence was for the compact training list's Quitar \u00faltima",
+    1
+  ],
+  [
+    "                val action=exact.button.actionRect;val label=exact.button.labelRect\n                if(action.bottom<=list.bottom || action.bottom>=t.rootBounds.bottom || !contained(action,t.rootBounds) ||\n                    action.width()/density<48f || action.height()/density<48f || action.top<list.top+rowMargin ||\n                    !contained(label,action) || !contained(label,list) || !Rect.intersects(action,list))return null\n                val deficit=maxOf(action.bottom,label.bottom)-(list.bottom-rowMargin)",
+    "                val action=exact.button.actionRect;val label=exact.button.labelRect\n                val marginOnly=localSecondPhysical && action.bottom<=list.bottom && contained(action,list) && contained(label,list)\n                if(action.bottom<=list.bottom && !marginOnly || action.bottom>=t.rootBounds.bottom || !contained(action,t.rootBounds) ||\n                    action.width()/density<48f || action.height()/density<48f || action.top<list.top+rowMargin ||\n                    !contained(label,action) || !contained(label,list) || !Rect.intersects(action,list))return null\n                val deficit=maxOf(action.bottom,label.bottom)-(list.bottom-rowMargin)\n                // A fully contained action can still need the old row\n                // margin. Only the exact local second row gets the same\n                // small correction; final 4dp clearance is unchanged.\n                if(marginOnly)return deficit.takeIf{it in 1..rowMargin && it==action.bottom-(list.bottom-rowMargin)}",
+    1
+  ],
+  [
+    "                val localSecondPhysical=BuildConfig.LOCAL_TIMER_QA && !accessibilityNavigation && !normalProbe && !focusedDefault &&\n                    expectedRow==1 && app.packageName==\"es.codeoverdose.gym.timerqa\" &&\n                    InstrumentationRegistry.getArguments().getString(\"gymLocalTimerQa\")==\"demo-gym-sync-local-only\"\n                val actualClip=action.bottom-list.bottom",
+    "                val actualClip=action.bottom-list.bottom",
+    1
+  ],
+  [
+    "                    val steps=if(shallowCorrection)16 else if(rowSelector!=null){if(normalProbe)48 else 32}else 24\n                    val nominalGestureMs=steps*5L\n                    val measuredReserveMs=if(shallowCorrection)steps*60L else if(rowSelector!=null)steps*(if(normalProbe)25L else 40L)\n                        else if(gapSelector!=null)steps*40L else 0L\n                    receipt(slot,RevealReadiness.SWIPE_CANDIDATE,fresh,*geometry,",
+    "                    // Only the exact local, genuinely absent second row\n                    // in BOTH existing snapshots may use 24 steps on the\n                    // same measured safe fixed forward lane. Never speed\n                    // an ambiguous, visible, reverse or derived gesture.\n                    val localAbsentCadence=localSecondPhysical && !shallowCorrection && !derivedGap &&\n                        row==null && finalRow==null && found==null && finalFound==null &&\n                        t.nodes.none(predicate) && finalTree.nodes.none(predicate) && forward && down &&\n                        paddedEndpointsClear(t,lane) && paddedEndpointsClear(finalTree,lane)\n                    val localMarginCorrection=localSecondPhysical && shallowCorrection &&\n                        finalRow?.button?.actionRect?.let{it.bottom<=list.bottom && contained(it,list)}==true\n                    val steps=if(shallowCorrection)16 else if(localAbsentCadence)24 else if(rowSelector!=null){if(normalProbe)48 else 32}else 24\n                    val nominalGestureMs=steps*5L\n                    // 1848ms /32 actual steps is ~57.75ms/step. Reserve\n                    // 60ms/step plus the same 300ms, not a widened budget.\n                    val measuredReserveMs=if(shallowCorrection || localAbsentCadence)steps*60L else if(rowSelector!=null)steps*(if(normalProbe)25L else 40L)\n                        else if(gapSelector!=null)steps*40L else 0L\n                    val localRowCorrection=when{\n                        localAbsentCadence->obj(\"mode\" to str(\"ABSENT_FIXED_CADENCE\"),\"expectedRow\" to JsonPrimitive(1),\n                            \"bothSnapshotsExactAbsent\" to JsonPrimitive(true),\"sameOriginalFixedLane\" to JsonPrimitive(true),\n                            \"forwardDown\" to JsonPrimitive(true),\"paddedEndpointsBoth\" to JsonPrimitive(true))\n                        localMarginCorrection->obj(\"mode\" to str(\"MARGIN_ONLY_SHALLOW\"),\"expectedRow\" to JsonPrimitive(1),\n                            \"fullActionLabelContained\" to JsonPrimitive(true),\"deficitPx\" to JsonPrimitive(checkNotNull(finalSmallDeficit)),\n                            \"rowMarginPx\" to JsonPrimitive(rowMargin),\"paddedEndpointsBoth\" to JsonPrimitive(true))\n                        else->null\n                    }\n                    val actualGestureGeometry=if(localRowCorrection!=null)geometry+arrayOf(\"localSecondPhysicalRowCorrection\" to localRowCorrection)else geometry\n                    receipt(slot,RevealReadiness.SWIPE_CANDIDATE,fresh,*actualGestureGeometry,",
+    1
+  ]
+]
+row_cadence_actual=s
+for old,new,count in reversed(ROW_CADENCE_PROJECTION):
+    check(s.count(new)==count)
+    s=s.replace(new,old)
+check(sha256(s.encode()).hexdigest()=='9a39de2dd77d5d07cb808c040f376ee978f2034cd984450f8d4750ee5a9407e3')
+
 # Exact post-action passive refresh-only readback inverse, preserving all
 # original readback/null-slot, pre-action, physical and Doze gates.
 READBACK_PASSIVE_SOURCE_PROJECTION=[
@@ -1418,3 +1448,22 @@ for ok in (
     input_phase.count('val rbStart=SystemClock.elapsedRealtime();val rbDeadline=rbStart+5000L')==1,
 ):check(ok)
 print(f'Initial501 post-action passive complete readback: {controls} total source checks passed')
+
+# Old full source exactly reconstructed above; actual new branch only.
+row_cadence=row_cadence_actual[row_cadence_actual.index('        fun reveal('):row_cadence_actual.index('        fun typeLocalInvalidLoad(')]
+for ok in (
+    'val localSecondPhysical=BuildConfig.LOCAL_TIMER_QA && !accessibilityNavigation && !normalProbe && !focusedDefault' in row_cadence,
+    'expectedRow==1 && app.packageName=="es.codeoverdose.gym.timerqa"' in row_cadence,
+    'marginOnly=localSecondPhysical && action.bottom<=list.bottom && contained(action,list) && contained(label,list)' in row_cadence,
+    'if(marginOnly)return deficit.takeIf{it in 1..rowMargin && it==action.bottom-(list.bottom-rowMargin)}' in row_cadence,
+    'row==null && finalRow==null && found==null && finalFound==null' in row_cadence,
+    't.nodes.none(predicate) && finalTree.nodes.none(predicate) && forward && down' in row_cadence,
+    'paddedEndpointsClear(t,lane) && paddedEndpointsClear(finalTree,lane)' in row_cadence,
+    'localAbsentCadence=localSecondPhysical && !shallowCorrection && !derivedGap' in row_cadence,
+    'val steps=if(shallowCorrection)16 else if(localAbsentCadence)24' in row_cadence,
+    'if(shallowCorrection || localAbsentCadence)steps*60L' in row_cadence,
+    'deadline-SystemClock.elapsedRealtime()>=measuredReserveMs+300L' in row_cadence,
+    'localSecondPhysicalRowCorrection' in row_cadence and 'if(localRowCorrection!=null)geometry+' in row_cadence,
+    row_cadence.count('device.swipe(')==1,
+):check(ok)
+print(f'Physical second-row cadence and margin: {controls} total source checks passed')

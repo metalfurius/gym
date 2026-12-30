@@ -1783,3 +1783,25 @@ no paid runner. Actual venue PASS is prerequisite to the separate alarm run.
 The exact d46716d1 venue run separately passed actual independent IDLE/cmd/power
 samples at 0/326/586ms with exact restoration (artifact 18205403450, both judges).
 It remains no app/fixture and no alarm-delivery proof.
+
+### Exact local physical second-row absent cadence and margin-only correction
+
+An installed second-row reveal had two genuinely absent-row 159px interior
+swipes, then an exact fully contained action and label ending at y613 in a list
+ending at y616. The original 4px final margin still requires one pixel of
+clearance. Only the exact local physical second-row route may use the existing
+short shallow correction for this fully contained margin-only deficit of
+1..rowMargin. All original row/label/root/list geometry, padded endpoints,
+fresh target equality, final four-dp clearance and stable settle gates remain.
+
+For this same exact local route, only when both the existing original and final
+snapshots show no target row, no resolved action, no exact predicate literal at
+all (not ambiguous or clipped), and the unchanged selected fixed forward/down
+lane has padded-clear endpoints in both snapshots, use 24 steps on that same
+lane instead of 32. The conservative reserve is 24*60ms plus the unchanged
+300ms settle, based on the observed worst 1848ms/32-step gesture. A margin-only
+correction continues to use the old shallow 48–64dp/16-step candidate and
+16*60ms plus 300ms reserve. No extra gesture, time, slot, tap or earlier reached
+condition is granted. Both modes have a closed optional diagnostic candidate
+receipt; a candidate/gesture alone never proves the row was reached. The actual
+old fresh full target and actual second-row tap/start proof remain mandatory.

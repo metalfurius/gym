@@ -59,8 +59,81 @@ def verify(receipt):
     # timer acceptance from the receipt, absent events, or false/unknown flags.
 
 
+def verify_local_row_correction(attempt):
+    m=attempt['localSecondPhysicalRowCorrection'];assert type(m) is dict and m['expectedRow']==1 and type(m['expectedRow']) is int
+    assert attempt['kind']=='SWIPE_CANDIDATE' and attempt['derivedGap'] is False
+    assert all(attempt[k] is True for k in ('startEndClear','higherWindowClear','dismissibleOverlayClear','sameFreshWindowAndGeometry'))
+    def rect(r):return type(r) is list and len(r)==4 and all(type(x) is int for x in r) and r[0]<r[2] and r[1]<r[3]
+    def within(a,b):return rect(a) and rect(b) and a[0]<=b[0]<b[2]<=a[2] and a[1]<=b[1]<b[3]<=a[3]
+    def absent(r):return type(r) is dict and r['present'] is False and all(r[k] is None for k in ('edge','labelBounds','actionBounds','listBounds'))
+    integer(attempt['steps'],1,48);integer(attempt['minimumTravelPx'],1,2048);integer(attempt['travelPx'],attempt['minimumTravelPx'],2048)
+    assert attempt['fromY']-attempt['toY']==attempt['travelPx'] and rect(attempt['safeBounds'])
+    safe=attempt['safeBounds'];x=attempt['actualX'];assert safe[0]<=x-1 and x+2<=safe[2] and safe[1]<=attempt['toY']<attempt['fromY']<safe[3]
+    if m['mode']=='ABSENT_FIXED_CADENCE':
+        flags={'bothSnapshotsExactAbsent','sameOriginalFixedLane','forwardDown','paddedEndpointsBoth'}
+        assert set(m)==flags|{'mode','expectedRow'} and all(m[k] is True for k in flags)
+        assert attempt['shallowBottomCorrection'] is False and attempt['steps']==24 and attempt['matches']==0
+        assert absent(attempt['row']) and absent(attempt['freshRow']) and attempt['correctiveDirection'] is None
+    else:
+        assert m['mode']=='MARGIN_ONLY_SHALLOW'
+        assert set(m)=={'mode','expectedRow','fullActionLabelContained','deficitPx','rowMarginPx','paddedEndpointsBoth'}
+        assert m['fullActionLabelContained'] is True and m['paddedEndpointsBoth'] is True
+        integer(m['rowMarginPx'],1,2048);integer(m['deficitPx'],1,m['rowMarginPx'])
+        assert attempt['shallowBottomCorrection'] is True and attempt['steps']==16 and attempt['correctiveDirection']=='BOTTOM'
+        assert attempt['shallowDeficitPx']==attempt['freshShallowDeficitPx']==m['deficitPx']
+        before=attempt['row'];after=attempt['freshRow']
+        for row in (before,after):
+            assert row['present'] is True and row['edge']=='BOTTOM' and row['marginPx']==m['rowMarginPx']
+            integer(row['stableMs'],200,5000)
+            assert within(row['listBounds'],row['actionBounds']) and within(row['actionBounds'],row['labelBounds'])
+            assert row['listBounds']==attempt['listBounds'] and row['actionBounds'][3]-(row['listBounds'][3]-m['rowMarginPx'])==m['deficitPx']
+        assert all(before[k]==after[k] for k in ('actionBounds','labelBounds','listBounds','marginPx'))
+    assert attempt['nominalGestureMs']==attempt['steps']*5 and attempt['measuredReserveMs']==attempt['steps']*60
+    if 'actualGestureMs' in attempt:
+        integer(attempt['actualGestureMs'],0,2**63-1)
+        assert attempt['remainingBeforeGestureMs']>=attempt['measuredReserveMs']+300
+    # Candidate/gesture receipt is diagnostic, never a reached-row or timer proof.
+
 def source_contract():
-    s=SOURCE.read_text()
+    actual=SOURCE.read_text();s=actual
+    for old,new,count in reversed([
+  [
+    "            val rowMargin=rowVerticalMargin\n            // Evidence was for the compact training list's Quitar \u00faltima",
+    "            val rowMargin=rowVerticalMargin\n            val localSecondPhysical=BuildConfig.LOCAL_TIMER_QA && !accessibilityNavigation && !normalProbe && !focusedDefault &&\n                expectedRow==1 && app.packageName==\"es.codeoverdose.gym.timerqa\" &&\n                InstrumentationRegistry.getArguments().getString(\"gymLocalTimerQa\")==\"demo-gym-sync-local-only\"\n            // Evidence was for the compact training list's Quitar \u00faltima",
+    1
+  ],
+  [
+    "                val action=exact.button.actionRect;val label=exact.button.labelRect\n                if(action.bottom<=list.bottom || action.bottom>=t.rootBounds.bottom || !contained(action,t.rootBounds) ||\n                    action.width()/density<48f || action.height()/density<48f || action.top<list.top+rowMargin ||\n                    !contained(label,action) || !contained(label,list) || !Rect.intersects(action,list))return null\n                val deficit=maxOf(action.bottom,label.bottom)-(list.bottom-rowMargin)",
+    "                val action=exact.button.actionRect;val label=exact.button.labelRect\n                val marginOnly=localSecondPhysical && action.bottom<=list.bottom && contained(action,list) && contained(label,list)\n                if(action.bottom<=list.bottom && !marginOnly || action.bottom>=t.rootBounds.bottom || !contained(action,t.rootBounds) ||\n                    action.width()/density<48f || action.height()/density<48f || action.top<list.top+rowMargin ||\n                    !contained(label,action) || !contained(label,list) || !Rect.intersects(action,list))return null\n                val deficit=maxOf(action.bottom,label.bottom)-(list.bottom-rowMargin)\n                // A fully contained action can still need the old row\n                // margin. Only the exact local second row gets the same\n                // small correction; final 4dp clearance is unchanged.\n                if(marginOnly)return deficit.takeIf{it in 1..rowMargin && it==action.bottom-(list.bottom-rowMargin)}",
+    1
+  ],
+  [
+    "                val localSecondPhysical=BuildConfig.LOCAL_TIMER_QA && !accessibilityNavigation && !normalProbe && !focusedDefault &&\n                    expectedRow==1 && app.packageName==\"es.codeoverdose.gym.timerqa\" &&\n                    InstrumentationRegistry.getArguments().getString(\"gymLocalTimerQa\")==\"demo-gym-sync-local-only\"\n                val actualClip=action.bottom-list.bottom",
+    "                val actualClip=action.bottom-list.bottom",
+    1
+  ],
+  [
+    "                    val steps=if(shallowCorrection)16 else if(rowSelector!=null){if(normalProbe)48 else 32}else 24\n                    val nominalGestureMs=steps*5L\n                    val measuredReserveMs=if(shallowCorrection)steps*60L else if(rowSelector!=null)steps*(if(normalProbe)25L else 40L)\n                        else if(gapSelector!=null)steps*40L else 0L\n                    receipt(slot,RevealReadiness.SWIPE_CANDIDATE,fresh,*geometry,",
+    "                    // Only the exact local, genuinely absent second row\n                    // in BOTH existing snapshots may use 24 steps on the\n                    // same measured safe fixed forward lane. Never speed\n                    // an ambiguous, visible, reverse or derived gesture.\n                    val localAbsentCadence=localSecondPhysical && !shallowCorrection && !derivedGap &&\n                        row==null && finalRow==null && found==null && finalFound==null &&\n                        t.nodes.none(predicate) && finalTree.nodes.none(predicate) && forward && down &&\n                        paddedEndpointsClear(t,lane) && paddedEndpointsClear(finalTree,lane)\n                    val localMarginCorrection=localSecondPhysical && shallowCorrection &&\n                        finalRow?.button?.actionRect?.let{it.bottom<=list.bottom && contained(it,list)}==true\n                    val steps=if(shallowCorrection)16 else if(localAbsentCadence)24 else if(rowSelector!=null){if(normalProbe)48 else 32}else 24\n                    val nominalGestureMs=steps*5L\n                    // 1848ms /32 actual steps is ~57.75ms/step. Reserve\n                    // 60ms/step plus the same 300ms, not a widened budget.\n                    val measuredReserveMs=if(shallowCorrection || localAbsentCadence)steps*60L else if(rowSelector!=null)steps*(if(normalProbe)25L else 40L)\n                        else if(gapSelector!=null)steps*40L else 0L\n                    val localRowCorrection=when{\n                        localAbsentCadence->obj(\"mode\" to str(\"ABSENT_FIXED_CADENCE\"),\"expectedRow\" to JsonPrimitive(1),\n                            \"bothSnapshotsExactAbsent\" to JsonPrimitive(true),\"sameOriginalFixedLane\" to JsonPrimitive(true),\n                            \"forwardDown\" to JsonPrimitive(true),\"paddedEndpointsBoth\" to JsonPrimitive(true))\n                        localMarginCorrection->obj(\"mode\" to str(\"MARGIN_ONLY_SHALLOW\"),\"expectedRow\" to JsonPrimitive(1),\n                            \"fullActionLabelContained\" to JsonPrimitive(true),\"deficitPx\" to JsonPrimitive(checkNotNull(finalSmallDeficit)),\n                            \"rowMarginPx\" to JsonPrimitive(rowMargin),\"paddedEndpointsBoth\" to JsonPrimitive(true))\n                        else->null\n                    }\n                    val actualGestureGeometry=if(localRowCorrection!=null)geometry+arrayOf(\"localSecondPhysicalRowCorrection\" to localRowCorrection)else geometry\n                    receipt(slot,RevealReadiness.SWIPE_CANDIDATE,fresh,*actualGestureGeometry,",
+    1
+  ]
+]):
+        assert s.count(new)==count
+        s=s.replace(new,old)
+    assert sha256(s.encode()).hexdigest()=='9a39de2dd77d5d07cb808c040f376ee978f2034cd984450f8d4750ee5a9407e3'
+    actual_reveal=actual[actual.index('        fun reveal('):actual.index('        fun typeLocalInvalidLoad(')]
+    assert 'localSecondPhysical=BuildConfig.LOCAL_TIMER_QA && !accessibilityNavigation && !normalProbe && !focusedDefault' in actual_reveal
+    assert 'expectedRow==1 && app.packageName=="es.codeoverdose.gym.timerqa"' in actual_reveal
+    assert 'marginOnly=localSecondPhysical && action.bottom<=list.bottom && contained(action,list) && contained(label,list)' in actual_reveal
+    assert 'if(marginOnly)return deficit.takeIf{it in 1..rowMargin && it==action.bottom-(list.bottom-rowMargin)}' in actual_reveal
+    assert 'localAbsentCadence=localSecondPhysical && !shallowCorrection && !derivedGap' in actual_reveal
+    assert 'row==null && finalRow==null && found==null && finalFound==null' in actual_reveal
+    assert 't.nodes.none(predicate) && finalTree.nodes.none(predicate) && forward && down' in actual_reveal
+    assert 'paddedEndpointsClear(t,lane) && paddedEndpointsClear(finalTree,lane)' in actual_reveal
+    assert 'val steps=if(shallowCorrection)16 else if(localAbsentCadence)24' in actual_reveal
+    assert 'if(shallowCorrection || localAbsentCadence)steps*60L' in actual_reveal
+    assert actual_reveal.count('device.swipe(')==1 and 'deadline-SystemClock.elapsedRealtime()>=measuredReserveMs+300L' in actual_reveal
+    assert 'localSecondPhysicalRowCorrection' in actual_reveal and 'if(localRowCorrection!=null)geometry+' in actual_reveal
     assert 'it.named in setOf(KnownButton.REMOVE_LAST,KnownButton.ADD_SET)' in s
     # focusedTimeline is now declared before its correction callers. Bound
     # the complete reveal function by the actual following local function.
@@ -128,7 +201,7 @@ def source_contract():
     # actual gesture acceptance and all later workout/field/timer gates.
     assert 'check(accepted){"Actual list drag failed"}' in physical
     assert 'if(gestureFailure==null)check(gapPost?.ready==true' in physical
-    return 42
+    return 54
 
 
 def self_test():
@@ -192,7 +265,70 @@ def self_test():
                             for deficit in range(-1,23):
                                 assert shallow(local,alt,normal,focused,row,demo,deficit-4,deficit,16,4)==(not normal and row in (1,2) and 1<=deficit<=16)
                                 cases+=1
-    print(f'Compact physical gap diagnostic: {source_contract()} source controls, {len(bad)+2} schema cases, {cases} shallow row threshold cases passed')
+    def exact_scope(local,alt,normal,focused,row,demo):return local and not alt and not normal and not focused and row==1 and demo
+    def margin_only(scope,contained_parent,contained_label,clip,deficit,margin):
+        return scope and contained_parent and contained_label and clip<=0 and 1<=deficit<=margin and deficit==clip+margin
+    def cadence(scope,initial_absent,final_absent,initial_action_absent,final_action_absent,initial_literals_absent,final_literals_absent,
+                forward,down,fixed,padded_before,padded_after,not_shallow):
+        return all((scope,initial_absent,final_absent,initial_action_absent,final_action_absent,initial_literals_absent,final_literals_absent,
+                    forward,down,fixed,padded_before,padded_after,not_shallow))
+    scope_cases=0
+    for local in (False,True):
+        for alt in (False,True):
+            for normal in (False,True):
+                for focused in (False,True):
+                    for row in (0,1,2):
+                        for demo in (False,True):
+                            scope=exact_scope(local,alt,normal,focused,row,demo)
+                            assert margin_only(scope,True,True,-3,1,4)==scope
+                            assert margin_only(scope,True,True,0,4,4)==scope
+                            assert not margin_only(scope,True,True,-4,0,4)
+                            assert not margin_only(scope,True,True,1,5,4)
+                            assert not margin_only(scope,False,True,-3,1,4)
+                            assert not margin_only(scope,True,False,-3,1,4)
+                            assert not margin_only(scope,True,True,-3,2,4)
+                            assert cadence(scope,*([True]*12))==scope
+                            scope_cases+=8
+    for i in range(13):
+        args=[True]*13;args[i]=False;assert not cadence(*args);scope_cases+=1
+    absent_row=dict(present=False,edge=None,labelBounds=None,actionBounds=None,listBounds=None,marginPx=4,stableMs=0)
+    base=dict(kind='SWIPE_CANDIDATE',derivedGap=False,startEndClear=True,higherWindowClear=True,dismissibleOverlayClear=True,
+        sameFreshWindowAndGeometry=True,safeBounds=[54,232,266,584],listBounds=[0,208,320,616],actualX=160,
+        fromY=496,toY=337,travelPx=159,minimumTravelPx=96,steps=24,nominalGestureMs=120,measuredReserveMs=1440,
+        remainingBeforeGestureMs=2500,actualGestureMs=1200,shallowBottomCorrection=False,matches=0,correctiveDirection=None,
+        row=absent_row,freshRow=deepcopy(absent_row),localSecondPhysicalRowCorrection=dict(mode='ABSENT_FIXED_CADENCE',expectedRow=1,
+            bothSnapshotsExactAbsent=True,sameOriginalFixedLane=True,forwardDown=True,paddedEndpointsBoth=True))
+    verify_local_row_correction(base)
+    margin=deepcopy(base);margin.update(fromY=468,toY=420,travelPx=48,minimumTravelPx=48,steps=16,nominalGestureMs=80,measuredReserveMs=960,
+        remainingBeforeGestureMs=1500,actualGestureMs=900,shallowBottomCorrection=True,matches=1,correctiveDirection='BOTTOM',
+        shallowDeficitPx=1,freshShallowDeficitPx=1,localSecondPhysicalRowCorrection=dict(mode='MARGIN_ONLY_SHALLOW',expectedRow=1,
+            fullActionLabelContained=True,deficitPx=1,rowMarginPx=4,paddedEndpointsBoth=True))
+    margin['row']=dict(present=True,edge='BOTTOM',labelBounds=[34,502,286,613],actionBounds=[34,502,286,613],listBounds=[0,208,320,616],marginPx=4,stableMs=300)
+    margin['freshRow']=deepcopy(margin['row']);margin['freshRow']['stableMs']=329
+    verify_local_row_correction(margin);receipt_cases=2
+    for sample in (base,margin):
+        for key,value in [('steps',32),('derivedGap',True),('higherWindowClear',False),('fromY',584),('measuredReserveMs',100),('remainingBeforeGestureMs',500)]:
+            bad_row=deepcopy(sample);bad_row[key]=value
+            try:verify_local_row_correction(bad_row)
+            except (AssertionError,KeyError,TypeError):receipt_cases+=1
+            else:raise AssertionError('Incomplete scoped row correction receipt accepted')
+        for key in ('expectedRow','paddedEndpointsBoth','mode'):
+            bad_row=deepcopy(sample);bad_row['localSecondPhysicalRowCorrection'][key]=False
+            try:verify_local_row_correction(bad_row)
+            except (AssertionError,KeyError,TypeError):receipt_cases+=1
+            else:raise AssertionError('Wrong mode/padding/row receipt accepted')
+    for key,value in [('matches',1),('row',margin['row']),('freshRow',margin['freshRow'])]:
+        bad_row=deepcopy(base);bad_row[key]=value
+        try:verify_local_row_correction(bad_row)
+        except (AssertionError,KeyError,TypeError):receipt_cases+=1
+        else:raise AssertionError('Ambiguous absent row cadence accepted')
+    for key,value in [('freshShallowDeficitPx',2),('freshRow',absent_row),('row',dict(margin['row'],stableMs=199)),
+                      ('freshRow',dict(margin['freshRow'],actionBounds=[34,502,286,618]))]:
+        bad_row=deepcopy(margin);bad_row[key]=value
+        try:verify_local_row_correction(bad_row)
+        except (AssertionError,KeyError,TypeError):receipt_cases+=1
+        else:raise AssertionError('Unstable, clipped or mismatched margin receipt accepted')
+    print(f'Compact physical gap diagnostic: {source_contract()} source controls, {len(bad)+2} schema cases, {cases} shallow row threshold cases, {scope_cases} new scope cases, {receipt_cases} row correction receipt cases passed')
 
 
 if __name__=='__main__':
@@ -204,6 +340,9 @@ if __name__=='__main__':
             if isinstance(v,dict):
                 if 'physicalGapDelivery' in v:
                     verify(v['physicalGapDelivery'])
+                    yield 1
+                if 'localSecondPhysicalRowCorrection' in v:
+                    verify_local_row_correction(v)
                     yield 1
                 for item in v.values():yield from walk(item)
             elif isinstance(v,list):

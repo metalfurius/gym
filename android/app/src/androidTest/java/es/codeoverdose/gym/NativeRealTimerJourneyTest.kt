@@ -2564,6 +2564,9 @@ class NativeRealTimerJourneyTest {
                 predicate as ExactButton
             }
             val rowMargin=rowVerticalMargin
+            val localSecondPhysical=BuildConfig.LOCAL_TIMER_QA && !accessibilityNavigation && !normalProbe && !focusedDefault &&
+                expectedRow==1 && app.packageName=="es.codeoverdose.gym.timerqa" &&
+                InstrumentationRegistry.getArguments().getString("gymLocalTimerQa")=="demo-gym-sync-local-only"
             // Evidence was for the compact training list's Quitar última
             // after a real active second series. Only these adjacent audited
             // non-row actions may use derived gaps, never a field or row.
@@ -2613,19 +2616,21 @@ class NativeRealTimerJourneyTest {
                 val exact=row?:return null
                 if(exact.edge!=RowEdge.BOTTOM)return null
                 val action=exact.button.actionRect;val label=exact.button.labelRect
-                if(action.bottom<=list.bottom || action.bottom>=t.rootBounds.bottom || !contained(action,t.rootBounds) ||
+                val marginOnly=localSecondPhysical && action.bottom<=list.bottom && contained(action,list) && contained(label,list)
+                if(action.bottom<=list.bottom && !marginOnly || action.bottom>=t.rootBounds.bottom || !contained(action,t.rootBounds) ||
                     action.width()/density<48f || action.height()/density<48f || action.top<list.top+rowMargin ||
                     !contained(label,action) || !contained(label,list) || !Rect.intersects(action,list))return null
                 val deficit=maxOf(action.bottom,label.bottom)-(list.bottom-rowMargin)
+                // A fully contained action can still need the old row
+                // margin. Only the exact local second row gets the same
+                // small correction; final 4dp clearance is unchanged.
+                if(marginOnly)return deficit.takeIf{it in 1..rowMargin && it==action.bottom-(list.bottom-rowMargin)}
                 val shallowLimit=kotlin.math.ceil(16*density.toDouble()).toInt()
                 // The exact local physical second-row clip and the required
                 // clearance are distinct: 14dp clipped + the existing 4dp
                 // row margin is 18dp, still a shallow actual clip. Only this
                 // route uses the expanded clearance budget; all old shallow
                 // cases retain their exact prior admission.
-                val localSecondPhysical=BuildConfig.LOCAL_TIMER_QA && !accessibilityNavigation && !normalProbe && !focusedDefault &&
-                    expectedRow==1 && app.packageName=="es.codeoverdose.gym.timerqa" &&
-                    InstrumentationRegistry.getArguments().getString("gymLocalTimerQa")=="demo-gym-sync-local-only"
                 val actualClip=action.bottom-list.bottom
                 return deficit.takeIf{it in 1..shallowLimit || localSecondPhysical && actualClip in 1..shallowLimit &&
                     it==actualClip+rowMargin && it in 1..(shallowLimit+rowMargin)}
@@ -3320,11 +3325,33 @@ class NativeRealTimerJourneyTest {
                     // 16 steps at a conservative 60ms/step (observed worst
                     // 1544/32≈48.25) plus the SAME 300ms settle. No future
                     // slot/clock/deadline is granted by selecting it.
-                    val steps=if(shallowCorrection)16 else if(rowSelector!=null){if(normalProbe)48 else 32}else 24
+                    // Only the exact local, genuinely absent second row
+                    // in BOTH existing snapshots may use 24 steps on the
+                    // same measured safe fixed forward lane. Never speed
+                    // an ambiguous, visible, reverse or derived gesture.
+                    val localAbsentCadence=localSecondPhysical && !shallowCorrection && !derivedGap &&
+                        row==null && finalRow==null && found==null && finalFound==null &&
+                        t.nodes.none(predicate) && finalTree.nodes.none(predicate) && forward && down &&
+                        paddedEndpointsClear(t,lane) && paddedEndpointsClear(finalTree,lane)
+                    val localMarginCorrection=localSecondPhysical && shallowCorrection &&
+                        finalRow?.button?.actionRect?.let{it.bottom<=list.bottom && contained(it,list)}==true
+                    val steps=if(shallowCorrection)16 else if(localAbsentCadence)24 else if(rowSelector!=null){if(normalProbe)48 else 32}else 24
                     val nominalGestureMs=steps*5L
-                    val measuredReserveMs=if(shallowCorrection)steps*60L else if(rowSelector!=null)steps*(if(normalProbe)25L else 40L)
+                    // 1848ms /32 actual steps is ~57.75ms/step. Reserve
+                    // 60ms/step plus the same 300ms, not a widened budget.
+                    val measuredReserveMs=if(shallowCorrection || localAbsentCadence)steps*60L else if(rowSelector!=null)steps*(if(normalProbe)25L else 40L)
                         else if(gapSelector!=null)steps*40L else 0L
-                    receipt(slot,RevealReadiness.SWIPE_CANDIDATE,fresh,*geometry,
+                    val localRowCorrection=when{
+                        localAbsentCadence->obj("mode" to str("ABSENT_FIXED_CADENCE"),"expectedRow" to JsonPrimitive(1),
+                            "bothSnapshotsExactAbsent" to JsonPrimitive(true),"sameOriginalFixedLane" to JsonPrimitive(true),
+                            "forwardDown" to JsonPrimitive(true),"paddedEndpointsBoth" to JsonPrimitive(true))
+                        localMarginCorrection->obj("mode" to str("MARGIN_ONLY_SHALLOW"),"expectedRow" to JsonPrimitive(1),
+                            "fullActionLabelContained" to JsonPrimitive(true),"deficitPx" to JsonPrimitive(checkNotNull(finalSmallDeficit)),
+                            "rowMarginPx" to JsonPrimitive(rowMargin),"paddedEndpointsBoth" to JsonPrimitive(true))
+                        else->null
+                    }
+                    val actualGestureGeometry=if(localRowCorrection!=null)geometry+arrayOf("localSecondPhysicalRowCorrection" to localRowCorrection)else geometry
+                    receipt(slot,RevealReadiness.SWIPE_CANDIDATE,fresh,*actualGestureGeometry,
                         "actualX" to JsonPrimitive(lane.x),"fromY" to JsonPrimitive(from),"toY" to JsonPrimitive(to),
                         "travelPx" to JsonPrimitive(lane.lower-lane.upper),"startEndClear" to JsonPrimitive(true),
                         "higherWindowClear" to JsonPrimitive(true),"dismissibleOverlayClear" to JsonPrimitive(true),
