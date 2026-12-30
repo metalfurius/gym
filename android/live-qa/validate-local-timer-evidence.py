@@ -955,6 +955,24 @@ def verify_readback_passive(m,readback_elapsed):
     assert all(p[k] is True for k in READBACK_PASSIVE_PROVIDER_FLAGS) and p['refreshReturned'] is False
     assert p['mode']==m['mode'] and p['readbackCategory']=='EXACT_PASSIVE_REBOUND' and type(p['depth']) is int and p['depth']==m['depth']
 
+CORRECTION_STALE_READBACK_PROOF=frozenset({'exactCorrectionPostActionStage','priorArmedKeyRetained','oneDiscardBudgetUnused',
+    'oldDirectExactlyArmed','currentExactlyArmedTextEdited','directTextOnlyEqualsCurrent','originalMismatchNotReady',
+    'sameActualRetainedSources','exactRootListContext','exactDirectGeometry','exactCurrentEditableValueFocus','uniqueActualLabelContinuity',
+    'noNestedActions','ownedFullGeometry','siblingHigherClear','uniqueOwnedWindow','sameBoundNativeDualIme','sameHandleOrAbsent',
+    'wholeRawVmEditedScope','withinOriginalReadbackBudget'})
+CORRECTION_STALE_READBACK_FLAGS=frozenset({'entireIncoherentObservationDiscarded','oneDiscardOnly','noAdditionalInputOrNavigation',
+    'completeEqualReadbackPair','finalExactEditedScope'})
+
+def verify_correction_stale_readback(m,readback_elapsed):
+    assert type(m) is dict and set(m)==CORRECTION_STALE_READBACK_FLAGS|{'mode','discardAt','priorReadyStage','proof',
+        'discardElapsedMs','completedPairElapsedMs'}
+    assert m['mode']=='CORRECTION_501_TO_14_POST_ACTION' and m['discardAt'] in ('READBACK','FRESH_READBACK') and m['priorReadyStage']=='ARMED'
+    assert all(m[k] is True for k in CORRECTION_STALE_READBACK_FLAGS)
+    p=m['proof'];assert type(p) is dict and set(p)==CORRECTION_STALE_READBACK_PROOF
+    assert all(p[k] is True for k in CORRECTION_STALE_READBACK_PROOF)
+    assert all(type(m[k]) is int for k in ('discardElapsedMs','completedPairElapsedMs'))
+    assert 0<=m['discardElapsedMs']<m['completedPairElapsedMs']==readback_elapsed<=5000
+
 def verify_local_invalid_load_input(m,reveal,correction=False):
     # Separate direct semantic proof of the one already physically
     # tapped invalid value, not a shortcut for any other field.
@@ -982,7 +1000,10 @@ def verify_local_invalid_load_input(m,reveal,correction=False):
     if readback_discard_used:fields.add('readbackNullChildDiscard')
     readback_passive_used=not correction and 'readbackPassiveDiscard' in m
     if readback_passive_used:fields.add('readbackPassiveDiscard')
+    correction_stale_used=correction and 'correctionStaleReadbackDiscard' in m
+    if correction_stale_used:fields.add('correctionStaleReadbackDiscard')
     assert not (readback_discard_used and readback_passive_used)
+    assert sum((readback_discard_used,readback_passive_used,correction_stale_used))<=1
     assert type(m) is dict and set(m)==flags|fields and all(m[k] is True for k in flags)
     assert type(m['currentPathChangedFromPhysicalTap']) is bool and type(m['currentRectChangedFromPhysicalTap']) is bool
     assert all(type(m[k]) is int for k in ('stableMs','elapsedMs','readbackElapsedMs'))
@@ -1004,6 +1025,7 @@ def verify_local_invalid_load_input(m,reveal,correction=False):
     if passive_correction_used:verify_correction_passive_continuity(m['correctionPassiveLabelContinuity'],m)
     if readback_discard_used:verify_readback_null_child(m['readbackNullChildDiscard'],m['readbackElapsedMs'])
     if readback_passive_used:verify_readback_passive(m['readbackPassiveDiscard'],m['readbackElapsedMs'])
+    if correction_stale_used:verify_correction_stale_readback(m['correctionStaleReadbackDiscard'],m['readbackElapsedMs'])
     verify_higher_region(m['higherBeforeSetText']);verify_higher_region(m['higherReadback'])
     before=sum(c['admission']=='owned-selection-handle' for c in m['higherBeforeSetText']['candidates'])
     after=sum(c['admission']=='owned-selection-handle' for c in m['higherReadback']['candidates'])
@@ -2188,6 +2210,44 @@ if mode=='keyboard-self-test':
     correction=deepcopy(invalid);correction['exact14SourceReadback']=correction.pop('exact501SourceReadback')
     del correction['focusViewportDiscardCount'];del correction['focusViewportDiscards']
     del correction['focusRefreshRecoveryCount'];del correction['focusRefreshRecoveries']
+    stale_proof=dict.fromkeys(CORRECTION_STALE_READBACK_PROOF,True)
+    stale_receipt={**dict.fromkeys(CORRECTION_STALE_READBACK_FLAGS,True),'mode':'CORRECTION_501_TO_14_POST_ACTION',
+        'discardAt':'READBACK','priorReadyStage':'ARMED','proof':stale_proof,'discardElapsedMs':40,
+        'completedPairElapsedMs':correction['readbackElapsedMs']}
+    stale_correction={**deepcopy(correction),'correctionStaleReadbackDiscard':stale_receipt}
+    verify_local_invalid_load_input(stale_correction,drag,correction=True);tests+=1
+    fresh_stale=deepcopy(stale_correction);fresh_stale['correctionStaleReadbackDiscard']['discardAt']='FRESH_READBACK'
+    verify_local_invalid_load_input(fresh_stale,drag,correction=True);tests+=1
+    stale_bads=[]
+    for key in CORRECTION_STALE_READBACK_PROOF:
+        for value in (False,1,None):
+            bad=deepcopy(stale_correction);bad['correctionStaleReadbackDiscard']['proof'][key]=value;stale_bads.append(bad)
+        bad=deepcopy(stale_correction);del bad['correctionStaleReadbackDiscard']['proof'][key];stale_bads.append(bad)
+    for key in CORRECTION_STALE_READBACK_FLAGS:
+        for value in (False,1,None):
+            bad=deepcopy(stale_correction);bad['correctionStaleReadbackDiscard'][key]=value;stale_bads.append(bad)
+        bad=deepcopy(stale_correction);del bad['correctionStaleReadbackDiscard'][key];stale_bads.append(bad)
+    for key,value in [('mode','INITIAL_INVALID_501_POST_ACTION'),('discardAt','ARMED'),('discardAt','FINAL'),
+        ('discardAt','FOCUS'),('discardAt',None),('priorReadyStage','FOCUS'),('priorReadyStage','FINAL'),('priorReadyStage',None),
+        ('proof',{}),('proof',None),('discardElapsedMs',-1),('discardElapsedMs',True),('discardElapsedMs',100),('discardElapsedMs',5000),
+        ('completedPairElapsedMs',99),('completedPairElapsedMs',5001),('completedPairElapsedMs',True),('unknown',True)]:
+        bad=deepcopy(stale_correction);bad['correctionStaleReadbackDiscard'][key]=value;stale_bads.append(bad)
+    for key in ('mode','discardAt','priorReadyStage','proof','discardElapsedMs','completedPairElapsedMs'):
+        bad=deepcopy(stale_correction);del bad['correctionStaleReadbackDiscard'][key];stale_bads.append(bad)
+    bad=deepcopy(stale_correction);bad['correctionStaleReadbackDiscard']['proof']['unknown']=True;stale_bads.append(bad)
+    for key,value in [('readbackNullChildDiscard',readback_null),('readbackPassiveDiscard',readback_passive),
+        ('exact14SourceReadback',False),('oneActualSetText',False),('noAdditionalNavigation',False),('readbackElapsedMs',5001)]:
+        bad=deepcopy(stale_correction);bad[key]=value;stale_bads.append(bad)
+    for value in (None,[],{},[stale_receipt,stale_receipt]):
+        bad=deepcopy(stale_correction);bad['correctionStaleReadbackDiscard']=value;stale_bads.append(bad)
+    for bad in stale_bads:
+        try:verify_local_invalid_load_input(bad,drag,correction=True)
+        except (AssertionError,KeyError,TypeError):tests+=1
+        else:raise AssertionError('Correction stale readback accepted without exact sole text mismatch and completed pair')
+    wrong_stale_initial={**deepcopy(invalid),'correctionStaleReadbackDiscard':stale_receipt}
+    try:verify_local_invalid_load_input(wrong_stale_initial,drag)
+    except (AssertionError,KeyError,TypeError):tests+=1
+    else:raise AssertionError('Correction stale readback discard accepted for initial501')
     bad_correction=deepcopy(correction)
     wrong_passive_correction=deepcopy(correction);wrong_passive_correction['readbackPassiveDiscard']=readback_passive
     try:verify_local_invalid_load_input(wrong_passive_correction,drag,correction=True)

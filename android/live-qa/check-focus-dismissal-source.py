@@ -13,6 +13,63 @@ def check(ok):
     assert ok
     controls+=1
 
+# Exact correction-only post-action stale text discard inverse. All previous
+# source/validator assertions run on byte-identical old inputs.
+CORRECTION_STALE_SOURCE_PROJECTION=[
+  [
+    "            fun alreadyReadbackDiscarded()=readbackNullChildDiscard!=null || readbackPassiveDiscard!=null",
+    "            var correctionStaleReadbackDiscard:JsonObject?=null\n            var correctionStaleReadbackDiagnostic:JsonObject?=null\n            fun alreadyReadbackDiscarded()=readbackNullChildDiscard!=null || readbackPassiveDiscard!=null ||\n                correctionStaleReadbackDiscard!=null",
+    1
+  ],
+  [
+    "                    check(sameContext && editableRole && knownValue && exactFocus && labelVerified && labels.size==1 && noNested && positive && clip!=null &&\n                        siblingClear && uniqueWindow && keyboard!=null && higher?.clear==true && sameHandleAfter && finalNative) {",
+    "                    // CORRECTION post-action only: the two already complete\n                    // independent reads may differ by exactly the previous\n                    // ARMED text. A stale representation is never readiness.\n                    // Give one read-only discard to the existing pair wait\n                    // only if every other original proof is already positive.\n                    if(edit==LocalLoadEdit.CORRECTION && reading && acted && !sameFieldNongeometry){\n                        val old=accepted;val actualLabel=if(directLabel)loadSource else actualLabelCopy\n                        val priorLabel=boundLabel;val priorPassive=boundPassive\n                        val labelContinuity=labelVerified && labels.size==1 && actualLabel!=null &&\n                            priorLabel!=null && priorPassive!=null &&\n                            LocalKeyboardAdmission.currentLabelTransition(priorLabel,actualLabel,priorPassive,passive,true,true)!=LocalKeyboardAdmission.REJECTED\n                        val relativeElapsed=SystemClock.elapsedRealtime()-(deadline-5000L)\n                        val proof=obj(\n                            \"exactCorrectionPostActionStage\" to JsonPrimitive(edit.before==\"501\" && edit.after==\"14\" &&\n                                expectedValue==edit.after && stage in setOf(\"READBACK\",\"FRESH_READBACK\")),\n                            \"priorArmedKeyRetained\" to JsonPrimitive(old!=null && old==priorReadyKey && priorInventory!=null &&\n                                lastReadyStage==InitialViewportReadyStage.ARMED),\n                            \"oneDiscardBudgetUnused\" to JsonPrimitive(!alreadyReadbackDiscarded()),\n                            \"oldDirectExactlyArmed\" to JsonPrimitive(old!=null && old.field.text==edit.before && directField.node==old.field),\n                            \"currentExactlyArmedTextEdited\" to JsonPrimitive(old!=null && field==old.field.copy(text=edit.after)),\n                            \"directTextOnlyEqualsCurrent\" to JsonPrimitive(directField.node.copy(text=edit.after)==field),\n                            \"originalMismatchNotReady\" to JsonPrimitive(!sameFieldNongeometry && !sameContext && !sameNode && !ready),\n                            \"sameActualRetainedSources\" to JsonPrimitive(sameRetainedSources),\n                            \"exactRootListContext\" to JsonPrimitive(sameRootKey && sameListKey && sameResolvedList && exactCurrentRootBounds),\n                            \"exactDirectGeometry\" to JsonPrimitive(directFieldInCurrentList && directFieldInCurrentRoot && directFieldMin48 &&\n                                directField.node.path==field.path && directField.node.rect==field.rect),\n                            \"exactCurrentEditableValueFocus\" to JsonPrimitive(editableRole && exactValue && knownValue && exactFocus),\n                            \"uniqueActualLabelContinuity\" to JsonPrimitive(labelContinuity),\n                            \"noNestedActions\" to JsonPrimitive(noNested),\n                            \"ownedFullGeometry\" to JsonPrimitive(positive && clip!=null),\n                            \"siblingHigherClear\" to JsonPrimitive(siblingClear && higher?.clear==true),\n                            \"uniqueOwnedWindow\" to JsonPrimitive(uniqueWindow),\n                            \"sameBoundNativeDualIme\" to JsonPrimitive(old!=null && old.ownerWindow==window && old.nativeBounds==native.bounds &&\n                                old.imeWindow==ime.windowId && imeShown && keyboard!=null && !Rect.intersects(field.rect,keyboard.rect) && finalNative),\n                            \"sameHandleOrAbsent\" to JsonPrimitive(sameHandleAfter),\n                            \"wholeRawVmEditedScope\" to JsonPrimitive(scopeReady),\n                            \"withinOriginalReadbackBudget\" to JsonPrimitive(relativeElapsed in 0L until 5000L && SystemClock.elapsedRealtime()<deadline))\n                        val discard=proof.values.all{it==JsonPrimitive(true)}\n                        correctionStaleReadbackDiagnostic=obj(\"mode\" to str(\"CORRECTION_501_TO_14_POST_ACTION\"),\n                            \"discardAt\" to str(stage),\"priorReadyStage\" to (lastReadyStage?.name?.let{str(it)}?:JsonNull),\n                            \"proof\" to proof,\"eligible\" to JsonPrimitive(discard))\n                        if(discard){\n                            // Do not advance boundLabel, lastTree, readyKey\n                            // or any acceptance state from this mismatch.\n                            // The enclosing finally releases all actual\n                            // sources; the existing pair wait starts anew.\n                            correctionStaleReadbackDiscard=obj(\"mode\" to str(\"CORRECTION_501_TO_14_POST_ACTION\"),\n                                \"discardAt\" to str(stage),\"priorReadyStage\" to str(\"ARMED\"),\"proof\" to proof,\n                                \"discardElapsedMs\" to JsonPrimitive(relativeElapsed),\n                                \"entireIncoherentObservationDiscarded\" to JsonPrimitive(true))\n                            return null\n                        }\n                    }\n                    check(sameContext && editableRole && knownValue && exactFocus && labelVerified && labels.size==1 && noNested && positive && clip!=null &&\n                        siblingClear && uniqueWindow && keyboard!=null && higher?.clear==true && sameHandleAfter && finalNative) {",
+    1
+  ],
+  [
+    "                record(edit.stage+\"-input-verified\",edit.inputReceipt to completePassiveReceipt)",
+    "                val completeCorrectionStaleReceipt=correctionStaleReadbackDiscard?.let{receipt->\n                    check(edit==LocalLoadEdit.CORRECTION && acted && readbackNullChildDiscard==null && readbackPassiveDiscard==null &&\n                        finalRead==read && read.field.text==edit.after && edit.after==\"14\" &&\n                        readbackElapsed>(receipt[\"discardElapsedMs\"]?.jsonPrimitive?.longOrNull?:5000L) && readbackElapsed<=5000L)\n                    completePassiveReceipt.with(\"correctionStaleReadbackDiscard\" to receipt.with(\n                        \"oneDiscardOnly\" to JsonPrimitive(true),\"noAdditionalInputOrNavigation\" to JsonPrimitive(true),\n                        \"completeEqualReadbackPair\" to JsonPrimitive(true),\"finalExactEditedScope\" to JsonPrimitive(true),\n                        \"completedPairElapsedMs\" to JsonPrimitive(readbackElapsed)))\n                }?:completePassiveReceipt\n                record(edit.stage+\"-input-verified\",edit.inputReceipt to completeCorrectionStaleReceipt)",
+    1
+  ],
+  [
+    "                    record(edit.stage+\"-input-failed\",(edit.inputReceipt+\"Failure\") to passiveFailure)}",
+    "                    val correctionStaleFailure=if(correctionStaleReadbackDiagnostic!=null || correctionStaleReadbackDiscard!=null)passiveFailure.with(\n                        \"correctionStaleReadbackDiagnostic\" to (correctionStaleReadbackDiagnostic?:JsonNull),\n                        \"correctionStaleReadbackDiscardDiagnostic\" to (correctionStaleReadbackDiscard?:JsonNull))else passiveFailure\n                    record(edit.stage+\"-input-failed\",(edit.inputReceipt+\"Failure\") to correctionStaleFailure)}",
+    1
+  ]
+]
+CORRECTION_STALE_VALIDATOR_PROJECTION=[
+  [
+    "def verify_local_invalid_load_input(m,reveal,correction=False):",
+    "CORRECTION_STALE_READBACK_PROOF=frozenset({'exactCorrectionPostActionStage','priorArmedKeyRetained','oneDiscardBudgetUnused',\n    'oldDirectExactlyArmed','currentExactlyArmedTextEdited','directTextOnlyEqualsCurrent','originalMismatchNotReady',\n    'sameActualRetainedSources','exactRootListContext','exactDirectGeometry','exactCurrentEditableValueFocus','uniqueActualLabelContinuity',\n    'noNestedActions','ownedFullGeometry','siblingHigherClear','uniqueOwnedWindow','sameBoundNativeDualIme','sameHandleOrAbsent',\n    'wholeRawVmEditedScope','withinOriginalReadbackBudget'})\nCORRECTION_STALE_READBACK_FLAGS=frozenset({'entireIncoherentObservationDiscarded','oneDiscardOnly','noAdditionalInputOrNavigation',\n    'completeEqualReadbackPair','finalExactEditedScope'})\n\ndef verify_correction_stale_readback(m,readback_elapsed):\n    assert type(m) is dict and set(m)==CORRECTION_STALE_READBACK_FLAGS|{'mode','discardAt','priorReadyStage','proof',\n        'discardElapsedMs','completedPairElapsedMs'}\n    assert m['mode']=='CORRECTION_501_TO_14_POST_ACTION' and m['discardAt'] in ('READBACK','FRESH_READBACK') and m['priorReadyStage']=='ARMED'\n    assert all(m[k] is True for k in CORRECTION_STALE_READBACK_FLAGS)\n    p=m['proof'];assert type(p) is dict and set(p)==CORRECTION_STALE_READBACK_PROOF\n    assert all(p[k] is True for k in CORRECTION_STALE_READBACK_PROOF)\n    assert all(type(m[k]) is int for k in ('discardElapsedMs','completedPairElapsedMs'))\n    assert 0<=m['discardElapsedMs']<m['completedPairElapsedMs']==readback_elapsed<=5000\n\ndef verify_local_invalid_load_input(m,reveal,correction=False):",
+    1
+  ],
+  [
+    "    assert not (readback_discard_used and readback_passive_used)\n    assert type(m) is dict and set(m)==flags|fields and all(m[k] is True for k in flags)",
+    "    correction_stale_used=correction and 'correctionStaleReadbackDiscard' in m\n    if correction_stale_used:fields.add('correctionStaleReadbackDiscard')\n    assert not (readback_discard_used and readback_passive_used)\n    assert sum((readback_discard_used,readback_passive_used,correction_stale_used))<=1\n    assert type(m) is dict and set(m)==flags|fields and all(m[k] is True for k in flags)",
+    1
+  ],
+  [
+    "    if readback_passive_used:verify_readback_passive(m['readbackPassiveDiscard'],m['readbackElapsedMs'])\n    verify_higher_region(m['higherBeforeSetText']);verify_higher_region(m['higherReadback'])",
+    "    if readback_passive_used:verify_readback_passive(m['readbackPassiveDiscard'],m['readbackElapsedMs'])\n    if correction_stale_used:verify_correction_stale_readback(m['correctionStaleReadbackDiscard'],m['readbackElapsedMs'])\n    verify_higher_region(m['higherBeforeSetText']);verify_higher_region(m['higherReadback'])",
+    1
+  ],
+  [
+    "    bad_correction=deepcopy(correction)\n    wrong_passive_correction=deepcopy(correction);wrong_passive_correction['readbackPassiveDiscard']=readback_passive",
+    "    stale_proof=dict.fromkeys(CORRECTION_STALE_READBACK_PROOF,True)\n    stale_receipt={**dict.fromkeys(CORRECTION_STALE_READBACK_FLAGS,True),'mode':'CORRECTION_501_TO_14_POST_ACTION',\n        'discardAt':'READBACK','priorReadyStage':'ARMED','proof':stale_proof,'discardElapsedMs':40,\n        'completedPairElapsedMs':correction['readbackElapsedMs']}\n    stale_correction={**deepcopy(correction),'correctionStaleReadbackDiscard':stale_receipt}\n    verify_local_invalid_load_input(stale_correction,drag,correction=True);tests+=1\n    fresh_stale=deepcopy(stale_correction);fresh_stale['correctionStaleReadbackDiscard']['discardAt']='FRESH_READBACK'\n    verify_local_invalid_load_input(fresh_stale,drag,correction=True);tests+=1\n    stale_bads=[]\n    for key in CORRECTION_STALE_READBACK_PROOF:\n        for value in (False,1,None):\n            bad=deepcopy(stale_correction);bad['correctionStaleReadbackDiscard']['proof'][key]=value;stale_bads.append(bad)\n        bad=deepcopy(stale_correction);del bad['correctionStaleReadbackDiscard']['proof'][key];stale_bads.append(bad)\n    for key in CORRECTION_STALE_READBACK_FLAGS:\n        for value in (False,1,None):\n            bad=deepcopy(stale_correction);bad['correctionStaleReadbackDiscard'][key]=value;stale_bads.append(bad)\n        bad=deepcopy(stale_correction);del bad['correctionStaleReadbackDiscard'][key];stale_bads.append(bad)\n    for key,value in [('mode','INITIAL_INVALID_501_POST_ACTION'),('discardAt','ARMED'),('discardAt','FINAL'),\n        ('discardAt','FOCUS'),('discardAt',None),('priorReadyStage','FOCUS'),('priorReadyStage','FINAL'),('priorReadyStage',None),\n        ('proof',{}),('proof',None),('discardElapsedMs',-1),('discardElapsedMs',True),('discardElapsedMs',100),('discardElapsedMs',5000),\n        ('completedPairElapsedMs',99),('completedPairElapsedMs',5001),('completedPairElapsedMs',True),('unknown',True)]:\n        bad=deepcopy(stale_correction);bad['correctionStaleReadbackDiscard'][key]=value;stale_bads.append(bad)\n    for key in ('mode','discardAt','priorReadyStage','proof','discardElapsedMs','completedPairElapsedMs'):\n        bad=deepcopy(stale_correction);del bad['correctionStaleReadbackDiscard'][key];stale_bads.append(bad)\n    bad=deepcopy(stale_correction);bad['correctionStaleReadbackDiscard']['proof']['unknown']=True;stale_bads.append(bad)\n    for key,value in [('readbackNullChildDiscard',readback_null),('readbackPassiveDiscard',readback_passive),\n        ('exact14SourceReadback',False),('oneActualSetText',False),('noAdditionalNavigation',False),('readbackElapsedMs',5001)]:\n        bad=deepcopy(stale_correction);bad[key]=value;stale_bads.append(bad)\n    for value in (None,[],{},[stale_receipt,stale_receipt]):\n        bad=deepcopy(stale_correction);bad['correctionStaleReadbackDiscard']=value;stale_bads.append(bad)\n    for bad in stale_bads:\n        try:verify_local_invalid_load_input(bad,drag,correction=True)\n        except (AssertionError,KeyError,TypeError):tests+=1\n        else:raise AssertionError('Correction stale readback accepted without exact sole text mismatch and completed pair')\n    wrong_stale_initial={**deepcopy(invalid),'correctionStaleReadbackDiscard':stale_receipt}\n    try:verify_local_invalid_load_input(wrong_stale_initial,drag)\n    except (AssertionError,KeyError,TypeError):tests+=1\n    else:raise AssertionError('Correction stale readback discard accepted for initial501')\n    bad_correction=deepcopy(correction)\n    wrong_passive_correction=deepcopy(correction);wrong_passive_correction['readbackPassiveDiscard']=readback_passive",
+    1
+  ]
+]
+correction_stale_actual_s=s
+correction_stale_actual_v=v
+for old,new,count in reversed(CORRECTION_STALE_SOURCE_PROJECTION):
+    check(s.count(new)==count)
+    s=s.replace(new,old)
+for old,new,count in reversed(CORRECTION_STALE_VALIDATOR_PROJECTION):
+    check(v.count(new)==count)
+    v=v.replace(new,old)
+check(sha256(s.encode()).hexdigest()=='bd46d60473399190bad0b1d1d09bc6393f6b12fef6e3ac8591e9afd72a8cac96')
+check(sha256(v.encode()).hexdigest()=='94753b7b71e4c5545065a8bc04ac14f7563364f64e3210f1f163b4077c8b1670')
+
 # Exact same-lane physical second-row cadence and pure margin-only shallow
 # mode inverse, preserving every prior source gate.
 ROW_CADENCE_PROJECTION=[
@@ -1467,3 +1524,52 @@ for ok in (
     row_cadence.count('device.swipe(')==1,
 ):check(ok)
 print(f'Physical second-row cadence and margin: {controls} total source checks passed')
+
+# Only the exact post-action correction branch can discard this complete
+# disagreement, once. Never grant readiness to it.
+correction_input=correction_stale_actual_s[correction_stale_actual_s.index('        fun typeLocalInvalidLoad('):
+    correction_stale_actual_s.index('        fun fieldValue(')]
+start=correction_input.index('                    // CORRECTION post-action only:')
+end=correction_input.index('                    check(sameContext && editableRole',start)
+cut=correction_input[start:end]
+for clause in (
+    'if(edit==LocalLoadEdit.CORRECTION && reading && acted && !sameFieldNongeometry)' in cut,
+    'edit.before=="501" && edit.after=="14"' in cut,
+    'expectedValue==edit.after && stage in setOf("READBACK","FRESH_READBACK")' in cut,
+    'old!=null && old==priorReadyKey && priorInventory!=null' in cut and 'lastReadyStage==InitialViewportReadyStage.ARMED' in cut,
+    '!alreadyReadbackDiscarded()' in cut,
+    'old.field.text==edit.before && directField.node==old.field' in cut,
+    'field==old.field.copy(text=edit.after)' in cut,
+    'directField.node.copy(text=edit.after)==field' in cut,
+    '!sameFieldNongeometry && !sameContext && !sameNode && !ready' in cut,
+    'sameRetainedSources' in cut and 'sameRootKey && sameListKey && sameResolvedList && exactCurrentRootBounds' in cut,
+    'directFieldInCurrentList && directFieldInCurrentRoot && directFieldMin48' in cut,
+    'directField.node.path==field.path && directField.node.rect==field.rect' in cut,
+    'editableRole && exactValue && knownValue && exactFocus' in cut,
+    'labelVerified && labels.size==1 && actualLabel!=null' in cut and 'currentLabelTransition(priorLabel,actualLabel,priorPassive,passive,true,true)' in cut,
+    'noNestedActions" to JsonPrimitive(noNested)' in cut,
+    'positive && clip!=null' in cut and 'siblingClear && higher?.clear==true' in cut,
+    'uniqueOwnedWindow" to JsonPrimitive(uniqueWindow)' in cut,
+    'old.ownerWindow==window && old.nativeBounds==native.bounds' in cut and 'old.imeWindow==ime.windowId' in cut,
+    'imeShown && keyboard!=null && !Rect.intersects(field.rect,keyboard.rect) && finalNative' in cut,
+    'sameHandleOrAbsent" to JsonPrimitive(sameHandleAfter)' in cut,
+    'wholeRawVmEditedScope" to JsonPrimitive(scopeReady)' in cut,
+    'relativeElapsed in 0L until 5000L && SystemClock.elapsedRealtime()<deadline' in cut,
+    'val discard=proof.values.all{it==JsonPrimitive(true)}' in cut,
+    cut.count('return null')==1 and 'if(discard)' in cut and 'entireIncoherentObservationDiscarded' in cut,
+    not any(token in cut for token in ('performAction(', 'device.', 'SystemClock.sleep(', 'waitReal(', 'tree(', 'hardScope(', 'freshDragTree(', 'boundLabel=', 'boundPassive=', 'lastTree=', 'accepted=', 'readyKey=')),
+    'correctionStaleReadbackDiscard!=null' in correction_input,
+    correction_input.count('performAction(AccessibilityNodeInfo.ACTION_SET_TEXT')==1,
+    correction_input.count('val rbStart=SystemClock.elapsedRealtime();val rbDeadline=rbStart+5000L')==1,
+    'val first=observe(edit.after,true,rbDeadline,"READBACK")' in correction_input,
+    'val fresh=observe(edit.after,true,rbDeadline,"FRESH_READBACK")' in correction_input,
+    'fresh!=null && fresh==first && fresh.imeWindow==checkNotNull(accepted).imeWindow' in correction_input,
+    'val read=checkNotNull(finalRead);check(acted && hardScope(true))' in correction_input,
+    'readbackNullChildDiscard==null && readbackPassiveDiscard==null' in correction_input,
+    'finalRead==read && read.field.text==edit.after && edit.after=="14"' in correction_input,
+    'correctionStaleReadbackDiscardDiagnostic' in correction_input,
+    "correction_stale_used=correction and 'correctionStaleReadbackDiscard' in m" in correction_stale_actual_v,
+    "assert sum((readback_discard_used,readback_passive_used,correction_stale_used))<=1" in correction_stale_actual_v,
+    "0<=m['discardElapsedMs']<m['completedPairElapsedMs']==readback_elapsed<=5000" in correction_stale_actual_v,
+):check(clause)
+print(f'Correction-only stale text post-action readback: {controls} total source checks passed')

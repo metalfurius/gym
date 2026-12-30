@@ -1805,3 +1805,30 @@ correction continues to use the old shallow 48–64dp/16-step candidate and
 condition is granted. Both modes have a closed optional diagnostic candidate
 receipt; a candidate/gesture alone never proves the row was reached. The actual
 old fresh full target and actual second-row tap/start proof remain mandatory.
+
+### Exact correction-only post-action stale-text readback
+
+Two installed correction readbacks after the one actual 501→14 SET_TEXT
+reported an unequal direct nongeometry key while the complete current tree
+and exact edited raw/VM scope reported 14. The historical aggregate cannot
+identify the differing direct field or explain the cause. It remains red.
+
+Only in this exact local alternate correction's existing post-action pair
+wait may a complete current observation be discarded once when its actual
+direct retained editable Node is exactly the accepted ARMED pre-action
+Node (501), the complete independently enumerated current Node is exactly
+that same Node with only text changed to 14, and all other original current
+source, focus, reciprocal label, geometry, higher window, bound native/dual
+IME, handle and exact edited scope predicates are positive. Exact configured
+scope, stage, prior coherent ARMED key and absolute old five-second readback
+budget remain. Unknown/multiple/different mismatches fail closed with one
+fixed redacted diagnostic, with no inferred historical subtype.
+
+The discarded observation never advances acceptance, label binding, current
+tree or ready key; its actual sources are recycled. The one shared post-action
+discard budget remains mutually exclusive with the initial501 null-slot
+and passive-refresh modes. No extra action, navigation, sleep, time, or
+observation loop is granted. Only the original two complete equal strict
+READBACK/FRESH_READBACK samples and final exact edited raw/VM scope can close
+the separate optional correction receipt, whose absence preserves the old
+schema. A discarded sample alone is not success.

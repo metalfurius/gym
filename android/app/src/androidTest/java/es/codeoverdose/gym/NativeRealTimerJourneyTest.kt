@@ -3531,7 +3531,10 @@ class NativeRealTimerJourneyTest {
             var readbackPassiveDiscard:JsonObject?=null;var readbackPassivePriorIndex:Int?=null
             var readbackPassiveFailure:JsonObject?=null
             var readbackPassiveFirstReproved=false;var readbackPassiveFreshReproved=false
-            fun alreadyReadbackDiscarded()=readbackNullChildDiscard!=null || readbackPassiveDiscard!=null
+            var correctionStaleReadbackDiscard:JsonObject?=null
+            var correctionStaleReadbackDiagnostic:JsonObject?=null
+            fun alreadyReadbackDiscarded()=readbackNullChildDiscard!=null || readbackPassiveDiscard!=null ||
+                correctionStaleReadbackDiscard!=null
             var enumerationFailure:JsonObject?=null
             val peripheralRecoveries=mutableListOf<JsonObject>()
             val focusViewportDiscards=mutableListOf<JsonObject>()
@@ -4183,6 +4186,59 @@ class NativeRealTimerJourneyTest {
                         pendingFocusDiscardKey=priorKey
                         return null
                     }
+                    // CORRECTION post-action only: the two already complete
+                    // independent reads may differ by exactly the previous
+                    // ARMED text. A stale representation is never readiness.
+                    // Give one read-only discard to the existing pair wait
+                    // only if every other original proof is already positive.
+                    if(edit==LocalLoadEdit.CORRECTION && reading && acted && !sameFieldNongeometry){
+                        val old=accepted;val actualLabel=if(directLabel)loadSource else actualLabelCopy
+                        val priorLabel=boundLabel;val priorPassive=boundPassive
+                        val labelContinuity=labelVerified && labels.size==1 && actualLabel!=null &&
+                            priorLabel!=null && priorPassive!=null &&
+                            LocalKeyboardAdmission.currentLabelTransition(priorLabel,actualLabel,priorPassive,passive,true,true)!=LocalKeyboardAdmission.REJECTED
+                        val relativeElapsed=SystemClock.elapsedRealtime()-(deadline-5000L)
+                        val proof=obj(
+                            "exactCorrectionPostActionStage" to JsonPrimitive(edit.before=="501" && edit.after=="14" &&
+                                expectedValue==edit.after && stage in setOf("READBACK","FRESH_READBACK")),
+                            "priorArmedKeyRetained" to JsonPrimitive(old!=null && old==priorReadyKey && priorInventory!=null &&
+                                lastReadyStage==InitialViewportReadyStage.ARMED),
+                            "oneDiscardBudgetUnused" to JsonPrimitive(!alreadyReadbackDiscarded()),
+                            "oldDirectExactlyArmed" to JsonPrimitive(old!=null && old.field.text==edit.before && directField.node==old.field),
+                            "currentExactlyArmedTextEdited" to JsonPrimitive(old!=null && field==old.field.copy(text=edit.after)),
+                            "directTextOnlyEqualsCurrent" to JsonPrimitive(directField.node.copy(text=edit.after)==field),
+                            "originalMismatchNotReady" to JsonPrimitive(!sameFieldNongeometry && !sameContext && !sameNode && !ready),
+                            "sameActualRetainedSources" to JsonPrimitive(sameRetainedSources),
+                            "exactRootListContext" to JsonPrimitive(sameRootKey && sameListKey && sameResolvedList && exactCurrentRootBounds),
+                            "exactDirectGeometry" to JsonPrimitive(directFieldInCurrentList && directFieldInCurrentRoot && directFieldMin48 &&
+                                directField.node.path==field.path && directField.node.rect==field.rect),
+                            "exactCurrentEditableValueFocus" to JsonPrimitive(editableRole && exactValue && knownValue && exactFocus),
+                            "uniqueActualLabelContinuity" to JsonPrimitive(labelContinuity),
+                            "noNestedActions" to JsonPrimitive(noNested),
+                            "ownedFullGeometry" to JsonPrimitive(positive && clip!=null),
+                            "siblingHigherClear" to JsonPrimitive(siblingClear && higher?.clear==true),
+                            "uniqueOwnedWindow" to JsonPrimitive(uniqueWindow),
+                            "sameBoundNativeDualIme" to JsonPrimitive(old!=null && old.ownerWindow==window && old.nativeBounds==native.bounds &&
+                                old.imeWindow==ime.windowId && imeShown && keyboard!=null && !Rect.intersects(field.rect,keyboard.rect) && finalNative),
+                            "sameHandleOrAbsent" to JsonPrimitive(sameHandleAfter),
+                            "wholeRawVmEditedScope" to JsonPrimitive(scopeReady),
+                            "withinOriginalReadbackBudget" to JsonPrimitive(relativeElapsed in 0L until 5000L && SystemClock.elapsedRealtime()<deadline))
+                        val discard=proof.values.all{it==JsonPrimitive(true)}
+                        correctionStaleReadbackDiagnostic=obj("mode" to str("CORRECTION_501_TO_14_POST_ACTION"),
+                            "discardAt" to str(stage),"priorReadyStage" to (lastReadyStage?.name?.let{str(it)}?:JsonNull),
+                            "proof" to proof,"eligible" to JsonPrimitive(discard))
+                        if(discard){
+                            // Do not advance boundLabel, lastTree, readyKey
+                            // or any acceptance state from this mismatch.
+                            // The enclosing finally releases all actual
+                            // sources; the existing pair wait starts anew.
+                            correctionStaleReadbackDiscard=obj("mode" to str("CORRECTION_501_TO_14_POST_ACTION"),
+                                "discardAt" to str(stage),"priorReadyStage" to str("ARMED"),"proof" to proof,
+                                "discardElapsedMs" to JsonPrimitive(relativeElapsed),
+                                "entireIncoherentObservationDiscarded" to JsonPrimitive(true))
+                            return null
+                        }
+                    }
                     check(sameContext && editableRole && knownValue && exactFocus && labelVerified && labels.size==1 && noNested && positive && clip!=null &&
                         siblingClear && uniqueWindow && keyboard!=null && higher?.clear==true && sameHandleAfter && finalNative) {
                         "Exact local invalid load source/role/geometry/window proof failed"
@@ -4728,7 +4784,16 @@ class NativeRealTimerJourneyTest {
                         "completeEqualReadbackPair" to JsonPrimitive(true),"finalExactEditedScope" to JsonPrimitive(true),
                         "completedPairElapsedMs" to JsonPrimitive(readbackElapsed)))
                 }?:completeReadbackReceipt
-                record(edit.stage+"-input-verified",edit.inputReceipt to completePassiveReceipt)
+                val completeCorrectionStaleReceipt=correctionStaleReadbackDiscard?.let{receipt->
+                    check(edit==LocalLoadEdit.CORRECTION && acted && readbackNullChildDiscard==null && readbackPassiveDiscard==null &&
+                        finalRead==read && read.field.text==edit.after && edit.after=="14" &&
+                        readbackElapsed>(receipt["discardElapsedMs"]?.jsonPrimitive?.longOrNull?:5000L) && readbackElapsed<=5000L)
+                    completePassiveReceipt.with("correctionStaleReadbackDiscard" to receipt.with(
+                        "oneDiscardOnly" to JsonPrimitive(true),"noAdditionalInputOrNavigation" to JsonPrimitive(true),
+                        "completeEqualReadbackPair" to JsonPrimitive(true),"finalExactEditedScope" to JsonPrimitive(true),
+                        "completedPairElapsedMs" to JsonPrimitive(readbackElapsed)))
+                }?:completePassiveReceipt
+                record(edit.stage+"-input-verified",edit.inputReceipt to completeCorrectionStaleReceipt)
                 val carried=LocalInvalidAfterInput(hand,edited,read.copy(labelSource=AccessibilityNodeInfo.obtain(read.labelSource)))
                 try{
                     return VerifiedWorkoutInput(key,pre,obj("field" to str(key.name),"mode" to str(if(read.label.path==read.field.path)"same-node"else "immediate-passive-child"),
@@ -4759,7 +4824,10 @@ class NativeRealTimerJourneyTest {
                     val readbackFailure=readbackNullChildDiscard?.let{finalFailure.with("readbackNullChildDiscardDiagnostic" to it)}?:finalFailure
                     val passiveFailure=if(readbackPassiveFailure!=null || readbackPassiveDiscard!=null)readbackFailure.with(
                         "readbackPassiveFailure" to (readbackPassiveFailure?:JsonNull),"readbackPassiveDiscardDiagnostic" to (readbackPassiveDiscard?:JsonNull))else readbackFailure
-                    record(edit.stage+"-input-failed",(edit.inputReceipt+"Failure") to passiveFailure)}
+                    val correctionStaleFailure=if(correctionStaleReadbackDiagnostic!=null || correctionStaleReadbackDiscard!=null)passiveFailure.with(
+                        "correctionStaleReadbackDiagnostic" to (correctionStaleReadbackDiagnostic?:JsonNull),
+                        "correctionStaleReadbackDiscardDiagnostic" to (correctionStaleReadbackDiscard?:JsonNull))else passiveFailure
+                    record(edit.stage+"-input-failed",(edit.inputReceipt+"Failure") to correctionStaleFailure)}
                 throw e
             }finally{priorInventory?.recycle();finalViewportLock?.inventory?.recycle();labelCopies.forEach{it.recycle()};focusDismissalAbsentSources.forEach{it.recycle()}}
         }
