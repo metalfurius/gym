@@ -380,6 +380,8 @@ anchor=a['anchorAfterStart'];assert all(anchor[k] is True for k in ['sameOwnedGe
 assert anchor['minimalCorrectionPx']>=0 and 0<=anchor['elapsedMs']<=5000 and abs(anchor['observedCorrectionPx']-anchor['minimalCorrectionPx'])<=2
 assert a['localAnchorEvidenceKind']==('positive-correction' if anchor['minimalCorrectionPx']>0 else 'interior-already-visible')
 assert a['localNavigationVenue']=='platform-accessibility-page' and a['noPostStartTestNavigation'] is True
+# 14, 10, the refused 501 and its correction, each typed once as a person.
+assert a['installedPersonInputs']==4
 moves=a['localAccessibilityProofs'];assert 0<len(moves)==a['localAccessibilityActionCount']<=84
 assert all(m[k] is True for m in moves for k in ['sameAppWindowList','sameOwnerGeneration','sameCapture','imeClear','actionAccepted','actualMovement','settled'])
 assert not any(m[k] for m in moves for k in ['crossedOppositeEdge','passedVisibleTarget','wrongDirection'])

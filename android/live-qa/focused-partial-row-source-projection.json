@@ -7,7 +7,22 @@
   ],
   [
    "",
+   "    // UiAutomation answers from a client-side cache that waits for an event to\n    // forget old nodes. A list that had already grown back under a closed\n    // keyboard was still read at its old size a second later. Every reading\n    // starts from the app's present state instead; nothing is accepted sooner.\n    private fun forgetCachedNodes(){if(android.os.Build.VERSION.SDK_INT>=34)automation.clearCache()}\n",
+   1
+  ],
+  [
+   "    private fun appRoot(imeAllowed:Boolean,expectedWindow:Int?=null):AccessibilityNodeInfo {\n",
+   "    private fun appRoot(imeAllowed:Boolean,expectedWindow:Int?=null):AccessibilityNodeInfo {\n        forgetCachedNodes()\n",
+   1
+  ],
+  [
+   "",
    "    // TalkBack's own \"show on screen\": the list moves only as much as the\n    // partly hidden field needs. Same fresh path and ownership checks as a page.\n    private fun performShowOnScreen(t:Tree,target:Node):Boolean {\n        val root=appRoot(false,t.windowId);val chain=mutableListOf(root)\n        try {\n            for(index in target.path)chain+=checkNotNull(chain.last().getChild(index))\n            val node=chain.last();val rect=Rect();node.getBoundsInScreen(rect)\n            check(rect==target.rect && node.isEditable && node.isEnabled && node.packageName?.toString()==app.packageName && node.windowId==t.windowId)\n            return node.performAction(android.R.id.accessibilityActionShowOnScreen)\n        }finally{chain.asReversed().forEach{it.recycle()}}\n    }\n    // A focused text field may publish its label on one passive child covering\n    // the same bounds instead of on the editable itself. Both name one field.\n    private fun Tree.ordinaryField(name:(Node)->Boolean):Node?=nodes.filter{f->f.visible && f.enabled && f.editable && (name(f) ||\n        nodes.count{c->c.visible && !c.editable && !c.clickable && !c.actionClick && !c.scrollable &&\n            c.path.size==f.path.size+1 && c.path.dropLast(1)==f.path && c.rect==f.rect && name(c)}==1)}.singleOrNull()\n",
+   1
+  ],
+  [
+   "    private fun imeVisible():Boolean=automation.windows.map { w->try{\n",
+   "    private fun imeVisible():Boolean=run{forgetCachedNodes();automation.windows}.map { w->try{\n",
    1
   ],
   [
@@ -18,6 +33,11 @@
   [
    "    private fun actualLocalInputDialog(windowId:Int,bound:DefaultModalImeRoot,imeShown:Boolean=true):LocalInputDialogIdentity?=onMain{a,_->\n        if(!BuildConfig.LOCAL_TIMER_QA || a.lifecycle.currentState!=Lifecycle.State.RESUMED ||\n",
    "    private fun actualLocalInputDialog(windowId:Int,bound:DefaultModalImeRoot,imeShown:Boolean=true):LocalInputDialogIdentity?=onMain{a,_->\n        if(!admittedVenue || a.lifecycle.currentState!=Lifecycle.State.RESUMED ||\n",
+   1
+  ],
+  [
+   "        val ids=mutableListOf<Int>();var unknown=false\n",
+   "        val ids=mutableListOf<Int>();var unknown=false\n        forgetCachedNodes()\n",
    1
   ],
   [
@@ -182,7 +202,7 @@
   ],
   [
    "",
-   "        // Installed release: after the one tap, the keyboard is really up and\n        // the field has stopped moving above it before any text goes in.\n        fun typeWhenSettled(window:Int,value:String,find:(Tree)->Node?){\n            var rect:Rect?=null;var since=0L\n            waitReal{runCatching{\n                val field=find(tree(true,window))?.takeIf{it.focused && imeVisible()};val now=SystemClock.elapsedRealtime()\n                if(field==null){rect=null;false}\n                else if(field.rect!=rect){rect=Rect(field.rect);since=now;false}\n                else now-since>=200L\n            }.getOrDefault(false)}\n            setFocusedText(checkNotNull(find(tree(true,window))).also{check(it.focused)},value,window)\n            waitReal{runCatching{find(tree(true,window))?.text==value}.getOrDefault(false)}\n        }\n        // Android may bring the workout's keyboard back after a dialog or an\n        // unlock. Close it once, if at all, and need half a second without it.\n        fun settleReturnedKeyboard(){\n            val settleBy=SystemClock.elapsedRealtime()+5000L;var clearSince=0L;var closed=false\n            while(true){\n                val now=SystemClock.elapsedRealtime();check(now<settleBy){\"Returned keyboard did not settle\"}\n                if(imeVisible() || imeInsets()){check(!closed){\"Keyboard returned twice\"};hideIme();closed=true;clearSince=0L}\n                else if(clearSince==0L)clearSince=now\n                else if(now-clearSince>=500L)break\n                SystemClock.sleep(50)\n            }\n        }\n",
+   "        // Installed release: after the one tap, the keyboard is really up and\n        // the field has stopped moving above it before any text goes in.\n        fun typeWhenSettled(window:Int,value:String,find:(Tree)->Node?){\n            var rect:Rect?=null;var since=0L\n            waitReal{runCatching{\n                val shown=tree(true,window);val now=SystemClock.elapsedRealtime()\n                // Reachable for a person: the keyboard never covers the field.\n                val field=find(shown)?.takeIf{f->f.focused && imeVisible() &&\n                    shown.windows.none{it.type==AccessibilityWindowInfo.TYPE_INPUT_METHOD && Rect.intersects(it.rect,f.rect)}}\n                if(field==null){rect=null;false}\n                else if(field.rect!=rect){rect=Rect(field.rect);since=now;false}\n                else now-since>=200L\n            }.getOrDefault(false)}\n            setFocusedText(checkNotNull(find(tree(true,window))).also{check(it.focused)},value,window)\n            waitReal{runCatching{find(tree(true,window))?.text==value}.getOrDefault(false)}\n        }\n        // Android may bring the workout's keyboard back after a dialog or an\n        // unlock. Close it once, if at all, and need half a second without it.\n        fun settleReturnedKeyboard(){\n            val settleBy=SystemClock.elapsedRealtime()+5000L;var clearSince=0L;var closed=false;var list:Rect?=null\n            while(true){\n                val now=SystemClock.elapsedRealtime();check(now<settleBy){\"Returned keyboard did not settle\"}\n                val nowList=runCatching{tree().listNode().rect}.getOrNull()\n                if(imeVisible() || imeInsets()){check(!closed){\"Keyboard returned twice\"};hideIme();closed=true;clearSince=0L\n                    report=report.with(\"installedKeyboardReturns\" to JsonPrimitive((report[\"installedKeyboardReturns\"]?.jsonPrimitive?.intOrNull?:0)+1))}\n                else if(clearSince==0L || nowList==null || nowList!=list){clearSince=now;list=nowList}\n                else if(now-clearSince>=500L)break\n                SystemClock.sleep(50)\n            }\n        }\n",
    1
   ],
   [
@@ -227,7 +247,7 @@
   ],
   [
    "",
-   "            if(accessibilityNavigation && !strictLocalInput){\n                check(correction==null && localInvalid==null)\n                val t=tree()\n                val later=t.nodes.any{n->n.visible && (n.desc?.let{d->((set+2)..3).any{d.startsWith(\"Ejercicio 1, Serie \"+it+\",\")}}==true ||\n                    n.text==\"Guardar entrenamiento\" || n.text==\"Quitar última\")}\n                val window=typeAsPerson(field,value,forward=!later)\n                if(proveIme){\n                    val observed=readTimer(tree(true,window),set,requireRow=false)\n                    check(observed.remaining>=0 && owned(focus=false))\n                }\n                hideIme()\n                waitReal{row(set)[if(load)\"weight\" else \"reps\"]==str(value)}\n                check(owned())\n                report=report.with(\"installedPersonInputs\" to JsonPrimitive((report[\"installedPersonInputs\"]?.jsonPrimitive?.intOrNull?:0)+1),\n                    \"installedPersonMoves\" to JsonPrimitive(personMoves))\n                return\n            }\n",
+   "            if(accessibilityNavigation && !strictLocalInput){\n                check(correction==null && localInvalid==null)\n                val t=tree()\n                val later=t.nodes.any{n->n.visible && (n.desc?.let{d->((set+2)..3).any{d.startsWith(\"Ejercicio 1, Serie \"+it+\",\")}}==true ||\n                    n.text==\"Guardar entrenamiento\" || n.text==\"Quitar última\")}\n                val window=typeAsPerson(field,value,forward=!later)\n                if(proveIme){\n                    val observed=readTimer(tree(true,window),set,requireRow=false)\n                    check(observed.remaining>=0 && owned(focus=false))\n                }\n                hideIme();settleReturnedKeyboard()\n                waitReal{row(set)[if(load)\"weight\" else \"reps\"]==str(value)}\n                check(owned())\n                report=report.with(\"installedPersonInputs\" to JsonPrimitive((report[\"installedPersonInputs\"]?.jsonPrimitive?.intOrNull?:0)+1),\n                    \"installedPersonMoves\" to JsonPrimitive(personMoves))\n                return\n            }\n",
    1
   ],
   [
