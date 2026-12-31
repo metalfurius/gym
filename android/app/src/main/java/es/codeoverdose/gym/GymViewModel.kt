@@ -19,7 +19,7 @@ private val internalFailures=setOf("Failed requirement.","Check failed.","Requir
 data class GymState(val account: Account?=null,val routines: List<WireDocument> = emptyList(),val sessions: List<WireDocument> = emptyList(),
     val confirmed: List<WireDocument> = emptyList(),val preferences: JsonObject=obj(),val draft: JsonObject?=null,
     val pending: List<PendingOperation> = emptyList(),val complete: Boolean=false,val observed: Long=0,val rest: RestState?=null,
-    val ownerGeneration:Long?=null,val restDefaultDuration:Long?=null,
+    val ownerGeneration:Long?=null,val restDefaultDuration:Long?=null,val previous:List<PreviousExercise?> = emptyList(),
     val busy: Boolean=false,val syncing: Boolean=false,val message: String?=null,val language: String="es",val dark: Boolean=true)
 data class PreparedExport(val name:String,val data:String,val scope:OwnerScope,val dataGeneration:Long)
 
@@ -45,7 +45,8 @@ class GymViewModel(application: Application) : AndroidViewModel(application) {
         reload(); if(app.auth.account!=null) refresh()
     }
     fun copy(es: String,en: String) = if(state.language=="es") es else en
-    fun message(value: String?) { state=state.copy(message=if(value in internalFailures)copy("No se pudo completar la acción. Revisa los datos.","The action could not be completed. Check the values.") else value) }
+    fun readable(value:String?)=if(value in internalFailures)copy("No se pudo completar la acción. Revisa los datos.","The action could not be completed. Check the values.") else value
+    fun message(value: String?) { state=state.copy(message=readable(value)) }
     private fun reload() {
         if(app.auth.account==null) { state=GymState(language=state.language,dark=state.dark,message=state.message); return }
         val scope=runCatching { app.auth.scope() }.getOrNull() ?: return
@@ -55,8 +56,11 @@ class GymViewModel(application: Application) : AndroidViewModel(application) {
             val loaded=withContext(Dispatchers.IO) {
                 scope.check()
                 val snapshot=app.database.snapshot(scope.uid,"sessions")
+                val confirmed=app.repository.sessions(scope.uid,false);val draft=app.database.draft(scope.uid)
+                // Searched here, off the main thread, never while drawing.
+                val previous=draft?.get("exercises")?.jsonArray?.map{previousExercise(confirmed,it.jsonObject)}.orEmpty()
                 GymState(account=account,ownerGeneration=scope.generation,restDefaultDuration=app.timer.defaultDuration(scope),routines=app.repository.routines(scope.uid),sessions=app.repository.sessions(scope.uid),
-                    confirmed=app.repository.sessions(scope.uid,false),preferences=app.repository.preferences(scope.uid),draft=app.database.draft(scope.uid),
+                    confirmed=confirmed,preferences=app.repository.preferences(scope.uid),draft=draft,previous=previous,
                     pending=app.database.pending(scope.uid),complete=snapshot.complete,observed=snapshot.observedAt,rest=app.timer.state()?.takeIf { it.owner==scope.uid })
             }
             if(version==readVersion && app.auth.isCurrent(scope.uid,scope.generation)) state=loaded.copy(busy=state.busy,syncing=state.syncing,
@@ -118,7 +122,7 @@ class GymViewModel(application: Application) : AndroidViewModel(application) {
     fun language(value: String) { require(value in listOf("es","en")); app.database.local("language",value);state=state.copy(language=value) }
     fun dark(value: Boolean) { app.database.local("theme",if(value) "dark" else "light");state=state.copy(dark=value) }
     fun start(routine: WireDocument) {
-        val scope=app.auth.scope();if(state.draft!=null) return message(copy("Ya hay un entrenamiento en curso","A workout is already in progress"))
+        val scope=app.auth.scope();if(state.draft!=null) return message(if(state.draft?.get("submitted").contentOrNull()=="true")copy("El entrenamiento guardado aún se está sincronizando","The saved workout is still syncing") else copy("Ya hay un entrenamiento en curso","A workout is already in progress"))
         app.auth.withScope(scope) { app.database.saveDraft(scope.uid,Capture.start(scope.uid,routine)) };reload()
     }
     fun draftChange(change: (JsonObject) -> JsonObject) {
@@ -144,12 +148,10 @@ class GymViewModel(application: Application) : AndroidViewModel(application) {
     }
     fun previous(exercise: Int) {
         val draft=state.draft ?: return; val ex=draft.getValue("exercises").jsonArray[exercise].jsonObject
-        val name=ex["name"].contentOrNull();val mode=ex["mode"].contentOrNull();val load=ex["load"].contentOrNull()
-        val prior=state.confirmed.firstNotNullOfOrNull { session -> session.fields["ejercicios"].values().map { it.fields() }.firstOrNull {
-            it.string("nombreEjercicio")==name && it.string("modoEjecucion","two_hand")==mode && loadType(it)==load
-        } } ?: return message(copy("No hay una sesión anterior para esta variante","No previous session for this variant"))
-        if(Capture.fillEmpty(draft,exercise,prior)==draft)return message(copy("No hay valores anteriores para los campos vacíos","No previous values for the empty fields"))
-        draftChange { Capture.fillEmpty(it,exercise,prior) }
+        val prior=previousExercise(state.confirmed,ex)?.fields ?: return message(copy("No hay una sesión anterior para esta variante","No previous session for this variant"))
+        val decimal=if(state.language=="es")',' else '.'
+        if(Capture.fillEmpty(draft,exercise,prior,decimal)==draft)return message(copy("No hay valores anteriores para los campos vacíos","No previous values for the empty fields"))
+        draftChange { Capture.fillEmpty(it,exercise,prior,decimal) }
     }
     fun discardDraft():Boolean {
         if(state.busy)return false

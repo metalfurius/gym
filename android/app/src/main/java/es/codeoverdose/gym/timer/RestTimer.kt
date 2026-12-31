@@ -65,11 +65,13 @@ class RestTimer(private val context: Context, private val auth: AuthStore, priva
     fun boot(): Int = Settings.Global.getInt(context.contentResolver, Settings.Global.BOOT_COUNT, 0)
     fun exactAllowed(): Boolean = Build.VERSION.SDK_INT < 31 || alarms.canScheduleExactAlarms()
     fun notificationsAllowed() = notifications.areNotificationsEnabled() && (Build.VERSION.SDK_INT < 33 || ContextCompat.checkSelfPermission(context,Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED)
-    /** The user can also silence only this app's end-of-rest channel. */
-    private fun doneChannelOff()=runCatching{notifications.getNotificationChannel("rest-done")?.importance==NotificationManager.IMPORTANCE_NONE}.getOrDefault(false)
-    fun alertIssue()=restAlertIssue(notificationsAllowed() && !doneChannelOff(),exactAllowed())
+    /** The user can also block or silence only this app's end-of-rest channel. */
+    private fun doneChannelSilent()=runCatching{notifications.getNotificationChannel("rest-done")?.let{it.importance<NotificationManager.IMPORTANCE_DEFAULT}==true}.getOrDefault(false)
+    fun alertsAllowed()=notificationsAllowed() && !doneChannelSilent()
+    fun alertIssue()=restAlertIssue(alertsAllowed(),exactAllowed())
     // A language read can never suppress or delay an already due alert.
-    private fun notice(es:String,en:String)=if(runCatching{db.local("language")}.getOrNull()=="en")en else es
+    // Without an explicit choice it follows the phone, exactly as the app does.
+    private fun notice(es:String,en:String)=if((runCatching{db.local("language")}.getOrNull() ?: if(java.util.Locale.getDefault().language=="es")"es" else "en")=="en")en else es
     @Synchronized fun state(): RestState? = db.local("rest.active")?.let { runCatching { RestState.parse(json.parseToJsonElement(it).jsonObject) }.getOrNull() }
     private fun persist(state: RestState?) = db.local("rest.active",state?.raw()?.toString())
     private fun clock()=clockSource?.invoke() ?: RestClock(SystemClock.elapsedRealtime(),System.currentTimeMillis(),boot())

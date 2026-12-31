@@ -18,7 +18,7 @@ class CaptureFillEmptyTest {
     @Test fun `typed values survive and only empty fields are filled`() {
         val before = draft(set("42,5", "", "00:55"), set("", "7"), set("30", "9"), set("", ""))
         val after = Capture.fillEmpty(before, 0, prior(saved(20.5, 10), saved(21.0, 11), saved(22.0, 12)))
-        assertEquals(JsonArray(listOf(set("42,5", "10", "00:55"), set("21.0", "7"), set("30", "9"), set("", ""))), rows(after))
+        assertEquals(JsonArray(listOf(set("42,5", "10", "00:55"), set("21", "7"), set("30", "9"), set("", ""))), rows(after))
         assertEquals(rows(before, 1), rows(after, 1))
         assertEquals(before.without("exercises"), after.without("exercises"))
     }
@@ -28,9 +28,13 @@ class CaptureFillEmptyTest {
         val empty = draft(set("", ""))
         assertEquals(empty, Capture.fillEmpty(empty, 0, prior()))
     }
+    @Test fun `filled loads look like typed ones`() {
+        val after = Capture.fillEmpty(draft(set("", ""), set("", ""), set("", "")), 0, prior(saved(20.5, 10), saved(100.0, 5), saved(0.0, 12)), ',')
+        assertEquals(JsonArray(listOf(set("20,5", "10"), set("100", "5"), set("0", "12"))), rows(after))
+    }
     @Test fun `legacy field names are read and a submitted capture is refused`() {
         val legacy = obj("weight" to number(15.0), "repeticiones" to int(6))
-        assertEquals(JsonArray(listOf(set("15.0", "6"))), rows(Capture.fillEmpty(draft(set("", "")), 0, prior(legacy))))
+        assertEquals(JsonArray(listOf(set("15", "6"))), rows(Capture.fillEmpty(draft(set("", "")), 0, prior(legacy))))
         assertTrue(runCatching { Capture.fillEmpty(draft(set("", ""), submitted = true), 0, prior(legacy)) }.isFailure)
     }
 }

@@ -91,6 +91,7 @@ class RestWithoutPermissionTest {
             val done=checkNotNull(manager.getNotificationChannel("rest-done"));val importance=done.importance
             done.importance=NotificationManager.IMPORTANCE_NONE
             assertEquals(RestAlertIssue.NOTIFICATIONS,vm.app.timer.alertIssue())
+            done.importance=NotificationManager.IMPORTANCE_LOW;assertFalse(vm.app.timer.alertsAllowed())
             done.importance=importance;assertNull(vm.app.timer.alertIssue())
             fun title(language:String):String? {
                 vm.language(language);vm.app.timer.cancel("owner")
@@ -111,6 +112,27 @@ class RestWithoutPermissionTest {
         compose.runOnUiThread {
             assertEquals("long",vm.app.database.draft("owner")?.get("routineId").contentOrNull())
             vm.message("Failed requirement.");assertFalse(checkNotNull(vm.state.message).contains("requirement"))
+        }
+    }
+
+    @Test fun `the last session is shown beside its exercise and fills only the gaps`() {
+        fun set(weight:Double,reps:Long)=mapValue(obj("peso" to obj("doubleValue" to JsonPrimitive(weight)),"reps" to int(reps)))
+        val exercise=mapValue(obj("nombreEjercicio" to text("Movimiento 1"),"tipoEjercicio" to text("strength"),
+            "sets" to arrayValue(listOf(set(60.0,10),set(62.5,8)))))
+        val last=WireDocument("projects/demo-gym-sync/databases/(default)/documents/users/owner/sesiones_entrenamiento/last",
+            obj("fecha" to text("2025-12-01T10:00:00Z"),"ejercicios" to arrayValue(listOf(exercise))),"2025-12-01T11:00:00Z")
+        compose.runOnUiThread{vm.app.database.replace("owner","sessions",listOf(last),true)}
+        until{vm.state.previous.firstOrNull()!=null}
+        compose.runOnUiThread{vm.set(0,1,"weight","70");vm.editors.screen.value="session"};compose.waitForIdle()
+        compose.onNode(hasScrollToIndexAction()).performScrollToNode(hasText("1. Movimiento 1"))
+        compose.onNodeWithTag("previous-session-0").performScrollTo().assertIsDisplayed()
+            .assert(hasText("60 kg × 10 · 62,5 kg × 8",substring=true))
+        compose.onNodeWithTag("previous-session-1").assertDoesNotExist()
+        compose.onNodeWithText("Usar valores anteriores").performScrollTo().performClick()
+        fun saved(index:Int,field:String)=vm.app.database.draft("owner")!!.getValue("exercises").jsonArray[0].jsonObject.getValue("sets").jsonArray[index].jsonObject[field].contentOrNull()
+        until{saved(0,"weight")=="60"}
+        compose.runOnUiThread {
+            assertEquals(listOf("10","70","8",""),listOf(saved(0,"reps"),saved(1,"weight"),saved(1,"reps"),saved(2,"weight")))
         }
     }
 

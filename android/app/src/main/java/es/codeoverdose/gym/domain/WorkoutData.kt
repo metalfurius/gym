@@ -113,12 +113,14 @@ object Capture {
     }
     /** Explicit previous-value action: fills only fields the user left empty,
      * by set position. A typed load or repetition count is never replaced. */
-    fun fillEmpty(draft: JsonObject, exercise: Int, prior: JsonObject): JsonObject = editExercise(draft, exercise) { ex ->
+    fun fillEmpty(draft: JsonObject, exercise: Int, prior: JsonObject, decimal: Char = '.'): JsonObject = editExercise(draft, exercise) { ex ->
+        // "60", not the stored "60.0", with the separator the user types.
+        fun load(raw: String) = (raw.toBigDecimalOrNull()?.let { if (it.signum() == 0) "0" else it.stripTrailingZeros().toPlainString() } ?: raw).replace('.', decimal)
         val saved = prior["sets"].values().map { it.fields() }
         val rows = ex.getValue("sets").jsonArray.mapIndexed { index, row ->
             val set = row.jsonObject; val source = saved.getOrNull(index)
             if (source == null) set else set.with(
-                "weight" to str(set["weight"].contentOrNull().orEmpty().ifEmpty { source["peso"].scalar() ?: source["weight"].scalar().orEmpty() }),
+                "weight" to str(set["weight"].contentOrNull().orEmpty().ifEmpty { load(source["peso"].scalar() ?: source["weight"].scalar().orEmpty()) }),
                 "reps" to str(set["reps"].contentOrNull().orEmpty().ifEmpty { source["reps"].scalar() ?: source["repeticiones"].scalar().orEmpty() }))
         }
         ex.with("sets" to JsonArray(rows))
