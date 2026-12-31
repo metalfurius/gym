@@ -215,6 +215,12 @@ class RestTimerTest {
                 assertTrue(timer.apply(auth.scope(),action(set,RestOperation.CANCEL)))
             }else assertNull(next)
         }
+        // An alert may be delivered a few milliseconds early; a pause drawn
+        // before it must not turn that rest into a paused, silent one.
+        assertTrue(timer.apply(auth.scope(),action(0,RestOperation.START,2)));val early=action(0,RestOperation.PAUSE)
+        ShadowSystemClock.advanceBy(Duration.ofMillis(1950));timer.due(timer.state()!!.generation)
+        assertTrue(timer.state()!!.notified);assertFalse(timer.apply(auth.scope(),early));assertTrue(timer.state()!!.running)
+        assertTrue(timer.apply(auth.scope(),action(1,RestOperation.START,5)));assertEquals(1,timer.state()!!.set)
         // The other direction is a real change, never an accepted tap.
         val seen=RestFence("same",true,true);assertFalse(seen.stands(seen.copy(notified=false)));assertTrue(seen.stands(seen))
         assertFalse(null.stands(seen));assertFalse(seen.stands(null));assertTrue(null.stands(null))

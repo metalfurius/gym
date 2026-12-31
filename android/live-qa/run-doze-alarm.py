@@ -371,6 +371,9 @@ def failure_line(report):
     fields=('rtcFromDueMs','elapsedFromDueMs','deepState','processAbsent')
     samples=report.get('timeline') or []
     line['samples']=len(samples)
+    offsets=[row['rtcFromDueMs']-row['elapsedFromDueMs'] for row in samples
+             if type(row.get('rtcFromDueMs')) is int and type(row.get('elapsedFromDueMs')) is int]
+    line['clockLabelOffsets']={str(v):offsets.count(v) for v in sorted(set(offsets))[:8]}
     line['lastSamples']=[{k:row[k] for k in fields if type(row.get(k)) in (int,bool,str)} for row in samples[-4:]]
     return 'Closed alarm failure: '+json.dumps(line,sort_keys=True)
 

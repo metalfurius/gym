@@ -2345,11 +2345,14 @@ class NativeRealTimerJourneyTest {
             val auth=app.auth.scope()
             return correctionRawScope(c,auth) && correctionVmScope(c,auth,vm)
         }
+        // Actual window delivery of the last second or third row tap. Kept in
+        // memory and written only when that start was not accepted.
+        var laterRowTouch:JsonArray?=null
         fun click(predicate:(Node)->Boolean,screen:String="session",modal:Boolean=false,minSize:Boolean=true,listTarget:Boolean=false,guard:(()->Boolean)?=null,homeDiagnostic:Boolean=false,firstRowDuration:Long?=null,
             fieldTapTrace:((Tree,Node)->Unit)?=null,workoutField:LocalWorkoutField?=null,postPhysicalTap:(()->Unit)?=null,
             requiredPrePhysicalTap:((Tree,Node)->Unit)?=null,requiredFinalPhysicalTap:((Tree,Node)->Unit)?=null,
             scopedPhysicalArm:((Long)->Unit)?=null,physicalFirstLoad:Boolean=false,
-            physicalFirstField:LocalWorkoutField=LocalWorkoutField.THIRD_LOAD){
+            physicalFirstField:LocalWorkoutField=LocalWorkoutField.THIRD_LOAD,settledRow:Boolean=false){
             if(physicalFirstLoad)check(BuildConfig.LOCAL_TIMER_QA && !accessibilityNavigation && !focusedDefault && !normalProbe &&
                 fieldTapTrace!=null && workoutField==null && !modal && !homeDiagnostic && listTarget && minSize &&
                 (physicalFirstField==LocalWorkoutField.THIRD_LOAD || physicalFirstField==LocalWorkoutField.THIRD_REPS &&
@@ -2367,7 +2370,11 @@ class NativeRealTimerJourneyTest {
             // Options. Only these audited menu choices need the same settled
             // literal action proof, never generic fields or dialog controls.
             val stableMenu=modal && predicate is ExactButton && predicate.named in setOf(KnownButton.CHANGE_DEFAULT,KnownButton.CHANGE_DURATION,KnownButton.CANCEL_REST)
-            val needsStable=firstRowDuration!=null || stableMenu
+            // Later rows need the same 200 ms settled proof as the first one:
+            // a list or keyboard still moving would swallow the single tap.
+            if(settledRow)check(predicate is ExactButton && predicate.set in 1..2 && firstRowDuration==null && !homeDiagnostic &&
+                screen=="session" && !modal && minSize && listTarget && guard!=null)
+            val needsStable=firstRowDuration!=null || stableMenu || settledRow
             var lastTapTree:Tree?=null
             if(firstRowDuration!=null)check(predicate is ExactButton && predicate.set==0 && !homeDiagnostic && screen=="session" && !modal && minSize && listTarget && guard==null)
 
@@ -2454,6 +2461,14 @@ class NativeRealTimerJourneyTest {
                     "firstRowStableReadiness" to obj("candidateChanges" to JsonPrimitive(stableChanges),
                         "stableMs" to JsonPrimitive(SystemClock.elapsedRealtime()-stableSince),
                         "readinessElapsedMs" to JsonPrimitive(SystemClock.elapsedRealtime()-traceStart)))
+                binding=onMain{a,_->
+                    val w=a.window;val original=checkNotNull(w.callback)
+                    val observer=FirstTapObserver(original);w.callback=observer
+                    TapBinding(w,original,observer)
+                }
+            }
+            if(settledRow){
+                laterRowTouch=null
                 binding=onMain{a,_->
                     val w=a.window;val original=checkNotNull(w.callback)
                     val observer=FirstTapObserver(original);w.callback=observer
@@ -2606,7 +2621,8 @@ class NativeRealTimerJourneyTest {
                     }}
                     // No disk I/O before or during the touch. Next existing
                     // report/failure persists the bounded actual delivery.
-                    report=report.with("firstRowTouchDelivery" to obj(
+                    if(settledRow)laterRowTouch=b.observer.receipt()
+                    else report=report.with("firstRowTouchDelivery" to obj(
                         "armed" to JsonPrimitive(tapArm!=null),"callbackRestored" to JsonPrimitive(restored.isSuccess),
                         "sameActivityWindow" to JsonPrimitive(verified.isSuccess),
                         "expectedBounds" to (tapArm?.let{bounds(it.expected)}?:JsonNull),
@@ -8482,14 +8498,23 @@ class NativeRealTimerJourneyTest {
                 }else runCatching{
                     // Closed booleans of the refused start or restart, read only
                     // after the original wait already failed.
-                    val now=app.timer.state();val t=tree();val v=onMain{_,vm->vm.state};val exact=t.nodes.filter{it.visible && rowControl(set)(it)}
-                    record("row-start-not-accepted","lastKeyboardFacts" to obj("restPresent" to JsonPrimitive(now!=null),
+                    val now=app.timer.state();val v=onMain{_,vm->vm.state};val touch=laterRowTouch.orEmpty().map{it.jsonObject}
+                    val facts=obj("restPresent" to JsonPrimitive(now!=null),
+                        "touchDown" to JsonPrimitive(touch.any{it["kind"]==str("DOWN")}),"touchUp" to JsonPrimitive(touch.any{it["kind"]==str("UP")}),
+                        "touchCancelled" to JsonPrimitive(touch.any{it["kind"]==str("CANCEL")}),
+                        "touchInsideRow" to JsonPrimitive(touch.isNotEmpty() && touch.all{it["insideExpected"]==JsonPrimitive(true)}),
+                        "touchHandled" to JsonPrimitive(touch.isNotEmpty() && touch.all{it["originalHandled"]==JsonPrimitive(true)}),
                         "samePreviousRest" to JsonPrimitive(now!=null && now.generation==previous),"setMatch" to JsonPrimitive(now?.set==set),
                         "durationMatch" to JsonPrimitive(now?.duration==duration),"running" to JsonPrimitive(now?.running==true),
                         "notified" to JsonPrimitive(now?.notified==true),"screenSawSameRest" to JsonPrimitive(v.rest?.fence()==now?.fence()),
                         "busy" to JsonPrimitive(v.busy),"messageShown" to JsonPrimitive(v.message!=null),
                         "defaultMatch" to JsonPrimitive(v.restDefaultDuration==duration),"owned" to JsonPrimitive(owned()),
-                        "keyboardShown" to JsonPrimitive(localImeWindow().shown==true),"oneExactRow" to JsonPrimitive(exact.size==1),
+                        "keyboardShown" to JsonPrimitive(localImeWindow().shown==true))
+                    // Another active window can make the tree unreadable; the
+                    // timer and touch facts must already be safe by then.
+                    record("row-start-not-accepted","lastKeyboardFacts" to facts)
+                    val t=tree();val exact=t.nodes.filter{it.visible && rowControl(set)(it)}
+                    record("row-start-not-accepted","lastKeyboardFacts" to facts.with("oneExactRow" to JsonPrimitive(exact.size==1),
                         "rowInsideList" to JsonPrimitive(exact.singleOrNull()?.let{contained(it.rect,t.listViewport())}==true),
                         "startVerb" to JsonPrimitive(t.nodes.any{it.visible && it.text=="Iniciar descanso"}),
                         "dialogOpen" to JsonPrimitive(t.nodes.any{it.visible && it.text=="Duración, segundos"})))
@@ -8502,7 +8527,10 @@ class NativeRealTimerJourneyTest {
         fun direct(set:Int,duration:Long,previous:String?=null,forward:Boolean=true):RestState {
             reveal(rowControl(set),forward,expectedRow=set)
             val traceFirst=set==0 && previous==null && !focusedDefault
-            val low=SystemClock.elapsedRealtime();click(rowControl(set),listTarget=true,firstRowDuration=if(traceFirst)duration else null)
+            // A later start follows typing and a dialog. The keyboard must be
+            // really gone up to the tap; it is still one tap, never a retry.
+            val settled:(()->Boolean)?=if(set in 1..2){{owned() && localImeWindow().let{it.shown==false && it.count==0 && it.windowId==null}}}else null
+            val low=SystemClock.elapsedRealtime();click(rowControl(set),listTarget=true,firstRowDuration=if(traceFirst)duration else null,guard=settled,settledRow=settled!=null)
             val raw=current(set,duration,previous,traceFirst);val high=SystemClock.elapsedRealtime()
             check(raw.startElapsed in low..high && raw.accumulated==0L)
             check(tree().nodes.none{it.visible && (it.text=="Guardar e iniciar" || it.text=="Duración, segundos")})

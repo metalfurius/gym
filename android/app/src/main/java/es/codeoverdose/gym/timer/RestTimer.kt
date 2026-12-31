@@ -179,7 +179,10 @@ class RestTimer(private val context: Context, private val auth: AuthStore, priva
             // cannot block a valid new owner/capture's direct START. Do not
             // write its draft/measurement; replace only on a successful commit.
             val current=persisted?.takeIf{it.owner==scope.uid && it.capture==target.capture}
-            if(!action.observed.stands(current?.fence()) || (persisted!=null && current==null && action.operation!=RestOperation.START))
+            // Pausing a rest whose alert already went off would leave a paused
+            // rest that never alerts again, so a pause needs the exact state.
+            val standing=if(action.operation==RestOperation.PAUSE)action.observed==current?.fence() else action.observed.stands(current?.fence())
+            if(!standing || (persisted!=null && current==null && action.operation!=RestOperation.START))
                 return@atomic null
             val draft=draftFor(scope.uid,target.capture) ?: return@atomic null
             if(!restTargetExists(draft,target))return@atomic null
