@@ -56,11 +56,13 @@ class GymViewModel(application: Application) : AndroidViewModel(application) {
             val loaded=withContext(Dispatchers.IO) {
                 scope.check()
                 val snapshot=app.database.snapshot(scope.uid,"sessions")
-                val confirmed=app.repository.sessions(scope.uid,false);val draft=app.database.draft(scope.uid)
-                // Searched here, off the main thread, never while drawing.
-                val previous=draft?.get("exercises")?.jsonArray?.map{previousExercise(confirmed,it.jsonObject)}.orEmpty()
-                GymState(account=account,ownerGeneration=scope.generation,restDefaultDuration=app.timer.defaultDuration(scope),routines=app.repository.routines(scope.uid),sessions=app.repository.sessions(scope.uid),
-                    confirmed=confirmed,preferences=app.repository.preferences(scope.uid),draft=draft,previous=previous,
+                val sessions=app.repository.sessions(scope.uid);val draft=app.database.draft(scope.uid)
+                // Searched here, off the main thread, never while drawing. It
+                // includes what this phone saved or corrected without network.
+                val exercises=draft?.get("exercises")?.jsonArray?.map{it.jsonObject}.orEmpty()
+                val previous=exercises.indices.map{previousExercise(sessions,exercises,it)}
+                GymState(account=account,ownerGeneration=scope.generation,restDefaultDuration=app.timer.defaultDuration(scope),routines=app.repository.routines(scope.uid),sessions=sessions,
+                    confirmed=app.repository.sessions(scope.uid,false),preferences=app.repository.preferences(scope.uid),draft=draft,previous=previous,
                     pending=app.database.pending(scope.uid),complete=snapshot.complete,observed=snapshot.observedAt,rest=app.timer.state()?.takeIf { it.owner==scope.uid })
             }
             if(version==readVersion && app.auth.isCurrent(scope.uid,scope.generation)) state=loaded.copy(busy=state.busy,syncing=state.syncing,
@@ -147,8 +149,8 @@ class GymViewModel(application: Application) : AndroidViewModel(application) {
         }.onFailure{message(it.message)}
     }
     fun previous(exercise: Int) {
-        val draft=state.draft ?: return; val ex=draft.getValue("exercises").jsonArray[exercise].jsonObject
-        val prior=previousExercise(state.confirmed,ex)?.fields ?: return message(copy("No hay una sesión anterior para esta variante","No previous session for this variant"))
+        val draft=state.draft ?: return
+        val prior=previousExercise(state.sessions,draft.getValue("exercises").jsonArray.map{it.jsonObject},exercise)?.fields ?: return message(copy("No hay una sesión anterior para esta variante","No previous session for this variant"))
         val decimal=if(state.language=="es")',' else '.'
         if(Capture.fillEmpty(draft,exercise,prior,decimal)==draft)return message(copy("No hay valores anteriores para los campos vacíos","No previous values for the empty fields"))
         draftChange { Capture.fillEmpty(it,exercise,prior,decimal) }

@@ -93,6 +93,11 @@
    1
   ],
   [
+   "        RestDurationDialog(l,mode,request.initial,requestNotifications,requestExact,vm.app.timer.notificationsAllowed(),vm.app.timer.exactAllowed(),\n",
+   "        RestDurationDialog(l,mode,request.initial,requestNotifications,requestExact,vm.app.timer.alertsAllowed(),vm.app.timer.exactAllowed(),\n",
+   1
+  ],
+  [
    "",
    "/** Compact summary, not an implicit change or previous-value import. The\n * disclosure belongs to this capture/exercise, never to an account setting. */\n@Composable internal fun CronoExerciseConfiguration(capture:String,index:Int,mode:String,load:String,l:(String,String)->String,\n    enabled:Boolean,onMode:(String)->Unit,onLoad:(String)->Unit) {\n    var expanded by rememberSaveable(capture,index){mutableStateOf(false)}\n    val summary=l(\"Modo\",\"Mode\")+\": \"+(modes(l).firstOrNull{it.first==mode}?.second ?: mode)+\" · \"+\n        l(\"Carga\",\"Load\")+\": \"+(loads(l).firstOrNull{it.first==load}?.second ?: load)\n    Column(Modifier.fillMaxWidth().testTag(\"exercise-configuration-$index\"),verticalArrangement=Arrangement.spacedBy(4.dp)) {\n        TextButton(onClick={expanded=!expanded},enabled=enabled,\n            modifier=Modifier.fillMaxWidth().heightIn(min=48.dp).testTag(\"exercise-configuration-toggle-$index\")\n                .semantics{stateDescription=if(expanded)l(\"Expandido\",\"Expanded\") else l(\"Plegado\",\"Collapsed\")},\n            contentPadding=PaddingValues(horizontal=0.dp,vertical=8.dp),\n            colors=ButtonDefaults.textButtonColors(contentColor=MaterialTheme.colorScheme.onSurfaceVariant)) {\n            Text(summary,Modifier.weight(1f),style=MaterialTheme.typography.bodySmall,textAlign=TextAlign.Start)\n            Spacer(Modifier.width(8.dp))\n            Icon(if(expanded)Icons.Default.ExpandLess else Icons.Default.ExpandMore,\n                if(expanded)l(\"Cerrar opciones de modo y carga\",\"Close mode and load options\") else l(\"Editar modo y carga\",\"Edit mode and load\"),Modifier.size(24.dp))\n        }\n        if(expanded) {\n            Choice(mode,modes(l),l(\"Modo\",\"Mode\"),onMode,enabled)\n            Choice(load,loads(l),l(\"Carga\",\"Load\"),onLoad,enabled)\n        }\n    }\n}\n\n",
    1

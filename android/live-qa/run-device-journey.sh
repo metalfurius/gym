@@ -370,10 +370,14 @@ assert a['distinctVisibleSeconds']>=5 and len(set(x['visibleRemaining'] for x in
 assert a['noPostStartTestSwipe'] is True
 anchor=a['anchorAfterStart'];assert all(anchor[k] is True for k in ['sameOwnedGeneration','sameListGeometry','actualFullRow','minimalShiftMatches','withoutTestSwipe'])
 # Same rule as the local accessibility gate: a page may already leave the row
-# visible. This run must still prove one real positive correction overall.
+# visible. One real positive correction is still required at the very end,
+# after the synthetic records have been removed.
 assert anchor['minimalCorrectionPx']>=0 and 0<=anchor['elapsedMs']<=5000 and abs(anchor['observedCorrectionPx']-anchor['minimalCorrectionPx'])<=2
 assert a['localAnchorEvidenceKind']==('positive-correction' if anchor['minimalCorrectionPx']>0 else 'interior-already-visible')
-assert max(anchor['minimalCorrectionPx'],normal['anchorAfterStart']['minimalCorrectionPx'])>0
+assert a['localNavigationVenue']=='platform-accessibility-page' and a['noPostStartTestNavigation'] is True
+moves=a['localAccessibilityProofs'];assert 0<len(moves)==a['localAccessibilityActionCount']<=84
+assert all(m[k] is True for m in moves for k in ['sameAppWindowList','sameOwnerGeneration','sameCapture','imeClear','actionAccepted','actualMovement','settled'])
+assert not any(m[k] for m in moves for k in ['crossedOppositeEdge','passedVisibleTarget','wrongDirection'])
 assert [x['set'] for x in a['directStartPins']]==[1,2,3]
 assert [x['duration'] for x in a['directStartPins']]==[12,12,10]
 for pin in a['directStartPins']:
@@ -450,4 +454,10 @@ adb wait-for-device
 adb pull /data/user/0/es.codeoverdose.gym/files/native-live-qa-result.json "$evidence/installed-result.json"
 adb shell dumpsys battery reset
 [ "$normal_probe_exit" -eq 0 ] || { echo 'Additional normal-display real-clock diagnostic failed; compact results are separate.' >&2; exit 1; }
-printf '%s\n' 'Installed release APK, 0.1 upgrade, offline cold/repeated alarms, normal and compact real countdowns, multi-set and web round trip passed.'
+python3 - "$evidence" <<'PYPOSITIVEANCHOR'
+import json,pathlib,sys
+root=pathlib.Path(sys.argv[1])
+shifts=[json.loads((root/f'native-live-qa-timer-{x}.json').read_text())['anchorAfterStart']['minimalCorrectionPx'] for x in ('multi','normal-probe')]
+assert max(shifts)>0,'No real positive row correction was observed in this run'
+PYPOSITIVEANCHOR
+printf '%s\n' 'Installed release APK, 0.1 upgrade, offline cold/repeated alarms, normal and compact real countdowns, multi-set and web round trip passed (compact list moved by accessibility pages; finger drags are proven by the separate compact gate).'
