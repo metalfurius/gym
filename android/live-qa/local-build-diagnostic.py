@@ -227,7 +227,7 @@ def kotlin_errors(lines, limit=12):
     for line in lines:
         match = KOTLIN_ERROR.match(line)
         if match and len(found) < limit:
-            text = re.sub(r"(?:file:)?/[A-Za-z0-9_.-]+/\S*", "(path)", match[4])
+            text = re.sub(r"(?:file:|[A-Za-z]:)?[/\\][^\s'\"]+", "(path)", match[4])
             found.append(f"{match[1]}:{match[2]}:{match[3]} {text}")
     return found
 

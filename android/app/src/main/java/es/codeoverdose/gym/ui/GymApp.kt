@@ -48,9 +48,12 @@ import java.util.Locale
     LaunchedEffect(state.account?.uid) { if(vm.editors.owner!=state.account?.uid) {
         screen="home";vm.editors.clear();quick=false;vm.editors.owner=state.account?.uid
     } }
+    var leaveTo by remember { mutableStateOf<String?>(null) }
+    fun leave(target:String) { if(screen=="routine-edit" && vm.editors.routineChanged())leaveTo=target else screen=target }
+    LaunchedEffect(screen) { leaveTo=null }
     LaunchedEffect(requestedEvent,state.account?.uid,state.draft?.get("captureId")) {
         if(requestedCapture!=null && requestedCapture==state.draft?.get("captureId").contentOrNull() && vm.handledRestEvent!=requestedEvent) {
-            screen="session";vm.handledRestEvent=requestedEvent
+            leave("session");vm.handledRestEvent=requestedEvent
         }
     }
     LaunchedEffect(state.message) { state.message?.let { snackbar.showSnackbar(it);vm.message(null) } }
@@ -62,10 +65,8 @@ import java.util.Locale
                 val tabs=listOf("home","routines","history","progress","settings")
                 val labels=listOf(l("Hoy","Today"),l("Rutinas","Routines"),l("Historial","History"),l("Progreso","Progress"),l("Ajustes","Settings"))
                 val icons=listOf(Icons.Default.Home,Icons.Default.FitnessCenter,Icons.Default.DateRange,Icons.Default.Insights,Icons.Default.Settings)
-                var leaveTo by remember { mutableStateOf<String?>(null) }
-                fun leave(target:String) { if(screen=="routine-edit" && vm.editors.routineChanged())leaveTo=target else screen=target }
                 BackHandler(screen !in tabs) { leave(if(screen=="routine-edit") "routines" else "home") }
-                leaveTo?.let { target -> AlertDialog(onDismissRequest={ leaveTo=null },title={ Text(l("¿Salir sin guardar?","Leave without saving?")) },
+                if(screen=="routine-edit")leaveTo?.let { target -> AlertDialog(onDismissRequest={ leaveTo=null },title={ Text(l("¿Salir sin guardar?","Leave without saving?")) },
                     text={ Text(l("Perderás los cambios de esta rutina.","Your changes to this routine will be lost.")) },
                     confirmButton={ TextButton(onClick={ leaveTo=null;screen=target }) { Text(l("Salir sin guardar","Leave")) } },
                     dismissButton={ TextButton(onClick={ leaveTo=null }) { Text(l("Seguir editando","Keep editing")) } }) }
@@ -93,7 +94,7 @@ import java.util.Locale
                     Box(Modifier.padding(padding).then(workoutInsets).fillMaxSize()) {
                         when(screen) {
                             "home" -> HomeScreen(vm,onStart={ screen=if(state.draft!=null) "session" else "routines" },onQuick={ quick=true },onHistory={ screen="history" })
-                            "routines" -> RoutinesScreen(vm,onStart={ routine -> if(state.draft==null) vm.start(routine);screen="session" },onEdit={ vm.editors.routine(it);screen="routine-edit" },onAdd={ vm.editors.routine(null);screen="routine-edit" },exportFile=exportFile,importRoutines=importRoutines)
+                            "routines" -> RoutinesScreen(vm,onStart={ routine -> if(state.draft==null || state.draft["routineId"].contentOrNull()!=routine.id) vm.start(routine);screen="session" },onEdit={ vm.editors.routine(it);screen="routine-edit" },onAdd={ vm.editors.routine(null);screen="routine-edit" },exportFile=exportFile,importRoutines=importRoutines)
                             "routine-edit" -> RoutineEditor(vm,selected,onDone={ screen="routines" })
                             "session" -> SessionScreen(vm,requestNotifications,requestExact,onDone={ screen="home" })
                             "history" -> HistoryScreen(vm,onEdit=vm.editors::session)

@@ -65,7 +65,11 @@ class RestTimer(private val context: Context, private val auth: AuthStore, priva
     fun boot(): Int = Settings.Global.getInt(context.contentResolver, Settings.Global.BOOT_COUNT, 0)
     fun exactAllowed(): Boolean = Build.VERSION.SDK_INT < 31 || alarms.canScheduleExactAlarms()
     fun notificationsAllowed() = notifications.areNotificationsEnabled() && (Build.VERSION.SDK_INT < 33 || ContextCompat.checkSelfPermission(context,Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED)
-    fun alertIssue()=restAlertIssue(notificationsAllowed(),exactAllowed())
+    /** The user can also silence only this app's end-of-rest channel. */
+    private fun doneChannelOff()=runCatching{notifications.getNotificationChannel("rest-done")?.importance==NotificationManager.IMPORTANCE_NONE}.getOrDefault(false)
+    fun alertIssue()=restAlertIssue(notificationsAllowed() && !doneChannelOff(),exactAllowed())
+    // A language read can never suppress or delay an already due alert.
+    private fun notice(es:String,en:String)=if(runCatching{db.local("language")}.getOrNull()=="en")en else es
     @Synchronized fun state(): RestState? = db.local("rest.active")?.let { runCatching { RestState.parse(json.parseToJsonElement(it).jsonObject) }.getOrNull() }
     private fun persist(state: RestState?) = db.local("rest.active",state?.raw()?.toString())
     private fun clock()=clockSource?.invoke() ?: RestClock(SystemClock.elapsedRealtime(),System.currentTimeMillis(),boot())
@@ -127,7 +131,7 @@ class RestTimer(private val context: Context, private val auth: AuthStore, priva
         persist(state.copy(scheduled=true))
         if(notificationsAllowed()){
             val notification=NotificationCompat.Builder(context,"rest-progress").setSmallIcon(R.drawable.ic_gym)
-                .setContentTitle("Descanso entre series").setContentText("Gym · vuelve a tu entrenamiento")
+                .setContentTitle(notice("Descanso entre series","Rest between sets")).setContentText(notice("Gym · vuelve a tu entrenamiento","Gym · back to your workout"))
                 .setWhen(dueEpoch).setUsesChronometer(true).setChronometerCountDown(true)
                 .setOngoing(true).setOnlyAlertOnce(true).setVisibility(NotificationCompat.VISIBILITY_PRIVATE).setContentIntent(click(state)).build()
             try{notifications.notify(41,notification)}catch(_:SecurityException){/* Permission can change after the check. */}
@@ -299,7 +303,7 @@ class RestTimer(private val context: Context, private val auth: AuthStore, priva
         notifications.cancel(41)
         if(notificationsAllowed())try{
             notifications.notify(42,NotificationCompat.Builder(context,"rest-done").setSmallIcon(R.drawable.ic_gym)
-                .setContentTitle("Descanso terminado").setContentText("Cuando estés listo, continúa tu entrenamiento.")
+                .setContentTitle(notice("Descanso terminado","Rest finished")).setContentText(notice("Cuando estés listo, continúa tu entrenamiento.","Continue your workout when you are ready."))
                 .setCategory(NotificationCompat.CATEGORY_REMINDER).setPriority(NotificationCompat.PRIORITY_HIGH).setAutoCancel(true)
                 .setOnlyAlertOnce(true).setVisibility(NotificationCompat.VISIBILITY_PRIVATE).setContentIntent(click(current)).build())
             deliveredInProcess=current.generation

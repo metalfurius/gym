@@ -7,6 +7,7 @@ Booleans. Missing context properties are empty strings, as in Actions. The
 matrix includes malformed/inconsistent flags to prove local requests cannot
 open a live-service gate; it is not an emulator or GitHub runtime test.
 """
+import hashlib
 from itertools import product
 import json
 from pathlib import Path
@@ -291,6 +292,10 @@ at=b
 for step in compact:
     at=shell.index(step,at)+1
 assert shell.count('shadow_proved=1')==1 and shell.count('validate-compact-shadow.py "$evidence"')==1 and at<c
+# Order alone would accept a commented or softened step, so the whole reviewed
+# block is also pinned: changing it means changing this value in the same diff.
+end=shell.index('    shadow_proved=1\n    exit 0\nfi\n',b)+len('    shadow_proved=1\n    exit 0\nfi\n')
+assert hashlib.sha256(shell[shell.index(compact[0]):end].encode()).hexdigest()=='d8771021dc9a83541e506799e9036da8500c6b815e054737c48d6dd55e61bccd'
 
 count=0
 # Keep all original legacy truth cases with the newly introduced selectors

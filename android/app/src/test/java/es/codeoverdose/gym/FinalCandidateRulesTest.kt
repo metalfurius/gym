@@ -1,8 +1,10 @@
 package es.codeoverdose.gym
 
 import es.codeoverdose.gym.data.*
+import es.codeoverdose.gym.domain.integerInput
 import es.codeoverdose.gym.timer.RestAlertIssue
 import es.codeoverdose.gym.timer.restAlertIssue
+import es.codeoverdose.gym.ui.changedFieldTitle
 import es.codeoverdose.gym.ui.homeTrainingLabels
 import es.codeoverdose.gym.ui.pendingChangeTitle
 import org.junit.Assert.*
@@ -39,5 +41,13 @@ class FinalCandidateRulesTest {
         val titles=kinds.map{pendingChangeTitle(it,es)}
         assertEquals(kinds.size,titles.distinct().size)
         (titles+pendingChangeTitle("future.kind",es)).forEach{assertFalse(it,it.contains('.'))}
+        val fields=listOf("label","notes","exerciseNotes","recordedDurationSeconds","weight","reps")
+        assertEquals(fields.size+1,(fields+"other").map{changedFieldTitle(it,es)}.distinct().size)
+        fields.forEach{assertNotEquals(it,changedFieldTitle(it,es))}
+    }
+    @Test fun `whole number limits explain the accepted range`() {
+        assertEquals(1000L,integerInput("1000"))
+        val failure=runCatching{integerInput("1001")}.exceptionOrNull()
+        assertTrue(failure is IllegalArgumentException && failure.message!!.contains("1000"))
     }
 }

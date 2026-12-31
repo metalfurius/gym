@@ -3,7 +3,7 @@
   "id": "2026-12-31-final-candidate-product-rules",
   "date": "2026-12-31",
   "impact": "update",
-  "summary": "Announce rests that cannot alert, use the user-visible exact alarm permission from Android 13, name the candidate 1.0.0 with an adaptive icon and dark start, ask before abandoning an edited routine, and bind the compact journey to the real clock with a removal guard.",
+  "summary": "Announce rests that cannot alert without moving the workout list, use the user-visible exact alarm permission from Android 13, name the candidate 1.0.0 with an adaptive icon and dark start, ask before abandoning an edited routine, and bind the compact journey to the real clock with a pinned guard.",
   "documents": [
     "TESTING-PLAN.md"
   ],
@@ -11,6 +11,7 @@
     "android/app/src/main/java/es/codeoverdose/gym/ui/WorkoutScreens.kt",
     "android/app/src/main/AndroidManifest.xml",
     "android/app/src/test/java/es/codeoverdose/gym/FinalCandidateRulesTest.kt",
+    "android/app/src/test/java/es/codeoverdose/gym/RestWithoutPermissionTest.kt",
     "android/app/src/androidTestTimerLocalQa/java/es/codeoverdose/gym/NativeCompactShadowJourneyTest.kt",
     "android/live-qa/check-local-physical-route.py"
   ]

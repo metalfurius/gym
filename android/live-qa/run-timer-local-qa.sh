@@ -338,7 +338,8 @@ from pathlib import Path
 root,method=Path(sys.argv[1]),sys.argv[2]
 status=json.loads((root/f'{method}-status.json').read_text())
 if status['oneTestPassed'] is not True:
-    # Kebab stage words, camel names and class names; never an id or a hash.
+    # Only closed stage, fact and class names are read here. The word shape is a
+    # second barrier: it stops UUIDs, digits and most ids, not every letter run.
     word=re.compile(r'(?=.{1,64}$)(?:[a-z]+(?:-(?:[a-z]+|[0-9]{1,3}))*|[a-zA-Z]{1,40})');reports={}
     for name in ('native-live-qa-timer-multi.json','native-live-qa-timer-normal-probe.json','native-local-default-focused.json',
                  'native-local-default-persistence.json','native-live-qa-timer-cleanup.json','native-local-missing-alert.json','native-local-compact-shadow.json'):

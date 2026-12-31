@@ -7,6 +7,7 @@ physical or alarm evidence, and a failed or partial receipt is never accepted.
 import copy
 import json
 import math
+import re
 import sys
 from pathlib import Path
 
@@ -32,14 +33,15 @@ def view(value,density):
     remaining=integer(value['remaining'],1,12);margin=math.ceil(4*density)
     field,keyboard,listed,pin=(rect(value[k]) for k in ('field','keyboard','list','pin'))
     top=integer(value['nativeKeyboardTop'],1,640)
-    # Actual 320x640 screen: whole field, plausible keyboard, timer on screen
-    # and the shown second within one of the same rest's monotonic clock.
+    # Actual 320x640 screen: whole field, plausible keyboard, timer on screen.
+    # The counter samples the same rest's clock: it may lag, never lead.
     low=integer(value['elapsedLowMs'],0,12000);high=integer(value['elapsedHighMs'],low,min(12000,low+3000))
     left=lambda elapsed:(max(0,12000-elapsed)+999)//1000
-    assert left(high)-1<=remaining<=left(low)+1
+    assert left(high)<=remaining<=left(low)+1
     assert abs(field[3]-field[1]-integer(value['wholeFieldHeight'],48,200))<=1
-    assert keyboard[2]-keyboard[0]>=300 and keyboard[3]-keyboard[1]>=100 and keyboard[3]<=640
-    assert 0<=pin[0] and pin[2]<=320 and 0<=pin[1]
+    assert keyboard[2]-keyboard[0]>=300 and keyboard[3]-keyboard[1]>=100 and 560<=keyboard[3]<=640
+    assert 0<=pin[0] and pin[2]<=320 and 0<=pin[1] and pin[2]-pin[0]>=40 and pin[3]-pin[1]>=16
+    assert 0<=listed[0] and listed[2]<=320 and field[2]-field[0]>=48*density
     assert pin[3]<=listed[1]<=field[1] and field[3]<=listed[3] and field[3]+margin<=min(keyboard[1],top)
     assert field[0]>=listed[0] and field[2]<=listed[2] and field[3]-field[1]>=48*density and pin[3]<=min(keyboard[1],top)
     return remaining
@@ -64,7 +66,7 @@ def verify(report,cleanup,web,absent,before,after):
     assert all(report[k] is True for k in ('savedOffline','syncedExactHash','originalUnchanged')) and type(report['syncTouchNeeded']) is bool
     integer(report['drags'],0,60);assert integer(report['touches'],5,6)==5+report['syncTouchNeeded']
     assert cleanup=={'schemaVersion':1,'stage':'verified','newProcess':True,'onlyAddedSessionDeleted':True,'originalUnchanged':True,'settingsRestored':True}
-    assert set(web)=={'fieldsHash','actualLocalAuth'} and web['actualLocalAuth'] is True and absent=={'absent':True} and before==after
+    assert set(web)=={'fieldsHash','actualLocalAuth'} and re.fullmatch('[a-f0-9]{64}',web['fieldsHash']) and web['actualLocalAuth'] is True and absent=={'absent':True} and before==after
     return True
 
 
@@ -85,7 +87,8 @@ def self_test():
         (('visibleUnderKeyboard',0,'keyboard'),[0,363,320,640]),(('visibleUnderKeyboard',1,'remaining'),8),(('visibleUnderKeyboard',1,'remaining'),6),
         (('visibleUnderKeyboard',1,'remaining'),0),(('visibleUnderKeyboard',),[at(8)]),(('visibleUnderKeyboard',0,'elapsedLowMs'),6500),(('visibleUnderKeyboard',1,'elapsedHighMs'),12001),
         (('visibleUnderKeyboard',1,'wholeFieldHeight'),76),(('visibleUnderKeyboard',1,'field'),[34,300,155,348]),(('keyboardOpen','keyboard'),[0,400,1,401]),
-        (('keyboardOpen','nativeKeyboardTop'),9999),(('keyboardOpen','pin'),[330,120,400,150]),(('density',),0.01),(('syncTouchNeeded',),True),(('drags',),200),(('inputActions',),2),(('backActions',),2),
+        (('keyboardOpen','nativeKeyboardTop'),9999),(('keyboardOpen','pin'),[330,120,400,150]),(('density',),0.01),(('syncTouchNeeded',),True),(('visibleUnderKeyboard',0,'remaining'),9),(('keyboardOpen','pin'),[22,120,60,121]),(('keyboardOpen','field'),[34,300,35,360]),
+        (('keyboardOpen','list'),[0,200,500,396]),(('keyboardOpen','keyboard'),[0,400,320,500]),(('drags',),200),(('inputActions',),2),(('backActions',),2),
         (('backActions',),True),(('stableMs',),499),(('savedOffline',),False),(('savedRestSeconds',),[4,20,0]),(('savedRestSeconds',),[3,4,0]),
         (('savedRestSeconds',),[3,20]),(('syncedExactHash',),1),(('originalUnchanged',),False),(('touches',),4)]
     for path,value in changes:
@@ -95,7 +98,7 @@ def self_test():
         try:verify(bad,*rest)
         except (AssertionError,KeyError,TypeError):count+=1
         else:raise AssertionError(('admitted',path,value))
-    for index,value in ((0,{**rest[0],'newProcess':False}),(1,{**rest[1],'actualLocalAuth':False}),(2,{'absent':False}),(4,{'x':2})):
+    for index,value in ((0,{**rest[0],'newProcess':False}),(1,{**rest[1],'actualLocalAuth':False}),(1,{**rest[1],'fieldsHash':'x'}),(2,{'absent':False}),(4,{'x':2})):
         changed=list(rest);changed[index]=value
         try:verify(good,*changed)
         except (AssertionError,KeyError,TypeError):count+=1
@@ -113,7 +116,7 @@ if __name__=='__main__':
         try:
             read=lambda name:json.loads((Path(sys.argv[1])/name).read_text())
             report=read('native-local-compact-shadow.json')
-            assert read('native-local-missing-alert.json')=={'schemaVersion':1,'stage':'verified','failedAt':'verified','failureType':'None'}
+            assert read('native-local-missing-alert.json')=={'schemaVersion':1,'stage':'verified','failedAt':'verified','failureType':'None','screenWidthDp':320,'fontScale':1.5}
             assert read('verifyMissingAlertNotice-status.json')['oneTestPassed'] is True
             verify(report,read('native-local-compact-cleanup.json'),read('local-compact-web-read.json'),read('local-compact-web-absent.json'),
                 read('local-original-read.json'),read('local-original-after.json'))

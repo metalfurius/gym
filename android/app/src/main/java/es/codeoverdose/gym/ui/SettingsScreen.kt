@@ -28,6 +28,16 @@ internal fun pendingChangeTitle(kind:String,l:(String,String)->String):String=wh
     else->l("Otro cambio","Other change")
 }
 
+internal fun changedFieldTitle(field:String?,l:(String,String)->String):String=when(field) {
+    "label"->l("Nombre","Name")
+    "notes"->l("Notas","Notes")
+    "exerciseNotes"->l("Notas del ejercicio","Exercise notes")
+    "recordedDurationSeconds"->l("Segundos medidos","Measured seconds")
+    "weight"->l("Carga, kg","Load, kg")
+    "reps"->l("Repeticiones","Repetitions")
+    else->l("Otro dato","Other value")
+}
+
 @Composable fun SettingsScreen(vm:GymViewModel,requestNotifications:()->Unit,requestExact:()->Unit,exportFile:(String,String)->Unit) {
     val s=vm.state;val l:(String,String)->String=vm::copy
     val weekly=WorkoutMetrics.weekly(s.confirmed,s.preferences)
@@ -79,7 +89,7 @@ internal fun pendingChangeTitle(kind:String,l:(String,String)->String):String=wh
         }}
         s.pending.forEach{op->item(key=op.id){Panel{
             Text(pendingChangeTitle(op.kind,l),fontWeight=FontWeight.Bold);Text(op.error ?: l("Conservado para sincronizar","Retained for synchronization"),fontSize=12.sp)
-            if(op.kind=="session.edit")op.payload["changes"]?.jsonArray?.take(12)?.forEach{change->Text("${change.jsonObject["field"].contentOrNull()}: ${change.jsonObject["value"].contentOrNull()}",fontSize=12.sp)}
+            if(op.kind=="session.edit")op.payload["changes"]?.jsonArray?.take(12)?.forEach{change->Text("${changedFieldTitle(change.jsonObject["field"].contentOrNull(),l)}: ${change.jsonObject["value"].contentOrNull()}",fontSize=12.sp)}
             if(op.status in listOf("conflict","dependency"))TextButton(onClick={vm.discardOperation(op.id)}){Text(l("Descartar este intento y conservar la nube","Discard this attempt and keep cloud data"))}
         }}}
         item{Text("Gym Android · ${BuildConfig.VERSION_NAME}",fontSize=12.sp,color=MaterialTheme.colorScheme.onSurfaceVariant)}

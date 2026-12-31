@@ -206,7 +206,8 @@ class NativeCompactShadowJourneyTest {
     }
 
     /** The host has really revoked notifications. A one-touch rest must say
-     * on screen that it will end silently, with a complete button to fix it. */
+     * on screen that it will end silently, with a complete button that opens
+     * the Android screen where it can be fixed. */
     @Test fun verifyMissingAlertNotice() {
         bind("compact-shadow");val file=File(app.filesDir,"native-local-missing-alert.json")
         val prepared=checkNotNull(app.database.draft(uid));capture=checkNotNull(prepared["captureId"].contentOrNull())
@@ -226,6 +227,19 @@ class NativeCompactShadowJourneyTest {
                 top!=null && fix!=null && counter!=null && counter.remaining>0 && t.usable(fix,false) && fix.rect.bottom<=top && fix.rect.height()>=48*density &&
                     t.nodes.any{it.visible && it.text==text && it.rect.bottom<=top && t.root.contains(it.rect)}
             }==true}
+            // The button really leads to an Android screen that can restore the
+            // permission; ordinary Backs return to the same running rest.
+            stage="android-screen";val generation=checkNotNull(app.timer.state()).generation
+            fun foreground()=automation.rootInActiveWindow?.packageName?.toString()
+            touch(reach(button,inList=false){app.timer.state()?.generation==generation})
+            waitReal(10000){foreground()?.let{it!=app.packageName && (it.endsWith("permissioncontroller") || it=="com.android.settings")}==true}
+            stage="return";var ownSince=0L;var lastBack=0L
+            waitReal(20000){
+                val now=SystemClock.elapsedRealtime();val name=foreground()
+                if(name==app.packageName){if(ownSince==0L)ownSince=now} else {ownSince=0L;if(name!=null && now-lastBack>=1500){lastBack=now;back()}}
+                ownSince!=0L && now-ownSince>=1500 && screen()=="session"
+            }
+            check(app.timer.state()?.generation==generation && !app.timer.notificationsAllowed())
             stage="verified"
         }catch(e:Throwable){failure=e;throw e}
         finally{
@@ -234,7 +248,8 @@ class NativeCompactShadowJourneyTest {
                 {interactiveWindows(flags)},{offline(false)}))
                 try{step()}catch(e:Throwable){failure?.addSuppressed(e)?:throw e}
             file.writeText(obj("schemaVersion" to JsonPrimitive(1),"stage" to str(if(failure==null)"verified" else "failed"),"failedAt" to str(stage),
-                "failureType" to str(failure?.javaClass?.simpleName?:"None")).toString())
+                "failureType" to str(failure?.javaClass?.simpleName?:"None"),"screenWidthDp" to JsonPrimitive(app.resources.configuration.screenWidthDp),
+                "fontScale" to JsonPrimitive(app.resources.configuration.fontScale)).toString())
         }
     }
 
@@ -246,7 +261,7 @@ class NativeCompactShadowJourneyTest {
         val prepared=checkNotNull(app.database.draft(uid))
         check(hash(prepared)==p.getValue("draftHash").jsonPrimitive.content && prepared["captureId"]==str(capture) && prepared["routineId"]==str(routine) &&
             app.database.setting(uid,"rest.default.duration")=="12" && app.timer.state()==null && app.database.pending(uid).isEmpty() &&
-            confirmed()==mapOf(original to originalHash))
+            app.timer.alertIssue()==null && confirmed()==mapOf(original to originalHash))
         check(onMain{a,_->a.resources.configuration.screenWidthDp==320 && kotlin.math.abs(a.resources.configuration.fontScale-1.5f)<.001f})
         var report=obj("schemaVersion" to JsonPrimitive(1),"scenario" to str("compact-shadow"),"stage" to str("preflight"),
             "screenWidthDp" to JsonPrimitive(320),"fontScale" to JsonPrimitive(1.5),"density" to JsonPrimitive(density),
@@ -306,7 +321,9 @@ class NativeCompactShadowJourneyTest {
                     fact("fieldInsideList",field.rect.top>=list.top && field.rect.bottom<=list.bottom && t.root.contains(field.rect)),
                     fact("aboveKeyboardWindow",field.rect.bottom+margin<=keyboard.top),fact("aboveNativeKeyboard",field.rect.bottom+margin<=top),
                     fact("fieldFullSize",field.rect.height()>=48*density && kotlin.math.abs(field.rect.height()-whole.height())<=1),
-                    fact("realClock",pin.remaining in (left(highMs)-1)..(left(lowMs)+1)),fact("pinClear",!Rect.intersects(pin.rect,keyboard) && pin.remaining>0),
+                    fact("quickRead",highMs-lowMs<=3000 && highMs<=12000),
+                    // The counter samples the past, so it can lag but never lead.
+                    fact("realClock",pin.remaining in left(highMs)..(left(lowMs)+1)),fact("pinClear",!Rect.intersects(pin.rect,keyboard) && pin.remaining>0),
                     fact("exactDraft",exact(draft)),fact("sameRest",running()),fact("stableKeyboard",nativeKeyboardTop()==top))
                 return if(placed.all{it})Typing(field,pin,Rect(keyboard),top,Rect(list),lowMs,highMs) else null
             }

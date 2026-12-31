@@ -10,6 +10,7 @@ import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -121,7 +122,8 @@ internal fun loads(l:(String,String)->String)=listOf("external" to l("Carga exte
             require(name.trim().isNotEmpty() && rows.all { it.name.trim().isNotEmpty() }) { l("Da un nombre a la rutina y a cada ejercicio","Name the routine and every exercise") }
             val exercises=rows.map { row ->
                 var f=row.raw.with("name" to text(row.name.trim()),"type" to text(row.type),"notes" to text(row.notes.trim()),
-                    "sets" to (if(row.type=="strength") int(integerInput(row.sets,20).also { require(it>=1) }) else text("")),
+                    "sets" to (if(row.type=="strength") int(runCatching{integerInput(row.sets.trim(),20)}.getOrNull()?.takeIf{it>=1}
+                        ?: error(l("Las series deben ser un número del 1 al 20","Sets must be a number from 1 to 20"))) else text("")),
                     "reps" to text(if(row.type=="strength") row.reps.trim() else ""),"duration" to text(if(row.type!="strength") row.duration.trim() else ""))
                 if(row.type=="strength") f=f.with("executionMode" to text(row.mode),"loadType" to text(row.load)) else f=f.without("executionMode","loadType")
                 mapValue(f)
@@ -165,10 +167,14 @@ private fun unclippedRestBounds(position:RestAnchorPosition,reject:(AnchorReason
     // active row. Neither animation nor list scrolling owns the timer.
     val reading=remember(active){mutableStateOf(active?.let(vm.app.timer::sample))}
     val lifecycle=LocalLifecycleOwner.current.lifecycle
-    // Android can change these permissions only while Gym is not resumed, so
-    // one read per return is enough; no polling beside the running timer.
+    // Android can change these permissions while Gym is paused or, from the
+    // notification shade or split screen, only unfocused. One read per return
+    // of either is enough; no polling beside the running timer.
+    val windowInfo=LocalWindowInfo.current
     var alertIssue by remember{mutableStateOf(vm.app.timer.alertIssue())}
-    LaunchedEffect(lifecycle){lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED){alertIssue=vm.app.timer.alertIssue()}}
+    LaunchedEffect(lifecycle,windowInfo){lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED){
+        snapshotFlow{windowInfo.isWindowFocused}.collect{alertIssue=vm.app.timer.alertIssue()}
+    }}
     val fixAlert={if(alertIssue==RestAlertIssue.NOTIFICATIONS)requestNotifications() else requestExact()}
     val view=LocalView.current
     val listState=rememberLazyListState()
@@ -454,8 +460,13 @@ private fun unclippedRestBounds(position:RestAnchorPosition,reject:(AnchorReason
         val imeBottom=WindowInsets.ime.getBottom(LocalDensity.current)
         Box(Modifier.weight(1f).imePadding().padding(bottom=if(imeBottom>0)4.dp else 0.dp)) {
         LazyColumn(state=listState,modifier=Modifier.fillMaxSize().onGloballyPositioned{listPosition.coordinates=it},contentPadding=PaddingValues(start=20.dp,end=20.dp,top=8.dp,bottom=20.dp),verticalArrangement=Arrangement.spacedBy(14.dp)) {
-        item { SectionTitle(draft.getValue("routineName").jsonPrimitive.content,if(submitted) l("Guardado localmente · pendiente de verificar en la nube","Saved locally · awaiting cloud verification") else l("El progreso se conserva en este dispositivo","Progress is saved on this device")) }
-        if(!submitted && active==null)alertIssue?.let{issue->item(key="rest-alert-issue"){Panel{RestAlertNotice(issue,l,fixAlert)}}}
+        // The permission notice belongs to this first item. A list item of its
+        // own would shift every following index when a rest starts or ends,
+        // moving the user to another exercise.
+        item { Column(verticalArrangement=Arrangement.spacedBy(14.dp)) {
+            SectionTitle(draft.getValue("routineName").jsonPrimitive.content,if(submitted) l("Guardado localmente · pendiente de verificar en la nube","Saved locally · awaiting cloud verification") else l("El progreso se conserva en este dispositivo","Progress is saved on this device"))
+            if(!submitted && active==null)alertIssue?.let{issue->Panel{RestAlertNotice(issue,l,fixAlert)}}
+        } }
         if(submitted) item { Panel { Text(l("Este envío conserva su identidad y sus valores originales. Sincroniza para verificar el resultado.","This submission keeps its original identity and values. Sync to verify its outcome."));Button(onClick=vm::refresh){Text(l("Sincronizar","Sync"))} } }
         item { OutlinedTextField(draft["bodyweight"].contentOrNull().orEmpty(),{ value->vm.draftChange { it.with("bodyweight" to str(value)) } },label={ Text(l("Peso corporal, kg (opcional)","Bodyweight, kg (optional)")) },keyboardOptions=KeyboardOptions(keyboardType=KeyboardType.Decimal),modifier=Modifier.fillMaxWidth(),enabled=!submitted && !s.busy,textStyle=cronoDigits(24)) }
         itemsIndexed(draft.getValue("exercises").jsonArray) { index,value ->

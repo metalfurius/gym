@@ -14,6 +14,8 @@ import kotlinx.serialization.json.*
 import java.time.Instant
 import java.util.Locale
 
+// Kotlin's own check texts are for developers; never show them as a reason.
+private val internalFailures=setOf("Failed requirement.","Check failed.","Required value was null.")
 data class GymState(val account: Account?=null,val routines: List<WireDocument> = emptyList(),val sessions: List<WireDocument> = emptyList(),
     val confirmed: List<WireDocument> = emptyList(),val preferences: JsonObject=obj(),val draft: JsonObject?=null,
     val pending: List<PendingOperation> = emptyList(),val complete: Boolean=false,val observed: Long=0,val rest: RestState?=null,
@@ -43,7 +45,7 @@ class GymViewModel(application: Application) : AndroidViewModel(application) {
         reload(); if(app.auth.account!=null) refresh()
     }
     fun copy(es: String,en: String) = if(state.language=="es") es else en
-    fun message(value: String?) { state=state.copy(message=value) }
+    fun message(value: String?) { state=state.copy(message=if(value in internalFailures)copy("No se pudo completar la acción. Revisa los datos.","The action could not be completed. Check the values.") else value) }
     private fun reload() {
         if(app.auth.account==null) { state=GymState(language=state.language,dark=state.dark,message=state.message); return }
         val scope=runCatching { app.auth.scope() }.getOrNull() ?: return

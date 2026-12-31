@@ -1,13 +1,28 @@
 {
  "app": [
   [
+   "",
+   "    var leaveTo by remember { mutableStateOf<String?>(null) }\n    fun leave(target:String) { if(screen==\"routine-edit\" && vm.editors.routineChanged())leaveTo=target else screen=target }\n    LaunchedEffect(screen) { leaveTo=null }\n",
+   1
+  ],
+  [
+   "            screen=\"session\";vm.handledRestEvent=requestedEvent\n",
+   "            leave(\"session\");vm.handledRestEvent=requestedEvent\n",
+   1
+  ],
+  [
    "                BackHandler(screen !in tabs) { screen=if(screen==\"routine-edit\") \"routines\" else \"home\" }\n",
-   "                var leaveTo by remember { mutableStateOf<String?>(null) }\n                fun leave(target:String) { if(screen==\"routine-edit\" && vm.editors.routineChanged())leaveTo=target else screen=target }\n                BackHandler(screen !in tabs) { leave(if(screen==\"routine-edit\") \"routines\" else \"home\") }\n                leaveTo?.let { target -> AlertDialog(onDismissRequest={ leaveTo=null },title={ Text(l(\"¿Salir sin guardar?\",\"Leave without saving?\")) },\n                    text={ Text(l(\"Perderás los cambios de esta rutina.\",\"Your changes to this routine will be lost.\")) },\n                    confirmButton={ TextButton(onClick={ leaveTo=null;screen=target }) { Text(l(\"Salir sin guardar\",\"Leave\")) } },\n                    dismissButton={ TextButton(onClick={ leaveTo=null }) { Text(l(\"Seguir editando\",\"Keep editing\")) } }) }\n",
+   "                BackHandler(screen !in tabs) { leave(if(screen==\"routine-edit\") \"routines\" else \"home\") }\n                if(screen==\"routine-edit\")leaveTo?.let { target -> AlertDialog(onDismissRequest={ leaveTo=null },title={ Text(l(\"¿Salir sin guardar?\",\"Leave without saving?\")) },\n                    text={ Text(l(\"Perderás los cambios de esta rutina.\",\"Your changes to this routine will be lost.\")) },\n                    confirmButton={ TextButton(onClick={ leaveTo=null;screen=target }) { Text(l(\"Salir sin guardar\",\"Leave\")) } },\n                    dismissButton={ TextButton(onClick={ leaveTo=null }) { Text(l(\"Seguir editando\",\"Keep editing\")) } }) }\n",
    1
   ],
   [
    "                        navigationIcon={ if(screen !in tabs) IconButton(onClick={ screen=\"home\" },modifier=Modifier.size(48.dp).semantics{contentDescription=l(\"Volver\",\"Back\")}) {\n",
    "                        navigationIcon={ if(screen !in tabs) IconButton(onClick={ leave(\"home\") },modifier=Modifier.size(48.dp).semantics{contentDescription=l(\"Volver\",\"Back\")}) {\n",
+   1
+  ],
+  [
+   "                            \"routines\" -> RoutinesScreen(vm,onStart={ routine -> if(state.draft==null) vm.start(routine);screen=\"session\" },onEdit={ vm.editors.routine(it);screen=\"routine-edit\" },onAdd={ vm.editors.routine(null);screen=\"routine-edit\" },exportFile=exportFile,importRoutines=importRoutines)\n",
+   "                            \"routines\" -> RoutinesScreen(vm,onStart={ routine -> if(state.draft==null || state.draft[\"routineId\"].contentOrNull()!=routine.id) vm.start(routine);screen=\"session\" },onEdit={ vm.editors.routine(it);screen=\"routine-edit\" },onAdd={ vm.editors.routine(null);screen=\"routine-edit\" },exportFile=exportFile,importRoutines=importRoutines)\n",
    1
   ],
   [
@@ -22,6 +37,11 @@
   ]
  ],
  "workout": [
+  [
+   "",
+   "import androidx.compose.ui.platform.LocalWindowInfo\n",
+   1
+  ],
   [
    "import androidx.compose.ui.geometry.Offset\nimport androidx.compose.ui.geometry.Size\n",
    "import androidx.compose.ui.geometry.Offset\n",
@@ -43,13 +63,18 @@
    1
   ],
   [
+   "                    \"sets\" to (if(row.type==\"strength\") int(integerInput(row.sets,20).also { require(it>=1) }) else text(\"\")),\n",
+   "                    \"sets\" to (if(row.type==\"strength\") int(runCatching{integerInput(row.sets.trim(),20)}.getOrNull()?.takeIf{it>=1}\n                        ?: error(l(\"Las series deben ser un número del 1 al 20\",\"Sets must be a number from 1 to 20\"))) else text(\"\")),\n",
+   1
+  ],
+  [
    "private class RestAnchorPosition { var coordinates:LayoutCoordinates?=null }\n",
    "internal class RestAnchorPosition { var coordinates:LayoutCoordinates?=null }\n",
    1
   ],
   [
    "",
-   "    // Android can change these permissions only while Gym is not resumed, so\n    // one read per return is enough; no polling beside the running timer.\n    var alertIssue by remember{mutableStateOf(vm.app.timer.alertIssue())}\n    LaunchedEffect(lifecycle){lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED){alertIssue=vm.app.timer.alertIssue()}}\n    val fixAlert={if(alertIssue==RestAlertIssue.NOTIFICATIONS)requestNotifications() else requestExact()}\n",
+   "    // Android can change these permissions while Gym is paused or, from the\n    // notification shade or split screen, only unfocused. One read per return\n    // of either is enough; no polling beside the running timer.\n    val windowInfo=LocalWindowInfo.current\n    var alertIssue by remember{mutableStateOf(vm.app.timer.alertIssue())}\n    LaunchedEffect(lifecycle,windowInfo){lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED){\n        snapshotFlow{windowInfo.isWindowFocused}.collect{alertIssue=vm.app.timer.alertIssue()}\n    }}\n    val fixAlert={if(alertIssue==RestAlertIssue.NOTIFICATIONS)requestNotifications() else requestExact()}\n",
    1
   ],
   [
@@ -58,8 +83,8 @@
    1
   ],
   [
-   "",
-   "        if(!submitted && active==null)alertIssue?.let{issue->item(key=\"rest-alert-issue\"){Panel{RestAlertNotice(issue,l,fixAlert)}}}\n",
+   "        item { SectionTitle(draft.getValue(\"routineName\").jsonPrimitive.content,if(submitted) l(\"Guardado localmente · pendiente de verificar en la nube\",\"Saved locally · awaiting cloud verification\") else l(\"El progreso se conserva en este dispositivo\",\"Progress is saved on this device\")) }\n",
+   "        // The permission notice belongs to this first item. A list item of its\n        // own would shift every following index when a rest starts or ends,\n        // moving the user to another exercise.\n        item { Column(verticalArrangement=Arrangement.spacedBy(14.dp)) {\n            SectionTitle(draft.getValue(\"routineName\").jsonPrimitive.content,if(submitted) l(\"Guardado localmente · pendiente de verificar en la nube\",\"Saved locally · awaiting cloud verification\") else l(\"El progreso se conserva en este dispositivo\",\"Progress is saved on this device\"))\n            if(!submitted && active==null)alertIssue?.let{issue->Panel{RestAlertNotice(issue,l,fixAlert)}}\n        } }\n",
    1
   ],
   [

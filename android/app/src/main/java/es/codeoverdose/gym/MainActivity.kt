@@ -32,12 +32,14 @@ class MainActivity : ComponentActivity() {
             LaunchedEffect(dark) { applySystemBarTheme(dark) }
             GymApp(model,requestedCapture,requestedEvent,
             requestNotifications=::requestNotificationAccess,
-            requestExact={ if(Build.VERSION.SDK_INT>=31) startActivity(Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM,Uri.parse("package:$packageName"))) },
+            requestExact={ if(Build.VERSION.SDK_INT>=31) runCatching{startActivity(Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM,Uri.parse("package:$packageName")))}
+                .onFailure{model.message(model.copy("Abre los ajustes de Android para permitir las alarmas de Gym","Open Android settings to allow Gym alarms"))} },
             exportFile={ name,data -> runCatching{model.prepareExport(name,data);createDocument.launch(name)}.onFailure{model.message(it.message)} },
             importRoutines={ importDocument.launch(arrayOf("application/json","text/plain")) }) }
     }
     // Android shows its own prompt at most twice. Afterwards, before Android 13
     // or when the app switch is off, only the system settings can restore it.
+    // A dismissed prompt looks the same to the app and also opens the settings.
     private fun requestNotificationAccess() {
         if(Build.VERSION.SDK_INT>=33 && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS)!=PackageManager.PERMISSION_GRANTED)
             requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS),33)
