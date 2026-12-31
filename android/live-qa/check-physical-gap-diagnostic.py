@@ -100,7 +100,7 @@ def verify_local_row_correction(attempt):
 
 def source_contract():
     actual=SOURCE.read_text();s=actual
-    # Exact focused-only partial row drag inverse first; older pins unchanged.
+    # Exact inverse of the partial row drag and installed venue first; older pins unchanged.
     partial_row_projection=(ROOT/'android/live-qa/focused-partial-row-source-projection.json').read_bytes()
     assert sha256(partial_row_projection).hexdigest()=='d62bdc000b381711faefffb8d1bf5442f07411de1d94fb40c6228ee0256e364d'
     for old,new,count in reversed(json.loads(partial_row_projection)['kotlin']):

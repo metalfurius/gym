@@ -526,7 +526,7 @@ private fun unclippedRestBounds(position:RestAnchorPosition,reject:(AnchorReason
         confirmButton={ TextButton(onClick={if(vm.discardDraft()){cancel=false;onDone()}}) { Text(l("Descartar","Discard")) } },dismissButton={ TextButton(onClick={ cancel=false }) { Text(l("Continuar entrenando","Keep training")) } })
     prompt?.let { request ->
         val mode=when {request.firstDefault->RestDurationMode.FIRST;request.action!=null->RestDurationMode.OVERRIDE;else->RestDurationMode.DEFAULT}
-        RestDurationDialog(l,mode,request.initial,requestNotifications,requestExact,vm.app.timer.notificationsAllowed(),vm.app.timer.exactAllowed(),
+        RestDurationDialog(l,mode,request.initial,requestNotifications,requestExact,vm.app.timer.alertsAllowed(),vm.app.timer.exactAllowed(),
             onDismiss={prompt=null},onConfirm={seconds->
                 val ok=if(request.action!=null)admitRestAction(request.action.copy(duration=seconds,firstDefault=request.firstDefault),request.anchor)
                     else if(owner!=null && generation!=null)vm.restDefault(owner,generation,seconds) else false
