@@ -1133,7 +1133,7 @@ class NativeRealTimerJourneyTest {
     }
     // Re-read the current actual owned node, not just a cached Tree entry.
     // This read-only check may NEVER perform an input or substitute a node.
-    private fun freshLocalKeyboardNode(t:Tree,target:Node):Boolean=runCatching{
+    private fun freshLocalKeyboardNode(t:Tree,target:Node,sameText:(String?)->Boolean={it==target.text}):Boolean=runCatching{
         val root=appRoot(true,t.windowId);val chain=mutableListOf(root)
         try{
             val rootRect=Rect();root.getBoundsInScreen(rootRect)
@@ -1145,7 +1145,7 @@ class NativeRealTimerJourneyTest {
             val n=chain.last();check(n.refresh())
             val rect=Rect();n.getBoundsInScreen(rect)
             n.windowId==t.windowId && n.packageName?.toString()==app.packageName && rect==target.rect &&
-                n.text?.toString()==target.text && n.contentDescription?.toString()==target.desc &&
+                sameText(n.text?.toString()) && n.contentDescription?.toString()==target.desc &&
                 n.hintText?.toString()==target.hint && n.isVisibleToUser==target.visible &&
                 n.isEnabled==target.enabled && n.isEditable==target.editable && n.isFocused==target.focused &&
                 n.isScrollable==target.scrollable && n.isClickable==target.clickable &&
@@ -1153,6 +1153,14 @@ class NativeRealTimerJourneyTest {
                 ((n.isDismissable || n.actionList.any{it.id==AccessibilityNodeInfo.ACTION_DISMISS})==target.dismissable)
         }finally{chain.asReversed().forEach{it.recycle()}}
     }.getOrDefault(false)
+    // The passive row under the short drag shows a real running clock. Its
+    // path, bounds, role and flags stay exact; only its own seconds may have
+    // moved forward, never back, between two reads of the same row.
+    private fun sameRunningMeasure(before:String?,live:String?):Boolean {
+        fun seconds(value:String?)=value?.let{Regex("Medido: ([0-9]{2,8}:[0-9]{2})").matchEntire(it)}?.let{parseTime(it.groupValues[1])}
+        val old=seconds(before)?:return false;val now=seconds(live)?:return false
+        return now-old in 0L..5L
+    }
     // Public API 36 AccessibilityNodeInfo.refresh() bypasses the cache by
     // source/window; equals compares the exact source/window, not child
     // indices. Retain independent copies only within the scoped local drag.
@@ -7541,7 +7549,7 @@ class NativeRealTimerJourneyTest {
                     start.path==plan.passivePath && start.rect==plan.passiveRect && stableButton(s.t,end)==plan.end &&
                     start.rect.bottom<=end.action.rect.top && start.rect.contains(lane.x,lane.upper) && end.action.rect.contains(lane.x,lane.lower) &&
                     !s.safe.isEmpty && contained(lane.path,s.safe) && contained(lane.path,s.list.rect) &&
-                    contained(lane.path,s.t.rootBounds) && freshLocalKeyboardNode(s.t,start) && freshLocalKeyboardNode(s.t,end.action) &&
+                    contained(lane.path,s.t.rootBounds) && freshLocalKeyboardNode(s.t,start){sameRunningMeasure(start.text,it)} && freshLocalKeyboardNode(s.t,end.action) &&
                     s.t.nodes.none{n->activeAction(n) && padded(n).contains(lane.x,lane.upper)} &&
                     s.t.nodes.none{n->activeAction(n) && n.path!=end.action.path && n.rect.contains(lane.x,lane.lower)} &&
                     s.t.windows.none{it.id!=s.own.id && it.layer>s.own.layer && Rect.intersects(it.rect,lane.path)} &&

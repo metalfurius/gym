@@ -46,6 +46,8 @@ class PreviousExerciseTest {
         val history=listOf(session("note","2026-12-30T10:00:00Z","Press"),session("blank","2026-12-29T10:00:00Z","Press",set(number(0.0),int(0))),
             session("real","2026-12-22T10:00:00Z","Press",set(number(60.0),int(10))))
         assertEquals("real",last(history,draft("Press"))?.sessionId)
+        // Nor does the open workout quote itself once it has been saved.
+        assertNull(previousExercise(history,listOf(draft("Press")),0,"real"))
     }
     @Test fun `a repeated exercise looks at its own repetition`() {
         fun exercise(weight:Double)=mapValue(obj("nombreEjercicio" to text("Press"),"sets" to arrayValue(listOf(set(number(weight),int(5))))))

@@ -35,6 +35,8 @@ class CaptureFillEmptyTest {
     @Test fun `a count stored for a blank field is not copied and a copied load can always be saved`() {
         val after = Capture.fillEmpty(draft(set("", ""), set("", "")), 0, prior(saved(40.0, 0), saved(62.125, 8)))
         assertEquals(JsonArray(listOf(set("40", ""), set("62.13", "8"))), rows(after))
+        val old = obj("sets" to arrayValue(listOf(mapValue(obj("peso" to text("62,125"), "reps" to int(5))))))
+        assertEquals("62.13", rows(Capture.fillEmpty(draft(set("", "")), 0, old))[0].jsonObject["weight"].contentOrNull())
         rows(after).forEach { decimalInput(it.jsonObject.getValue("weight").jsonPrimitive.content) }
     }
     @Test fun `legacy field names are read and a submitted capture is refused`() {

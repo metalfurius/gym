@@ -116,7 +116,7 @@ object Capture {
     fun fillEmpty(draft: JsonObject, exercise: Int, prior: JsonObject, decimal: Char = '.'): JsonObject = editExercise(draft, exercise) { ex ->
         // "60", not the stored "60.0", with the separator the user types and
         // at most the two decimals a typed load may have.
-        fun load(raw: String) = (raw.toBigDecimalOrNull()?.let { value ->
+        fun load(raw: String) = (raw.replace(',', '.').toBigDecimalOrNull()?.let { value ->
             val typed = if (value.scale() > 2) value.setScale(2, java.math.RoundingMode.HALF_UP) else value
             if (typed.signum() == 0) "0" else typed.stripTrailingZeros().toPlainString()
         } ?: raw).replace('.', decimal)

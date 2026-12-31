@@ -10,7 +10,7 @@ v=(ROOT/'android/live-qa/validate-local-timer-evidence.py').read_text()
 # this control keeps judging the same original integrated helper bytes.
 import json
 partial_row_projection=(ROOT/'android/live-qa/focused-partial-row-source-projection.json').read_bytes()
-assert sha256(partial_row_projection).hexdigest()=='d62bdc000b381711faefffb8d1bf5442f07411de1d94fb40c6228ee0256e364d'
+assert sha256(partial_row_projection).hexdigest()=='b32ed80beceb289e988dbde955e2944369d756adc6558c6bee1389101dc5be4c'
 for old,new,count in reversed(json.loads(partial_row_projection)['kotlin']):
     assert new and s.count(new)==count;s=s.replace(new,old)
 # Restore only exact passive focused failure geometry before the immutable

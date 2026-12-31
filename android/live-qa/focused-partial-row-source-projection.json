@@ -21,6 +21,21 @@
    1
   ],
   [
+   "    private fun freshLocalKeyboardNode(t:Tree,target:Node):Boolean=runCatching{\n",
+   "    private fun freshLocalKeyboardNode(t:Tree,target:Node,sameText:(String?)->Boolean={it==target.text}):Boolean=runCatching{\n",
+   1
+  ],
+  [
+   "                n.text?.toString()==target.text && n.contentDescription?.toString()==target.desc &&\n",
+   "                sameText(n.text?.toString()) && n.contentDescription?.toString()==target.desc &&\n",
+   1
+  ],
+  [
+   "",
+   "    // The passive row under the short drag shows a real running clock. Its\n    // path, bounds, role and flags stay exact; only its own seconds may have\n    // moved forward, never back, between two reads of the same row.\n    private fun sameRunningMeasure(before:String?,live:String?):Boolean {\n        fun seconds(value:String?)=value?.let{Regex(\"Medido: ([0-9]{2,8}:[0-9]{2})\").matchEntire(it)}?.let{parseTime(it.groupValues[1])}\n        val old=seconds(before)?:return false;val now=seconds(live)?:return false\n        return now-old in 0L..5L\n    }\n",
+   1
+  ],
+  [
    "",
    "    /** Accessibility paging changes only how the list is scrolled; taps, clock,\n     * alert, keyboard, draft and save assertions stay the same. Admitted in the\n     * isolated local variant and in the installed release journey, and only\n     * after the exact package, build and arguments of one of them are proven. */\n    private val admittedVenue by lazy{checkNativeTimerQaVenue(app);true}\n",
    1
@@ -98,6 +113,11 @@
   [
    "            val expected=binding.expected\n            check(accessibilityNavigation && !focusedDefault && !normalProbe && BuildConfig.LOCAL_TIMER_QA &&\n",
    "            val expected=binding.expected\n            check(accessibilityNavigation && !focusedDefault && !normalProbe && admittedVenue &&\n",
+   1
+  ],
+  [
+   "                    contained(lane.path,s.t.rootBounds) && freshLocalKeyboardNode(s.t,start) && freshLocalKeyboardNode(s.t,end.action) &&\n",
+   "                    contained(lane.path,s.t.rootBounds) && freshLocalKeyboardNode(s.t,start){sameRunningMeasure(start.text,it)} && freshLocalKeyboardNode(s.t,end.action) &&\n",
    1
   ],
   [
