@@ -198,6 +198,16 @@ class ColdControls(unittest.TestCase):
             bad=copy.deepcopy(marker);bad[key]=value
             self.reject(lambda:cold.replay_boundary_inspection_marker(bad,old,host))
 
+    def test_red_run_explains_itself_with_closed_numbers_only(self):
+        report=cold.empty_receipt();report['failure']='cold-delivery-missing'
+        report['timeline']=[{'rtcFromDueMs':n,'elapsedFromDueMs':n,'processAbsent':True,'hostBeforeMs':1,'secret':'x'} for n in range(6)]
+        line=cold.alarm.failure_line(report)
+        self.assertTrue(line.startswith('Closed alarm failure: '))
+        shown=json.loads(line.split(': ',1)[1])
+        self.assertEqual(shown['failure'],'cold-delivery-missing');self.assertEqual(shown['samples'],6)
+        self.assertEqual([x['rtcFromDueMs'] for x in shown['lastSamples']],[2,3,4,5])
+        self.assertNotIn('secret',line);self.assertNotIn('hostBeforeMs',line)
+
     def test_closed_short_scope_source(self):
         path=Path(__file__).parent
         src=(path/'run-cold-alarm.py').read_text()

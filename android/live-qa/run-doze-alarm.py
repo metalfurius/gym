@@ -9,6 +9,7 @@ import os
 import re
 import signal
 import subprocess
+import sys
 import time
 from pathlib import Path
 
@@ -357,6 +358,21 @@ def replay_event_failure_diagnostic(d,reason):
     require(any(clauses[k] is False for k in (*timing,'receiverNewPid','receiverMatchesEventPid',
             'receiverMatchesEnqueuePid','hostingBroadcast','componentExact')),'event-diagnostic-no-original-failure')
     return True
+
+
+def failure_line(report):
+    """One closed line for the job log when a run is red: the fixed reason
+    and due-relative numbers already present in the redacted receipt. Never
+    raw events, identities or anything that could turn a run green."""
+    keep=('kind','failure','eventFailureDiagnostic','eventFailureDiagnosticRejected','clockBoundaryRejection',
+          'wakeBitCategory','initialFuturityMs','forceFuturityMs','prewakeFromDueMs','prewakeTargetFromDueMs','prewakeReason',
+          'prewakeEventCount','normalKillAbsent','registrationIdentityPreserved','restorationVerified')
+    line={k:report[k] for k in keep if report.get(k) is not None}
+    fields=('rtcFromDueMs','elapsedFromDueMs','deepState','processAbsent')
+    samples=report.get('timeline') or []
+    line['samples']=len(samples)
+    line['lastSamples']=[{k:row[k] for k in fields if type(row.get(k)) in (int,bool,str)} for row in samples[-4:]]
+    return 'Closed alarm failure: '+json.dumps(line,sort_keys=True)
 
 
 def prove_event_with_diagnostic(report,ev,f,receiver_pid,delivered):
@@ -997,7 +1013,9 @@ def main():
                 'failure':'preflight-or-input-rejected','appPersistedProofRequired':True}
         if is_probe:report['alarmDeliveryProven']=False
     print(json.dumps(report,indent=2,sort_keys=True))
-    if report.get('failure'):raise SystemExit(1)
+    if report.get('failure'):
+        print(failure_line(report),file=sys.stderr)
+        raise SystemExit(1)
 
 
 if __name__=='__main__':main()
