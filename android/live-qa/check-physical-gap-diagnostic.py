@@ -105,6 +105,13 @@ def source_contract():
     assert sha256(partial_row_projection).hexdigest()=='38416cb614b5b3a7e156564804d6111e8b5e08392176fef85e71dc0c184fbd2b'
     for old,new,count in reversed(json.loads(partial_row_projection)['kotlin']):
         assert new and s.count(new)==count;s=s.replace(new,old)
+    # The current source has exactly one extra drag, only inside that guard.
+    current_reveal=actual[actual.index('        fun reveal('):actual.index('        fun typeLocalInvalidLoad(')]
+    guard='if(focusedDefault && (expectedRow==1 || expectedRow==2) && row?.edge==RowEdge.BOTTOM && interiorSwipes==0){'
+    assert current_reveal.count('device.swipe(')==2 and current_reveal.count(guard)==1
+    block=current_reveal[current_reveal.index(guard):current_reveal.index('// Separate, explicit local-only navigation diagnostic.')]
+    assert block.count('device.swipe(')==1 and 'interiorSwipes++' in block and 'captured()==values' in block
+    actual=s
     terminal_projection=(ROOT/'android/live-qa/physical-terminal-reverse-source-projection.json').read_bytes()
     assert sha256(terminal_projection).hexdigest()=='8d26d80e733463bc6408687be649fa7610b624646514cbe688e7662b8c4621f5'
     for old,new,count in reversed(json.loads(terminal_projection)['kotlin']):
