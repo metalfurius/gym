@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "id": "2026-12-31-focused-partial-row-drag",
+  "date": "2026-12-31",
+  "impact": "update",
+  "summary": "Let only the focused default journey use one bounded short drag for a later row that is already partly visible, keeping every product, timer and reachability check.",
+  "documents": ["TESTING-PLAN.md"],
+  "evidence": [
+    "android/app/src/androidTest/java/es/codeoverdose/gym/NativeRealTimerJourneyTest.kt",
+    "android/live-qa/focused-partial-row-source-projection.json",
+    "android/live-qa/validate-local-timer-evidence.py"
+  ]
+}

@@ -1,0 +1,21 @@
+{
+ "kotlin": [
+  [
+   "        val revealProofs=mutableListOf<JsonElement>()\n",
+   "        val revealProofs=mutableListOf<JsonElement>()\n        var focusedPartialRowDrags=0\n",
+   1
+  ],
+  [
+   "                    if(accessibilityNavigation){\n                        // Separate, explicit local-only navigation diagnostic.\n",
+   "                    // One accessibility page always moves a whole viewport, so a\n                    // later row that already shows at the bottom is carried past\n                    // the opposite edge. Focused default only, once per reveal:\n                    // the ordinary short finger drag a user makes there. The\n                    // same slots, deadline, full-row and stability gates follow.\n                    if(focusedDefault && (expectedRow==1 || expectedRow==2) && row?.edge==RowEdge.BOTTOM && interiorSwipes==0){\n                        fun captured()=draft().getValue(\"exercises\").jsonArray.map{e->e.jsonObject.getValue(\"sets\").jsonArray.map{s->\n                            s.jsonObject[\"weight\"] to s.jsonObject[\"reps\"]}}\n                        val generation=app.timer.state()?.generation;val values=captured();val travel=kotlin.math.ceil(120*density.toDouble()).toInt()\n                        check(c.ready && list.height()>travel && deadline-SystemClock.elapsedRealtime()>=1600L &&\n                            t.windows.none{it.id!=own.id && it.layer>own.layer && Rect.intersects(it.rect,list)} &&\n                            t.nodes.none{it.visible && it.dismissable && Rect.intersects(it.rect,list)}){\"Focused partial row not ready for its one drag\"}\n                        check(device.swipe(list.centerX(),list.centerY()+travel/2,list.centerX(),list.centerY()-travel/2,32)){\"Focused partial row drag failed\"}\n                        lastSwipeEndElapsed=SystemClock.elapsedRealtime();swipes++;interiorSwipes++;physicalRevealCount++;focusedPartialRowDrags++\n                        report=report.with(\"localFocusedPartialRowDrags\" to JsonPrimitive(focusedPartialRowDrags))\n                        resetRow();settle()\n                        check(owned() && app.timer.state()?.generation==generation && captured()==values){\"Focused partial row drag changed captured data\"}\n                        return@repeat\n                    }\n                    if(accessibilityNavigation){\n                        // Separate, explicit local-only navigation diagnostic.\n",
+   1
+  ]
+ ],
+ "validator": [
+  [
+   "    assert all(x['sameGeneration'] is True and 0<=x['afterRawVmToPinMs']<=1000 for x in pins)\n    verify_keyboard_input(a['focusedDefaultInput'])\n",
+   "    assert all(x['sameGeneration'] is True and 0<=x['afterRawVmToPinMs']<=1000 for x in pins)\n    # At most one short drag for each later row that was already partly visible.\n    assert type(a.get('localFocusedPartialRowDrags',0)) is int and 0<=a.get('localFocusedPartialRowDrags',0)<=2\n    verify_keyboard_input(a['focusedDefaultInput'])\n",
+   1
+  ]
+ ]
+}

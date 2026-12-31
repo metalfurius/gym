@@ -126,6 +126,11 @@ def source_contract():
     s=source.read_text()
     actual=s
     from hashlib import sha256
+    # Exact focused-only partial row drag inverse first; older pins unchanged.
+    partial_row_projection=(Path(__file__).parent/'focused-partial-row-source-projection.json').read_bytes()
+    assert sha256(partial_row_projection).hexdigest()=='38416cb614b5b3a7e156564804d6111e8b5e08392176fef85e71dc0c184fbd2b'
+    for old,new,count in reversed(json.loads(partial_row_projection)['kotlin']):
+        assert new and s.count(new)==count;s=s.replace(new,old)
     terminal_projection=(Path(__file__).parent/'physical-terminal-reverse-source-projection.json').read_bytes()
     assert sha256(terminal_projection).hexdigest()=='8d26d80e733463bc6408687be649fa7610b624646514cbe688e7662b8c4621f5'
     for old,new,count in reversed(json.loads(terminal_projection)['kotlin']):

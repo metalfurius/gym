@@ -2605,6 +2605,7 @@ class NativeRealTimerJourneyTest {
             }
         }
         val revealProofs=mutableListOf<JsonElement>()
+        var focusedPartialRowDrags=0
         fun reveal(predicate:(Node)->Boolean,forward:Boolean=true,expectedRow:Int?=null,postRemovalAddGeneration:String?=null){
             val correctionSelector=predicate as? ExactCorrectionLoad
             if(correctionSelector!=null)check(BuildConfig.LOCAL_TIMER_QA && accessibilityNavigation && !focusedDefault && !normalProbe &&
@@ -3015,6 +3016,25 @@ class NativeRealTimerJourneyTest {
                         }
                     }else if(found!=null && contained(found.rect,list) && found.rect.width()/density>=48f && found.rect.height()/density>=48f && gapButtonInterior(t,predicate,found)){
                         reached();return
+                    }
+                    // One accessibility page always moves a whole viewport, so a
+                    // later row that already shows at the bottom is carried past
+                    // the opposite edge. Focused default only, once per reveal:
+                    // the ordinary short finger drag a user makes there. The
+                    // same slots, deadline, full-row and stability gates follow.
+                    if(focusedDefault && (expectedRow==1 || expectedRow==2) && row?.edge==RowEdge.BOTTOM && interiorSwipes==0){
+                        fun captured()=draft().getValue("exercises").jsonArray.map{e->e.jsonObject.getValue("sets").jsonArray.map{s->
+                            s.jsonObject["weight"] to s.jsonObject["reps"]}}
+                        val generation=app.timer.state()?.generation;val values=captured();val travel=kotlin.math.ceil(120*density.toDouble()).toInt()
+                        check(c.ready && list.height()>travel && deadline-SystemClock.elapsedRealtime()>=1600L &&
+                            t.windows.none{it.id!=own.id && it.layer>own.layer && Rect.intersects(it.rect,list)} &&
+                            t.nodes.none{it.visible && it.dismissable && Rect.intersects(it.rect,list)}){"Focused partial row not ready for its one drag"}
+                        check(device.swipe(list.centerX(),list.centerY()+travel/2,list.centerX(),list.centerY()-travel/2,32)){"Focused partial row drag failed"}
+                        lastSwipeEndElapsed=SystemClock.elapsedRealtime();swipes++;interiorSwipes++;physicalRevealCount++;focusedPartialRowDrags++
+                        report=report.with("localFocusedPartialRowDrags" to JsonPrimitive(focusedPartialRowDrags))
+                        resetRow();settle()
+                        check(owned() && app.timer.state()?.generation==generation && captured()==values){"Focused partial row drag changed captured data"}
+                        return@repeat
                     }
                     if(accessibilityNavigation){
                         // Separate, explicit local-only navigation diagnostic.

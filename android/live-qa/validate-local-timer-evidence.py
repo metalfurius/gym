@@ -2967,6 +2967,8 @@ elif mode=='default-focused':
     pins=a['directStartPins']
     assert len(pins)==3 and [x['set'] for x in pins]==[1,2,3] and [x['duration'] for x in pins]==[12,12,10]
     assert all(x['sameGeneration'] is True and 0<=x['afterRawVmToPinMs']<=1000 for x in pins)
+    # At most one short drag for each later row that was already partly visible.
+    assert type(a.get('localFocusedPartialRowDrags',0)) is int and 0<=a.get('localFocusedPartialRowDrags',0)<=2
     verify_keyboard_input(a['focusedDefaultInput'])
     verify_focused_cancel(a['focusedCancelSettling'])
     assert not any(k in a for k in ('integratedDefaultModal','integratedDefaultInput','integratedDefaultImeHandoff',

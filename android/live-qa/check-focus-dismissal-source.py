@@ -13,6 +13,19 @@ def check(ok):
     assert ok
     controls+=1
 
+# Pinned exact focused-only short drag for an already partly visible later
+# row. Removed first, so every older source control sees its original bytes.
+import json
+partial_row_projection=(ROOT/'android/live-qa/focused-partial-row-source-projection.json').read_bytes()
+check(sha256(partial_row_projection).hexdigest()=='38416cb614b5b3a7e156564804d6111e8b5e08392176fef85e71dc0c184fbd2b')
+partial_row=json.loads(partial_row_projection);check(set(partial_row)=={'kotlin','validator'})
+for old,new,count in reversed(partial_row['kotlin']):
+    check(bool(new) and s.count(new)==count);s=s.replace(new,old)
+for old,new,count in reversed(partial_row['validator']):
+    check(bool(new) and v.count(new)==count);v=v.replace(new,old)
+check(sha256(s.encode()).hexdigest()=='487188af85998ecca565ad5c90b5a78e8c09f0f3fe07d0895372d8f7b5590c98')
+check(sha256(v.encode()).hexdigest()=='cd4128cc36d239a31586ac304742c553f5e8a08858b4e994c23858f1d0d3a1fd')
+
 # Pinned exact physical post-removal terminal reverse projection. All old
 # source and validator contracts remain byte-identical before their checks.
 import json
