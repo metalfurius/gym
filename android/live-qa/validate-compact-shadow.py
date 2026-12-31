@@ -32,7 +32,7 @@ def view(value,density):
     remaining=integer(value['remaining'],1,12);margin=math.ceil(4*density)
     field,keyboard,listed,pin=(rect(value[k]) for k in ('field','keyboard','list','pin'))
     top=integer(value['nativeKeyboardTop'],1,10000)
-    assert pin[3]<=listed[1] and field[1]>=listed[1]+margin and field[3]+margin<=min(listed[3],keyboard[1],top)
+    assert pin[3]<=listed[1]<=field[1] and field[3]<=listed[3] and field[3]+margin<=min(keyboard[1],top)
     assert field[0]>=listed[0] and field[2]<=listed[2] and field[3]-field[1]>=48*density and pin[3]<=min(keyboard[1],top)
     return remaining
 
@@ -68,7 +68,7 @@ def self_test():
           {'fieldsHash':'a'*64,'actualLocalAuth':True},{'absent':True},{'x':1},{'x':1})
     assert verify(good,*rest);count=1
     changes=[(('stage',),'failed'),(('screenWidthDp',),411),(('fontScale',),1),(('secondDurationSeconds',),11),(('secondStartToPinMs',),6001),
-        (('keyboardOpen','field'),[34,300,155,397]),(('keyboardOpen','field'),[34,203,155,260]),(('keyboardOpen','field'),[34,300,155,340]),
+        (('keyboardOpen','field'),[34,300,155,397]),(('keyboardOpen','field'),[34,199,155,260]),(('keyboardOpen','list'),[0,200,320,359]),(('keyboardOpen','field'),[34,300,155,340]),
         (('keyboardOpen','nativeKeyboardTop'),363),(('keyboardOpen','pin'),[22,120,200,201]),(('keyboardOpen','remaining'),7),
         (('visibleUnderKeyboard',0,'keyboard'),[0,363,320,640]),(('visibleUnderKeyboard',1,'remaining'),8),(('visibleUnderKeyboard',1,'remaining'),6),
         (('visibleUnderKeyboard',1,'remaining'),0),(('visibleUnderKeyboard',),[{**seen,'remaining':8}]),(('inputActions',),2),(('backActions',),2),

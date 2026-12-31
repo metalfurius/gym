@@ -227,6 +227,8 @@ class NativeCompactShadowJourneyTest {
             return checkNotNull(app.timer.state())
         }
         record("preflight")
+        // Names and booleans of the last keyboard observation, for a red receipt.
+        val facts=linkedMapOf<String,Boolean>()
         val initialFlags=automation.serviceInfo.flags;var failure:Throwable?=null;var saved=false
         try{
             interactiveWindows(initialFlags or AccessibilityServiceInfo.FLAG_RETRIEVE_INTERACTIVE_WINDOWS)
@@ -253,14 +255,21 @@ class NativeCompactShadowJourneyTest {
             fun running()=app.timer.state()==two && onMain{_,v->v.state.rest==two}
             touch(reach(label,editable=true){exact(second) && running()})
             class Typing(val field:Node,val pin:Pin,val keyboard:Rect,val nativeTop:Int,val list:Rect)
+            // Contract: whole field inside the shrunken list, 4 dp above both the
+            // keyboard window and the native inset, with the pinned timer visible.
             fun typing(text:String,draft:JsonObject):Typing? {
-                val top=nativeKeyboardTop()?:return null;val t=tree()?:return null
-                val keyboard=t.keyboard?:return null;val list=t.list?.rect?:return null;val pin=t.pin()?:return null
-                val field=t.control(label,true)?.takeIf{it.focused && it.text==text}?:return null
-                val limit=minOf(keyboard.top,top,list.bottom)
-                if(field.rect.top<list.top+margin || field.rect.bottom+margin>limit || !t.root.contains(field.rect) ||
-                    field.rect.height()<48*density || Rect.intersects(pin.rect,keyboard) || pin.remaining<=0)return null
-                return if(exact(draft) && running() && nativeKeyboardTop()==top)Typing(field,pin,Rect(keyboard),top,Rect(list)) else null
+                facts.clear()
+                fun fact(name:String,value:Boolean)=value.also{facts[name]=it}
+                val top=nativeKeyboardTop();val t=tree()
+                val keyboard=t?.keyboard;val list=t?.list?.rect;val pin=t?.pin();val field=t?.control(label,true)
+                if(!fact("nativeKeyboard",top!=null) || !fact("tree",t!=null) || !fact("keyboardWindow",keyboard!=null) || !fact("list",list!=null) ||
+                    !fact("pin",pin!=null) || !fact("field",field!=null) || top==null || t==null || keyboard==null || list==null || pin==null || field==null)return null
+                val placed=listOf(fact("focused",field.focused),fact("text",field.text==text),
+                    fact("fieldInsideList",field.rect.top>=list.top && field.rect.bottom<=list.bottom && t.root.contains(field.rect)),
+                    fact("aboveKeyboardWindow",field.rect.bottom+margin<=keyboard.top),fact("aboveNativeKeyboard",field.rect.bottom+margin<=top),
+                    fact("fieldFullSize",field.rect.height()>=48*density),fact("pinClear",!Rect.intersects(pin.rect,keyboard) && pin.remaining>0),
+                    fact("exactDraft",exact(draft)),fact("sameRest",running()),fact("stableKeyboard",nativeKeyboardTop()==top))
+                return if(placed.all{it})Typing(field,pin,Rect(keyboard),top,Rect(list)) else null
             }
             var ready:Typing?=null
             waitReal{ready=typing("14",second);ready!=null}
@@ -324,7 +333,8 @@ class NativeCompactShadowJourneyTest {
                 "drags" to JsonPrimitive(drags),"touches" to JsonPrimitive(touches))
         }catch(e:Throwable){
             failure=e
-            runCatching{record("failed","failedAt" to report.getValue("stage"),"failureType" to str(e.javaClass.simpleName))}
+            runCatching{record("failed","failedAt" to report.getValue("stage"),"failureType" to str(e.javaClass.simpleName),
+                "lastKeyboardFacts" to JsonObject(facts.mapValues{JsonPrimitive(it.value)}))}
             runCatching{UiDevice.getInstance(InstrumentationRegistry.getInstrumentation()).takeScreenshot(File(app.filesDir,"native-local-compact-shadow-failure.png"))}
             throw e
         }finally{

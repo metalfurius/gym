@@ -343,6 +343,20 @@ if status['oneTestPassed'] is not True:
         try:value=json.loads((root/name).read_text())
         except (OSError,ValueError):continue
         reports[name]={k:value[k] for k in ('stage','failedAt','failureType') if type(value.get(k)) is str and word.fullmatch(value[k])}
+        facts=value.get('lastKeyboardFacts')
+        if type(facts) is dict and len(facts)<=24 and all(word.fullmatch(k) and type(v) is bool for k,v in facts.items()):reports[name]['facts']=facts
+        # Last page movement of the old accessibility navigation: its fixed
+        # names with booleans and numbers only, no node text or identifiers.
+        moves=[]
+        def walk(node):
+            if type(node) is dict:
+                if type(node.get('actualPageMovement')) is dict:moves.append(node['actualPageMovement'])
+                for child in node.values():walk(child)
+            elif type(node) is list:
+                for child in node:walk(child)
+        walk(value)
+        if moves:reports[name]['lastPageMovement']={k:v for k,v in moves[-1].items() if word.fullmatch(k) and
+            (type(v) in (bool,int) or type(v) is list and len(v)==4 and all(type(x) is int for x in v))}
     print('Redacted local phase diagnostic: '+json.dumps({'phase':method,'status':status,'reports':reports},sort_keys=True))
     raise SystemExit('Local Android instrumentation phase failed; isolated evidence retained.')
 PY
