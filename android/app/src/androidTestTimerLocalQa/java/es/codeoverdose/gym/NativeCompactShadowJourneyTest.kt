@@ -218,7 +218,8 @@ class NativeCompactShadowJourneyTest {
             "process" to JsonPrimitive(android.os.Process.myPid()))
         fun record(stage:String,vararg entries:Pair<String,JsonElement>){report=report.with("stage" to str(stage),*entries);reportFile.writeText(report.toString())}
         fun rowText(set:Int)="Ejercicio 1, Serie ${set+1}, Control descanso"
-        fun raw()=app.database.draft(uid);fun shown()=onMain{_,v->v.state.draft}
+        fun raw()=app.database.draft(uid)
+        fun shown()=onMain{_,v->v.state.draft}
         fun exact(d:JsonObject)=raw()==d && shown()==d && noNetwork() && app.database.pending(uid).isEmpty()
         fun started(set:Int,after:Long,previous:RestState?):RestState {
             waitReal{app.timer.state()?.let{t->t.owner==uid && t.capture==capture && t.exercise==0 && t.set==set && t.duration==12L && t.running &&
