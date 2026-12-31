@@ -2160,6 +2160,11 @@ class NativeRealTimerJourneyTest {
         val accessibilityNavigation=navigationArgument!=null
         if(accessibilityNavigation)check(navigationArgument=="accessibility-page" && !normalProbe &&
             admittedVenue)
+        // The installed release only borrows the paging. It types as a person
+        // does, exactly as before: real tap, real keyboard, visible value and
+        // saved draft. Following each accessibility node's identity while
+        // typing belongs to the mandatory local gate.
+        val strictLocalInput=accessibilityNavigation && BuildConfig.LOCAL_TIMER_QA
         if(focusedDefault)check(accessibilityNavigation)
         val accessibilityScope=if(accessibilityNavigation)app.auth.scope().also{check(it.uid==uid)} else null
         val preparedDraft=draft()
@@ -8349,10 +8354,10 @@ class NativeRealTimerJourneyTest {
                     report["physicalFirstLoadInput"]?.jsonObject?.get("exactDraftValue")==JsonPrimitive(true) &&
                     report["physicalFirstLoadBack"]?.jsonObject?.get("exactWholeRawVmEdit")==JsonPrimitive(true)) &&
                 !proveIme && localInvalid==null && correction==null)
-            check(!traceThirdLoad || accessibilityNavigation && set==2 && load && !proveIme)
+            check(!traceThirdLoad || strictLocalInput && set==2 && load && !proveIme)
             check(!tracePhysicalThirdLoad || !accessibilityNavigation && !focusedDefault && !normalProbe && set==2 && load && value=="14" && !proveIme && !traceThirdLoad)
-            check((localInvalid!=null)==(accessibilityNavigation && !focusedDefault && !normalProbe && set==2 && load && value=="501" && proveIme && !traceThirdLoad))
-            if(correction!=null)check(accessibilityNavigation && !focusedDefault && !normalProbe && set==2 && load && value=="14" &&
+            check((localInvalid!=null)==(strictLocalInput && !focusedDefault && !normalProbe && set==2 && load && value=="501" && proveIme && !traceThirdLoad))
+            if(correction!=null)check(strictLocalInput && !focusedDefault && !normalProbe && set==2 && load && value=="14" &&
                 !proveIme && !traceThirdLoad && localInvalid==null)
             val field=if(correction!=null){
                 check(admittedVenue && report["localInvalidRefusal"]?.jsonObject?.get("actualRefusalAndErrorDismissed")==JsonPrimitive(true))
@@ -8377,7 +8382,7 @@ class NativeRealTimerJourneyTest {
             var ordinaryOrigin:LocalOrdinaryTypedOrigin?=null
             try{
             val workoutWindow=tree().windowId
-            val localField=if(accessibilityNavigation && set==2){
+            val localField=if(strictLocalInput && set==2){
                 if(load)LocalWorkoutField.THIRD_LOAD else LocalWorkoutField.THIRD_REPS
             }else null
             val fieldProof=fieldValue(field,value,traceThirdLoad=traceThirdLoad,tracePhysicalThirdLoad=tracePhysicalThirdLoad,
@@ -9172,7 +9177,7 @@ class NativeRealTimerJourneyTest {
                 app.packageName=="es.codeoverdose.gym.timerqa" && InstrumentationRegistry.getArguments().getString("gymLocalTimerQa")=="demo-gym-sync-local-only")
                 two.generation else null)
             click(button("+ Serie"),listTarget=true);waitReal{draft().getValue("exercises").jsonArray[0].jsonObject.getValue("sets").jsonArray.size==3}
-            typed(2,true,"14",traceThirdLoad=accessibilityNavigation,tracePhysicalThirdLoad=!accessibilityNavigation,
+            typed(2,true,"14",traceThirdLoad=strictLocalInput,tracePhysicalThirdLoad=!accessibilityNavigation,
                 physicalFirstExpected=if(BuildConfig.LOCAL_TIMER_QA && !accessibilityNavigation)two else null)
             typed(2,false,"10",physicalFirstExpected=if(BuildConfig.LOCAL_TIMER_QA && !accessibilityNavigation)two else null)
             menu("Cambiar predeterminado");restDialog(10,"Guardar predeterminado")
@@ -9193,7 +9198,20 @@ class NativeRealTimerJourneyTest {
             val afterLock=readTimer(tree(),2,false).remaining
             val expected=((45000-(reopening-longThird.startElapsed)).coerceAtLeast(0)+999)/1000
             check(kotlin.math.abs(afterLock-expected)<=1 && app.timer.state()?.generation==longThird.generation)
-            val localInvalid=if(accessibilityNavigation)dismissLocalPostReturnIme(longThird)else null
+            val localInvalid=if(strictLocalInput)dismissLocalPostReturnIme(longThird)else null
+            if(accessibilityNavigation && !strictLocalInput){
+                // Android may bring the keyboard back after unlocking. Close
+                // it once, if at all, and require half a second without it.
+                val settleBy=SystemClock.elapsedRealtime()+5000L;var clearSince=0L;var closed=false
+                while(true){
+                    val now=SystemClock.elapsedRealtime();check(now<settleBy){"Keyboard did not settle after unlock"}
+                    if(imeVisible() || imeInsets()){check(!closed){"Keyboard returned twice after unlock"};hideIme();closed=true;clearSince=0L}
+                    else if(clearSince==0L)clearSince=now
+                    else if(now-clearSince>=500L)break
+                    SystemClock.sleep(50)
+                }
+                check(owned() && app.timer.state()?.generation==longThird.generation)
+            }
             typed(2,true,"501",proveIme=true,localInvalid=localInvalid)
             reveal(button("Guardar entrenamiento"));click(button("Guardar entrenamiento"),listTarget=true)
             waitReal{tree().nodes.any{it.visible && it.text?.contains("Valor fuera del intervalo")==true}}
@@ -9201,7 +9219,7 @@ class NativeRealTimerJourneyTest {
             check(app.timer.state()?.let{it.generation==longThird.generation && it.running && it.capture==capture && it.set==2}==true &&
                 draft()["submitted"]==JsonPrimitive(false) && row(2)["weight"]==str("501") && app.database.pending(uid).isEmpty())
             waitReal{tree().nodes.none{it.visible && (it.dismissable || it.text?.contains("Valor fuera del intervalo")==true)}}
-            val correction=if(accessibilityNavigation){
+            val correction=if(strictLocalInput){
                 check(admittedVenue && !focusedDefault && !normalProbe &&
                     report["localInvalidLoadInput"]?.jsonObject?.get("exact501SourceReadback")==JsonPrimitive(true) &&
                     report["localInvalidLoadBack"]?.jsonObject?.get("strictClearAfterNoHigherException")==JsonPrimitive(true) &&
