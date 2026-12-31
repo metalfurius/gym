@@ -42,10 +42,10 @@ internal fun changedFieldTitle(field:String?,l:(String,String)->String):String=w
     val s=vm.state;val l:(String,String)->String=vm::copy
     val weekly=WorkoutMetrics.weekly(s.confirmed,s.preferences)
     var target by remember(weekly.current.target){mutableIntStateOf(weekly.current.target)}
-    var notifications by remember{mutableStateOf(vm.app.timer.notificationsAllowed())};var exact by remember{mutableStateOf(vm.app.timer.exactAllowed())}
+    var notifications by remember{mutableStateOf(vm.app.timer.alertsAllowed())};var exact by remember{mutableStateOf(vm.app.timer.exactAllowed())}
     var logout by remember{mutableStateOf(false)}
     var editRestDefault by remember(s.account?.uid,s.ownerGeneration){mutableStateOf(false)}
-    LaunchedEffect(Unit){while(true){notifications=vm.app.timer.notificationsAllowed();exact=vm.app.timer.exactAllowed();delay(1000)}}
+    LaunchedEffect(Unit){while(true){notifications=vm.app.timer.alertsAllowed();exact=vm.app.timer.exactAllowed();delay(1000)}}
     LazyColumn(contentPadding=PaddingValues(20.dp),verticalArrangement=Arrangement.spacedBy(18.dp)) {
         item{SectionTitle(l("A tu manera","Make it yours"),s.account?.email)}
         item{Panel{
@@ -88,7 +88,7 @@ internal fun changedFieldTitle(field:String?,l:(String,String)->String):String=w
             Row(horizontalArrangement=Arrangement.spacedBy(8.dp)){Button(onClick=vm::refresh){Text(l("Sincronizar","Sync"))};OutlinedButton(onClick=vm::retry){Text(l("Reintentar","Retry"))}}
         }}
         s.pending.forEach{op->item(key=op.id){Panel{
-            Text(pendingChangeTitle(op.kind,l),fontWeight=FontWeight.Bold);Text(op.error ?: l("Conservado para sincronizar","Retained for synchronization"),fontSize=12.sp)
+            Text(pendingChangeTitle(op.kind,l),fontWeight=FontWeight.Bold);Text(vm.readable(op.error) ?: l("Conservado para sincronizar","Retained for synchronization"),fontSize=12.sp)
             if(op.kind=="session.edit")op.payload["changes"]?.jsonArray?.take(12)?.forEach{change->Text("${changedFieldTitle(change.jsonObject["field"].contentOrNull(),l)}: ${change.jsonObject["value"].contentOrNull()}",fontSize=12.sp)}
             if(op.status in listOf("conflict","dependency"))TextButton(onClick={vm.discardOperation(op.id)}){Text(l("Descartar este intento y conservar la nube","Discard this attempt and keep cloud data"))}
         }}}

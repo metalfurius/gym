@@ -94,7 +94,7 @@ import java.util.Locale
                     Box(Modifier.padding(padding).then(workoutInsets).fillMaxSize()) {
                         when(screen) {
                             "home" -> HomeScreen(vm,onStart={ screen=if(state.draft!=null) "session" else "routines" },onQuick={ quick=true },onHistory={ screen="history" })
-                            "routines" -> RoutinesScreen(vm,onStart={ routine -> if(state.draft==null || state.draft["routineId"].contentOrNull()!=routine.id) vm.start(routine);screen="session" },onEdit={ vm.editors.routine(it);screen="routine-edit" },onAdd={ vm.editors.routine(null);screen="routine-edit" },exportFile=exportFile,importRoutines=importRoutines)
+                            "routines" -> RoutinesScreen(vm,onStart={ routine -> if(state.draft==null || state.draft["routineId"].contentOrNull()!=routine.id || state.draft["submitted"].contentOrNull()=="true") vm.start(routine);screen="session" },onEdit={ vm.editors.routine(it);screen="routine-edit" },onAdd={ vm.editors.routine(null);screen="routine-edit" },exportFile=exportFile,importRoutines=importRoutines)
                             "routine-edit" -> RoutineEditor(vm,selected,onDone={ screen="routines" })
                             "session" -> SessionScreen(vm,requestNotifications,requestExact,onDone={ screen="home" })
                             "history" -> HistoryScreen(vm,onEdit=vm.editors::session)

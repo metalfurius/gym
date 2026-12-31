@@ -478,11 +478,16 @@ private fun unclippedRestBounds(position:RestAnchorPosition,reject:(AnchorReason
                 if(strength) {
                     val goalReps=goal.string("reps").trim()
                     Text(l("Objetivo: ${goal.string("sets")} series","Goal: ${goal.string("sets")} sets")+if(goalReps.isEmpty())"" else " · $goalReps reps",fontSize=12.sp,color=MaterialTheme.colorScheme.onSurfaceVariant)
+                    val prior=s.previous.getOrNull(index)?.takeIf{it.matches(ex)}
+                    val last=remember(prior,s.language){prior?.summary(s.language)}
+                    if(last!=null)Text(l("Última vez, ","Last time, ")+last,Modifier.testTag("previous-session-$index"),
+                        style=MaterialTheme.typography.bodyMedium,color=MaterialTheme.colorScheme.onSurface)
                     // Disclosure is presentation-only: the same two Choice
                     // controls still own every explicit variant change.
                     CronoExerciseConfiguration(capture,index,ex["mode"].contentOrNull() ?: "two_hand",ex["load"].contentOrNull() ?: "external",
                         l,enabled=!submitted,onMode={vm.exercise(index,"mode",it)},onLoad={vm.exercise(index,"load",it)})
-                    TextButton(onClick={ vm.previous(index) },enabled=!submitted && !s.busy,modifier=Modifier.heightIn(min=48.dp),
+                    // Offered only when there is something to copy.
+                    if(last!=null)TextButton(onClick={ vm.previous(index) },enabled=!submitted && !s.busy,modifier=Modifier.heightIn(min=48.dp),
                         colors=ButtonDefaults.textButtonColors(contentColor=MaterialTheme.colorScheme.onSurfaceVariant)) {
                         Icon(Icons.Default.History,null,Modifier.size(18.dp));Spacer(Modifier.width(8.dp))
                         Text(l("Usar valores anteriores","Use previous values"))
