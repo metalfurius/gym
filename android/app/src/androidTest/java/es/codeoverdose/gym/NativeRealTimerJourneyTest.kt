@@ -832,7 +832,7 @@ class NativeRealTimerJourneyTest {
     // The public Compose DialogWindowProvider binds this exact separate native
     // dialog decor; no reflection, generic Activity fallback, or guessed root.
     private fun actualLocalDialog(windowId:Int,keyboardRoot:DefaultModalImeRoot):LocalDialogIdentity?=onMain{a,_->
-        if(!BuildConfig.LOCAL_TIMER_QA || a.lifecycle.currentState!=Lifecycle.State.RESUMED ||
+        if(!admittedVenue || a.lifecycle.currentState!=Lifecycle.State.RESUMED ||
             android.os.Build.VERSION.SDK_INT<29)return@onMain null
         val roots=WindowInspector.getGlobalWindowViews().filter{v->
             if(v.context.packageName!=app.packageName)false else {
@@ -873,7 +873,7 @@ class NativeRealTimerJourneyTest {
         before!=null && now!=null && before.decor===now.decor && before.token===now.token &&
             before.provider===now.provider && before.window===now.window
     private fun actualLocalInputDialog(windowId:Int,bound:DefaultModalImeRoot,imeShown:Boolean=true):LocalInputDialogIdentity?=onMain{a,_->
-        if(!BuildConfig.LOCAL_TIMER_QA || a.lifecycle.currentState!=Lifecycle.State.RESUMED ||
+        if(!admittedVenue || a.lifecycle.currentState!=Lifecycle.State.RESUMED ||
             android.os.Build.VERSION.SDK_INT<29)return@onMain null
         val roots=WindowInspector.getGlobalWindowViews().filter{v->
             if(v.context.packageName!=app.packageName)false else {
@@ -919,7 +919,7 @@ class NativeRealTimerJourneyTest {
     private data class LocalActivityImeRoot(val decor:android.view.View,val token:android.os.IBinder,
         val windowId:Int,val bounds:Rect,val ime:Boolean?)
     private fun localActivityImeRoot(windowId:Int):LocalActivityImeRoot?=onMain{a,_->
-        if(!BuildConfig.LOCAL_TIMER_QA || android.os.Build.VERSION.SDK_INT<29 || a.lifecycle.currentState!=Lifecycle.State.RESUMED)return@onMain null
+        if(!admittedVenue || android.os.Build.VERSION.SDK_INT<29 || a.lifecycle.currentState!=Lifecycle.State.RESUMED)return@onMain null
         val root=a.window.decorView;val token=root.windowToken?:return@onMain null
         val candidates=WindowInspector.getGlobalWindowViews().filter{v->
             if(v.context.packageName!=app.packageName)false else {
@@ -960,7 +960,7 @@ class NativeRealTimerJourneyTest {
     private data class LocalHandleParent(val decor:android.view.View,val token:android.os.IBinder,val window:AndroidWindow)
     private fun actualSelectionHandle(windowId:Int,windowBounds:Rect,fieldClip:Rect,bound:LocalHandleParent):HandleNativeProof=onMain{a,_->
         val empty=HandleNativeProof(null,false,false,false,false,false,false,0)
-        if(!BuildConfig.LOCAL_TIMER_QA || android.os.Build.VERSION.SDK_INT<29 ||
+        if(!admittedVenue || android.os.Build.VERSION.SDK_INT<29 ||
             a.lifecycle.currentState!=Lifecycle.State.RESUMED || bound.decor.windowToken!==bound.token)return@onMain empty
         val roots=WindowInspector.getGlobalWindowViews().filter{v->
             if(v.context.packageName!=app.packageName)false else {
@@ -2111,6 +2111,11 @@ class NativeRealTimerJourneyTest {
             if(onWorkoutAction!=null){check(workout!=null);onWorkoutAction(root,node)}
         }finally{chain.asReversed().forEach{it.recycle()}}
     }
+    /** Accessibility paging changes only how the list is scrolled; taps, clock,
+     * alert, keyboard, draft and save assertions stay the same. Admitted in the
+     * isolated local variant and in the installed release journey, and only
+     * after the exact package, build and arguments of one of them are proven. */
+    private val admittedVenue by lazy{checkNativeTimerQaVenue(app);true}
     @Before fun consent(){
         checkNativeTimerQaVenue(app)
         check(androidx.core.content.pm.PackageInfoCompat.getLongVersionCode(app.packageManager.getPackageInfo(app.packageName,0))==5L)
@@ -2145,8 +2150,7 @@ class NativeRealTimerJourneyTest {
         val navigationArgument=InstrumentationRegistry.getArguments().getString("gymLocalNavigationMode")
         val accessibilityNavigation=navigationArgument!=null
         if(accessibilityNavigation)check(navigationArgument=="accessibility-page" && !normalProbe &&
-            BuildConfig.LOCAL_TIMER_QA && app.packageName=="es.codeoverdose.gym.timerqa" &&
-            InstrumentationRegistry.getArguments().getString("gymLocalTimerQa")=="demo-gym-sync-local-only")
+            admittedVenue)
         if(focusedDefault)check(accessibilityNavigation)
         val accessibilityScope=if(accessibilityNavigation)app.auth.scope().also{check(it.uid==uid)} else null
         val preparedDraft=draft()
@@ -2343,7 +2347,7 @@ class NativeRealTimerJourneyTest {
                     report["physicalFirstLoadInput"]?.jsonObject?.get("exactDraftValue")==JsonPrimitive(true) &&
                     report["physicalFirstLoadBack"]?.jsonObject?.get("exactWholeRawVmEdit")==JsonPrimitive(true)))
             val correctionSelector=predicate as? ExactCorrectionLoad
-            if(correctionSelector!=null)check(BuildConfig.LOCAL_TIMER_QA && accessibilityNavigation && !focusedDefault && !normalProbe &&
+            if(correctionSelector!=null)check(admittedVenue && accessibilityNavigation && !focusedDefault && !normalProbe &&
                 workoutField==LocalWorkoutField.THIRD_LOAD && fieldTapTrace!=null && !modal && !homeDiagnostic && listTarget && minSize &&
                 report["localInvalidRefusal"]?.jsonObject?.get("actualRefusalAndErrorDismissed")==JsonPrimitive(true))
             val traceStart=SystemClock.elapsedRealtime()
@@ -2608,7 +2612,7 @@ class NativeRealTimerJourneyTest {
         var focusedPartialRowDrags=0
         fun reveal(predicate:(Node)->Boolean,forward:Boolean=true,expectedRow:Int?=null,postRemovalAddGeneration:String?=null){
             val correctionSelector=predicate as? ExactCorrectionLoad
-            if(correctionSelector!=null)check(BuildConfig.LOCAL_TIMER_QA && accessibilityNavigation && !focusedDefault && !normalProbe &&
+            if(correctionSelector!=null)check(admittedVenue && accessibilityNavigation && !focusedDefault && !normalProbe &&
                 expectedRow==null && postRemovalAddGeneration==null &&
                 report["localInvalidRefusal"]?.jsonObject?.get("actualRefusalAndErrorDismissed")==JsonPrimitive(true))
             val physicalPostRemovalAdd=postRemovalAddGeneration!=null && BuildConfig.LOCAL_TIMER_QA &&
@@ -3804,7 +3808,7 @@ class NativeRealTimerJourneyTest {
         fun typeLocalInvalidLoad(pre:FieldTapTarget,hand:LocalInvalidLoadHandoff,physicalTapElapsedMs:Long):VerifiedWorkoutInput {
             val started=SystemClock.elapsedRealtime();val stable=LocalKeyboardAdmission.Stability(started)
             val edit=hand.edit
-            check(BuildConfig.LOCAL_TIMER_QA && accessibilityNavigation && !focusedDefault && !normalProbe &&
+            check(admittedVenue && accessibilityNavigation && !focusedDefault && !normalProbe &&
                 hand.expected.owner==uid && hand.expected.capture==capture && hand.expected.exercise==0 &&
                 hand.expected.set==2 && hand.expected.duration==45L && pre.windowId==hand.root.windowId &&
                 LocalKeyboardAdmission.physicalTapReturnedInTime(0L,physicalTapElapsedMs) &&
@@ -5154,9 +5158,9 @@ class NativeRealTimerJourneyTest {
                 !modal && !traceThirdLoad && workoutField==null && invalidHandoff==null && correction==null && value=="14")
             check(!traceThirdLoad || workoutField==LocalWorkoutField.THIRD_LOAD)
             if(invalidHandoff!=null)check(workoutField==LocalWorkoutField.THIRD_LOAD && value=="501" && !traceThirdLoad &&
-                !modal && accessibilityNavigation && !focusedDefault && !normalProbe && BuildConfig.LOCAL_TIMER_QA)
+                !modal && accessibilityNavigation && !focusedDefault && !normalProbe && admittedVenue)
             if(correction!=null)check(invalidHandoff==null && workoutField==LocalWorkoutField.THIRD_LOAD && value=="14" &&
-                !traceThirdLoad && !modal && accessibilityNavigation && !focusedDefault && !normalProbe && BuildConfig.LOCAL_TIMER_QA &&
+                !traceThirdLoad && !modal && accessibilityNavigation && !focusedDefault && !normalProbe && admittedVenue &&
                 predicate is ExactCorrectionLoad && predicate.origin===correction &&
                 report["localInvalidRefusal"]?.jsonObject?.get("actualRefusalAndErrorDismissed")==JsonPrimitive(true))
             if(predicate is ExactCorrectionLoad)check(predicate.origin===correction)
@@ -5605,7 +5609,7 @@ class NativeRealTimerJourneyTest {
             val focused=checkNotNull(if(physicalFirst)t.physicalImeField(effectiveField,pre)else t.focusedWorkoutField(effectiveField,pre))
             check(checkNotNull(admitted).identity()==focused.identity()){"Exact focused workout field changed before text input"}
             check(owned(focus=!modal && !imeVisible()))
-            check(BuildConfig.LOCAL_TIMER_QA && (accessibilityNavigation || physicalFirst && !accessibilityNavigation) && !focusedDefault && !normalProbe &&
+            check(admittedVenue && (accessibilityNavigation || physicalFirst && !accessibilityNavigation) && !focusedDefault && !normalProbe &&
                 ((effectiveField==LocalWorkoutField.THIRD_LOAD && value=="14") ||
                     ((!physicalFirst || physicalFirstReps) && effectiveField==LocalWorkoutField.THIRD_REPS && value=="10")))
             val physical=if(physicalFirst)checkNotNull(physicalHand)else null
@@ -5881,7 +5885,7 @@ class NativeRealTimerJourneyTest {
             val started=SystemClock.elapsedRealtime();val deadline=started+5000L
             val hand=after.hand;val edit=hand.edit;val kept=hand.sources;val window=hand.root.windowId;val fieldKey=LocalWorkoutField.THIRD_LOAD
             val quiet=if(edit==LocalLoadEdit.CORRECTION)LocalKeyboardAdmission.TypedClearStability(started)else null
-            check(BuildConfig.LOCAL_TIMER_QA && accessibilityNavigation && !focusedDefault && !normalProbe &&
+            check(admittedVenue && accessibilityNavigation && !focusedDefault && !normalProbe &&
                 input.key==fieldKey && input.pre.windowId==window && hand.expected.owner==uid && hand.expected.capture==capture &&
                 hand.expected.exercise==0 && hand.expected.set==2 && hand.expected.duration==45L &&
                 report[edit.inputReceipt]?.jsonObject?.get(edit.readbackFlag)==JsonPrimitive(true))
@@ -6175,7 +6179,7 @@ class NativeRealTimerJourneyTest {
             }
             val origin=checkNotNull(input.typedOrigin)
             val physical=origin.physicalFirst
-            check(BuildConfig.LOCAL_TIMER_QA && (accessibilityNavigation && physical==null || !accessibilityNavigation && physical!=null &&
+            check(admittedVenue && (accessibilityNavigation && physical==null || !accessibilityNavigation && physical!=null &&
                 set==2 && (load && value=="14" && input.proof["physicalFirstLoadBinding"]?.jsonObject?.get("mode")==str("PHYSICAL_FIRST_LOAD14") ||
                     !load && value=="10" && input.proof["physicalFirstRepsBinding"]?.jsonObject?.get("mode")==str("PHYSICAL_FIRST_REPS10"))) &&
                 !focusedDefault && !normalProbe && input.proof["preActionWholeRawVmOriginAndSource"]==JsonPrimitive(true) &&
@@ -6366,9 +6370,9 @@ class NativeRealTimerJourneyTest {
         }
         fun menu(value:String){click(button("Opciones de descanso"));click(button(value),modal=true)}
         fun typeLocalFocusedDefault(windowId:Int,expected:RestState,integratedDefault:Boolean=false,integratedOverride:Boolean=false):DefaultModalImeRoot?{
-            if(integratedOverride)check(!integratedDefault && !focusedDefault && !normalProbe && accessibilityNavigation && BuildConfig.LOCAL_TIMER_QA &&
+            if(integratedOverride)check(!integratedDefault && !focusedDefault && !normalProbe && accessibilityNavigation && admittedVenue &&
                 expected.owner==uid && expected.capture==capture && expected.exercise==0 && expected.set==2 && expected.duration==10L && expected.running)
-            else check(accessibilityNavigation && BuildConfig.LOCAL_TIMER_QA && expected.set==1 && expected.duration==12L &&
+            else check(accessibilityNavigation && admittedVenue && expected.set==1 && expected.duration==12L &&
                 (focusedDefault && !integratedDefault || integratedDefault && !focusedDefault && !normalProbe))
             val stagePrefix=if(integratedOverride)"integrated-override"else if(integratedDefault)"integrated-default"else "focused-default"
             val receiptPrefix=if(integratedOverride)"integratedOverride"else if(integratedDefault)"integratedDefault"else "focusedDefault"
@@ -6923,7 +6927,7 @@ class NativeRealTimerJourneyTest {
             }
         }
         fun dismissLocalPostReturnIme(expected:RestState):LocalPostReturnReveal{
-            check(accessibilityNavigation && !focusedDefault && !normalProbe && BuildConfig.LOCAL_TIMER_QA &&
+            check(accessibilityNavigation && !focusedDefault && !normalProbe && admittedVenue &&
                 expected.owner==uid && expected.capture==capture && expected.set==2 && expected.duration==45L)
             val started=SystemClock.elapsedRealtime();val deadline=started+5000L
             var attempted=false;var injected:Boolean?=null;var verified=false
@@ -7153,7 +7157,7 @@ class NativeRealTimerJourneyTest {
         // an extra reveal. Every later field tap/typing remains original.
         fun revealLocalInvalidLoad(binding:LocalPostReturnReveal):LocalInvalidLoadHandoff{
             val expected=binding.expected
-            check(accessibilityNavigation && !focusedDefault && !normalProbe && BuildConfig.LOCAL_TIMER_QA &&
+            check(accessibilityNavigation && !focusedDefault && !normalProbe && admittedVenue &&
                 expected.owner==uid && expected.capture==capture && expected.exercise==0 && expected.set==2 && expected.duration==45L &&
                 binding.root.ime==false && physicalRevealCount==0 && report["localInvalidLoadReveal"]==null)
             val previous=checkNotNull(report["postReturnIme"]).jsonObject
@@ -7846,7 +7850,7 @@ class NativeRealTimerJourneyTest {
         }
         fun hideDefaultModalIme(windowId:Int,expected:RestState,mode:LocalModalAdmission.Mode=LocalModalAdmission.Mode.DEFAULT_SAVE,
             shownInputRoot:DefaultModalImeRoot?=null):DefaultModalImeRoot{
-            check(accessibilityNavigation && BuildConfig.LOCAL_TIMER_QA && expected.owner==uid && expected.capture==capture)
+            check(accessibilityNavigation && admittedVenue && expected.owner==uid && expected.capture==capture)
             check(shownInputRoot==null || !focusedDefault && !normalProbe &&
                 (mode==LocalModalAdmission.Mode.DEFAULT_SAVE || mode==LocalModalAdmission.Mode.OVERRIDE &&
                     expected.exercise==0 && expected.set==2 && expected.duration==10L && expected.running) &&
@@ -7964,7 +7968,7 @@ class NativeRealTimerJourneyTest {
             }
         }
         fun waitDefaultPostConfirm(windowId:Int,expected:RestState,requireDefaults:Boolean,integratedDefault:Boolean=false){
-            check(accessibilityNavigation && BuildConfig.LOCAL_TIMER_QA &&
+            check(accessibilityNavigation && admittedVenue &&
                 (!integratedDefault || requireDefaults && !focusedDefault && !normalProbe))
             val started=SystemClock.elapsedRealtime()
             val samples=mutableListOf<JsonObject>();var previous:JsonObject?=null;var last:JsonObject?=null;var passed=false
@@ -8079,7 +8083,7 @@ class NativeRealTimerJourneyTest {
         }
         fun focusedConfirm(expected:RestState,modalWindow:Int,keyboardRoot:DefaultModalImeRoot,
             mode:LocalModalAdmission.Mode=LocalModalAdmission.Mode.DEFAULT_SAVE,integratedDefault:Boolean=false){
-            check(BuildConfig.LOCAL_TIMER_QA && accessibilityNavigation &&
+            check(admittedVenue && accessibilityNavigation &&
                 ((mode==LocalModalAdmission.Mode.DEFAULT_SAVE &&
                     (focusedDefault && !integratedDefault || integratedDefault && !focusedDefault && !normalProbe)) ||
                     (mode==LocalModalAdmission.Mode.OVERRIDE && !focusedDefault && !integratedDefault)))
@@ -8266,8 +8270,8 @@ class NativeRealTimerJourneyTest {
             // Once focused, the sole editable input in the active app dialog
             // remains identifiable without its placeholder/label text.
             waitReal{runCatching{tree().nodes.any{it.visible && field(it)}}.getOrDefault(false)}
-            val localDefault=accessibilityNavigation && BuildConfig.LOCAL_TIMER_QA && confirm=="Guardar predeterminado"
-            val localOverride=accessibilityNavigation && BuildConfig.LOCAL_TIMER_QA && !focusedDefault && confirm=="Reiniciar"
+            val localDefault=accessibilityNavigation && admittedVenue && confirm=="Guardar predeterminado"
+            val localOverride=accessibilityNavigation && admittedVenue && !focusedDefault && confirm=="Reiniciar"
             val modalWindow=if(localDefault || localOverride)tree().windowId else -1
             val expected=if(localDefault || localOverride)checkNotNull(app.timer.state()) else null
             val integratedDefault=localDefault && !focusedDefault && !normalProbe
@@ -8326,7 +8330,7 @@ class NativeRealTimerJourneyTest {
             if(correction!=null)check(accessibilityNavigation && !focusedDefault && !normalProbe && set==2 && load && value=="14" &&
                 !proveIme && !traceThirdLoad && localInvalid==null)
             val field=if(correction!=null){
-                check(BuildConfig.LOCAL_TIMER_QA && report["localInvalidRefusal"]?.jsonObject?.get("actualRefusalAndErrorDismissed")==JsonPrimitive(true))
+                check(admittedVenue && report["localInvalidRefusal"]?.jsonObject?.get("actualRefusalAndErrorDismissed")==JsonPrimitive(true))
                 ExactCorrectionLoad(correction)
             }else label("Ejercicio 1, Serie "+(set+1)+", "+if(load)"Carga kg" else "Repeticiones")
             // Determine direction from the same normal workout; the current
@@ -9147,7 +9151,7 @@ class NativeRealTimerJourneyTest {
                 draft()["submitted"]==JsonPrimitive(false) && row(2)["weight"]==str("501") && app.database.pending(uid).isEmpty())
             waitReal{tree().nodes.none{it.visible && (it.dismissable || it.text?.contains("Valor fuera del intervalo")==true)}}
             val correction=if(accessibilityNavigation){
-                check(BuildConfig.LOCAL_TIMER_QA && !focusedDefault && !normalProbe &&
+                check(admittedVenue && !focusedDefault && !normalProbe &&
                     report["localInvalidLoadInput"]?.jsonObject?.get("exact501SourceReadback")==JsonPrimitive(true) &&
                     report["localInvalidLoadBack"]?.jsonObject?.get("strictClearAfterNoHigherException")==JsonPrimitive(true) &&
                     workoutFieldProofs.size==3 && localPriorInputs[LocalWorkoutField.THIRD_LOAD]?.second=="501")

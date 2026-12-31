@@ -6,6 +6,13 @@ from pathlib import Path
 ROOT=Path(__file__).resolve().parents[2]
 s=(ROOT/'android/app/src/androidTest/java/es/codeoverdose/gym/NativeRealTimerJourneyTest.kt').read_text()
 v=(ROOT/'android/live-qa/validate-local-timer-evidence.py').read_text()
+# Pinned exact inverse of the reviewed test-only additions, removed first so
+# this control keeps judging the same original integrated helper bytes.
+import json
+partial_row_projection=(ROOT/'android/live-qa/focused-partial-row-source-projection.json').read_bytes()
+assert sha256(partial_row_projection).hexdigest()=='d62bdc000b381711faefffb8d1bf5442f07411de1d94fb40c6228ee0256e364d'
+for old,new,count in reversed(json.loads(partial_row_projection)['kotlin']):
+    assert new and s.count(new)==count;s=s.replace(new,old)
 # Restore only exact passive focused failure geometry before the immutable
 # integrated input helper projection. No acceptance predicate is altered.
 FOCUSED_GEOMETRY_PROJECTION = [

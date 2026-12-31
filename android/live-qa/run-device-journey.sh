@@ -36,7 +36,11 @@ run_phase() {
     if [ "$method" = prepareBaseline ]; then test_class=es.codeoverdose.gym.NativeBaselineJourneyTest; fi
     if [ "$method" = verifyTimerRealClock ] || [ "$method" = verifyTimerNormalProbe ]; then test_class=es.codeoverdose.gym.NativeRealTimerJourneyTest; fi
     local instrument_exit=0 adb_root_exit=0 adb_wait_exit=-1 fixture_check_exit=-1 fixture_pull_exit=-1 fixture_parse_exit=-1
-    adb shell am instrument -w -e gymLiveQa isolated-gymm-178fb -e class "$test_class#$method" es.codeoverdose.gym.test/androidx.test.runner.AndroidJUnitRunner > "$raw" 2>&1 || instrument_exit=$?
+    # The long compact clock journey scrolls the list one accessibility page at
+    # a time, exactly as its local gate. Every tap is still a real injected one.
+    local -a navigation=()
+    if [ "$method" = verifyTimerRealClock ]; then navigation=(-e gymLocalNavigationMode accessibility-page); fi
+    adb shell am instrument -w -e gymLiveQa isolated-gymm-178fb "${navigation[@]}" -e class "$test_class#$method" es.codeoverdose.gym.test/androidx.test.runner.AndroidJUnitRunner > "$raw" 2>&1 || instrument_exit=$?
     adb root > /dev/null || adb_root_exit=$?
     if [ "$adb_root_exit" -eq 0 ]; then
         adb_wait_exit=0

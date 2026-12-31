@@ -50,42 +50,12 @@ jobs:
                   python3 -B android/live-qa/test-cold-alarm.py
             - name: Install existing pinned local rules engine
               run: npm ci --ignore-scripts --prefix tests/firestore
-            # Same shared set as the native build: official cache, no mirror. A
-            # cache problem never decides the result; Gradle still builds all.
-            - name: Restore already fetched build dependencies
-              id: dependencies
-              continue-on-error: true
-              uses: actions/cache/restore@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0
-              with:
-                  path: |
-                      ~/.gradle/caches/modules-2
-                      ~/.gradle/wrapper
-                      ~/.m2/repository
-                  key: android-native-dependencies-v1-${{ github.run_id }}-${{ github.run_attempt }}
-                  restore-keys: android-native-dependencies-v1-
             - name: Build separate local variant and ordinary APKs for isolation proof
               working-directory: android
               run: |
                   python3 live-qa/local-build-diagnostic.py --self-test
                   python3 live-qa/local-build-diagnostic.py
                   ./gradlew --stop
-            - name: Name the fetched dependency set
-              if: always()
-              id: fetched
-              run: |
-                  mkdir -p ~/.gradle/caches/modules-2 ~/.gradle/wrapper ~/.m2/repository
-                  set=$(cd ~ && find .gradle/caches/modules-2/files-* .gradle/wrapper .m2/repository -type f -printf '%p %s\n' 2>/dev/null | LC_ALL=C sort | sha256sum | cut -c1-40)
-                  echo "key=android-native-dependencies-v1-$set" >> "$GITHUB_OUTPUT"
-            - name: Keep fetched dependencies for the next run
-              if: always() && steps.fetched.outputs.key != '' && steps.fetched.outputs.key != steps.dependencies.outputs.cache-matched-key
-              continue-on-error: true
-              uses: actions/cache/save@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0
-              with:
-                  path: |
-                      ~/.gradle/caches/modules-2
-                      ~/.gradle/wrapper
-                      ~/.m2/repository
-                  key: ${{ steps.fetched.outputs.key }}
             - name: Enable KVM on disposable runner
               run: |
                   echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-gym-doze-local.rules
