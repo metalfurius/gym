@@ -10,6 +10,7 @@ import importlib.util
 import json
 import os
 import signal
+import sys
 import time
 from pathlib import Path
 
@@ -458,7 +459,9 @@ def main():
     except (ValueError,TypeError,KeyError,OSError):
         report={'schemaVersion':1,'kind':'local-ordinary-cold-alarm-rejected','actualDozeProven':False,'failure':'cold-input-rejected'}
     print(json.dumps(report,indent=2,sort_keys=True))
-    if report.get('failure'):raise SystemExit(1)
+    if report.get('failure'):
+        print(alarm.failure_line(report),file=sys.stderr)
+        raise SystemExit(1)
 
 
 if __name__=='__main__':main()

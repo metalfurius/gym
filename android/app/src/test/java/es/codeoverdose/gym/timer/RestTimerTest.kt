@@ -195,6 +195,30 @@ class RestTimerTest {
         assertTrue(timer.apply(auth.scope(),action(2,RestOperation.START)));assertEquals(12L,timer.state()!!.duration)
         assertEquals("00:05",row(0)["rest"].contentOrNull());assertEquals("00:11",row(1)["rest"].contentOrNull())
     }
+    @Test fun `a tap made as the alert goes off still counts and older taps stay refused`() {
+        addSets(3);enterSet(0);enterSet(1);enterSet(2)
+        for(operation in listOf(RestOperation.START,RestOperation.FINISH,RestOperation.RESTART,RestOperation.CANCEL)) {
+            assertTrue(timer.apply(auth.scope(),action(0,RestOperation.START,2)));ShadowSystemClock.advanceBy(Duration.ofSeconds(3))
+            val set=if(operation==RestOperation.START)1 else 0
+            // Drawn before the alert, delivered to the timer just after it.
+            val tap=action(set,operation,5);val rest=timer.state()!!;val pause=action(0,RestOperation.PAUSE)
+            timer.due(rest.generation);assertTrue(timer.state()!!.notified)
+            assertFalse(timer.apply(auth.scope(),pause))
+            assertFalse(timer.apply(auth.scope(),tap.copy(observed=tap.observed!!.copy(generation="older"))))
+            assertFalse(timer.apply(auth.scope(),tap.copy(observed=tap.observed!!.copy(running=false))))
+            assertFalse(timer.apply(auth.scope(),tap.copy(observed=null)));assertEquals(rest.generation,timer.state()!!.generation)
+            assertTrue(timer.apply(auth.scope(),tap));if(operation!=RestOperation.RESTART)assertEquals("00:03",row(0)["rest"].contentOrNull())
+            val next=timer.state()
+            if(operation==RestOperation.START || operation==RestOperation.RESTART){
+                assertEquals(set,next!!.set);assertEquals(5L,next.duration);assertFalse(next.notified)
+                assertFalse(timer.apply(auth.scope(),tap));assertEquals(next.generation,timer.state()!!.generation)
+                assertTrue(timer.apply(auth.scope(),action(set,RestOperation.CANCEL)))
+            }else assertNull(next)
+        }
+        // The other direction is a real change, never an accepted tap.
+        val seen=RestFence("same",true,true);assertFalse(seen.stands(seen.copy(notified=false)));assertTrue(seen.stands(seen))
+        assertFalse(null.stands(seen));assertFalse(seen.stands(null));assertTrue(null.stands(null))
+    }
     @Test fun `legacy default seeding is owner local and survives A B A process replacement`()=runBlocking {
         db.setting("owner","rest.duration","75",true);assertEquals(75L,timer.defaultDuration(auth.scope()))
         db.setting("owner","rest.duration","20",true);assertEquals(75L,timer.defaultDuration(auth.scope()))
