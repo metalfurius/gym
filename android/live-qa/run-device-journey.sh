@@ -148,14 +148,19 @@ adb install -r "$candidate"
 adb shell pidof es.codeoverdose.gym > "$evidence/pid-before-kill.txt" || true
 python3 - "$evidence/process-observation.json" "$private/account.json" <<'PY'
 import json,subprocess,sys,time
-due=json.load(open(sys.argv[2]))['dueEpoch'];end=time.monotonic()+45;attempts=0
+due=json.load(open(sys.argv[2]))['dueEpoch'];end=time.monotonic()+45;attempts=0;absent=None
 while time.monotonic()<end:
     # Package replacement receivers can briefly keep the process important.
     # Normal am kill only kills eligible background processes; never force-stop.
-    subprocess.run(['adb','shell','am','kill','es.codeoverdose.gym'],check=True,capture_output=True)
-    attempts+=1;time.sleep(.3)
+    # Its own package-replaced broadcast can also start it again after a first
+    # kill, so it must then stay absent for eight seconds without another one.
+    if absent is None:
+        subprocess.run(['adb','shell','am','kill','es.codeoverdose.gym'],check=True,capture_output=True)
+        attempts+=1;time.sleep(.3)
     p=subprocess.run(['adb','shell','pidof','es.codeoverdose.gym'],capture_output=True,text=True)
-    if not p.stdout.strip():
+    if p.stdout.strip():absent=None
+    elif absent is None:absent=time.monotonic()
+    if absent is not None and time.monotonic()-absent>=8:
         now=int(subprocess.check_output(['adb','shell','date','+%s'],text=True).strip())*1000
         assert due-now>=15000,'Insufficient cold observation window before alarm'
         json.dump({'absentAfterKill':True,'normalKillAttempts':attempts,'coldWindowMs':due-now},open(sys.argv[1],'w'));break
