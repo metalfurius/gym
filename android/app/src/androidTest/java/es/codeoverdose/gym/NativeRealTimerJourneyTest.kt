@@ -2395,7 +2395,10 @@ class NativeRealTimerJourneyTest {
             // a list or keyboard still moving would swallow the single tap.
             if(settledRow)check(predicate is ExactButton && predicate.set in 1..2 && firstRowDuration==null && !homeDiagnostic &&
                 screen=="session" && !modal && minSize && listTarget && guard!=null)
-            val needsStable=firstRowDuration!=null || stableMenu || settledRow
+            // Installed release: every named button, not only rows and menus,
+            // must have stood still for 200 ms before its one tap.
+            val settledInstalled=!BuildConfig.LOCAL_TIMER_QA && predicate is ExactButton && !homeDiagnostic
+            val needsStable=firstRowDuration!=null || stableMenu || settledRow || settledInstalled
             var lastTapTree:Tree?=null
             if(firstRowDuration!=null)check(predicate is ExactButton && predicate.set==0 && !homeDiagnostic && screen=="session" && !modal && minSize && listTarget && guard==null)
 
@@ -8315,6 +8318,18 @@ class NativeRealTimerJourneyTest {
                 throw e
             }
         }
+        // Android may bring the workout's keyboard back after a dialog or an
+        // unlock. Close it once, if at all, and need half a second without it.
+        fun settleReturnedKeyboard(){
+            val settleBy=SystemClock.elapsedRealtime()+5000L;var clearSince=0L;var closed=false
+            while(true){
+                val now=SystemClock.elapsedRealtime();check(now<settleBy){"Returned keyboard did not settle"}
+                if(imeVisible() || imeInsets()){check(!closed){"Keyboard returned twice"};hideIme();closed=true;clearSince=0L}
+                else if(clearSince==0L)clearSince=now
+                else if(now-clearSince>=500L)break
+                SystemClock.sleep(50)
+            }
+        }
         fun restDialog(seconds:Long,confirm:String){
             val field:(Node)->Boolean={n->n.text=="Duración, segundos" || n.desc=="Duración, segundos" ||
                 n.text?.contains("Duración, segundos")==true || n.desc?.contains("Duración, segundos")==true ||
@@ -8323,8 +8338,8 @@ class NativeRealTimerJourneyTest {
             // Once focused, the sole editable input in the active app dialog
             // remains identifiable without its placeholder/label text.
             waitReal{runCatching{tree().nodes.any{it.visible && field(it)}}.getOrDefault(false)}
-            val localDefault=accessibilityNavigation && admittedVenue && confirm=="Guardar predeterminado"
-            val localOverride=accessibilityNavigation && admittedVenue && !focusedDefault && confirm=="Reiniciar"
+            val localDefault=strictLocalInput && admittedVenue && confirm=="Guardar predeterminado"
+            val localOverride=strictLocalInput && admittedVenue && !focusedDefault && confirm=="Reiniciar"
             val modalWindow=if(localDefault || localOverride)tree().windowId else -1
             val expected=if(localDefault || localOverride)checkNotNull(app.timer.state()) else null
             val integratedDefault=localDefault && !focusedDefault && !normalProbe
@@ -8365,8 +8380,13 @@ class NativeRealTimerJourneyTest {
                 // Same original modal-closure and owned workout predicate.
                 waitReal{runCatching{tree().action(button(confirm))==null && owned()}.getOrDefault(false)}
             }else{
+                val person=accessibilityNavigation && !strictLocalInput
+                // The tap on the field always raises the keyboard; closing one
+                // that is still on its way would leave it over the buttons.
+                if(person)waitReal{imeVisible()}
                 hideIme(workout=false);click(button(confirm),modal=true)
                 waitReal{runCatching{tree().action(button(confirm))==null && owned()}.getOrDefault(false)}
+                if(person)settleReturnedKeyboard()
             }
         }
         // Installed release only: look for the field, bring it into view, one
@@ -9295,14 +9315,7 @@ class NativeRealTimerJourneyTest {
             if(accessibilityNavigation && !strictLocalInput){
                 // Android may bring the keyboard back after unlocking. Close
                 // it once, if at all, and require half a second without it.
-                val settleBy=SystemClock.elapsedRealtime()+5000L;var clearSince=0L;var closed=false
-                while(true){
-                    val now=SystemClock.elapsedRealtime();check(now<settleBy){"Keyboard did not settle after unlock"}
-                    if(imeVisible() || imeInsets()){check(!closed){"Keyboard returned twice after unlock"};hideIme();closed=true;clearSince=0L}
-                    else if(clearSince==0L)clearSince=now
-                    else if(now-clearSince>=500L)break
-                    SystemClock.sleep(50)
-                }
+                settleReturnedKeyboard()
                 check(owned() && app.timer.state()?.generation==longThird.generation)
             }
             typed(2,true,"501",proveIme=true,localInvalid=localInvalid)
@@ -9361,7 +9374,11 @@ class NativeRealTimerJourneyTest {
             click(button("Sincronizar"),screen=destination,minSize=false,guard={
                 onMain{a,vm->
                     val local=app.database.draft(uid)
-                    a.lifecycle.currentState==Lifecycle.State.RESUMED && a.hasWindowFocus() && vm.editors.screen.value==destination &&
+                    // The saved workout may leave for Home while this one
+                    // Sync button settles; it is the same action on both.
+                    val here=vm.editors.screen.value
+                    a.lifecycle.currentState==Lifecycle.State.RESUMED && a.hasWindowFocus() &&
+                        (here==destination || accessibilityNavigation && !strictLocalInput && here in setOf("home","session")) &&
                         app.auth.account?.uid==uid && vm.state.account?.uid==uid &&
                         (local?.get("captureId")==str(capture) || (local==null && confirmed()[capture]==expectedHash))
                 }
