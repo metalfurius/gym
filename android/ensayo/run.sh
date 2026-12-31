@@ -2,7 +2,11 @@
 set -euo pipefail
 [[ ${FIRESTORE_EMULATOR_HOST:-} == 127.0.0.1:8189 && ${FIREBASE_AUTH_EMULATOR_HOST:-} == 127.0.0.1:9099 && ${GCLOUD_PROJECT:-} == demo-gym-sync ]]
 node tests/firestore/timer-local-seed.mjs
-adb root > /dev/null && adb wait-for-device
+for attempt in 1 2 3 4 5; do
+    adb wait-for-device; adb root > /dev/null 2>&1 && break
+    sleep 3
+done
+sleep 2; adb wait-for-device
 adb push android/ensayo/airgap.sh /data/local/tmp/gym-airgap.sh > /dev/null
 adb shell 'nohup sh /data/local/tmp/gym-airgap.sh > /data/local/tmp/gym-airgap.log 2>&1 &'
 sleep 1; adb shell pgrep -f gym-airgap.sh > /dev/null && echo '== FACT airplane mode really cuts the local server'
