@@ -17,7 +17,7 @@ def check(ok):
 # row. Removed first, so every older source control sees its original bytes.
 import json
 partial_row_projection=(ROOT/'android/live-qa/focused-partial-row-source-projection.json').read_bytes()
-check(sha256(partial_row_projection).hexdigest()=='0e4318709ff6246d7179a48006ffb039a91f9de1b11e1757da5f4a6073b93d0c')
+check(sha256(partial_row_projection).hexdigest()=='96b3e08caf6b57c5e2736fc659ffab3601c70aafaaa9ed220e3a8b9fa1e7019f')
 partial_row=json.loads(partial_row_projection);check(set(partial_row)=={'kotlin','validator'})
 for old,new,count in reversed(partial_row['kotlin']):
     check(bool(new) and s.count(new)==count);s=s.replace(new,old)

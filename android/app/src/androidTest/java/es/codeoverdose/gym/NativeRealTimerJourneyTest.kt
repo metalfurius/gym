@@ -8318,6 +8318,19 @@ class NativeRealTimerJourneyTest {
                 throw e
             }
         }
+        // Installed release: after the one tap, the keyboard is really up and
+        // the field has stopped moving above it before any text goes in.
+        fun typeWhenSettled(window:Int,value:String,find:(Tree)->Node?){
+            var rect:Rect?=null;var since=0L
+            waitReal{runCatching{
+                val field=find(tree(true,window))?.takeIf{it.focused && imeVisible()};val now=SystemClock.elapsedRealtime()
+                if(field==null){rect=null;false}
+                else if(field.rect!=rect){rect=Rect(field.rect);since=now;false}
+                else now-since>=200L
+            }.getOrDefault(false)}
+            setFocusedText(checkNotNull(find(tree(true,window))).also{check(it.focused)},value,window)
+            waitReal{runCatching{find(tree(true,window))?.text==value}.getOrDefault(false)}
+        }
         // Android may bring the workout's keyboard back after a dialog or an
         // unlock. Close it once, if at all, and need half a second without it.
         fun settleReturnedKeyboard(){
@@ -8355,6 +8368,9 @@ class NativeRealTimerJourneyTest {
                 // audited current third rest 10 -> 45 override.
                 check(seconds==45L)
                 checkNotNull(typeLocalFocusedDefault(modalWindow,checkNotNull(expected),integratedOverride=true))
+            }else if(accessibilityNavigation && !strictLocalInput){
+                val window=tree().windowId;click(modalInput,modal=true)
+                typeWhenSettled(window,seconds.toString()){t->t.nodes.filter(modalInput).singleOrNull()};null
             }else{fieldValue(modalInput,seconds.toString(),modal=true);null}
             if(localDefault){
                 check(seconds==10L)
@@ -8381,9 +8397,6 @@ class NativeRealTimerJourneyTest {
                 waitReal{runCatching{tree().action(button(confirm))==null && owned()}.getOrDefault(false)}
             }else{
                 val person=accessibilityNavigation && !strictLocalInput
-                // The tap on the field always raises the keyboard; closing one
-                // that is still on its way would leave it over the buttons.
-                if(person)waitReal{imeVisible()}
                 hideIme(workout=false);click(button(confirm),modal=true)
                 waitReal{runCatching{tree().action(button(confirm))==null && owned()}.getOrDefault(false)}
                 if(person)settleReturnedKeyboard()
@@ -8427,18 +8440,8 @@ class NativeRealTimerJourneyTest {
             }
             val at=target
             check(device.click(at.rect.centerX(),at.rect.centerY())){"Actual field tap failed"}
-            var rect:Rect?=null;var rectSince=0L
-            waitReal{runCatching{
-                val t=tree(true,window);val now=SystemClock.elapsedRealtime()
-                val field=t.ordinaryField(name)?.takeIf{it.focused && imeVisible() && imeInsets() && contained(it.rect,t.listNode().rect)}
-                if(field==null){rect=null;false}
-                else if(field.rect!=rect){rect=Rect(field.rect);rectSince=now;false}
-                else now-rectSince>=200L
-            }.getOrDefault(false)}
-            val t=tree(true,window);val focused=checkNotNull(t.ordinaryField(name)).also{check(it.focused)}
+            typeWhenSettled(window,value){t->t.ordinaryField(name)?.takeIf{imeInsets() && contained(it.rect,t.listNode().rect)}}
             check(owned(focus=false))
-            setFocusedText(focused,value,window)
-            waitReal{runCatching{tree(true,window).ordinaryField(name)?.text==value}.getOrDefault(false)}
             return window
         }
         fun typed(set:Int,load:Boolean,value:String,proveIme:Boolean=false,traceThirdLoad:Boolean=false,tracePhysicalThirdLoad:Boolean=false,localInvalid:LocalPostReturnReveal?=null,
