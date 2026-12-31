@@ -287,7 +287,7 @@ class ColdMainPhases(unittest.TestCase):
                 out=io.StringIO();code=0
                 argv=['run-cold-alarm.py','--serial','fake','--private-fixture',str(root/'fixture'),
                       '--private-job-window','unused','--private-delivery',str(delivery),*extra]
-                with mock.patch.object(sys,'argv',argv),contextlib.redirect_stdout(out):
+                with mock.patch.object(sys,'argv',argv),contextlib.redirect_stdout(out),contextlib.redirect_stderr(io.StringIO()):
                     try:cold.main()
                     except SystemExit as stop:code=stop.code
                 result[name]=json.loads(out.getvalue());self.assertEqual(code,1 if result[name].get('failure') else 0)

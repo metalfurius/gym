@@ -30,6 +30,7 @@ import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.uiautomator.UiDevice
 import es.codeoverdose.gym.data.*
 import es.codeoverdose.gym.timer.RestState
+import es.codeoverdose.gym.timer.fence
 import es.codeoverdose.gym.ui.RestAnchorTraceSink
 import es.codeoverdose.gym.ui.RestAnchorTraceSnapshot
 import es.codeoverdose.gym.ui.RestAnchorTraceFrame
@@ -8478,6 +8479,20 @@ class NativeRealTimerJourneyTest {
                             "firstDefaultModal" to JsonPrimitive(t.nodes.any{it.visible && it.text in setOf("Guardar e iniciar","Duración, segundos")}))
                     }.getOrNull()
                     runCatching{record("first-row-start-failed","firstRowAfterWait" to (after?:JsonNull),"firstRowVisibleAfter" to (visible?:JsonNull))}
+                }else runCatching{
+                    // Closed booleans of the refused start or restart, read only
+                    // after the original wait already failed.
+                    val now=app.timer.state();val t=tree();val v=onMain{_,vm->vm.state};val exact=t.nodes.filter{it.visible && rowControl(set)(it)}
+                    record("row-start-not-accepted","lastKeyboardFacts" to obj("restPresent" to JsonPrimitive(now!=null),
+                        "samePreviousRest" to JsonPrimitive(now!=null && now.generation==previous),"setMatch" to JsonPrimitive(now?.set==set),
+                        "durationMatch" to JsonPrimitive(now?.duration==duration),"running" to JsonPrimitive(now?.running==true),
+                        "notified" to JsonPrimitive(now?.notified==true),"screenSawSameRest" to JsonPrimitive(v.rest?.fence()==now?.fence()),
+                        "busy" to JsonPrimitive(v.busy),"messageShown" to JsonPrimitive(v.message!=null),
+                        "defaultMatch" to JsonPrimitive(v.restDefaultDuration==duration),"owned" to JsonPrimitive(owned()),
+                        "keyboardShown" to JsonPrimitive(localImeWindow().shown==true),"oneExactRow" to JsonPrimitive(exact.size==1),
+                        "rowInsideList" to JsonPrimitive(exact.singleOrNull()?.let{contained(it.rect,t.listViewport())}==true),
+                        "startVerb" to JsonPrimitive(t.nodes.any{it.visible && it.text=="Iniciar descanso"}),
+                        "dialogOpen" to JsonPrimitive(t.nodes.any{it.visible && it.text=="Duración, segundos"})))
                 }
                 throw e
             }

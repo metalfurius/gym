@@ -531,7 +531,7 @@ private fun unclippedRestBounds(position:RestAnchorPosition,reject:(AnchorReason
                 val ok=if(request.action!=null)admitRestAction(request.action.copy(duration=seconds,firstDefault=request.firstDefault),request.anchor)
                     else if(owner!=null && generation!=null)vm.restDefault(owner,generation,seconds) else false
                 if(ok)prompt=null
-                else if(request.action!=null && request.action.observed!=vm.app.timer.state()?.fence()){
+                else if(request.action!=null && !request.action.observed.stands(vm.app.timer.state()?.fence())){
                     prompt=null;vm.message(l("El descanso cambió. Abre de nuevo sus opciones.","The rest changed. Open its options again."))
                 }
                 ok

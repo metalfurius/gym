@@ -1,6 +1,11 @@
 {
  "kotlin": [
   [
+   "",
+   "import es.codeoverdose.gym.timer.fence\n",
+   1
+  ],
+  [
    "    private fun actualLocalDialog(windowId:Int,keyboardRoot:DefaultModalImeRoot):LocalDialogIdentity?=onMain{a,_->\n        if(!BuildConfig.LOCAL_TIMER_QA || a.lifecycle.currentState!=Lifecycle.State.RESUMED ||\n",
    "    private fun actualLocalDialog(windowId:Int,keyboardRoot:DefaultModalImeRoot):LocalDialogIdentity?=onMain{a,_->\n        if(!admittedVenue || a.lifecycle.currentState!=Lifecycle.State.RESUMED ||\n",
    1
@@ -143,6 +148,11 @@
   [
    "                check(BuildConfig.LOCAL_TIMER_QA && report[\"localInvalidRefusal\"]?.jsonObject?.get(\"actualRefusalAndErrorDismissed\")==JsonPrimitive(true))\n",
    "                check(admittedVenue && report[\"localInvalidRefusal\"]?.jsonObject?.get(\"actualRefusalAndErrorDismissed\")==JsonPrimitive(true))\n",
+   1
+  ],
+  [
+   "",
+   "                }else runCatching{\n                    // Closed booleans of the refused start or restart, read only\n                    // after the original wait already failed.\n                    val now=app.timer.state();val t=tree();val v=onMain{_,vm->vm.state};val exact=t.nodes.filter{it.visible && rowControl(set)(it)}\n                    record(\"row-start-not-accepted\",\"lastKeyboardFacts\" to obj(\"restPresent\" to JsonPrimitive(now!=null),\n                        \"samePreviousRest\" to JsonPrimitive(now!=null && now.generation==previous),\"setMatch\" to JsonPrimitive(now?.set==set),\n                        \"durationMatch\" to JsonPrimitive(now?.duration==duration),\"running\" to JsonPrimitive(now?.running==true),\n                        \"notified\" to JsonPrimitive(now?.notified==true),\"screenSawSameRest\" to JsonPrimitive(v.rest?.fence()==now?.fence()),\n                        \"busy\" to JsonPrimitive(v.busy),\"messageShown\" to JsonPrimitive(v.message!=null),\n                        \"defaultMatch\" to JsonPrimitive(v.restDefaultDuration==duration),\"owned\" to JsonPrimitive(owned()),\n                        \"keyboardShown\" to JsonPrimitive(localImeWindow().shown==true),\"oneExactRow\" to JsonPrimitive(exact.size==1),\n                        \"rowInsideList\" to JsonPrimitive(exact.singleOrNull()?.let{contained(it.rect,t.listViewport())}==true),\n                        \"startVerb\" to JsonPrimitive(t.nodes.any{it.visible && it.text==\"Iniciar descanso\"}),\n                        \"dialogOpen\" to JsonPrimitive(t.nodes.any{it.visible && it.text==\"Duración, segundos\"})))\n",
    1
   ],
   [

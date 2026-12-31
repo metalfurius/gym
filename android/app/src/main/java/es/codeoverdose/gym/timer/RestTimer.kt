@@ -51,6 +51,10 @@ data class RestReading(val elapsedMs:Long,val remainingMs:Long) {
 data class RestClock(val elapsed:Long,val epoch:Long,val boot:Int)
 data class RestFence(val generation:String,val running:Boolean,val notified:Boolean)
 fun RestState.fence()=RestFence(generation,running,notified)
+/** What the user saw still stands when only this same rest's alert went off
+ * between the last drawn frame and the tap. Reaching for the next set as the
+ * alert sounds must never be dropped. Any other difference stays stale. */
+fun RestFence?.stands(actual:RestFence?)=this==actual || (this!=null && !notified && copy(notified=true)==actual)
 data class RestTarget(val owner:String,val ownerGeneration:Long,val capture:String,val exercise:Int,val set:Int)
 enum class RestOperation { START, RESTART, PAUSE, RESUME, FINISH, CANCEL }
 enum class RestRestoreReason { UI, BOOT, PACKAGE_REPLACED }
@@ -175,7 +179,7 @@ class RestTimer(private val context: Context, private val auth: AuthStore, priva
             // cannot block a valid new owner/capture's direct START. Do not
             // write its draft/measurement; replace only on a successful commit.
             val current=persisted?.takeIf{it.owner==scope.uid && it.capture==target.capture}
-            if(current?.fence()!=action.observed || (persisted!=null && current==null && action.operation!=RestOperation.START))
+            if(!action.observed.stands(current?.fence()) || (persisted!=null && current==null && action.operation!=RestOperation.START))
                 return@atomic null
             val draft=draftFor(scope.uid,target.capture) ?: return@atomic null
             if(!restTargetExists(draft,target))return@atomic null

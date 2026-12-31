@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "id": "2026-12-31-tap-at-alert",
+  "date": "2026-12-31",
+  "impact": "update",
+  "summary": "Accept a tap that lands just as the end-of-rest alert goes off, let a running measure tick inside the drag check, and explain red alarm runs and refused starts with closed facts.",
+  "documents": [
+    "TESTING-PLAN.md"
+  ],
+  "evidence": [
+    "android/app/src/main/java/es/codeoverdose/gym/timer/RestTimer.kt",
+    "android/app/src/test/java/es/codeoverdose/gym/timer/RestTimerTest.kt",
+    "android/live-qa/test-cold-alarm.py"
+  ]
+}
