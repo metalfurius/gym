@@ -228,7 +228,8 @@ class NativeCompactShadowJourneyTest {
                     t.nodes.any{it.visible && it.text==text && it.rect.bottom<=top && t.root.contains(it.rect)}
             }==true}
             // The button really leads to an Android screen that can restore the
-            // permission; ordinary Backs return to the same running rest.
+            // permission; ordinary Backs return to the same rest (this short
+            // one may already have expired while that screen was open).
             stage="android-screen";val generation=checkNotNull(app.timer.state()).generation
             fun foreground()=automation.rootInActiveWindow?.packageName?.toString()
             touch(reach(button,inList=false){app.timer.state()?.generation==generation})

@@ -368,6 +368,28 @@ class EditorRecreationTest {
             assertEquals(0,vm.app.database.pending("owner").size)
         }
     }
+    @Test fun `a rest notification never discards a changed routine without asking`() {
+        lateinit var vm:GymViewModel
+        compose.runOnIdle {
+            vm=androidx.lifecycle.ViewModelProvider(compose.activity)[GymViewModel::class.java]
+            vm.start(vm.app.repository.routines("owner").single())
+        }
+        compose.waitUntil(5000){vm.state.draft!=null}
+        compose.onNodeWithText("Rutinas").performClick()
+        compose.waitUntil(5000){compose.onAllNodesWithContentDescription("Editar rutina").fetchSemanticsNodes().isNotEmpty()}
+        compose.onNodeWithContentDescription("Editar rutina").performClick()
+        compose.onNode(hasSetTextAction() and hasText("Rutina original")).performTextReplacement("Rutina a medias")
+        compose.activityRule.scenario.onActivity {
+            val intent=android.content.Intent(it,MainActivity::class.java).setAction("gym.rest")
+                .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK or android.content.Intent.FLAG_ACTIVITY_SINGLE_TOP)
+                .putExtra("capture",vm.app.database.draft("owner")!!.getValue("captureId").jsonPrimitive.content)
+            androidx.test.platform.app.InstrumentationRegistry.getInstrumentation().callActivityOnNewIntent(it,intent)
+        }
+        compose.waitUntil(5000){compose.onAllNodesWithText("¿Salir sin guardar?").fetchSemanticsNodes().isNotEmpty()}
+        compose.onNodeWithText("Seguir editando").performClick()
+        compose.onNode(hasSetTextAction() and hasText("Rutina a medias")).assertExists()
+        compose.runOnIdle{assertEquals("routine-edit",vm.editors.screen.value)}
+    }
     @Test fun `saved session correction text survives Activity recreation`() {
         compose.onNodeWithText("Historial").performClick()
         compose.waitUntil(5000){compose.onAllNodesWithText("Sesión original").fetchSemanticsNodes().isNotEmpty()}

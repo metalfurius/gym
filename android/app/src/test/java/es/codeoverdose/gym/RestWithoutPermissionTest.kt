@@ -3,6 +3,7 @@ package es.codeoverdose.gym
 import android.app.NotificationManager
 import android.os.Looper
 import android.provider.Settings
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.lifecycle.ViewModelProvider
@@ -61,7 +62,11 @@ class RestWithoutPermissionTest {
         assertEquals(Settings.ACTION_APP_NOTIFICATION_SETTINGS,Shadows.shadowOf(compose.activity).nextStartedActivity?.action)
         compose.onNode(hasScrollToIndexAction()).performScrollToNode(hasText("4. Movimiento 4"))
         val row=compose.onNodeWithContentDescription("Ejercicio 4, Serie 1, Control descanso")
-        row.performScrollTo().assertIsDisplayed()
+        row.performScrollTo()
+        // Leave more room below the row than the pinned timer takes, so this
+        // proves the list position itself and not the separate anchor hint.
+        compose.onNode(hasScrollToIndexAction()).performSemanticsAction(SemanticsActions.ScrollBy){it(0f,350f)};compose.waitForIdle()
+        row.assertIsDisplayed()
         compose.onNodeWithTag("rest-alert-notice").assertDoesNotExist()
         compose.mainClock.autoAdvance=false
         row.performTouchInput{click(center)}
@@ -77,6 +82,36 @@ class RestWithoutPermissionTest {
         until{vm.state.rest==null}
         compose.mainClock.advanceTimeBy(500);drain()
         row.assertIsDisplayed()
+    }
+
+    @Test fun `a silenced end of rest channel counts as no alert and notices follow the language`() {
+        compose.runOnUiThread {
+            val manager=compose.activity.getSystemService(NotificationManager::class.java)
+            notices().setNotificationsEnabled(true);assertNull(vm.app.timer.alertIssue())
+            val done=checkNotNull(manager.getNotificationChannel("rest-done"));val importance=done.importance
+            done.importance=NotificationManager.IMPORTANCE_NONE
+            assertEquals(RestAlertIssue.NOTIFICATIONS,vm.app.timer.alertIssue())
+            done.importance=importance;assertNull(vm.app.timer.alertIssue())
+            fun title(language:String):String? {
+                vm.language(language);vm.app.timer.cancel("owner")
+                val target=RestTarget("owner",checkNotNull(vm.state.ownerGeneration),checkNotNull(vm.state.draft?.get("captureId").contentOrNull()),0,0)
+                assertTrue(vm.restAction(RestAction(target,null,RestOperation.START,45)))
+                return checkNotNull(notices().getNotification(41)).extras.getCharSequence(android.app.Notification.EXTRA_TITLE)?.toString()
+            }
+            assertEquals("Rest between sets",title("en"));assertEquals("Descanso entre series",title("es"))
+        }
+    }
+
+    @Test fun `training another routine keeps and explains the open workout`() {
+        compose.onNodeWithText("Rutinas").performClick()
+        compose.waitUntil(5000){compose.onAllNodesWithText("Entrenar").fetchSemanticsNodes().isNotEmpty()}
+        compose.onNodeWithText("Entrenar").performScrollTo().performClick()
+        until{vm.editors.screen.value=="session"}
+        compose.waitUntil(5000){compose.onAllNodesWithText("Ya hay un entrenamiento en curso").fetchSemanticsNodes().isNotEmpty()}
+        compose.runOnUiThread {
+            assertEquals("long",vm.app.database.draft("owner")?.get("routineId").contentOrNull())
+            vm.message("Failed requirement.");assertFalse(checkNotNull(vm.state.message).contains("requirement"))
+        }
     }
 
     @Test fun `Home shows a saved workout waiting for the cloud as saved`() {

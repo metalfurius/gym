@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "id": "2026-12-31-native-dependency-cache",
+  "date": "2026-12-31",
+  "impact": "update",
+  "summary": "Keep already fetched native build dependencies in the free GitHub cache after Maven Central rate limits, pin the whole local job script, and cover the remaining product rules without changing the app.",
+  "documents": [
+    "TESTING-PLAN.md"
+  ],
+  "evidence": [
+    ".github/workflows/android.yml",
+    "android/live-qa/check-local-physical-route.py",
+    "android/app/src/test/java/es/codeoverdose/gym/RestWithoutPermissionTest.kt",
+    "android/app/src/test/java/es/codeoverdose/gym/EditorRecreationTest.kt"
+  ]
+}
