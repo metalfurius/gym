@@ -136,7 +136,13 @@ class RestWithoutPermissionTest {
         until{saved(0,"weight")=="60"}
         compose.runOnUiThread {
             assertEquals(listOf("10","70","8",""),listOf(saved(0,"reps"),saved(1,"weight"),saved(1,"reps"),saved(2,"weight")))
+            // A workout this phone saved without network already counts.
+            val newer=mapValue(obj("nombreEjercicio" to text("Movimiento 1"),"tipoEjercicio" to text("strength"),"sets" to arrayValue(listOf(set(65.0,9)))))
+            vm.app.database.enqueue("owner","offline-op","session.create","offline",obj("userId" to str("owner"),
+                "fields" to obj("fecha" to text("2025-12-08T10:00:00Z"),"ejercicios" to arrayValue(listOf(newer)))))
         }
+        until{vm.state.previous.firstOrNull()?.sessionId=="offline"}
+        compose.onNodeWithTag("previous-session-0").performScrollTo().assert(hasText("65 kg × 9",substring=true))
     }
 
     @Test fun `Home shows a saved workout waiting for the cloud as saved`() {

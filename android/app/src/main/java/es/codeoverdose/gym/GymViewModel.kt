@@ -60,7 +60,7 @@ class GymViewModel(application: Application) : AndroidViewModel(application) {
                 // Searched here, off the main thread, never while drawing. It
                 // includes what this phone saved or corrected without network.
                 val exercises=draft?.get("exercises")?.jsonArray?.map{it.jsonObject}.orEmpty()
-                val previous=exercises.indices.map{previousExercise(sessions,exercises,it)}
+                val previous=exercises.indices.map{previousExercise(sessions,exercises,it,draft?.get("captureId").contentOrNull())}
                 GymState(account=account,ownerGeneration=scope.generation,restDefaultDuration=app.timer.defaultDuration(scope),routines=app.repository.routines(scope.uid),sessions=sessions,
                     confirmed=app.repository.sessions(scope.uid,false),preferences=app.repository.preferences(scope.uid),draft=draft,previous=previous,
                     pending=app.database.pending(scope.uid),complete=snapshot.complete,observed=snapshot.observedAt,rest=app.timer.state()?.takeIf { it.owner==scope.uid })
@@ -150,7 +150,7 @@ class GymViewModel(application: Application) : AndroidViewModel(application) {
     }
     fun previous(exercise: Int) {
         val draft=state.draft ?: return
-        val prior=previousExercise(state.sessions,draft.getValue("exercises").jsonArray.map{it.jsonObject},exercise)?.fields ?: return message(copy("No hay una sesión anterior para esta variante","No previous session for this variant"))
+        val prior=previousExercise(state.sessions,draft.getValue("exercises").jsonArray.map{it.jsonObject},exercise,draft["captureId"].contentOrNull())?.fields ?: return message(copy("No hay una sesión anterior para esta variante","No previous session for this variant"))
         val decimal=if(state.language=="es")',' else '.'
         if(Capture.fillEmpty(draft,exercise,prior,decimal)==draft)return message(copy("No hay valores anteriores para los campos vacíos","No previous values for the empty fields"))
         draftChange { Capture.fillEmpty(it,exercise,prior,decimal) }

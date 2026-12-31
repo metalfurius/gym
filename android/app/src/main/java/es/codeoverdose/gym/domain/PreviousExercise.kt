@@ -36,13 +36,14 @@ data class PreviousExercise(val sessionId:String,val instant:Instant?,val name:S
     }
 }
 
-/** Sessions arrive newest first. One that only holds a note is skipped, and a
- * routine that repeats a variant looks at the same repetition of it. */
-fun previousExercise(sessions:List<WireDocument>,exercises:List<JsonObject>,index:Int):PreviousExercise? {
+/** Sessions arrive newest first. One that only holds a note is skipped, as is
+ * the open workout itself once saved ([capture]), and a routine that repeats a
+ * variant looks at the same repetition of it. */
+fun previousExercise(sessions:List<WireDocument>,exercises:List<JsonObject>,index:Int,capture:String?=null):PreviousExercise? {
     val exercise=exercises.getOrNull(index) ?: return null
     val name=exercise["name"].contentOrNull();val mode=exercise["mode"].contentOrNull();val load=exercise["load"].contentOrNull()
     val repeated=exercises.take(index).count{it["name"].contentOrNull()==name && it["mode"].contentOrNull()==mode && it["load"].contentOrNull()==load}
-    return sessions.firstNotNullOfOrNull { session -> session.fields["ejercicios"].values().map{it.fields()}.filter {
+    return sessions.filterNot{it.id==capture}.firstNotNullOfOrNull { session -> session.fields["ejercicios"].values().map{it.fields()}.filter {
         it.string("nombreEjercicio")==name && it.string("modoEjecucion","two_hand")==mode && loadType(it)==load
     }.getOrNull(repeated)?.takeIf{fields->fields["sets"].values().any{hasValues(it.fields())}}
         ?.let{PreviousExercise(session.id,sessionInstant(session),name,mode,load,it)} }
