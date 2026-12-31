@@ -5500,7 +5500,24 @@ class NativeRealTimerJourneyTest {
                 val elapsed=SystemClock.elapsedRealtime()-started;check(elapsed in 0L until 5000L)
                 PhysicalFirstFocusAdmission(field,ime,physicalShownGeometry(snapshot,native,own,keyboard,field,elapsed))
             }.getOrNull()
+            // Installed release only. A focused text field may publish its label
+            // on one passive child covering the same bounds instead of on the
+            // editable itself. Both name exactly one field in one snapshot.
+            val ordinaryInstalled=accessibilityNavigation && !strictLocalInput && !modal && workoutField==null
+            fun namedField(snapshot:Tree):Node?=snapshot.nodes.filter{f->f.visible && f.enabled && f.editable && (predicate(f) ||
+                snapshot.nodes.count{c->c.visible && !c.editable && !c.clickable && !c.actionClick && !c.scrollable &&
+                    c.path.size==f.path.size+1 && c.path.dropLast(1)==f.path && c.rect==f.rect && predicate(c)}==1)}.singleOrNull()
+            var fieldRect:Rect?=null;var fieldRectSince=0L
             fun ready(snapshot:Tree):Boolean {
+                if(ordinaryInstalled){
+                    // The real keyboard is up and the list has stopped moving
+                    // the field above it.
+                    val field=namedField(snapshot)?.takeIf{it.focused && imeVisible() && imeInsets()}
+                    val now=SystemClock.elapsedRealtime()
+                    if(field==null){fieldRect=null;return false}
+                    if(field.rect!=fieldRect){fieldRect=Rect(field.rect);fieldRectSince=now;return false}
+                    return now-fieldRectSince>=200L
+                }
                 if(workoutField==null)return snapshot.nodes.any{it.visible && it.editable && it.focused && predicate(it)}
                 admitted=snapshot.focusedWorkoutField(workoutField,checkNotNull(tap))
                 return admitted!=null
@@ -5581,6 +5598,18 @@ class NativeRealTimerJourneyTest {
                     if(coherent!=null){physicalFocusAdmission=coherent;physicalFocusDeadline=started+5000L}
                     coherent!=null
                 }
+            }else if(ordinaryInstalled)try{waitReal{runCatching{ready(tree(true,originalWindow))}.getOrDefault(false)}}catch(e:Throwable){
+                // Closed facts only, read after the original wait failed.
+                runCatching{
+                    val shown=tree(true,originalWindow);val labels=shown.nodes.filter{it.visible && predicate(it)}
+                    val editable=shown.nodes.filter{it.visible && it.editable && it.focused}
+                    record("typed-focus-not-ready","lastKeyboardFacts" to obj("oneLabel" to JsonPrimitive(labels.size==1),
+                        "labelOnEditable" to JsonPrimitive(labels.any{it.editable}),"labelInsideFocused" to JsonPrimitive(editable.size==1 &&
+                            labels.any{it.path.size>editable[0].path.size && it.path.take(editable[0].path.size)==editable[0].path}),
+                        "labelSameBounds" to JsonPrimitive(editable.size==1 && labels.any{it.rect==editable[0].rect}),
+                        "oneFocusedEditable" to JsonPrimitive(editable.size==1),"keyboardShown" to JsonPrimitive(imeVisible())))
+                }
+                throw e
             }else if(!traceThirdLoad)waitReal{runCatching{ready(tree(true,originalWindow))}.getOrDefault(false)}
             else {
                 val started=SystemClock.elapsedRealtime()
@@ -5628,6 +5657,13 @@ class NativeRealTimerJourneyTest {
             }
             val t=tree(true,originalWindow,postDragRoles=physicalFirst)
             val effectiveField=if(physicalFirst)physicalKey else workoutField
+            if(ordinaryInstalled){
+                val focused=checkNotNull(namedField(t)).also{check(it.focused)}
+                check(owned(focus=!imeVisible()))
+                setFocusedText(focused,value,t.windowId)
+                waitReal{runCatching{namedField(tree(true,originalWindow))?.text==value}.getOrDefault(false)}
+                return null
+            }
             if(effectiveField==null){
                 val focused=t.nodes.single{it.visible && it.editable && it.focused && predicate(it)}
                 check(owned(focus=!modal && !imeVisible()))
@@ -8504,7 +8540,7 @@ class NativeRealTimerJourneyTest {
                     // Closed booleans of the refused start or restart, read only
                     // after the original wait already failed.
                     val now=app.timer.state();val v=onMain{_,vm->vm.state};val touch=laterRowTouch.orEmpty().map{it.jsonObject}
-                    val facts=obj("restPresent" to JsonPrimitive(now!=null),
+                    val facts=obj("restPresent" to JsonPrimitive(now!=null),"touchObserved" to JsonPrimitive(laterRowTouch!=null),
                         "touchDown" to JsonPrimitive(touch.any{it["kind"]==str("DOWN")}),"touchUp" to JsonPrimitive(touch.any{it["kind"]==str("UP")}),
                         "touchCancelled" to JsonPrimitive(touch.any{it["kind"]==str("CANCEL")}),
                         "touchInsideRow" to JsonPrimitive(touch.isNotEmpty() && touch.all{it["insideExpected"]==JsonPrimitive(true)}),
@@ -8537,6 +8573,7 @@ class NativeRealTimerJourneyTest {
             val settled:(()->Boolean)?=if(set in 1..2){{owned() && localImeWindow().let{it.shown==false && it.count==0 && it.windowId==null}}}else null
             val low=SystemClock.elapsedRealtime();click(rowControl(set),listTarget=true,firstRowDuration=if(traceFirst)duration else null,guard=settled,settledRow=settled!=null)
             val raw=current(set,duration,previous,traceFirst);val high=SystemClock.elapsedRealtime()
+            laterRowTouch=null // accepted; a later wait must not show this touch
             check(raw.startElapsed in low..high && raw.accumulated==0L)
             check(tree().nodes.none{it.visible && (it.text=="Guardar e iniciar" || it.text=="Duración, segundos")})
             // Immediately see the pin before any subsequent scroll, proving
