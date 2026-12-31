@@ -102,7 +102,7 @@ def source_contract():
     actual=SOURCE.read_text();s=actual
     # Exact inverse of the partial row drag and installed venue first; older pins unchanged.
     partial_row_projection=(ROOT/'android/live-qa/focused-partial-row-source-projection.json').read_bytes()
-    assert sha256(partial_row_projection).hexdigest()=='6824eb1fcfe1f7817f2ad29bbf2776b70a1003f6c0c5d7b205eedd8b70ae5e3b'
+    assert sha256(partial_row_projection).hexdigest()=='3d89336eb319e22acf968520d18a2eba75eb56b86f1614855d5c7196b10581eb'
     for old,new,count in reversed(json.loads(partial_row_projection)['kotlin']):
         assert new and s.count(new)==count;s=s.replace(new,old)
     # The current source has exactly one extra drag, only inside that guard.

@@ -47,7 +47,7 @@
   ],
   [
    "            BuildConfig.LOCAL_TIMER_QA && app.packageName==\"es.codeoverdose.gym.timerqa\" &&\n            InstrumentationRegistry.getArguments().getString(\"gymLocalTimerQa\")==\"demo-gym-sync-local-only\")\n",
-   "            admittedVenue)\n",
+   "            admittedVenue)\n        // The installed release only borrows the paging. It types as a person\n        // does, exactly as before: real tap, real keyboard, visible value and\n        // saved draft. Following each accessibility node's identity while\n        // typing belongs to the mandatory local gate.\n        val strictLocalInput=accessibilityNavigation && BuildConfig.LOCAL_TIMER_QA\n",
    1
   ],
   [
@@ -171,8 +171,23 @@
    1
   ],
   [
+   "            check(!traceThirdLoad || accessibilityNavigation && set==2 && load && !proveIme)\n",
+   "            check(!traceThirdLoad || strictLocalInput && set==2 && load && !proveIme)\n",
+   1
+  ],
+  [
+   "            check((localInvalid!=null)==(accessibilityNavigation && !focusedDefault && !normalProbe && set==2 && load && value==\"501\" && proveIme && !traceThirdLoad))\n            if(correction!=null)check(accessibilityNavigation && !focusedDefault && !normalProbe && set==2 && load && value==\"14\" &&\n",
+   "            check((localInvalid!=null)==(strictLocalInput && !focusedDefault && !normalProbe && set==2 && load && value==\"501\" && proveIme && !traceThirdLoad))\n            if(correction!=null)check(strictLocalInput && !focusedDefault && !normalProbe && set==2 && load && value==\"14\" &&\n",
+   1
+  ],
+  [
    "                check(BuildConfig.LOCAL_TIMER_QA && report[\"localInvalidRefusal\"]?.jsonObject?.get(\"actualRefusalAndErrorDismissed\")==JsonPrimitive(true))\n",
    "                check(admittedVenue && report[\"localInvalidRefusal\"]?.jsonObject?.get(\"actualRefusalAndErrorDismissed\")==JsonPrimitive(true))\n",
+   1
+  ],
+  [
+   "            val localField=if(accessibilityNavigation && set==2){\n",
+   "            val localField=if(strictLocalInput && set==2){\n",
    1
   ],
   [
@@ -186,8 +201,18 @@
    1
   ],
   [
-   "                check(BuildConfig.LOCAL_TIMER_QA && !focusedDefault && !normalProbe &&\n",
-   "                check(admittedVenue && !focusedDefault && !normalProbe &&\n",
+   "            typed(2,true,\"14\",traceThirdLoad=accessibilityNavigation,tracePhysicalThirdLoad=!accessibilityNavigation,\n",
+   "            typed(2,true,\"14\",traceThirdLoad=strictLocalInput,tracePhysicalThirdLoad=!accessibilityNavigation,\n",
+   1
+  ],
+  [
+   "            val localInvalid=if(accessibilityNavigation)dismissLocalPostReturnIme(longThird)else null\n",
+   "            val localInvalid=if(strictLocalInput)dismissLocalPostReturnIme(longThird)else null\n            if(accessibilityNavigation && !strictLocalInput){\n                // Android may bring the keyboard back after unlocking. Close\n                // it once, if at all, and require half a second without it.\n                val settleBy=SystemClock.elapsedRealtime()+5000L;var clearSince=0L;var closed=false\n                while(true){\n                    val now=SystemClock.elapsedRealtime();check(now<settleBy){\"Keyboard did not settle after unlock\"}\n                    if(imeVisible() || imeInsets()){check(!closed){\"Keyboard returned twice after unlock\"};hideIme();closed=true;clearSince=0L}\n                    else if(clearSince==0L)clearSince=now\n                    else if(now-clearSince>=500L)break\n                    SystemClock.sleep(50)\n                }\n                check(owned() && app.timer.state()?.generation==longThird.generation)\n            }\n",
+   1
+  ],
+  [
+   "            val correction=if(accessibilityNavigation){\n                check(BuildConfig.LOCAL_TIMER_QA && !focusedDefault && !normalProbe &&\n",
+   "            val correction=if(strictLocalInput){\n                check(admittedVenue && !focusedDefault && !normalProbe &&\n",
    1
   ]
  ],
