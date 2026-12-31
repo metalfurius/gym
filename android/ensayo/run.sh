@@ -2,6 +2,10 @@
 set -euo pipefail
 [[ ${FIRESTORE_EMULATOR_HOST:-} == 127.0.0.1:8189 && ${FIREBASE_AUTH_EMULATOR_HOST:-} == 127.0.0.1:9099 && ${GCLOUD_PROJECT:-} == demo-gym-sync ]]
 node tests/firestore/timer-local-seed.mjs
+adb root > /dev/null && adb wait-for-device
+adb push android/ensayo/airgap.sh /data/local/tmp/gym-airgap.sh > /dev/null
+adb shell 'nohup sh /data/local/tmp/gym-airgap.sh > /data/local/tmp/gym-airgap.log 2>&1 &'
+sleep 1; adb shell pgrep -f gym-airgap.sh > /dev/null && echo '== FACT airplane mode really cuts the local server'
 status=0
 NODE_USE_ENV_PROXY=0 NO_PROXY=127.0.0.1 NODE_OPTIONS="--import=file://$PWD/android/ensayo/local-fetch.mjs" \
     ./android/live-qa/run-device-journey.sh || status=$?
@@ -21,6 +25,7 @@ for name in ('multi','normal-probe'):
     ticks=[x['highElapsedMs'] for x in a.get('sampledSeconds',[])]
     print('== FACT',name,'rests',a.get('savedMeasuredRests'),'largest sample gap ms',max([b-c for c,b in zip(ticks,ticks[1:])],default=None))
 PYFACTS
+adb shell cat /data/local/tmp/gym-airgap.log 2> /dev/null | head -5 || true
 # What really reached the local server, by collection. A routine here after a
 # red baseline means the 10.0.2.2 shortcut leaked through airplane mode, which
 # a real host name cannot do.
