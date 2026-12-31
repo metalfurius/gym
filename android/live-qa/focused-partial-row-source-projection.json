@@ -51,8 +51,33 @@
    1
   ],
   [
+   "",
+   "        // Actual window delivery of the last second or third row tap. Kept in\n        // memory and written only when that start was not accepted.\n        var laterRowTouch:JsonArray?=null\n",
+   1
+  ],
+  [
+   "            physicalFirstField:LocalWorkoutField=LocalWorkoutField.THIRD_LOAD){\n",
+   "            physicalFirstField:LocalWorkoutField=LocalWorkoutField.THIRD_LOAD,settledRow:Boolean=false){\n",
+   1
+  ],
+  [
    "                    report[\"physicalFirstLoadBack\"]?.jsonObject?.get(\"exactWholeRawVmEdit\")==JsonPrimitive(true)))\n            val correctionSelector=predicate as? ExactCorrectionLoad\n            if(correctionSelector!=null)check(BuildConfig.LOCAL_TIMER_QA && accessibilityNavigation && !focusedDefault && !normalProbe &&\n",
    "                    report[\"physicalFirstLoadBack\"]?.jsonObject?.get(\"exactWholeRawVmEdit\")==JsonPrimitive(true)))\n            val correctionSelector=predicate as? ExactCorrectionLoad\n            if(correctionSelector!=null)check(admittedVenue && accessibilityNavigation && !focusedDefault && !normalProbe &&\n",
+   1
+  ],
+  [
+   "            val needsStable=firstRowDuration!=null || stableMenu\n",
+   "            // Later rows need the same 200 ms settled proof as the first one:\n            // a list or keyboard still moving would swallow the single tap.\n            if(settledRow)check(predicate is ExactButton && predicate.set in 1..2 && firstRowDuration==null && !homeDiagnostic &&\n                screen==\"session\" && !modal && minSize && listTarget && guard!=null)\n            val needsStable=firstRowDuration!=null || stableMenu || settledRow\n",
+   1
+  ],
+  [
+   "",
+   "                binding=onMain{a,_->\n                    val w=a.window;val original=checkNotNull(w.callback)\n                    val observer=FirstTapObserver(original);w.callback=observer\n                    TapBinding(w,original,observer)\n                }\n            }\n            if(settledRow){\n                laterRowTouch=null\n",
+   1
+  ],
+  [
+   "                    report=report.with(\"firstRowTouchDelivery\" to obj(\n",
+   "                    if(settledRow)laterRowTouch=b.observer.receipt()\n                    else report=report.with(\"firstRowTouchDelivery\" to obj(\n",
    1
   ],
   [
@@ -152,7 +177,12 @@
   ],
   [
    "",
-   "                }else runCatching{\n                    // Closed booleans of the refused start or restart, read only\n                    // after the original wait already failed.\n                    val now=app.timer.state();val t=tree();val v=onMain{_,vm->vm.state};val exact=t.nodes.filter{it.visible && rowControl(set)(it)}\n                    record(\"row-start-not-accepted\",\"lastKeyboardFacts\" to obj(\"restPresent\" to JsonPrimitive(now!=null),\n                        \"samePreviousRest\" to JsonPrimitive(now!=null && now.generation==previous),\"setMatch\" to JsonPrimitive(now?.set==set),\n                        \"durationMatch\" to JsonPrimitive(now?.duration==duration),\"running\" to JsonPrimitive(now?.running==true),\n                        \"notified\" to JsonPrimitive(now?.notified==true),\"screenSawSameRest\" to JsonPrimitive(v.rest?.fence()==now?.fence()),\n                        \"busy\" to JsonPrimitive(v.busy),\"messageShown\" to JsonPrimitive(v.message!=null),\n                        \"defaultMatch\" to JsonPrimitive(v.restDefaultDuration==duration),\"owned\" to JsonPrimitive(owned()),\n                        \"keyboardShown\" to JsonPrimitive(localImeWindow().shown==true),\"oneExactRow\" to JsonPrimitive(exact.size==1),\n                        \"rowInsideList\" to JsonPrimitive(exact.singleOrNull()?.let{contained(it.rect,t.listViewport())}==true),\n                        \"startVerb\" to JsonPrimitive(t.nodes.any{it.visible && it.text==\"Iniciar descanso\"}),\n                        \"dialogOpen\" to JsonPrimitive(t.nodes.any{it.visible && it.text==\"Duración, segundos\"})))\n",
+   "                }else runCatching{\n                    // Closed booleans of the refused start or restart, read only\n                    // after the original wait already failed.\n                    val now=app.timer.state();val v=onMain{_,vm->vm.state};val touch=laterRowTouch.orEmpty().map{it.jsonObject}\n                    val facts=obj(\"restPresent\" to JsonPrimitive(now!=null),\n                        \"touchDown\" to JsonPrimitive(touch.any{it[\"kind\"]==str(\"DOWN\")}),\"touchUp\" to JsonPrimitive(touch.any{it[\"kind\"]==str(\"UP\")}),\n                        \"touchCancelled\" to JsonPrimitive(touch.any{it[\"kind\"]==str(\"CANCEL\")}),\n                        \"touchInsideRow\" to JsonPrimitive(touch.isNotEmpty() && touch.all{it[\"insideExpected\"]==JsonPrimitive(true)}),\n                        \"touchHandled\" to JsonPrimitive(touch.isNotEmpty() && touch.all{it[\"originalHandled\"]==JsonPrimitive(true)}),\n                        \"samePreviousRest\" to JsonPrimitive(now!=null && now.generation==previous),\"setMatch\" to JsonPrimitive(now?.set==set),\n                        \"durationMatch\" to JsonPrimitive(now?.duration==duration),\"running\" to JsonPrimitive(now?.running==true),\n                        \"notified\" to JsonPrimitive(now?.notified==true),\"screenSawSameRest\" to JsonPrimitive(v.rest?.fence()==now?.fence()),\n                        \"busy\" to JsonPrimitive(v.busy),\"messageShown\" to JsonPrimitive(v.message!=null),\n                        \"defaultMatch\" to JsonPrimitive(v.restDefaultDuration==duration),\"owned\" to JsonPrimitive(owned()),\n                        \"keyboardShown\" to JsonPrimitive(localImeWindow().shown==true))\n                    // Another active window can make the tree unreadable; the\n                    // timer and touch facts must already be safe by then.\n                    record(\"row-start-not-accepted\",\"lastKeyboardFacts\" to facts)\n                    val t=tree();val exact=t.nodes.filter{it.visible && rowControl(set)(it)}\n                    record(\"row-start-not-accepted\",\"lastKeyboardFacts\" to facts.with(\"oneExactRow\" to JsonPrimitive(exact.size==1),\n                        \"rowInsideList\" to JsonPrimitive(exact.singleOrNull()?.let{contained(it.rect,t.listViewport())}==true),\n                        \"startVerb\" to JsonPrimitive(t.nodes.any{it.visible && it.text==\"Iniciar descanso\"}),\n                        \"dialogOpen\" to JsonPrimitive(t.nodes.any{it.visible && it.text==\"Duración, segundos\"})))\n",
+   1
+  ],
+  [
+   "            val low=SystemClock.elapsedRealtime();click(rowControl(set),listTarget=true,firstRowDuration=if(traceFirst)duration else null)\n",
+   "            // A later start follows typing and a dialog. The keyboard must be\n            // really gone up to the tap; it is still one tap, never a retry.\n            val settled:(()->Boolean)?=if(set in 1..2){{owned() && localImeWindow().let{it.shown==false && it.count==0 && it.windowId==null}}}else null\n            val low=SystemClock.elapsedRealtime();click(rowControl(set),listTarget=true,firstRowDuration=if(traceFirst)duration else null,guard=settled,settledRow=settled!=null)\n",
    1
   ],
   [
