@@ -10,6 +10,7 @@
   "evidence": [
     "android/app/src/main/java/es/codeoverdose/gym/domain/PreviousExercise.kt",
     "android/app/src/test/java/es/codeoverdose/gym/domain/PreviousExerciseTest.kt",
-    "android/app/src/test/java/es/codeoverdose/gym/RestWithoutPermissionTest.kt"
+    "android/app/src/test/java/es/codeoverdose/gym/RestWithoutPermissionTest.kt",
+    ".github/workflows/android-local-timer-qa.yml"
   ]
 }
