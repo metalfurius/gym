@@ -1265,7 +1265,8 @@ class NativeLiveJourneyTest {
             chooseRestMenu("Cancel rest")
             compose.waitUntil(5000){compose.runOnUiThread{app.timer.state()==null && model().state.rest==null}}
             compose.waitUntil(5000){app.getSystemService(NotificationManager::class.java).activeNotifications.none{it.id==41 || it.id==42}}
-            preservedFields();body.performScrollTo().assertIsDisplayed().assert(SemanticsMatcher.expectValue(SemanticsProperties.EditableText,AnnotatedString("70")))
+            // The taller workout list may have disposed this first field.
+            preservedFields();scrollTo("Bodyweight, kg (optional)");body.performScrollTo().assertIsDisplayed().assert(SemanticsMatcher.expectValue(SemanticsProperties.EditableText,AnnotatedString("70")))
             record("cancelled","resumeNewGenerationVerified" to JsonPrimitive(true),"cancelledRawAndVm" to JsonPrimitive(true),"preservedCaptureAndValues" to JsonPrimitive(true))
             scrollTo("Discard current workout");touch(compose.onNodeWithText("Discard current workout"),minSize=false)
             val discard=compose.onNodeWithText("Discard").assertIsDisplayed().assertIsEnabled()
