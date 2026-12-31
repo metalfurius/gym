@@ -1,7 +1,7 @@
 # Gym Android
 
 Cliente Kotlin/Jetpack Compose, `es.codeoverdose.gym`, Android 8 o posterior
-(API 26), compilación y destino API 35. Candidato `0.1.4-pilot`, código 5 (pendiente de gates y firma).
+(API 26), compilación y destino API 35. Candidato `1.0.0`, código 5 (pendiente de gates y firma).
 Comparte las cuentas Firebase y los contratos existentes con web/PC/PWA. La web
 sigue siendo un cliente permanente. El alcance aprobado está en
 [objetivo 8](../docs/roadmap/08-android-native.md).
@@ -73,7 +73,7 @@ y push siguen exigiendo los ocho, igual que el manual predeterminado, otra
 rama o una combinación con otra opción QA. El gate nativo conserva su rama y
 autorización exactas. Usa un
 emulador API 36 acelerado, crea su propia cuenta sintética, instala la 0.1 del
-artefacto histórico verificado y actualiza al candidato 0.1.4. Ambos APK se firman con una
+artefacto histórico verificado y actualiza al candidato actual. Ambos APK se firman con una
 clave efímera del runner; la firma personal no se envía a GitHub. Comprueba
 borrador/cola/autenticación conservados, alarma offline desde proceso frío,
 dos descansos consecutivos y sincronización/edición con el cliente web real.

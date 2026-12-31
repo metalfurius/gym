@@ -10,7 +10,7 @@ PHASES = frozenset({
     "prepareLocalTimerFixture", "guardLocalTransport", "verifyLocalOfflineTransport", "prepareBaseline", "verifyCompactChrome", "verifyCompactHomeEntry",
     "verifyUpgradeAndSync", "verifyTimerMultiSet", "verifyTimerRealClock", "verifyTimerNormalProbe", "verifyTimerSessionCleanup",
     "verifyNormalEnglishCrono", "verifyWebEditAndCleanup", "verifyTimerDefaultFocused", "verifyTimerDefaultFocusedPersistence", "startLocalDozeAlarm", "verifyLocalDozeDelivery", "discardLocalDozeFixture", "cancelLocalDozeStartProbe",
-    "verifyCompactShadow", "verifyCompactShadowCleanup",
+    "verifyMissingAlertNotice", "verifyCompactShadow", "verifyCompactShadowCleanup",
 })
 ERRORS = (
     "java.lang.AssertionError", "java.lang.VerifyError",
@@ -40,7 +40,7 @@ METHODS = frozenset({
     "prepareLocalTimerFixture", "guardLocalTransport", "verifyLocalOfflineTransport", "prepareBaseline", "consentAndLanguage", "consent", "verifyTimerRealClock", "verifyTimerNormalProbe", "verifyRealClock", "installedVersionCode", "getApp",
     "verifyTimerDefaultFocused", "verifyTimerDefaultFocusedPersistence", "startLocalDozeAlarm", "verifyLocalDozeDelivery", "discardLocalDozeFixture", "cancelLocalDozeStartProbe", "getFixtureFile", "model", "language", "onCreate", "onStart", "onResume",
     "invoke", "invokeSuspend", "<init>", "<clinit>", "run",
-    "verifyCompactShadow", "verifyCompactShadowCleanup", "reach", "waitReal", "offline", "bind", "drag", "touch", "back",
+    "verifyMissingAlertNotice", "verifyCompactShadow", "verifyCompactShadowCleanup", "reach", "waitReal", "offline", "bind", "drag", "touch", "back",
 })
 MARKERS = {
     "instrumentationFailed": "INSTRUMENTATION_FAILED",

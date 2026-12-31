@@ -280,6 +280,17 @@ c=shell.index('phase verifyTimerNormalProbe NativeRealTimerJourneyTest')
 assert a<b<c and shell.index('python3 android/live-qa/validate-local-timer-evidence.py layout "$evidence"',a)<b
 assert b<shell.index('[[ "$shadow_exit" == 0 ]]',b)<shell.index('python3 android/live-qa/validate-shadow-normal.py "$evidence" "$private/native-local-normal-shadow.json"',b)<c
 assert 'node android/live-qa/timer-local-peer.mjs "$private/account.json" absent "$prepared_id"' in shell
+# The independent compact journey is mandatory in the same order, between the
+# normal shadow provenance and the only assignment that can prove the job.
+compact=['PYSHADOWPROVENANCE\n    # Independent 320dp/150% keyboard journey','adb shell wm size 320x640','adb shell pm revoke "$pkg" android.permission.POST_NOTIFICATIONS',
+    'phase verifyMissingAlertNotice NativeCompactShadowJourneyTest','adb shell pm grant "$pkg" android.permission.POST_NOTIFICATIONS\n    adb shell am force-stop',
+    'phase verifyCompactShadow NativeCompactShadowJourneyTest','read "$prepared_id" > "$evidence/local-compact-web-read.json"','PYCOMPACTPEER\n    adb shell am force-stop',
+    'phase verifyCompactShadowCleanup NativeCompactShadowJourneyTest','absent "$prepared_id" > "$evidence/local-compact-web-absent.json"',
+    'python3 android/live-qa/validate-compact-shadow.py "$evidence"\n    restore_display\n    shadow_proved=1\n    exit 0\n']
+at=b
+for step in compact:
+    at=shell.index(step,at)+1
+assert shell.count('shadow_proved=1')==1 and shell.count('validate-compact-shadow.py "$evidence"')==1 and at<c
 
 count=0
 # Keep all original legacy truth cases with the newly introduced selectors

@@ -289,6 +289,30 @@ abstract class CronoCut1VisualJourney {
             }}
         }
     }
+    protected fun missingAlertPermission() {
+        listOf(1.5f to false,1.5f to true,2f to false,1f to true).forEach { (scale,english)->
+            fun l(es:String,en:String)=if(english)en else es
+            var issue by mutableStateOf<RestAlertIssue?>(RestAlertIssue.NOTIFICATIONS);var fixes=0
+            val sample=RestReading(3000,42000)
+            render(320,scale,english) { label->
+                CronoRestConsole(initial.copy(duration=45),sample,label,true,{},{},{},issue,{fixes++})
+            }
+            val silent=l("Sin notificaciones: el descanso no avisará al terminar.","Notifications are off: the rest will end silently.")
+            val shown=completeText(compose.onNodeWithText(silent,useUnmergedTree=true),scale)
+            // Lines may wrap only between words, never inside one.
+            (0 until shown.lineCount-1).forEach{line->assertTrue("$matrix: broken word",silent[shown.getLineEnd(line)-1]==' ')}
+            val action=compose.onNodeWithText(l("Activar","Turn on")).assertIsEnabled()
+            val bounds=fullyVisibleBounds(action);assertTrue(bounds.width>=48.dp && bounds.height>=48.dp)
+            action.performTouchInput{click(center)};compose.runOnIdle{assertEquals(1,fixes)}
+            // The counter and its controls stay complete beside the notice.
+            completeText(compose.onNodeWithTag("rest-pinned-counter"),scale,true)
+            target(l("Pausar descanso","Pause rest"));target(l("Opciones de descanso","Rest options"))
+            compose.runOnUiThread{issue=RestAlertIssue.EXACT_ALARMS};compose.waitForIdle()
+            completeText(compose.onNodeWithText(l("Sin alarmas exactas: el aviso puede retrasarse.","Exact alarms are off: the alert may be late."),useUnmergedTree=true),scale)
+            compose.runOnUiThread{issue=null};compose.waitForIdle()
+            compose.onNodeWithTag("rest-alert-notice").assertDoesNotExist()
+        }
+    }
     protected fun sharedPinRow() {
         listOf(false,true).forEach { english->listOf(false,true).forEach { dark->
             fun l(es:String,en:String)=if(english)en else es
@@ -382,4 +406,11 @@ class CronoCut1MaximumTimeVisualTest:CronoCut1VisualJourney() {
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class CronoCut1SharedRowVisualTest:CronoCut1VisualJourney() {
     @Test fun `pin and actual row stay equal and comparable geometry stays stable through expiry`()=sharedPinRow()
+}
+
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk=[28],application=CronoCut1FixtureApplication::class,qualifiers="w411dp-h891dp-port-mdpi")
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+class CronoCut1AlertPermissionVisualTest:CronoCut1VisualJourney() {
+    @Test fun `a rest that cannot alert says so beside its complete counter`()=missingAlertPermission()
 }

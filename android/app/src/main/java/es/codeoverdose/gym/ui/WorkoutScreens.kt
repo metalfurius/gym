@@ -64,8 +64,8 @@ import kotlin.math.ceil
         DropdownMenu(expanded=open,onDismissRequest={ open=false }) { options.forEach { (key,title) -> DropdownMenuItem(text={ Text(title) },onClick={ open=false;onChange(key) }) } }
     }
 }
-private fun modes(l:(String,String)->String)=listOf("two_hand" to l("Dos manos","Two hands"),"one_hand" to l("Una mano","One hand"),"machine" to l("Máquina","Machine"),"pulley" to l("Polea","Cable"),"other" to l("Otro","Other"))
-private fun loads(l:(String,String)->String)=listOf("external" to l("Carga externa","External load"),"bodyweight" to l("Peso corporal","Bodyweight"))
+internal fun modes(l:(String,String)->String)=listOf("two_hand" to l("Dos manos","Two hands"),"one_hand" to l("Una mano","One hand"),"machine" to l("Máquina","Machine"),"pulley" to l("Polea","Cable"),"other" to l("Otro","Other"))
+internal fun loads(l:(String,String)->String)=listOf("external" to l("Carga externa","External load"),"bodyweight" to l("Peso corporal","Bodyweight"))
 
 @Composable fun RoutinesScreen(vm: GymViewModel,onStart:(WireDocument)->Unit,onEdit:(WireDocument)->Unit,onAdd:()->Unit,
     exportFile:(String,String)->Unit,importRoutines:()->Unit) {
@@ -165,6 +165,11 @@ private fun unclippedRestBounds(position:RestAnchorPosition,reject:(AnchorReason
     // active row. Neither animation nor list scrolling owns the timer.
     val reading=remember(active){mutableStateOf(active?.let(vm.app.timer::sample))}
     val lifecycle=LocalLifecycleOwner.current.lifecycle
+    // Android can change these permissions only while Gym is not resumed, so
+    // one read per return is enough; no polling beside the running timer.
+    var alertIssue by remember{mutableStateOf(vm.app.timer.alertIssue())}
+    LaunchedEffect(lifecycle){lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED){alertIssue=vm.app.timer.alertIssue()}}
+    val fixAlert={if(alertIssue==RestAlertIssue.NOTIFICATIONS)requestNotifications() else requestExact()}
     val view=LocalView.current
     val listState=rememberLazyListState()
     val listPosition=remember(owner,generation,capture){RestAnchorPosition()}
@@ -436,7 +441,7 @@ private fun unclippedRestBounds(position:RestAnchorPosition,reject:(AnchorReason
             measuredPin=RestAnchorPinMeasurement(active.generation,it.height)
             trace(AnchorPoint.PIN_HEIGHT,AnchorReason.PIN_MEASURED,pin=it.height)
         }) {
-            RestBanner(vm,active,reading,activeTarget,enabled=!s.busy,
+            RestBanner(vm,active,reading,activeTarget,enabled=!s.busy,alertIssue=alertIssue,onFixAlert=fixAlert,
                 onAdjust={prompt=RestPrompt(RestAction(activeTarget,active.fence(),RestOperation.RESTART),active.duration,false)},
                 onDefault={prompt=RestPrompt(null,s.restDefaultDuration,false)})
         }
@@ -450,6 +455,7 @@ private fun unclippedRestBounds(position:RestAnchorPosition,reject:(AnchorReason
         Box(Modifier.weight(1f).imePadding().padding(bottom=if(imeBottom>0)4.dp else 0.dp)) {
         LazyColumn(state=listState,modifier=Modifier.fillMaxSize().onGloballyPositioned{listPosition.coordinates=it},contentPadding=PaddingValues(start=20.dp,end=20.dp,top=8.dp,bottom=20.dp),verticalArrangement=Arrangement.spacedBy(14.dp)) {
         item { SectionTitle(draft.getValue("routineName").jsonPrimitive.content,if(submitted) l("Guardado localmente · pendiente de verificar en la nube","Saved locally · awaiting cloud verification") else l("El progreso se conserva en este dispositivo","Progress is saved on this device")) }
+        if(!submitted && active==null)alertIssue?.let{issue->item(key="rest-alert-issue"){Panel{RestAlertNotice(issue,l,fixAlert)}}}
         if(submitted) item { Panel { Text(l("Este envío conserva su identidad y sus valores originales. Sincroniza para verificar el resultado.","This submission keeps its original identity and values. Sync to verify its outcome."));Button(onClick=vm::refresh){Text(l("Sincronizar","Sync"))} } }
         item { OutlinedTextField(draft["bodyweight"].contentOrNull().orEmpty(),{ value->vm.draftChange { it.with("bodyweight" to str(value)) } },label={ Text(l("Peso corporal, kg (opcional)","Bodyweight, kg (optional)")) },keyboardOptions=KeyboardOptions(keyboardType=KeyboardType.Decimal),modifier=Modifier.fillMaxWidth(),enabled=!submitted && !s.busy,textStyle=cronoDigits(24)) }
         itemsIndexed(draft.getValue("exercises").jsonArray) { index,value ->
@@ -459,7 +465,8 @@ private fun unclippedRestBounds(position:RestAnchorPosition,reject:(AnchorReason
                 val goal=ex["routine"].objectOrEmpty();val notes=goal.string("notes")
                 if(notes.isNotBlank()) Text(notes,fontSize=13.sp,color=MaterialTheme.colorScheme.onSurfaceVariant)
                 if(strength) {
-                    Text(l("Objetivo: ${goal.string("sets")} series · ${goal.string("reps")} reps","Goal: ${goal.string("sets")} sets · ${goal.string("reps")} reps"),fontSize=12.sp,color=MaterialTheme.colorScheme.onSurfaceVariant)
+                    val goalReps=goal.string("reps").trim()
+                    Text(l("Objetivo: ${goal.string("sets")} series","Goal: ${goal.string("sets")} sets")+if(goalReps.isEmpty())"" else " · $goalReps reps",fontSize=12.sp,color=MaterialTheme.colorScheme.onSurfaceVariant)
                     // Disclosure is presentation-only: the same two Choice
                     // controls still own every explicit variant change.
                     CronoExerciseConfiguration(capture,index,ex["mode"].contentOrNull() ?: "two_hand",ex["load"].contentOrNull() ?: "external",
@@ -705,18 +712,36 @@ enum class RestDurationMode { FIRST,DEFAULT,OVERRIDE }
     }
 }
 
-@Composable private fun RestBanner(vm:GymViewModel,rest:RestState,reading:State<RestReading?>,target:RestTarget,enabled:Boolean,onAdjust:()->Unit,onDefault:()->Unit) {
+@Composable private fun RestBanner(vm:GymViewModel,rest:RestState,reading:State<RestReading?>,target:RestTarget,enabled:Boolean,
+    alertIssue:RestAlertIssue?,onFixAlert:()->Unit,onAdjust:()->Unit,onDefault:()->Unit) {
     val sample=reading.value ?: return
     CronoRestConsole(rest,sample,vm::copy,enabled,
         onAction={operation->vm.restAction(RestAction(target,rest.fence(),operation,if(operation==RestOperation.RESTART)rest.duration else null))},
-        onAdjust=onAdjust,onDefault=onDefault)
+        onAdjust=onAdjust,onDefault=onDefault,alertIssue=alertIssue,onFixAlert=onFixAlert)
+}
+
+/** Visible exactly where the user starts a rest: a silent end must never be
+ * a surprise. Nothing is drawn when both Android permissions are present. */
+@Composable internal fun RestAlertNotice(issue:RestAlertIssue,l:(String,String)->String,onFix:()->Unit) {
+    val silent=issue==RestAlertIssue.NOTIFICATIONS
+    @Composable fun Message(modifier:Modifier)=Text(if(silent)l("Sin notificaciones: el descanso no avisará al terminar.","Notifications are off: the rest will end silently.")
+        else l("Sin alarmas exactas: el aviso puede retrasarse.","Exact alarms are off: the alert may be late."),
+        modifier,style=MaterialTheme.typography.bodySmall,color=MaterialTheme.colorScheme.onSurface)
+    @Composable fun Fix(modifier:Modifier)=OutlinedButton(onClick=onFix,modifier=modifier.heightIn(min=48.dp),shape=RoundedCornerShape(10.dp),
+        contentPadding=PaddingValues(horizontal=12.dp,vertical=4.dp)){Text(if(silent)l("Activar","Turn on") else l("Ajustar","Set up"))}
+    // Very large text gets its own line instead of breaking words.
+    if(LocalDensity.current.fontScale>1.5f)Column(Modifier.fillMaxWidth().testTag("rest-alert-notice"),verticalArrangement=Arrangement.spacedBy(4.dp)) {
+        Message(Modifier.fillMaxWidth());Fix(Modifier.fillMaxWidth())
+    } else Row(Modifier.fillMaxWidth().testTag("rest-alert-notice"),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(8.dp)) {
+        Message(Modifier.weight(1f));Fix(Modifier)
+    }
 }
 
 /** One immutable reading, no timer/effect here. The fixed top slot and row
  * share SessionScreen's actual monotonic sample. Keep all original labels,
  * controls and measured-caption semantics used by the installed journeys. */
 @Composable internal fun CronoRestConsole(rest:RestState,sample:RestReading,l:(String,String)->String,enabled:Boolean,
-    onAction:(RestOperation)->Unit,onAdjust:()->Unit,onDefault:()->Unit) {
+    onAction:(RestOperation)->Unit,onAdjust:()->Unit,onDefault:()->Unit,alertIssue:RestAlertIssue?=null,onFixAlert:()->Unit={}) {
     val status=when {
         sample.expired -> l("Descanso cumplido","Rest complete")
         !rest.running -> l("Descanso en pausa","Rest paused")
@@ -782,7 +807,8 @@ enum class RestDurationMode { FIRST,DEFAULT,OVERRIDE }
             Text(l("Medido: ","Measured: ")+elapsedText(sample.measuredSeconds)+
                 l(" · Ej. ${rest.exercise+1}, serie ${rest.set+1}"," · Ex. ${rest.exercise+1}, set ${rest.set+1}"),
                 Modifier.fillMaxWidth().testTag("rest-pinned-measured"),style=MaterialTheme.typography.bodySmall,color=MaterialTheme.colorScheme.onSurfaceVariant)
-            if(rest.running && !rest.notified && !rest.scheduled && !sample.expired)
+            if(alertIssue!=null && !sample.expired)RestAlertNotice(alertIssue,l,onFixAlert)
+            else if(rest.running && !rest.notified && !rest.scheduled && !sample.expired)
                 Text(l("Aviso sin confirmar","Alert not confirmed"),style=MaterialTheme.typography.bodySmall,color=MaterialTheme.colorScheme.onSurfaceVariant)
             // Quiet 3dp rail replaces the decorative arc. Same actual sample,
             // no animation clock or flash on completion/pause.

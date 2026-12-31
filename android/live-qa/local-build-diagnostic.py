@@ -227,7 +227,8 @@ def kotlin_errors(lines, limit=12):
     for line in lines:
         match = KOTLIN_ERROR.match(line)
         if match and len(found) < limit:
-            found.append(f"{match[1]}:{match[2]}:{match[3]} {match[4]}")
+            text = re.sub(r"(?:file:)?/[A-Za-z0-9_.-]+/\S*", "(path)", match[4])
+            found.append(f"{match[1]}:{match[2]}:{match[3]} {text}")
     return found
 
 
@@ -417,6 +418,7 @@ def self_test():
     source = "e: file:///home/runner/work/gym/gym/android/app/src/test/java/A.kt:12:3 Unresolved reference 'x'.\n"
     assert kotlin_errors([source]) == ["test/java/A.kt:12:3 Unresolved reference 'x'."]
     assert len(kotlin_errors([source] * 40)) == 12
+    assert "/home/" not in kotlin_errors([source.replace("'x'", "in /home/runner/work/private.kt")])[0]
     assert kotlin_errors(["w: file:///a/android/app/src/A.kt:1:1 note\n", "e: secret /home/runner/private\n",
                           "e: file:///home/runner/other/A.kt:1:1 text\n", "    at a.b(C.kt:1)\n"]) == []
     print("Local build diagnostic allowlist and APK receipt self-test passed")

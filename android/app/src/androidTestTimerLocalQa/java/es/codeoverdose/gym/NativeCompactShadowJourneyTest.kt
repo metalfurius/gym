@@ -35,8 +35,10 @@ import java.time.Instant
 import java.time.temporal.ChronoUnit
 
 /** Independent local-only 320dp/150% everyday journey: two real rests, one
- * real edit with the real keyboard, one Back, offline save, sync and cleanup.
+ * edit with the real keyboard open, one Back, offline save, sync and cleanup.
  * Real injected touches and the real clock; no model write replaces a gesture.
+ * The text itself arrives through the platform's single SET_TEXT action on the
+ * focused editor, as in the older gates: individual keyboard keys are not proven.
  * It adds to the older normal/compact/integrated gates and replaces none. */
 @RunWith(AndroidJUnit4::class)
 class NativeCompactShadowJourneyTest {
@@ -203,6 +205,39 @@ class NativeCompactShadowJourneyTest {
         return f
     }
 
+    /** The host has really revoked notifications. A one-touch rest must say
+     * on screen that it will end silently, with a complete button to fix it. */
+    @Test fun verifyMissingAlertNotice() {
+        bind("compact-shadow");val file=File(app.filesDir,"native-local-missing-alert.json")
+        val prepared=checkNotNull(app.database.draft(uid));capture=checkNotNull(prepared["captureId"].contentOrNull())
+        check(!file.exists() && !app.timer.notificationsAllowed() && app.timer.state()==null && app.database.pending(uid).isEmpty() &&
+            app.database.setting(uid,"rest.default.duration")=="12")
+        val text="Sin notificaciones: el descanso no avisará al terminar.";val button="Activar";val row="Ejercicio 1, Serie 1, Control descanso"
+        val flags=automation.serviceInfo.flags;var stage="preflight";var failure:Throwable?=null
+        try{
+            interactiveWindows(flags or AccessibilityServiceInfo.FLAG_RETRIEVE_INTERACTIVE_WINDOWS)
+            offline(true);waitReal(15000){screen()=="home" && tree()?.nodes?.none{it.visible && it.dismissable}==true}
+            touch(reach("Continuar entrenamiento"){app.database.draft(uid)==prepared});waitReal{screen()=="session"}
+            stage="before-start";waitReal{tree()?.let{t->t.nodes.any{it.visible && it.text==text} && t.control(button,false)!=null}==true}
+            stage="start";touch(reach(row){app.database.draft(uid)==prepared})
+            waitReal{app.timer.state()?.let{it.owner==uid && it.capture==capture && it.running && it.set==0}==true}
+            stage="pinned-notice";waitReal(3000){tree()?.let{t->
+                val top=t.list?.rect?.top;val fix=t.control(button,false);val counter=t.pin()
+                top!=null && fix!=null && counter!=null && counter.remaining>0 && t.usable(fix,false) && fix.rect.bottom<=top && fix.rect.height()>=48*density &&
+                    t.nodes.any{it.visible && it.text==text && it.rect.bottom<=top && t.root.contains(it.rect)}
+            }==true}
+            stage="verified"
+        }catch(e:Throwable){failure=e;throw e}
+        finally{
+            for(step in listOf<()->Unit>({app.timer.state()?.let{check(it.owner==uid && it.capture==capture);app.timer.cancel(uid)}},
+                {app.auth.withScope(scope){app.database.saveDraft(uid,prepared)};check(app.timer.state()==null && app.database.draft(uid)==prepared)},
+                {interactiveWindows(flags)},{offline(false)}))
+                try{step()}catch(e:Throwable){failure?.addSuppressed(e)?:throw e}
+            file.writeText(obj("schemaVersion" to JsonPrimitive(1),"stage" to str(if(failure==null)"verified" else "failed"),"failedAt" to str(stage),
+                "failureType" to str(failure?.javaClass?.simpleName?:"None")).toString())
+        }
+    }
+
     @Test fun verifyCompactShadow() {
         val f=bind("compact-shadow");val original=f.getValue("capture").jsonPrimitive.content;val routine=f.getValue("routine").jsonPrimitive.content
         val p=json.parseToJsonElement(File(app.filesDir,"native-live-qa-timer-prepared.json").readText()).jsonObject
@@ -253,29 +288,34 @@ class NativeCompactShadowJourneyTest {
 
             val label="Ejercicio 1, Serie 3, Carga kg"
             fun running()=app.timer.state()==two && onMain{_,v->v.state.rest==two}
-            touch(reach(label,editable=true){exact(second) && running()})
-            class Typing(val field:Node,val pin:Pin,val keyboard:Rect,val nativeTop:Int,val list:Rect)
+            val whole=reach(label,editable=true){exact(second) && running()};touch(whole)
+            class Typing(val field:Node,val pin:Pin,val keyboard:Rect,val nativeTop:Int,val list:Rect,val lowMs:Long,val highMs:Long)
+            fun left(elapsedMs:Long)=((two.duration*1000-elapsedMs).coerceAtLeast(0)+999)/1000
             // Contract: whole field inside the shrunken list, 4 dp above both the
             // keyboard window and the native inset, with the pinned timer visible.
             fun typing(text:String,draft:JsonObject):Typing? {
                 facts.clear()
                 fun fact(name:String,value:Boolean)=value.also{facts[name]=it}
+                val lowMs=SystemClock.elapsedRealtime()-two.startElapsed
                 val top=nativeKeyboardTop();val t=tree()
+                val highMs=SystemClock.elapsedRealtime()-two.startElapsed
                 val keyboard=t?.keyboard;val list=t?.list?.rect;val pin=t?.pin();val field=t?.control(label,true)
                 if(!fact("nativeKeyboard",top!=null) || !fact("tree",t!=null) || !fact("keyboardWindow",keyboard!=null) || !fact("list",list!=null) ||
                     !fact("pin",pin!=null) || !fact("field",field!=null) || top==null || t==null || keyboard==null || list==null || pin==null || field==null)return null
                 val placed=listOf(fact("focused",field.focused),fact("text",field.text==text),
                     fact("fieldInsideList",field.rect.top>=list.top && field.rect.bottom<=list.bottom && t.root.contains(field.rect)),
                     fact("aboveKeyboardWindow",field.rect.bottom+margin<=keyboard.top),fact("aboveNativeKeyboard",field.rect.bottom+margin<=top),
-                    fact("fieldFullSize",field.rect.height()>=48*density),fact("pinClear",!Rect.intersects(pin.rect,keyboard) && pin.remaining>0),
+                    fact("fieldFullSize",field.rect.height()>=48*density && kotlin.math.abs(field.rect.height()-whole.height())<=1),
+                    fact("realClock",pin.remaining in (left(highMs)-1)..(left(lowMs)+1)),fact("pinClear",!Rect.intersects(pin.rect,keyboard) && pin.remaining>0),
                     fact("exactDraft",exact(draft)),fact("sameRest",running()),fact("stableKeyboard",nativeKeyboardTop()==top))
-                return if(placed.all{it})Typing(field,pin,Rect(keyboard),top,Rect(list)) else null
+                return if(placed.all{it})Typing(field,pin,Rect(keyboard),top,Rect(list),lowMs,highMs) else null
             }
             var ready:Typing?=null
             waitReal{ready=typing("14",second);ready!=null}
             val opened=checkNotNull(ready)
             record("keyboard-open","keyboardOpen" to obj("remaining" to JsonPrimitive(opened.pin.remaining),"field" to bounds(opened.field.rect),
-                "keyboard" to bounds(opened.keyboard),"nativeKeyboardTop" to JsonPrimitive(opened.nativeTop),"list" to bounds(opened.list),"pin" to bounds(opened.pin.rect)))
+                "keyboard" to bounds(opened.keyboard),"nativeKeyboardTop" to JsonPrimitive(opened.nativeTop),"list" to bounds(opened.list),"pin" to bounds(opened.pin.rect),
+                "elapsedLowMs" to JsonPrimitive(opened.lowMs),"elapsedHighMs" to JsonPrimitive(opened.highMs),"wholeFieldHeight" to JsonPrimitive(whole.height())))
             // Exactly one input action on the real focused editor.
             val editor=checkNotNull(automation.rootInActiveWindow?.findFocus(AccessibilityNodeInfo.FOCUS_INPUT))
             check(editor.isEditable && editor.packageName?.toString()==app.packageName && editor.text?.toString()=="14" &&
@@ -290,7 +330,8 @@ class NativeCompactShadowJourneyTest {
             val pair=seen.zipWithNext().first{(a,b)->a.pin.remaining-b.pin.remaining==1L}.toList()
             record("edited-with-keyboard","visibleUnderKeyboard" to JsonArray(pair.map{obj("remaining" to JsonPrimitive(it.pin.remaining),
                 "field" to bounds(it.field.rect),"keyboard" to bounds(it.keyboard),"nativeKeyboardTop" to JsonPrimitive(it.nativeTop),
-                "list" to bounds(it.list),"pin" to bounds(it.pin.rect))}),"inputActions" to JsonPrimitive(1))
+                "list" to bounds(it.list),"pin" to bounds(it.pin.rect),"elapsedLowMs" to JsonPrimitive(it.lowMs),
+                "elapsedHighMs" to JsonPrimitive(it.highMs),"wholeFieldHeight" to JsonPrimitive(whole.height()))}),"inputActions" to JsonPrimitive(1))
 
             // From here the rest may finish normally: only its own measured
             // leaf may then change, never another captured value.
@@ -327,7 +368,11 @@ class NativeCompactShadowJourneyTest {
             offline(false)
             fun synced()=app.database.pending(uid).isEmpty() && app.database.draft(uid)==null
             waitReal(45000){synced() || tree()?.let{t->t.control("Sincronizar",false)?.let{t.usable(it,false)}}==true}
-            val tapSync=!synced();if(tapSync)touch(reach("Sincronizar",inList=false,timeout=15000){true})
+            // The app may finish its own sync first and hide the button; the exact
+            // hash below decides in both cases and the receipt says which one ran.
+            val before=touches
+            if(!synced())try{touch(reach("Sincronizar",inList=false,timeout=8000){!synced()})}catch(e:IllegalStateException){if(!synced())throw e}
+            val tapSync=touches!=before
             waitReal(45000){synced() && confirmed()==mapOf(original to originalHash,capture to savedHash)}
             record("verified","syncedExactHash" to JsonPrimitive(true),"syncTouchNeeded" to JsonPrimitive(tapSync),"originalUnchanged" to JsonPrimitive(true),
                 "drags" to JsonPrimitive(drags),"touches" to JsonPrimitive(touches))
@@ -357,7 +402,9 @@ class NativeCompactShadowJourneyTest {
         runBlocking{app.repository.deleteSession(scope,capture);app.repository.sync(scope)}
         app.database.setting(uid,"rest.default.duration",expected.getValue("restoreDefault").jsonPrimitive.content,true)
         app.database.setting(uid,"rest.duration",expected.getValue("restoreLast").jsonPrimitive.content,true)
-        check(app.database.pending(uid).isEmpty() && confirmed()==mapOf(original to originalHash))
+        check(app.database.pending(uid).isEmpty() && confirmed()==mapOf(original to originalHash) &&
+            app.database.setting(uid,"rest.default.duration")==expected.getValue("restoreDefault").jsonPrimitive.content &&
+            app.database.setting(uid,"rest.duration")==expected.getValue("restoreLast").jsonPrimitive.content)
         File(app.filesDir,"native-local-compact-cleanup.json").writeText(obj("schemaVersion" to JsonPrimitive(1),"stage" to str("verified"),
             "newProcess" to JsonPrimitive(true),"onlyAddedSessionDeleted" to JsonPrimitive(true),"originalUnchanged" to JsonPrimitive(true),
             "settingsRestored" to JsonPrimitive(true)).toString())

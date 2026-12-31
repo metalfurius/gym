@@ -346,6 +346,28 @@ class EditorRecreationTest {
             assertEquals("routine",vm.editors.selection.value!!.id)
         }
     }
+    @Test fun `leaving a changed routine asks first and leaving an untouched one does not`() {
+        fun open() {
+            compose.waitUntil(5000){compose.onAllNodesWithContentDescription("Editar rutina").fetchSemanticsNodes().isNotEmpty()}
+            compose.onNodeWithContentDescription("Editar rutina").performClick()
+        }
+        compose.onNodeWithText("Rutinas").performClick();open()
+        compose.onNode(hasSetTextAction() and hasText("Rutina original")).assertExists()
+        compose.onNodeWithContentDescription("Volver").performClick()
+        compose.onNodeWithText("¿Salir sin guardar?").assertDoesNotExist()
+        compose.onNodeWithText("Rutinas").performClick();open()
+        compose.onNode(hasSetTextAction() and hasText("Rutina original")).performTextReplacement("Rutina a medias")
+        compose.runOnUiThread{compose.activity.onBackPressedDispatcher.onBackPressed()};compose.waitForIdle()
+        compose.onNodeWithText("Seguir editando").performClick()
+        compose.onNode(hasSetTextAction() and hasText("Rutina a medias")).assertExists()
+        compose.runOnUiThread{compose.activity.onBackPressedDispatcher.onBackPressed()};compose.waitForIdle()
+        compose.onNodeWithText("Salir sin guardar").performClick()
+        compose.waitUntil(5000){compose.onAllNodesWithText("Tus rutinas").fetchSemanticsNodes().isNotEmpty()}
+        compose.runOnIdle {
+            val vm=androidx.lifecycle.ViewModelProvider(compose.activity)[GymViewModel::class.java]
+            assertEquals(0,vm.app.database.pending("owner").size)
+        }
+    }
     @Test fun `saved session correction text survives Activity recreation`() {
         compose.onNodeWithText("Historial").performClick()
         compose.waitUntil(5000){compose.onAllNodesWithText("Sesión original").fetchSemanticsNodes().isNotEmpty()}

@@ -18,6 +18,11 @@ import es.codeoverdose.gym.domain.elapsedText
 import es.codeoverdose.gym.domain.newId
 import kotlinx.serialization.json.*
 
+/** Why a started rest might not alert the user. Never blocks the timer. */
+enum class RestAlertIssue { NOTIFICATIONS,EXACT_ALARMS }
+fun restAlertIssue(notifications:Boolean,exact:Boolean):RestAlertIssue? =
+    if(!notifications)RestAlertIssue.NOTIFICATIONS else if(!exact)RestAlertIssue.EXACT_ALARMS else null
+
 data class RestState(val owner: String, val capture: String, val exercise: Int, val set: Int, val generation: String,
     val duration: Long, val startElapsed: Long, val startEpoch: Long, val accumulated: Long,
     val running: Boolean, val notified: Boolean, val boot: Int, val scheduled:Boolean=false) {
@@ -60,6 +65,7 @@ class RestTimer(private val context: Context, private val auth: AuthStore, priva
     fun boot(): Int = Settings.Global.getInt(context.contentResolver, Settings.Global.BOOT_COUNT, 0)
     fun exactAllowed(): Boolean = Build.VERSION.SDK_INT < 31 || alarms.canScheduleExactAlarms()
     fun notificationsAllowed() = notifications.areNotificationsEnabled() && (Build.VERSION.SDK_INT < 33 || ContextCompat.checkSelfPermission(context,Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED)
+    fun alertIssue()=restAlertIssue(notificationsAllowed(),exactAllowed())
     @Synchronized fun state(): RestState? = db.local("rest.active")?.let { runCatching { RestState.parse(json.parseToJsonElement(it).jsonObject) }.getOrNull() }
     private fun persist(state: RestState?) = db.local("rest.active",state?.raw()?.toString())
     private fun clock()=clockSource?.invoke() ?: RestClock(SystemClock.elapsedRealtime(),System.currentTimeMillis(),boot())

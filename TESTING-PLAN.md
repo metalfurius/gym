@@ -2458,10 +2458,18 @@ ordinary native gate. The correction is unexecuted, local-only, no publication.
 
 ### Independent compact keyboard shadow
 - The manual `local_shadow_normal` job, after its unchanged normal proof and restoration, runs `NativeCompactShadowJourneyTest` at 320 dp/150% in its own processes on the same prepared draft (12/13/14 kg).
-- Real injected touches start set 1 and then set 2 (a real 12-second rest). The third load field must be whole, with a 4 dp margin above both the keyboard window and the native inset, while the pinned timer stays visible. One input changes 14 to 15; two consecutive positive seconds are read under the keyboard; one Back must leave it closed and stable for 500 ms.
+- Real injected touches start set 1 and then set 2 (a real 12-second rest). The third load field must be whole, with a 4 dp margin above both the keyboard window and the native inset, while the pinned timer stays visible. One platform text input changes 14 to 15; two consecutive positive seconds are read under the keyboard; one Back must leave it closed and stable for 500 ms.
 - The workout is saved offline, synchronized, read by the independent web peer with the exact hash, then only that session is deleted in a new process and the settings are restored. `validate-compact-shadow.py` accepts only the complete closed receipt.
 - It adds to the integrated, focused, physical and alarm gates and replaces none. A failed phase now also prints its already redacted public status in the job log; verdicts are unchanged.
 
 ### Focused default: one short drag for a partly visible later row
 - With the Crono row heights, one platform page (387 px at 320 dp/150%) carried the already partly visible third row 9 px past the opposite edge, so the focused navigation rejected itself. No product action or timer was involved.
 - Only `verifyTimerDefaultFocused`, only for rows 2/3 already clipped at the bottom and at most once per reveal, now uses an ordinary short 120 dp finger drag. The original slots, five-second deadline, complete row, 48 dp, stability, owner and generation checks still decide; captured loads and repetitions must not change. The validator bounds it to two drags. All older source controls run on the byte-identical previous source through a pinned inverse.
+
+### Final candidate product rules and stricter compact proof
+- `FinalCandidateRulesTest`, `CronoCut1AlertPermissionVisualTest` and `EditorRecreationTest` cover the missing-permission notice beside a complete pinned counter (320 dp/150%, ES/EN), saved versus in-progress Home labels, readable pending changes and the question before an edited routine is abandoned. A rest is never blocked by a missing permission; it is announced.
+- `USE_EXACT_ALARM` replaces the settings switch from Android 13; `SCHEDULE_EXACT_ALARM` remains only up to API 32. The alarm gates are unchanged and must pass again on these exact bytes.
+- In the compact job the host first really revokes `POST_NOTIFICATIONS`; `verifyMissingAlertNotice` starts a rest with one real touch and requires the notice and its 48 dp button inside the pinned timer. Permission is granted again before the timed journey.
+- Each visible second must be within one second of the same rest's monotonic clock, the field must keep the full height measured before the keyboard, and the receipt binds the real 320x640 screen, keyboard size, pin position and exact touch count. The third load uses the platform SET_TEXT action on the focused editor with the real keyboard open; individual keys are not proven.
+- `check-local-physical-route.py` fails if any compact phase, its web read, cleanup or validator is removed or reordered before `shadow_proved=1`. Public phase words and Kotlin messages no longer admit identifiers or runner paths.
+- Not proven here: the signed release over the installed previous version, a real Firebase account and a physical phone.

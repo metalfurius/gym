@@ -17,7 +17,7 @@ android {
         minSdk = 26
         targetSdk = 35
         versionCode = 5
-        versionName = "0.1.4-pilot"
+        versionName = "1.0.0"
         buildConfigField("String", "FIREBASE_PROJECT", "\"${webValue("projectId")}\"")
         buildConfigField("String", "FIREBASE_API_KEY", "\"${webValue("apiKey")}\"")
         buildConfigField("boolean","LOCAL_TIMER_QA","false")

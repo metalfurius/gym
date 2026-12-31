@@ -18,6 +18,16 @@ import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 
+internal fun pendingChangeTitle(kind:String,l:(String,String)->String):String=when(kind) {
+    "session.create"->l("Entrenamiento nuevo","New workout")
+    "session.edit"->l("Corrección de un entrenamiento","Workout correction")
+    "session.delete"->l("Entrenamiento eliminado","Deleted workout")
+    "routine.save"->l("Rutina guardada","Saved routine")
+    "routine.delete"->l("Rutina eliminada","Deleted routine")
+    "target.change"->l("Objetivo semanal","Weekly target")
+    else->l("Otro cambio","Other change")
+}
+
 @Composable fun SettingsScreen(vm:GymViewModel,requestNotifications:()->Unit,requestExact:()->Unit,exportFile:(String,String)->Unit) {
     val s=vm.state;val l:(String,String)->String=vm::copy
     val weekly=WorkoutMetrics.weekly(s.confirmed,s.preferences)
@@ -68,7 +78,7 @@ import java.time.format.DateTimeFormatter
             Row(horizontalArrangement=Arrangement.spacedBy(8.dp)){Button(onClick=vm::refresh){Text(l("Sincronizar","Sync"))};OutlinedButton(onClick=vm::retry){Text(l("Reintentar","Retry"))}}
         }}
         s.pending.forEach{op->item(key=op.id){Panel{
-            Text(op.kind,fontWeight=FontWeight.Bold);Text(op.error ?: l("Conservado para sincronizar","Retained for synchronization"),fontSize=12.sp)
+            Text(pendingChangeTitle(op.kind,l),fontWeight=FontWeight.Bold);Text(op.error ?: l("Conservado para sincronizar","Retained for synchronization"),fontSize=12.sp)
             if(op.kind=="session.edit")op.payload["changes"]?.jsonArray?.take(12)?.forEach{change->Text("${change.jsonObject["field"].contentOrNull()}: ${change.jsonObject["value"].contentOrNull()}",fontSize=12.sp)}
             if(op.status in listOf("conflict","dependency"))TextButton(onClick={vm.discardOperation(op.id)}){Text(l("Descartar este intento y conservar la nube","Discard this attempt and keep cloud data"))}
         }}}

@@ -152,10 +152,11 @@ PYFIXDONE
         if [ "$shadow_proved" != 1 ]; then
             failed=1
         else
-            python3 - "$evidence/local-normal-shadow-only.json" <<'PYSHADOWDONE' || failed=1
+            python3 - "$evidence/local-normal-shadow-only.json" "$evidence/native-local-compact-shadow.json" "$evidence/native-local-compact-cleanup.json" <<'PYSHADOWDONE' || failed=1
 import json,sys
+compact_verified=all(json.load(open(p))['stage']=='verified' for p in sys.argv[2:4]);assert compact_verified
 json.dump({'schemaVersion':1,'scenario':'normal-shadow','layoutProducerVerified':True,'legacyNormalValidatorPassed':True,
-    'shadowActionsVerified':True,'compactKeyboardJourneyVerified':True,'peerOriginalUnchanged':True,'preparedCaptureAbsent':True,'deviceTeardownVerified':True,
+    'shadowActionsVerified':True,'compactKeyboardJourneyVerified':compact_verified,'peerOriginalUnchanged':True,'preparedCaptureAbsent':True,'deviceTeardownVerified':True,
     'notIntegratedAcceptance':True,'localVenueOnly':True},open(sys.argv[1],'w'))
 PYSHADOWDONE
         fi
@@ -210,7 +211,7 @@ phase() {
         return 1
     fi
     if [ "$test_class" = NativeCompactShadowJourneyTest ]; then
-        [[ "$scenario" == normal-shadow && ( "$method" == verifyCompactShadow || "$method" == verifyCompactShadowCleanup ) ]]
+        [[ "$scenario" == normal-shadow && ( "$method" == verifyMissingAlertNotice || "$method" == verifyCompactShadow || "$method" == verifyCompactShadowCleanup ) ]]
         navigation_args+=(-e gymLocalTimerScenario compact-shadow)
     fi
     if [[ "$method" == startLocalDozeAlarm || "$method" == verifyLocalDozeDelivery || "$method" == discardLocalDozeFixture || "$method" == cancelLocalDozeStartProbe ]]; then
@@ -320,8 +321,8 @@ PYOBS
                 test ! -e "$evidence/native-local-normal-shadow-start-failure.json"
                 pull_if_present native-local-normal-shadow-start-failure.json "$private/native-local-normal-shadow-start-failure.json"
             fi ;;
-        verifyCompactShadow|verifyCompactShadowCleanup)
-            for name in native-local-compact-shadow.json native-local-compact-shadow-failure.png native-local-compact-cleanup.json; do
+        verifyMissingAlertNotice|verifyCompactShadow|verifyCompactShadowCleanup)
+            for name in native-local-missing-alert.json native-local-compact-shadow.json native-local-compact-shadow-failure.png native-local-compact-cleanup.json; do
                 pull_if_present "$name" "$evidence/$name"
             done ;;
         startLocalDozeAlarm|verifyLocalDozeDelivery|discardLocalDozeFixture|cancelLocalDozeStartProbe)
@@ -337,9 +338,10 @@ from pathlib import Path
 root,method=Path(sys.argv[1]),sys.argv[2]
 status=json.loads((root/f'{method}-status.json').read_text())
 if status['oneTestPassed'] is not True:
-    word=re.compile(r'[A-Za-z0-9-]{1,64}');reports={}
+    # Kebab stage words, camel names and class names; never an id or a hash.
+    word=re.compile(r'(?=.{1,64}$)(?:[a-z]+(?:-(?:[a-z]+|[0-9]{1,3}))*|[a-zA-Z]{1,40})');reports={}
     for name in ('native-live-qa-timer-multi.json','native-live-qa-timer-normal-probe.json','native-local-default-focused.json',
-                 'native-local-default-persistence.json','native-live-qa-timer-cleanup.json','native-local-compact-shadow.json'):
+                 'native-local-default-persistence.json','native-live-qa-timer-cleanup.json','native-local-missing-alert.json','native-local-compact-shadow.json'):
         try:value=json.loads((root/name).read_text())
         except (OSError,ValueError):continue
         reports[name]={k:value[k] for k in ('stage','failedAt','failureType') if type(value.get(k)) is str and word.fullmatch(value[k])}
@@ -586,7 +588,7 @@ json.dump({'schemaVersion':1,'head':head,'tree':tree,'run':os.environ['GITHUB_RU
 PYSHADOWPROVENANCE
     # Independent 320dp/150% keyboard journey on the restored prepared draft.
     # Own class, processes, receipt and web read. It adds to every older gate.
-    for name in native-local-compact-shadow.json native-local-compact-shadow-failure.png native-local-compact-expected.json native-local-compact-cleanup.json; do
+    for name in native-local-missing-alert.json native-local-compact-shadow.json native-local-compact-shadow-failure.png native-local-compact-expected.json native-local-compact-cleanup.json; do
         test ! -e "$evidence/$name"
         adb shell run-as "$pkg" test ! -e "files/$name"
     done
@@ -595,6 +597,11 @@ PYSHADOWPROVENANCE
     adb shell settings put system font_scale 1.5
     adb shell am force-stop "$pkg"
     adb shell "if pidof $pkg >/dev/null; then exit 42; else code=\$?; test \"\$code\" -eq 1; fi"
+    # First with notifications really revoked: the screen itself must say so.
+    adb shell pm revoke "$pkg" android.permission.POST_NOTIFICATIONS
+    phase verifyMissingAlertNotice NativeCompactShadowJourneyTest
+    adb shell pm grant "$pkg" android.permission.POST_NOTIFICATIONS
+    adb shell am force-stop "$pkg"
     phase verifyCompactShadow NativeCompactShadowJourneyTest
     pull_file native-local-compact-expected.json "$private/compact-expected.json"
     NODE_USE_ENV_PROXY=0 NO_PROXY=127.0.0.1 node android/live-qa/timer-local-peer.mjs "$private/account.json" read "$prepared_id" > "$evidence/local-compact-web-read.json"

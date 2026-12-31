@@ -110,7 +110,8 @@ import java.util.Locale
         val value=changes["$key:$exercise:$set"]?.get("value").contentOrNull() ?: original
         OutlinedTextField(value,{change(key,original,it,exercise,set)},enabled=!vm.state.busy,label={Text(title)},modifier=Modifier.fillMaxWidth(),keyboardOptions=KeyboardOptions(keyboardType=if(numeric)KeyboardType.Text else KeyboardType.Text))
     }
-    AlertDialog(onDismissRequest=onClose,title={Text(l("Corregir entrenamiento","Edit saved workout"))},text={Column(Modifier.heightIn(max=520.dp).verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(12.dp)) {
+    // A touch outside never discards typed corrections; Cancel still does.
+    AlertDialog(onDismissRequest={if(changes.isEmpty())onClose()},title={Text(l("Corregir entrenamiento","Edit saved workout"))},text={Column(Modifier.heightIn(max=520.dp).verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(12.dp)) {
         Text(l("La fecha, identidad y rutina originales se conservan.","Original date, identity and routine are preserved."),fontSize=12.sp)
         field(l("Nombre","Name"),"label",document.fields.string("nombreEntrenamiento"))
         field(l("Notas","Notes"),"notes",document.fields.string("notas"))
@@ -139,7 +140,8 @@ import java.util.Locale
         item{SyncNotice(vm)}
         if(exercises.isEmpty())item{EmptyState(l("Cada serie construye tu progreso","Every set builds progress"),l("Guarda un entrenamiento de fuerza para ver tu evolución.","Save a strength workout to see your progress."))}
         else {
-            item{Choice(key,exercises.map{WorkoutMetrics.exerciseKey(it) to (it.string("nombreEjercicio")+" · "+it.string("modoEjecucion","two_hand")+" · "+loadType(it))},l("Ejercicio","Exercise"),{selected=it})}
+            item{Choice(key,exercises.map{WorkoutMetrics.exerciseKey(it) to (it.string("nombreEjercicio")+" · "+it.string("modoEjecucion","two_hand").let{mode->modes(l).firstOrNull{known->known.first==mode}?.second ?: mode}+
+                " · "+loadType(it).let{load->loads(l).firstOrNull{known->known.first==load}?.second ?: load})},l("Ejercicio","Exercise"),{selected=it})}
             item{Row(horizontalArrangement=Arrangement.spacedBy(8.dp)){Choice(period,listOf("all" to l("Todo","All"),"3m" to "3m","6m" to "6m","1y" to "1y"),l("Período","Period"),{period=it});Choice(metric,listOf("weight" to l("Carga","Load"),"volume" to l("Volumen","Volume"),"reps" to "Reps"),l("Métrica","Metric"),{metric=it})}}
             item{Panel{
                 val values=points.mapNotNull(::value)

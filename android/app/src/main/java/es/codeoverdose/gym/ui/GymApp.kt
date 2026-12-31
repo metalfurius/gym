@@ -62,11 +62,17 @@ import java.util.Locale
                 val tabs=listOf("home","routines","history","progress","settings")
                 val labels=listOf(l("Hoy","Today"),l("Rutinas","Routines"),l("Historial","History"),l("Progreso","Progress"),l("Ajustes","Settings"))
                 val icons=listOf(Icons.Default.Home,Icons.Default.FitnessCenter,Icons.Default.DateRange,Icons.Default.Insights,Icons.Default.Settings)
-                BackHandler(screen !in tabs) { screen=if(screen=="routine-edit") "routines" else "home" }
+                var leaveTo by remember { mutableStateOf<String?>(null) }
+                fun leave(target:String) { if(screen=="routine-edit" && vm.editors.routineChanged())leaveTo=target else screen=target }
+                BackHandler(screen !in tabs) { leave(if(screen=="routine-edit") "routines" else "home") }
+                leaveTo?.let { target -> AlertDialog(onDismissRequest={ leaveTo=null },title={ Text(l("¿Salir sin guardar?","Leave without saving?")) },
+                    text={ Text(l("Perderás los cambios de esta rutina.","Your changes to this routine will be lost.")) },
+                    confirmButton={ TextButton(onClick={ leaveTo=null;screen=target }) { Text(l("Salir sin guardar","Leave")) } },
+                    dismissButton={ TextButton(onClick={ leaveTo=null }) { Text(l("Seguir editando","Keep editing")) } }) }
                 Scaffold(containerColor=MaterialTheme.colorScheme.background,snackbarHost={ SnackbarHost(snackbar) },
                     topBar={ TopAppBar(title={ Text(if(screen=="session") l("Entrenamiento","Workout") else if(screen=="routine-edit") l("Editar rutina","Edit routine") else "Gym",style=if(screen in tabs)MaterialTheme.typography.titleLarge else MaterialTheme.typography.titleMedium,fontWeight=FontWeight.Bold) },
                         expandedHeight=if(LocalDensity.current.fontScale>1.5f) maxOf(56.dp,with(LocalDensity.current){(48.sp).toDp()}+12.dp) else 56.dp,
-                        navigationIcon={ if(screen !in tabs) IconButton(onClick={ screen="home" },modifier=Modifier.size(48.dp).semantics{contentDescription=l("Volver","Back")}) {
+                        navigationIcon={ if(screen !in tabs) IconButton(onClick={ leave("home") },modifier=Modifier.size(48.dp).semantics{contentDescription=l("Volver","Back")}) {
                             Icon(Icons.AutoMirrored.Filled.ArrowBack,null,Modifier.size(24.dp))
                         } },
                         actions={ if(state.syncing) CircularProgressIndicator(Modifier.size(20.dp),strokeWidth=2.dp) else IconButton(onClick=vm::refresh) { Icon(Icons.Default.Sync,l("Sincronizar","Sync")) };Spacer(Modifier.width(8.dp)) },
@@ -211,7 +217,8 @@ import java.util.Locale
     var label by rememberSaveable { mutableStateOf("") };var notes by rememberSaveable { mutableStateOf("") }
     var date by rememberSaveable { mutableStateOf(LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm"))) }
     val l:(String,String)->String=vm::copy
-    AlertDialog(onDismissRequest=onClose,title={ Text(l("Registro rápido","Quick Log")) },text={ Column(verticalArrangement=Arrangement.spacedBy(12.dp)) {
+    // A touch outside never discards a typed note; Cancel still does.
+    AlertDialog(onDismissRequest={ if(label.isBlank() && notes.isBlank())onClose() },title={ Text(l("Registro rápido","Quick Log")) },text={ Column(verticalArrangement=Arrangement.spacedBy(12.dp)) {
         OutlinedTextField(label,{ label=it },enabled=!vm.state.busy,label={ Text(l("Nombre (opcional)","Name (optional)")) })
         OutlinedTextField(date,{ date=it },enabled=!vm.state.busy,label={ Text(l("Fecha y hora local","Local date and time")) },supportingText={ Text("yyyy-MM-dd'T'HH:mm") })
         OutlinedTextField(notes,{ notes=it },enabled=!vm.state.busy,label={ Text(l("Una nota por línea","One note per line")) },minLines=3)

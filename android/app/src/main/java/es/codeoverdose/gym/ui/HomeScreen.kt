@@ -44,6 +44,7 @@ import java.util.Locale
     val month=state.confirmed.count { sessionDate(it)?.let { date -> YearMonth.from(date)==YearMonth.from(today) && date<=today }==true }
     val draftName=state.draft?.get("routineName").contentOrNull()
     val sync=homeSyncPresentation(state.pending,state.complete,state.language)
+    val training=homeTrainingLabels(state.draft!=null,state.draft?.get("submitted").contentOrNull()=="true",state.language)
     LazyColumn(modifier=Modifier.fillMaxSize().testTag("home-content"),
         contentPadding=PaddingValues(start=20.dp,end=20.dp,top=8.dp,bottom=20.dp),
         verticalArrangement=Arrangement.spacedBy(16.dp)) {
@@ -53,11 +54,11 @@ import java.util.Locale
             Surface(modifier=Modifier.fillMaxWidth().testTag("home-training-hero"),
                 color=MaterialTheme.colorScheme.surface,shape=RoundedCornerShape(22.dp)) {
                 Column(Modifier.padding(12.dp),verticalArrangement=Arrangement.spacedBy(8.dp)) {
-                    Text(if(state.draft!=null)l("ENTRENAMIENTO EN CURSO","WORKOUT IN PROGRESS") else l("TU ENTRENAMIENTO","YOUR WORKOUT"),
+                    Text(training.first,
                         fontSize=11.sp,lineHeight=16.sp,fontWeight=FontWeight.Medium,letterSpacing=.6.sp,color=MaterialTheme.colorScheme.onSurfaceVariant)
                     Button(onClick=onStart,modifier=Modifier.fillMaxWidth().heightIn(min=64.dp).testTag("home-training-action"),
                         shape=RoundedCornerShape(14.dp),contentPadding=PaddingValues(horizontal=16.dp,vertical=14.dp)) {
-                        Text(if(state.draft!=null)l("Continuar entrenamiento","Resume workout") else l("Empezar entrenamiento","Start workout"),
+                        Text(training.second,
                             modifier=Modifier.weight(1f),style=MaterialTheme.typography.titleMedium,fontWeight=FontWeight.Bold)
                         Spacer(Modifier.width(8.dp));Icon(Icons.Default.PlayArrow,null)
                     }
@@ -68,7 +69,7 @@ import java.util.Locale
                     if(!draftName.isNullOrBlank()) {
                         HorizontalDivider(color=MaterialTheme.colorScheme.outlineVariant)
                         Column(verticalArrangement=Arrangement.spacedBy(4.dp)) {
-                            Text(l("Rutina en curso","Current routine"),style=MaterialTheme.typography.labelMedium,color=MaterialTheme.colorScheme.onSurfaceVariant)
+                            Text(l("Rutina","Routine"),style=MaterialTheme.typography.labelMedium,color=MaterialTheme.colorScheme.onSurfaceVariant)
                             Text(draftName,modifier=Modifier.testTag("home-routine-name"),style=MaterialTheme.typography.titleMedium,fontWeight=FontWeight.SemiBold)
                         }
                     }
@@ -94,6 +95,17 @@ import java.util.Locale
         item { SectionTitle(l("Últimos entrenamientos","Recent workouts"),action={ TextButton(onClick=onHistory) { Text(l("Ver todos","See all")) } }) }
         if(state.sessions.isEmpty())item { EmptyState(l("Tu próximo paso empieza aquí","Your next step starts here"),l("Elige una rutina o añade un registro rápido.","Choose a routine or add a quick log.")) }
         items(state.sessions.take(3),key={it.id}) { session -> SessionSummary(session,state.language,state.pending.any{it.entity==session.id},onClick=onHistory) }
+    }
+}
+
+/** Heading and action of the one training button. A saved workout that still
+ * waits for its cloud verification is not shown as one in progress. */
+internal fun homeTrainingLabels(hasDraft:Boolean,submitted:Boolean,language:String):Pair<String,String> {
+    val l:(String,String)->String={es,en->if(language=="es")es else en}
+    return when {
+        !hasDraft->l("TU ENTRENAMIENTO","YOUR WORKOUT") to l("Empezar entrenamiento","Start workout")
+        submitted->l("ENTRENAMIENTO GUARDADO","WORKOUT SAVED") to l("Ver entrenamiento guardado","View saved workout")
+        else->l("ENTRENAMIENTO EN CURSO","WORKOUT IN PROGRESS") to l("Continuar entrenamiento","Resume workout")
     }
 }
 
