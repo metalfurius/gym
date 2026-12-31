@@ -98,6 +98,7 @@ CAUSE_FLAGS = {
     "invalidZip": ("invalid zip", "zip end header not found", "central directory", "bad zip"),
     "crc": ("crc mismatch", "invalid crc"),
     "readOnly": ("read-only file system",),
+    "rateLimited": ("status code 429", "too many requests"),
     "ioError": ("input/output error", "i/o error", "broken pipe"),
 }
 TASK = re.compile(r"^> Task (:app:[A-Za-z0-9]+)(?: (UP-TO-DATE|FROM-CACHE|NO-SOURCE|SKIPPED|FAILED))?$")

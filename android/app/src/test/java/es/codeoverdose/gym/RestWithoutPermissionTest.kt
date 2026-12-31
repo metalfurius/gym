@@ -63,9 +63,12 @@ class RestWithoutPermissionTest {
         compose.onNode(hasScrollToIndexAction()).performScrollToNode(hasText("4. Movimiento 4"))
         val row=compose.onNodeWithContentDescription("Ejercicio 4, Serie 1, Control descanso")
         row.performScrollTo()
-        // Leave more room below the row than the pinned timer takes, so this
-        // proves the list position itself and not the separate anchor hint.
-        compose.onNode(hasScrollToIndexAction()).performSemanticsAction(SemanticsActions.ScrollBy){it(0f,350f)};compose.waitForIdle()
+        // Place the row 250 px below the list top whatever a card measures:
+        // more room below than the pinned timer takes, less than one card
+        // above. It proves the list position, not the separate anchor hint.
+        val list=compose.onNode(hasScrollToIndexAction());val listTop=list.fetchSemanticsNode().boundsInRoot.top
+        val offset=row.fetchSemanticsNode().boundsInRoot.top-listTop-250f
+        list.performSemanticsAction(SemanticsActions.ScrollBy){it(0f,offset)};compose.waitForIdle()
         row.assertIsDisplayed()
         compose.onNodeWithTag("rest-alert-notice").assertDoesNotExist()
         compose.mainClock.autoAdvance=false

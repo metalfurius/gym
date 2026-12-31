@@ -1,13 +1,133 @@
 {
  "kotlin": [
   [
-   "        val revealProofs=mutableListOf<JsonElement>()\n",
-   "        val revealProofs=mutableListOf<JsonElement>()\n        var focusedPartialRowDrags=0\n",
+   "    private fun actualLocalDialog(windowId:Int,keyboardRoot:DefaultModalImeRoot):LocalDialogIdentity?=onMain{a,_->\n        if(!BuildConfig.LOCAL_TIMER_QA || a.lifecycle.currentState!=Lifecycle.State.RESUMED ||\n",
+   "    private fun actualLocalDialog(windowId:Int,keyboardRoot:DefaultModalImeRoot):LocalDialogIdentity?=onMain{a,_->\n        if(!admittedVenue || a.lifecycle.currentState!=Lifecycle.State.RESUMED ||\n",
    1
   ],
   [
-   "                    if(accessibilityNavigation){\n                        // Separate, explicit local-only navigation diagnostic.\n",
-   "                    // One accessibility page always moves a whole viewport, so a\n                    // later row that already shows at the bottom is carried past\n                    // the opposite edge. Focused default only, once per reveal:\n                    // the ordinary short finger drag a user makes there. The\n                    // same slots, deadline, full-row and stability gates follow.\n                    if(focusedDefault && (expectedRow==1 || expectedRow==2) && row?.edge==RowEdge.BOTTOM && interiorSwipes==0){\n                        fun captured()=draft().getValue(\"exercises\").jsonArray.map{e->e.jsonObject.getValue(\"sets\").jsonArray.map{s->\n                            s.jsonObject[\"weight\"] to s.jsonObject[\"reps\"]}}\n                        val generation=app.timer.state()?.generation;val values=captured();val travel=kotlin.math.ceil(120*density.toDouble()).toInt()\n                        check(c.ready && list.height()>travel && deadline-SystemClock.elapsedRealtime()>=1600L &&\n                            t.windows.none{it.id!=own.id && it.layer>own.layer && Rect.intersects(it.rect,list)} &&\n                            t.nodes.none{it.visible && it.dismissable && Rect.intersects(it.rect,list)}){\"Focused partial row not ready for its one drag\"}\n                        check(device.swipe(list.centerX(),list.centerY()+travel/2,list.centerX(),list.centerY()-travel/2,32)){\"Focused partial row drag failed\"}\n                        lastSwipeEndElapsed=SystemClock.elapsedRealtime();swipes++;interiorSwipes++;physicalRevealCount++;focusedPartialRowDrags++\n                        report=report.with(\"localFocusedPartialRowDrags\" to JsonPrimitive(focusedPartialRowDrags))\n                        resetRow();settle()\n                        check(owned() && app.timer.state()?.generation==generation && captured()==values){\"Focused partial row drag changed captured data\"}\n                        return@repeat\n                    }\n                    if(accessibilityNavigation){\n                        // Separate, explicit local-only navigation diagnostic.\n",
+   "    private fun actualLocalInputDialog(windowId:Int,bound:DefaultModalImeRoot,imeShown:Boolean=true):LocalInputDialogIdentity?=onMain{a,_->\n        if(!BuildConfig.LOCAL_TIMER_QA || a.lifecycle.currentState!=Lifecycle.State.RESUMED ||\n",
+   "    private fun actualLocalInputDialog(windowId:Int,bound:DefaultModalImeRoot,imeShown:Boolean=true):LocalInputDialogIdentity?=onMain{a,_->\n        if(!admittedVenue || a.lifecycle.currentState!=Lifecycle.State.RESUMED ||\n",
+   1
+  ],
+  [
+   "        if(!BuildConfig.LOCAL_TIMER_QA || android.os.Build.VERSION.SDK_INT<29 || a.lifecycle.currentState!=Lifecycle.State.RESUMED)return@onMain null\n",
+   "        if(!admittedVenue || android.os.Build.VERSION.SDK_INT<29 || a.lifecycle.currentState!=Lifecycle.State.RESUMED)return@onMain null\n",
+   1
+  ],
+  [
+   "        if(!BuildConfig.LOCAL_TIMER_QA || android.os.Build.VERSION.SDK_INT<29 ||\n",
+   "        if(!admittedVenue || android.os.Build.VERSION.SDK_INT<29 ||\n",
+   1
+  ],
+  [
+   "",
+   "    /** Accessibility paging changes only how the list is scrolled; taps, clock,\n     * alert, keyboard, draft and save assertions stay the same. Admitted in the\n     * isolated local variant and in the installed release journey, and only\n     * after the exact package, build and arguments of one of them are proven. */\n    private val admittedVenue by lazy{checkNativeTimerQaVenue(app);true}\n",
+   1
+  ],
+  [
+   "            BuildConfig.LOCAL_TIMER_QA && app.packageName==\"es.codeoverdose.gym.timerqa\" &&\n            InstrumentationRegistry.getArguments().getString(\"gymLocalTimerQa\")==\"demo-gym-sync-local-only\")\n",
+   "            admittedVenue)\n",
+   1
+  ],
+  [
+   "                    report[\"physicalFirstLoadBack\"]?.jsonObject?.get(\"exactWholeRawVmEdit\")==JsonPrimitive(true)))\n            val correctionSelector=predicate as? ExactCorrectionLoad\n            if(correctionSelector!=null)check(BuildConfig.LOCAL_TIMER_QA && accessibilityNavigation && !focusedDefault && !normalProbe &&\n",
+   "                    report[\"physicalFirstLoadBack\"]?.jsonObject?.get(\"exactWholeRawVmEdit\")==JsonPrimitive(true)))\n            val correctionSelector=predicate as? ExactCorrectionLoad\n            if(correctionSelector!=null)check(admittedVenue && accessibilityNavigation && !focusedDefault && !normalProbe &&\n",
+   1
+  ],
+  [
+   "",
+   "        var focusedPartialRowDrags=0\n",
+   1
+  ],
+  [
+   "        fun reveal(predicate:(Node)->Boolean,forward:Boolean=true,expectedRow:Int?=null,postRemovalAddGeneration:String?=null){\n            val correctionSelector=predicate as? ExactCorrectionLoad\n            if(correctionSelector!=null)check(BuildConfig.LOCAL_TIMER_QA && accessibilityNavigation && !focusedDefault && !normalProbe &&\n",
+   "        fun reveal(predicate:(Node)->Boolean,forward:Boolean=true,expectedRow:Int?=null,postRemovalAddGeneration:String?=null){\n            val correctionSelector=predicate as? ExactCorrectionLoad\n            if(correctionSelector!=null)check(admittedVenue && accessibilityNavigation && !focusedDefault && !normalProbe &&\n",
+   1
+  ],
+  [
+   "",
+   "                    }\n                    // One accessibility page always moves a whole viewport, so a\n                    // later row that already shows at the bottom is carried past\n                    // the opposite edge. Focused default only, once per reveal:\n                    // the ordinary short finger drag a user makes there. The\n                    // same slots, deadline, full-row and stability gates follow.\n                    if(focusedDefault && (expectedRow==1 || expectedRow==2) && row?.edge==RowEdge.BOTTOM && interiorSwipes==0){\n                        fun captured()=draft().getValue(\"exercises\").jsonArray.map{e->e.jsonObject.getValue(\"sets\").jsonArray.map{s->\n                            s.jsonObject[\"weight\"] to s.jsonObject[\"reps\"]}}\n                        val generation=app.timer.state()?.generation;val values=captured();val travel=kotlin.math.ceil(120*density.toDouble()).toInt()\n                        check(c.ready && list.height()>travel && deadline-SystemClock.elapsedRealtime()>=1600L &&\n                            t.windows.none{it.id!=own.id && it.layer>own.layer && Rect.intersects(it.rect,list)} &&\n                            t.nodes.none{it.visible && it.dismissable && Rect.intersects(it.rect,list)}){\"Focused partial row not ready for its one drag\"}\n                        check(device.swipe(list.centerX(),list.centerY()+travel/2,list.centerX(),list.centerY()-travel/2,32)){\"Focused partial row drag failed\"}\n                        lastSwipeEndElapsed=SystemClock.elapsedRealtime();swipes++;interiorSwipes++;physicalRevealCount++;focusedPartialRowDrags++\n                        report=report.with(\"localFocusedPartialRowDrags\" to JsonPrimitive(focusedPartialRowDrags))\n                        resetRow();settle()\n                        check(owned() && app.timer.state()?.generation==generation && captured()==values){\"Focused partial row drag changed captured data\"}\n                        return@repeat\n",
+   1
+  ],
+  [
+   "            val edit=hand.edit\n            check(BuildConfig.LOCAL_TIMER_QA && accessibilityNavigation && !focusedDefault && !normalProbe &&\n",
+   "            val edit=hand.edit\n            check(admittedVenue && accessibilityNavigation && !focusedDefault && !normalProbe &&\n",
+   1
+  ],
+  [
+   "                !modal && accessibilityNavigation && !focusedDefault && !normalProbe && BuildConfig.LOCAL_TIMER_QA)\n",
+   "                !modal && accessibilityNavigation && !focusedDefault && !normalProbe && admittedVenue)\n",
+   1
+  ],
+  [
+   "                !traceThirdLoad && !modal && accessibilityNavigation && !focusedDefault && !normalProbe && BuildConfig.LOCAL_TIMER_QA &&\n",
+   "                !traceThirdLoad && !modal && accessibilityNavigation && !focusedDefault && !normalProbe && admittedVenue &&\n",
+   1
+  ],
+  [
+   "            check(BuildConfig.LOCAL_TIMER_QA && (accessibilityNavigation || physicalFirst && !accessibilityNavigation) && !focusedDefault && !normalProbe &&\n",
+   "            check(admittedVenue && (accessibilityNavigation || physicalFirst && !accessibilityNavigation) && !focusedDefault && !normalProbe &&\n",
+   1
+  ],
+  [
+   "            val quiet=if(edit==LocalLoadEdit.CORRECTION)LocalKeyboardAdmission.TypedClearStability(started)else null\n            check(BuildConfig.LOCAL_TIMER_QA && accessibilityNavigation && !focusedDefault && !normalProbe &&\n",
+   "            val quiet=if(edit==LocalLoadEdit.CORRECTION)LocalKeyboardAdmission.TypedClearStability(started)else null\n            check(admittedVenue && accessibilityNavigation && !focusedDefault && !normalProbe &&\n",
+   1
+  ],
+  [
+   "            check(BuildConfig.LOCAL_TIMER_QA && (accessibilityNavigation && physical==null || !accessibilityNavigation && physical!=null &&\n",
+   "            check(admittedVenue && (accessibilityNavigation && physical==null || !accessibilityNavigation && physical!=null &&\n",
+   1
+  ],
+  [
+   "            if(integratedOverride)check(!integratedDefault && !focusedDefault && !normalProbe && accessibilityNavigation && BuildConfig.LOCAL_TIMER_QA &&\n",
+   "            if(integratedOverride)check(!integratedDefault && !focusedDefault && !normalProbe && accessibilityNavigation && admittedVenue &&\n",
+   1
+  ],
+  [
+   "            else check(accessibilityNavigation && BuildConfig.LOCAL_TIMER_QA && expected.set==1 && expected.duration==12L &&\n",
+   "            else check(accessibilityNavigation && admittedVenue && expected.set==1 && expected.duration==12L &&\n",
+   1
+  ],
+  [
+   "        fun dismissLocalPostReturnIme(expected:RestState):LocalPostReturnReveal{\n            check(accessibilityNavigation && !focusedDefault && !normalProbe && BuildConfig.LOCAL_TIMER_QA &&\n",
+   "        fun dismissLocalPostReturnIme(expected:RestState):LocalPostReturnReveal{\n            check(accessibilityNavigation && !focusedDefault && !normalProbe && admittedVenue &&\n",
+   1
+  ],
+  [
+   "            val expected=binding.expected\n            check(accessibilityNavigation && !focusedDefault && !normalProbe && BuildConfig.LOCAL_TIMER_QA &&\n",
+   "            val expected=binding.expected\n            check(accessibilityNavigation && !focusedDefault && !normalProbe && admittedVenue &&\n",
+   1
+  ],
+  [
+   "            check(accessibilityNavigation && BuildConfig.LOCAL_TIMER_QA && expected.owner==uid && expected.capture==capture)\n",
+   "            check(accessibilityNavigation && admittedVenue && expected.owner==uid && expected.capture==capture)\n",
+   1
+  ],
+  [
+   "            check(accessibilityNavigation && BuildConfig.LOCAL_TIMER_QA &&\n",
+   "            check(accessibilityNavigation && admittedVenue &&\n",
+   1
+  ],
+  [
+   "            check(BuildConfig.LOCAL_TIMER_QA && accessibilityNavigation &&\n",
+   "            check(admittedVenue && accessibilityNavigation &&\n",
+   1
+  ],
+  [
+   "            val localDefault=accessibilityNavigation && BuildConfig.LOCAL_TIMER_QA && confirm==\"Guardar predeterminado\"\n            val localOverride=accessibilityNavigation && BuildConfig.LOCAL_TIMER_QA && !focusedDefault && confirm==\"Reiniciar\"\n",
+   "            val localDefault=accessibilityNavigation && admittedVenue && confirm==\"Guardar predeterminado\"\n            val localOverride=accessibilityNavigation && admittedVenue && !focusedDefault && confirm==\"Reiniciar\"\n",
+   1
+  ],
+  [
+   "                check(BuildConfig.LOCAL_TIMER_QA && report[\"localInvalidRefusal\"]?.jsonObject?.get(\"actualRefusalAndErrorDismissed\")==JsonPrimitive(true))\n",
+   "                check(admittedVenue && report[\"localInvalidRefusal\"]?.jsonObject?.get(\"actualRefusalAndErrorDismissed\")==JsonPrimitive(true))\n",
+   1
+  ],
+  [
+   "                check(BuildConfig.LOCAL_TIMER_QA && !focusedDefault && !normalProbe &&\n",
+   "                check(admittedVenue && !focusedDefault && !normalProbe &&\n",
    1
   ]
  ],
