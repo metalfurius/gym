@@ -369,7 +369,11 @@ for key in ['originalSessionVerified','longCounterTextFit','longActiveRowTextFit
 assert a['distinctVisibleSeconds']>=5 and len(set(x['visibleRemaining'] for x in a['sampledSeconds']))>=5
 assert a['noPostStartTestSwipe'] is True
 anchor=a['anchorAfterStart'];assert all(anchor[k] is True for k in ['sameOwnedGeneration','sameListGeometry','actualFullRow','minimalShiftMatches','withoutTestSwipe'])
-assert anchor['minimalCorrectionPx']>0 and 0<=anchor['elapsedMs']<=5000 and abs(anchor['observedCorrectionPx']-anchor['minimalCorrectionPx'])<=2
+# Same rule as the local accessibility gate: a page may already leave the row
+# visible. This run must still prove one real positive correction overall.
+assert anchor['minimalCorrectionPx']>=0 and 0<=anchor['elapsedMs']<=5000 and abs(anchor['observedCorrectionPx']-anchor['minimalCorrectionPx'])<=2
+assert a['localAnchorEvidenceKind']==('positive-correction' if anchor['minimalCorrectionPx']>0 else 'interior-already-visible')
+assert max(anchor['minimalCorrectionPx'],normal['anchorAfterStart']['minimalCorrectionPx'])>0
 assert [x['set'] for x in a['directStartPins']]==[1,2,3]
 assert [x['duration'] for x in a['directStartPins']]==[12,12,10]
 for pin in a['directStartPins']:
