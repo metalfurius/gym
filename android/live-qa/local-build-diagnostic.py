@@ -217,6 +217,20 @@ def apk_integrity(receipts):
     )
 
 
+KOTLIN_ERROR = re.compile(r"^e: file://\S{0,300}/android/app/src/([A-Za-z0-9_/.-]{1,200}\.kt):(\d{1,6}):(\d{1,5}) ([ -~]{1,240})")
+
+
+def kotlin_errors(lines, limit=12):
+    """Compiler positions and messages of this public source tree only.
+    No arguments, absolute paths, environment, stack or task output."""
+    found = []
+    for line in lines:
+        match = KOTLIN_ERROR.match(line)
+        if match and len(found) < limit:
+            found.append(f"{match[1]}:{match[2]}:{match[3]} {match[4]}")
+    return found
+
+
 def write_receipt(path, receipt):
     # Evidence contains fixed shape and bounded numbers/aliases, even on failure.
     with path.open("w", encoding="utf-8") as destination:
@@ -252,6 +266,7 @@ def main():
     write_receipt(destination, receipt)
     started = time.monotonic_ns()
     status = 1
+    compiler = []
     try:
         # The raw file is never in an artifact directory or printed, even on
         # Gradle error. Dispose it after extracting only allowlisted evidence.
@@ -278,6 +293,9 @@ def main():
                     diagnostic_failed = True
                 with raw.open("r", encoding="utf-8", errors="replace") as source:
                     receipt["gradle"] = summarize(source)
+                if status:
+                    with raw.open("r", encoding="utf-8", errors="replace") as source:
+                        compiler = kotlin_errors(source)
             except Exception:
                 receipt["diagnosticReadFailed"] = True
                 diagnostic_failed = True
@@ -296,6 +314,8 @@ def main():
     if status:
         print("Local build nested cause aliases:", json.dumps(receipt.get("gradle", {}).get("nestedCauseAliases", [])),
               "known flags:", json.dumps(receipt.get("gradle", {}).get("nestedCauseFlags", {}), sort_keys=True))
+        for error in compiler:
+            print("Local build Kotlin error:", error)
     return status
 
 
@@ -394,6 +414,11 @@ def self_test():
     for rejected in ({"exists": False}, {"readError": True}, {"sizeBytes": 0},
                      {"sha256": None}, {"crcOk": False}):
         assert not apk_integrity({**valid, "releaseUnsigned": {**valid["releaseUnsigned"], **rejected}})
+    source = "e: file:///home/runner/work/gym/gym/android/app/src/test/java/A.kt:12:3 Unresolved reference 'x'.\n"
+    assert kotlin_errors([source]) == ["test/java/A.kt:12:3 Unresolved reference 'x'."]
+    assert len(kotlin_errors([source] * 40)) == 12
+    assert kotlin_errors(["w: file:///a/android/app/src/A.kt:1:1 note\n", "e: secret /home/runner/private\n",
+                          "e: file:///home/runner/other/A.kt:1:1 text\n", "    at a.b(C.kt:1)\n"]) == []
     print("Local build diagnostic allowlist and APK receipt self-test passed")
 
 
