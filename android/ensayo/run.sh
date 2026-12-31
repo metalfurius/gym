@@ -12,6 +12,13 @@ for file in "$GYM_DEVICE_QA_EVIDENCE"/*.txt; do
     [ -f "$file" ] || continue
     if grep -q 'OK (1 test)' "$file"; then echo "== PASS ${file##*/}"; else echo "== FAIL ${file##*/}"; cut -c1-600 "$file" | head -160; fi
 done
+python3 - "$GYM_DEVICE_QA_EVIDENCE" <<'PYFACTS' || true
+import json,pathlib,sys
+root=pathlib.Path(sys.argv[1])
+for name in ('multi','normal-probe'):
+    a=json.loads((root/f'native-live-qa-timer-{name}.json').read_text());anchor=a['anchorAfterStart']
+    print('== FACT',name,'correction',anchor['minimalCorrectionPx'],'observed',anchor['observedCorrectionPx'],'elapsed',anchor['elapsedMs'],'pages',a.get('localAccessibilityActionCount'))
+PYFACTS
 if [ "$status" -ne 0 ]; then
     for file in "$GYM_DEVICE_QA_EVIDENCE"/*.json; do [ -f "$file" ] && { echo "== ${file##*/}"; cut -c1-6000 "$file" | head -80; echo; }; done
 fi
