@@ -142,7 +142,13 @@ class NativeRealTimerJourneyTest {
     // No non-app content is traversed, collected or exported. When an IME
     // owns the active window, inspect only the unique actual app window below
     // it; do not inspect keyboard text. All screenshots are same-owned workout.
+    // UiAutomation answers from a client-side cache that waits for an event to
+    // forget old nodes. A list that had already grown back under a closed
+    // keyboard was still read at its old size a second later. Every reading
+    // starts from the app's present state instead; nothing is accepted sooner.
+    private fun forgetCachedNodes(){if(android.os.Build.VERSION.SDK_INT>=34)automation.clearCache()}
     private fun appRoot(imeAllowed:Boolean,expectedWindow:Int?=null):AccessibilityNodeInfo {
+        forgetCachedNodes()
         val active=automation.rootInActiveWindow
         val matches=active?.packageName?.toString()==app.packageName
         val windowMatches=active!=null && (expectedWindow==null || active.windowId==expectedWindow)
@@ -818,7 +824,7 @@ class NativeRealTimerJourneyTest {
             "visibleExactRowCount" to JsonPrimitive(rows.size),"resolvedRowAction" to JsonPrimitive(resolved!=null),"rowTimerNodes" to JsonArray(rowNodes.filter{it.text?.let{v->timerPattern.containsMatchIn(v)}==true || it.text?.contains("Restante")==true}.take(12).map(::known)),
             "pinnedTimeNodes" to JsonArray(above.take(8).map(::known)))
     }
-    private fun imeVisible():Boolean=automation.windows.map { w->try{
+    private fun imeVisible():Boolean=run{forgetCachedNodes();automation.windows}.map { w->try{
         val r=Rect();w.getBoundsInScreen(r)
         if(w.type!=AccessibilityWindowInfo.TYPE_INPUT_METHOD || r.width()<=0 || r.height()<=0)false
         else w.root?.let{root->try{root.isVisibleToUser}finally{root.recycle()}}==true
@@ -922,6 +928,7 @@ class NativeRealTimerJourneyTest {
     private data class LocalImeWindow(val shown:Boolean?,val windowId:Int?,val count:Int)
     private fun localImeWindow():LocalImeWindow {
         val ids=mutableListOf<Int>();var unknown=false
+        forgetCachedNodes()
         for(w in automation.windows)try{
             if(w.type==AccessibilityWindowInfo.TYPE_INPUT_METHOD){
                 val bounds=Rect();w.getBoundsInScreen(bounds)
@@ -8323,7 +8330,10 @@ class NativeRealTimerJourneyTest {
         fun typeWhenSettled(window:Int,value:String,find:(Tree)->Node?){
             var rect:Rect?=null;var since=0L
             waitReal{runCatching{
-                val field=find(tree(true,window))?.takeIf{it.focused && imeVisible()};val now=SystemClock.elapsedRealtime()
+                val shown=tree(true,window);val now=SystemClock.elapsedRealtime()
+                // Reachable for a person: the keyboard never covers the field.
+                val field=find(shown)?.takeIf{f->f.focused && imeVisible() &&
+                    shown.windows.none{it.type==AccessibilityWindowInfo.TYPE_INPUT_METHOD && Rect.intersects(it.rect,f.rect)}}
                 if(field==null){rect=null;false}
                 else if(field.rect!=rect){rect=Rect(field.rect);since=now;false}
                 else now-since>=200L
@@ -8334,11 +8344,13 @@ class NativeRealTimerJourneyTest {
         // Android may bring the workout's keyboard back after a dialog or an
         // unlock. Close it once, if at all, and need half a second without it.
         fun settleReturnedKeyboard(){
-            val settleBy=SystemClock.elapsedRealtime()+5000L;var clearSince=0L;var closed=false
+            val settleBy=SystemClock.elapsedRealtime()+5000L;var clearSince=0L;var closed=false;var list:Rect?=null
             while(true){
                 val now=SystemClock.elapsedRealtime();check(now<settleBy){"Returned keyboard did not settle"}
-                if(imeVisible() || imeInsets()){check(!closed){"Keyboard returned twice"};hideIme();closed=true;clearSince=0L}
-                else if(clearSince==0L)clearSince=now
+                val nowList=runCatching{tree().listNode().rect}.getOrNull()
+                if(imeVisible() || imeInsets()){check(!closed){"Keyboard returned twice"};hideIme();closed=true;clearSince=0L
+                    report=report.with("installedKeyboardReturns" to JsonPrimitive((report["installedKeyboardReturns"]?.jsonPrimitive?.intOrNull?:0)+1))}
+                else if(clearSince==0L || nowList==null || nowList!=list){clearSince=now;list=nowList}
                 else if(now-clearSince>=500L)break
                 SystemClock.sleep(50)
             }
@@ -8471,7 +8483,7 @@ class NativeRealTimerJourneyTest {
                     val observed=readTimer(tree(true,window),set,requireRow=false)
                     check(observed.remaining>=0 && owned(focus=false))
                 }
-                hideIme()
+                hideIme();settleReturnedKeyboard()
                 waitReal{row(set)[if(load)"weight" else "reps"]==str(value)}
                 check(owned())
                 report=report.with("installedPersonInputs" to JsonPrimitive((report["installedPersonInputs"]?.jsonPrimitive?.intOrNull?:0)+1),
