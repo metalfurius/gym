@@ -3297,7 +3297,11 @@ class NativeRealTimerJourneyTest {
                                 "crossedOppositeEdge" to JsonPrimitive(crossedOppositeEdge))
                             observations+=observation
                             attempts[attempts.lastIndex]=attempts.last().jsonObject.with("pendingPageObservations" to JsonArray(observations.toList()))
-                            val canObserveAgain=observationSlot<6 && deadline-SystemClock.elapsedRealtime()>=300L
+                            // The same five seconds always apply. The installed
+                            // release may use all of them just looking at this one
+                            // page; the local gate keeps its seven observations.
+                            val lastObservation=if(accessibilityNavigation && !strictLocalInput)14 else 6
+                            val canObserveAgain=observationSlot<lastObservation && deadline-SystemClock.elapsedRealtime()>=300L
                             if(!settled && !passedVisibleTarget && !wrongDirection && !crossedOppositeEdge && canObserveAgain){
                                 // Consume one of the ORIGINAL remaining slots
                                 // solely by observing. Absolutely no new page,
@@ -5938,7 +5942,10 @@ class NativeRealTimerJourneyTest {
                 SystemClock.sleep(50)
             }
             if(imeVisible() && (!workout||imeInsets())) {
-                check(device.pressBack()){"Real keyboard Back failed"}
+                // UiAutomator's pressBack also reports failure when no content
+                // event follows within a second. Installed: inject the same one
+                // key; the wait below is what proves the keyboard really left.
+                check(if(accessibilityNavigation && !strictLocalInput)device.pressKeyCode(KeyEvent.KEYCODE_BACK) else device.pressBack()){"Real keyboard Back failed"}
             }
             waitReal((deadline-SystemClock.elapsedRealtime()).coerceAtLeast(1L)){!imeVisible() && (!workout || !imeInsets())}
         }
