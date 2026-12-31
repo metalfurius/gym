@@ -21,6 +21,14 @@ for name in ('multi','normal-probe'):
     ticks=[x['highElapsedMs'] for x in a.get('sampledSeconds',[])]
     print('== FACT',name,'rests',a.get('savedMeasuredRests'),'largest sample gap ms',max([b-c for c,b in zip(ticks,ticks[1:])],default=None))
 PYFACTS
+# What really reached the local server, by collection. A routine here after a
+# red baseline means the 10.0.2.2 shortcut leaked through airplane mode, which
+# a real host name cannot do.
+curl -s -H 'Authorization: Bearer owner' -H 'Content-Type: application/json' -X POST \
+    'http://127.0.0.1:8189/v1/projects/demo-gym-sync/databases/(default)/documents:runQuery' \
+    -d '{"structuredQuery":{"from":[{"allDescendants":true}]}}' | python3 -c 'import collections,json,sys
+rows=json.load(sys.stdin);names=[r["document"]["name"].split("/")[-2] for r in rows if "document" in r]
+print("== FACT server documents",dict(collections.Counter(names)))' || true
 if [ "$status" -ne 0 ]; then
     for file in "$GYM_DEVICE_QA_EVIDENCE"/*.json; do [ -f "$file" ] && { echo "== ${file##*/}"; fold -w 12000 "$file" | head -80; echo; }; done
 fi
