@@ -6,6 +6,11 @@
    1
   ],
   [
+   "",
+   "    // TalkBack's own \"show on screen\": the list moves only as much as the\n    // partly hidden field needs. Same fresh path and ownership checks as a page.\n    private fun performShowOnScreen(t:Tree,target:Node):Boolean {\n        val root=appRoot(false,t.windowId);val chain=mutableListOf(root)\n        try {\n            for(index in target.path)chain+=checkNotNull(chain.last().getChild(index))\n            val node=chain.last();val rect=Rect();node.getBoundsInScreen(rect)\n            check(rect==target.rect && node.isEditable && node.isEnabled && node.packageName?.toString()==app.packageName && node.windowId==t.windowId)\n            return node.performAction(android.R.id.accessibilityActionShowOnScreen)\n        }finally{chain.asReversed().forEach{it.recycle()}}\n    }\n    // A focused text field may publish its label on one passive child covering\n    // the same bounds instead of on the editable itself. Both name one field.\n    private fun Tree.ordinaryField(name:(Node)->Boolean):Node?=nodes.filter{f->f.visible && f.enabled && f.editable && (name(f) ||\n        nodes.count{c->c.visible && !c.editable && !c.clickable && !c.actionClick && !c.scrollable &&\n            c.path.size==f.path.size+1 && c.path.dropLast(1)==f.path && c.rect==f.rect && name(c)}==1)}.singleOrNull()\n",
+   1
+  ],
+  [
    "    private fun actualLocalDialog(windowId:Int,keyboardRoot:DefaultModalImeRoot):LocalDialogIdentity?=onMain{a,_->\n        if(!BuildConfig.LOCAL_TIMER_QA || a.lifecycle.currentState!=Lifecycle.State.RESUMED ||\n",
    "    private fun actualLocalDialog(windowId:Int,keyboardRoot:DefaultModalImeRoot):LocalDialogIdentity?=onMain{a,_->\n        if(!admittedVenue || a.lifecycle.currentState!=Lifecycle.State.RESUMED ||\n",
    1
@@ -116,26 +121,6 @@
    1
   ],
   [
-   "",
-   "            // Installed release only. A focused text field may publish its label\n            // on one passive child covering the same bounds instead of on the\n            // editable itself. Both name exactly one field in one snapshot.\n            val ordinaryInstalled=accessibilityNavigation && !strictLocalInput && !modal && workoutField==null\n            fun namedField(snapshot:Tree):Node?=snapshot.nodes.filter{f->f.visible && f.enabled && f.editable && (predicate(f) ||\n                snapshot.nodes.count{c->c.visible && !c.editable && !c.clickable && !c.actionClick && !c.scrollable &&\n                    c.path.size==f.path.size+1 && c.path.dropLast(1)==f.path && c.rect==f.rect && predicate(c)}==1)}.singleOrNull()\n            var fieldRect:Rect?=null;var fieldRectSince=0L\n",
-   1
-  ],
-  [
-   "",
-   "                if(ordinaryInstalled){\n                    // The real keyboard is up and the list has stopped moving\n                    // the field above it.\n                    val field=namedField(snapshot)?.takeIf{it.focused && imeVisible() && imeInsets()}\n                    val now=SystemClock.elapsedRealtime()\n                    if(field==null){fieldRect=null;return false}\n                    if(field.rect!=fieldRect){fieldRect=Rect(field.rect);fieldRectSince=now;return false}\n                    return now-fieldRectSince>=200L\n                }\n",
-   1
-  ],
-  [
-   "",
-   "            }else if(ordinaryInstalled)try{waitReal{runCatching{ready(tree(true,originalWindow))}.getOrDefault(false)}}catch(e:Throwable){\n                // Closed facts only, read after the original wait failed.\n                runCatching{\n                    val shown=tree(true,originalWindow);val labels=shown.nodes.filter{it.visible && predicate(it)}\n                    val editable=shown.nodes.filter{it.visible && it.editable && it.focused}\n                    record(\"typed-focus-not-ready\",\"lastKeyboardFacts\" to obj(\"oneLabel\" to JsonPrimitive(labels.size==1),\n                        \"labelOnEditable\" to JsonPrimitive(labels.any{it.editable}),\"labelInsideFocused\" to JsonPrimitive(editable.size==1 &&\n                            labels.any{it.path.size>editable[0].path.size && it.path.take(editable[0].path.size)==editable[0].path}),\n                        \"labelSameBounds\" to JsonPrimitive(editable.size==1 && labels.any{it.rect==editable[0].rect}),\n                        \"oneFocusedEditable\" to JsonPrimitive(editable.size==1),\"keyboardShown\" to JsonPrimitive(imeVisible())))\n                }\n                throw e\n",
-   1
-  ],
-  [
-   "",
-   "            if(ordinaryInstalled){\n                val focused=checkNotNull(namedField(t)).also{check(it.focused)}\n                check(owned(focus=!imeVisible()))\n                setFocusedText(focused,value,t.windowId)\n                waitReal{runCatching{namedField(tree(true,originalWindow))?.text==value}.getOrDefault(false)}\n                return null\n            }\n",
-   1
-  ],
-  [
    "            check(BuildConfig.LOCAL_TIMER_QA && (accessibilityNavigation || physicalFirst && !accessibilityNavigation) && !focusedDefault && !normalProbe &&\n",
    "            check(admittedVenue && (accessibilityNavigation || physicalFirst && !accessibilityNavigation) && !focusedDefault && !normalProbe &&\n",
    1
@@ -201,6 +186,11 @@
    1
   ],
   [
+   "",
+   "        // Installed release only: look for the field, bring it into view, one\n        // real tap, the real keyboard, then the text. Navigation may take as\n        // many settled moves as the budget allows; the tap is never repeated.\n        var personMoves=0\n        fun typeAsPerson(name:(Node)->Boolean,value:String,forward:Boolean):Int {\n            check(accessibilityNavigation && !strictLocalInput && !normalProbe && !focusedDefault)\n            fun inside(t:Tree):List<Pair<List<Int>,Rect>>{\n                val list=t.listNode()\n                return t.nodes.filter{it.visible && it.path.size>list.path.size && it.path.take(list.path.size)==list.path}.map{it.path to it.rect}\n            }\n            val until=SystemClock.elapsedRealtime()+20000L\n            var direction=forward;var turned=false\n            var shape:List<Pair<List<Int>,Rect>>?=null;var since=0L\n            var moved:List<Pair<List<Int>,Rect>>?=null;var movedAt=0L\n            var target:Node?=null;var window=-1\n            while(target==null){\n                check(SystemClock.elapsedRealtime()<until && personMoves<60){\"Named field not reached as a person\"}\n                check(owned() && !imeVisible() && !imeInsets()){\"Workout or keyboard changed while looking for the field\"}\n                val t=tree();val now=SystemClock.elapsedRealtime();val current=inside(t)\n                if(current!=shape){shape=current;since=now}\n                val quiet=now-since>=300L\n                // After a move, wait for the list to really change and stop.\n                // One that changes nothing in three seconds was at its end.\n                val still=moved!=null && current==moved\n                if(quiet && !(still && now-movedAt<3000L)){\n                    val list=t.listNode();val field=t.ordinaryField(name)\n                    if(field!=null && contained(field.rect,list.rect)){checkTarget(t,field,minSize=true,listTarget=true);target=field;window=t.windowId}\n                    else {\n                        if(still && field==null){check(!turned){\"Named field is nowhere in this workout\"};turned=true;direction=!direction}\n                        personMoves++;moved=current;movedAt=now;shape=null\n                        if(field!=null)check(performShowOnScreen(t,field)){\"Partly hidden field could not be shown\"}\n                        else performActualListPage(t,list,direction){owned()}\n                    }\n                }\n                if(target==null)SystemClock.sleep(100)\n            }\n            val at=target\n            check(device.click(at.rect.centerX(),at.rect.centerY())){\"Actual field tap failed\"}\n            var rect:Rect?=null;var rectSince=0L\n            waitReal{runCatching{\n                val t=tree(true,window);val now=SystemClock.elapsedRealtime()\n                val field=t.ordinaryField(name)?.takeIf{it.focused && imeVisible() && imeInsets() && contained(it.rect,t.listNode().rect)}\n                if(field==null){rect=null;false}\n                else if(field.rect!=rect){rect=Rect(field.rect);rectSince=now;false}\n                else now-rectSince>=200L\n            }.getOrDefault(false)}\n            val t=tree(true,window);val focused=checkNotNull(t.ordinaryField(name)).also{check(it.focused)}\n            check(owned(focus=false))\n            setFocusedText(focused,value,window)\n            waitReal{runCatching{tree(true,window).ordinaryField(name)?.text==value}.getOrDefault(false)}\n            return window\n        }\n",
+   1
+  ],
+  [
    "            check(!traceThirdLoad || accessibilityNavigation && set==2 && load && !proveIme)\n",
    "            check(!traceThirdLoad || strictLocalInput && set==2 && load && !proveIme)\n",
    1
@@ -213,6 +203,11 @@
   [
    "                check(BuildConfig.LOCAL_TIMER_QA && report[\"localInvalidRefusal\"]?.jsonObject?.get(\"actualRefusalAndErrorDismissed\")==JsonPrimitive(true))\n",
    "                check(admittedVenue && report[\"localInvalidRefusal\"]?.jsonObject?.get(\"actualRefusalAndErrorDismissed\")==JsonPrimitive(true))\n",
+   1
+  ],
+  [
+   "",
+   "            if(accessibilityNavigation && !strictLocalInput){\n                check(correction==null && localInvalid==null)\n                val t=tree()\n                val later=t.nodes.any{n->n.visible && (n.desc?.let{d->((set+2)..3).any{d.startsWith(\"Ejercicio 1, Serie \"+it+\",\")}}==true ||\n                    n.text==\"Guardar entrenamiento\" || n.text==\"Quitar última\")}\n                val window=typeAsPerson(field,value,forward=!later)\n                if(proveIme){\n                    val observed=readTimer(tree(true,window),set,requireRow=false)\n                    check(observed.remaining>=0 && owned(focus=false))\n                }\n                hideIme()\n                waitReal{row(set)[if(load)\"weight\" else \"reps\"]==str(value)}\n                check(owned())\n                report=report.with(\"installedPersonInputs\" to JsonPrimitive((report[\"installedPersonInputs\"]?.jsonPrimitive?.intOrNull?:0)+1),\n                    \"installedPersonMoves\" to JsonPrimitive(personMoves))\n                return\n            }\n",
    1
   ],
   [

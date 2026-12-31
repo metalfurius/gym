@@ -128,7 +128,7 @@ def source_contract():
     from hashlib import sha256
     # Exact inverse of the partial row drag and installed venue first; older pins unchanged.
     partial_row_projection=(Path(__file__).parent/'focused-partial-row-source-projection.json').read_bytes()
-    assert sha256(partial_row_projection).hexdigest()=='add49471f3eaec2b56966e17ca5e540ba9c4862242cd0830ae148da993d3ed98'
+    assert sha256(partial_row_projection).hexdigest()=='12419b1e1830d8f21c7996d084552ab186044bb4718e8ebb4590b279efb2e2f4'
     for old,new,count in reversed(json.loads(partial_row_projection)['kotlin']):
         assert new and s.count(new)==count;s=s.replace(new,old)
     terminal_projection=(Path(__file__).parent/'physical-terminal-reverse-source-projection.json').read_bytes()
