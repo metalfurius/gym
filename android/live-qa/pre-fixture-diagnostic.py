@@ -10,6 +10,7 @@ PHASES = frozenset({
     "prepareLocalTimerFixture", "guardLocalTransport", "verifyLocalOfflineTransport", "prepareBaseline", "verifyCompactChrome", "verifyCompactHomeEntry",
     "verifyUpgradeAndSync", "verifyTimerMultiSet", "verifyTimerRealClock", "verifyTimerNormalProbe", "verifyTimerSessionCleanup",
     "verifyNormalEnglishCrono", "verifyWebEditAndCleanup", "verifyTimerDefaultFocused", "verifyTimerDefaultFocusedPersistence", "startLocalDozeAlarm", "verifyLocalDozeDelivery", "discardLocalDozeFixture", "cancelLocalDozeStartProbe",
+    "verifyCompactShadow", "verifyCompactShadowCleanup",
 })
 ERRORS = (
     "java.lang.AssertionError", "java.lang.VerifyError",
@@ -28,6 +29,7 @@ SYMBOLS = (
     "es.codeoverdose.gym.NativeLiveJourneyTest",
     "es.codeoverdose.gym.NativeRealTimerJourneyTest",
     "es.codeoverdose.gym.NativeNormalShadowJourneyTest",
+    "es.codeoverdose.gym.NativeCompactShadowJourneyTest",
     "es.codeoverdose.gym.MainActivity", "es.codeoverdose.gym.GymApplication",
     "es.codeoverdose.gym.GymViewModel", "es.codeoverdose.gym.GymState",
     "es.codeoverdose.gym.timer.RestReading", "es.codeoverdose.gym.timer.RestAction", "es.codeoverdose.gym.timer.RestTarget",
@@ -38,6 +40,7 @@ METHODS = frozenset({
     "prepareLocalTimerFixture", "guardLocalTransport", "verifyLocalOfflineTransport", "prepareBaseline", "consentAndLanguage", "consent", "verifyTimerRealClock", "verifyTimerNormalProbe", "verifyRealClock", "installedVersionCode", "getApp",
     "verifyTimerDefaultFocused", "verifyTimerDefaultFocusedPersistence", "startLocalDozeAlarm", "verifyLocalDozeDelivery", "discardLocalDozeFixture", "cancelLocalDozeStartProbe", "getFixtureFile", "model", "language", "onCreate", "onStart", "onResume",
     "invoke", "invokeSuspend", "<init>", "<clinit>", "run",
+    "verifyCompactShadow", "verifyCompactShadowCleanup", "reach", "waitReal", "offline", "bind", "drag", "touch", "back",
 })
 MARKERS = {
     "instrumentationFailed": "INSTRUMENTATION_FAILED",

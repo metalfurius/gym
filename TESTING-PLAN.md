@@ -2455,3 +2455,9 @@ ordinary native gate. The correction is unexecuted, local-only, no publication.
 ### Crono candidate first complete build
 - Ordinary run 52861011871 on `4d9051b` compiled; 91 of 92 native tests passed. `CronoCut1SharedRowVisualTest` failed; its log hides the assertion by design.
 - The pinned measured caption had received full width after an overflow, while the same caption in the set row had not. The row caption now uses the same full width; text, typography and assertions are unchanged. Ordinary run 52862233605 on `a62263e` confirmed it: 92 of 92 native tests, lint and both builds passed. No installed journey is implied.
+
+### Independent compact keyboard shadow
+- The manual `local_shadow_normal` job, after its unchanged normal proof and restoration, runs `NativeCompactShadowJourneyTest` at 320 dp/150% in its own processes on the same prepared draft (12/13/14 kg).
+- Real injected touches start set 1 and then set 2 (a real 12-second rest). The third load field must be whole, with a 4 dp margin above both the keyboard window and the native inset, while the pinned timer stays visible. One input changes 14 to 15; two consecutive positive seconds are read under the keyboard; one Back must leave it closed and stable for 500 ms.
+- The workout is saved offline, synchronized, read by the independent web peer with the exact hash, then only that session is deleted in a new process and the settings are restored. `validate-compact-shadow.py` accepts only the complete closed receipt.
+- It adds to the integrated, focused, physical and alarm gates and replaces none. A failed phase now also prints its already redacted public status in the job log; verdicts are unchanged.

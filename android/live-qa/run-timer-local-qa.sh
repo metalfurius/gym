@@ -60,7 +60,10 @@ python3 android/live-qa/check-physical-focus-diagnostic.py --self-test
 python3 android/live-qa/validate-local-timer-evidence.py modal-self-test
 python3 android/live-qa/validate-local-timer-evidence.py keyboard-self-test
 python3 android/live-qa/validate-fixture-observation.py --self-test
-if [ "$scenario" = normal-shadow ]; then python3 android/live-qa/validate-shadow-normal.py --self-test; fi
+if [ "$scenario" = normal-shadow ]; then
+    python3 android/live-qa/validate-shadow-normal.py --self-test
+    python3 android/live-qa/validate-compact-shadow.py --self-test
+fi
 # Fail before ANY Android mutation unless exactly one actual emulator is
 # present. Pin every subsequent adb invocation and Python child to it.
 device_list=$(adb devices)
@@ -152,7 +155,7 @@ PYFIXDONE
             python3 - "$evidence/local-normal-shadow-only.json" <<'PYSHADOWDONE' || failed=1
 import json,sys
 json.dump({'schemaVersion':1,'scenario':'normal-shadow','layoutProducerVerified':True,'legacyNormalValidatorPassed':True,
-    'shadowActionsVerified':True,'peerOriginalUnchanged':True,'preparedCaptureAbsent':True,'deviceTeardownVerified':True,
+    'shadowActionsVerified':True,'compactKeyboardJourneyVerified':True,'peerOriginalUnchanged':True,'preparedCaptureAbsent':True,'deviceTeardownVerified':True,
     'notIntegratedAcceptance':True,'localVenueOnly':True},open(sys.argv[1],'w'))
 PYSHADOWDONE
         fi
@@ -205,6 +208,10 @@ phase() {
         navigation_args+=(-e gymLocalTimerScenario normal-shadow)
     elif [[ "$scenario" == normal-shadow && "$method" == verifyTimerNormalProbe ]]; then
         return 1
+    fi
+    if [ "$test_class" = NativeCompactShadowJourneyTest ]; then
+        [[ "$scenario" == normal-shadow && ( "$method" == verifyCompactShadow || "$method" == verifyCompactShadowCleanup ) ]]
+        navigation_args+=(-e gymLocalTimerScenario compact-shadow)
     fi
     if [[ "$method" == startLocalDozeAlarm || "$method" == verifyLocalDozeDelivery || "$method" == discardLocalDozeFixture || "$method" == cancelLocalDozeStartProbe ]]; then
         [[ ( "$scenario" == long-doze || "$scenario" == long-doze-start-probe || "$scenario" == ordinary-cold-alarm ) && "$doze_duration" =~ ^[0-9]+$ ]]
@@ -313,14 +320,31 @@ PYOBS
                 test ! -e "$evidence/native-local-normal-shadow-start-failure.json"
                 pull_if_present native-local-normal-shadow-start-failure.json "$private/native-local-normal-shadow-start-failure.json"
             fi ;;
+        verifyCompactShadow|verifyCompactShadowCleanup)
+            for name in native-local-compact-shadow.json native-local-compact-shadow-failure.png native-local-compact-cleanup.json; do
+                pull_if_present "$name" "$evidence/$name"
+            done ;;
         startLocalDozeAlarm|verifyLocalDozeDelivery|discardLocalDozeFixture|cancelLocalDozeStartProbe)
             # Never publish the private rest generation, owner or fixture.
             ;;
         *) return 1 ;;
     esac
-    python3 - "$evidence/$method-status.json" <<'PY'
-import json,sys
-assert json.load(open(sys.argv[1]))['oneTestPassed'] is True,'Local Android instrumentation phase failed; isolated evidence retained.'
+    # Same verdict. On failure only, repeat in the job log the already redacted
+    # public status plus closed stage words; never raw output or fixture data.
+    python3 - "$evidence" "$method" <<'PY'
+import json,re,sys
+from pathlib import Path
+root,method=Path(sys.argv[1]),sys.argv[2]
+status=json.loads((root/f'{method}-status.json').read_text())
+if status['oneTestPassed'] is not True:
+    word=re.compile(r'[A-Za-z0-9-]{1,64}');reports={}
+    for name in ('native-live-qa-timer-multi.json','native-live-qa-timer-normal-probe.json','native-local-default-focused.json',
+                 'native-local-default-persistence.json','native-live-qa-timer-cleanup.json','native-local-compact-shadow.json'):
+        try:value=json.loads((root/name).read_text())
+        except (OSError,ValueError):continue
+        reports[name]={k:value[k] for k in ('stage','failedAt','failureType') if type(value.get(k)) is str and word.fullmatch(value[k])}
+    print('Redacted local phase diagnostic: '+json.dumps({'phase':method,'status':status,'reports':reports},sort_keys=True))
+    raise SystemExit('Local Android instrumentation phase failed; isolated evidence retained.')
 PY
 }
 phase guardLocalTransport LocalTimerFixtureTest
@@ -546,6 +570,33 @@ assert re.fullmatch('[0-9]+',os.environ['GITHUB_RUN_ID']) and re.fullmatch('[0-9
 json.dump({'schemaVersion':1,'head':head,'tree':tree,'run':os.environ['GITHUB_RUN_ID'],'attempt':os.environ['GITHUB_RUN_ATTEMPT'],
     'scenario':'normal-shadow','producer':'NativeNormalShadowJourneyTest','layoutProducer':'NativeLiveJourneyTest.verifyTimerMultiSet'},open(sys.argv[1],'w'))
 PYSHADOWPROVENANCE
+    # Independent 320dp/150% keyboard journey on the restored prepared draft.
+    # Own class, processes, receipt and web read. It adds to every older gate.
+    for name in native-local-compact-shadow.json native-local-compact-shadow-failure.png native-local-compact-expected.json native-local-compact-cleanup.json; do
+        test ! -e "$evidence/$name"
+        adb shell run-as "$pkg" test ! -e "files/$name"
+    done
+    adb shell wm density 160
+    adb shell wm size 320x640
+    adb shell settings put system font_scale 1.5
+    adb shell am force-stop "$pkg"
+    adb shell "if pidof $pkg >/dev/null; then exit 42; else code=\$?; test \"\$code\" -eq 1; fi"
+    phase verifyCompactShadow NativeCompactShadowJourneyTest
+    pull_file native-local-compact-expected.json "$private/compact-expected.json"
+    NODE_USE_ENV_PROXY=0 NO_PROXY=127.0.0.1 node android/live-qa/timer-local-peer.mjs "$private/account.json" read "$prepared_id" > "$evidence/local-compact-web-read.json"
+    python3 - "$private/compact-expected.json" "$private/original.json" "$prepared_id" "$evidence/local-compact-web-read.json" <<'PYCOMPACTPEER'
+import json,re,sys
+expected,original=[json.load(open(p)) for p in sys.argv[1:3]];web=json.load(open(sys.argv[4]))
+if not (expected['captureId']==sys.argv[3] and expected['originalHash']==original['fieldsHash'] and
+        re.fullmatch('[a-f0-9]{64}',expected['fieldsHash']) and web=={'fieldsHash':expected['fieldsHash'],'actualLocalAuth':True}):
+    raise SystemExit('Compact shadow web read did not match the exact saved workout')
+PYCOMPACTPEER
+    adb shell am force-stop "$pkg"
+    phase verifyCompactShadowCleanup NativeCompactShadowJourneyTest
+    NODE_USE_ENV_PROXY=0 NO_PROXY=127.0.0.1 node android/live-qa/timer-local-peer.mjs "$private/account.json" absent "$prepared_id" > "$evidence/local-compact-web-absent.json"
+    NODE_USE_ENV_PROXY=0 NO_PROXY=127.0.0.1 node android/live-qa/timer-local-peer.mjs "$private/account.json" read "$original_id" > "$evidence/local-original-after.json"
+    python3 android/live-qa/validate-compact-shadow.py "$evidence"
+    restore_display
     shadow_proved=1
     exit 0
 fi
