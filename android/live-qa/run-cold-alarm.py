@@ -78,12 +78,6 @@ def boundary_evidence(offset,timeline):
     nowElapsed, before its owned WakeFromIdle event. The sampled RTC/elapsed
     labels are compatible with a one-ms conversion boundary; they do not
     establish a continuously constant clock offset.
-
-    Both clocks are truncated to whole ms on their own, so one fixed offset
-    shows as 0 or -1 depending only on where inside a ms each read falls. The
-    run must have shown that -1 itself, but any of its samples proves it: the
-    two next to the due time are no better witnesses than the others, and
-    asking only them rejected alarms delivered on time by chance.
     """
     require(type(offset) is int and 0<=offset<=100,'cold-boundary-registered-app-due-offset')
     require(type(timeline) is list and 3<=len(timeline)<=100,'cold-boundary-timeline')
@@ -96,7 +90,7 @@ def boundary_evidence(offset,timeline):
             pre['processAbsent'] is True and pre['alarmIdentitySame'] is True and post['processAbsent'] is False and
             post['alarmIdentitySame'] is None and all(row['processAbsent'] is True and row['alarmIdentitySame'] is True
                 and row['rtcFromDueMs']<0 and row['elapsedFromDueMs']<0 for row in timeline[:index]) and
-            -1 in diffs,'cold-boundary-bracket-incompatible')
+            -1 in diffs[index-1:index+1],'cold-boundary-bracket-incompatible')
     return {'schemaVersion':1,'kind':'source-compatible-raw-minus-one-ms',
             'source':'AOSP16_R1_LAZY_ALARM_STORE_ELAPSED_ADMISSION','constantClockOffsetProven':False,
             'registeredElapsedFromAppDueMs':offset,'preIndex':index-1,'postIndex':index,

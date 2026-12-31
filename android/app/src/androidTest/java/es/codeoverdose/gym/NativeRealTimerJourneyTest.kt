@@ -8504,7 +8504,7 @@ class NativeRealTimerJourneyTest {
                     // Closed booleans of the refused start or restart, read only
                     // after the original wait already failed.
                     val now=app.timer.state();val v=onMain{_,vm->vm.state};val touch=laterRowTouch.orEmpty().map{it.jsonObject}
-                    val facts=obj("restPresent" to JsonPrimitive(now!=null),
+                    val facts=obj("restPresent" to JsonPrimitive(now!=null),"touchObserved" to JsonPrimitive(laterRowTouch!=null),
                         "touchDown" to JsonPrimitive(touch.any{it["kind"]==str("DOWN")}),"touchUp" to JsonPrimitive(touch.any{it["kind"]==str("UP")}),
                         "touchCancelled" to JsonPrimitive(touch.any{it["kind"]==str("CANCEL")}),
                         "touchInsideRow" to JsonPrimitive(touch.isNotEmpty() && touch.all{it["insideExpected"]==JsonPrimitive(true)}),
@@ -8537,6 +8537,7 @@ class NativeRealTimerJourneyTest {
             val settled:(()->Boolean)?=if(set in 1..2){{owned() && localImeWindow().let{it.shown==false && it.count==0 && it.windowId==null}}}else null
             val low=SystemClock.elapsedRealtime();click(rowControl(set),listTarget=true,firstRowDuration=if(traceFirst)duration else null,guard=settled,settledRow=settled!=null)
             val raw=current(set,duration,previous,traceFirst);val high=SystemClock.elapsedRealtime()
+            laterRowTouch=null // accepted; a later wait must not show this touch
             check(raw.startElapsed in low..high && raw.accumulated==0L)
             check(tree().nodes.none{it.visible && (it.text=="Guardar e iniciar" || it.text=="Duración, segundos")})
             // Immediately see the pin before any subsequent scroll, proving

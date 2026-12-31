@@ -209,20 +209,6 @@ class ColdControls(unittest.TestCase):
         self.assertNotIn('secret',line);self.assertNotIn('hostBeforeMs',line)
         self.assertEqual(shown['clockLabelOffsets'],{'0':6})
 
-    def test_one_ms_label_needs_its_own_witness_but_not_beside_the_due_time(self):
-        def timeline(offsets):
-            elapsed=[-3000,-2000,-1000,-400,300]
-            return [{'rtcFromDueMs':e+o,'elapsedFromDueMs':e,'processAbsent':e<0,'alarmIdentitySame':True if e<0 else None}
-                    for e,o in zip(elapsed,offsets)]
-        for witness in range(5):
-            offsets=[0]*5;offsets[witness]=-1
-            proof=cold.boundary_evidence(0,timeline(offsets))
-            self.assertEqual((proof['offsetMinusOneSamples'],proof['offsetZeroSamples']),(1,4))
-            self.assertTrue(cold.replay_boundary(proof,timeline(offsets)))
-        for offsets in ([0]*5,[0,-2,0,-1,0],[1,-1,0,0,0]):self.reject(lambda:cold.boundary_evidence(0,timeline(offsets)))
-        late=timeline([-1,0,0,0,0]);late[3]['processAbsent']=False;self.reject(lambda:cold.boundary_evidence(0,late))
-        late=timeline([-1,0,0,0,0]);late[2]['alarmIdentitySame']=None;self.reject(lambda:cold.boundary_evidence(0,late))
-
     def test_closed_short_scope_source(self):
         path=Path(__file__).parent
         src=(path/'run-cold-alarm.py').read_text()
