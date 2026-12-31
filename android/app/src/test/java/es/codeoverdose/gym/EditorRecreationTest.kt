@@ -374,7 +374,9 @@ class EditorRecreationTest {
             vm=androidx.lifecycle.ViewModelProvider(compose.activity)[GymViewModel::class.java]
             vm.start(vm.app.repository.routines("owner").single())
         }
-        compose.waitUntil(5000){vm.state.draft!=null}
+        // Reading the screen also lets the paused main looper publish the draft.
+        compose.waitUntil(5000){compose.onAllNodesWithText("Continuar entrenamiento").fetchSemanticsNodes().isNotEmpty()}
+        compose.runOnIdle{assertNotNull(vm.state.draft)}
         compose.onNodeWithText("Rutinas").performClick()
         compose.waitUntil(5000){compose.onAllNodesWithContentDescription("Editar rutina").fetchSemanticsNodes().isNotEmpty()}
         compose.onNodeWithContentDescription("Editar rutina").performClick()
