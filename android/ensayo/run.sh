@@ -22,6 +22,6 @@ for name in ('multi','normal-probe'):
     print('== FACT',name,'rests',a.get('savedMeasuredRests'),'largest sample gap ms',max([b-c for c,b in zip(ticks,ticks[1:])],default=None))
 PYFACTS
 if [ "$status" -ne 0 ]; then
-    for file in "$GYM_DEVICE_QA_EVIDENCE"/*.json; do [ -f "$file" ] && { echo "== ${file##*/}"; cut -c1-6000 "$file" | head -80; echo; }; done
+    for file in "$GYM_DEVICE_QA_EVIDENCE"/*.json; do [ -f "$file" ] && { echo "== ${file##*/}"; fold -w 12000 "$file" | head -80; echo; }; done
 fi
 exit "$status"

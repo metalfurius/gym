@@ -9,6 +9,10 @@ concurrency:
     cancel-in-progress: true
 jobs:
     rehearsal:
+        strategy:
+            fail-fast: false
+            matrix:
+                sample: [1, 2, 3]
         runs-on: ubuntu-24.04
         timeout-minutes: 50
         steps:
@@ -40,7 +44,7 @@ jobs:
                   path: |
                       ~/.gradle/caches/modules-2
                       ~/.gradle/wrapper
-                  key: ensayo-dependencies-v1-${{ github.run_id }}-${{ github.run_attempt }}
+                  key: ensayo-dependencies-v1-${{ github.run_id }}-${{ github.run_attempt }}-${{ matrix.sample }}
                   restore-keys: ensayo-dependencies-v1-
             - name: Install the existing pinned local rules engine
               run: npm ci --ignore-scripts --prefix tests/firestore
