@@ -8345,12 +8345,16 @@ class NativeRealTimerJourneyTest {
         // unlock. Close it once, if at all, and need half a second without it.
         fun settleReturnedKeyboard(){
             val settleBy=SystemClock.elapsedRealtime()+5000L;var clearSince=0L;var closed=false;var list:Rect?=null
+            // Without a keyboard the list reaches the bottom it had on entry.
+            // Rehearsals found it 133 dp short after unlocking, with an empty
+            // band under it until something else moved the screen.
+            val bottom=checkNotNull(report["sessionEntryViewport"]?.jsonObject?.get("availableBottomPx")?.jsonPrimitive?.intOrNull)
             while(true){
-                val now=SystemClock.elapsedRealtime();check(now<settleBy){"Returned keyboard did not settle"}
+                val now=SystemClock.elapsedRealtime();check(now<settleBy){"Returned keyboard did not settle or left an empty band"}
                 val nowList=runCatching{tree().listNode().rect}.getOrNull()
                 if(imeVisible() || imeInsets()){check(!closed){"Keyboard returned twice"};hideIme();closed=true;clearSince=0L
                     report=report.with("installedKeyboardReturns" to JsonPrimitive((report["installedKeyboardReturns"]?.jsonPrimitive?.intOrNull?:0)+1))}
-                else if(clearSince==0L || nowList==null || nowList!=list){clearSince=now;list=nowList}
+                else if(clearSince==0L || nowList==null || nowList!=list || nowList.bottom!=bottom){clearSince=now;list=nowList}
                 else if(now-clearSince>=500L)break
                 SystemClock.sleep(50)
             }
