@@ -200,6 +200,10 @@ class NativeLiveJourneyTest {
             compose.runOnUiThread{model().state.restDefaultDuration==seconds}}
     }
     private fun offline(value:Boolean){
+        // Opening the app starts one synchronisation. Cut in the middle, its
+        // request waits for an answer that cannot arrive and its notice then
+        // covers a later control. Let it finish, as any wait for the cloud.
+        if(value)waitFor(45000){compose.runOnUiThread{!model().state.busy && !model().state.syncing}}
         shell("cmd connectivity airplane-mode ${if(value)"enable" else "disable"}");shell("svc wifi ${if(value)"disable" else "enable"}")
         val manager=app.getSystemService(ConnectivityManager::class.java)
         waitFor(30000){
