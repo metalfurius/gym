@@ -13,7 +13,6 @@ import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.unit.dp
-import androidx.core.graphics.Insets
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.lifecycle.ViewModelProvider
@@ -72,10 +71,8 @@ class RestWithoutPermissionTest {
         private var keyboard=0
         fun report(height:Int){keyboard=height;dispatchApplyWindowInsets(checkNotNull(rootWindowInsets))}
         @Composable override fun Content()=AboveKeyboard(Modifier.fillMaxSize(),gap=4.dp){Box(Modifier.fillMaxSize().testTag("above-keyboard"))}
-        override fun dispatchApplyWindowInsets(insets:android.view.WindowInsets):android.view.WindowInsets {
-            val stale=WindowInsetsCompat.Builder().setInsets(WindowInsetsCompat.Type.systemBars(),Insets.of(0,0,0,keyboard)).build()
-            return super.dispatchApplyWindowInsets(checkNotNull(stale.toWindowInsets()))
-        }
+        @Suppress("DEPRECATION") override fun dispatchApplyWindowInsets(insets:android.view.WindowInsets):android.view.WindowInsets=
+            super.dispatchApplyWindowInsets(insets.replaceSystemWindowInsets(0,0,0,keyboard))
     }
     @Test fun `content stays above the keyboard and takes back the space of one that left`() {
         lateinit var host:StaleKeyboard
