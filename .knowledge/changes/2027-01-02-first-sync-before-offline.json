@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "id": "2027-01-02-first-sync-before-offline",
+  "date": "2027-01-02",
+  "impact": "update",
+  "summary": "Let the synchronisation that opens the app finish before an installed phase cuts the network, explain a red installed phase with closed facts, and read the idle state once more when its reads disagree.",
+  "documents": [
+    "TESTING-PLAN.md"
+  ],
+  "evidence": [
+    "android/app/src/androidTest/java/es/codeoverdose/gym/NativeLiveJourneyTest.kt",
+    "android/app/src/androidTest/java/es/codeoverdose/gym/NativeRealTimerJourneyTest.kt",
+    "android/live-qa/run-device-journey.sh",
+    "android/live-qa/test-doze-alarm.py"
+  ]
+}
