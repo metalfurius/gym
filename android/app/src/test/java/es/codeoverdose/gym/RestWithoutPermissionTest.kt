@@ -69,7 +69,8 @@ class RestWithoutPermissionTest {
     /** Hands its content a keyboard height that the window itself denies: what
      * Compose is left with when Android cancels the keyboard's animation. */
     private class StaleKeyboard(context:android.content.Context):AbstractComposeView(context) {
-        var keyboard=300
+        private var keyboard=0
+        fun report(height:Int){keyboard=height;dispatchApplyWindowInsets(checkNotNull(rootWindowInsets))}
         @Composable override fun Content()=AboveKeyboard(Modifier.fillMaxSize(),gap=4.dp){Box(Modifier.fillMaxSize().testTag("above-keyboard"))}
         override fun dispatchApplyWindowInsets(insets:android.view.WindowInsets):android.view.WindowInsets {
             val stale=WindowInsetsCompat.Builder().setInsets(WindowInsetsCompat.Type.systemBars(),Insets.of(0,0,0,keyboard)).build()
@@ -81,14 +82,17 @@ class RestWithoutPermissionTest {
         fun bottom()=compose.onNodeWithTag("above-keyboard").fetchSemanticsNode().boundsInWindow.bottom
         fun frames(count:Int)=repeat(count){compose.mainClock.advanceTimeByFrame();drain()}
         compose.mainClock.autoAdvance=false
-        compose.runOnUiThread{host=StaleKeyboard(compose.activity);compose.activity.setContentView(host);host.requestApplyInsets()}
-        drain();frames(6)
-        val full=host.keyboard+bottom()+4f
+        compose.runOnUiThread{host=StaleKeyboard(compose.activity);compose.activity.setContentView(host)}
+        drain();frames(3);val full=bottom()
         assertEquals(false,ViewCompat.getRootWindowInsets(host)?.isVisible(WindowInsetsCompat.Type.ime()))
-        assertEquals("room for the keyboard",compose.activity.window.decorView.height.toFloat(),full,0.5f)
+        compose.runOnUiThread{host.report(300)};drain();frames(3)
+        assertEquals("room for the keyboard and its gap",full-304f,bottom(),0.5f)
         repeat(12){compose.mainClock.advanceTimeBy(50);drain()}
         assertEquals("space taken back",full,bottom(),0.5f)
-        compose.runOnUiThread{host.keyboard=0;host.requestApplyInsets()};drain();frames(3)
+        // A new height is a new keyboard, until it also proves to be stale.
+        compose.runOnUiThread{host.report(200)};drain();frames(3)
+        assertEquals("room for the next one",full-204f,bottom(),0.5f)
+        compose.runOnUiThread{host.report(0)};drain();frames(3)
         assertEquals("no keyboard",full,bottom(),0.5f)
     }
     @Test fun `a keyboard that comes back at the same height is never covered`() {
