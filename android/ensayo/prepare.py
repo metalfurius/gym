@@ -19,10 +19,10 @@ def swap(path, pairs):
 swap(root / "js/firebase-config.js", [("gymm-178fb", "demo-gym-sync", 3)])
 swap(main / "AndroidManifest.xml", [('android:usesCleartextTraffic="false"', 'android:usesCleartextTraffic="true"', 1)])
 swap(main / "java/es/codeoverdose/gym/data/CloudClient.kt",
-     [("https://firestore.googleapis.com/v1/", "http://10.0.2.2:8189/v1/", 2)])
+     [("https://firestore.googleapis.com/v1/", "http://10.0.2.2:18189/v1/", 2)])
 swap(main / "java/es/codeoverdose/gym/data/AuthStore.kt",
-     [("https://identitytoolkit.googleapis.com/", "http://10.0.2.2:9099/identitytoolkit.googleapis.com/", 2),
-      ("https://securetoken.googleapis.com/", "http://10.0.2.2:9099/securetoken.googleapis.com/", 1)])
+     [("https://identitytoolkit.googleapis.com/", "http://10.0.2.2:19099/identitytoolkit.googleapis.com/", 2),
+      ("https://securetoken.googleapis.com/", "http://10.0.2.2:19099/securetoken.googleapis.com/", 1)])
 if not baseline:
     tests = root / "android/app/src/androidTest/java/es/codeoverdose/gym"
     for path in tests.glob("*.kt"):

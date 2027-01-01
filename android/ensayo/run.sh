@@ -10,6 +10,8 @@ sleep 2; adb wait-for-device
 adb push android/ensayo/airgap.sh /data/local/tmp/gym-airgap.sh > /dev/null
 adb shell 'nohup sh /data/local/tmp/gym-airgap.sh > /data/local/tmp/gym-airgap.log 2>&1 &'
 sleep 1; adb shell pgrep -f gym-airgap.sh > /dev/null && echo '== FACT airplane mode really cuts the local server'
+node android/ensayo/far-server.mjs &
+far=$!; trap 'kill $far 2> /dev/null || true' EXIT; sleep 1; kill -0 $far
 status=0
 NODE_USE_ENV_PROXY=0 NO_PROXY=127.0.0.1 NODE_OPTIONS="--import=file://$PWD/android/ensayo/local-fetch.mjs" \
     ./android/live-qa/run-device-journey.sh || status=$?

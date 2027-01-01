@@ -4,9 +4,9 @@
 cut=0
 while :; do
     if [ "$(settings get global airplane_mode_on)" = 1 ]; then
-        [ $cut = 0 ] && iptables -I OUTPUT -p tcp -d 10.0.2.2 -m multiport --dports 8189,9099 -j REJECT && cut=1
+        [ $cut = 0 ] && iptables -I OUTPUT -p tcp -d 10.0.2.2 -m multiport --dports 18189,19099 -j REJECT && cut=1
     elif [ $cut = 1 ]; then
-        iptables -D OUTPUT -p tcp -d 10.0.2.2 -m multiport --dports 8189,9099 -j REJECT && cut=0
+        iptables -D OUTPUT -p tcp -d 10.0.2.2 -m multiport --dports 18189,19099 -j REJECT && cut=0
     fi
     sleep 0.2
 done
