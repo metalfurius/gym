@@ -74,12 +74,22 @@
   ],
   [
    "",
+   "/** Android can cancel the keyboard's animation, as it does when the phone is\n * unlocked inside a workout. Compose then keeps the last height it was told and\n * leaves an empty band under the list. The window's own insets are the truth:\n * the same height with no keyboard for 300 ms is that leftover. A keyboard\n * that is really closing changes its height all the time and is not touched. */\n@Composable private fun keyboardLeftover(reported:Int):Boolean {\n    val view=LocalView.current\n    var gone by remember(reported) { mutableStateOf(false) }\n    LaunchedEffect(view,reported) {\n        var misses=0\n        while(reported>0 && !gone) {\n            delay(100)\n            if(ViewCompat.getRootWindowInsets(view)?.isVisible(WindowInsetsCompat.Type.ime())!=false)misses=0\n            else if(++misses==3)gone=true\n        }\n    }\n    return gone\n}\n",
+   1
+  ],
+  [
+   "",
    "    // Android can change these permissions while Gym is paused or, from the\n    // notification shade or split screen, only unfocused. One read per return\n    // of either is enough; no polling beside the running timer.\n    val windowInfo=LocalWindowInfo.current\n    var alertIssue by remember{mutableStateOf(vm.app.timer.alertIssue())}\n    LaunchedEffect(lifecycle,windowInfo){lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED){\n        snapshotFlow{windowInfo.isWindowFocused}.collect{alertIssue=vm.app.timer.alertIssue()}\n    }}\n    val fixAlert={if(alertIssue==RestAlertIssue.NOTIFICATIONS)requestNotifications() else requestExact()}\n",
    1
   ],
   [
    "            RestBanner(vm,active,reading,activeTarget,enabled=!s.busy,\n",
    "            RestBanner(vm,active,reading,activeTarget,enabled=!s.busy,alertIssue=alertIssue,onFixAlert=fixAlert,\n",
+   1
+  ],
+  [
+   "        Box(Modifier.weight(1f).imePadding().padding(bottom=if(imeBottom>0)4.dp else 0.dp)) {\n",
+   "        val leftover=keyboardLeftover(imeBottom)\n        Box(Modifier.weight(1f).then(if(leftover)Modifier else Modifier.imePadding().padding(bottom=if(imeBottom>0)4.dp else 0.dp))) {\n",
    1
   ],
   [
