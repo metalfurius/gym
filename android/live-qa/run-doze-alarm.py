@@ -378,6 +378,18 @@ def failure_line(report):
     return 'Closed alarm failure: '+json.dumps(line,sort_keys=True)
 
 
+def idle_reading(device):
+    """Idle dump, power and deep state are three commands at three instants.
+    Android leaves deep idle once, before the alarm, and that can fall between
+    them. Read the three again, once, when they disagree. What is returned has
+    to pass the same unchanged agreement checks; nothing is accepted here."""
+    for last in (False,True):
+        raw=device.cmd('dumpsys','deviceidle');idle=policy.idle_snapshot(raw);power=device.power()
+        deep=device.cmd('cmd','deviceidle','get','deep').strip()
+        if last or deep==idle['deepState'] and (idle['deepState']=='IDLE')==power['idle']:return raw,idle,power,deep
+        print('Closed alarm note: idle state changed between its three reads; read once more.',file=sys.stderr)
+
+
 def prove_event_with_diagnostic(report,ev,f,receiver_pid,delivered):
     diagnostic=event_failure_diagnostic(ev,f,receiver_pid,delivered)
     try:return event_proof(ev,f,receiver_pid,delivered)
@@ -677,8 +689,7 @@ def run(device,f,planned_policy,job_window,stream_path,registration):
             require_job_remaining(job_window,max(0,due_elapsed-elapsed)+post_reserve)
             host_after=round((time.monotonic()-origin)*1000)
             require(abs((rtc-due)-(elapsed-due_elapsed))<=350 and device.boot()==f['rest']['boot'],'clock-or-boot-changed')
-            raw_idle=device.cmd('dumpsys','deviceidle');i=policy.idle_snapshot(raw_idle);p=device.power()
-            deep=device.cmd('cmd','deviceidle','get','deep').strip()
+            raw_idle,i,p,deep=idle_reading(device)
             require(deep==i['deepState'] and policy.plan(raw_idle,raw,budget)['policy']==planned_policy,'policy-or-idle-readback-changed')
             require(not i['screenOn'] and not i['charging'] and not p['powered'] and p['wakefulness'] in ('Asleep','Dozing'),'device-woke-externally')
             device.offline()
