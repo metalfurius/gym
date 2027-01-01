@@ -153,24 +153,6 @@ private fun unclippedRestBounds(position:RestAnchorPosition,reject:(AnchorReason
     return rect.takeIf{it.valid()}?:run{reject(AnchorReason.COORDINATES_INVALID);null}
 }
 
-/** Android can cancel the keyboard's animation, as it does when the phone is
- * unlocked inside a workout. Compose then keeps the last height it was told and
- * leaves an empty band under the list. The window's own insets are the truth:
- * the same height with no keyboard for 300 ms is that leftover. A keyboard
- * that is really closing changes its height all the time and is not touched. */
-@Composable private fun keyboardLeftover(reported:Int):Boolean {
-    val view=LocalView.current
-    var gone by remember(reported) { mutableStateOf(false) }
-    LaunchedEffect(view,reported) {
-        var misses=0
-        while(reported>0 && !gone) {
-            delay(100)
-            if(ViewCompat.getRootWindowInsets(view)?.isVisible(WindowInsetsCompat.Type.ime())!=false)misses=0
-            else if(++misses==3)gone=true
-        }
-    }
-    return gone
-}
 @Composable fun SessionScreen(vm:GymViewModel,requestNotifications:()->Unit,requestExact:()->Unit,onDone:()->Unit) {
     val s=vm.state;val l:(String,String)->String=vm::copy;val draft=s.draft
     if(draft==null) { Column(Modifier.padding(20.dp)) { EmptyState(l("No hay entrenamiento activo","No active workout"),l("Elige una rutina para empezar.","Choose a routine to get started."));TextButton(onClick=onDone){Text(l("Volver","Back"))} };return }
@@ -475,9 +457,7 @@ private fun unclippedRestBounds(position:RestAnchorPosition,reject:(AnchorReason
         // banner. Scaffold already consumed the navigation-bar padding.
         // The extra four dp exists only with a real bottom IME inset, so
         // a fully contained focused field keeps its entire lower border.
-        val imeBottom=WindowInsets.ime.getBottom(LocalDensity.current)
-        val leftover=keyboardLeftover(imeBottom)
-        Box(Modifier.weight(1f).then(if(leftover)Modifier else Modifier.imePadding().padding(bottom=if(imeBottom>0)4.dp else 0.dp))) {
+        AboveKeyboard(Modifier.weight(1f),gap=4.dp) {
         LazyColumn(state=listState,modifier=Modifier.fillMaxSize().onGloballyPositioned{listPosition.coordinates=it},contentPadding=PaddingValues(start=20.dp,end=20.dp,top=8.dp,bottom=20.dp),verticalArrangement=Arrangement.spacedBy(14.dp)) {
         // The permission notice belongs to this first item. A list item of its
         // own would shift every following index when a rest starts or ends,

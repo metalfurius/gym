@@ -12,6 +12,7 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.lifecycle.ViewModelProvider
 import es.codeoverdose.gym.data.*
 import es.codeoverdose.gym.timer.*
+import es.codeoverdose.gym.ui.KeyboardLeftover
 import kotlinx.serialization.json.*
 import org.junit.*
 import org.junit.Assert.*
@@ -57,23 +58,33 @@ class RestWithoutPermissionTest {
         drain()
     }
 
-    @Test fun `the list takes back the space of a keyboard that already left`() {
-        compose.runOnUiThread{vm.editors.screen.value="session"};compose.waitForIdle()
-        fun bottom()=compose.onNode(hasScrollToIndexAction()).fetchSemanticsNode().boundsInRoot.bottom
-        val full=bottom()
-        // What Compose is left with when Android cancels the keyboard's
-        // animation: a height, while the window itself shows no keyboard.
-        compose.mainClock.autoAdvance=false
-        compose.runOnUiThread {
-            val content=compose.activity.findViewById<android.view.ViewGroup>(android.R.id.content).getChildAt(0)
-            assertEquals(false,ViewCompat.getRootWindowInsets(content)?.isVisible(WindowInsetsCompat.Type.ime()))
-            ViewCompat.dispatchApplyWindowInsets(content,WindowInsetsCompat.Builder().setInsets(WindowInsetsCompat.Type.systemBars(),Insets.of(0,0,0,300)).build())
+    @Test fun `every screen that types leaves room for the keyboard and takes it back`() {
+        for(screen in listOf("session","routine-edit")) {
+            compose.mainClock.autoAdvance=true
+            compose.runOnUiThread{if(screen=="routine-edit")vm.editors.routine(routine(6));vm.editors.screen.value=screen};compose.waitForIdle()
+            fun bottom()=compose.onNode(hasScrollToIndexAction()).fetchSemanticsNode().boundsInRoot.bottom
+            val full=bottom()
+            fun report(height:Int)=compose.runOnUiThread {
+                val content=compose.activity.findViewById<android.view.ViewGroup>(android.R.id.content).getChildAt(0)
+                // The window itself shows no keyboard: this is only what
+                // Compose is left with when Android cancels its animation.
+                assertEquals(false,ViewCompat.getRootWindowInsets(content)?.isVisible(WindowInsetsCompat.Type.ime()))
+                ViewCompat.dispatchApplyWindowInsets(content,WindowInsetsCompat.Builder().setInsets(WindowInsetsCompat.Type.systemBars(),Insets.of(0,0,0,height)).build())
+            }
+            compose.mainClock.autoAdvance=false
+            report(300);drain();repeat(3){compose.mainClock.advanceTimeByFrame();drain()}
+            // Still above it inside the time a real closing keyboard may take.
+            assertTrue("$screen $full ${bottom()}",bottom()<full-250f)
+            repeat(12){compose.mainClock.advanceTimeBy(50);drain()}
+            assertEquals(screen,full,bottom(),0.5f)
+            report(0);drain();repeat(3){compose.mainClock.advanceTimeByFrame();drain()}
+            assertEquals(screen,full,bottom(),0.5f)
         }
-        drain();repeat(3){compose.mainClock.advanceTimeByFrame();drain()}
-        // Still untouched inside the time a real closing keyboard may take.
-        assertTrue("$full ${bottom()}",bottom()<full-250f)
-        repeat(12){compose.mainClock.advanceTimeBy(50);drain()}
-        assertEquals(full,bottom(),0.5f)
+    }
+    @Test fun `a keyboard that comes back at the same height is never covered`() {
+        val reads=KeyboardLeftover()
+        assertEquals(listOf(false,false,true,true,false,false,false,true,false,false),
+            listOf(false,false,false,false,true,false,false,false,null,false).map(reads::read))
     }
     @Test fun `starting and cancelling a silent rest keeps the exercise the user was on`() {
         compose.runOnUiThread{vm.editors.screen.value="session"};compose.waitForIdle()

@@ -17,7 +17,7 @@ def check(ok):
 # row. Removed first, so every older source control sees its original bytes.
 import json
 partial_row_projection=(ROOT/'android/live-qa/focused-partial-row-source-projection.json').read_bytes()
-check(sha256(partial_row_projection).hexdigest()=='fc53d8c1d90d086ac273c52dede2b23563a1b276b8904ac563d1a19b44a667db')
+check(sha256(partial_row_projection).hexdigest()=='972d45385f8c83332befd5e0e93d9ee34bd5a052a2246c67925c61c8dde6fa0a')
 partial_row=json.loads(partial_row_projection);check(set(partial_row)=={'kotlin','validator'})
 for old,new,count in reversed(partial_row['kotlin']):
     check(bool(new) and s.count(new)==count);s=s.replace(new,old)
@@ -1635,7 +1635,7 @@ workout_layout=(ROOT/'android/app/src/main/java/es/codeoverdose/gym/ui/WorkoutSc
 # Pinned exact Crono design inverse. The reviewed design is removed first, so
 # every earlier product layout control still runs on byte-identical old files.
 design_projection=(ROOT/'android/live-qa/crono-design-source-projection.json').read_bytes()
-check(sha256(design_projection).hexdigest()=='a2cb65739d0f785584ca42c3952f7f5fcd48f9dc41eef1c58bd8b30edd44d9b0')
+check(sha256(design_projection).hexdigest()=='e769e8f7c14bb6622990d8b000377668311e040687d58c425cd4bee93983c802')
 check(sha256((ROOT/'android/app/src/main/java/es/codeoverdose/gym/ui/HomeScreen.kt').read_bytes()).hexdigest()=='50cafb160efa9374896f385afd3804d5341d779e995d94b1605be35e6e91b912')
 design=json.loads(design_projection);check(set(design)=={'app','workout'})
 for old,new,count in reversed(design['app']):
