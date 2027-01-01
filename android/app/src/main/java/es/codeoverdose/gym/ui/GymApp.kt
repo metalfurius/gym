@@ -60,7 +60,7 @@ import java.util.Locale
     MaterialTheme(colorScheme=if(state.dark) CronoDark else CronoLight,shapes=Shapes(medium=RoundedCornerShape(12.dp),large=RoundedCornerShape(18.dp))) {
         Surface(Modifier.fillMaxSize(),color=MaterialTheme.colorScheme.background) {
             if(state.account==null) {
-                Box { LoginScreen(vm);SnackbarHost(snackbar,Modifier.align(Alignment.BottomCenter).navigationBarsPadding()) }
+                Box { AboveKeyboard(Modifier.fillMaxSize()) { LoginScreen(vm) };SnackbarHost(snackbar,Modifier.align(Alignment.BottomCenter).navigationBarsPadding()) }
             } else {
                 val tabs=listOf("home","routines","history","progress","settings")
                 val labels=listOf(l("Hoy","Today"),l("Rutinas","Routines"),l("Historial","History"),l("Progreso","Progress"),l("Ajustes","Settings"))
@@ -95,7 +95,8 @@ import java.util.Locale
                         when(screen) {
                             "home" -> HomeScreen(vm,onStart={ screen=if(state.draft!=null) "session" else "routines" },onQuick={ quick=true },onHistory={ screen="history" })
                             "routines" -> RoutinesScreen(vm,onStart={ routine -> if(state.draft==null || state.draft["routineId"].contentOrNull()!=routine.id || state.draft["submitted"].contentOrNull()=="true") vm.start(routine);screen="session" },onEdit={ vm.editors.routine(it);screen="routine-edit" },onAdd={ vm.editors.routine(null);screen="routine-edit" },exportFile=exportFile,importRoutines=importRoutines)
-                            "routine-edit" -> RoutineEditor(vm,selected,onDone={ screen="routines" })
+                            // Its fields go down to the last exercise's notes.
+                            "routine-edit" -> AboveKeyboard(Modifier.fillMaxSize().consumeWindowInsets(padding)) { RoutineEditor(vm,selected,onDone={ screen="routines" }) }
                             "session" -> SessionScreen(vm,requestNotifications,requestExact,onDone={ screen="home" })
                             "history" -> HistoryScreen(vm,onEdit=vm.editors::session)
                             "progress" -> ProgressScreen(vm)

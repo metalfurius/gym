@@ -8354,7 +8354,7 @@ class NativeRealTimerJourneyTest {
                 val nowList=runCatching{tree().listNode().rect}.getOrNull()
                 if(imeVisible() || imeInsets()){check(!closed){"Keyboard returned twice"};hideIme();closed=true;clearSince=0L
                     report=report.with("installedKeyboardReturns" to JsonPrimitive((report["installedKeyboardReturns"]?.jsonPrimitive?.intOrNull?:0)+1))}
-                else if(clearSince==0L || nowList==null || nowList!=list || nowList.bottom!=bottom){clearSince=now;list=nowList}
+                else if(clearSince==0L || nowList==null || nowList!=list || kotlin.math.abs(nowList.bottom-bottom)>1){clearSince=now;list=nowList}
                 else if(now-clearSince>=500L)break
                 SystemClock.sleep(50)
             }
