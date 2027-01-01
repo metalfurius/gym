@@ -69,10 +69,10 @@ class RestWithoutPermissionTest {
     /** Hands its content a keyboard height that the window itself denies: what
      * Compose is left with when Android cancels the keyboard's animation. */
     private class StaleKeyboard(context:android.content.Context):AbstractComposeView(context) {
-        var height=300
+        var keyboard=300
         @Composable override fun Content()=AboveKeyboard(Modifier.fillMaxSize(),gap=4.dp){Box(Modifier.fillMaxSize().testTag("above-keyboard"))}
         override fun dispatchApplyWindowInsets(insets:android.view.WindowInsets):android.view.WindowInsets {
-            val stale=WindowInsetsCompat.Builder().setInsets(WindowInsetsCompat.Type.systemBars(),Insets.of(0,0,0,height)).build()
+            val stale=WindowInsetsCompat.Builder().setInsets(WindowInsetsCompat.Type.systemBars(),Insets.of(0,0,0,keyboard)).build()
             return super.dispatchApplyWindowInsets(checkNotNull(stale.toWindowInsets()))
         }
     }
@@ -83,12 +83,12 @@ class RestWithoutPermissionTest {
         compose.mainClock.autoAdvance=false
         compose.runOnUiThread{host=StaleKeyboard(compose.activity);compose.activity.setContentView(host);host.requestApplyInsets()}
         drain();frames(6)
-        val full=host.height.toFloat()+bottom()+4f
+        val full=host.keyboard+bottom()+4f
         assertEquals(false,ViewCompat.getRootWindowInsets(host)?.isVisible(WindowInsetsCompat.Type.ime()))
         assertEquals("room for the keyboard",compose.activity.window.decorView.height.toFloat(),full,0.5f)
         repeat(12){compose.mainClock.advanceTimeBy(50);drain()}
         assertEquals("space taken back",full,bottom(),0.5f)
-        compose.runOnUiThread{host.height=0;host.requestApplyInsets()};drain();frames(3)
+        compose.runOnUiThread{host.keyboard=0;host.requestApplyInsets()};drain();frames(3)
         assertEquals("no keyboard",full,bottom(),0.5f)
     }
     @Test fun `a keyboard that comes back at the same height is never covered`() {
