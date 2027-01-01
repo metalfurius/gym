@@ -32,6 +32,11 @@ if not baseline:
          [("check(failure is ApiFailure && failure.status==403)", "check(failure==null || failure is ApiFailure)", 1)])
     swap(root / "android/live-qa/run-device-journey.sh", [("isolated-gymm-178fb", "isolated-demo-gym-sync", 1)])
     swap(root / "android/live-qa/web-peer.mjs", [("gymm-178fb", "demo-gym-sync", 1)])
+# Reproduce the live failure: cut the network in the middle of the first sync.
+if not baseline and sys.argv[3] == "yes":
+    swap(root / "android/app/src/androidTest/java/es/codeoverdose/gym/NativeRealTimerJourneyTest.kt",
+         [("            waitReal(45000){onMain{_,vm->!vm.state.busy && !vm.state.syncing}}\n            offline(true)\n", "            offline(true)\n", 1)])
+    print("== FACT first synchronisation is cut")
 left = [p for p in [*main.rglob("*.kt"), *main.rglob("*.xml"), root / "js/firebase-config.js"]
         if re.search(r"gymm-178fb|https://[a-z]+\.googleapis\.com", p.read_text())]
 assert not left, left

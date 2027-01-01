@@ -12,7 +12,12 @@ jobs:
         strategy:
             fail-fast: false
             matrix:
-                sample: [0, 300, 600, 900, 1200]
+                sample: [0, 600, 1200, 2500]
+                cut: ['no']
+                include:
+                    - { sample: 900, cut: 'yes' }
+                    - { sample: 1201, cut: 'yes' }
+                    - { sample: 2501, cut: 'yes' }
         runs-on: ubuntu-24.04
         timeout-minutes: 50
         steps:
@@ -50,7 +55,7 @@ jobs:
               run: npm ci --ignore-scripts --prefix tests/firestore
             - name: Point both checkouts at local emulators only
               run: |
-                  python3 android/ensayo/prepare.py . candidate
+                  python3 android/ensayo/prepare.py . candidate ${{ matrix.cut }}
                   python3 android/ensayo/prepare.py ensayo-base baseline
             - name: Build the 0.1 baseline and the release candidate
               run: |
