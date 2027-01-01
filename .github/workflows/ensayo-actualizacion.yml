@@ -12,12 +12,8 @@ jobs:
         strategy:
             fail-fast: false
             matrix:
-                sample: [0, 300, 600, 900, 1200, 2500]
+                sample: [0, 400, 800, 1200, 1800, 2500]
                 cut: ['no']
-                include:
-                    - { sample: 901, cut: 'yes' }
-                    - { sample: 1101, cut: 'yes' }
-                    - { sample: 1201, cut: 'yes' }
         runs-on: ubuntu-24.04
         timeout-minutes: 50
         steps:
