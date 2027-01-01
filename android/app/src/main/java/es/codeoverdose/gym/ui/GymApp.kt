@@ -98,7 +98,7 @@ import java.util.Locale
                             // Its fields go down to the last exercise's notes.
                             "routine-edit" -> AboveKeyboard(Modifier.fillMaxSize().consumeWindowInsets(padding)) { RoutineEditor(vm,selected,onDone={ screen="routines" }) }
                             "session" -> SessionScreen(vm,requestNotifications,requestExact,onDone={ screen="home" })
-                            "history" -> HistoryScreen(vm,onEdit=vm.editors::session)
+                            "history" -> AboveKeyboard(Modifier.fillMaxSize().consumeWindowInsets(padding)) { HistoryScreen(vm,onEdit=vm.editors::session) }
                             "progress" -> ProgressScreen(vm)
                             "settings" -> SettingsScreen(vm,requestNotifications,requestExact,exportFile)
                         }
@@ -167,9 +167,9 @@ import java.util.Locale
         Text(if(signup) l("Crear una cuenta","Create an account") else l("Bienvenido de nuevo","Welcome back"),style=MaterialTheme.typography.titleLarge,fontWeight=FontWeight.Bold)
         OutlinedTextField(email,{ email=it },label={ Text(l("Correo electrónico","Email address")) },modifier=Modifier.fillMaxWidth(),singleLine=true,keyboardOptions=KeyboardOptions(keyboardType=KeyboardType.Email))
         OutlinedTextField(password,{ password=it },label={ Text(l("Contraseña","Password")) },modifier=Modifier.fillMaxWidth(),singleLine=true,visualTransformation=PasswordVisualTransformation(),keyboardOptions=KeyboardOptions(keyboardType=KeyboardType.Password))
-        Button(onClick={ vm.signIn(email,password,signup) },enabled=!vm.state.busy,modifier=Modifier.fillMaxWidth().height(54.dp)) { Text(if(signup) l("Crear cuenta","Create account") else l("Entrar","Sign in"),fontWeight=FontWeight.Bold) }
+        Button(onClick=closingKeyboard { vm.signIn(email,password,signup) },enabled=!vm.state.busy,modifier=Modifier.fillMaxWidth().height(54.dp)) { Text(if(signup) l("Crear cuenta","Create account") else l("Entrar","Sign in"),fontWeight=FontWeight.Bold) }
         TextButton(onClick={ signup=!signup },modifier=Modifier.align(Alignment.CenterHorizontally)) { Text(if(signup) l("Ya tengo cuenta","I already have an account") else l("Crear cuenta","Create account")) }
-        if(!signup) TextButton(onClick={ vm.reset(email) },enabled=!vm.state.busy,modifier=Modifier.align(Alignment.CenterHorizontally)) { Text(l("Recuperar contraseña","Reset password")) }
+        if(!signup) TextButton(onClick=closingKeyboard { vm.reset(email) },enabled=!vm.state.busy,modifier=Modifier.align(Alignment.CenterHorizontally)) { Text(l("Recuperar contraseña","Reset password")) }
         Text(l("Usa tu misma cuenta de la web o PWA. Los datos guardados se sincronizan entre dispositivos.","Use your existing web or PWA account. Saved data syncs between your devices."),fontSize=12.sp,color=MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }

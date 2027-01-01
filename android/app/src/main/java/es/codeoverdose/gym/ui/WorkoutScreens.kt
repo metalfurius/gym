@@ -118,7 +118,7 @@ internal fun loads(l:(String,String)->String)=listOf("external" to l("Carga exte
             OutlinedTextField(row.notes,{ value->update(index){it.copy(notes=value)} },enabled=!vm.state.busy,label={ Text(l("Notas","Notes")) },modifier=Modifier.fillMaxWidth())
         } }
         item { OutlinedButton(onClick={ rows=rows+RoutineExerciseForm() },modifier=Modifier.fillMaxWidth(),enabled=rows.size<100&&!vm.state.busy) { Icon(Icons.Default.Add,null);Text(l("Añadir ejercicio","Add exercise")) } }
-        item { Button(onClick={ runCatching {
+        item { Button(onClick=closingKeyboard { runCatching {
             require(name.trim().isNotEmpty() && rows.all { it.name.trim().isNotEmpty() }) { l("Da un nombre a la rutina y a cada ejercicio","Name the routine and every exercise") }
             val exercises=rows.map { row ->
                 var f=row.raw.with("name" to text(row.name.trim()),"type" to text(row.type),"notes" to text(row.notes.trim()),
@@ -516,7 +516,7 @@ private fun unclippedRestBounds(position:RestAnchorPosition,reject:(AnchorReason
             }
         }
         item { OutlinedTextField(draft["notes"].contentOrNull().orEmpty(),{ value->vm.draftChange { it.with("notes" to str(value)) } },label={ Text(l("Notas del entrenamiento","Workout notes")) },modifier=Modifier.fillMaxWidth(),enabled=!submitted && !s.busy) }
-        item { Button(onClick={ vm.saveCapture(onDone) },enabled=!s.busy && !submitted,modifier=Modifier.fillMaxWidth().heightIn(min=64.dp),shape=RoundedCornerShape(14.dp)) { Text(l("Guardar entrenamiento","Save workout"),fontWeight=FontWeight.Bold) } }
+        item { Button(onClick=closingKeyboard { vm.saveCapture(onDone) },enabled=!s.busy && !submitted,modifier=Modifier.fillMaxWidth().heightIn(min=64.dp),shape=RoundedCornerShape(14.dp)) { Text(l("Guardar entrenamiento","Save workout"),fontWeight=FontWeight.Bold) } }
         if(!submitted) item { TextButton(onClick={ cancel=true },modifier=Modifier.fillMaxWidth()) { Text(l("Descartar entrenamiento en curso","Discard current workout"),color=MaterialTheme.colorScheme.error) } }
         }
     }

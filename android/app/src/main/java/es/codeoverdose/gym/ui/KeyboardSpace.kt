@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -13,6 +14,13 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
 import kotlinx.coroutines.delay
+
+/** Messages appear at the bottom, where the keyboard would cover them. Pressing
+ * a button that may answer with one closes the keyboard first. */
+@Composable internal fun closingKeyboard(action:()->Unit):()->Unit {
+    val keyboard=LocalSoftwareKeyboardController.current
+    return {keyboard?.hide();action()}
+}
 
 /** Three reads in a row without a keyboard, while a height is still reported,
  * mean that height is a leftover. One read with a keyboard takes that back. */
