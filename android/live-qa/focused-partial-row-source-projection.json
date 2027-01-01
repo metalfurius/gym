@@ -289,6 +289,16 @@
    "                    a.lifecycle.currentState==Lifecycle.State.RESUMED && a.hasWindowFocus() && vm.editors.screen.value==destination &&\n",
    "                    // The saved workout may leave for Home while this one\n                    // Sync button settles; it is the same action on both.\n                    val here=vm.editors.screen.value\n                    a.lifecycle.currentState==Lifecycle.State.RESUMED && a.hasWindowFocus() &&\n                        (here==destination || accessibilityNavigation && !strictLocalInput && here in setOf(\"home\",\"session\")) &&\n",
    1
+  ],
+  [
+   "",
+   "                    // The app synchronises again as soon as it is back online.\n                    // Against the real service that took longer than the five\n                    // seconds of a screen change, so it has the same time as\n                    // every other wait for the cloud.\n",
+   1
+  ],
+  [
+   "                    waitReal{onMain{_,vm->!vm.state.busy && !vm.state.syncing && vm.state.account?.uid==uid &&\n",
+   "                    waitReal(45000){onMain{_,vm->!vm.state.busy && !vm.state.syncing && vm.state.account?.uid==uid &&\n",
+   1
   ]
  ],
  "validator": [

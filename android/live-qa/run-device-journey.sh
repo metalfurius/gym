@@ -132,10 +132,15 @@ for key in ['password','email']:
 text=re.sub(r'eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+','[REDACTED_TOKEN]',text)
 open(sys.argv[3],'w').write(text)
 PY
-    python3 - "$log" "$instrument_exit" <<'PY'
-import sys
+    python3 - "$log" "$instrument_exit" "$method" <<'PY'
+import re,sys
 s=open(sys.argv[1]).read()
 if int(sys.argv[2]) != 0 or 'OK (1 test)' not in s or 'FAILURES!!!' in s or 'INSTRUMENTATION_FAILED' in s:
+    # Only the phase, failure classes and source lines: never a message, which
+    # could name the account. A red live run must explain itself in its log.
+    kinds=list(dict.fromkeys(re.findall(r'\b[a-z][\w.]*\.([A-Z]\w{2,60}(?:Exception|Error))\b',s)))[:4]
+    lines=list(dict.fromkeys(re.findall(r'\((Native\w{1,60}Test\.kt:\d{1,5})\)',s)))[:10]
+    print('Closed installed failure:',sys.argv[3],kinds,lines,file=sys.stderr)
     raise SystemExit('Installed APK journey failed; see its isolated test report.')
 PY
 }

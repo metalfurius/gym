@@ -9442,8 +9442,12 @@ class NativeRealTimerJourneyTest {
                 try {
                     // Verify again after restoring connectivity; no prepared
                     // capture was ever submitted or exposed to the web peer.
+                    // The app synchronises again as soon as it is back online.
+                    // Against the real service that took longer than the five
+                    // seconds of a screen change, so it has the same time as
+                    // every other wait for the cloud.
                     val scope=checkNotNull(probeScope)
-                    waitReal{onMain{_,vm->!vm.state.busy && !vm.state.syncing && vm.state.account?.uid==uid &&
+                    waitReal(45000){onMain{_,vm->!vm.state.busy && !vm.state.syncing && vm.state.account?.uid==uid &&
                         vm.state.ownerGeneration==scope.generation && vm.state.rest==null &&
                         vm.state.draft?.toString()==preparedSerialized && vm.state.restDefaultDuration==probeDefault?.toLongOrNull()}}
                     synchronized(app.timer){app.auth.withScope(scope){
