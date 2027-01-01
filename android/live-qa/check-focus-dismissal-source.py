@@ -1635,7 +1635,7 @@ workout_layout=(ROOT/'android/app/src/main/java/es/codeoverdose/gym/ui/WorkoutSc
 # Pinned exact Crono design inverse. The reviewed design is removed first, so
 # every earlier product layout control still runs on byte-identical old files.
 design_projection=(ROOT/'android/live-qa/crono-design-source-projection.json').read_bytes()
-check(sha256(design_projection).hexdigest()=='e769e8f7c14bb6622990d8b000377668311e040687d58c425cd4bee93983c802')
+check(sha256(design_projection).hexdigest()=='6b751376476091b72308d2543f59d49191bfb46d91a38a323f8810404cf2a910')
 check(sha256((ROOT/'android/app/src/main/java/es/codeoverdose/gym/ui/HomeScreen.kt').read_bytes()).hexdigest()=='50cafb160efa9374896f385afd3804d5341d779e995d94b1605be35e6e91b912')
 design=json.loads(design_projection);check(set(design)=={'app','workout'})
 for old,new,count in reversed(design['app']):
