@@ -271,6 +271,16 @@
    1
   ],
   [
+   "",
+   "            // Opening the app starts one synchronisation. Cutting the network in\n            // the middle of it left the request waiting for an answer that\n            // could no longer arrive, for longer than any screen wait below.\n            // Let it finish, as every other wait for the cloud, and then cut.\n            waitReal(45000){onMain{_,vm->!vm.state.busy && !vm.state.syncing}}\n",
+   1
+  ],
+  [
+   "                check(owned() && exactProbeDraft(draft()) && app.database.pending(uid).isEmpty())\n",
+   "                val ownWindow=owned();val ownWorkout=owned(focus=false)\n                val sameDraft=exactProbeDraft(draft());val queueEmpty=app.database.pending(uid).isEmpty()\n                record(\"ticking-verified\",\"cancelRead\" to obj(\"ownWindow\" to JsonPrimitive(ownWindow),\"ownWorkout\" to JsonPrimitive(ownWorkout),\n                    \"sameDraft\" to JsonPrimitive(sameDraft),\"queueEmpty\" to JsonPrimitive(queueEmpty),\n                    \"syncing\" to JsonPrimitive(onMain{_,vm->vm.state.syncing})))\n                check(ownWindow && sameDraft && queueEmpty)\n",
+   1
+  ],
+  [
    "            typed(2,true,\"14\",traceThirdLoad=accessibilityNavigation,tracePhysicalThirdLoad=!accessibilityNavigation,\n",
    "            typed(2,true,\"14\",traceThirdLoad=strictLocalInput,tracePhysicalThirdLoad=!accessibilityNavigation,\n",
    1
