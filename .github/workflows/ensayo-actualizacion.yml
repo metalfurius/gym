@@ -12,8 +12,8 @@ jobs:
         strategy:
             fail-fast: false
             matrix:
-                sample: [0]
-                cut: ['stress 1', 'stress 2', 'stress 3', 'stress 4', 'stress 5', 'stress 6', 'stress 7', 'stress 8', 'stress 9', 'stress 10']
+                sample: [0, 400, 800, 1200, 1800, 2500]
+                cut: ['plain']
         runs-on: ubuntu-24.04
         timeout-minutes: 50
         steps:
