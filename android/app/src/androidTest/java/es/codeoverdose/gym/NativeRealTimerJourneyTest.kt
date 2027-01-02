@@ -8755,6 +8755,11 @@ class NativeRealTimerJourneyTest {
                 check(Settings.Global.getInt(app.contentResolver,Settings.Global.AIRPLANE_MODE_ON,0)==0 &&
                     manager.getNetworkCapabilities(manager.activeNetwork)?.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED)==true)
             }
+            // Opening the app starts one synchronisation. Cutting the network in
+            // the middle of it left the request waiting for an answer that
+            // could no longer arrive, for longer than any screen wait below.
+            // Let it finish, as every other wait for the cloud, and then cut.
+            waitReal(45000){onMain{_,vm->!vm.state.busy && !vm.state.syncing}}
             offline(true)
             waitReal{owned("home")};click(label("Continuar entrenamiento"),screen="home",listTarget=true,homeDiagnostic=true)
             waitReal{owned()}
@@ -9273,7 +9278,14 @@ class NativeRealTimerJourneyTest {
             if(normalProbe){
                 menu("Cancelar descanso")
                 waitReal{app.timer.state()==null && onMain{_,vm->vm.state.rest==null}}
-                check(owned() && exactProbeDraft(draft()) && app.database.pending(uid).isEmpty())
+                // The closed menu gives the focus back a moment later.
+                waitReal{onMain{a,_->a.hasWindowFocus()}}
+                val ownWindow=owned();val ownWorkout=owned(focus=false)
+                val sameDraft=exactProbeDraft(draft());val queueEmpty=app.database.pending(uid).isEmpty()
+                record("ticking-verified","cancelRead" to obj("ownWindow" to JsonPrimitive(ownWindow),"ownWorkout" to JsonPrimitive(ownWorkout),
+                    "sameDraft" to JsonPrimitive(sameDraft),"queueEmpty" to JsonPrimitive(queueEmpty),
+                    "syncing" to JsonPrimitive(onMain{_,vm->vm.state.syncing})))
+                check(ownWindow && sameDraft && queueEmpty)
                 verifyProbeFrozen()
                 probePassed=true
                 record("normal-probe-cancelled","realCancelVerified" to JsonPrimitive(true))
