@@ -366,7 +366,7 @@ def failure_line(report):
     raw events, identities or anything that could turn a run green."""
     keep=('kind','failure','eventFailureDiagnostic','eventFailureDiagnosticRejected','clockBoundaryRejection',
           'wakeBitCategory','initialFuturityMs','forceFuturityMs','prewakeFromDueMs','prewakeTargetFromDueMs','prewakeReason',
-          'prewakeEventCount','normalKillAbsent','registrationIdentityPreserved','restorationVerified')
+          'prewakeEventCount','idleRereads','normalKillAbsent','registrationIdentityPreserved','restorationVerified')
     line={k:report[k] for k in keep if report.get(k) is not None}
     fields=('rtcFromDueMs','elapsedFromDueMs','deepState','processAbsent')
     samples=report.get('timeline') or []
@@ -379,15 +379,19 @@ def failure_line(report):
 
 
 def idle_reading(device):
-    """Idle dump, power and deep state are three commands at three instants.
-    Android leaves deep idle once, before the alarm, and that can fall between
-    them. Read the three again, once, when they disagree. What is returned has
-    to pass the same unchanged agreement checks; nothing is accepted here."""
-    for last in (False,True):
-        raw=device.cmd('dumpsys','deviceidle');idle=policy.idle_snapshot(raw);power=device.power()
-        deep=device.cmd('cmd','deviceidle','get','deep').strip()
-        if last or deep==idle['deepState'] and (idle['deepState']=='IDLE')==power['idle']:return raw,idle,power,deep
-        print('Closed alarm note: idle state changed between its three reads; read once more.',file=sys.stderr)
+    """Idle dump, power and deep state: three commands at three instants."""
+    raw=device.cmd('dumpsys','deviceidle');idle=policy.idle_snapshot(raw);power=device.power()
+    return raw,idle,power,device.cmd('cmd','deviceidle','get','deep').strip()
+
+
+def left_idle_between_reads(idle,power,deep):
+    """Only the exit from deep idle: the first instant still IDLE, a later one not."""
+    return idle['deepState']=='IDLE' and (deep!='IDLE' or not power['idle'])
+
+
+def require_asleep(idle,power):
+    require(not idle['screenOn'] and not idle['charging'] and not power['powered'] and
+            power['wakefulness'] in ('Asleep','Dozing'),'device-woke-externally')
 
 
 def prove_event_with_diagnostic(report,ev,f,receiver_pid,delivered):
@@ -522,14 +526,14 @@ def replay(report):
     keys={'schemaVersion','kind','effectivePolicy','plannedDurationMs','initialFuturityMs','forceFuturityMs',
           'initialJobBudgetSeconds','setupReserveMs','postDueReserveMs','remainingBeforeForceMs','remainingAfterHostMs',
           'idleStableMs','normalKillAbsent','eventStreamCoveredKill','registrationIdentityPreserved','venueProof',
-          'alarmActiveFromDueMs','timeline','prewakeReason','prewakeEventCount','prewakeFromDueMs',
+          'alarmActiveFromDueMs','timeline','idleRereads','prewakeReason','prewakeEventCount','prewakeFromDueMs',
           'prewakeTargetFromDueMs','events','restorationVerified','appPersistedProofRequired','failure'}
     require(type(report) is dict and set(report)==keys and type(report['schemaVersion']) is int and
             report['schemaVersion']==3 and report['kind']=='local-doze-alarm-host-only' and
             report['appPersistedProofRequired'] is True and report['failure'] is None and
             all(type(report[k]) is int for k in ('plannedDurationMs','initialFuturityMs','forceFuturityMs',
                 'initialJobBudgetSeconds','setupReserveMs','postDueReserveMs','remainingBeforeForceMs','remainingAfterHostMs',
-                'idleStableMs','prewakeEventCount','prewakeFromDueMs','prewakeTargetFromDueMs')) and
+                'idleStableMs','idleRereads','prewakeEventCount','prewakeFromDueMs','prewakeTargetFromDueMs')) and
             type(report['venueProof']) is dict and set(report['venueProof'])=={'before','restored','forceAttempted',
                 'forceResult','restorationVerified','stableIdleMs','idleSamples'},'replay-top-level-schema')
     p=report['effectivePolicy'];t=report['timeline'];e=report['events']
@@ -544,7 +548,7 @@ def replay(report):
             report['forceFuturityMs']+report['postDueReserveMs']<=report['remainingBeforeForceMs']<=budget*1000 and
             0<report['remainingAfterHostMs']<=report['remainingBeforeForceMs'],
             'replay-job-budget')
-    require(type(t) is list and 3<=len(t)<=1000 and
+    require(type(t) is list and 3<=len(t)<=1000 and report['idleRereads'] in (0,1) and
             report['idleStableMs']>=500 and report['restorationVerified'] is True and
             p['horizonMs']+SETUP_MARGIN_MS<report['forceFuturityMs']<=report['initialFuturityMs']<=report['plannedDurationMs']+100 and
             report['normalKillAbsent'] is True and report['eventStreamCoveredKill'] is True and
@@ -637,7 +641,7 @@ def run(device,f,planned_policy,job_window,stream_path,registration):
             'remainingBeforeForceMs':None,'remainingAfterHostMs':None,
             'idleStableMs':None,'normalKillAbsent':False,'eventStreamCoveredKill':False,
             'registrationIdentityPreserved':False,'venueProof':None,'alarmActiveFromDueMs':[],
-            'timeline':[],'prewakeReason':None,'prewakeEventCount':0,'prewakeFromDueMs':None,
+            'timeline':[],'idleRereads':0,'prewakeReason':None,'prewakeEventCount':0,'prewakeFromDueMs':None,
             'prewakeTargetFromDueMs':None,'events':None,'restorationVerified':False,
             'appPersistedProofRequired':True,'failure':None}
     mutations=[];before=None;stream=None;delivery=None
@@ -689,9 +693,17 @@ def run(device,f,planned_policy,job_window,stream_path,registration):
             require_job_remaining(job_window,max(0,due_elapsed-elapsed)+post_reserve)
             host_after=round((time.monotonic()-origin)*1000)
             require(abs((rtc-due)-(elapsed-due_elapsed))<=350 and device.boot()==f['rest']['boot'],'clock-or-boot-changed')
-            raw_idle,i,p,deep=idle_reading(device)
+            reading=idle_reading(device)
+            # Android leaves deep idle once, before the alarm. When that falls
+            # between the three commands, read them again: one time in the whole
+            # run, and only if the discarded instant was an unchanged sleep too.
+            if left_idle_between_reads(*reading[1:]) and last_idle is not None and prewake is None and not report['idleRereads']:
+                require_asleep(*reading[1:3])
+                require(policy.plan(reading[0],raw,budget)['policy']==planned_policy,'policy-or-idle-readback-changed')
+                report['idleRereads']=1;reading=idle_reading(device)
+            raw_idle,i,p,deep=reading
             require(deep==i['deepState'] and policy.plan(raw_idle,raw,budget)['policy']==planned_policy,'policy-or-idle-readback-changed')
-            require(not i['screenOn'] and not i['charging'] and not p['powered'] and p['wakefulness'] in ('Asleep','Dozing'),'device-woke-externally')
+            require_asleep(i,p)
             device.offline()
             pids=device.pids();require(len(pids)<=1 and (not pids or rtc>=due-NEAR_DUE_MS),'early-or-multiple-process')
             if rtc<due:same_alarm(raw,f,original=owned)

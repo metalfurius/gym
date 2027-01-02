@@ -98,7 +98,11 @@ class GymRepository(val auth: AuthStore, val local: GymDatabase, private val clo
         if (stable && (!cached.complete || cached.revision!=observedRevision)) auth.withScope(scope) { local.replace(scope.uid, "sessions", sessions, true, observedRevision) }
         val preference = cloud.get(scope, "app_data/user_preferences"); scope.check()
         auth.withScope(scope) { local.replace(scope.uid, "preferences", listOfNotNull(preference), true) }
-        localLock.withLock { if (stable && local.pending(scope.uid).isEmpty()) finalizeWeeks(scope, sessions, preference, observedRevision) }
+        // Only reading the local queue needs its lock. Closing past weeks waits
+        // for the server, and holding the lock there made "save workout" wait
+        // for a network that had just been lost.
+        val nothingPending = localLock.withLock { local.pending(scope.uid).isEmpty() }
+        if (stable && nothingPending) finalizeWeeks(scope, sessions, preference, observedRevision)
         if (!stable) "El historial cambió durante la carga. Se conserva la última vista verificada." else warning
     }
     suspend fun sync(scope: OwnerScope) = syncLock.withLock { ensureProtocol(scope); flushInternal(scope) }
@@ -347,6 +351,8 @@ class GymRepository(val auth: AuthStore, val local: GymDatabase, private val clo
             verifyPolicy(this)
             val current = get("app_data/user_preferences"); val counter = get("app_data/session_revision")
             if (revision(counter) != observedRevision) return@transaction
+            // Whatever this phone saved meanwhile is counted before closing a week.
+            if (local.pending(scope.uid).isNotEmpty()) return@transaction
             val state = normalizedPreferences(current?.fields ?: obj()); val serverTargets = state["weeklyTargetsByWeek"].fields()
             val expectedTargets = expected["weeklyTargetsByWeek"].fields(); var outcomes = state["weeklyOutcomesByWeek"].fields(); var changed = false
             candidates.forEach { row ->

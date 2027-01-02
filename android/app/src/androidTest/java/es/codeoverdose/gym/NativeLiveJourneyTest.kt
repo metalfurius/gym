@@ -149,6 +149,9 @@ class NativeLiveJourneyTest {
         return b
     }
     private fun actualTouch(node:SemanticsNodeInteraction,viewport:Boolean=true,minSize:Boolean=true):androidx.compose.ui.geometry.Rect {
+        // A dialog or menu that has just closed gives the focus back to this
+        // window a moment later. The exact check before the touch is unchanged.
+        compose.waitUntil(5000){compose.runOnUiThread{compose.activity.hasWindowFocus()}}
         if(viewport)node.performScrollTo()
         val b=activityTouchBounds(node,viewport,minSize)
         node.performTouchInput{click(center)};compose.waitForIdle()
@@ -913,7 +916,10 @@ class NativeLiveJourneyTest {
         File(app.filesDir,"native-live-qa-default-rest-active.json").writeText(obj("remainingFraction" to JsonPrimitive(fraction),
             "durationSeconds" to JsonPrimitive(next.duration),"running" to JsonPrimitive(next.running),"existingAlarm" to JsonPrimitive(true)).toString())
         check(app.timer.remaining(next)>=45000L){"Running-rest visual check consumed too much of the existing alarm window"}
-        offline(true);device.pressHome();device.sleep()
+        offline(true)
+        // The cut may have waited for a synchronisation: still well before it.
+        check(app.timer.remaining(next)>=15000L){"Cutting the network consumed the existing alarm window"}
+        device.pressHome();device.sleep()
         waitFor(75000){app.getSystemService(NotificationManager::class.java).activeNotifications.any{it.id==42 && it.postTime>=due}}
         val second=app.getSystemService(NotificationManager::class.java).activeNotifications.single{it.id==42}
         check(second.postTime-due in 0..5000){"Repeated offline alarm exceeded the five-second target"}
