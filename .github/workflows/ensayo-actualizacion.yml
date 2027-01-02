@@ -2,6 +2,7 @@ name: Local rehearsal of the installed upgrade
 on:
     push:
         branches: ['claude/ensayo-actualizacion']
+        paths-ignore: ['android/ensayo/reloj.sh', '.github/workflows/ensayo-reloj.yml', '.github/workflows/ensayo-alarma.yml', 'android/ensayo/alarma*']
 permissions:
     contents: read
 concurrency:
