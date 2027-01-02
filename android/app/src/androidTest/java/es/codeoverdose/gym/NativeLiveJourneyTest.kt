@@ -151,7 +151,9 @@ class NativeLiveJourneyTest {
     private fun actualTouch(node:SemanticsNodeInteraction,viewport:Boolean=true,minSize:Boolean=true):androidx.compose.ui.geometry.Rect {
         // A dialog or menu that has just closed gives the focus back to this
         // window a moment later. The exact check before the touch is unchanged.
-        compose.waitUntil(5000){compose.runOnUiThread{compose.activity.hasWindowFocus()}}
+        val closed=SystemClock.elapsedRealtime();var late=false
+        compose.waitUntil(5000){compose.runOnUiThread{compose.activity.hasWindowFocus()}.also{if(!it)late=true}}
+        if(late)println("Window focus returned after ms=${SystemClock.elapsedRealtime()-closed}")
         if(viewport)node.performScrollTo()
         val b=activityTouchBounds(node,viewport,minSize)
         node.performTouchInput{click(center)};compose.waitForIdle()

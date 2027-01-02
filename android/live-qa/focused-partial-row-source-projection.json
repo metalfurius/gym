@@ -277,7 +277,7 @@
   ],
   [
    "                check(owned() && exactProbeDraft(draft()) && app.database.pending(uid).isEmpty())\n",
-   "                // The closed menu gives the focus back a moment later.\n                waitReal{owned()}\n                val ownWindow=owned();val ownWorkout=owned(focus=false)\n                val sameDraft=exactProbeDraft(draft());val queueEmpty=app.database.pending(uid).isEmpty()\n                record(\"ticking-verified\",\"cancelRead\" to obj(\"ownWindow\" to JsonPrimitive(ownWindow),\"ownWorkout\" to JsonPrimitive(ownWorkout),\n                    \"sameDraft\" to JsonPrimitive(sameDraft),\"queueEmpty\" to JsonPrimitive(queueEmpty),\n                    \"syncing\" to JsonPrimitive(onMain{_,vm->vm.state.syncing})))\n                check(ownWindow && sameDraft && queueEmpty)\n",
+   "                // The closed menu gives the focus back a moment later.\n                waitReal{onMain{a,_->a.hasWindowFocus()}}\n                val ownWindow=owned();val ownWorkout=owned(focus=false)\n                val sameDraft=exactProbeDraft(draft());val queueEmpty=app.database.pending(uid).isEmpty()\n                record(\"ticking-verified\",\"cancelRead\" to obj(\"ownWindow\" to JsonPrimitive(ownWindow),\"ownWorkout\" to JsonPrimitive(ownWorkout),\n                    \"sameDraft\" to JsonPrimitive(sameDraft),\"queueEmpty\" to JsonPrimitive(queueEmpty),\n                    \"syncing\" to JsonPrimitive(onMain{_,vm->vm.state.syncing})))\n                check(ownWindow && sameDraft && queueEmpty)\n",
    1
   ],
   [

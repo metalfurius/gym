@@ -701,6 +701,7 @@ def run(device,f,planned_policy,job_window,stream_path,registration):
                 require_asleep(*reading[1:3])
                 require(policy.plan(reading[0],raw,budget)['policy']==planned_policy,'policy-or-idle-readback-changed')
                 report['idleRereads']=1;reading=idle_reading(device)
+                require(reading[1]['deepState']!='IDLE','policy-or-idle-readback-changed')
             raw_idle,i,p,deep=reading
             require(deep==i['deepState'] and policy.plan(raw_idle,raw,budget)['policy']==planned_policy,'policy-or-idle-readback-changed')
             require_asleep(i,p)

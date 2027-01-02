@@ -2,6 +2,7 @@ package es.codeoverdose.gym.data
 
 import android.app.Application
 import es.codeoverdose.gym.domain.*
+import es.codeoverdose.gym.timer.RestTimer
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
 import kotlinx.serialization.json.*
@@ -67,11 +68,16 @@ class WeekClosingTest {
             else -> throw ApiFailure(404,"NOT_FOUND","missing")
         }
     })
+    /** The same call as the "Save workout" button, with a real unfinished draft. */
     private fun saveWhileUnanswered(repo:GymRepository):String {
+        val timer=RestTimer(RuntimeEnvironment.getApplication(),auth,db).also{it.channels()}
+        val routine=WireDocument("$root/users/owner/routines/r",obj("name" to text("Test"),"exercises" to arrayValue(listOf(mapValue(
+            obj("name" to text("Squat"),"type" to text("strength"),"sets" to int(1)))))))
+        db.saveDraft("owner",Capture.editSet(Capture.editSet(Capture.start("owner",routine),0,0,"weight","12.5"),0,0,"reps","8"))
+        val id=db.draft("owner")!!.getValue("captureId").jsonPrimitive.content
         val scope=auth.scope();val syncing=worker.submit<String?>{runBlocking{repo.refresh(scope)}}
         assertTrue("The weeks were never closed",reached.await(10,TimeUnit.SECONDS))
-        val id=newId()
-        runBlocking{withTimeout(5000){repo.queueSession(scope,id,obj("userId" to text("owner"),"sessionId" to text(id),"ejercicios" to arrayValue(emptyList())))}}
+        runBlocking{withTimeout(5000){repo.queueCapture(scope,id,timer)}}
         assertEquals(id,db.pending("owner").single().id)
         answer.countDown();assertNull(syncing.get(10,TimeUnit.SECONDS))
         return id
