@@ -465,7 +465,10 @@ class Tests(unittest.TestCase):
         source=Path(alarm.__file__).read_text()
         for line in ("if left_idle_between_reads(*reading[1:]) and last_idle is not None and prewake is None and not report['idleRereads']:\n"
                      "                require_asleep(*reading[1:3])\n",
-                     "report['idleRereads']=1;reading=idle_reading(device)\n            raw_idle,i,p,deep=reading\n"
+                     "report['idleRereads']=1;reading=idle_reading(device)\n"
+                     # A flicker that is back in deep idle was never that exit.
+                     "                require(reading[1]['deepState']!='IDLE','policy-or-idle-readback-changed')\n"
+                     "            raw_idle,i,p,deep=reading\n"
                      "            require(deep==i['deepState'] and policy.plan(raw_idle,raw,budget)['policy']==planned_policy,'policy-or-idle-readback-changed')\n"
                      "            require_asleep(i,p)\n",
                      "require((i['deepState']=='IDLE')==p['idle'],'idle-power-disagreement')"):
