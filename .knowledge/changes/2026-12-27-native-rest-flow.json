@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "id": "2026-12-27-native-rest-flow",
+  "date": "2026-12-27",
+  "impact": "update",
+  "summary": "Flujo real de descanso nativo: contador vivo reservado y serie activa, predeterminado local por cuenta/dispositivo, acciones cercadas y guardado/eliminación atómicos; añade prueba normal de tres series y segundos reales sin relajar el baseline.",
+  "documents": [
+    "README.md",
+    "TESTING-PLAN.md"
+  ],
+  "evidence": [
+    "android/README.md",
+    "android/VALIDATION.md",
+    "android/app/src/main/java/es/codeoverdose/gym/timer/RestTimer.kt",
+    "android/app/src/main/java/es/codeoverdose/gym/GymViewModel.kt",
+    "android/app/src/main/java/es/codeoverdose/gym/data/GymRepository.kt",
+    "android/app/src/main/java/es/codeoverdose/gym/ui/WorkoutScreens.kt",
+    "android/app/src/main/java/es/codeoverdose/gym/ui/SettingsScreen.kt",
+    "android/app/src/test/java/es/codeoverdose/gym/timer/RestTimerTest.kt",
+    "android/app/src/test/java/es/codeoverdose/gym/CronoTrainingTest.kt",
+    "android/app/src/test/java/es/codeoverdose/gym/EditorRecreationTest.kt",
+    "android/app/src/androidTest/java/es/codeoverdose/gym/NativeBaselineJourneyTest.kt",
+    "android/app/src/androidTest/java/es/codeoverdose/gym/NativeLiveJourneyTest.kt",
+    "android/app/src/androidTest/java/es/codeoverdose/gym/NativeRealTimerJourneyTest.kt",
+    "android/live-qa/run-device-journey.sh",
+    "android/live-qa/pre-fixture-diagnostic.py",
+    "android/live-qa/web-peer.mjs",
+    ".github/workflows/browser-gates.yml",
+    "android/app/src/main/java/es/codeoverdose/gym/ui/GymApp.kt",
+    "android/app/build.gradle.kts"
+  ]
+}

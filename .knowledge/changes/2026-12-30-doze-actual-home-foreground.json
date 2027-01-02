@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "id": "2026-12-30-doze-actual-home-foreground",
+  "date": "2026-12-30",
+  "impact": "update",
+  "summary": "Establish exact shell-resolved genuine HOME top-resumed/focused visible WindowState and native background proof within original5s after actual direct-root mismatch, with closed source controls.",
+  "documents": [
+    "TESTING-PLAN.md"
+  ],
+  "evidence": [
+    "android/app/src/androidTest/java/es/codeoverdose/gym/LongLocalDozeJourneyTest.kt",
+    "android/app/src/androidTest/java/es/codeoverdose/gym/LocalDozeHomeProof.java",
+    "android/live-qa/pre-fixture-diagnostic.py",
+    "android/live-qa/test-doze-alarm.py",
+    "android/live-qa/DOZE-PLAN.md"
+  ]
+}

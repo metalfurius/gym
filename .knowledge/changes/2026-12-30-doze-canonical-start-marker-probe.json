@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "id": "2026-12-30-doze-canonical-start-marker-probe",
+  "date": "2026-12-30",
+  "impact": "update",
+  "summary": "Apply actually observed API36 canonical event format and add exclusive short actual start-marker admission/cancellation before any long Doze delivery run; preserve owned event semantics.",
+  "documents": [
+    "TESTING-PLAN.md"
+  ],
+  "evidence": [
+    "android/live-qa/run-doze-alarm.py",
+    "android/live-qa/test-doze-alarm.py",
+    "android/live-qa/event-format-preflight.py",
+    "android/live-qa/run-timer-local-qa.sh",
+    "android/app/src/androidTest/java/es/codeoverdose/gym/LongLocalDozeJourneyTest.kt",
+    "android/app/src/androidTestTimerLocalQa/java/es/codeoverdose/gym/LocalTimerFixtureTest.kt",
+    ".github/workflows/browser-gates.yml",
+    ".github/workflows/android-local-doze-alarm.yml",
+    "android/live-qa/check-local-physical-route.py",
+    "tests/utils/doze-gates-contract.js",
+    "tests/unit/browser-doze-routes.test.js",
+    "android/live-qa/DOZE-PLAN.md"
+  ]
+}

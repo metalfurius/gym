@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "id": "2026-12-29-local-post-drag-readback",
+  "date": "2026-12-29",
+  "impact": "update",
+  "summary": "Classify only positively proved geometry-only mismatch after the single verified local invalid-load reveal drag; consume existing read-only slots without crediting progress or stability, and retain the same exact physical target gate.",
+  "documents": ["TESTING-PLAN.md"],
+  "evidence": [
+    "android/app/src/androidTest/java/es/codeoverdose/gym/NativeRealTimerJourneyTest.kt",
+    "android/app/src/androidTest/java/es/codeoverdose/gym/LocalKeyboardAdmission.java",
+    "android/live-qa/LocalKeyboardAdmissionSelfTest.java",
+    "android/live-qa/validate-local-timer-evidence.py"
+  ]
+}

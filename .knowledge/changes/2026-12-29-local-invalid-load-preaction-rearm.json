@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "id": "2026-12-29-local-invalid-load-preaction-rearm",
+  "date": "2026-12-29",
+  "impact": "update",
+  "summary": "Record every final local invalid-load pre-action clause and permit only a positively explained retained-source geometry or same-owned-handle transition to reset read-only stability in the original deadline, never another input.",
+  "documents": [
+    "TESTING-PLAN.md"
+  ],
+  "evidence": [
+    "android/app/src/androidTest/java/es/codeoverdose/gym/NativeRealTimerJourneyTest.kt",
+    "android/app/src/androidTest/java/es/codeoverdose/gym/LocalKeyboardAdmission.java",
+    "android/live-qa/LocalKeyboardAdmissionSelfTest.java",
+    "android/live-qa/validate-local-timer-evidence.py"
+  ]
+}

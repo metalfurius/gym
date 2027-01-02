@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "id": "2026-12-30-ordinary-cold-alarm-diagnostic",
+  "date": "2026-12-30",
+  "impact": "update",
+  "summary": "Record exact redacted long aggregate clauses and add exclusive actual ordinary 180-second local cold alarm diagnostic; never a Doze or release substitute.",
+  "documents": [
+    "TESTING-PLAN.md"
+  ],
+  "evidence": [
+    "android/live-qa/run-doze-alarm.py",
+    "android/live-qa/run-cold-alarm.py",
+    "android/live-qa/test-doze-alarm.py",
+    "android/live-qa/test-cold-alarm.py",
+    "android/live-qa/run-timer-local-qa.sh",
+    "android/app/src/androidTest/java/es/codeoverdose/gym/LongLocalDozeJourneyTest.kt",
+    "android/app/src/androidTestTimerLocalQa/java/es/codeoverdose/gym/LocalTimerFixtureTest.kt",
+    ".github/workflows/browser-gates.yml",
+    ".github/workflows/android-local-doze-alarm.yml",
+    ".github/workflows/android-local-doze-venue.yml",
+    ".github/workflows/android-local-timer-qa.yml",
+    ".github/workflows/android-local-cold-alarm.yml",
+    "android/live-qa/check-local-physical-route.py",
+    "tests/utils/cold-gates-contract.js",
+    "tests/utils/shadow-gates-contract.js",
+    "tests/unit/browser-shadow-routes.test.js",
+    "tests/unit/browser-cold-routes.test.js",
+    "android/live-qa/DOZE-PLAN.md"
+  ]
+}

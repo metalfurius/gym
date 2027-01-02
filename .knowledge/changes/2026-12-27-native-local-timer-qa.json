@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "id": "2026-12-27-native-local-timer-qa",
+  "date": "2026-12-27",
+  "impact": "update",
+  "summary": "Diagnóstico de cronómetro Android con Auth y Firestore oficiales locales, aislamiento demo y paquete de prueba independiente; conserva íntegros los gates reales release, la evidencia y los requisitos de entrega.",
+  "documents": ["TESTING-PLAN.md"],
+  "evidence": ["android/VALIDATION.md", "android/app/build.gradle.kts", "android/app/src/timerLocalQa/java/es/codeoverdose/gym/LocalTimerApplication.kt", "android/app/src/androidTestTimerLocalQa/java/es/codeoverdose/gym/LocalTimerFixtureTest.kt", "android/app/src/androidTest/java/es/codeoverdose/gym/NativeRealTimerJourneyTest.kt", "android/live-qa/run-timer-local-qa.sh", ".github/workflows/android-local-timer-qa.yml"]
+}

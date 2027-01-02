@@ -4,6 +4,7 @@ plugins {
     id("org.jetbrains.kotlin.plugin.compose")
 }
 
+val timerLocalQa = providers.gradleProperty("gym.timerLocalQa").orNull == "true"
 val webConfig = rootProject.file("../js/firebase-config.js").readText()
 fun webValue(key: String) = Regex("$key:\\s*'([^']+)'").find(webConfig)?.groupValues?.get(1)
     ?: error("Missing public Firebase configuration: $key")
@@ -15,10 +16,11 @@ android {
         applicationId = "es.codeoverdose.gym"
         minSdk = 26
         targetSdk = 35
-        versionCode = 4
-        versionName = "0.1.3-pilot"
+        versionCode = 5
+        versionName = "1.0.0"
         buildConfigField("String", "FIREBASE_PROJECT", "\"${webValue("projectId")}\"")
         buildConfigField("String", "FIREBASE_API_KEY", "\"${webValue("apiKey")}\"")
+        buildConfigField("boolean","LOCAL_TIMER_QA","false")
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
     buildFeatures { compose = true; buildConfig = true }
@@ -28,13 +30,27 @@ android {
     }
     kotlinOptions { jvmTarget = "17" }
     testOptions { unitTests.isIncludeAndroidResources = true }
-    testBuildType = providers.gradleProperty("gym.qaBuildType").getOrElse("debug")
+    val requestedTestType = providers.gradleProperty("gym.qaBuildType").getOrElse("debug")
+    require((requestedTestType == "timerLocalQa") == timerLocalQa) {
+        "Local timer QA requires its explicit isolated build and test flags"
+    }
+    testBuildType = requestedTestType
     if (providers.gradleProperty("gym.qaSigning").orNull == "emulator") {
         signingConfigs.getByName("debug").storeFile = file(
             providers.environmentVariable("GYM_QA_KEYSTORE").get()
         )
     }
     buildTypes {
+        if(timerLocalQa) create("timerLocalQa") {
+            initWith(getByName("debug"))
+            isDebuggable=true
+            applicationIdSuffix=".timerqa"
+            versionNameSuffix="-local-timer-qa"
+            buildConfigField("String","FIREBASE_PROJECT","\"demo-gym-sync\"")
+            buildConfigField("String","FIREBASE_API_KEY","\"gym-local-timer-qa\"")
+            buildConfigField("boolean","LOCAL_TIMER_QA","true")
+            matchingFallbacks += listOf("debug")
+        }
         release {
             isMinifyEnabled = false
             // A personal release is signed externally; no signing secrets are in Git.
@@ -51,6 +67,19 @@ tasks.withType<Test>().configureEach {
     // other configured fixtures in a reused worker. Isolate each class in
     // its own JVM; keep the existing sequential test gate and reports.
     forkEvery = 1L
+    // Diagnostics only: the previous full run reached testDebugUnitTest
+    // but timed out leaving no test XML. Report the real suite/worker and
+    // case names/status, without raw stdout or exception content in CI logs.
+    // Existing XML result/failure reporting, test filters and timeout remain.
+    testLogging {
+        events("started", "passed", "failed", "skipped")
+        minGranularity = 0
+        displayGranularity = 0
+        showStandardStreams = false
+        showExceptions = false
+        showCauses = false
+        showStackTraces = false
+    }
     systemProperty("gym.repositoryRoot", rootProject.file("..").absolutePath)
     systemProperty("robolectric.dependency.repo.url", "https://repo.maven.apache.org/maven2")
     System.getProperties().stringPropertyNames().filter {

@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "id": "2026-12-30-doze-event-format-preflight",
+  "date": "2026-12-30",
+  "impact": "update",
+  "summary": "Add isolated read-only event log format preflight after accepted venue restore to diagnose actual API36 padding and dump/stream compatibility before another long alarm run; no long parser change.",
+  "documents": [
+    "TESTING-PLAN.md"
+  ],
+  "evidence": [
+    ".github/workflows/android-local-doze-venue.yml",
+    "android/live-qa/event-format-preflight.py",
+    "android/live-qa/test-event-format-preflight.py",
+    "android/live-qa/DOZE-PLAN.md"
+  ]
+}

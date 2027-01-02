@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "id": "2026-12-30-local-fixture-only-admission",
+  "date": "2026-12-30",
+  "impact": "update",
+  "summary": "Add an isolated local fixture-only diagnostic and bounded actual fresh-signup observation; retain all installed setup, offline, peer, teardown and prior UI gates without product or live-service changes.",
+  "documents": [
+    "TESTING-PLAN.md"
+  ],
+  "evidence": [
+    "android/app/src/timerLocalQa/java/es/codeoverdose/gym/LocalFixtureSignupTrace.kt",
+    "android/app/src/timerLocalQa/java/es/codeoverdose/gym/LocalTimerApplication.kt",
+    "android/app/src/androidTestTimerLocalQa/java/es/codeoverdose/gym/LocalTimerFixtureTest.kt",
+    "android/live-qa/validate-fixture-observation.py",
+    "android/live-qa/check-local-variant-artifacts.py",
+    "android/live-qa/run-timer-local-qa.sh",
+    "android/live-qa/check-local-physical-route.py",
+    ".github/workflows/browser-gates.yml",
+    ".github/workflows/android-local-timer-qa.yml",
+    "tests/utils/fixture-gates-contract.js",
+    "tests/unit/browser-fixture-routes.test.js"
+  ]
+}

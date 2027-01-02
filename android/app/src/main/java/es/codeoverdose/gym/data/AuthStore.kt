@@ -76,6 +76,12 @@ private class AndroidCredentialVault(context: Context) : CredentialVault {
 class AuthStore(private val vault: CredentialVault, private val transport: AuthTransport = DefaultAuthTransport,
     private val clock: () -> Long = System::currentTimeMillis) {
     constructor(context: Context) : this(AndroidCredentialVault(context))
+    // Isolated debuggable integration venues can exercise the real encrypted
+    // vault and AuthStore with their own fail-closed transport. The normal
+    // constructor and production/default-debug transport are unchanged.
+    internal constructor(context: Context, transport: AuthTransport) : this(AndroidCredentialVault(context),transport) {
+        require(BuildConfig.DEBUG)
+    }
     private val counter = AtomicLong(0)
     private val refreshLock = Mutex()
     @Volatile var account: Account? = vault.read(); private set
@@ -127,11 +133,31 @@ class AuthStore(private val vault: CredentialVault, private val transport: AuthT
 }
 
 object Http {
-    fun send(method: String, url: String, body: JsonElement? = null, token: String? = null): JsonElement =
-        request(method, url, body?.toString(), "application/json; charset=utf-8", token)
-    fun sendForm(url: String, form: String): JsonElement = request("POST", url, form, "application/x-www-form-urlencoded", null)
-    private fun request(method: String, url: String, body: String?, type: String, token: String?): JsonElement {
-        val connection = try { URL(url).openConnection() as HttpURLConnection } catch (_: Exception) { throw ApiFailure(0, "UNAVAILABLE", "Sin conexión. Tus cambios se conservan en este dispositivo.") }
+    private fun requireDefaultTransport(){
+        // Constant false for every ordinary app build. In the isolated local
+        // variant accidentally constructing the normal client cannot open
+        // any network connection, regardless of URL, even without its guard.
+        check(!BuildConfig.LOCAL_TIMER_QA){"Default HTTP transport denied in isolated timer QA"}
+    }
+    fun send(method: String, url: String, body: JsonElement? = null, token: String? = null): JsonElement {
+        requireDefaultTransport()
+        return request(method,url,body?.toString(),"application/json; charset=utf-8",token)
+    }
+    fun sendForm(url: String, form: String): JsonElement {
+        requireDefaultTransport()
+        return request("POST",url,form,"application/x-www-form-urlencoded",null)
+    }
+    internal fun sendUsingConnection(method:String,url:String,body:JsonElement?,token:String?,open:(String)->HttpURLConnection):JsonElement {
+        require(BuildConfig.DEBUG)
+        return request(method,url,body?.toString(),"application/json; charset=utf-8",token,open)
+    }
+    internal fun sendFormUsingConnection(url:String,form:String,open:(String)->HttpURLConnection):JsonElement {
+        require(BuildConfig.DEBUG)
+        return request("POST",url,form,"application/x-www-form-urlencoded",null,open)
+    }
+    private fun request(method: String, url: String, body: String?, type: String, token: String?,
+        open:(String)->HttpURLConnection={ URL(it).openConnection() as HttpURLConnection }): JsonElement {
+        val connection = try { open(url) } catch (failure:ApiFailure) { throw failure } catch (_: Exception) { throw ApiFailure(0, "UNAVAILABLE", "Sin conexión. Tus cambios se conservan en este dispositivo.") }
         try {
             connection.requestMethod = method; connection.connectTimeout = 15_000; connection.readTimeout = 30_000
             connection.instanceFollowRedirects = false

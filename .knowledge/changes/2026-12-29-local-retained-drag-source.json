@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "id": "2026-12-29-local-retained-drag-source",
+  "date": "2026-12-29",
+  "impact": "update",
+  "summary": "Bind actual pre-drag AccessibilityNodeInfo sources, refresh by exact source and independently re-enumerate reciprocal owned current child paths before admitting the same local invalid-load physical target.",
+  "documents": ["TESTING-PLAN.md"],
+  "evidence": [
+    "android/app/src/androidTest/java/es/codeoverdose/gym/NativeRealTimerJourneyTest.kt",
+    "android/app/src/androidTest/java/es/codeoverdose/gym/LocalKeyboardAdmission.java",
+    "android/live-qa/LocalKeyboardAdmissionSelfTest.java",
+    "android/live-qa/validate-local-timer-evidence.py"
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "id": "2026-12-29-doze-venue-runtime",
+  "date": "2026-12-29",
+  "impact": "update",
+  "summary": "Add manual-only no-account disposable API36 actual deep-idle venue diagnostic, independent state proof and cleanup; no alarm-delivery claim.",
+  "documents": [
+    "TESTING-PLAN.md"
+  ],
+  "evidence": [
+    "android/live-qa/run-doze-venue.py",
+    "android/live-qa/test-doze-venue.py",
+    ".github/workflows/android-local-doze-venue.yml"
+  ]
+}

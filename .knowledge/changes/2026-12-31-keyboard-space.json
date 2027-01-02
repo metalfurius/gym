@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "id": "2026-12-31-keyboard-space",
+  "date": "2026-12-31",
+  "impact": "update",
+  "summary": "Give the workout list its space back when a cancelled keyboard animation leaves its old height, and type in the installed journey as a person does.",
+  "documents": [
+    "TESTING-PLAN.md"
+  ],
+  "evidence": [
+    "android/app/src/main/java/es/codeoverdose/gym/ui/WorkoutScreens.kt",
+    "android/app/src/test/java/es/codeoverdose/gym/RestWithoutPermissionTest.kt",
+    "android/app/src/androidTest/java/es/codeoverdose/gym/NativeRealTimerJourneyTest.kt"
+  ]
+}

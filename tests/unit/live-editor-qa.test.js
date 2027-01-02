@@ -1,6 +1,7 @@
 /** @jest-environment node */
 import { describe, expect, it, jest } from '@jest/globals';
 import fs from 'node:fs';
+import { projectDozeLegacyWorkflow as projectLegacyBrowserWorkflow, legacyBrowserGuard } from '../utils/doze-gates-contract.js';
 import os from 'node:os';
 import path from 'node:path';
 import crypto, { webcrypto } from 'node:crypto';
@@ -544,10 +545,11 @@ describe('operator gates and private final artifacts', () => {
         const workflow = fs
             .readFileSync(new URL('../../.github/workflows/browser-gates.yml', import.meta.url), 'utf8')
             .replace(/\r\n/g, '\n');
-        const nativeOnlyGuard = "        if: ${{ !(github.event_name == 'workflow_dispatch' && inputs.android_native_qa == true && github.ref == 'refs/heads/codex/android-native-crono' && inputs.real_firebase_qa == false && inputs.real_editor_qa == false) }}\n";
-        expect(workflow.split(nativeOnlyGuard)).toHaveLength(2);
-        const original = workflow
-            .slice(workflow.indexOf('    browser:\n'), workflow.indexOf('\n    real-sync-qa:'))
+        const legacy = projectLegacyBrowserWorkflow(workflow);
+        const nativeOnlyGuard = legacyBrowserGuard;
+        expect(legacy.split(nativeOnlyGuard)).toHaveLength(2);
+        const original = legacy
+            .slice(legacy.indexOf('    browser:\n'), legacy.indexOf('\n    real-sync-qa:'))
             .replace(nativeOnlyGuard, '')
             .trimEnd();
         expect(crypto.createHash('sha256').update(original).digest('hex')).toBe(
@@ -557,7 +559,7 @@ describe('operator gates and private final artifacts', () => {
             .slice(workflow.indexOf('    real-sync-qa:'), workflow.indexOf('\n    real-editor-qa:'))
             .trimEnd();
         const editor = workflow.slice(workflow.indexOf('    real-editor-qa:'));
-        expect(crypto.createHash('sha256').update(sync).digest('hex')).toBe(
+        expect(crypto.createHash('sha256').update(legacy.slice(legacy.indexOf('    real-sync-qa:'), legacy.indexOf('\n    real-editor-qa:')).trimEnd()).digest('hex')).toBe(
             'b82b1c386b994977a93ba794e02981fee33a9b25c4322997e9e1fda3083f16e9'
         );
         expect(sync.match(/secrets\.GYM_LIVE_QA_CREDENTIALS_JSON/g)).toHaveLength(1);

@@ -2,6 +2,7 @@
 import { describe, expect, it } from '@jest/globals';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
+import { projectDozeLegacyWorkflow as projectLegacyBrowserWorkflow, legacyBrowserGuard } from '../utils/doze-gates-contract.js';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import {
@@ -454,14 +455,15 @@ describe('opt-in real QA boundaries (synthetic fixtures; no Firebase calls)', ()
         // Canonical original browser-job body from immutable 9a69595. A hash
         // keeps this assertion usable in shallow CI checkouts without Git history.
         const originalBrowserJobSha256 = 'a62d866ea25cf5506169892c265b14141c2b4ea1d19b1c84a77df02255316d96';
-        const nativeOnlyGuard = "        if: ${{ !(github.event_name == 'workflow_dispatch' && inputs.android_native_qa == true && github.ref == 'refs/heads/codex/android-native-crono' && inputs.real_firebase_qa == false && inputs.real_editor_qa == false) }}\n";
-        expect(workflow.split(nativeOnlyGuard)).toHaveLength(2);
+        const legacy = projectLegacyBrowserWorkflow(workflow);
+        const nativeOnlyGuard = legacyBrowserGuard;
+        expect(legacy.split(nativeOnlyGuard)).toHaveLength(2);
         expect(
             crypto
                 .createHash('sha256')
                 .update(
-                    workflow
-                        .slice(workflow.indexOf('    browser:\n'), workflow.indexOf('\n    real-sync-qa:'))
+                    legacy
+                        .slice(legacy.indexOf('    browser:\n'), legacy.indexOf('\n    real-sync-qa:'))
                         .replace(nativeOnlyGuard, '')
                         .trimEnd()
                 )

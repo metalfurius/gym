@@ -1,0 +1,104 @@
+# Explicit reusable workflow only: the existing main-dispatchable caller must
+# opt into it separately, with all cloud/other diagnostic flags false.
+name: Local Android long Doze alarm or start-marker diagnostic
+on:
+    workflow_call:
+        inputs:
+            local_doze_alarm:
+                type: boolean
+                required: true
+            local_doze_start_probe:
+                type: boolean
+                required: true
+permissions:
+    contents: read
+jobs:
+    long-doze-local:
+        if: >-
+            github.repository == 'metalfurius/gym' && github.event_name == 'workflow_dispatch' &&
+            github.ref == 'refs/heads/codex/android-native-rest-flow' &&
+            github.workflow_ref == 'metalfurius/gym/.github/workflows/browser-gates.yml@refs/heads/codex/android-native-rest-flow' &&
+            ((inputs.local_doze_alarm == true && github.event.inputs.local_doze_alarm == 'true' &&
+            inputs.local_doze_start_probe == false && github.event.inputs.local_doze_start_probe == 'false') ||
+            (inputs.local_doze_start_probe == true && github.event.inputs.local_doze_start_probe == 'true' &&
+            inputs.local_doze_alarm == false && github.event.inputs.local_doze_alarm == 'false')) &&
+            github.event.inputs.local_doze_venue == 'false' && github.event.inputs.local_physical_timer_qa == 'false' &&
+            github.event.inputs.android_native_qa == 'false' && github.event.inputs.real_firebase_qa == 'false' &&
+            github.event.inputs.real_editor_qa == 'false' && github.event.inputs.local_fixture_qa == 'false' && github.event.inputs.local_shadow_normal == 'false' && github.event.inputs.local_cold_alarm_qa == 'false'
+        runs-on: ubuntu-24.04
+        timeout-minutes: 100
+        steps:
+            - name: Record actual runner job allowance
+              run: echo "GYM_DOZE_JOB_STARTED_EPOCH=$(date +%s)" >> "$GITHUB_ENV"
+            - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+              with:
+                  persist-credentials: false
+            - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+              with:
+                  node-version: '24'
+                  cache: npm
+                  cache-dependency-path: tests/firestore/package-lock.json
+            - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
+              with:
+                  distribution: temurin
+                  java-version: '21'
+            - uses: android-actions/setup-android@9fc6c4e9069bf8d3d10b2204b1fb8f6ef7065407 # v3
+              with:
+                  packages: 'platform-tools platforms;android-35 build-tools;35.0.0'
+                  log-accepted-android-sdk-licenses: false
+            - name: Verify fixed parser and negative controls
+              run: |
+                  python3 -B android/live-qa/check-local-physical-route.py
+                  python3 -B android/live-qa/test-doze-policy-preflight.py
+                  python3 -B android/live-qa/test-doze-venue.py
+                  python3 -B android/live-qa/test-doze-alarm.py
+            - name: Install existing pinned local rules engine
+              run: npm ci --ignore-scripts --prefix tests/firestore
+            - name: Build separate local variant and ordinary APKs for isolation proof
+              working-directory: android
+              run: |
+                  python3 live-qa/local-build-diagnostic.py --self-test
+                  python3 live-qa/local-build-diagnostic.py
+                  ./gradlew --stop
+            - name: Enable KVM on disposable runner
+              run: |
+                  echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-gym-doze-local.rules
+                  sudo udevadm control --reload-rules
+                  sudo udevadm trigger --name-match=kvm
+            - name: Actual long rest start marker or same-generation Doze alarm (local services only)
+              uses: reactivecircus/android-emulator-runner@4c44018e59b437e86cdfc41da381398f93ed8808 # v2
+              env:
+                  GYM_LOCAL_TIMER_EVIDENCE: ${{ runner.temp }}/${{ inputs.local_doze_start_probe && 'gym-local-doze-start-probe-evidence' || 'gym-local-doze-alarm-evidence' }}
+                  GYM_LOCAL_TIMER_NAVIGATION: physical
+                  GYM_LOCAL_TIMER_SCENARIO: ${{ inputs.local_doze_start_probe && 'long-doze-start-probe' || 'long-doze' }}
+                  GYM_LOCAL_DOZE_ALARM: disposable-api36-demo-only
+                  GYM_LOCAL_DOZE_START_PROBE: ${{ inputs.local_doze_start_probe && 'disposable-api36-start-only' || '' }}
+              with:
+                  api-level: 36
+                  target: google_apis
+                  arch: x86_64
+                  profile: pixel_2
+                  ram-size: 2048M
+                  cores: 2
+                  disable-animations: true
+                  emulator-boot-timeout: 300
+                  emulator-options: -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -camera-back none
+                  script: >-
+                      env -u GOOGLE_APPLICATION_CREDENTIALS -u FIREBASE_TOKEN -u FIREBASE_CONFIG -u CLOUDSDK_AUTH_CREDENTIAL_FILE_OVERRIDE
+                      tests/firestore/node_modules/.bin/firebase emulators:exec --only auth,firestore
+                      --project demo-gym-sync --config firebase.timer-local.json
+                      'FIREBASE_AUTH_EMULATOR_HOST=127.0.0.1:9099 FIRESTORE_EMULATOR_HOST=127.0.0.1:8189 GCLOUD_PROJECT=demo-gym-sync ./android/live-qa/run-timer-local-qa.sh'
+            - name: Upload fixed redacted local observations (never private fixture or APK)
+              if: always()
+              uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+              with:
+                  name: native-doze-${{ inputs.local_doze_start_probe && 'start-probe' || 'alarm' }}-local-${{ github.sha }}-${{ github.run_attempt }}
+                  path: ${{ runner.temp }}/${{ inputs.local_doze_start_probe && 'gym-local-doze-start-probe-evidence' || 'gym-local-doze-alarm-evidence' }}
+                  if-no-files-found: warn
+            - name: Upload fixed redacted local build diagnostic separately
+              if: always()
+              uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+              with:
+                  name: native-doze-${{ inputs.local_doze_start_probe && 'start-probe' || 'alarm' }}-local-build-${{ github.sha }}-${{ github.run_attempt }}
+                  path: ${{ runner.temp }}/gym-local-timer-evidence/local-build-diagnostic.json
+                  if-no-files-found: warn

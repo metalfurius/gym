@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "id": "2026-12-30-local-fixture-online-readiness",
+  "date": "2026-12-30",
+  "impact": "update",
+  "summary": "Require sampled bounded actual active network and airplane off before the unchanged first disposable fixture signup, preserving exact original transport and receipt contracts.",
+  "documents": [
+    "TESTING-PLAN.md"
+  ],
+  "evidence": [
+    "android/app/src/androidTestTimerLocalQa/java/es/codeoverdose/gym/LocalTimerFixtureTest.kt",
+    "android/live-qa/validate-fixture-observation.py"
+  ]
+}

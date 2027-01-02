@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "id": "2026-12-30-doze-direct-home-root-read",
+  "date": "2026-12-30",
+  "impact": "update",
+  "summary": "Replace only the long-start Home readiness nested UiAutomator idle/root waits with a direct active-root observation, preserving actual Home and absolute deadline, plus redacted diagnostics.",
+  "documents": [
+    "TESTING-PLAN.md"
+  ],
+  "evidence": [
+    "android/app/src/androidTest/java/es/codeoverdose/gym/LongLocalDozeJourneyTest.kt",
+    "android/live-qa/pre-fixture-diagnostic.py",
+    "android/live-qa/test-doze-alarm.py",
+    "android/live-qa/DOZE-PLAN.md"
+  ]
+}

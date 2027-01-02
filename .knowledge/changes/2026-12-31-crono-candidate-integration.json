@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "id": "2026-12-31-crono-candidate-integration",
+  "date": "2026-12-31",
+  "impact": "update",
+  "summary": "Integrate the reviewed Crono visual cuts on the functional rest flow with an exact pinned inverse, keeping every earlier product layout control on byte-identical old sources.",
+  "documents": ["TESTING-PLAN.md"],
+  "evidence": [
+    "android/live-qa/crono-design-source-projection.json",
+    "android/live-qa/check-focus-dismissal-source.py",
+    "android/app/src/main/java/es/codeoverdose/gym/ui/HomeScreen.kt"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "id": "2026-12-30-initial-readback-null-child",
+  "date": "2026-12-30",
+  "impact": "update",
+  "summary": "Discard one whole positively scoped initial501 post-action null-child identity read; require the unchanged full equal readback pair and exact edited scope. Add bounded focused failure-only numeric geometry from existing observations.",
+  "documents": ["TESTING-PLAN.md"],
+  "evidence": [
+    "android/app/src/androidTest/java/es/codeoverdose/gym/NativeRealTimerJourneyTest.kt",
+    "android/live-qa/check-focus-dismissal-source.py",
+    "android/live-qa/check-integrated-default-input.py",
+    "android/live-qa/validate-local-timer-evidence.py"
+  ]
+}

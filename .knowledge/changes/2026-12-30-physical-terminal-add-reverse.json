@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "id": "2026-12-30-physical-terminal-add-reverse",
+  "date": "2026-12-30",
+  "impact": "update",
+  "summary": "Exact local physical +Serie after actual removal may reverse once only on both complete retained actual terminal snapshots, backward-only list and same owner/rawVM2 scope; old safe gesture clock, read-only actual target movement/full stability then old actual tap. All other paths/product unchanged.",
+  "documents": [
+    "TESTING-PLAN.md"
+  ],
+  "evidence": [
+    "android/app/src/androidTest/java/es/codeoverdose/gym/NativeRealTimerJourneyTest.kt",
+    "android/live-qa/validate-local-timer-evidence.py",
+    "android/live-qa/check-focus-dismissal-source.py",
+    "android/live-qa/check-physical-gap-diagnostic.py",
+    "android/live-qa/check-physical-focus-diagnostic.py",
+    "android/live-qa/physical-terminal-reverse-source-projection.json"
+  ]
+}

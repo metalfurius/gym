@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "id": "2026-12-29-local-correction-load-after-refusal",
+  "date": "2026-12-29",
+  "impact": "update",
+  "summary": "After the real invalid-save refusal, bind the fresh current correction target and reuse exact scoped semantic load input/back for 501 to 14 with mandatory stable clear and separate actual receipts.",
+  "documents": ["TESTING-PLAN.md"],
+  "evidence": [
+    "android/app/src/androidTest/java/es/codeoverdose/gym/NativeRealTimerJourneyTest.kt",
+    "android/live-qa/validate-local-timer-evidence.py"
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "id": "2026-12-29-doze-policy-preflight",
+  "date": "2026-12-29",
+  "impact": "update",
+  "summary": "Add a read-only Android16 Doze policy planner and staged actual alarm proof protocol; no device or delivery claim.",
+  "documents": [
+    "TESTING-PLAN.md"
+  ],
+  "evidence": [
+    "android/live-qa/doze-policy-preflight.py",
+    "android/live-qa/test-doze-policy-preflight.py",
+    "android/live-qa/DOZE-PLAN.md"
+  ]
+}

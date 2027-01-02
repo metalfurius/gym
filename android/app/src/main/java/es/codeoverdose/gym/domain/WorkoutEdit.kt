@@ -16,7 +16,7 @@ fun decimalInput(source: String, min: Double = 0.0, max: Double = 500.0, round: 
 }
 fun integerInput(source: String, max: Long = 1000): Long {
     require(Regex("\\d+").matches(source)) { "Las repeticiones deben ser enteras" }
-    return (source.toLongOrNull() ?: error("Número demasiado grande")).also { require(it in 0..max) }
+    return (source.toLongOrNull() ?: error("Número demasiado grande")).also { require(it in 0..max) { "Valor fuera del intervalo 0–$max" } }
 }
 fun firstValue(fields: JsonObject, keys: List<String>): JsonElement? = keys.firstOrNull { fields[it] != null && fields[it] != nil() }?.let { fields[it] }
 fun loadType(exercise: JsonObject): String = firstValue(exercise,listOf("tipoCarga", "loadType", "load_type", "tipo_carga"))

@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "id": "2026-12-29-local-integrated-default-confirm",
+  "date": "2026-12-29",
+  "impact": "update",
+  "summary": "Reuse the proven native DEFAULT_SAVE confirmation only for the integrated local accessibility route after actual IME clear; require the separate exact physical modal receipt and existing raw/VM default10 plus owned modal closure.",
+  "documents": ["TESTING-PLAN.md"],
+  "evidence": [
+    "android/app/src/androidTest/java/es/codeoverdose/gym/NativeRealTimerJourneyTest.kt",
+    "android/live-qa/validate-local-timer-evidence.py"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "id": "2026-12-29-local-region-short-reveal",
+  "date": "2026-12-29",
+  "impact": "update",
+  "summary": "Bind focused higher-window bounding overlap to an actual coherent disjoint public Region and replace only the post-return invalid-501 local top-clipped full page with one bounded physical correction.",
+  "documents": ["TESTING-PLAN.md"],
+  "evidence": [
+    "android/app/src/androidTest/java/es/codeoverdose/gym/NativeRealTimerJourneyTest.kt",
+    "android/app/src/androidTest/java/es/codeoverdose/gym/LocalKeyboardAdmission.java",
+    "android/live-qa/LocalKeyboardAdmissionSelfTest.java",
+    "android/live-qa/validate-local-timer-evidence.py"
+  ]
+}

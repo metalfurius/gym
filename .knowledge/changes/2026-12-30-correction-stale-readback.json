@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "id": "2026-12-30-correction-stale-readback",
+  "date": "2026-12-30",
+  "impact": "update",
+  "summary": "Exact local correction post-action complete direct prior ARMED501 vs enum14 sole text difference may discard once in original read-only pair wait; all actual other gates true, old strict pair/final edited scope still mandatory, unknown fail closed.",
+  "documents": [
+    "TESTING-PLAN.md"
+  ],
+  "evidence": [
+    "android/app/src/androidTest/java/es/codeoverdose/gym/NativeRealTimerJourneyTest.kt",
+    "android/live-qa/validate-local-timer-evidence.py",
+    "android/live-qa/check-focus-dismissal-source.py",
+    "android/live-qa/check-physical-gap-diagnostic.py"
+  ]
+}

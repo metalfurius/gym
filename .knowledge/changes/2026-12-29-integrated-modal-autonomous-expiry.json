@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "id": "2026-12-29-integrated-modal-autonomous-expiry",
+  "date": "2026-12-29",
+  "impact": "update",
+  "summary": "Retain exact modal draft equality with a single positively proven production due-delivery active-rest leaf transition, bounded clock/alert/timer/whole raw-DB-VM lock and redacted negative diagnostics. No product or input budget changes.",
+  "documents": [
+    "TESTING-PLAN.md"
+  ],
+  "evidence": [
+    "android/app/src/androidTest/java/es/codeoverdose/gym/NativeRealTimerJourneyTest.kt",
+    "android/app/src/androidTest/java/es/codeoverdose/gym/LocalKeyboardAdmission.java",
+    "android/live-qa/LocalKeyboardAdmissionSelfTest.java",
+    "android/live-qa/check-integrated-default-input.py",
+    "android/live-qa/validate-local-timer-evidence.py"
+  ]
+}

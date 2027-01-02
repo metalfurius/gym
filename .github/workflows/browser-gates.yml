@@ -22,6 +22,41 @@ on:
                 type: boolean
                 required: false
                 default: false
+            local_physical_timer_qa:
+                description: Run only the isolated physical Android timer diagnostic (local demo Firebase emulators; no cloud account)
+                type: boolean
+                required: false
+                default: false
+            local_doze_venue:
+                description: Run only actual deep-idle venue admission on the disposable API36 emulator (no app or account)
+                type: boolean
+                required: false
+                default: false
+            local_doze_alarm:
+                description: Run only the local same-generation long Doze alarm diagnostic (demo services; no cloud account)
+                type: boolean
+                required: false
+                default: false
+            local_doze_start_probe:
+                description: Run only actual local long-rest start marker and scoped cancellation (no Doze or alarm delivery)
+                type: boolean
+                required: false
+                default: false
+            local_fixture_qa:
+                description: Run only isolated local demo Auth/Firestore fixture and transport checks (no UI or cloud account)
+                type: boolean
+                required: false
+                default: false
+            local_shadow_normal:
+                description: Run only independent local installed normal-screen shadow (no live service or release acceptance)
+                type: boolean
+                required: false
+                default: false
+            local_cold_alarm_qa:
+                description: Run only actual ordinary 180-second local cold alarm diagnostic (no deep Doze or live service)
+                type: boolean
+                required: false
+                default: false
             qa_run_id:
                 description: Shared new UUID for the Windows A and Ubuntu B run
                 type: string
@@ -37,14 +72,561 @@ permissions:
     contents: read
 
 jobs:
+    reject-invalid-local-physical:
+        if: >-
+            github.event_name == 'workflow_dispatch' &&
+            !(inputs.local_cold_alarm_qa == true || (github.event.inputs.local_cold_alarm_qa != '' && github.event.inputs.local_cold_alarm_qa != 'false')) &&
+            !(inputs.local_shadow_normal == true || (github.event.inputs.local_shadow_normal != '' && github.event.inputs.local_shadow_normal != 'false')) &&
+            !(inputs.local_fixture_qa == true || (github.event.inputs.local_fixture_qa != '' && github.event.inputs.local_fixture_qa != 'false')) &&
+            (inputs.local_physical_timer_qa == true || (github.event.inputs.local_physical_timer_qa != '' && github.event.inputs.local_physical_timer_qa != 'false')) && !(github.event_name == 'workflow_dispatch' &&
+            github.repository == 'metalfurius/gym' &&
+            github.ref == 'refs/heads/codex/android-native-rest-flow' &&
+            github.workflow_ref == 'metalfurius/gym/.github/workflows/browser-gates.yml@refs/heads/codex/android-native-rest-flow' &&
+            inputs.local_cold_alarm_qa == false && github.event.inputs.local_cold_alarm_qa == 'false' &&
+            inputs.local_physical_timer_qa == true &&
+            github.event.inputs.local_physical_timer_qa == 'true' &&
+            inputs.android_native_qa == false &&
+            inputs.real_firebase_qa == false &&
+            inputs.real_editor_qa == false &&
+            inputs.local_doze_venue == false &&
+            inputs.local_doze_alarm == false &&
+            inputs.local_doze_start_probe == false &&
+            inputs.local_fixture_qa == false &&
+            inputs.local_shadow_normal == false &&
+            github.event.inputs.android_native_qa == 'false' &&
+            github.event.inputs.real_firebase_qa == 'false' &&
+            github.event.inputs.real_editor_qa == 'false' &&
+            github.event.inputs.local_doze_venue == 'false' &&
+            github.event.inputs.local_doze_alarm == 'false' &&
+            github.event.inputs.local_doze_start_probe == 'false' &&
+            github.event.inputs.local_fixture_qa == 'false' &&
+            github.event.inputs.local_shadow_normal == 'false')
+        runs-on: ubuntu-24.04
+        timeout-minutes: 2
+        permissions: {}
+        steps:
+            - name: Reject invalid or combined local physical QA selection
+              run: |
+                  echo 'Local physical timer QA requires the exact repository and branch and every other QA flag explicitly false.'
+                  exit 1
+    android-local-physical:
+        if: >-
+            github.event_name == 'workflow_dispatch' &&
+            github.repository == 'metalfurius/gym' &&
+            github.ref == 'refs/heads/codex/android-native-rest-flow' &&
+            github.workflow_ref == 'metalfurius/gym/.github/workflows/browser-gates.yml@refs/heads/codex/android-native-rest-flow' &&
+            inputs.local_cold_alarm_qa == false && github.event.inputs.local_cold_alarm_qa == 'false' &&
+            inputs.local_physical_timer_qa == true &&
+            github.event.inputs.local_physical_timer_qa == 'true' &&
+            inputs.android_native_qa == false &&
+            inputs.real_firebase_qa == false &&
+            inputs.real_editor_qa == false &&
+            inputs.local_doze_venue == false &&
+            inputs.local_doze_alarm == false &&
+            inputs.local_doze_start_probe == false &&
+            inputs.local_fixture_qa == false &&
+            inputs.local_shadow_normal == false &&
+            github.event.inputs.android_native_qa == 'false' &&
+            github.event.inputs.real_firebase_qa == 'false' &&
+            github.event.inputs.real_editor_qa == 'false' &&
+            github.event.inputs.local_doze_venue == 'false' &&
+            github.event.inputs.local_doze_alarm == 'false' &&
+            github.event.inputs.local_doze_start_probe == 'false' &&
+            github.event.inputs.local_fixture_qa == 'false' &&
+            github.event.inputs.local_shadow_normal == 'false'
+        uses: ./.github/workflows/android-local-timer-qa.yml
+        with:
+            physical_timer_qa: true
+            fixture_only_qa: false
+            shadow_normal_qa: false
+        permissions:
+            contents: read
+    reject-invalid-local-doze:
+        if: >-
+            github.event_name == 'workflow_dispatch' &&
+            !(inputs.local_cold_alarm_qa == true || (github.event.inputs.local_cold_alarm_qa != '' && github.event.inputs.local_cold_alarm_qa != 'false')) &&
+            !(inputs.local_shadow_normal == true || (github.event.inputs.local_shadow_normal != '' && github.event.inputs.local_shadow_normal != 'false')) &&
+            !(inputs.local_fixture_qa == true || (github.event.inputs.local_fixture_qa != '' && github.event.inputs.local_fixture_qa != 'false')) &&
+            !(inputs.local_physical_timer_qa == true || (github.event.inputs.local_physical_timer_qa != '' && github.event.inputs.local_physical_timer_qa != 'false')) &&
+            ((inputs.local_doze_venue == true || (github.event.inputs.local_doze_venue != '' && github.event.inputs.local_doze_venue != 'false')) || (inputs.local_doze_alarm == true || (github.event.inputs.local_doze_alarm != '' && github.event.inputs.local_doze_alarm != 'false')) || (inputs.local_doze_start_probe == true || (github.event.inputs.local_doze_start_probe != '' && github.event.inputs.local_doze_start_probe != 'false'))) && !(github.event_name == 'workflow_dispatch' &&
+            github.repository == 'metalfurius/gym' &&
+            github.ref == 'refs/heads/codex/android-native-rest-flow' &&
+            github.workflow_ref == 'metalfurius/gym/.github/workflows/browser-gates.yml@refs/heads/codex/android-native-rest-flow' &&
+            inputs.local_cold_alarm_qa == false && github.event.inputs.local_cold_alarm_qa == 'false' &&
+            inputs.local_doze_venue == true &&
+            github.event.inputs.local_doze_venue == 'true' &&
+            inputs.android_native_qa == false &&
+            inputs.real_firebase_qa == false &&
+            inputs.real_editor_qa == false &&
+            inputs.local_physical_timer_qa == false &&
+            inputs.local_doze_alarm == false &&
+            inputs.local_doze_start_probe == false &&
+            inputs.local_fixture_qa == false &&
+            inputs.local_shadow_normal == false &&
+            github.event.inputs.android_native_qa == 'false' &&
+            github.event.inputs.real_firebase_qa == 'false' &&
+            github.event.inputs.real_editor_qa == 'false' &&
+            github.event.inputs.local_physical_timer_qa == 'false' &&
+            github.event.inputs.local_doze_alarm == 'false' &&
+            github.event.inputs.local_doze_start_probe == 'false' &&
+            github.event.inputs.local_fixture_qa == 'false' &&
+            github.event.inputs.local_shadow_normal == 'false') && !(github.event_name == 'workflow_dispatch' &&
+            github.repository == 'metalfurius/gym' &&
+            github.ref == 'refs/heads/codex/android-native-rest-flow' &&
+            github.workflow_ref == 'metalfurius/gym/.github/workflows/browser-gates.yml@refs/heads/codex/android-native-rest-flow' &&
+            inputs.local_cold_alarm_qa == false && github.event.inputs.local_cold_alarm_qa == 'false' &&
+            inputs.local_doze_alarm == true &&
+            github.event.inputs.local_doze_alarm == 'true' &&
+            inputs.android_native_qa == false &&
+            inputs.real_firebase_qa == false &&
+            inputs.real_editor_qa == false &&
+            inputs.local_physical_timer_qa == false &&
+            inputs.local_doze_venue == false &&
+            inputs.local_doze_start_probe == false &&
+            inputs.local_fixture_qa == false &&
+            inputs.local_shadow_normal == false &&
+            github.event.inputs.android_native_qa == 'false' &&
+            github.event.inputs.real_firebase_qa == 'false' &&
+            github.event.inputs.real_editor_qa == 'false' &&
+            github.event.inputs.local_physical_timer_qa == 'false' &&
+            github.event.inputs.local_doze_venue == 'false' &&
+            github.event.inputs.local_doze_start_probe == 'false' &&
+            github.event.inputs.local_fixture_qa == 'false' &&
+            github.event.inputs.local_shadow_normal == 'false') && !(github.event_name == 'workflow_dispatch' &&
+            github.repository == 'metalfurius/gym' &&
+            github.ref == 'refs/heads/codex/android-native-rest-flow' &&
+            github.workflow_ref == 'metalfurius/gym/.github/workflows/browser-gates.yml@refs/heads/codex/android-native-rest-flow' &&
+            inputs.local_cold_alarm_qa == false && github.event.inputs.local_cold_alarm_qa == 'false' &&
+            inputs.local_doze_start_probe == true &&
+            github.event.inputs.local_doze_start_probe == 'true' &&
+            inputs.android_native_qa == false &&
+            inputs.real_firebase_qa == false &&
+            inputs.real_editor_qa == false &&
+            inputs.local_physical_timer_qa == false &&
+            inputs.local_doze_venue == false &&
+            inputs.local_doze_alarm == false &&
+            inputs.local_fixture_qa == false &&
+            inputs.local_shadow_normal == false &&
+            github.event.inputs.android_native_qa == 'false' &&
+            github.event.inputs.real_firebase_qa == 'false' &&
+            github.event.inputs.real_editor_qa == 'false' &&
+            github.event.inputs.local_physical_timer_qa == 'false' &&
+            github.event.inputs.local_doze_venue == 'false' &&
+            github.event.inputs.local_doze_alarm == 'false' &&
+            github.event.inputs.local_fixture_qa == 'false' &&
+            github.event.inputs.local_shadow_normal == 'false')
+        runs-on: ubuntu-24.04
+        timeout-minutes: 2
+        permissions: {}
+        steps:
+            - name: Reject invalid or combined local Doze QA selection
+              run: |
+                  echo 'Local Doze QA requires exactly one Doze flag, the exact repository and branch, and every other QA flag explicitly false.'
+                  exit 1
+    android-local-doze-venue:
+        if: >-
+            github.event_name == 'workflow_dispatch' &&
+            github.repository == 'metalfurius/gym' &&
+            github.ref == 'refs/heads/codex/android-native-rest-flow' &&
+            github.workflow_ref == 'metalfurius/gym/.github/workflows/browser-gates.yml@refs/heads/codex/android-native-rest-flow' &&
+            inputs.local_cold_alarm_qa == false && github.event.inputs.local_cold_alarm_qa == 'false' &&
+            inputs.local_doze_venue == true &&
+            github.event.inputs.local_doze_venue == 'true' &&
+            inputs.android_native_qa == false &&
+            inputs.real_firebase_qa == false &&
+            inputs.real_editor_qa == false &&
+            inputs.local_physical_timer_qa == false &&
+            inputs.local_doze_alarm == false &&
+            inputs.local_doze_start_probe == false &&
+            inputs.local_fixture_qa == false &&
+            inputs.local_shadow_normal == false &&
+            github.event.inputs.android_native_qa == 'false' &&
+            github.event.inputs.real_firebase_qa == 'false' &&
+            github.event.inputs.real_editor_qa == 'false' &&
+            github.event.inputs.local_physical_timer_qa == 'false' &&
+            github.event.inputs.local_doze_alarm == 'false' &&
+            github.event.inputs.local_doze_start_probe == 'false' &&
+            github.event.inputs.local_fixture_qa == 'false' &&
+            github.event.inputs.local_shadow_normal == 'false'
+        uses: ./.github/workflows/android-local-doze-venue.yml
+        with:
+            local_doze_venue: true
+        permissions:
+            contents: read
+    android-local-doze-alarm:
+        if: >-
+            github.event_name == 'workflow_dispatch' &&
+            github.repository == 'metalfurius/gym' &&
+            github.ref == 'refs/heads/codex/android-native-rest-flow' &&
+            github.workflow_ref == 'metalfurius/gym/.github/workflows/browser-gates.yml@refs/heads/codex/android-native-rest-flow' &&
+            inputs.local_cold_alarm_qa == false && github.event.inputs.local_cold_alarm_qa == 'false' &&
+            inputs.local_doze_alarm == true &&
+            github.event.inputs.local_doze_alarm == 'true' &&
+            inputs.android_native_qa == false &&
+            inputs.real_firebase_qa == false &&
+            inputs.real_editor_qa == false &&
+            inputs.local_physical_timer_qa == false &&
+            inputs.local_doze_venue == false &&
+            inputs.local_doze_start_probe == false &&
+            inputs.local_fixture_qa == false &&
+            inputs.local_shadow_normal == false &&
+            github.event.inputs.android_native_qa == 'false' &&
+            github.event.inputs.real_firebase_qa == 'false' &&
+            github.event.inputs.real_editor_qa == 'false' &&
+            github.event.inputs.local_physical_timer_qa == 'false' &&
+            github.event.inputs.local_doze_venue == 'false' &&
+            github.event.inputs.local_doze_start_probe == 'false' &&
+            github.event.inputs.local_fixture_qa == 'false' &&
+            github.event.inputs.local_shadow_normal == 'false'
+        uses: ./.github/workflows/android-local-doze-alarm.yml
+        with:
+            local_doze_alarm: true
+            local_doze_start_probe: false
+        permissions:
+            contents: read
+    android-local-doze-start-probe:
+        if: >-
+            github.event_name == 'workflow_dispatch' &&
+            github.repository == 'metalfurius/gym' &&
+            github.ref == 'refs/heads/codex/android-native-rest-flow' &&
+            github.workflow_ref == 'metalfurius/gym/.github/workflows/browser-gates.yml@refs/heads/codex/android-native-rest-flow' &&
+            inputs.local_cold_alarm_qa == false && github.event.inputs.local_cold_alarm_qa == 'false' &&
+            inputs.local_doze_start_probe == true &&
+            github.event.inputs.local_doze_start_probe == 'true' &&
+            inputs.android_native_qa == false &&
+            inputs.real_firebase_qa == false &&
+            inputs.real_editor_qa == false &&
+            inputs.local_physical_timer_qa == false &&
+            inputs.local_doze_venue == false &&
+            inputs.local_doze_alarm == false &&
+            inputs.local_fixture_qa == false &&
+            inputs.local_shadow_normal == false &&
+            github.event.inputs.android_native_qa == 'false' &&
+            github.event.inputs.real_firebase_qa == 'false' &&
+            github.event.inputs.real_editor_qa == 'false' &&
+            github.event.inputs.local_physical_timer_qa == 'false' &&
+            github.event.inputs.local_doze_venue == 'false' &&
+            github.event.inputs.local_doze_alarm == 'false' &&
+            github.event.inputs.local_fixture_qa == 'false' &&
+            github.event.inputs.local_shadow_normal == 'false'
+        uses: ./.github/workflows/android-local-doze-alarm.yml
+        with:
+            local_doze_alarm: false
+            local_doze_start_probe: true
+        permissions:
+            contents: read
+    reject-invalid-local-fixture:
+        if: >-
+            github.event_name == 'workflow_dispatch' &&
+            !(inputs.local_cold_alarm_qa == true || (github.event.inputs.local_cold_alarm_qa != '' && github.event.inputs.local_cold_alarm_qa != 'false')) &&
+            !(inputs.local_shadow_normal == true || (github.event.inputs.local_shadow_normal != '' && github.event.inputs.local_shadow_normal != 'false')) &&
+            (inputs.local_fixture_qa == true || (github.event.inputs.local_fixture_qa != '' && github.event.inputs.local_fixture_qa != 'false')) && !(github.event_name == 'workflow_dispatch' &&
+            github.repository == 'metalfurius/gym' &&
+            github.ref == 'refs/heads/codex/android-native-rest-flow' &&
+            github.workflow_ref == 'metalfurius/gym/.github/workflows/browser-gates.yml@refs/heads/codex/android-native-rest-flow' &&
+            inputs.local_cold_alarm_qa == false && github.event.inputs.local_cold_alarm_qa == 'false' &&
+            inputs.local_fixture_qa == true &&
+            github.event.inputs.local_fixture_qa == 'true' &&
+            inputs.android_native_qa == false &&
+            inputs.real_firebase_qa == false &&
+            inputs.real_editor_qa == false &&
+            inputs.local_physical_timer_qa == false &&
+            inputs.local_doze_venue == false &&
+            inputs.local_doze_alarm == false &&
+            inputs.local_doze_start_probe == false &&
+            inputs.local_shadow_normal == false &&
+            github.event.inputs.android_native_qa == 'false' &&
+            github.event.inputs.real_firebase_qa == 'false' &&
+            github.event.inputs.real_editor_qa == 'false' &&
+            github.event.inputs.local_physical_timer_qa == 'false' &&
+            github.event.inputs.local_doze_venue == 'false' &&
+            github.event.inputs.local_doze_alarm == 'false' &&
+            github.event.inputs.local_doze_start_probe == 'false' &&
+            github.event.inputs.local_shadow_normal == 'false')
+        runs-on: ubuntu-24.04
+        timeout-minutes: 2
+        permissions: {}
+        steps:
+            - name: Reject invalid or combined local fixture QA selection
+              run: |
+                  echo 'Local fixture QA requires the exact repository and branch and every other QA flag explicitly false.'
+                  exit 1
+    android-local-fixture:
+        if: >-
+            github.event_name == 'workflow_dispatch' &&
+            github.repository == 'metalfurius/gym' &&
+            github.ref == 'refs/heads/codex/android-native-rest-flow' &&
+            github.workflow_ref == 'metalfurius/gym/.github/workflows/browser-gates.yml@refs/heads/codex/android-native-rest-flow' &&
+            inputs.local_cold_alarm_qa == false && github.event.inputs.local_cold_alarm_qa == 'false' &&
+            inputs.local_fixture_qa == true &&
+            github.event.inputs.local_fixture_qa == 'true' &&
+            inputs.android_native_qa == false &&
+            inputs.real_firebase_qa == false &&
+            inputs.real_editor_qa == false &&
+            inputs.local_physical_timer_qa == false &&
+            inputs.local_doze_venue == false &&
+            inputs.local_doze_alarm == false &&
+            inputs.local_doze_start_probe == false &&
+            inputs.local_shadow_normal == false &&
+            github.event.inputs.android_native_qa == 'false' &&
+            github.event.inputs.real_firebase_qa == 'false' &&
+            github.event.inputs.real_editor_qa == 'false' &&
+            github.event.inputs.local_physical_timer_qa == 'false' &&
+            github.event.inputs.local_doze_venue == 'false' &&
+            github.event.inputs.local_doze_alarm == 'false' &&
+            github.event.inputs.local_doze_start_probe == 'false' &&
+            github.event.inputs.local_shadow_normal == 'false'
+        uses: ./.github/workflows/android-local-timer-qa.yml
+        with:
+            physical_timer_qa: false
+            fixture_only_qa: true
+            shadow_normal_qa: false
+        permissions:
+            contents: read
+    reject-invalid-local-shadow-normal:
+        if: >-
+            github.event_name == 'workflow_dispatch' &&
+            !(inputs.local_cold_alarm_qa == true || (github.event.inputs.local_cold_alarm_qa != '' && github.event.inputs.local_cold_alarm_qa != 'false')) &&
+            (inputs.local_shadow_normal == true || (github.event.inputs.local_shadow_normal != '' && github.event.inputs.local_shadow_normal != 'false')) && !(github.event_name == 'workflow_dispatch' &&
+            github.repository == 'metalfurius/gym' &&
+            github.ref == 'refs/heads/codex/android-native-rest-flow' &&
+            github.workflow_ref == 'metalfurius/gym/.github/workflows/browser-gates.yml@refs/heads/codex/android-native-rest-flow' &&
+            inputs.local_cold_alarm_qa == false && github.event.inputs.local_cold_alarm_qa == 'false' &&
+            inputs.local_shadow_normal == true &&
+            github.event.inputs.local_shadow_normal == 'true' &&
+            inputs.android_native_qa == false &&
+            inputs.real_firebase_qa == false &&
+            inputs.real_editor_qa == false &&
+            inputs.local_physical_timer_qa == false &&
+            inputs.local_doze_venue == false &&
+            inputs.local_doze_alarm == false &&
+            inputs.local_doze_start_probe == false &&
+            inputs.local_fixture_qa == false &&
+            github.event.inputs.android_native_qa == 'false' &&
+            github.event.inputs.real_firebase_qa == 'false' &&
+            github.event.inputs.real_editor_qa == 'false' &&
+            github.event.inputs.local_physical_timer_qa == 'false' &&
+            github.event.inputs.local_doze_venue == 'false' &&
+            github.event.inputs.local_doze_alarm == 'false' &&
+            github.event.inputs.local_doze_start_probe == 'false' &&
+            github.event.inputs.local_fixture_qa == 'false')
+        runs-on: ubuntu-24.04
+        timeout-minutes: 2
+        permissions: {}
+        steps:
+            - name: Reject invalid or combined normal shadow QA selection
+              run: |
+                  echo 'Local normal shadow QA requires the exact repository and branch and every other QA flag explicitly false.'
+                  exit 1
+    android-local-shadow-normal:
+        if: >-
+            github.event_name == 'workflow_dispatch' &&
+            github.repository == 'metalfurius/gym' &&
+            github.ref == 'refs/heads/codex/android-native-rest-flow' &&
+            github.workflow_ref == 'metalfurius/gym/.github/workflows/browser-gates.yml@refs/heads/codex/android-native-rest-flow' &&
+            inputs.local_cold_alarm_qa == false && github.event.inputs.local_cold_alarm_qa == 'false' &&
+            inputs.local_shadow_normal == true &&
+            github.event.inputs.local_shadow_normal == 'true' &&
+            inputs.android_native_qa == false &&
+            inputs.real_firebase_qa == false &&
+            inputs.real_editor_qa == false &&
+            inputs.local_physical_timer_qa == false &&
+            inputs.local_doze_venue == false &&
+            inputs.local_doze_alarm == false &&
+            inputs.local_doze_start_probe == false &&
+            inputs.local_fixture_qa == false &&
+            github.event.inputs.android_native_qa == 'false' &&
+            github.event.inputs.real_firebase_qa == 'false' &&
+            github.event.inputs.real_editor_qa == 'false' &&
+            github.event.inputs.local_physical_timer_qa == 'false' &&
+            github.event.inputs.local_doze_venue == 'false' &&
+            github.event.inputs.local_doze_alarm == 'false' &&
+            github.event.inputs.local_doze_start_probe == 'false' &&
+            github.event.inputs.local_fixture_qa == 'false'
+        uses: ./.github/workflows/android-local-timer-qa.yml
+        with:
+            physical_timer_qa: false
+            fixture_only_qa: false
+            shadow_normal_qa: true
+        permissions:
+            contents: read
+    reject-invalid-local-cold-alarm:
+        if: >-
+            github.event_name == 'workflow_dispatch' &&
+            (inputs.local_cold_alarm_qa == true || (github.event.inputs.local_cold_alarm_qa != '' && github.event.inputs.local_cold_alarm_qa != 'false')) && !(github.event_name == 'workflow_dispatch' &&
+            github.repository == 'metalfurius/gym' &&
+            github.ref == 'refs/heads/codex/android-native-rest-flow' &&
+            github.workflow_ref == 'metalfurius/gym/.github/workflows/browser-gates.yml@refs/heads/codex/android-native-rest-flow' &&
+            inputs.local_cold_alarm_qa == true &&
+            github.event.inputs.local_cold_alarm_qa == 'true' &&
+            inputs.android_native_qa == false &&
+            inputs.real_firebase_qa == false &&
+            inputs.real_editor_qa == false &&
+            inputs.local_physical_timer_qa == false &&
+            inputs.local_doze_venue == false &&
+            inputs.local_doze_alarm == false &&
+            inputs.local_doze_start_probe == false &&
+            inputs.local_fixture_qa == false &&
+            inputs.local_shadow_normal == false &&
+            github.event.inputs.android_native_qa == 'false' &&
+            github.event.inputs.real_firebase_qa == 'false' &&
+            github.event.inputs.real_editor_qa == 'false' &&
+            github.event.inputs.local_physical_timer_qa == 'false' &&
+            github.event.inputs.local_doze_venue == 'false' &&
+            github.event.inputs.local_doze_alarm == 'false' &&
+            github.event.inputs.local_doze_start_probe == 'false' &&
+            github.event.inputs.local_fixture_qa == 'false' &&
+            github.event.inputs.local_shadow_normal == 'false')
+        runs-on: ubuntu-24.04
+        timeout-minutes: 2
+        permissions: {}
+        steps:
+            - name: Reject invalid or combined ordinary cold alarm QA selection
+              run: |
+                  echo 'Local ordinary cold alarm QA requires the exact repository and branch and every other QA flag explicitly false.'
+                  exit 1
+    android-local-cold-alarm:
+        if: >-
+            github.event_name == 'workflow_dispatch' &&
+            github.repository == 'metalfurius/gym' &&
+            github.ref == 'refs/heads/codex/android-native-rest-flow' &&
+            github.workflow_ref == 'metalfurius/gym/.github/workflows/browser-gates.yml@refs/heads/codex/android-native-rest-flow' &&
+            inputs.local_cold_alarm_qa == true &&
+            github.event.inputs.local_cold_alarm_qa == 'true' &&
+            inputs.android_native_qa == false &&
+            inputs.real_firebase_qa == false &&
+            inputs.real_editor_qa == false &&
+            inputs.local_physical_timer_qa == false &&
+            inputs.local_doze_venue == false &&
+            inputs.local_doze_alarm == false &&
+            inputs.local_doze_start_probe == false &&
+            inputs.local_fixture_qa == false &&
+            inputs.local_shadow_normal == false &&
+            github.event.inputs.android_native_qa == 'false' &&
+            github.event.inputs.real_firebase_qa == 'false' &&
+            github.event.inputs.real_editor_qa == 'false' &&
+            github.event.inputs.local_physical_timer_qa == 'false' &&
+            github.event.inputs.local_doze_venue == 'false' &&
+            github.event.inputs.local_doze_alarm == 'false' &&
+            github.event.inputs.local_doze_start_probe == 'false' &&
+            github.event.inputs.local_fixture_qa == 'false' &&
+            github.event.inputs.local_shadow_normal == 'false'
+        uses: ./.github/workflows/android-local-cold-alarm.yml
+        with:
+            local_cold_alarm_qa: true
+        permissions:
+            contents: read
     android-native-live:
-        if: github.event_name == 'workflow_dispatch' && inputs.android_native_qa == true && github.ref == 'refs/heads/codex/android-native-crono'
+        if: >-
+            github.event_name == 'workflow_dispatch' && inputs.android_native_qa == true && github.ref == 'refs/heads/codex/android-native-rest-flow' &&
+            (inputs.local_physical_timer_qa != true && (github.event.inputs.local_physical_timer_qa == '' || github.event.inputs.local_physical_timer_qa == 'false')) &&
+            (inputs.local_doze_venue != true && (github.event.inputs.local_doze_venue == '' || github.event.inputs.local_doze_venue == 'false')) &&
+            (inputs.local_doze_alarm != true && (github.event.inputs.local_doze_alarm == '' || github.event.inputs.local_doze_alarm == 'false')) &&
+            (inputs.local_doze_start_probe != true && (github.event.inputs.local_doze_start_probe == '' || github.event.inputs.local_doze_start_probe == 'false')) &&
+            (inputs.local_fixture_qa != true && (github.event.inputs.local_fixture_qa == '' || github.event.inputs.local_fixture_qa == 'false')) &&
+            (inputs.local_shadow_normal != true && (github.event.inputs.local_shadow_normal == '' || github.event.inputs.local_shadow_normal == 'false')) &&
+            (inputs.local_cold_alarm_qa != true && (github.event.inputs.local_cold_alarm_qa == '' || github.event.inputs.local_cold_alarm_qa == 'false'))
         uses: ./.github/workflows/android-live-qa.yml
         permissions:
             contents: read
             actions: read
     browser:
-        if: ${{ !(github.event_name == 'workflow_dispatch' && inputs.android_native_qa == true && github.ref == 'refs/heads/codex/android-native-crono' && inputs.real_firebase_qa == false && inputs.real_editor_qa == false) }}
+        if: >-
+            ${{ !(github.event_name == 'workflow_dispatch' && (inputs.local_cold_alarm_qa == true || (github.event.inputs.local_cold_alarm_qa != '' && github.event.inputs.local_cold_alarm_qa != 'false'))) && !(github.event_name == 'workflow_dispatch' && (inputs.local_shadow_normal == true || (github.event.inputs.local_shadow_normal != '' && github.event.inputs.local_shadow_normal != 'false'))) && !(github.event_name == 'workflow_dispatch' && (inputs.local_fixture_qa == true || (github.event.inputs.local_fixture_qa != '' && github.event.inputs.local_fixture_qa != 'false'))) && !(github.event_name == 'workflow_dispatch' && inputs.android_native_qa == true && github.ref == 'refs/heads/codex/android-native-rest-flow' && inputs.real_firebase_qa == false && inputs.real_editor_qa == false &&
+            (inputs.local_physical_timer_qa != true && (github.event.inputs.local_physical_timer_qa == '' || github.event.inputs.local_physical_timer_qa == 'false')) &&
+            (inputs.local_doze_venue != true && (github.event.inputs.local_doze_venue == '' || github.event.inputs.local_doze_venue == 'false')) &&
+            (inputs.local_doze_alarm != true && (github.event.inputs.local_doze_alarm == '' || github.event.inputs.local_doze_alarm == 'false')) &&
+            (inputs.local_doze_start_probe != true && (github.event.inputs.local_doze_start_probe == '' || github.event.inputs.local_doze_start_probe == 'false')) &&
+            (inputs.local_fixture_qa != true && (github.event.inputs.local_fixture_qa == '' || github.event.inputs.local_fixture_qa == 'false')) &&
+            (inputs.local_shadow_normal != true && (github.event.inputs.local_shadow_normal == '' || github.event.inputs.local_shadow_normal == 'false'))) && !(github.event_name == 'workflow_dispatch' &&
+            github.repository == 'metalfurius/gym' &&
+            github.ref == 'refs/heads/codex/android-native-rest-flow' &&
+            github.workflow_ref == 'metalfurius/gym/.github/workflows/browser-gates.yml@refs/heads/codex/android-native-rest-flow' &&
+            inputs.local_cold_alarm_qa == false && github.event.inputs.local_cold_alarm_qa == 'false' &&
+            inputs.local_physical_timer_qa == true &&
+            github.event.inputs.local_physical_timer_qa == 'true' &&
+            inputs.android_native_qa == false &&
+            inputs.real_firebase_qa == false &&
+            inputs.real_editor_qa == false &&
+            inputs.local_doze_venue == false &&
+            inputs.local_doze_alarm == false &&
+            inputs.local_doze_start_probe == false &&
+            inputs.local_fixture_qa == false &&
+            inputs.local_shadow_normal == false &&
+            github.event.inputs.android_native_qa == 'false' &&
+            github.event.inputs.real_firebase_qa == 'false' &&
+            github.event.inputs.real_editor_qa == 'false' &&
+            github.event.inputs.local_doze_venue == 'false' &&
+            github.event.inputs.local_doze_alarm == 'false' &&
+            github.event.inputs.local_doze_start_probe == 'false' &&
+            github.event.inputs.local_fixture_qa == 'false' &&
+            github.event.inputs.local_shadow_normal == 'false') && !(github.event_name == 'workflow_dispatch' &&
+            github.repository == 'metalfurius/gym' &&
+            github.ref == 'refs/heads/codex/android-native-rest-flow' &&
+            github.workflow_ref == 'metalfurius/gym/.github/workflows/browser-gates.yml@refs/heads/codex/android-native-rest-flow' &&
+            inputs.local_cold_alarm_qa == false && github.event.inputs.local_cold_alarm_qa == 'false' &&
+            inputs.local_doze_venue == true &&
+            github.event.inputs.local_doze_venue == 'true' &&
+            inputs.android_native_qa == false &&
+            inputs.real_firebase_qa == false &&
+            inputs.real_editor_qa == false &&
+            inputs.local_physical_timer_qa == false &&
+            inputs.local_doze_alarm == false &&
+            inputs.local_doze_start_probe == false &&
+            inputs.local_fixture_qa == false &&
+            inputs.local_shadow_normal == false &&
+            github.event.inputs.android_native_qa == 'false' &&
+            github.event.inputs.real_firebase_qa == 'false' &&
+            github.event.inputs.real_editor_qa == 'false' &&
+            github.event.inputs.local_physical_timer_qa == 'false' &&
+            github.event.inputs.local_doze_alarm == 'false' &&
+            github.event.inputs.local_doze_start_probe == 'false' &&
+            github.event.inputs.local_fixture_qa == 'false' &&
+            github.event.inputs.local_shadow_normal == 'false') && !(github.event_name == 'workflow_dispatch' &&
+            github.repository == 'metalfurius/gym' &&
+            github.ref == 'refs/heads/codex/android-native-rest-flow' &&
+            github.workflow_ref == 'metalfurius/gym/.github/workflows/browser-gates.yml@refs/heads/codex/android-native-rest-flow' &&
+            inputs.local_cold_alarm_qa == false && github.event.inputs.local_cold_alarm_qa == 'false' &&
+            inputs.local_doze_alarm == true &&
+            github.event.inputs.local_doze_alarm == 'true' &&
+            inputs.android_native_qa == false &&
+            inputs.real_firebase_qa == false &&
+            inputs.real_editor_qa == false &&
+            inputs.local_physical_timer_qa == false &&
+            inputs.local_doze_venue == false &&
+            inputs.local_doze_start_probe == false &&
+            inputs.local_fixture_qa == false &&
+            inputs.local_shadow_normal == false &&
+            github.event.inputs.android_native_qa == 'false' &&
+            github.event.inputs.real_firebase_qa == 'false' &&
+            github.event.inputs.real_editor_qa == 'false' &&
+            github.event.inputs.local_physical_timer_qa == 'false' &&
+            github.event.inputs.local_doze_venue == 'false' &&
+            github.event.inputs.local_doze_start_probe == 'false' &&
+            github.event.inputs.local_fixture_qa == 'false' &&
+            github.event.inputs.local_shadow_normal == 'false') && !(github.event_name == 'workflow_dispatch' &&
+            github.repository == 'metalfurius/gym' &&
+            github.ref == 'refs/heads/codex/android-native-rest-flow' &&
+            github.workflow_ref == 'metalfurius/gym/.github/workflows/browser-gates.yml@refs/heads/codex/android-native-rest-flow' &&
+            inputs.local_cold_alarm_qa == false && github.event.inputs.local_cold_alarm_qa == 'false' &&
+            inputs.local_doze_start_probe == true &&
+            github.event.inputs.local_doze_start_probe == 'true' &&
+            inputs.android_native_qa == false &&
+            inputs.real_firebase_qa == false &&
+            inputs.real_editor_qa == false &&
+            inputs.local_physical_timer_qa == false &&
+            inputs.local_doze_venue == false &&
+            inputs.local_doze_alarm == false &&
+            inputs.local_fixture_qa == false &&
+            inputs.local_shadow_normal == false &&
+            github.event.inputs.android_native_qa == 'false' &&
+            github.event.inputs.real_firebase_qa == 'false' &&
+            github.event.inputs.real_editor_qa == 'false' &&
+            github.event.inputs.local_physical_timer_qa == 'false' &&
+            github.event.inputs.local_doze_venue == 'false' &&
+            github.event.inputs.local_doze_alarm == 'false' &&
+            github.event.inputs.local_fixture_qa == 'false' &&
+            github.event.inputs.local_shadow_normal == 'false') }}
         name: Browser / ${{ matrix.os }} / ${{ matrix.case }}
         runs-on: ${{ matrix.os }}
         timeout-minutes: 12
@@ -148,7 +730,15 @@ jobs:
 
     real-sync-qa:
         name: Opt-in real Firebase / Ubuntu role B
-        if: github.event_name == 'workflow_dispatch' && inputs.real_firebase_qa == true && github.ref == 'refs/heads/codex/roadmap-02-history-sync'
+        if: >-
+            github.event_name == 'workflow_dispatch' && inputs.real_firebase_qa == true && github.ref == 'refs/heads/codex/roadmap-02-history-sync' &&
+            (inputs.local_physical_timer_qa != true && (github.event.inputs.local_physical_timer_qa == '' || github.event.inputs.local_physical_timer_qa == 'false')) &&
+            (inputs.local_doze_venue != true && (github.event.inputs.local_doze_venue == '' || github.event.inputs.local_doze_venue == 'false')) &&
+            (inputs.local_doze_alarm != true && (github.event.inputs.local_doze_alarm == '' || github.event.inputs.local_doze_alarm == 'false')) &&
+            (inputs.local_doze_start_probe != true && (github.event.inputs.local_doze_start_probe == '' || github.event.inputs.local_doze_start_probe == 'false')) &&
+            (inputs.local_fixture_qa != true && (github.event.inputs.local_fixture_qa == '' || github.event.inputs.local_fixture_qa == 'false')) &&
+            (inputs.local_shadow_normal != true && (github.event.inputs.local_shadow_normal == '' || github.event.inputs.local_shadow_normal == 'false')) &&
+            (inputs.local_cold_alarm_qa != true && (github.event.inputs.local_cold_alarm_qa == '' || github.event.inputs.local_cold_alarm_qa == 'false'))
         runs-on: ubuntu-24.04
         timeout-minutes: 30
         permissions:
@@ -198,7 +788,15 @@ jobs:
 
     real-editor-qa:
         name: Opt-in real editor / Ubuntu role B
-        if: github.event_name == 'workflow_dispatch' && inputs.real_editor_qa == true && github.ref == 'refs/heads/codex/roadmap-06-current'
+        if: >-
+            github.event_name == 'workflow_dispatch' && inputs.real_editor_qa == true && github.ref == 'refs/heads/codex/roadmap-06-current' &&
+            (inputs.local_physical_timer_qa != true && (github.event.inputs.local_physical_timer_qa == '' || github.event.inputs.local_physical_timer_qa == 'false')) &&
+            (inputs.local_doze_venue != true && (github.event.inputs.local_doze_venue == '' || github.event.inputs.local_doze_venue == 'false')) &&
+            (inputs.local_doze_alarm != true && (github.event.inputs.local_doze_alarm == '' || github.event.inputs.local_doze_alarm == 'false')) &&
+            (inputs.local_doze_start_probe != true && (github.event.inputs.local_doze_start_probe == '' || github.event.inputs.local_doze_start_probe == 'false')) &&
+            (inputs.local_fixture_qa != true && (github.event.inputs.local_fixture_qa == '' || github.event.inputs.local_fixture_qa == 'false')) &&
+            (inputs.local_shadow_normal != true && (github.event.inputs.local_shadow_normal == '' || github.event.inputs.local_shadow_normal == 'false')) &&
+            (inputs.local_cold_alarm_qa != true && (github.event.inputs.local_cold_alarm_qa == '' || github.event.inputs.local_cold_alarm_qa == 'false'))
         runs-on: ubuntu-24.04
         timeout-minutes: 30
         permissions:

@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "id": "2026-12-31-last-session-line",
+  "date": "2026-12-31",
+  "impact": "update",
+  "summary": "Show what the user last did beside each exercise, fill gaps as typed text, and close the remaining review notes on alert language, silenced channel and developer texts.",
+  "documents": [
+    "TESTING-PLAN.md"
+  ],
+  "evidence": [
+    "android/app/src/main/java/es/codeoverdose/gym/domain/PreviousExercise.kt",
+    "android/app/src/test/java/es/codeoverdose/gym/domain/PreviousExerciseTest.kt",
+    "android/app/src/test/java/es/codeoverdose/gym/RestWithoutPermissionTest.kt"
+  ]
+}

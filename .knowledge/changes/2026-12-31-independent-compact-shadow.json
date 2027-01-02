@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "id": "2026-12-31-independent-compact-shadow",
+  "date": "2026-12-31",
+  "impact": "update",
+  "summary": "Add an independent installed 320dp/150% journey with the real keyboard, two real rests, one edit, one Back, offline save, exact web read and cleanup, plus a redacted phase line in failed job logs.",
+  "documents": ["TESTING-PLAN.md"],
+  "evidence": [
+    "android/app/src/androidTestTimerLocalQa/java/es/codeoverdose/gym/NativeCompactShadowJourneyTest.kt",
+    "android/live-qa/validate-compact-shadow.py",
+    "android/live-qa/run-timer-local-qa.sh"
+  ]
+}

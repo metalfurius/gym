@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "id": "2026-12-30-doze-start-stage-diagnostic",
+  "date": "2026-12-30",
+  "impact": "update",
+  "summary": "Add fixed redacted long-start checkpoint and source-known framework frame diagnostics after actual pre-registration failure, with original no-restart/timer/QA gates unchanged.",
+  "documents": [
+    "TESTING-PLAN.md"
+  ],
+  "evidence": [
+    "android/app/src/androidTest/java/es/codeoverdose/gym/NativeLiveJourneyTest.kt",
+    "android/live-qa/pre-fixture-diagnostic.py",
+    "android/live-qa/DOZE-PLAN.md"
+  ]
+}

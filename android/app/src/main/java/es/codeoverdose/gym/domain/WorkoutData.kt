@@ -111,6 +111,26 @@ object Capture {
         val sets = ex.getValue("sets").jsonArray.toMutableList(); require(index in sets.indices)
         sets[index] = sets[index].jsonObject.with(field to str(value)); ex.with("sets" to JsonArray(sets))
     }
+    /** Explicit previous-value action: fills only fields the user left empty,
+     * by set position. A typed load or repetition count is never replaced. */
+    fun fillEmpty(draft: JsonObject, exercise: Int, prior: JsonObject, decimal: Char = '.'): JsonObject = editExercise(draft, exercise) { ex ->
+        // "60", not the stored "60.0", with the separator the user types and
+        // at most the two decimals a typed load may have.
+        fun load(raw: String) = (raw.replace(',', '.').toBigDecimalOrNull()?.let { value ->
+            val typed = if (value.scale() > 2) value.setScale(2, java.math.RoundingMode.HALF_UP) else value
+            if (typed.signum() == 0) "0" else typed.stripTrailingZeros().toPlainString()
+        } ?: raw).replace('.', decimal)
+        // A blank count was stored as zero; copying it would invent a value.
+        fun reps(raw: String) = raw.takeIf { it.toLongOrNull() != 0L }.orEmpty()
+        val saved = prior["sets"].values().map { it.fields() }
+        val rows = ex.getValue("sets").jsonArray.mapIndexed { index, row ->
+            val set = row.jsonObject; val source = saved.getOrNull(index)
+            if (source == null) set else set.with(
+                "weight" to str(set["weight"].contentOrNull().orEmpty().ifEmpty { load(source["peso"].scalar() ?: source["weight"].scalar().orEmpty()) }),
+                "reps" to str(set["reps"].contentOrNull().orEmpty().ifEmpty { reps(source["reps"].scalar() ?: source["repeticiones"].scalar().orEmpty()) }))
+        }
+        ex.with("sets" to JsonArray(rows))
+    }
     fun session(draft: JsonObject, instant: Instant = Instant.now(), fallbackBodyweight: Double? = null): JsonObject {
         val uid = requireNotNull(draft["userId"].contentOrNull()); val id = requireNotNull(draft["captureId"].contentOrNull())
         val rawBody = draft["bodyweight"].contentOrNull().orEmpty()

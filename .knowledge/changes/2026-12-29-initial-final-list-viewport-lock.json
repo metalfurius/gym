@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "id": "2026-12-29-initial-final-list-viewport-lock",
+  "date": "2026-12-29",
+  "impact": "update",
+  "summary": "Sealed initial INVALID FINAL-only read-only discard for one exact bottom-only list viewport change, reusing original FOCUS proof and exact six-chain/current key lock; no additional input or deadline.",
+  "documents": [
+    "TESTING-PLAN.md"
+  ],
+  "evidence": [
+    "android/app/src/androidTest/java/es/codeoverdose/gym/NativeRealTimerJourneyTest.kt",
+    "android/app/src/androidTest/java/es/codeoverdose/gym/LocalKeyboardAdmission.java",
+    "android/live-qa/LocalKeyboardAdmissionSelfTest.java",
+    "android/live-qa/check-focus-dismissal-source.py",
+    "android/live-qa/validate-local-timer-evidence.py"
+  ]
+}

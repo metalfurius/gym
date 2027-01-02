@@ -1,6 +1,7 @@
 package es.codeoverdose.gym.data
 
 import es.codeoverdose.gym.domain.*
+import es.codeoverdose.gym.timer.RestTimer
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.serialization.json.*
@@ -97,7 +98,11 @@ class GymRepository(val auth: AuthStore, val local: GymDatabase, private val clo
         if (stable && (!cached.complete || cached.revision!=observedRevision)) auth.withScope(scope) { local.replace(scope.uid, "sessions", sessions, true, observedRevision) }
         val preference = cloud.get(scope, "app_data/user_preferences"); scope.check()
         auth.withScope(scope) { local.replace(scope.uid, "preferences", listOfNotNull(preference), true) }
-        localLock.withLock { if (stable && local.pending(scope.uid).isEmpty()) finalizeWeeks(scope, sessions, preference, observedRevision) }
+        // Only reading the local queue needs its lock. Closing past weeks waits
+        // for the server, and holding the lock there made "save workout" wait
+        // for a network that had just been lost.
+        val nothingPending = localLock.withLock { local.pending(scope.uid).isEmpty() }
+        if (stable && nothingPending) finalizeWeeks(scope, sessions, preference, observedRevision)
         if (!stable) "El historial cambió durante la carga. Se conserva la última vista verificada." else warning
     }
     suspend fun sync(scope: OwnerScope) = syncLock.withLock { ensureProtocol(scope); flushInternal(scope) }
@@ -218,6 +223,31 @@ class GymRepository(val auth: AuthStore, val local: GymDatabase, private val clo
         scope.check(); require(fields.string("userId") == scope.uid); encodeFields(fields)
         auth.withScope(scope) { local.submit(scope.uid,id,obj("userId" to str(scope.uid),"fields" to fields),draft) }; notifyQueued()
     }
+    /** Capture submission shares the existing queue contract. Mutex first;
+     * timer -> owner -> local transaction inside it. No cloud or suspension
+     * under the timer/owner/database monitors. */
+    suspend fun queueCapture(scope:OwnerScope,capture:String,timer:RestTimer):JsonObject {
+        val fields=localLock.withLock {
+            scope.check()
+            timer.submitCapture(scope,capture){initial,measured->
+                val value=Capture.session(measured,fallbackBodyweight=local.setting(scope.uid,"bodyweight").toDoubleOrNull())
+                require(value.string("userId")==scope.uid && value.string("sessionId")==capture)
+                encodeFields(value)
+                if(measured!=initial)local.saveDraft(scope.uid,measured)
+                val payload=obj("userId" to str(scope.uid),"fields" to value)
+                local.submit(scope.uid,capture,payload,measured)
+                // Prove a row really exists even if SQLite ignored an INSERT
+                // through a failing trigger; never clear an active rest
+                // without the exact local queue intent and submitted draft.
+                val operation=local.pending(scope.uid).singleOrNull{it.id==capture}
+                check(operation!=null && operation.kind=="session.create" && operation.entity==capture && operation.payload==payload &&
+                    local.draft(scope.uid)==measured.with("submitted" to JsonPrimitive(true))){"No se pudo conservar el entrenamiento en la cola local"}
+                value
+            }
+        }
+        notifyQueued()
+        return fields
+    }
     suspend fun deleteSession(scope: OwnerScope, id: String) = enqueue(scope,"session.delete",id,obj())
     suspend fun saveRoutine(scope: OwnerScope, id: String?, fields: JsonObject, baseline: WireDocument?) = localLock.withLock {
         scope.check()
@@ -321,6 +351,8 @@ class GymRepository(val auth: AuthStore, val local: GymDatabase, private val clo
             verifyPolicy(this)
             val current = get("app_data/user_preferences"); val counter = get("app_data/session_revision")
             if (revision(counter) != observedRevision) return@transaction
+            // Whatever this phone saved meanwhile is counted before closing a week.
+            if (local.pending(scope.uid).isNotEmpty()) return@transaction
             val state = normalizedPreferences(current?.fields ?: obj()); val serverTargets = state["weeklyTargetsByWeek"].fields()
             val expectedTargets = expected["weeklyTargetsByWeek"].fields(); var outcomes = state["weeklyOutcomesByWeek"].fields(); var changed = false
             candidates.forEach { row ->

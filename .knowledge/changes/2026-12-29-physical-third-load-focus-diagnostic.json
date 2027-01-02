@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "id": "2026-12-29-physical-third-load-focus-diagnostic",
+  "date": "2026-12-29",
+  "impact": "update",
+  "summary": "Add bounded redacted read-only evidence for the original first physical third-load focus wait, preserving its exact predicate, one snapshot per poll, original deadline and all input gates.",
+  "documents": ["TESTING-PLAN.md"],
+  "evidence": [
+    "android/app/src/androidTest/java/es/codeoverdose/gym/NativeRealTimerJourneyTest.kt",
+    "android/live-qa/check-physical-focus-diagnostic.py",
+    "android/live-qa/run-timer-local-qa.sh"
+  ]
+}

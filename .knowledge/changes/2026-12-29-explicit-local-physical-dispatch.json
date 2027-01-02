@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "id": "2026-12-29-explicit-local-physical-dispatch",
+  "date": "2026-12-29",
+  "impact": "update",
+  "summary": "Add an explicit isolated physical timer QA dispatch through the existing Browser Gates entrypoint, preserving automatic and prior manual conditions and forbidding all live flags in local mode.",
+  "documents": ["TESTING-PLAN.md"],
+  "evidence": [
+    ".github/workflows/browser-gates.yml",
+    ".github/workflows/android-local-timer-qa.yml",
+    "android/live-qa/check-local-physical-route.py"
+  ]
+}

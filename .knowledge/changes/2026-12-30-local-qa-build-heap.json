@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "id": "2026-12-30-local-qa-build-heap",
+  "date": "2026-12-30",
+  "impact": "update",
+  "summary": "Bound the disposable local four-APK Gradle heap at 3072 MiB after observed packageRelease OOM, preserving command, isolation and failure gates.",
+  "documents": [
+    "TESTING-PLAN.md"
+  ],
+  "evidence": [
+    "android/live-qa/local-build-diagnostic.py",
+    "https://github.com/metalfurius/gym/actions/runs/52674850453"
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "id": "2026-12-29-local-stationary-move-receipt",
+  "date": "2026-12-29",
+  "impact": "update",
+  "summary": "Recognize at most one exact source-consistent history-free stationary false MOVE in the original observed passive-down gesture after slop and between handled forward MOVE packets, keeping full raw callback evidence and all subsequent gates unchanged.",
+  "documents": [
+    "TESTING-PLAN.md"
+  ],
+  "evidence": [
+    "android/app/src/androidTest/java/es/codeoverdose/gym/NativeRealTimerJourneyTest.kt",
+    "android/app/src/androidTest/java/es/codeoverdose/gym/LocalKeyboardAdmission.java",
+    "android/live-qa/LocalKeyboardAdmissionSelfTest.java",
+    "android/live-qa/validate-local-timer-evidence.py"
+  ]
+}

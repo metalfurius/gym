@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "id": "2026-12-29-crono-home-clarity",
+  "date": "2026-12-29",
+  "impact": "update",
+  "summary": "Extract read-only native Home presentation, group the real draft and current action, retain sync/error and incomplete-history context and render an honestly empty weekly track scoped to available confirmed data.",
+  "documents": ["TESTING-PLAN.md"],
+  "evidence": [
+    "android/app/src/main/java/es/codeoverdose/gym/ui/HomeScreen.kt",
+    "android/app/src/test/java/es/codeoverdose/gym/CronoHomePresentationTest.kt",
+    "android/app/src/test/java/es/codeoverdose/gym/CronoHomeTest.kt"
+  ]
+}

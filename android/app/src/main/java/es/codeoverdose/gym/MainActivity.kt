@@ -2,6 +2,7 @@ package es.codeoverdose.gym
 
 import android.Manifest
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.graphics.Color
 import android.net.Uri
 import android.os.Build
@@ -30,10 +31,30 @@ class MainActivity : ComponentActivity() {
             val dark=model.state.dark
             LaunchedEffect(dark) { applySystemBarTheme(dark) }
             GymApp(model,requestedCapture,requestedEvent,
-            requestNotifications={ if(Build.VERSION.SDK_INT>=33) requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS),33) },
-            requestExact={ if(Build.VERSION.SDK_INT>=31) startActivity(Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM,Uri.parse("package:$packageName"))) },
+            requestNotifications=::requestNotificationAccess,
+            requestExact={ if(Build.VERSION.SDK_INT>=31) runCatching{startActivity(Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM,Uri.parse("package:$packageName")))}
+                .onFailure{model.message(model.copy("Abre los ajustes de Android para permitir las alarmas de Gym","Open Android settings to allow Gym alarms"))} },
             exportFile={ name,data -> runCatching{model.prepareExport(name,data);createDocument.launch(name)}.onFailure{model.message(it.message)} },
             importRoutines={ importDocument.launch(arrayOf("application/json","text/plain")) }) }
+    }
+    // Android shows its own prompt at most twice. Afterwards, before Android 13
+    // or when the app switch is off, only the system settings can restore it.
+    // A dismissed prompt looks the same to the app and also opens the settings.
+    private fun requestNotificationAccess() {
+        if(Build.VERSION.SDK_INT>=33 && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS)!=PackageManager.PERMISSION_GRANTED)
+            requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS),33)
+        else openNotificationSettings()
+    }
+    private fun openNotificationSettings() {
+        runCatching{startActivity(Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE,packageName))}
+            .onFailure{model.message(model.copy("Abre los ajustes de Android para permitir las notificaciones de Gym","Open Android settings to allow Gym notifications"))}
+    }
+    @Deprecated("Activity result kept for the platform permission prompt")
+    @Suppress("DEPRECATION")
+    override fun onRequestPermissionsResult(requestCode:Int,permissions:Array<String>,grantResults:IntArray) {
+        super.onRequestPermissionsResult(requestCode,permissions,grantResults)
+        if(requestCode==33 && Build.VERSION.SDK_INT>=33 && grantResults.firstOrNull()==PackageManager.PERMISSION_DENIED &&
+            !shouldShowRequestPermissionRationale(Manifest.permission.POST_NOTIFICATIONS))openNotificationSettings()
     }
     private fun applySystemBarTheme(dark:Boolean) {
         // Preserve AndroidX auto contrast protection, including legacy navigation

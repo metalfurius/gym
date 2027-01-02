@@ -1,0 +1,271 @@
+{
+  "kotlin": [
+    [
+      "    private fun label(value:String):(Node)->Boolean={n->n.desc==value || n.text==value}",
+      "    private fun physicalImeVerticalGeometry(original:Rect,current:Rect):Boolean=\n        original.width()>0 && original.height()>0 && current.left==original.left && current.right==original.right &&\n            current.height()==original.height()\n    // The physical numeric path retains actual sources before the sole tap.\n    // The app may now scroll the same full field vertically on IME resize.\n    // Keep the original strict resolver for all other callers, with the\n    // freshly measured rect here only; actual source reproof is mandatory.\n    private fun Tree.physicalImeField(key:LocalWorkoutField,tap:FieldTapTarget,requireFocus:Boolean=true):FocusedWorkoutField?{\n        if(windowId!=tap.windowId || key !in setOf(LocalWorkoutField.THIRD_LOAD,LocalWorkoutField.THIRD_REPS))return null\n        val current=nodes.singleOrNull{it.path==tap.path && it.visible && it.editable}?:return null\n        if(!physicalImeVerticalGeometry(tap.rect,current.rect))return null\n        return focusedWorkoutField(key,tap.copy(rect=Rect(current.rect)),requireFocus)\n    }\n    private fun label(value:String):(Node)->Boolean={n->n.desc==value || n.text==value}",
+      1
+    ],
+    [
+      "    private fun actualOrdinaryTypedField(t:Tree,field:FocusedWorkoutField,origin:LocalOrdinaryTypedOrigin,\n        pre:FieldTapTarget,key:LocalWorkoutField,value:String,deadline:Long):OrdinaryActualField{\n        val workoutWindow=pre.windowId",
+      "    private fun actualOrdinaryTypedField(t:Tree,field:FocusedWorkoutField,origin:LocalOrdinaryTypedOrigin,\n        pre:FieldTapTarget,key:LocalWorkoutField,value:String,deadline:Long):OrdinaryActualField=\n        actualBoundOrdinaryField(t,field,origin.rootSource,origin.fieldSource,origin.physicalFirst?.listSource,pre,key,value,deadline)\n    private fun actualBoundOrdinaryField(t:Tree,field:FocusedWorkoutField,rootSource:AccessibilityNodeInfo,\n        fieldSource:AccessibilityNodeInfo,physicalListSource:AccessibilityNodeInfo?,\n        pre:FieldTapTarget,key:LocalWorkoutField,value:String?,deadline:Long):OrdinaryActualField{\n        val workoutWindow=pre.windowId",
+      1
+    ],
+    [
+      "            check(root==origin.rootSource && rootRect==t.rootBounds)",
+      "            check(root==rootSource && rootRect==t.rootBounds)",
+      1
+    ],
+    [
+      "            val physical=origin.physicalFirst\n            val exactList=if(physical==null)true else {\n                val list=t.listNode();val actual=chain.getOrNull(list.path.size)\n                actual!=null && actual==physical.listSource && field.parent.path.take(list.path.size)==list.path && dragNode(actual,list.path)==list\n            }\n            val source=node==origin.fieldSource && current.path==pre.path && current.rect==pre.rect && exactList\n            val role=dragExact(current,field.parent) && current.rect==field.parent.rect && current.text==value &&\n                current.editable && current.enabled && current.visible && current.clickable && current.actionClick &&\n                (physical==null || physicalFirstEditableRole(current))",
+      "            val exactList=if(physicalListSource==null)true else {\n                val list=t.listNode();val actual=chain.getOrNull(list.path.size)\n                actual!=null && actual==physicalListSource && field.parent.path.take(list.path.size)==list.path && dragNode(actual,list.path)==list\n            }\n            val originalGeometry=if(physicalListSource==null)current.rect==pre.rect else physicalImeVerticalGeometry(pre.rect,current.rect)\n            val source=node==fieldSource && current.path==pre.path && originalGeometry && exactList\n            val role=dragExact(current,field.parent) && current.rect==field.parent.rect && current.text==value &&\n                current.editable && current.enabled && current.visible && current.clickable && current.actionClick &&\n                (physicalListSource==null || physicalFirstEditableRole(current))",
+      1
+    ],
+    [
+      "                val same=focus==node && focus==origin.fieldSource && current.focused && focus.isFocused &&",
+      "                val same=focus==node && focus==fieldSource && current.focused && focus.isFocused &&",
+      1
+    ],
+    [
+      "            scopedPhysicalArm:((Long)->Unit)?=null,physicalFirstLoad:Boolean=false){\n            if(physicalFirstLoad)check(BuildConfig.LOCAL_TIMER_QA && !accessibilityNavigation && !focusedDefault && !normalProbe &&\n                fieldTapTrace!=null && workoutField==null && !modal && !homeDiagnostic && listTarget && minSize)",
+      "            scopedPhysicalArm:((Long)->Unit)?=null,physicalFirstLoad:Boolean=false,\n            physicalFirstField:LocalWorkoutField=LocalWorkoutField.THIRD_LOAD){\n            if(physicalFirstLoad)check(BuildConfig.LOCAL_TIMER_QA && !accessibilityNavigation && !focusedDefault && !normalProbe &&\n                fieldTapTrace!=null && workoutField==null && !modal && !homeDiagnostic && listTarget && minSize &&\n                (physicalFirstField==LocalWorkoutField.THIRD_LOAD || physicalFirstField==LocalWorkoutField.THIRD_REPS &&\n                    report[\"physicalFirstLoadInput\"]?.jsonObject?.get(\"exactDraftValue\")==JsonPrimitive(true) &&\n                    report[\"physicalFirstLoadBack\"]?.jsonObject?.get(\"exactWholeRawVmEdit\")==JsonPrimitive(true)))",
+      1
+    ],
+    [
+      "            if(physicalFirstLoad)check(target.path==n.path && first.exactPreWorkoutField(LocalWorkoutField.THIRD_LOAD,target) &&\n                last.exactPreWorkoutField(LocalWorkoutField.THIRD_LOAD,n))",
+      "            if(physicalFirstLoad)check(target.path==n.path && first.exactPreWorkoutField(physicalFirstField,target) &&\n                last.exactPreWorkoutField(physicalFirstField,n))",
+      1
+    ],
+    [
+      "            physicalFirstExpected:RestState?=null):VerifiedWorkoutInput? {\n            val physicalFirst=physicalFirstExpected!=null\n            check(!physicalFirst || BuildConfig.LOCAL_TIMER_QA && tracePhysicalThirdLoad && !accessibilityNavigation && !normalProbe && !focusedDefault &&",
+      "            physicalFirstExpected:RestState?=null,physicalFirstReps:Boolean=false):VerifiedWorkoutInput? {\n            val physicalFirst=physicalFirstExpected!=null\n            val physicalKey=if(physicalFirstReps)LocalWorkoutField.THIRD_REPS else LocalWorkoutField.THIRD_LOAD\n            val physicalMode=if(physicalFirstReps)\"PHYSICAL_FIRST_REPS10\" else \"PHYSICAL_FIRST_LOAD14\"\n            check(!physicalFirstReps || physicalFirst && !tracePhysicalThirdLoad && value==\"10\" &&\n                report[\"physicalFirstLoadInput\"]?.jsonObject?.get(\"exactDraftValue\")==JsonPrimitive(true) &&\n                report[\"physicalFirstLoadBack\"]?.jsonObject?.get(\"exactWholeRawVmEdit\")==JsonPrimitive(true))\n            check(!physicalFirst || BuildConfig.LOCAL_TIMER_QA && (tracePhysicalThirdLoad && !physicalFirstReps && value==\"14\" || physicalFirstReps) &&\n                !modal && !traceThirdLoad && workoutField==null && invalidHandoff==null && correction==null &&\n                !accessibilityNavigation && !normalProbe && !focusedDefault &&",
+      1
+    ],
+    [
+      "            // Values from an already admitted same-tree/native/IME sample;\n            // this helper performs no provider read or action.\n            fun physicalShownGeometry(t:Tree,native:LocalActivityImeRoot,own:Window,keyboard:Window,field:FocusedWorkoutField,elapsed:Long)=obj(\n                \"rootBounds\" to bounds(t.rootBounds),\"nativeBounds\" to bounds(native.bounds),\"ownBounds\" to bounds(own.rect),\n                \"listBounds\" to bounds(t.listViewport()),\"fieldBounds\" to bounds(field.parent.rect),\"labelBounds\" to bounds(field.label.rect),\n                \"imeBounds\" to bounds(keyboard.rect),\"elapsedMs\" to JsonPrimitive(elapsed),\"bothImeShown\" to JsonPrimitive(true),\n                \"sameBoundNative\" to JsonPrimitive(true),\"uniqueOwnedImeAndWindow\" to JsonPrimitive(true),\"higherClear\" to JsonPrimitive(true))",
+      "            fun physicalShownGeometry(t:Tree,native:LocalActivityImeRoot,own:Window,keyboard:Window,field:FocusedWorkoutField,elapsed:Long)=\n                physicalViewport(t,field,keyboard).with(\"nativeBounds\" to bounds(native.bounds),\"ownBounds\" to bounds(own.rect),\n                    \"elapsedMs\" to JsonPrimitive(elapsed),\"bothImeShown\" to JsonPrimitive(true),\n                    \"sameBoundNative\" to JsonPrimitive(true),\"uniqueOwnedImeAndWindow\" to JsonPrimitive(true),\"higherClear\" to JsonPrimitive(true))",
+      1
+    ],
+    [
+      "            click(predicate,modal=modal,listTarget=!modal,workoutField=workoutField,physicalFirstLoad=physicalFirst,",
+      "            click(predicate,modal=modal,listTarget=!modal,workoutField=workoutField,physicalFirstLoad=physicalFirst,physicalFirstField=physicalKey,",
+      1
+    ],
+    [
+      "                fieldTapTrace=if(workoutField!=null || tracePhysicalThirdLoad){tree,node->",
+      "                fieldTapTrace=if(workoutField!=null || tracePhysicalThirdLoad || physicalFirstReps){tree,node->",
+      1
+    ],
+    [
+      "                        check(physicalHand==null && tree.exactPreWorkoutField(LocalWorkoutField.THIRD_LOAD,node) && physicalFirstEditableRole(node))",
+      "                        check(physicalHand==null && tree.exactPreWorkoutField(physicalKey,node) && physicalFirstEditableRole(node))",
+      1
+    ],
+    [
+      "                            return app.auth.scope()==auth && auth.uid==uid && app.database.draft(uid)==before && rows?.size==3 &&",
+      "                            return app.auth.scope()==auth && auth.uid==uid && app.database.draft(uid)==before && rows!=null && rows.size==3 &&\n                                (!physicalFirstReps || rows[2].jsonObject[\"weight\"]==str(\"14\")) &&",
+      1
+    ],
+    [
+      "            fun ready(snapshot:Tree):Boolean {",
+      "            fun physicalReady(snapshot:Tree,started:Long):PhysicalFirstFocusAdmission?=runCatching{\n                val hand=checkNotNull(physicalHand)\n                val field=checkNotNull(snapshot.physicalImeField(physicalKey,checkNotNull(tap)))\n                val native=checkNotNull(localActivityImeRoot(originalWindow));val ime=localImeWindow()\n                val own=snapshot.windows.single{it.id==originalWindow}\n                val keyboard=snapshot.windows.single{it.id==ime.windowId && it.type==AccessibilityWindowInfo.TYPE_INPUT_METHOD}\n                val list=snapshot.listNode()\n                check(native.ime==true && ime.shown==true && ime.count==1 && ime.windowId!=null && !keyboard.rect.isEmpty &&\n                    snapshot.windows.count{it.type==AccessibilityWindowInfo.TYPE_INPUT_METHOD}==1 &&\n                    own.type==AccessibilityWindowInfo.TYPE_APPLICATION && own.active && own.focused &&\n                    snapshot.windows.count{it.type==AccessibilityWindowInfo.TYPE_APPLICATION && it.active && it.focused}==1 &&\n                    LocalModalAdmission.sameNative(hand.native.decor,hand.native.token,native.decor,native.token) && native.windowId==originalWindow &&\n                    onMain{a,_->a.window===hand.window && a.window.decorView===native.decor && native.decor.windowToken===native.token} &&\n                    contained(snapshot.rootBounds,native.bounds) && contained(snapshot.rootBounds,own.rect) && contained(list.rect,snapshot.rootBounds) &&\n                    contained(field.parent.rect,list.rect) && !Rect.intersects(keyboard.rect,field.parent.rect) &&\n                    snapshot.windows.none{it.id!=own.id && it.layer>own.layer && Rect.intersects(it.rect,field.parent.rect)})\n                val actual=actualBoundOrdinaryField(snapshot,field,checkNotNull(hand.sources[\"root\"]).source,\n                    checkNotNull(hand.sources[\"load\"]).source,checkNotNull(hand.sources[\"list\"]).source,\n                    checkNotNull(tap),physicalKey,field.parent.text,started+5000L)\n                check(actual.sameSource && actual.exactRoleAndLabel && actual.sameFocus && !actual.noFocus &&\n                    field.parent.text==checkNotNull(hand.sources[\"load\"]).original.text &&\n                    app.auth.scope()==hand.auth && app.database.draft(uid)==hand.draft && app.database.pending(uid).isEmpty() &&\n                    app.database.setting(uid,\"rest.default.duration\")==\"12\" && app.timer.state()?.let{focusedTimeline(it,hand.expected)}==true &&\n                    hand.navigationBefore==accessibilityActionCount && hand.physicalBefore==physicalRevealCount &&\n                    onMain{a,vm->a.lifecycle.currentState==Lifecycle.State.RESUMED && a.window===hand.window &&\n                        vm.editors.screen.value==\"session\" && vm.state.account?.uid==uid &&\n                        vm.state.ownerGeneration==hand.auth.generation && vm.state.draft==hand.draft && !vm.state.busy &&\n                        vm.state.restDefaultDuration==12L && vm.state.rest?.let{focusedTimeline(it,hand.expected)}==true})\n                val elapsed=SystemClock.elapsedRealtime()-started;check(elapsed in 0L until 5000L)\n                PhysicalFirstFocusAdmission(field,ime,physicalShownGeometry(snapshot,native,own,keyboard,field,elapsed))\n            }.getOrNull()\n            fun ready(snapshot:Tree):Boolean {",
+      1
+    ],
+    [
+      "                            val coherent=runCatching{\n                                val snapshot=checkNotNull(observed);val hand=checkNotNull(physicalHand)\n                                val field=checkNotNull(snapshot.focusedWorkoutField(LocalWorkoutField.THIRD_LOAD,checkNotNull(tap)))\n                                val native=checkNotNull(localActivityImeRoot(originalWindow));val ime=localImeWindow()\n                                val own=snapshot.windows.single{it.id==originalWindow}\n                                val keyboard=snapshot.windows.single{it.id==ime.windowId && it.type==AccessibilityWindowInfo.TYPE_INPUT_METHOD}\n                                val list=snapshot.listNode()\n                                check(native.ime==true && ime.shown==true && ime.count==1 && ime.windowId!=null && !keyboard.rect.isEmpty &&\n                                    snapshot.windows.count{it.type==AccessibilityWindowInfo.TYPE_INPUT_METHOD}==1 &&\n                                    own.type==AccessibilityWindowInfo.TYPE_APPLICATION && own.active && own.focused &&\n                                    snapshot.windows.count{it.type==AccessibilityWindowInfo.TYPE_APPLICATION && it.active && it.focused}==1 &&\n                                    LocalModalAdmission.sameNative(hand.native.decor,hand.native.token,native.decor,native.token) && native.windowId==originalWindow &&\n                                    onMain{a,_->a.window===hand.window && a.window.decorView===native.decor && native.decor.windowToken===native.token} &&\n                                    contained(snapshot.rootBounds,native.bounds) && contained(snapshot.rootBounds,own.rect) && contained(list.rect,snapshot.rootBounds) &&\n                                    contained(field.parent.rect,list.rect) && !Rect.intersects(keyboard.rect,field.parent.rect) &&\n                                    snapshot.windows.none{it.id!=own.id && it.layer>own.layer && Rect.intersects(it.rect,field.parent.rect)})\n                                val elapsed=SystemClock.elapsedRealtime()-started;check(elapsed in 0L until 5000L)\n                                PhysicalFirstFocusAdmission(field,ime,physicalShownGeometry(snapshot,native,own,keyboard,field,elapsed))\n                            }.getOrNull()\n                            admitted=coherent?.field\n                            if(coherent!=null){\n                                physicalFocusAdmission=coherent;strictOriginalPredicate=actualReady;physicalFocusDeadline=started+5000L\n                            }\n                            coherent!=null",
+      "                            val coherent=observed?.let{physicalReady(it,started)}\n                            admitted=coherent?.field\n                            if(coherent!=null){\n                                physicalFocusAdmission=coherent;strictOriginalPredicate=actualReady;physicalFocusDeadline=started+5000L\n                            }\n                            coherent!=null",
+      1
+    ],
+    [
+      "                            val snapshot=tree(true,originalWindow);observed=snapshot\n                            ready(snapshot).also{if(it)category=\"exact-focus-ready\"}",
+      "                            val snapshot=tree(true,originalWindow,postDragRoles=physicalFirst);observed=snapshot\n                            ready(snapshot).also{if(it)category=\"exact-focus-ready\"}",
+      2
+    ],
+    [
+      "            }else if(!traceThirdLoad)waitReal{runCatching{ready(tree(true,originalWindow))}.getOrDefault(false)}",
+      "            }else if(physicalFirstReps){\n                val started=SystemClock.elapsedRealtime()\n                waitReal{\n                    val coherent=runCatching{physicalReady(tree(true,originalWindow,postDragRoles=true),started)}.getOrNull()\n                    admitted=coherent?.field\n                    if(coherent!=null){physicalFocusAdmission=coherent;physicalFocusDeadline=started+5000L}\n                    coherent!=null\n                }\n            }else if(!traceThirdLoad)waitReal{runCatching{ready(tree(true,originalWindow))}.getOrDefault(false)}",
+      1
+    ],
+    [
+      "            val t=tree(true,originalWindow)\n            val effectiveField=if(physicalFirst)LocalWorkoutField.THIRD_LOAD else workoutField",
+      "            val t=tree(true,originalWindow,postDragRoles=physicalFirst)\n            val effectiveField=if(physicalFirst)physicalKey else workoutField",
+      1
+    ],
+    [
+      "            val focused=checkNotNull(t.focusedWorkoutField(effectiveField,pre))",
+      "            val focused=checkNotNull(if(physicalFirst)t.physicalImeField(effectiveField,pre)else t.focusedWorkoutField(effectiveField,pre))",
+      1
+    ],
+    [
+      "                    (!physicalFirst && effectiveField==LocalWorkoutField.THIRD_REPS && value==\"10\")))",
+      "                    ((!physicalFirst || physicalFirstReps) && effectiveField==LocalWorkoutField.THIRD_REPS && value==\"10\")))",
+      1
+    ],
+    [
+      "            if(physical!=null)check(edited!=original && nativeWindow===physical.window &&",
+      "            if(physical!=null)check(edited!=original && (!physicalFirstReps ||\n                original.getValue(\"exercises\").jsonArray.single().jsonObject.getValue(\"sets\").jsonArray[2].jsonObject[\"weight\"]==str(\"14\")) &&\n                nativeWindow===physical.window &&",
+      1
+    ],
+    [
+      "                val current=checkNotNull(snapshot.focusedWorkoutField(effectiveField,pre))\n                check(current.identity()==focused.identity() && current.parent.copy(postDragRole=null)==focused.parent &&\n                    current.label.copy(postDragRole=null)==focused.label)",
+      "                val current=checkNotNull(if(physical!=null)snapshot.physicalImeField(effectiveField,pre)else snapshot.focusedWorkoutField(effectiveField,pre))\n                check(current.identity()==focused.identity() && (if(physical!=null)current.parent==focused.parent && current.label==focused.label\n                    else current.parent.copy(postDragRole=null)==focused.parent && current.label.copy(postDragRole=null)==focused.label))",
+      1
+    ],
+    [
+      "                    contained(snapshot.listViewport(),snapshot.rootBounds) && !Rect.intersects(physicalKeyboard.rect,current.parent.rect))",
+      "                    contained(snapshot.listViewport(),snapshot.rootBounds) && !Rect.intersects(physicalKeyboard.rect,current.parent.rect))\n                if(physical!=null)physicalViewport(snapshot,current,checkNotNull(physicalKeyboard))",
+      1
+    ],
+    [
+      "                        tree(true,originalWindow).focusedWorkoutField(effectiveField,pre)?.identity()==focused.identity()",
+      "                        val current=tree(true,originalWindow)\n                        (if(physical!=null)current.physicalImeField(effectiveField,pre)else current.focusedWorkoutField(effectiveField,pre))?.identity()==focused.identity()",
+      1
+    ],
+    [
+      "                        val field=checkNotNull(snapshot.focusedWorkoutField(effectiveField,pre))",
+      "                        val field=checkNotNull(snapshot.physicalImeField(effectiveField,pre))",
+      1
+    ],
+    [
+      "                            physicalReadbackGeometry=obj(\"rootBounds\" to bounds(snapshot.rootBounds),\"listBounds\" to bounds(list.rect),\n                                \"imeBounds\" to bounds(checkNotNull(ime).rect))",
+      "                            physicalReadbackGeometry=physicalViewport(snapshot,field,checkNotNull(ime))",
+      1
+    ],
+    [
+      "                    proof.with(\"physicalFirstLoadBinding\" to obj(\"mode\" to str(\"PHYSICAL_FIRST_LOAD14\"),",
+      "                    proof.with((if(physicalFirstReps)\"physicalFirstRepsBinding\" else \"physicalFirstLoadBinding\") to obj(\"mode\" to str(physicalMode),",
+      1
+    ],
+    [
+      "                        \"exactVisible14AndWholeRawVmEditReadback\" to JsonPrimitive(true),\"noAdditionalNavigationOrInput\" to JsonPrimitive(true),",
+      "                        (if(physicalFirstReps)\"exactVisible10AndWholeRawVmEditReadback\" else \"exactVisible14AndWholeRawVmEditReadback\") to JsonPrimitive(true),\n                        \"sameRetainedSourceAtFocus\" to JsonPrimitive(true),\"sameOriginalPathVerticalGeometry\" to JsonPrimitive(true),\n                        \"priorLoad14Verified\" to JsonPrimitive(physicalFirstReps),\"noAdditionalNavigationOrInput\" to JsonPrimitive(true),",
+      1
+    ],
+    [
+      "                set==2 && load && value==\"14\" && input.proof[\"physicalFirstLoadBinding\"]?.jsonObject?.get(\"mode\")==str(\"PHYSICAL_FIRST_LOAD14\")) &&",
+      "                set==2 && (load && value==\"14\" && input.proof[\"physicalFirstLoadBinding\"]?.jsonObject?.get(\"mode\")==str(\"PHYSICAL_FIRST_LOAD14\") ||\n                    !load && value==\"10\" && input.proof[\"physicalFirstRepsBinding\"]?.jsonObject?.get(\"mode\")==str(\"PHYSICAL_FIRST_REPS10\"))) &&",
+      1
+    ],
+    [
+      "            data class QuietKey(val root:Rect,val nativeBounds:Rect,val list:Rect,val own:Window,\n                val field:FocusedWorkoutField,val imeId:Int?,val sameFocus:Boolean,val noFocus:Boolean)",
+      "            data class QuietKey(val root:Rect,val nativeBounds:Rect,val list:Rect,val own:Window,\n                val field:FocusedWorkoutField,val imeId:Int?,val sameFocus:Boolean,val noFocus:Boolean,\n                val physicalViewport:JsonObject?=null)",
+      1
+    ],
+    [
+      "                val field=runCatching{t.focusedWorkoutField(input.key,input.pre,requireFocus=shown)}.getOrNull()",
+      "                val field=runCatching{if(physical!=null)t.physicalImeField(input.key,input.pre,requireFocus=shown)\n                    else t.focusedWorkoutField(input.key,input.pre,requireFocus=shown)}.getOrNull()",
+      1
+    ],
+    [
+      "    private fun physicalImeVerticalGeometry(original:Rect,current:Rect):Boolean=",
+      "    // The same already-read current tree proves the whole field\n    // and pinned active second rest above the actual keyboard.\n    // No timer sample/input or scroll is initiated here.\n    private fun physicalViewport(t:Tree,field:FocusedWorkoutField,keyboard:Window?):JsonObject{\n        val list=t.listViewport();val pin=readTimer(t,1,requireRow=false).pinBounds\n        val margin=kotlin.math.ceil(4f*density).toInt()\n        check(contained(field.parent.rect,list) && contained(list,t.rootBounds) && field.label.rect==field.parent.rect &&\n            field.parent.rect.width()/density>=48f && field.parent.rect.height()/density>=48f &&\n            contained(pin,t.rootBounds) && pin.bottom<=list.top && pin.width()>0 && pin.height()>0 &&\n            (keyboard==null || keyboard.rect.width()>0 && keyboard.rect.height()>0 &&\n                list.bottom+margin<=keyboard.rect.top && field.parent.rect.bottom+margin<=keyboard.rect.top &&\n                !Rect.intersects(pin,keyboard.rect)))\n        return obj(\"rootBounds\" to bounds(t.rootBounds),\"listBounds\" to bounds(list),\n            \"fieldBounds\" to bounds(field.parent.rect),\"labelBounds\" to bounds(field.label.rect),\"pinBounds\" to bounds(pin),\n            \"imeBounds\" to (keyboard?.rect?.let(::bounds)?:JsonNull),\"marginPx\" to JsonPrimitive(margin))\n    }\n    private fun physicalImeVerticalGeometry(original:Rect,current:Rect):Boolean=",
+      1
+    ],
+    [
+      "                val exact=checkNotNull(field);val actual=runCatching{actualField(t,exact)}.getOrNull()",
+      "                val exact=checkNotNull(field)\n                val viewport=if(physical!=null)runCatching{physicalViewport(t,exact,keyboard)}.getOrNull()else null\n                if(physical!=null && viewport==null)return note(signals.with(\"reason\" to str(\"PHYSICAL_IME_VIEWPORT_PENDING\")))\n                val actual=runCatching{actualField(t,exact)}.getOrNull()",
+      1
+    ],
+    [
+      "QuietKey(Rect(t.rootBounds),Rect(bound.bounds),Rect(checkNotNull(list).rect),ownerWindow,\n                    exact,ime.windowId,sameFocus,noFocus)",
+      "QuietKey(Rect(t.rootBounds),Rect(bound.bounds),Rect(checkNotNull(list).rect),ownerWindow,\n                    exact,ime.windowId,sameFocus,noFocus,viewport)",
+      1
+    ],
+    [
+      "                                    \"strictOriginalFieldPathGeometryRole\" to JsonPrimitive(true),\"actualUniqueInputFocusOrAbsent\" to JsonPrimitive(true),",
+      "                                    (if(physical!=null)\"sameRetainedOriginalFieldPathAndCurrentGeometryRole\" else \"strictOriginalFieldPathGeometryRole\") to JsonPrimitive(true),\n                                    \"actualUniqueInputFocusOrAbsent\" to JsonPrimitive(true),",
+      1
+    ],
+    [
+      "                                    \"elapsedMs\" to checkNotNull(result[\"elapsedMs\"])))",
+      "                                    \"elapsedMs\" to checkNotNull(result[\"elapsedMs\"])).let{receipt->\n                                        if(physical==null)receipt else receipt.with(\"physicalImeViewport\" to obj(\n                                            \"before\" to checkNotNull(initial.key.physicalViewport),\"after\" to checkNotNull(fresh.key.physicalViewport)))\n                                    })",
+      1
+    ],
+    [
+      "            check(physicalFirstExpected==null || BuildConfig.LOCAL_TIMER_QA && tracePhysicalThirdLoad && !accessibilityNavigation &&\n                set==2 && load && value==\"14\" && !proveIme && localInvalid==null && correction==null)",
+      "            val physicalReps=physicalFirstExpected!=null && !load\n            check(physicalFirstExpected==null || BuildConfig.LOCAL_TIMER_QA && !accessibilityNavigation &&\n                set==2 && (load && value==\"14\" && tracePhysicalThirdLoad || physicalReps && value==\"10\" && !tracePhysicalThirdLoad &&\n                    report[\"physicalFirstLoadInput\"]?.jsonObject?.get(\"exactDraftValue\")==JsonPrimitive(true) &&\n                    report[\"physicalFirstLoadBack\"]?.jsonObject?.get(\"exactWholeRawVmEdit\")==JsonPrimitive(true)) &&\n                !proveIme && localInvalid==null && correction==null)",
+      1
+    ],
+    [
+      "                workoutField=localField,invalidHandoff=invalidHandoff,correction=correction,physicalFirstExpected=physicalFirstExpected)",
+      "                workoutField=localField,invalidHandoff=invalidHandoff,correction=correction,physicalFirstExpected=physicalFirstExpected,\n                physicalFirstReps=physicalReps)",
+      1
+    ],
+    [
+      "            if(fieldProof!=null)report=report.with((if(physicalFirstExpected!=null)\"pendingPhysicalFirstLoadInput\"else \"pendingLocalWorkoutField\") to fieldProof.proof)",
+      "            val pendingPhysical=if(physicalReps)\"pendingPhysicalFirstRepsInput\" else \"pendingPhysicalFirstLoadInput\"\n            if(fieldProof!=null)report=report.with((if(physicalFirstExpected!=null)pendingPhysical else \"pendingLocalWorkoutField\") to fieldProof.proof)",
+      1
+    ],
+    [
+      "                check(!accessibilityNavigation && fieldProof.typedOrigin?.physicalFirst!=null && \"physicalFirstLoadInput\" !in report)\n                report=report.with(\"physicalFirstLoadInput\" to fieldProof.proof.with(\"exactDraftValue\" to JsonPrimitive(true)),\n                    \"physicalFirstLoadBack\" to obj(\"mode\" to str(\"PHYSICAL_FIRST_LOAD14\"),",
+      "                val inputKey=if(physicalReps)\"physicalFirstRepsInput\" else \"physicalFirstLoadInput\"\n                val backKey=if(physicalReps)\"physicalFirstRepsBack\" else \"physicalFirstLoadBack\"\n                check(!accessibilityNavigation && fieldProof.typedOrigin?.physicalFirst!=null && inputKey !in report)\n                report=report.with(inputKey to fieldProof.proof.with(\"exactDraftValue\" to JsonPrimitive(true)),\n                    backKey to obj(\"mode\" to str(if(physicalReps)\"PHYSICAL_FIRST_REPS10\" else \"PHYSICAL_FIRST_LOAD14\"),",
+      1
+    ],
+    [
+      "                        \"exactWholeRawVmEdit\" to JsonPrimitive(true),\"imeDismissal\" to checkNotNull(imeProof))).without(\"pendingPhysicalFirstLoadInput\")",
+      "                        \"exactWholeRawVmEdit\" to JsonPrimitive(true),\"imeDismissal\" to checkNotNull(imeProof))).without(pendingPhysical)",
+      1
+    ],
+    [
+      "                physicalFirstExpected=if(BuildConfig.LOCAL_TIMER_QA && !accessibilityNavigation)two else null);typed(2,false,\"10\")",
+      "                physicalFirstExpected=if(BuildConfig.LOCAL_TIMER_QA && !accessibilityNavigation)two else null)\n            typed(2,false,\"10\",physicalFirstExpected=if(BuildConfig.LOCAL_TIMER_QA && !accessibilityNavigation)two else null)",
+      1
+    ],
+    [
+      "                    field.parent.text==checkNotNull(hand.sources[\"load\"]).original.text &&\n                    app.auth.scope()==hand.auth",
+      "                    dragRole(checkNotNull(hand.sources[\"load\"]).original,field.parent) &&\n                    field.parent.text==checkNotNull(hand.sources[\"load\"]).original.text &&\n                    app.auth.scope()==hand.auth",
+      1
+    ],
+    [
+      "                        vm.state.restDefaultDuration==12L && vm.state.rest?.let{focusedTimeline(it,hand.expected)}==true})\n                val elapsed=SystemClock.elapsedRealtime()-started;check(elapsed in 0L until 5000L)\n                PhysicalFirstFocusAdmission(field,ime,physicalShownGeometry(snapshot,native,own,keyboard,field,elapsed))",
+      "                        vm.state.restDefaultDuration==12L && vm.state.rest?.let{focusedTimeline(it,hand.expected)}==true})\n                val lastNative=checkNotNull(localActivityImeRoot(originalWindow))\n                check(LocalModalAdmission.sameNative(native.decor,native.token,lastNative.decor,lastNative.token) &&\n                    lastNative.windowId==originalWindow && lastNative.bounds==native.bounds && lastNative.ime==true && localImeWindow()==ime)\n                val elapsed=SystemClock.elapsedRealtime()-started;check(elapsed in 0L until 5000L)\n                PhysicalFirstFocusAdmission(field,ime,physicalShownGeometry(snapshot,native,own,keyboard,field,elapsed))",
+      1
+    ],
+    [
+      "                            physicalReadback=field\n                            physicalReadbackGeometry=physicalViewport(snapshot,field,checkNotNull(ime))",
+      "                            val viewport=physicalViewport(snapshot,field,checkNotNull(ime))\n                            check(SystemClock.elapsedRealtime()<rbDeadline)\n                            physicalReadback=field\n                            physicalReadbackGeometry=viewport",
+      1
+    ]
+  ],
+  "validator": [
+    [
+      "def verify_ordinary_typed_ime(ime):\n    m=ime['ordinaryTypedImeStability']",
+      "def verify_ordinary_typed_ime(ime,physical=None):\n    m=ime['ordinaryTypedImeStability']",
+      1
+    ],
+    [
+      "        'afterImeWindowShown','afterImeInsetsShown'}\n    assert type(m) is dict and set(m)==flags|fields and all(m[k] is True for k in flags)",
+      "        'afterImeWindowShown','afterImeInsetsShown'}\n    if physical is not None:\n        flags.remove('strictOriginalFieldPathGeometryRole');flags.add('sameRetainedOriginalFieldPathAndCurrentGeometryRole')\n        fields.add('physicalImeViewport')\n    assert type(m) is dict and set(m)==flags|fields and all(m[k] is True for k in flags)",
+      1
+    ],
+    [
+      "        assert m['beforeImeWindowCount']==0 and m['beforeImeIdPresent'] is False\n\nPHYSICAL_FIRST_INPUT_FLAGS",
+      "        assert m['beforeImeWindowCount']==0 and m['beforeImeIdPresent'] is False\n    if physical is not None:\n        density,pre=physical\n        g=m['physicalImeViewport'];assert type(g) is dict and set(g)=={'before','after'}\n        verify_physical_viewport(g['before'],density,pre,m['beforeBoundImeShown'])\n        verify_physical_viewport(g['after'],density,pre,False)\n\nPHYSICAL_FIRST_INPUT_FLAGS",
+      1
+    ],
+    [
+      "    'noAdditionalNavigationOrInput','actualReciprocalLabelAndFocus'})",
+      "    'noAdditionalNavigationOrInput','actualReciprocalLabelAndFocus','sameRetainedSourceAtFocus','sameOriginalPathVerticalGeometry'})",
+      1
+    ],
+    [
+      "def verify_physical_first_load(input_receipt,back_receipt):\n    assert type(input_receipt) is dict and set(input_receipt)==PHYSICAL_FIRST_INPUT_FLAGS|{'field','mode','parentRect','labelRect','physicalFirstLoadBinding'}\n    assert input_receipt['field']=='THIRD_LOAD' and all(input_receipt[k] is True for k in PHYSICAL_FIRST_INPUT_FLAGS)\n    assert input_receipt['mode'] in ('same-node','immediate-passive-child')\n    m=input_receipt['physicalFirstLoadBinding']\n    fields={'mode','physicalTapElapsedMs','density','preTapRootBounds','preTapListBounds','preTapFieldBounds','readbackFieldBounds',\n        'readbackLabelBounds','readbackMode','readbackPassiveActions','readbackElapsedMs','readbackGeometry',\n        'focusReadyGeometry','armedGeometry','armedLabelMode','armedPassiveActions'}\n    assert type(m) is dict and set(m)==PHYSICAL_FIRST_BINDING_FLAGS|fields and all(m[k] is True for k in PHYSICAL_FIRST_BINDING_FLAGS)\n    assert m['mode']=='PHYSICAL_FIRST_LOAD14' and type(m['physicalTapElapsedMs']) is int and 0<=m['physicalTapElapsedMs']<=5000\n    assert type(m['density']) in (int,float) and 0<m['density']<=10\n    def positive(r):return type(r) is list and len(r)==4 and all(type(x) is int for x in r) and r[0]<r[2] and r[1]<r[3]\n    def contains(outer,inner):return positive(outer) and positive(inner) and outer[0]<=inner[0]<inner[2]<=outer[2] and outer[1]<=inner[1]<inner[3]<=outer[3]\n    r=m['preTapFieldBounds']\n    assert contains(m['preTapRootBounds'],m['preTapListBounds']) and contains(m['preTapListBounds'],r)\n    assert (r[2]-r[0])/m['density']>=48 and (r[3]-r[1])/m['density']>=48\n    assert input_receipt['parentRect']==input_receipt['labelRect']==r==m['readbackFieldBounds']==m['readbackLabelBounds']\n    geometry_flags={'bothImeShown','sameBoundNative','uniqueOwnedImeAndWindow','higherClear'}\n    geometry_fields={'rootBounds','nativeBounds','ownBounds','listBounds','fieldBounds','labelBounds','imeBounds','elapsedMs'}\n    for phase in ('focusReadyGeometry','armedGeometry'):\n        g=m[phase];assert type(g) is dict and set(g)==geometry_fields|geometry_flags and all(g[x] is True for x in geometry_flags)\n        assert contains(g['nativeBounds'],g['rootBounds']) and contains(g['ownBounds'],g['rootBounds'])\n        assert contains(g['rootBounds'],g['listBounds']) and contains(g['listBounds'],r) and g['fieldBounds']==g['labelBounds']==r\n        k=g['imeBounds'];assert positive(k) and (r[2]<=k[0] or k[2]<=r[0] or r[3]<=k[1] or k[3]<=r[1])\n        assert type(g['elapsedMs']) is int and 0<=g['elapsedMs']<5000\n    assert m['focusReadyGeometry']['elapsedMs']<=m['armedGeometry']['elapsedMs']\n    assert m['armedLabelMode']==input_receipt['mode']\n    if m['armedLabelMode']=='immediate-passive-child':verify_passive_description_actions(m['armedPassiveActions'])\n    else:assert m['armedPassiveActions'] is None\n    assert type(m['readbackElapsedMs']) is int and 0<=m['readbackElapsedMs']<=5000\n    g=m['readbackGeometry'];assert type(g) is dict and set(g)=={'rootBounds','listBounds','imeBounds'}\n    assert contains(g['rootBounds'],g['listBounds']) and contains(g['listBounds'],r) and positive(g['imeBounds'])\n    k=g['imeBounds'];assert r[2]<=k[0] or k[2]<=r[0] or r[3]<=k[1] or k[3]<=r[1]\n    assert m['readbackMode'] in ('same-node','immediate-passive-child')\n    if m['readbackMode']=='immediate-passive-child':verify_passive_description_actions(m['readbackPassiveActions'])\n    else:assert m['readbackPassiveActions'] is None\n    assert type(back_receipt) is dict and set(back_receipt)==PHYSICAL_FIRST_BACK_FLAGS|{'mode','imeDismissal'}\n    assert back_receipt['mode']=='PHYSICAL_FIRST_LOAD14' and all(back_receipt[k] is True for k in PHYSICAL_FIRST_BACK_FLAGS)\n    verify_ordinary_typed_ime(back_receipt['imeDismissal'])\n\n",
+      "def verify_physical_viewport(g,density,pre,shown,phase=False):\n    import math\n    fields={'rootBounds','listBounds','fieldBounds','labelBounds','pinBounds','imeBounds','marginPx'}\n    flags={'bothImeShown','sameBoundNative','uniqueOwnedImeAndWindow','higherClear'} if phase else set()\n    if phase:fields|={'nativeBounds','ownBounds','elapsedMs'}\n    assert type(g) is dict and set(g)==fields|flags and all(g[x] is True for x in flags)\n    def positive(r):return type(r) is list and len(r)==4 and all(type(x) is int for x in r) and r[0]<r[2] and r[1]<r[3]\n    def contains(outer,inner):return positive(outer) and positive(inner) and outer[0]<=inner[0]<inner[2]<=outer[2] and outer[1]<=inner[1]<inner[3]<=outer[3]\n    field=g['fieldBounds'];list_bounds=g['listBounds'];pin=g['pinBounds']\n    assert positive(pre) and contains(g['rootBounds'],list_bounds) and contains(list_bounds,field) and g['labelBounds']==field\n    assert (field[0],field[2],field[3]-field[1])==(pre[0],pre[2],pre[3]-pre[1])\n    assert (field[2]-field[0])/density>=48 and (field[3]-field[1])/density>=48\n    assert contains(g['rootBounds'],pin) and pin[3]<=list_bounds[1]\n    assert type(g['marginPx']) is int and g['marginPx']==math.ceil(4*density)\n    if shown:\n        k=g['imeBounds'];assert positive(k) and list_bounds[3]+g['marginPx']<=k[1] and field[3]+g['marginPx']<=k[1]\n        assert pin[2]<=k[0] or k[2]<=pin[0] or pin[3]<=k[1] or k[3]<=pin[1]\n    else:assert g['imeBounds'] is None\n    if phase:\n        assert shown and contains(g['nativeBounds'],g['rootBounds']) and contains(g['ownBounds'],g['rootBounds'])\n        assert type(g['elapsedMs']) is int and 0<=g['elapsedMs']<5000\n\ndef verify_physical_first_load(input_receipt,back_receipt,reps=False):\n    binding='physicalFirstRepsBinding' if reps else 'physicalFirstLoadBinding'\n    mode='PHYSICAL_FIRST_REPS10' if reps else 'PHYSICAL_FIRST_LOAD14'\n    assert type(input_receipt) is dict and set(input_receipt)==PHYSICAL_FIRST_INPUT_FLAGS|{'field','mode','parentRect','labelRect',binding}\n    assert input_receipt['field']==('THIRD_REPS' if reps else 'THIRD_LOAD') and all(input_receipt[k] is True for k in PHYSICAL_FIRST_INPUT_FLAGS)\n    assert input_receipt['mode'] in ('same-node','immediate-passive-child')\n    m=input_receipt[binding]\n    flags=PHYSICAL_FIRST_BINDING_FLAGS\n    if reps:flags=(flags-{'exactVisible14AndWholeRawVmEditReadback'})|{'exactVisible10AndWholeRawVmEditReadback'}\n    fields={'mode','physicalTapElapsedMs','density','preTapRootBounds','preTapListBounds','preTapFieldBounds','readbackFieldBounds',\n        'readbackLabelBounds','readbackMode','readbackPassiveActions','readbackElapsedMs','readbackGeometry',\n        'focusReadyGeometry','armedGeometry','armedLabelMode','armedPassiveActions','priorLoad14Verified'}\n    assert type(m) is dict and set(m)==flags|fields and all(m[k] is True for k in flags)\n    assert m['priorLoad14Verified'] is reps\n    assert m['mode']==mode and type(m['physicalTapElapsedMs']) is int and 0<=m['physicalTapElapsedMs']<=5000\n    assert type(m['density']) in (int,float) and 0<m['density']<=10\n    def positive(r):return type(r) is list and len(r)==4 and all(type(x) is int for x in r) and r[0]<r[2] and r[1]<r[3]\n    def contains(outer,inner):return positive(outer) and positive(inner) and outer[0]<=inner[0]<inner[2]<=outer[2] and outer[1]<=inner[1]<inner[3]<=outer[3]\n    r=m['preTapFieldBounds']\n    assert contains(m['preTapRootBounds'],m['preTapListBounds']) and contains(m['preTapListBounds'],r)\n    assert (r[2]-r[0])/m['density']>=48 and (r[3]-r[1])/m['density']>=48\n    for phase in ('focusReadyGeometry','armedGeometry'):verify_physical_viewport(m[phase],m['density'],r,True,phase=True)\n    assert input_receipt['parentRect']==input_receipt['labelRect']==m['focusReadyGeometry']['fieldBounds']==m['armedGeometry']['fieldBounds']\n    assert m['focusReadyGeometry']['elapsedMs']<=m['armedGeometry']['elapsedMs']\n    assert m['armedLabelMode']==input_receipt['mode']\n    if m['armedLabelMode']=='immediate-passive-child':verify_passive_description_actions(m['armedPassiveActions'])\n    else:assert m['armedPassiveActions'] is None\n    assert type(m['readbackElapsedMs']) is int and 0<=m['readbackElapsedMs']<=5000\n    g=m['readbackGeometry'];verify_physical_viewport(g,m['density'],r,True)\n    assert m['readbackFieldBounds']==m['readbackLabelBounds']==g['fieldBounds']\n    assert m['readbackMode'] in ('same-node','immediate-passive-child')\n    if m['readbackMode']=='immediate-passive-child':verify_passive_description_actions(m['readbackPassiveActions'])\n    else:assert m['readbackPassiveActions'] is None\n    assert type(back_receipt) is dict and set(back_receipt)==PHYSICAL_FIRST_BACK_FLAGS|{'mode','imeDismissal'}\n    assert back_receipt['mode']==mode and all(back_receipt[k] is True for k in PHYSICAL_FIRST_BACK_FLAGS)\n    verify_ordinary_typed_ime(back_receipt['imeDismissal'],physical=(m['density'],r))\n\n",
+      1
+    ],
+    [
+      "    shown_geometry={**dict.fromkeys(('bothImeShown','sameBoundNative','uniqueOwnedImeAndWindow','higherClear'),True),\n        'rootBounds':root,'nativeBounds':root,'ownBounds':root,'listBounds':vp,'fieldBounds':new,'labelBounds':new,\n        'imeBounds':[0,new[3],root[2],root[3]],'elapsedMs':400}\n    physical_input={**dict.fromkeys(PHYSICAL_FIRST_INPUT_FLAGS,True),'field':'THIRD_LOAD','mode':'immediate-passive-child',\n        'parentRect':new,'labelRect':new,'physicalFirstLoadBinding':{**dict.fromkeys(PHYSICAL_FIRST_BINDING_FLAGS,True),\n            'mode':'PHYSICAL_FIRST_LOAD14','physicalTapElapsedMs':400,'density':1,'preTapRootBounds':root,'preTapListBounds':vp,\n            'preTapFieldBounds':new,'readbackFieldBounds':new,'readbackLabelBounds':new,'readbackMode':'immediate-passive-child',\n            'focusReadyGeometry':shown_geometry,'armedGeometry':{**shown_geometry,'elapsedMs':900},\n            'armedLabelMode':'immediate-passive-child','armedPassiveActions':selection_proof,\n            'readbackElapsedMs':400,'readbackGeometry':{'rootBounds':root,'listBounds':vp,'imeBounds':[0,new[3],root[2],root[3]]},\n            'readbackPassiveActions':selection_proof}}\n    physical_back={**dict.fromkeys(PHYSICAL_FIRST_BACK_FLAGS,True),'mode':'PHYSICAL_FIRST_LOAD14','imeDismissal':typed_ime}\n    verify_physical_first_load(physical_input,physical_back);tests+=1\n    direct_physical=deepcopy(physical_input);direct_physical['mode']='same-node';direct_physical['physicalFirstLoadBinding'].update(\n        readbackMode='same-node',readbackPassiveActions=None,armedLabelMode='same-node',armedPassiveActions=None)\n    verify_physical_first_load(direct_physical,physical_back);tests+=1\n",
+      "    relocated=[new[0],new[1]-10,new[2],new[3]-10]\n    viewport_geometry={'rootBounds':root,'listBounds':[0,vp[1],320,350],'fieldBounds':relocated,'labelBounds':relocated,\n        'pinBounds':[100,100,180,150],'marginPx':4,'imeBounds':[0,354,320,root[3]]}\n    shown_geometry={**viewport_geometry,**dict.fromkeys(('bothImeShown','sameBoundNative','uniqueOwnedImeAndWindow','higherClear'),True),\n        'nativeBounds':root,'ownBounds':root,'elapsedMs':400}\n    physical_input={**dict.fromkeys(PHYSICAL_FIRST_INPUT_FLAGS,True),'field':'THIRD_LOAD','mode':'immediate-passive-child',\n        'parentRect':relocated,'labelRect':relocated,'physicalFirstLoadBinding':{**dict.fromkeys(PHYSICAL_FIRST_BINDING_FLAGS,True),\n            'mode':'PHYSICAL_FIRST_LOAD14','physicalTapElapsedMs':400,'density':1,'preTapRootBounds':root,'preTapListBounds':vp,\n            'preTapFieldBounds':new,'readbackFieldBounds':relocated,'readbackLabelBounds':relocated,'readbackMode':'immediate-passive-child',\n            'focusReadyGeometry':shown_geometry,'armedGeometry':{**shown_geometry,'elapsedMs':900},\n            'armedLabelMode':'immediate-passive-child','armedPassiveActions':selection_proof,\n            'readbackElapsedMs':400,'readbackGeometry':viewport_geometry,\n            'readbackPassiveActions':selection_proof,'priorLoad14Verified':False}}\n    physical_ime=deepcopy(typed_ime);pm=physical_ime['ordinaryTypedImeStability']\n    pm['sameRetainedOriginalFieldPathAndCurrentGeometryRole']=pm.pop('strictOriginalFieldPathGeometryRole')\n    pm['physicalImeViewport']={'before':deepcopy(viewport_geometry),'after':{**viewport_geometry,'listBounds':vp,'imeBounds':None}}\n    physical_back={**dict.fromkeys(PHYSICAL_FIRST_BACK_FLAGS,True),'mode':'PHYSICAL_FIRST_LOAD14','imeDismissal':physical_ime}\n    verify_physical_first_load(physical_input,physical_back);tests+=1\n    direct_physical=deepcopy(physical_input);direct_physical['mode']='same-node';direct_physical['physicalFirstLoadBinding'].update(\n        readbackMode='same-node',readbackPassiveActions=None,armedLabelMode='same-node',armedPassiveActions=None)\n    verify_physical_first_load(direct_physical,physical_back);tests+=1\n    reps_physical=deepcopy(physical_input);reps_physical['field']='THIRD_REPS'\n    reps_binding=reps_physical.pop('physicalFirstLoadBinding');reps_physical['physicalFirstRepsBinding']=reps_binding\n    reps_binding['exactVisible10AndWholeRawVmEditReadback']=reps_binding.pop('exactVisible14AndWholeRawVmEditReadback')\n    reps_binding.update(mode='PHYSICAL_FIRST_REPS10',priorLoad14Verified=True)\n    reps_back={**deepcopy(physical_back),'mode':'PHYSICAL_FIRST_REPS10'}\n    verify_physical_first_load(reps_physical,reps_back,reps=True);tests+=1\n    for candidate,back_candidate,reps in [(reps_physical,physical_back,True),(physical_input,reps_back,False),\n        (physical_input,physical_back,True),(reps_physical,reps_back,False)]:\n        try:verify_physical_first_load(candidate,back_candidate,reps=reps)\n        except (AssertionError,KeyError,TypeError):tests+=1\n        else:raise AssertionError('Cross-mode physical numeric proof accepted')\n    for key,value in [('priorLoad14Verified',False),('exactVisible10AndWholeRawVmEditReadback',False),('mode','PHYSICAL_FIRST_LOAD14')]:\n        bad=deepcopy(reps_physical);bad['physicalFirstRepsBinding'][key]=value\n        try:verify_physical_first_load(bad,reps_back,reps=True)\n        except (AssertionError,KeyError,TypeError):tests+=1\n        else:raise AssertionError('Physical reps accepted without exact prior load and scoped edit')\n",
+      1
+    ],
+    [
+      "    late_ready=deepcopy(physical_input);late_ready['physicalFirstLoadBinding']['focusReadyGeometry']['elapsedMs']=901;physical_bads.append((late_ready,physical_back))",
+      "    late_ready=deepcopy(physical_input);late_ready['physicalFirstLoadBinding']['focusReadyGeometry']['elapsedMs']=901;physical_bads.append((late_ready,physical_back))\n    # No actual IME overlap, no changed horizontal/size, no pin hidden,\n    # no false 4dp margin or receipt-only assertions of geometry.\n    for phase in ('focusReadyGeometry','armedGeometry','readbackGeometry'):\n        for key,value in [('marginPx',3),('marginPx',True),('pinBounds',[100,350,180,390]),('pinBounds',[100,100,100,150]),\n            ('listBounds',[0,vp[1],320,351]),('imeBounds',[0,352,320,root[3]]),\n            ('fieldBounds',[relocated[0],relocated[1],relocated[2],relocated[3]-1])]:\n            bad=deepcopy(physical_input);bad['physicalFirstLoadBinding'][phase][key]=value;physical_bads.append((bad,physical_back))\n        bad=deepcopy(physical_input);del bad['physicalFirstLoadBinding'][phase]['pinBounds'];physical_bads.append((bad,physical_back))\n    for phase in ('before','after'):\n        for key,value in [('marginPx',3),('pinBounds',[100,350,180,390]),('fieldBounds',[relocated[0]-1,relocated[1],relocated[2]-1,relocated[3]])]:\n            bad=deepcopy(physical_back);bad['imeDismissal']['ordinaryTypedImeStability']['physicalImeViewport'][phase][key]=value;physical_bads.append((physical_input,bad))\n    bad=deepcopy(physical_back);bad['imeDismissal']['ordinaryTypedImeStability']['physicalImeViewport']['after']['imeBounds']=viewport_geometry['imeBounds'];physical_bads.append((physical_input,bad))\n    bad=deepcopy(physical_back);del bad['imeDismissal']['ordinaryTypedImeStability']['physicalImeViewport'];physical_bads.append((physical_input,bad))\n    bad=deepcopy(physical_back);bad['imeDismissal']['ordinaryTypedImeStability']['sameRetainedOriginalFieldPathAndCurrentGeometryRole']=False;physical_bads.append((physical_input,bad))\n    bad=deepcopy(physical_input);bad['physicalFirstLoadBinding']['priorLoad14Verified']=True;physical_bads.append((bad,physical_back))",
+      1
+    ],
+    [
+      "        verify_physical_first_load(a['physicalFirstLoadInput'],a['physicalFirstLoadBack'])\n    else:\n        assert not any(k in a for k in ('physicalFirstLoadInput','physicalFirstLoadBack','pendingPhysicalFirstLoadInput'))",
+      "        verify_physical_first_load(a['physicalFirstLoadInput'],a['physicalFirstLoadBack'])\n        verify_physical_first_load(a['physicalFirstRepsInput'],a['physicalFirstRepsBack'],reps=True)\n        assert not any(k in a for k in ('pendingPhysicalFirstLoadInput','pendingPhysicalFirstRepsInput'))\n    else:\n        assert not any(k in a for k in ('physicalFirstLoadInput','physicalFirstLoadBack','pendingPhysicalFirstLoadInput',\n            'physicalFirstRepsInput','physicalFirstRepsBack','pendingPhysicalFirstRepsInput'))",
+      1
+    ]
+  ]
+}

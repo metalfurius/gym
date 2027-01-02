@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "id": "2026-12-29-compact-physical-gap-admission",
+  "date": "2026-12-29",
+  "impact": "update",
+  "summary": "Tighten only the compact physical derived-gap reveal in the installed timer QA, preserving the original fixed/row/alternate paths and recording bounded passive delivery and actual scope/inset geometry without attributing foreground loss to the OS.",
+  "documents": ["TESTING-PLAN.md"],
+  "evidence": [
+    "android/app/src/androidTest/java/es/codeoverdose/gym/NativeRealTimerJourneyTest.kt",
+    "android/app/src/androidTest/java/es/codeoverdose/gym/PhysicalGapAdmission.java",
+    "android/live-qa/PhysicalGapAdmissionSelfTest.java",
+    "android/live-qa/check-physical-gap-diagnostic.py",
+    "android/live-qa/verify-physical-gap-admission.sh",
+    "android/live-qa/run-timer-local-qa.sh"
+  ]
+}

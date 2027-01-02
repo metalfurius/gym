@@ -1,8 +1,9 @@
 <resources>
-    <style name="Theme.Gym" parent="android:style/Theme.Material.Light.NoActionBar">
+    <style name="Theme.Gym" parent="android:style/Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/crono_background</item>
         <item name="android:windowLightStatusBar">false</item>
-        <item name="android:statusBarColor">#101411</item>
-        <item name="android:navigationBarColor">#101411</item>
+        <item name="android:statusBarColor">@color/crono_background</item>
+        <item name="android:navigationBarColor">@color/crono_background</item>
         <item name="android:windowActionModeOverlay">true</item>
         <item name="android:fontFamily">sans</item>
     </style>

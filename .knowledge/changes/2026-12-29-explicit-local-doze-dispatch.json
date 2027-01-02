@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "id": "2026-12-29-explicit-local-doze-dispatch",
+  "date": "2026-12-29",
+  "impact": "update",
+  "summary": "Integrate exclusive same-commit no-account venue and local long-alarm Doze calls into Browser Gates, preserving exact prior workflow contracts and separating source checks from actual runtime acceptance.",
+  "documents": [
+    "TESTING-PLAN.md"
+  ],
+  "evidence": [
+    ".github/workflows/browser-gates.yml",
+    ".github/workflows/android-local-doze-venue.yml",
+    ".github/workflows/android-local-doze-alarm.yml",
+    "android/live-qa/check-local-physical-route.py",
+    "tests/unit/browser-doze-routes.test.js",
+    "tests/utils/doze-gates-contract.js"
+  ]
+}
