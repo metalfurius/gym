@@ -293,6 +293,18 @@ def replay_wake_measure(m):
     return True
 
 
+def require_clock_relation(f,when_elapsed,offset):
+    """Known before the long wait: a registration that Android rounded by one
+    whole ms or more (a pause between its two clock reads) cannot be proved."""
+    require(abs(f['dueEpoch']*NS_PER_MS-offset-when_elapsed*NS_PER_MS)<NS_PER_MS,'wake-measure-clock-relation')
+
+
+def measured_wake(device,f,when_elapsed,offset,ev):
+    if len(ev['wake'])!=1:return None # any other count is refused by the event proof
+    require(device.clock_offset()==offset,'kernel-clock-offset-changed')
+    return wake_measure(f,when_elapsed,offset,device.wake_ns(f,ev['wake'][0]))
+
+
 def event_proof(ev,f,receiver_pid,delivered,measure=None):
     due=f['dueEpoch']
     require(len(ev['wake'])==len(ev['enqueue'])==len(ev['processStarts'])==1,'event-count-not-exact')
@@ -730,7 +742,7 @@ def run(device,f,planned_policy,job_window,stream_path,registration):
         venue.await_stable(device.adb,lambda s: not s[0]['screenOn'] and not s[0]['charging'] and
                            not s[1]['powered'] and s[1]['wakefulness'] in ('Asleep','Dozing') and s[2]['updatesStopped'])
         require(device.pids()==[f['startProcess']],'process-not-observed-before-normal-kill')
-        clock_offset=device.clock_offset()
+        clock_offset=device.clock_offset();require_clock_relation(f,owned['whenElapsed'],clock_offset)
         kill_raw=device.alarm();kill_epoch,_=clock(kill_raw);same_alarm(kill_raw,f,original=owned)
         deadline=time.monotonic()+30
         while time.monotonic()<deadline:
@@ -813,11 +825,8 @@ def run(device,f,planned_policy,job_window,stream_path,registration):
         time.sleep(5)
         require(device.note()==delivered and device.pids()==[receiver_pid],'duplicate-or-changed-notification')
         ev=stream.read(kill_epoch,f)
-        measure=None
-        if len(ev['wake'])==1: # any other count is refused just below
-            require(device.clock_offset()==clock_offset,'kernel-clock-offset-changed')
-            measure=report['wakeMeasure']=wake_measure(f,owned['whenElapsed'],clock_offset,device.wake_ns(f,ev['wake'][0]))
-            replay_wake_measure(measure)
+        measure=report['wakeMeasure']=measured_wake(device,f,owned['whenElapsed'],clock_offset,ev)
+        if measure is not None:replay_wake_measure(measure)
         report['events']=prove_event_with_diagnostic(report,ev,f,receiver_pid,delivered,measure)
         require(prewake in ev['alarmActive'] and len(ev['alarmActive'])<=1000,'prewake-event-lost-or-overflow')
         report['alarmActiveFromDueMs']=[x-due for x in ev['alarmActive']]

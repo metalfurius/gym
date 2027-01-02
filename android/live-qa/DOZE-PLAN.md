@@ -460,7 +460,15 @@ getWhenElapsed ≤ nowElapsed before the exact owned wake event
 the sequential floors imply at most a one-ms earlier wall label. The actual
 elapsed scheduler admission, not an assumed constant offset, is decisive.
 
-Only the ordinary 180-second local cold route may admit raw exactly −1 after
+The long route does not compare labels any more. It reads the same owned wake
+with the nanoseconds logd stored, moves it to the boot clock with the kernel's
+own offset (`/proc/timer_list`, one value on every CPU, unchanged from before
+the kill until after the alert) and requires it at or after `whenElapsed`, the
+scheduler's own admission, with no tolerance. Its wall label may then read −1;
+it is kept signed and has to follow from the two exact numbers.
+
+Of the routes that compare labels, only the ordinary 180-second local cold
+route may admit raw exactly −1 after
 the original aggregate rejects **solely** its wake-at/after-RTC clause, with
 unchanged exact same-generation registration and registered elapsed ≥ actual
 app elapsed due (relative 0..100 ms, prior source bound), canonical owned bit0

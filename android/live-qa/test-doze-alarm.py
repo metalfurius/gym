@@ -144,8 +144,34 @@ class Tests(unittest.TestCase):
             self.reject(lambda:alarm.event_proof({**ev,**changed},FIXTURE,124,due+6,m))
         self.reject(lambda:alarm.event_proof(ev,FIXTURE,124,due-1,m));self.reject(lambda:alarm.event_proof(ev,FIXTURE,FIXTURE['startProcess'],due+6,m))
         self.reject(lambda:alarm.event_proof(ev,FIXTURE,124,due+6,{**m,'wakeFromAlarmDueNs':-1}))
+        # A process that started before the wake is not the one it woke.
+        self.reject(lambda:alarm.event_proof({**ev,'wake':[due+2]},FIXTURE,124,due+6))
+        self.reject(lambda:alarm.event_proof({**ev,'wake':[due+2]},FIXTURE,124,due+6,
+            {**m,'wakeFromAlarmDueNs':2900000,'wakeLabelFromDueMs':2}))
+        # The same wiring as the real run, with a device that answers from ns.
+        class Device:
+            def __init__(self,offset,ns):self.offset=offset;self.ns=ns
+            def clock_offset(self):return self.offset
+            def wake_ns(self,f,wake_ms):return alarm.owned_wake_ns(row(self.ns)+'\n',f,wake_ms)
+        for fraction,late,good in ((400000,100000,True),(400000,-1,False),(-300000,-1,False),(-300000,0,True),(0,7*ms,True),(0,-5*ms,False)):
+            offset=(due-when)*ms-fraction;ns=when*ms+late+offset;seen={**ev,'wake':[ns//ms]}
+            got=alarm.measured_wake(Device(offset,ns),FIXTURE,when,offset,seen)
+            self.assertEqual((got['wakeFromAlarmDueNs'],got['wallDueFromAlarmDueNs']),(late,fraction))
+            if good:self.assertTrue(alarm.replay_wake_measure(got))
+            else:self.reject(lambda:alarm.replay_wake_measure(got))
+            self.reject(lambda:alarm.measured_wake(Device(offset+1,ns),FIXTURE,when,offset,seen))
+            self.reject(lambda:alarm.measured_wake(Device(offset,ns+ms),FIXTURE,when,offset,seen))
+            alarm.require_clock_relation(FIXTURE,when,offset)
+        for count in ([],[due,due]):self.assertIsNone(alarm.measured_wake(Device(1,1),FIXTURE,when,1,{**ev,'wake':count}))
+        for fraction in (ms,-ms):self.reject(lambda:alarm.require_clock_relation(FIXTURE,when,(due-when)*ms-fraction))
         source=Path(alarm.__file__).read_text()
-        for line in ("require(device.clock_offset()==clock_offset,'kernel-clock-offset-changed')",
+        for line in ("clock_offset=device.clock_offset();require_clock_relation(f,owned['whenElapsed'],clock_offset)\n        kill_raw=",
+                     "measure=report['wakeMeasure']=measured_wake(device,f,owned['whenElapsed'],clock_offset,ev)\n"
+                     "        if measure is not None:replay_wake_measure(measure)\n"
+                     "        report['events']=prove_event_with_diagnostic(report,ev,f,receiver_pid,delivered,measure)\n",
+                     "'enqueueEpoch':ev['enqueue'][0][0],'wakeMeasure':measure}",
+                     "delivery['receiverPid'],delivery['notificationEpoch'],delivery['wakeMeasure'])==report['events']",
+                     "    try:return event_proof(ev,f,receiver_pid,delivered,measure)\n",
                      "self.cmd('su','0','cat','/proc/timer_list')","'-v','nsec','-d','-s',WAKE_TAG+':I')"):
             self.assertEqual(source.count(line),1)
 

@@ -9,6 +9,7 @@
   ],
   "evidence": [
     "android/live-qa/run-doze-alarm.py",
-    "android/live-qa/test-doze-alarm.py"
+    "android/live-qa/test-doze-alarm.py",
+    "android/live-qa/DOZE-PLAN.md"
   ]
 }
