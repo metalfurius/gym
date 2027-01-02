@@ -161,6 +161,11 @@
    1
   ],
   [
+   "        fun menu(value:String){click(button(\"Opciones de descanso\"));click(button(value),modal=true)}\n",
+   "        // The end-of-rest alert drops over the pinned controls for a few\n        // seconds, as any Android alert, and takes a touch meant for them. A\n        // person lets it leave. Only the installed journey waits; still one tap.\n        fun alertDue(rest:RestState)=rest.startEpoch+rest.duration*1000-rest.accumulated\n        var replacedAlertDue:Long?=null\n        fun clearOfAlert(){\n            if(strictLocalInput)return\n            val started=SystemClock.elapsedRealtime()\n            while(true){\n                val now=System.currentTimeMillis();val due=app.timer.state()?.takeIf{it.running}?.let{alertDue(it)}\n                if((due==null || now !in due-1500..due+6000) && replacedAlertDue?.let{now in it..it+3000}!=true)break\n                check(SystemClock.elapsedRealtime()-started<9000){\"End-of-rest alert did not leave\"}\n                SystemClock.sleep(50)\n            }\n            val waited=SystemClock.elapsedRealtime()-started\n            if(waited>=50)report=report.with(\"installedAlertWaitsMs\" to JsonArray((report[\"installedAlertWaitsMs\"]?.jsonArray?:JsonArray(emptyList()))+JsonPrimitive(waited)))\n        }\n        fun menu(value:String){clearOfAlert();click(button(\"Opciones de descanso\"));click(button(value),modal=true)}\n",
+   1
+  ],
+  [
    "            if(integratedOverride)check(!integratedDefault && !focusedDefault && !normalProbe && accessibilityNavigation && BuildConfig.LOCAL_TIMER_QA &&\n",
    "            if(integratedOverride)check(!integratedDefault && !focusedDefault && !normalProbe && accessibilityNavigation && admittedVenue &&\n",
    1
@@ -262,7 +267,7 @@
   ],
   [
    "            val low=SystemClock.elapsedRealtime();click(rowControl(set),listTarget=true,firstRowDuration=if(traceFirst)duration else null)\n",
-   "            // A later start follows typing and a dialog. The keyboard must be\n            // really gone up to the tap; it is still one tap, never a retry.\n            val settled:(()->Boolean)?=if(set in 1..2){{owned() && localImeWindow().let{it.shown==false && it.count==0 && it.windowId==null}}}else null\n            val low=SystemClock.elapsedRealtime();click(rowControl(set),listTarget=true,firstRowDuration=if(traceFirst)duration else null,guard=settled,settledRow=settled!=null)\n",
+   "            // A later start follows typing and a dialog. The keyboard must be\n            // really gone up to the tap; it is still one tap, never a retry.\n            val settled:(()->Boolean)?=if(set in 1..2){{owned() && localImeWindow().let{it.shown==false && it.count==0 && it.windowId==null}}}else null\n            replacedAlertDue=app.timer.state()?.takeIf{it.running}?.let{alertDue(it)}\n            val low=SystemClock.elapsedRealtime();click(rowControl(set),listTarget=true,firstRowDuration=if(traceFirst)duration else null,guard=settled,settledRow=settled!=null)\n",
    1
   ],
   [
@@ -283,6 +288,11 @@
   [
    "            typed(2,true,\"14\",traceThirdLoad=accessibilityNavigation,tracePhysicalThirdLoad=!accessibilityNavigation,\n",
    "            typed(2,true,\"14\",traceThirdLoad=strictLocalInput,tracePhysicalThirdLoad=!accessibilityNavigation,\n",
+   1
+  ],
+  [
+   "                \"changedDefaultAppliedNextOnly\" to JsonPrimitive(true),\"previousMeasuredRetained\" to JsonPrimitive(true),\"unrelatedRemovalPreservedTimer\" to JsonPrimitive(true))\n",
+   "                \"changedDefaultAppliedNextOnly\" to JsonPrimitive(true),\"previousMeasuredRetained\" to JsonPrimitive(true),\"unrelatedRemovalPreservedTimer\" to JsonPrimitive(true),\n                \"thirdStartFromSecondAlertMs\" to JsonPrimitive(three.startEpoch-alertDue(two)))\n",
    1
   ],
   [

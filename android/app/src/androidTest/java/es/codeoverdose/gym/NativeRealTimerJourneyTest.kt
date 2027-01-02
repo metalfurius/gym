@@ -6431,7 +6431,24 @@ class NativeRealTimerJourneyTest {
                 throw e
             }
         }
-        fun menu(value:String){click(button("Opciones de descanso"));click(button(value),modal=true)}
+        // The end-of-rest alert drops over the pinned controls for a few
+        // seconds, as any Android alert, and takes a touch meant for them. A
+        // person lets it leave. Only the installed journey waits; still one tap.
+        fun alertDue(rest:RestState)=rest.startEpoch+rest.duration*1000-rest.accumulated
+        var replacedAlertDue:Long?=null
+        fun clearOfAlert(){
+            if(strictLocalInput)return
+            val started=SystemClock.elapsedRealtime()
+            while(true){
+                val now=System.currentTimeMillis();val due=app.timer.state()?.takeIf{it.running}?.let{alertDue(it)}
+                if((due==null || now !in due-1500..due+6000) && replacedAlertDue?.let{now in it..it+3000}!=true)break
+                check(SystemClock.elapsedRealtime()-started<9000){"End-of-rest alert did not leave"}
+                SystemClock.sleep(50)
+            }
+            val waited=SystemClock.elapsedRealtime()-started
+            if(waited>=50)report=report.with("installedAlertWaitsMs" to JsonArray((report["installedAlertWaitsMs"]?.jsonArray?:JsonArray(emptyList()))+JsonPrimitive(waited)))
+        }
+        fun menu(value:String){clearOfAlert();click(button("Opciones de descanso"));click(button(value),modal=true)}
         fun typeLocalFocusedDefault(windowId:Int,expected:RestState,integratedDefault:Boolean=false,integratedOverride:Boolean=false):DefaultModalImeRoot?{
             if(integratedOverride)check(!integratedDefault && !focusedDefault && !normalProbe && accessibilityNavigation && admittedVenue &&
                 expected.owner==uid && expected.capture==capture && expected.exercise==0 && expected.set==2 && expected.duration==10L && expected.running)
@@ -8666,6 +8683,7 @@ class NativeRealTimerJourneyTest {
             // A later start follows typing and a dialog. The keyboard must be
             // really gone up to the tap; it is still one tap, never a retry.
             val settled:(()->Boolean)?=if(set in 1..2){{owned() && localImeWindow().let{it.shown==false && it.count==0 && it.windowId==null}}}else null
+            replacedAlertDue=app.timer.state()?.takeIf{it.running}?.let{alertDue(it)}
             val low=SystemClock.elapsedRealtime();click(rowControl(set),listTarget=true,firstRowDuration=if(traceFirst)duration else null,guard=settled,settledRow=settled!=null)
             val raw=current(set,duration,previous,traceFirst);val high=SystemClock.elapsedRealtime()
             laterRowTouch=null // accepted; a later wait must not show this touch
@@ -9331,7 +9349,8 @@ class NativeRealTimerJourneyTest {
             val twoMeasured=row(1)["rest"].contentOrNull()!!
             check(parseTime(twoMeasured)>0 && parseTime(twoMeasured)==(three.startElapsed-two.startElapsed)/1000 && row(0)["rest"]==str(oneMeasured))
             record("three-sets-verified","threeDistinctSetStarts" to JsonPrimitive(true),"sameDefaultTwoStarts" to JsonPrimitive(true),
-                "changedDefaultAppliedNextOnly" to JsonPrimitive(true),"previousMeasuredRetained" to JsonPrimitive(true),"unrelatedRemovalPreservedTimer" to JsonPrimitive(true))
+                "changedDefaultAppliedNextOnly" to JsonPrimitive(true),"previousMeasuredRetained" to JsonPrimitive(true),"unrelatedRemovalPreservedTimer" to JsonPrimitive(true),
+                "thirdStartFromSecondAlertMs" to JsonPrimitive(three.startEpoch-alertDue(two)))
             menu("Cambiar duración de este descanso");restDialog(45,"Reiniciar")
             val longThird=current(2,45,three.generation);check(app.database.setting(uid,"rest.default.duration")=="10")
             check(device.pressHome());device.sleep();SystemClock.sleep(2200);device.wakeUp();shell("wm dismiss-keyguard")
