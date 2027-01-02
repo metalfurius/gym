@@ -13,7 +13,7 @@ jobs:
             fail-fast: false
             matrix:
                 sample: [0]
-                cut: ['-700 keep', '-450 keep', '-250 keep', '-100 keep', '-700 drop', '-450 drop', '-250 drop', '-100 drop']
+                cut: ['-660 drop', '-630 drop', '-610 drop', '-590 drop', '-570 drop', '-550 drop', '-530 drop', '-510 drop', '-490 drop', '-400 drop']
         runs-on: ubuntu-24.04
         timeout-minutes: 50
         steps:
