@@ -12,8 +12,8 @@ jobs:
         strategy:
             fail-fast: false
             matrix:
-                sample: [0, 400, 800, 1200, 1800, 2500]
-                cut: ['no']
+                sample: [0]
+                cut: ['-700 keep', '-450 keep', '-250 keep', '-100 keep', '-700 drop', '-450 drop', '-250 drop', '-100 drop']
         runs-on: ubuntu-24.04
         timeout-minutes: 50
         steps:
