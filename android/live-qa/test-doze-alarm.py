@@ -4,6 +4,7 @@ import ast
 import copy
 import importlib.util
 import json
+import re
 import unittest
 from pathlib import Path
 from unittest import mock
@@ -92,6 +93,83 @@ class Tests(unittest.TestCase):
             self.reject(lambda:alarm.event_proof(broken,FIXTURE,124,DUE+6))
         self.reject(lambda:alarm.event_proof(expected,FIXTURE,FIXTURE['startProcess'],DUE+6))
 
+    def test_wake_is_measured_on_the_clock_that_fires_the_alarm(self):
+        ms=alarm.NS_PER_MS
+        # Observed API36 shape (kernel 6.6): eight bases per CPU, four clocks.
+        def bases(real,boot=0,mono=0,cpus=2,names=('ktime_get','ktime_get_real','ktime_get_boottime','ktime_get_clocktai')):
+            value={'ktime_get':mono,'ktime_get_real':real,'ktime_get_boottime':boot,'ktime_get_clocktai':real}
+            return 'Timer List Version: v0.9\n'+''.join(f'cpu: {cpu}\n'+''.join(
+                f' clock {ix}:\n  .base:       0000000000000000\n  .index:      {ix}\n  .resolution: 1 nsecs\n'
+                f'  .get_time:   {name}\n  .offset:     {value[name]} nsecs\nactive timers:\n' for ix,name in enumerate(names*2)) for cpu in range(cpus))
+        actual=1798905541251087945
+        self.assertEqual(alarm.boot_clock_offset(bases(actual)),actual)
+        self.assertEqual(alarm.boot_clock_offset(bases(actual,boot=7*ms)),actual-7*ms)
+        for bad in (bases(actual,mono=1),bases(actual,names=('ktime_get','ktime_get_real')),bases(5,boot=6),
+                    bases(actual).replace(str(actual),str(actual+1),1),bases(actual).replace('ktime_get_boottime','ktime_get_other',1),'x'):
+            self.reject(lambda:alarm.boot_clock_offset(bad))
+        # The registration truncates both clocks: whenElapsed = due-(floor(wall)-floor(boot)).
+        def row(ns,body=f'[0,{TAG}]',name='device_idle_wake_from_idle'):
+            return f'{ns//10**9:19d}.{ns%10**9:09d}  1234  1235 I {name}: {body}'
+        when=END;due=DUE
+        def measured(fraction,late):
+            """Wall clock ahead of its whole-ms relation by -fraction; wake late ns after whenElapsed."""
+            offset=(due-when)*ms-fraction;wake=when*ms+late+offset
+            raw=alarm.EVENT_HEADER+'\n'+row(wake-9*ms,'[0,*walarm*:foreign]')+'\n'+row(wake)+'\n'
+            return wake,raw,alarm.wake_measure(FIXTURE,when,offset,wake)
+        # On time on the boot clock although its wall label reads due-1.
+        wake,raw,m=measured(400000,100000)
+        self.assertEqual((m['wakeFromAlarmDueNs'],m['wallDueFromAlarmDueNs'],m['wakeLabelFromDueMs']),(100000,400000,-1))
+        self.assertTrue(alarm.replay_wake_measure(m))
+        self.assertEqual(alarm.owned_wake_ns(raw,FIXTURE,due-1),wake)
+        # Exactly on time is the limit. One ns before is early, whatever its label.
+        self.assertTrue(alarm.replay_wake_measure(measured(400000,0)[2]))
+        self.reject(lambda:alarm.replay_wake_measure(measured(400000,-1)[2]))
+        early=measured(-300000,-1)[2]
+        self.assertEqual(early['wakeLabelFromDueMs'],0);self.reject(lambda:alarm.replay_wake_measure(early))
+        # No registration can differ by one ms or more, so due-2 cannot pass.
+        for fraction in (-ms,ms,2*ms):self.reject(lambda:alarm.replay_wake_measure(measured(fraction,1)[2]))
+        self.assertTrue(alarm.replay_wake_measure(measured(ms-1,0)[2]))
+        for late in range(0,2*ms,99991):
+            for fraction in (-ms+1,-1,0,1,ms-1):self.assertGreaterEqual(measured(fraction,late)[2]['wakeLabelFromDueMs'],-1)
+        for bad in (raw+row(wake+1)+'\n',raw.replace(TAG,TAG+'x'),raw.replace('[0,'+TAG,'[2,'+TAG),raw.replace(' I ',' W '),
+                    alarm.EVENT_HEADER+'\n',re.sub(r'[0-9]{6}( +1234 )',r'\1',raw)):
+            self.reject(lambda:alarm.owned_wake_ns(bad,FIXTURE,due-1))
+        self.reject(lambda:alarm.owned_wake_ns(raw,FIXTURE,due)) # not the event of the stream
+        # Only the wake clause moves to the boot clock; the rest stays as it was.
+        ev={'alarmActive':[],'wake':[due-1],'enqueue':[(due+5,124)],'processStarts':[(due+1,124,'broadcast',alarm.RECEIVER)]}
+        self.reject(lambda:alarm.event_proof(ev,FIXTURE,124,due+6))
+        self.assertEqual(alarm.event_proof(ev,FIXTURE,124,due+6,m)['wakeFromDueMs'],-1)
+        for changed in ({'wake':[due]},{'wake':[due-2]},{'processStarts':[(due-1,124,'broadcast',alarm.RECEIVER)]},
+                        {'processStarts':[(due+1,124,'activity',alarm.ACTIVITY)]},{'enqueue':[(due,124)]},{'enqueue':[(due+5,125)]}):
+            self.reject(lambda:alarm.event_proof({**ev,**changed},FIXTURE,124,due+6,m))
+        self.reject(lambda:alarm.event_proof(ev,FIXTURE,124,due-1,m));self.reject(lambda:alarm.event_proof(ev,FIXTURE,FIXTURE['startProcess'],due+6,m))
+        self.reject(lambda:alarm.event_proof(ev,FIXTURE,124,due+6,{**m,'wakeFromAlarmDueNs':-1}))
+        source=Path(alarm.__file__).read_text()
+        for line in ("require(device.clock_offset()==clock_offset,'kernel-clock-offset-changed')",
+                     "self.cmd('su','0','cat','/proc/timer_list')","'-v','nsec','-d','-s',WAKE_TAG+':I')"):
+            self.assertEqual(source.count(line),1)
+
+    def test_inspection_after_delivery_keeps_the_same_measure(self):
+        due=DUE;measure={'schemaVersion':1,'clock':'CLOCK_BOOTTIME','resolutionNs':1,'wakeFromAlarmDueNs':100000,
+                         'wallDueFromAlarmDueNs':400000,'wakeLabelFromDueMs':-1,'registeredElapsedFromAppDueMs':0}
+        ev={'alarmActive':[],'wake':[due-1],'enqueue':[(due+5,124)],'processStarts':[(due+1,124,'broadcast',alarm.RECEIVER)]}
+        class Device:
+            def pids(self):return [124]
+            def boot(self):return FIXTURE['rest']['boot']
+            def offline(self):pass
+            def note(self,number=42):return due+6 if number==42 else None
+            def events(self,since,f):return ev
+        proof={'schemaVersion':1,'sameGenerationDelivered':True,'receiverProcess':124,'notificationEpoch':due+6,
+               'measurementSeconds':1980,'actualAndroidNetworkAbsent':True}
+        delivery={'receiverPid':124,'notificationEpoch':due+6,'killEpoch':due-100000,'wakeEpoch':due-1,'processEpoch':due+1,
+                  'enqueueEpoch':due+5,'wakeMeasure':measure}
+        self.assertEqual(alarm.post_check(Device(),FIXTURE,delivery,proof,False)['events']['wakeFromDueMs'],-1)
+        # Without the measure, as the short gate calls it, the label still decides.
+        plain={k:v for k,v in delivery.items() if k!='wakeMeasure'};self.reject(lambda:alarm.post_check(Device(),FIXTURE,plain,proof,False))
+        for bad in ({**delivery,'wakeMeasure':None},{**delivery,'wakeMeasure':{**measure,'wakeFromAlarmDueNs':-1}},{**delivery,'other':1},
+                    {**delivery,'wakeEpoch':due},None):
+            self.reject(lambda:alarm.post_check(Device(),FIXTURE,bad,proof,False))
+
     def test_canonical_event_format(self):
         r=event(DUE,'device_idle','[0,alarm]')
         line=alarm.EVENT_HEADER+'\n'+r+'\n'+r+'\n'
@@ -159,7 +237,7 @@ class Tests(unittest.TestCase):
                     'bootUnchanged':True,'policyUnchanged':True,'alarmIdentitySame':True if t<0 else None,
                     'deepState':deep,'cmdDeep':deep,'powerIdle':deep=='IDLE','screenOff':True,
                     'unpowered':True,'processAbsent':pid_absent,'idleTargetFromDueMs':target}
-        report={'schemaVersion':3,'kind':'local-doze-alarm-host-only','appPersistedProofRequired':True,'failure':None,'effectivePolicy':{'horizonMs':1800000,'minimumFuzzMs':120000,'maximumFuzzMs':900000},
+        report={'schemaVersion':4,'kind':'local-doze-alarm-host-only','appPersistedProofRequired':True,'failure':None,'effectivePolicy':{'horizonMs':1800000,'minimumFuzzMs':120000,'maximumFuzzMs':900000},
                 'plannedDurationMs':1980000,'initialFuturityMs':1970000,'forceFuturityMs':1900000,
                 'initialJobBudgetSeconds':3600,'setupReserveMs':600000,'postDueReserveMs':240000,
                 'remainingBeforeForceMs':2500000,'remainingAfterHostMs':500000,
@@ -167,6 +245,8 @@ class Tests(unittest.TestCase):
                 'timeline':[sample(-1890000,'IDLE',target=-150000),sample(-150050,'IDLE',target=-150000),
                             sample(-149900,'ACTIVE'),sample(100,'ACTIVE',False)],
                 'prewakeFromDueMs':-150000,'prewakeTargetFromDueMs':-150000,'prewakeReason':'alarm','prewakeEventCount':1,'idleRereads':0,
+                'wakeMeasure':{'schemaVersion':1,'clock':'CLOCK_BOOTTIME','resolutionNs':1,'wakeFromAlarmDueNs':300000,
+                               'wallDueFromAlarmDueNs':0,'wakeLabelFromDueMs':0,'registeredElapsedFromAppDueMs':0},
                 'events':{'wakeFromDueMs':0,'receiverStartFromDueMs':1,'enqueueFromDueMs':5,'notificationFromDueMs':6,
                           'wakeCount':1,'receiverStartCount':1,'newAppProvidedEnqueueCount':1,'receiverUidAndPidBound':True}}
         before=alarm.venue.fixed_snapshot(
@@ -181,6 +261,17 @@ class Tests(unittest.TestCase):
                               'restorationVerified':True,'stableIdleMs':650,
                               'idleSamples':[{'relativeMs':0,'snapshot':idle},{'relativeMs':650,'snapshot':idle}]}
         self.assertTrue(alarm.replay(report))
+        # A wake 0.1 ms after its time on the boot clock, whose label stands one
+        # ms before the wall due because the registration rounded it up.
+        label=copy.deepcopy(report);label['wakeMeasure'].update(wakeFromAlarmDueNs=100000,wallDueFromAlarmDueNs=400000,wakeLabelFromDueMs=-1)
+        self.reject(lambda:alarm.replay(label));label['events']['wakeFromDueMs']=-1
+        self.assertTrue(alarm.replay(label))
+        for key,value in (('wakeFromAlarmDueNs',-1),('wakeFromAlarmDueNs',5000000001),('wakeLabelFromDueMs',0),('wallDueFromAlarmDueNs',1000000),
+                          ('wallDueFromAlarmDueNs',0),('registeredElapsedFromAppDueMs',101),('clock','CLOCK_REALTIME'),('resolutionNs',True)):
+            bad=copy.deepcopy(label);bad['wakeMeasure'][key]=value;self.reject(lambda:alarm.replay(bad))
+        for events in ({'wakeFromDueMs':-2},{'receiverStartFromDueMs':-1},{'wakeFromDueMs':False}):
+            bad=copy.deepcopy(label);bad['events'].update(events);self.reject(lambda:alarm.replay(bad))
+        bad=copy.deepcopy(report);bad['wakeMeasure']=None;self.reject(lambda:alarm.replay(bad))
         # Same exact replay with the actual measured 60min horizon and 63min rest.
         long=copy.deepcopy(report)
         long.update(effectivePolicy={'horizonMs':3600000,'minimumFuzzMs':120000,'maximumFuzzMs':900000},

@@ -232,13 +232,77 @@ def activity_marker(rows,f):
     return True
 
 
-def event_proof(ev,f,receiver_pid,delivered):
+NS_PER_MS = 1_000_000
+WAKE_TAG = 'device_idle_wake_from_idle'
+
+
+def boot_clock_offset(raw):
+    """Exact wall clock minus boot clock in ns, as the kernel keeps it for its
+    own timers (/proc/timer_list, root, read only). Every CPU has to agree."""
+    bases={}
+    for name,offset in re.findall(r'^  \.get_time:   (\w+)\n  \.offset:     ([0-9]+) nsecs$',policy.text(raw),re.M):
+        bases.setdefault(name,[]).append(int(offset))
+    names=('ktime_get','ktime_get_real','ktime_get_boottime')
+    require(all(name in bases and len(set(bases[name]))==1 for name in names) and
+            len({len(bases[name]) for name in names})==1 and bases['ktime_get'][0]==0 and
+            bases['ktime_get_real'][0]>bases['ktime_get_boottime'][0],'kernel-clock-offset-unsupported')
+    return bases['ktime_get_real'][0]-bases['ktime_get_boottime'][0]
+
+
+def owned_wake_ns(raw,f,wake_ms):
+    """The one owned wake event again, now with the nanoseconds logd stored.
+    It has to be the very event of the continuous stream."""
+    target=TAG_PREFIX+f['rest']['generation'];found=[]
+    for ix,line in enumerate(policy.text(raw).splitlines()):
+        if ix==0 and line==EVENT_HEADER:continue
+        row=re.fullmatch(r'[ ]*([0-9]+)\.([0-9]{9})[ ]+[0-9]+[ ]+[0-9]+ I '+WAKE_TAG+r': (\[.*\])',line)
+        require(row is not None,'wake-nanoseconds-unsupported')
+        if target not in row[3]:continue
+        require(row[3] in ('[0,'+target+']','[1,'+target+']','[0,"'+target+'"]','[1,"'+target+'"]'),
+                'unknown-owned-wake-event')
+        found.append(int(row[1])*1_000_000_000+int(row[2]))
+    require(len(found)==1 and found[0]//NS_PER_MS==wake_ms,'wake-nanoseconds-not-same-event')
+    return found[0]
+
+
+def wake_measure(f,when_elapsed,offset,wake_ns):
+    """Android fires this alarm when its boot clock reaches whenElapsed, not when
+    the wall clock reads the due time. The wake is logged with the wall clock.
+    With the kernel's own offset both stand on the boot clock, to the ns, so
+    no tolerance is needed. The labels in ms stay as information: each clock
+    drops its own fraction, so a wake on time can read one ms before due."""
+    alarm_ns=when_elapsed*NS_PER_MS;rest=f['rest']
+    return {'schemaVersion':1,'clock':'CLOCK_BOOTTIME','resolutionNs':1,
+            'wakeFromAlarmDueNs':wake_ns-offset-alarm_ns,
+            'wallDueFromAlarmDueNs':f['dueEpoch']*NS_PER_MS-offset-alarm_ns,
+            'wakeLabelFromDueMs':wake_ns//NS_PER_MS-f['dueEpoch'],
+            'registeredElapsedFromAppDueMs':when_elapsed-(rest['startElapsed']+rest['duration']*1000)}
+
+
+def replay_wake_measure(m):
+    require(type(m) is dict and set(m)=={'schemaVersion','clock','resolutionNs','wakeFromAlarmDueNs',
+            'wallDueFromAlarmDueNs','wakeLabelFromDueMs','registeredElapsedFromAppDueMs'} and
+            all(type(v) is int for k,v in m.items() if k!='clock') and m['schemaVersion']==1 and
+            m['clock']=='CLOCK_BOOTTIME' and m['resolutionNs']==1,'wake-measure-schema')
+    # The registration turned the wall due into a boot due in whole ms: both
+    # differ by less than one, or the relation of the clocks has changed.
+    require(abs(m['wallDueFromAlarmDueNs'])<NS_PER_MS and abs(m['registeredElapsedFromAppDueMs'])<=100 and
+            m['wakeLabelFromDueMs']==(m['wakeFromAlarmDueNs']-m['wallDueFromAlarmDueNs'])//NS_PER_MS,
+            'wake-measure-clock-relation')
+    require(0<=m['wakeFromAlarmDueNs']<=LATE_MS*NS_PER_MS,'wake-not-within-alarm-clock-window')
+    return True
+
+
+def event_proof(ev,f,receiver_pid,delivered,measure=None):
     due=f['dueEpoch']
     require(len(ev['wake'])==len(ev['enqueue'])==len(ev['processStarts'])==1,'event-count-not-exact')
     wake=ev['wake'][0]
     event_epoch,event_pid,hosting,component=ev['processStarts'][0]
     enqueue_epoch,enqueue_pid=ev['enqueue'][0]
-    require(due<=wake<=event_epoch<=enqueue_epoch<=delivered+LATE_MS and
+    # Without a measure on the boot clock the label itself has to be on time.
+    on_time=due<=wake if measure is None else (replay_wake_measure(measure) and
+                                              wake-due==measure['wakeLabelFromDueMs'])
+    require(on_time and wake<=event_epoch and due<=event_epoch<=enqueue_epoch<=delivered+LATE_MS and
             event_epoch-due<=LATE_MS and enqueue_epoch-due<=LATE_MS and 0<=delivered-due<=LATE_MS and
             abs(enqueue_epoch-delivered)<=LATE_MS and receiver_pid!=f['startProcess'] and
             receiver_pid==event_pid==enqueue_pid and hosting=='broadcast' and component==RECEIVER,
@@ -366,7 +430,7 @@ def failure_line(report):
     raw events, identities or anything that could turn a run green."""
     keep=('kind','failure','eventFailureDiagnostic','eventFailureDiagnosticRejected','clockBoundaryRejection',
           'wakeBitCategory','initialFuturityMs','forceFuturityMs','prewakeFromDueMs','prewakeTargetFromDueMs','prewakeReason',
-          'prewakeEventCount','idleRereads','normalKillAbsent','registrationIdentityPreserved','restorationVerified')
+          'prewakeEventCount','idleRereads','wakeMeasure','normalKillAbsent','registrationIdentityPreserved','restorationVerified')
     line={k:report[k] for k in keep if report.get(k) is not None}
     fields=('rtcFromDueMs','elapsedFromDueMs','deepState','processAbsent')
     samples=report.get('timeline') or []
@@ -394,9 +458,9 @@ def require_asleep(idle,power):
             power['wakefulness'] in ('Asleep','Dozing'),'device-woke-externally')
 
 
-def prove_event_with_diagnostic(report,ev,f,receiver_pid,delivered):
+def prove_event_with_diagnostic(report,ev,f,receiver_pid,delivered,measure=None):
     diagnostic=event_failure_diagnostic(ev,f,receiver_pid,delivered)
-    try:return event_proof(ev,f,receiver_pid,delivered)
+    try:return event_proof(ev,f,receiver_pid,delivered,measure)
     except Rejected as failure:
         try:replay_event_failure_diagnostic(diagnostic,str(failure))
         except Rejected:report['eventFailureDiagnosticRejected']=True
@@ -510,6 +574,9 @@ class Device:
                 'offline-state-lost')
     def note(self,notification_id=42):return notification(self.cmd('dumpsys','notification','--noredact'),notification_id)
     def own_notification_ids(self):return owned_notification_ids(self.cmd('cmd','notification','list'))
+    def clock_offset(self):return boot_clock_offset(self.cmd('su','0','cat','/proc/timer_list'))
+    def wake_ns(self,f,wake_ms):
+        return owned_wake_ns(self.cmd('logcat','-b','events',*EVENT_FORMAT,'-v','nsec','-d','-s',WAKE_TAG+':I'),f,wake_ms)
     def boot(self):
         value=self.cmd('settings','get','global','boot_count').strip()
         require(re.fullmatch(r'[0-9]+',value),'boot-count-unsupported')
@@ -527,9 +594,9 @@ def replay(report):
           'initialJobBudgetSeconds','setupReserveMs','postDueReserveMs','remainingBeforeForceMs','remainingAfterHostMs',
           'idleStableMs','normalKillAbsent','eventStreamCoveredKill','registrationIdentityPreserved','venueProof',
           'alarmActiveFromDueMs','timeline','idleRereads','prewakeReason','prewakeEventCount','prewakeFromDueMs',
-          'prewakeTargetFromDueMs','events','restorationVerified','appPersistedProofRequired','failure'}
+          'prewakeTargetFromDueMs','wakeMeasure','events','restorationVerified','appPersistedProofRequired','failure'}
     require(type(report) is dict and set(report)==keys and type(report['schemaVersion']) is int and
-            report['schemaVersion']==3 and report['kind']=='local-doze-alarm-host-only' and
+            report['schemaVersion']==4 and report['kind']=='local-doze-alarm-host-only' and
             report['appPersistedProofRequired'] is True and report['failure'] is None and
             all(type(report[k]) is int for k in ('plannedDurationMs','initialFuturityMs','forceFuturityMs',
                 'initialJobBudgetSeconds','setupReserveMs','postDueReserveMs','remainingBeforeForceMs','remainingAfterHostMs',
@@ -556,7 +623,9 @@ def replay(report):
             'replay-admission')
     require(type(e) is dict and set(e)=={'wakeFromDueMs','receiverStartFromDueMs','enqueueFromDueMs','notificationFromDueMs',
                     'wakeCount','receiverStartCount','newAppProvidedEnqueueCount','receiverUidAndPidBound'} and
-            all(type(e[k]) is int and 0<=e[k]<=LATE_MS for k in ('wakeFromDueMs','receiverStartFromDueMs','enqueueFromDueMs','notificationFromDueMs')) and
+            all(type(e[k]) is int and 0<=e[k]<=LATE_MS for k in ('receiverStartFromDueMs','enqueueFromDueMs','notificationFromDueMs')) and
+            replay_wake_measure(report['wakeMeasure']) and type(e['wakeFromDueMs']) is int and
+            e['wakeFromDueMs']==report['wakeMeasure']['wakeLabelFromDueMs'] and
             e['wakeFromDueMs']<=e['receiverStartFromDueMs']<=e['enqueueFromDueMs']<=e['notificationFromDueMs']+LATE_MS and
             all(type(e[k]) is int and e[k]==1 for k in ('wakeCount','receiverStartCount','newAppProvidedEnqueueCount')) and
             e['receiverUidAndPidBound'] is True,'replay-delivery')
@@ -635,14 +704,14 @@ def run(device,f,planned_policy,job_window,stream_path,registration):
     already observed. Keep private exact identities out of the evidence."""
     budget=job_window['initialBudgetSeconds']
     post_reserve=policy.POST_DUE_RESERVE_SECONDS*1000
-    report={'schemaVersion':3,'kind':'local-doze-alarm-host-only','effectivePolicy':planned_policy,
+    report={'schemaVersion':4,'kind':'local-doze-alarm-host-only','effectivePolicy':planned_policy,
             'plannedDurationMs':f['rest']['duration']*1000,'initialFuturityMs':None,'forceFuturityMs':None,
             'initialJobBudgetSeconds':budget,'setupReserveMs':policy.SETUP_RESERVE_MS,'postDueReserveMs':post_reserve,
             'remainingBeforeForceMs':None,'remainingAfterHostMs':None,
             'idleStableMs':None,'normalKillAbsent':False,'eventStreamCoveredKill':False,
             'registrationIdentityPreserved':False,'venueProof':None,'alarmActiveFromDueMs':[],
             'timeline':[],'idleRereads':0,'prewakeReason':None,'prewakeEventCount':0,'prewakeFromDueMs':None,
-            'prewakeTargetFromDueMs':None,'events':None,'restorationVerified':False,
+            'prewakeTargetFromDueMs':None,'wakeMeasure':None,'events':None,'restorationVerified':False,
             'appPersistedProofRequired':True,'failure':None}
     mutations=[];before=None;stream=None;delivery=None
     try:
@@ -661,6 +730,7 @@ def run(device,f,planned_policy,job_window,stream_path,registration):
         venue.await_stable(device.adb,lambda s: not s[0]['screenOn'] and not s[0]['charging'] and
                            not s[1]['powered'] and s[1]['wakefulness'] in ('Asleep','Dozing') and s[2]['updatesStopped'])
         require(device.pids()==[f['startProcess']],'process-not-observed-before-normal-kill')
+        clock_offset=device.clock_offset()
         kill_raw=device.alarm();kill_epoch,_=clock(kill_raw);same_alarm(kill_raw,f,original=owned)
         deadline=time.monotonic()+30
         while time.monotonic()<deadline:
@@ -743,13 +813,18 @@ def run(device,f,planned_policy,job_window,stream_path,registration):
         time.sleep(5)
         require(device.note()==delivered and device.pids()==[receiver_pid],'duplicate-or-changed-notification')
         ev=stream.read(kill_epoch,f)
-        report['events']=prove_event_with_diagnostic(report,ev,f,receiver_pid,delivered)
+        measure=None
+        if len(ev['wake'])==1: # any other count is refused just below
+            require(device.clock_offset()==clock_offset,'kernel-clock-offset-changed')
+            measure=report['wakeMeasure']=wake_measure(f,owned['whenElapsed'],clock_offset,device.wake_ns(f,ev['wake'][0]))
+            replay_wake_measure(measure)
+        report['events']=prove_event_with_diagnostic(report,ev,f,receiver_pid,delivered,measure)
         require(prewake in ev['alarmActive'] and len(ev['alarmActive'])<=1000,'prewake-event-lost-or-overflow')
         report['alarmActiveFromDueMs']=[x-due for x in ev['alarmActive']]
         report['eventStreamCoveredKill']=True
         delivery={'receiverPid':receiver_pid,'notificationEpoch':delivered,'killEpoch':kill_epoch,
                   'wakeEpoch':ev['wake'][0],'processEpoch':ev['processStarts'][0][0],
-                  'enqueueEpoch':ev['enqueue'][0][0]}
+                  'enqueueEpoch':ev['enqueue'][0][0],'wakeMeasure':measure}
     except Rejected as e:report['failure']=str(e)
     finally:
         if mutations:
@@ -770,7 +845,7 @@ def run(device,f,planned_policy,job_window,stream_path,registration):
             try:
                 if delivery is not None and report['failure'] is None:
                     ev=stream.read(delivery['killEpoch'],f)
-                    require(prove_event_with_diagnostic(report,ev,f,delivery['receiverPid'],delivery['notificationEpoch'])==report['events'] and
+                    require(prove_event_with_diagnostic(report,ev,f,delivery['receiverPid'],delivery['notificationEpoch'],delivery['wakeMeasure'])==report['events'] and
                             device.pids()==[delivery['receiverPid']] and device.note()==delivery['notificationEpoch'] and
                             device.note(41) is None and [x-f['dueEpoch'] for x in ev['alarmActive'] if x<=f['dueEpoch']]==
                             [x for x in report['alarmActiveFromDueMs'] if x<=0],'receiver-not-preserved-after-restoration')
@@ -936,8 +1011,12 @@ def post_start_probe_cleanup(device,f,app_proof):
 
 
 def post_check(device,f,delivery,app_proof,cleanup):
-    require(type(delivery) is dict and set(delivery)=={'receiverPid','notificationEpoch','killEpoch','wakeEpoch','processEpoch','enqueueEpoch'}
-            and all(type(v) is int and v>0 for v in delivery.values()),'private-host-proof-invalid')
+    # The short gate hands no measure over and keeps its own label criterion.
+    measure=delivery.get('wakeMeasure') if type(delivery) is dict else None
+    numbers={k:v for k,v in delivery.items() if k!='wakeMeasure'} if type(delivery) is dict else {}
+    require(set(numbers)=={'receiverPid','notificationEpoch','killEpoch','wakeEpoch','processEpoch','enqueueEpoch'}
+            and all(type(v) is int and v>0 for v in numbers.values()) and
+            ('wakeMeasure' not in delivery or replay_wake_measure(measure)),'private-host-proof-invalid')
     pid=delivery['receiverPid'];due=f['dueEpoch']
     require(device.pids()==[pid] and pid!=f['startProcess'] and device.boot()==f['rest']['boot'],'receiver-pid-not-preserved')
     device.offline()
@@ -959,7 +1038,7 @@ def post_check(device,f,delivery,app_proof,cleanup):
             type(app_proof['measurementSeconds']) is int and f['rest']['duration']-1<=app_proof['measurementSeconds']<=f['rest']['duration']+5 and
             device.note()==delivery['notificationEpoch'] and device.note(41) is None,'persisted-inspection-proof-invalid')
     ev=device.events(delivery['wakeEpoch'],f)
-    proof=event_proof(ev,f,pid,delivery['notificationEpoch'])
+    proof=event_proof(ev,f,pid,delivery['notificationEpoch'],measure)
     require(ev['wake'][0]==delivery['wakeEpoch'] and ev['processStarts'][0][0]==delivery['processEpoch'] and
             ev['enqueue'][0][0]==delivery['enqueueEpoch'],'post-inspection-events-changed')
     return {'schemaVersion':1,'kind':'local-doze-inspection','sameGenerationDelivered':True,'receiverPidPreserved':True,
@@ -1030,12 +1109,12 @@ def main():
                 require(delivery is not None,'private-delivery-missing')
                 with open(args.private_delivery,'x') as out:json.dump(delivery,out)
     except Rejected as e:
-        report={'schemaVersion':1 if is_probe else 3,
+        report={'schemaVersion':1 if is_probe else 4,
                 'kind':'local-doze-start-marker-probe' if args.start_probe else 'local-doze-start-probe-cleanup' if args.post_start_probe_cleanup else 'local-doze-alarm-host-only',
                 'failure':str(e),'appPersistedProofRequired':True}
         if is_probe:report['alarmDeliveryProven']=False
     except (ValueError,KeyError,TypeError,OSError):
-        report={'schemaVersion':1 if is_probe else 3,
+        report={'schemaVersion':1 if is_probe else 4,
                 'kind':'local-doze-start-marker-probe' if args.start_probe else 'local-doze-start-probe-cleanup' if args.post_start_probe_cleanup else 'local-doze-alarm-host-only',
                 'failure':'preflight-or-input-rejected','appPersistedProofRequired':True}
         if is_probe:report['alarmDeliveryProven']=False
