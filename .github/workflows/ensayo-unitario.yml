@@ -43,12 +43,18 @@ jobs:
             - name: One test class with its full reason
               working-directory: android
               run: |
-                  ./gradlew :app:testDebugUnitTest --tests '*RestWithoutPermissionTest*' --console=plain || status=$?
-                  python3 - <<'PY'
+                  R=app/src/main/java/es/codeoverdose/gym/data/GymRepository.kt
+                  cp $R /tmp/nuevo.kt
+                  for version in viejo nuevo; do
+                    [ $version = viejo ] && cp ../viejo/GymRepository.kt.txt $R || cp /tmp/nuevo.kt $R
+                    rm -rf app/build/test-results; echo "== PASS version $version"
+                    ./gradlew :app:testDebugUnitTest --tests '*WeekClosingTest*' --tests '*DurableStoreTest*' --console=plain || status=$?
+                    python3 - <<'PY'
                   import glob,xml.etree.ElementTree as E
                   for p in glob.glob('app/build/test-results/testDebugUnitTest/*.xml'):
                       for c in E.parse(p).getroot().iter('testcase'):
                           f=c.find('failure');print('==','FAIL' if f is not None else 'PASS',c.get('name'))
-                          if f is not None:print('\n'.join((f.text or '').split('\n')[:14]))
+                          if f is not None:print('\n'.join((f.text or '').split('\n')[:8]))
                   PY
+                  done
                   exit ${status:-0}
