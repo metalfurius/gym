@@ -2376,6 +2376,11 @@ class NativeRealTimerJourneyTest {
         // Actual window delivery of the last second or third row tap. Kept in
         // memory and written only when that start was not accepted.
         var laterRowTouch:JsonArray?=null
+        // The same for the rest options in the installed app, with the other
+        // windows on screen right after it. Written only if no menu appears.
+        var optionsTouch:JsonObject?=null
+        fun otherWindows()=JsonArray(automation.windows.map{w->try{val r=Rect();w.getBoundsInScreen(r)
+            obj("type" to JsonPrimitive(w.type),"layer" to JsonPrimitive(w.layer),"active" to JsonPrimitive(w.isActive),"focused" to JsonPrimitive(w.isFocused),"rect" to bounds(r))}finally{w.recycle()}})
         fun click(predicate:(Node)->Boolean,screen:String="session",modal:Boolean=false,minSize:Boolean=true,listTarget:Boolean=false,guard:(()->Boolean)?=null,homeDiagnostic:Boolean=false,firstRowDuration:Long?=null,
             fieldTapTrace:((Tree,Node)->Unit)?=null,workoutField:LocalWorkoutField?=null,postPhysicalTap:(()->Unit)?=null,
             requiredPrePhysicalTap:((Tree,Node)->Unit)?=null,requiredFinalPhysicalTap:((Tree,Node)->Unit)?=null,
@@ -2406,6 +2411,7 @@ class NativeRealTimerJourneyTest {
             // must have stood still for 200 ms before its one tap.
             val settledInstalled=!BuildConfig.LOCAL_TIMER_QA && predicate is ExactButton && !homeDiagnostic
             val needsStable=firstRowDuration!=null || stableMenu || settledRow || settledInstalled
+            val observedOptions=settledInstalled && (predicate as ExactButton).named==KnownButton.REST_OPTIONS
             var lastTapTree:Tree?=null
             if(firstRowDuration!=null)check(predicate is ExactButton && predicate.set==0 && !homeDiagnostic && screen=="session" && !modal && minSize && listTarget && guard==null)
 
@@ -2476,6 +2482,7 @@ class NativeRealTimerJourneyTest {
                             "candidateChanges" to JsonPrimitive(stableChanges),
                             "stableMs" to (if(stableCandidate!=null)JsonPrimitive(SystemClock.elapsedRealtime()-stableSince)else JsonNull),
                             "readinessElapsedMs" to JsonPrimitive(SystemClock.elapsedRealtime()-traceStart)))
+                        if(stableMenu)optionsTouch?.let{report=report.with("optionsTouch" to it.with("windowsAtFailure" to otherWindows()))}
                         record("control-readiness-failed","controlReadiness" to controlFailureShape(observed,predicate,ControlReadiness.CLICK_READY))
                     }
                     throw e
@@ -2498,8 +2505,8 @@ class NativeRealTimerJourneyTest {
                     TapBinding(w,original,observer)
                 }
             }
-            if(settledRow){
-                laterRowTouch=null
+            if(settledRow || observedOptions){
+                if(settledRow)laterRowTouch=null else optionsTouch=null
                 binding=onMain{a,_->
                     val w=a.window;val original=checkNotNull(w.callback)
                     val observer=FirstTapObserver(original);w.callback=observer
@@ -2602,6 +2609,7 @@ class NativeRealTimerJourneyTest {
                 checkNotNull(scopedPhysicalArm).invoke(armedAt)
             }else check(requiredFinalPhysicalTap==null && scopedPhysicalArm==null)
             check(device.click(n.rect.centerX(),n.rect.centerY())){"Actual physical tap failed"}
+            val besideOptions=if(observedOptions)otherWindows()else null
             postPhysicalTap?.invoke()
             if(homeDiagnostic){
                 val control=checkNotNull(lastResolved)
@@ -2621,6 +2629,7 @@ class NativeRealTimerJourneyTest {
                 // Only after the tap; keep the bounded receipt in memory until
                 // an existing report write, with no extra clock/frame work.
                 report=report.with("buttonProofs" to JsonArray(buttonProofs.toList()))
+                besideOptions?.let{optionsTouch=obj("windowsAfterTap" to it)}
             }
             }catch(e:Throwable){
                 tapFailure=e
@@ -2653,6 +2662,7 @@ class NativeRealTimerJourneyTest {
                     // No disk I/O before or during the touch. Next existing
                     // report/failure persists the bounded actual delivery.
                     if(settledRow)laterRowTouch=b.observer.receipt()
+                    else if(observedOptions)optionsTouch=(optionsTouch?:JsonObject(emptyMap())).with("events" to b.observer.receipt())
                     else report=report.with("firstRowTouchDelivery" to obj(
                         "armed" to JsonPrimitive(tapArm!=null),"callbackRestored" to JsonPrimitive(restored.isSuccess),
                         "sameActivityWindow" to JsonPrimitive(verified.isSuccess),
