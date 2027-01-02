@@ -30,7 +30,7 @@ for name in ('multi','normal-probe'):
     print('== FACT',name,'correction',anchor['minimalCorrectionPx'],'observed',anchor['observedCorrectionPx'],'elapsed',anchor['elapsedMs'],'pages',a.get('localAccessibilityActionCount'))
     print('== FACT',name,'stage',a.get('stage'),'failedAt',a.get('failedAt'),'list',anchor.get('beforeList'),'cancel',a.get('cancelRead'),'clean',a.get('cleanupVerified'))
     print('== FACT',name,'third start from alert ms',a.get('thirdStartFromSecondAlertMs'),'alert waits',a.get('installedAlertWaitsMs'),'failedAt',a.get('failedAt'))
-    print('== FACT',name,'options touch',json.dumps(a.get('optionsTouch')))
+    print('== FACT',name,'options touch',json.dumps(a.get('optionsTouch')),'turns',a.get('wornTurns'),'failure',a.get('wornFailure'))
     ticks=[x['highElapsedMs'] for x in a.get('sampledSeconds',[])]
     print('== FACT',name,'rests',a.get('savedMeasuredRests'),'largest sample gap ms',max([b-c for c,b in zip(ticks,ticks[1:])],default=None))
 PYFACTS

@@ -32,17 +32,28 @@ if not baseline:
          [("check(failure is ApiFailure && failure.status==403)", "check(failure==null || failure is ApiFailure)", 1)])
     swap(root / "android/live-qa/run-device-journey.sh", [("isolated-gymm-178fb", "isolated-demo-gym-sync", 1)])
     swap(root / "android/live-qa/web-peer.mjs", [("gymm-178fb", "demo-gym-sync", 1)])
-# Force the third rest to start this many milliseconds from the alert of the
-# second one, with (keep) or without (drop) the wait for that alert to leave.
-if not baseline and len(sys.argv) > 4:
-    offset, mode = int(sys.argv[3]), sys.argv[4]
-    assert mode in ("keep", "drop")
+# Wear test: open the rest options 120 times, each just after a new rest.
+if not baseline and sys.argv[3:4] == ["stress"]:
     clock = root / "android/app/src/androidTest/java/es/codeoverdose/gym/NativeRealTimerJourneyTest.kt"
-    swap(clock, [("            val three=direct(2,10,two.generation)\n",
-                  f"            while(System.currentTimeMillis()<alertDue(two)+({offset}))SystemClock.sleep(5)\n            val three=direct(2,10,two.generation)\n", 1)])
-    if mode == "drop":
-        swap(clock, [("        fun clearOfAlert(){\n            if(strictLocalInput)return\n", "        fun clearOfAlert(){\n            return\n", 1)])
-    print("== FACT third rest forced", offset, mode)
+    swap(clock, [('            menu("Cambiar duración de este descanso");restDialog(45,"Reiniciar")\n            val longThird=current(2,45,three.generation)',
+                  """            var worn=three
+            repeat(120){turn->
+                val started=onMain{_,vm->vm.restAction(es.codeoverdose.gym.timer.RestAction(
+                    es.codeoverdose.gym.timer.RestTarget(uid,checkNotNull(vm.state.ownerGeneration),capture,0,2),worn.fence(),es.codeoverdose.gym.timer.RestOperation.RESTART,45L))}
+                check(started){"Wear restart refused"}
+                worn=current(2,45,worn.generation)
+                SystemClock.sleep((turn*37L)%400L)
+                report=report.with("wornTurns" to JsonPrimitive(turn))
+                click(button("Opciones de descanso"))
+                try{waitReal{runCatching{tree().exactButtonControl(button("Cambiar duración de este descanso"))!=null}.getOrDefault(false)}}
+                catch(e:Throwable){optionsTouch?.let{report=report.with("optionsTouch" to it.with("windowsAtFailure" to otherWindows()))}
+                    report=report.with("wornFailure" to JsonPrimitive(turn));throw e}
+                check(device.pressKeyCode(KeyEvent.KEYCODE_BACK));waitReal{owned()}
+            }
+            record("three-sets-verified","wornTurns" to JsonPrimitive(120))
+            menu("Cambiar duración de este descanso");restDialog(45,"Reiniciar")
+            val longThird=current(2,45,worn.generation)""", 1)])
+    print("== FACT wear test of the rest options")
 left = [p for p in [*main.rglob("*.kt"), *main.rglob("*.xml"), root / "js/firebase-config.js"]
         if re.search(r"gymm-178fb|https://[a-z]+\.googleapis\.com", p.read_text())]
 assert not left, left
