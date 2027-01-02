@@ -3,11 +3,13 @@
   "id": "2027-01-02-first-sync-before-offline",
   "date": "2027-01-02",
   "impact": "update",
-  "summary": "Let the synchronisation that opens the app finish before an installed phase cuts the network, explain a red installed phase with closed facts, and read the idle state once more when its reads disagree.",
+  "summary": "Save a workout at once even while closing past weeks waits for a lost network, let the synchronisation that opens the app finish before an installed phase cuts the network, and explain a red installed phase with closed facts.",
   "documents": [
     "TESTING-PLAN.md"
   ],
   "evidence": [
+    "android/app/src/main/java/es/codeoverdose/gym/data/GymRepository.kt",
+    "android/app/src/test/java/es/codeoverdose/gym/data/WeekClosingTest.kt",
     "android/app/src/androidTest/java/es/codeoverdose/gym/NativeLiveJourneyTest.kt",
     "android/app/src/androidTest/java/es/codeoverdose/gym/NativeRealTimerJourneyTest.kt",
     "android/live-qa/run-device-journey.sh",

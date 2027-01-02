@@ -1,10 +1,8 @@
 #!/usr/bin/env python3
 """Synthetic source-shaped parser/replay controls; not device evidence."""
 import ast
-import contextlib
 import copy
 import importlib.util
-import io
 import json
 import unittest
 from pathlib import Path
@@ -168,7 +166,7 @@ class Tests(unittest.TestCase):
                 'idleStableMs':650,'restorationVerified':True,'normalKillAbsent':True,'eventStreamCoveredKill':True,
                 'timeline':[sample(-1890000,'IDLE',target=-150000),sample(-150050,'IDLE',target=-150000),
                             sample(-149900,'ACTIVE'),sample(100,'ACTIVE',False)],
-                'prewakeFromDueMs':-150000,'prewakeTargetFromDueMs':-150000,'prewakeReason':'alarm','prewakeEventCount':1,
+                'prewakeFromDueMs':-150000,'prewakeTargetFromDueMs':-150000,'prewakeReason':'alarm','prewakeEventCount':1,'idleRereads':0,
                 'events':{'wakeFromDueMs':0,'receiverStartFromDueMs':1,'enqueueFromDueMs':5,'notificationFromDueMs':6,
                           'wakeCount':1,'receiverStartCount':1,'newAppProvidedEnqueueCount':1,'receiverUidAndPidBound':True}}
         before=alarm.venue.fixed_snapshot(
@@ -201,7 +199,8 @@ class Tests(unittest.TestCase):
                           ('prewakeEventCount',0),('prewakeTargetFromDueMs',-240000),('prewakeFromDueMs',-1000),
                           ('forceFuturityMs',1800000),('idleStableMs',499),('registrationIdentityPreserved',False),
                           ('alarmActiveFromDueMs',[-150000,-149999]),('schemaVersion',True),('appPersistedProofRequired',False),
-                          ('failure','prewake failed'),('kind','other'),('prewakeEventCount',True)]:
+                          ('failure','prewake failed'),('kind','other'),('prewakeEventCount',True),
+                          ('idleRereads',2),('idleRereads',True),('idleRereads',None)]:
             bad=copy.deepcopy(report);bad[key]=value;self.reject(lambda:alarm.replay(bad))
         for key,value in [('alarmIdentitySame',False),('policyUnchanged',False),('bootUnchanged',False),
                           ('processAbsent',False),('cmdDeep','ACTIVE'),('rtcFromDueMs',-100),('hostBeforeMs',9000000)]:
@@ -221,9 +220,10 @@ class Tests(unittest.TestCase):
         calls=[node for node in ast.walk(ast.parse(source)) if isinstance(node,ast.Call)
                and isinstance(node.func,ast.Attribute) and isinstance(node.func.value,ast.Name)
                and node.func.value.id=='policy' and node.func.attr=='plan']
-        self.assertEqual(len(calls),3)
+        # The fourth also proves the one reading a run may repeat.
+        self.assertEqual(len(calls),4)
         self.assertTrue(all(len(c.args)==3 for c in calls))
-        self.assertEqual(sum(isinstance(c.args[2],ast.Name) and c.args[2].id=='budget' for c in calls),2)
+        self.assertEqual(sum(isinstance(c.args[2],ast.Name) and c.args[2].id=='budget' for c in calls),3)
         self.assertEqual(sum(isinstance(c.args[2],ast.Subscript) and isinstance(c.args[2].value,ast.Name) and
                              c.args[2].value.id=='job_window' and isinstance(c.args[2].slice,ast.Constant) and
                              c.args[2].slice.value=='initialBudgetSeconds' for c in calls),1)
@@ -444,27 +444,33 @@ class Tests(unittest.TestCase):
         self.assertEqual(alarm.owned_notification_ids(own.replace(alarm.PKG,alarm.PKG+'.test')+'\n'),set())
         for raw in ('\n','Error: service unavailable\n',own+'\n'+own+'\n','0|'+alarm.PKG+'|42\n'):
             self.reject(lambda:alarm.owned_notification_ids(raw))
-    def test_idle_reading_repeats_once_and_never_decides(self):
+    def test_idle_reread_covers_only_one_sleeping_exit(self):
+        asleep={'idle':True,'powered':False,'wakefulness':'Dozing'};out={**asleep,'idle':False}
+        idle={'deepState':'IDLE','screenOn':False,'charging':False};gone={**idle,'deepState':'INACTIVE'}
+        for args,expected in (((idle,asleep,'IDLE'),False),((gone,out,'INACTIVE'),False),
+                              ((idle,asleep,'INACTIVE'),True),((idle,out,'INACTIVE'),True),((idle,out,'IDLE'),True),
+                              # Going back into idle is never an exit.
+                              ((gone,out,'IDLE'),False),((gone,asleep,'IDLE'),False),((gone,asleep,'INACTIVE'),False)):
+            self.assertIs(alarm.left_idle_between_reads(*args),expected)
+        alarm.require_asleep(idle,asleep);alarm.require_asleep(gone,out)
+        for i,p in (({**idle,'screenOn':True},asleep),({**idle,'charging':True},asleep),
+                    (idle,{**asleep,'powered':True}),(idle,{**asleep,'wakefulness':'Awake'})):
+            self.reject(lambda:alarm.require_asleep(i,p))
         class Device:
-            def __init__(self,*rows):self.rows=list(rows);self.reads=0
-            def cmd(self,*args):
-                if args[0]=='dumpsys':self.row=self.rows[min(self.reads,len(self.rows)-1)];self.reads+=1;return self.row[0]
-                return self.row[2]+'\n'
-            def power(self):return {'idle':self.row[1]}
-        with mock.patch.object(alarm.policy,'idle_snapshot',lambda raw:{'deepState':raw}),contextlib.redirect_stderr(io.StringIO()) as log:
-            for rows,reads,deep in (([('IDLE',True,'IDLE')],1,'IDLE'),
-                                    ([('INACTIVE',False,'INACTIVE')],1,'INACTIVE'),
-                                    ([('IDLE',True,'INACTIVE'),('INACTIVE',False,'INACTIVE')],2,'INACTIVE'),
-                                    ([('IDLE',False,'IDLE'),('INACTIVE',False,'INACTIVE')],2,'INACTIVE')):
-                device=Device(*rows);raw,idle,power,got=alarm.idle_reading(device)
-                self.assertEqual((device.reads,got,idle['deepState'],power['idle']),(reads,deep,deep,deep=='IDLE'))
-            # A lasting disagreement comes back as it is, for the caller to reject.
-            device=Device(('IDLE',True,'INACTIVE'));_,idle,_,got=alarm.idle_reading(device)
-            self.assertEqual((device.reads,idle['deepState'],got),(2,'IDLE','INACTIVE'))
-        self.assertEqual(log.getvalue().count('Closed alarm note'),3)
+            def cmd(self,*args):return 'IDLE' if args[0]=='dumpsys' else 'INACTIVE\n'
+            def power(self):return out
+        with mock.patch.object(alarm.policy,'idle_snapshot',lambda raw:{**idle,'deepState':raw}):
+            # Returned exactly as read: no value is rewritten to agree.
+            self.assertEqual(alarm.idle_reading(Device()),('IDLE',idle,out,'INACTIVE'))
         source=Path(alarm.__file__).read_text()
-        self.assertIn("require(deep==i['deepState'] and policy.plan(raw_idle,raw,budget)['policy']==planned_policy,'policy-or-idle-readback-changed')",source)
-        self.assertIn("require((i['deepState']=='IDLE')==p['idle'],'idle-power-disagreement')",source)
+        for line in ("if left_idle_between_reads(*reading[1:]) and last_idle is not None and prewake is None and not report['idleRereads']:\n"
+                     "                require_asleep(*reading[1:3])\n",
+                     "report['idleRereads']=1;reading=idle_reading(device)\n            raw_idle,i,p,deep=reading\n"
+                     "            require(deep==i['deepState'] and policy.plan(raw_idle,raw,budget)['policy']==planned_policy,'policy-or-idle-readback-changed')\n"
+                     "            require_asleep(i,p)\n",
+                     "require((i['deepState']=='IDLE')==p['idle'],'idle-power-disagreement')"):
+            self.assertEqual(source.count(line),1)
+        self.assertEqual(source.count('idle_reading(device)'),3)
     def test_actual_notification_shape(self):
         sample=f'  Notification List:\n    NotificationRecord(abc pkg={alarm.PKG} id=42 x)\n      mUpdateTimeMs={DUE+2}\n  Other section:\n'
         self.assertEqual(alarm.notification42(sample),DUE+2)

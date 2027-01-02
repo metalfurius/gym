@@ -9278,6 +9278,8 @@ class NativeRealTimerJourneyTest {
             if(normalProbe){
                 menu("Cancelar descanso")
                 waitReal{app.timer.state()==null && onMain{_,vm->vm.state.rest==null}}
+                // The closed menu gives the focus back a moment later.
+                waitReal{owned()}
                 val ownWindow=owned();val ownWorkout=owned(focus=false)
                 val sameDraft=exactProbeDraft(draft());val queueEmpty=app.database.pending(uid).isEmpty()
                 record("ticking-verified","cancelRead" to obj("ownWindow" to JsonPrimitive(ownWindow),"ownWorkout" to JsonPrimitive(ownWorkout),
